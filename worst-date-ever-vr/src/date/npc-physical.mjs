@@ -89,7 +89,7 @@ export function createNpcPhysicalSystem(THREE, {
       character, actor: character.actor, bones: character.bones, profile: actorProfile,
       reactions: new Map(), emotion: 'neutral', emotionAge: 99, patience: actorProfile.patience,
       hits: 0, lastAt: -99, noticeUntil: -99, staggerX: 0, staggerZ: 0,
-      staggerVX: 0, staggerVZ: 0
+      staggerVX: 0, staggerVZ: 0, fall: null, fallCooldown: 0
     };
     states.set(character, state);
     for (const [key, definition] of Object.entries(PARTS)) {
@@ -181,6 +181,16 @@ export function createNpcPhysicalSystem(THREE, {
     audio('impact', point, { intensity: power, kind });
     eventQueue.push({ actor, part: collider.key, group, point: point.clone(),
       direction: direction.clone(), kind, intensity: power, source });
+    if ((kind === 'punch' && power >= 1.2) || (kind === 'slap' && power >= 1.9)) {
+      if (!state.fall && now >= state.fallCooldown) {
+        state.fall = { age: 0, dirX: local.x, dirZ: local.z, power };
+        state.fallCooldown = now + 3.8;
+        add(state, 'UpperArmL', 0, 0, -power * .55);
+        add(state, 'UpperArmR', 0, 0, power * .55);
+        add(state, 'UpperLegL', 0, 0, -power * .30);
+        add(state, 'UpperLegR', 0, 0, power * .30);
+      }
+    }
     if (actor === date) onSocial(kind === 'punch' || kind === 'slap' ? 'impact_hard' : 'impact_light',
       Math.min(9, 1 + power * 3), sign);
     return { actor, part: collider.key, group, kind, intensity: power };
@@ -254,7 +264,31 @@ export function createNpcPhysicalSystem(THREE, {
   }
 
   function updateReactions(dt) {
+    const now = performance.now() / 1000;
     for (const state of states.values()) {
+      if (state.fall) {
+        state.fall.age += dt;
+        const fallTime = .42, holdTime = .95, recoverTime = .9;
+        const age = state.fall.age;
+        let amount = 1;
+        if (age < fallTime) amount = age / fallTime;
+        else if (age < fallTime + holdTime) amount = 1;
+        else if (age < fallTime + holdTime + recoverTime)
+          amount = 1 - (age - fallTime - holdTime) / recoverTime;
+        else {
+          amount = 0;
+          state.fall = null;
+          state.actor.rotation.x = 0;
+          state.actor.rotation.z = 0;
+          state.actor.position.y = 0;
+        }
+        if (state.fall) {
+          const eased = amount * amount * (3 - 2 * amount);
+          state.actor.rotation.x = state.fall.dirZ * 1.15 * eased;
+          state.actor.rotation.z = -state.fall.dirX * 1.15 * eased;
+          state.actor.position.y = -.46 * eased;
+        }
+      }
       state.emotionAge += dt;
       if (state.emotionAge < 1.2 && state.emotion !== 'neutral') {
         state.character.animation.gesture('startle', state.emotionAge,

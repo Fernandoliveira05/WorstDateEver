@@ -21,7 +21,12 @@
 | Light object | chest | `chest · tap` |
 | Heavy object | chest | `chest · punch` |
 | Rapid consecutive | head + chest + shoulderR | three events, blended reaction |
+| Knockdown | Head, heavy punch | Root tilt + drop, hold, spring recovery |
 | Recovery | — | spring offsets returned to idle |
+
+A heavy punch now triggers a procedural knockdown: the NPC root tilts ~55° and
+drops ~0.39 m, holds, then springs back. This is a stylized partial ragdoll, not
+a full collision ragdoll. Evidence: `docs/evidence/npc-qa/knockdown-sequence.png`.
 
 The object cases use a synthetic Cannon body at the collider centre so the
 intended body part can be isolated deterministically. The live game path uses
