@@ -4,6 +4,7 @@ import { wireVrEntry } from './vr-entry.js';
 import AFRAME from 'aframe';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createHandVisibility, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
+import { HAND_ACTION_THRESHOLDS } from './hand-actions.mjs';
 import { addBedAndShelf, styleBedroom } from './bedroom-style.js';
 import { createWardrobe } from './bedroom-wardrobe.js';
 import { upgradeBedroom } from './bedroom-upgrade.js';
@@ -953,7 +954,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       new THREE.Vector3(0, 0, -1), direction) };
     ray.set(tip, direction);
     const hit = menuHit ?? targets(4.7)[0];
-    const landing = !screenHit && !hit && direction.y < -.18 && ray.ray.intersectPlane(floor, new THREE.Vector3());
+    const landing = !screenHit && !hit && direction.y < HAND_ACTION_THRESHOLDS.teleport.minDown &&
+      ray.ray.intersectPlane(floor, new THREE.Vector3());
     const spot = landing && reachableFloor(landing);
     control.marker.visible = Boolean(spot);
     if (spot) control.marker.position.copy(spot).setY(.013);
@@ -968,7 +970,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const head = viewer().getWorldPosition(new THREE.Vector3());
     const inRoom = Math.abs(landing.x) <= 2.2 && landing.z >= -1.71 && landing.z <= 3.40;
     if ((!inRoom && !upgrade.corridorContains(landing)) ||
-      Math.hypot(head.x - landing.x, head.z - landing.z) > 2.8) return null;
+      Math.hypot(head.x - landing.x, head.z - landing.z) > HAND_ACTION_THRESHOLDS.teleport.maxDistance) return null;
     const goal = landing.clone().setY(head.y);
     const safe = walkBedroom(head, goal, scenePhysics.playerObstacles(), THREE.MathUtils.clamp(head.y, .55, 2.1));
     return safe.distanceTo(goal) < .06 ? safe : null;
@@ -1059,6 +1061,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       }
       trackedHands.set(side, elapsed);
       const { wristWorld, pinchPosition, indexTipWorld, wristPosition } = webHand;
+      const actions = webHand.actions ?? {};
       const basis = trackedHandBasis(THREE, webHand);
       const orientation = basis ?? new THREE.Quaternion().setFromRotationMatrix(wristWorld);
       control.avatarPose = { position: wristPosition, orientation, tracked: webHand };
@@ -1089,6 +1092,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (!nativeScreen) ray.set(origin, direction);
       const screenHit = nativeScreen || (!menuHit && phoneTarget(side, indexTipWorld));
       const aiming = handAim(origin, control, screenHit, direction, menuHit);
+      // Floor targeting is a point/pinch action, not a side effect of letting
+      // the hand hang downward while making a fist.
+      if (!actions.point && !webHand.pinched) control.marker.visible = false;
       const menuSelected = (selectEdge || webHand.justPinched) && activateXrMenu(menuHit);
       if (handPokes.has(side) && !canTouchPhone(side)) {
         phone.release(side, at, false);
@@ -1103,6 +1109,16 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           if (!pressAt(side, true, orientation) && aiming.spot) control.landing = aiming.spot;
         }
       }
+      // A deliberate grab pose is a second grab path for players whose pinch
+      // is unreliable, using the same per-finger threshold profile as the pose.
+      if (!menuSelected && actions.justGrab && !handPokes.has(side) && !scenePhysics.hand.has(side) &&
+        !phoneRays.has(side) && !inputs.has(side)) {
+        const palm = wristPosition.clone().lerp(pinchPosition, .55);
+        scenePhysics.grab(side, pinchPosition, orientation,
+          scenePhysics.nearest(pinchPosition, .073, palm, side), { from: palm });
+      }
+      if (actions.justOpen && !webHand.pinched && scenePhysics.hand.has(side))
+        finish(side, false);
       if (phoneRays.has(side)) {
         if (!canTouchPhone(side)) finish(side, false, false);
         else {
@@ -1672,7 +1688,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
   });
   if (import.meta.env.DEV) {
-    window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport };
+    window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose,
+      handActionThresholds: HAND_ACTION_THRESHOLDS };
   }
   const debugVenue = new URLSearchParams(location.search).get('venue');
   if (debugVenue) {

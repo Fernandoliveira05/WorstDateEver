@@ -17,6 +17,18 @@ Vite serves the development edition at `http://localhost:5173`. For Quest Browse
 
 Point an index finger at the floor until the target ring appears, then pinch. While pinching, the blue arc and floor ring follow the aimed spot; release the pinch to step there. The landing spot is rejected when it is outside the bedroom/corridor, more than 2.8 m away, or blocked by furniture, so the preview disappears instead of moving the player through geometry. Pinching an object, the phone, or the menu still performs that interaction instead of teleporting.
 
+Each tracked finger drives the matching first-person avatar bone from the WebXR joint chain, including while holding a prop; the prop surface still conforms the fingertips. Hand actions use separate enter/exit thresholds in [`src/hand-actions.mjs`](src/hand-actions.mjs):
+
+| Action | Enter threshold |
+| --- | --- |
+| Pinch | thumb/index tips within 92% of their combined radii |
+| Point | index curl ≤ 0.30, other fingers average ≥ 0.48 |
+| Open palm | all five finger curls ≤ 0.24 |
+| Fist | four fingers ≥ 0.60 and thumb ≥ 0.42 |
+| Grab | at least three fingers ≥ 0.52 and thumb ≥ 0.38 |
+
+Curl is normalized per finger from the actual joint bend (0 straight, 1 fully curled), with a wider exit threshold so a gesture does not flicker. A deliberate grab pose is an alternate grab path; a point or pinch is required before the floor teleport ring appears.
+
 | Action | Desktop | Headset |
 | --- | --- | --- |
 | Look and move | Drag and use WASD | Look around and use the left thumbstick with controllers. With bare hands, pinch while pointing at the floor and release on the blue landing ring |

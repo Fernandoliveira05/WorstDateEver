@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { currentXrFrame } from './xr-input.js';
+import { HAND_ACTION_THRESHOLDS, classifyHandActions, emptyHandActions } from './hand-actions.mjs';
 
 // WebXR hand joint order used by XRHand and A-Frame 1.8.
 export const HAND_JOINTS = [
@@ -46,11 +47,11 @@ const MAX_PINCH_CONTACT_M = 0.026;
  */
 export function pinchThresholds(thumbRadius, indexRadius) {
   const contact = THREE.MathUtils.clamp(
-    (thumbRadius + indexRadius) * 0.92,
+    (thumbRadius + indexRadius) * HAND_ACTION_THRESHOLDS.pinch.enter,
     MIN_PINCH_CONTACT_M,
     MAX_PINCH_CONTACT_M
   );
-  return { start: contact, end: contact * 1.3 };
+  return { start: contact, end: contact * HAND_ACTION_THRESHOLDS.pinch.exit };
 }
 
 export const HAND_TRACKING_GRACE = .18;
@@ -98,7 +99,8 @@ function createHandState(name) {
     pinched: false,
     wasPinched: false,
     justPinched: false,
-    justReleased: false
+    justReleased: false,
+    actions: emptyHandActions()
   };
 }
 
@@ -191,6 +193,8 @@ export class HandPosePipeline {
         state.active = false;
         state.hasPoses = false;
         state.jointCount = 0;
+        state.actions = { ...state.actions, justPinch: false, justReleased: false,
+          justPoint: false, justOpen: false, justFist: false, justGrab: false };
       }
       return this.hands;
     }
@@ -221,6 +225,8 @@ export class HandPosePipeline {
       state.active = false;
       state.hasPoses = false;
       state.jointCount = 0;
+      state.actions = { ...state.actions, justPinch: false, justReleased: false,
+        justPoint: false, justOpen: false, justFist: false, justGrab: false };
 
       let source = null;
       for (const candidate of inputSources) {
@@ -308,6 +314,7 @@ export class HandPosePipeline {
         state.justReleased = true;
       }
       state.pinched = nextPinched;
+      state.actions = classifyHandActions(state, state.actions);
     }
 
     return this.hands;

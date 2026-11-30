@@ -198,7 +198,9 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
             phoneFingerDirection(THREE, pose.heldBody, origin, target, length);
           rotation.premultiply(new THREE.Quaternion().setFromUnitVectors(along, desired));
         }
-      } else if (native && !pose.preset && !pose.phonePoint && (!pose.gesture || surface)) {
+      } else if (native && pose.preset !== 'phone' && !pose.phonePoint && (!pose.gesture || surface)) {
+        // Tracked joints own the finger pose, including while a prop is held.
+        // The surface-conform pass below still seats the fingertips on the prop.
         const desired = joint(segment.end).sub(joint(segment.joint)).normalize().applyQuaternion(rayTilt);
         if (desired.lengthSq() > .5)
           rotation.premultiply(new THREE.Quaternion().setFromUnitVectors(along, desired));

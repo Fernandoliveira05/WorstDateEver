@@ -120,6 +120,8 @@ test('hand pose pipeline resolves joints by name instead of values() order', () 
   assert.ok(Math.abs(right.wristPosition.z - -1.70) < 1e-6);
   assert.equal(right.justPinched, true);
   assert.equal(right.pinched, true);
+  assert.equal(typeof right.actions.curls.index, 'number');
+  assert.equal(typeof right.actions.open, 'boolean');
 });
 
 test('pipeline falls back to jointName values when XRHand.get is unavailable', () => {

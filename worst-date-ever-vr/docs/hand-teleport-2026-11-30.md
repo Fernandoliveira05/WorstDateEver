@@ -15,6 +15,23 @@
 - Pinching the phone, menu, props or fitted furniture still performs that
   interaction instead of starting a teleport.
 
+## Finger mapping and hand actions
+
+- The first-person hand mesh uses the WebXR joint chain for every finger:
+  metacarpal, proximal, intermediate and distal/tip for index through pinky,
+  and the three thumb bones plus tip. Each avatar finger bone is aligned to its
+  matching joint segment, so curl and spread come from the real hand.
+- Finger tracking is no longer disabled while a prop is held. The native joint
+  pose drives the fingers, then the existing surface-conform pass seats the
+  fingertips on the prop.
+- [`src/hand-actions.mjs`](../src/hand-actions.mjs) centralizes the thresholds.
+  Curl is normalized from the actual joint bend (0 straight, 1 fully curled).
+  Pinch uses fingertip radii. Point, open palm, fist and grab each have their own
+  enter/exit thresholds and hysteresis.
+- A point or pinch is required for the floor teleport ring; a grab pose (three
+  or more curled fingers plus the thumb) is an alternate grab path. The live action state is available in development at
+  `window.__wde.handPose.getHand('right').actions`.
+
 ## Implementation
 
 - [`src/bedroom-teleport.js`](../src/bedroom-teleport.js) builds the world-space
@@ -27,7 +44,8 @@
 ## Verification
 
 - `node --test tests/teleport-preview.test.mjs` — 2/2 passing.
-- `npm test` — 154/154 passing.
+- `npm test` — 159/159 passing, including per-finger bone mapping and action
+  threshold tests.
 - `npm run build` — production build succeeds.
 - Headless Chromium rendered the preview without console errors and loaded the
   same module inside the bedroom scene.
