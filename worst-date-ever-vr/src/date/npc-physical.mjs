@@ -80,6 +80,22 @@ export function createNpcPhysicalSystem(THREE, {
 }) {
   world ??= new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
   world.solver.iterations = Math.max(world.solver.iterations, 16);
+  // Active/seated poses follow the authored reference closely; self-collision
+  // there only fights the pose. Once the actor is displaced or knocked over,
+  // non-adjacent body parts collide so limbs cannot merge into the torso.
+  if (!world.userData) world.userData = {};
+  if (!world.userData.ragdollSelfFilter) {
+    const original = world.broadphase.needBroadphaseCollision.bind(world.broadphase);
+    world.broadphase.needBroadphaseCollision = function needBroadphaseCollision(a, b) {
+      const rigA = a.userData?.ragdollRig;
+      const rigB = b.userData?.ragdollRig;
+      if (rigA && rigA === rigB && (rigA.state === 'active' || rigA.state === 'seated')) {
+        return false;
+      }
+      return original(a, b);
+    };
+    world.userData.ragdollSelfFilter = true;
+  }
   const rigs = new Map();
   const events = [];
   const musclesEnabledDefault = !(typeof location !== 'undefined' &&

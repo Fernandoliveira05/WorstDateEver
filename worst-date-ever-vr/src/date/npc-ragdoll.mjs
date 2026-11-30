@@ -200,7 +200,13 @@ export function createRagdollRig(THREE, {
       const shapeQuat = body.quaternion.conjugate().mult(actorQuat);
       body.addShape(new CANNON.Box(vec3(.055, .033, .105)), vec3(0, 0, 0), shapeQuat);
     } else if (spec.kind === 'cylinder') {
-      body.addShape(new CANNON.Cylinder(spec.radius, spec.radius, Math.max(.06, length * .91), 8));
+      // Keep the proximal end of the shoulder/hip collider out of the torso
+      // box so connected-body collision can stay enabled without a constant
+      // separation impulse at the joint.
+      const shapeOffset = spec.key.startsWith('upperArm') ? .045 :
+        spec.key.startsWith('thigh') ? .055 : 0;
+      body.addShape(new CANNON.Cylinder(spec.radius, spec.radius, Math.max(.06, length * .91), 8),
+        new CANNON.Vec3(0, shapeOffset, 0));
     } else {
       body.addShape(new CANNON.Sphere(spec.radius));
     }
@@ -277,6 +283,7 @@ export function createRagdollRig(THREE, {
     const axisB = entry.body.quaternion.conjugate().vmult(axisWorld).unit();
     const limit = JOINT_LIMITS[spec.limit] ?? JOINT_LIMITS.torso;
     const jointForce = spec.joint === 'wrist' || spec.joint === 'ankle' ? 2500 : 7000;
+    const connectedCollision = false; // directly jointed parts overlap at the socket; non-adjacent parts still collide
 
     let constraint;
     let hinge = null;
@@ -295,7 +302,8 @@ export function createRagdollRig(THREE, {
       const hingeA = parent.body.quaternion.conjugate().vmult(hingeWorld).unit();
       const hingeB = entry.body.quaternion.conjugate().vmult(hingeWorld).unit();
       constraint = new CANNON.HingeConstraint(parent.body, entry.body, {
-        pivotA, pivotB, axisA: hingeA, axisB: hingeB, maxForce: jointForce, collideConnected: false
+        pivotA, pivotB, axisA: hingeA, axisB: hingeB, maxForce: jointForce,
+        collideConnected: connectedCollision
       });
       hinge = { axisA: hingeA, axisB: hingeB, maxDeviation: spec.joint === 'knee' ? .46 : .62,
         stiffness: spec.mass * 16, damping: spec.mass * 3.0 };
@@ -303,7 +311,7 @@ export function createRagdollRig(THREE, {
       constraint = new CANNON.ConeTwistConstraint(parent.body, entry.body, {
         pivotA, pivotB, axisA, axisB,
         angle: limit.angle, twistAngle: limit.twist,
-        maxForce: jointForce, collideConnected: false
+        maxForce: jointForce, collideConnected: connectedCollision
       });
     }
     world.addConstraint(constraint);
