@@ -104,5 +104,8 @@ is not part of the game.
 7. **Density pass**: both engines now add back-wall decor, park extras, kiosk
    counter and venue staff. Evidence and remaining limits are in
    `docs/environment-density-2026-11-27.md`.
+8. **Lighting + soundtrack pass**: four WebXR venue loops with room tones,
+   matching Unity loops, and venue-specific lighting/ducking. See
+   `docs/lighting-music-2026-11-30.md`.
 7. **Café** environment remains unreachable; the current four personas map to
    picnic/sushi/bistro/bar.
