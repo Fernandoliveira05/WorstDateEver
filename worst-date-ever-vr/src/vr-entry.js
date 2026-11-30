@@ -32,17 +32,20 @@ export function wireVrEntry(scene, controls, browser = window) {
     try {
       // Keep the request in this click so the browser can use its user activation.
       const { optionalFeatures = [] } = scene.systems.webxr.sessionConfiguration;
-      session = await xr.requestSession(mode, { optionalFeatures: [...new Set([...optionalFeatures, 'hand-tracking'])] });
+      const params = new URLSearchParams(browser.location.search);
+      const requested = [...new Set(optionalFeatures.filter(feature => feature !== 'hand-tracking'))];
+      if (!params.has('nohands')) requested.push('hand-tracking');
+      session = await xr.requestSession(mode, { optionalFeatures: requested });
       let floor;
       try { floor = await session.requestReferenceSpace('local-floor'); }
       catch { /* A standing-height offset is used with local tracking below. */ }
 
       manager.enabled = true;
-      manager.layersEnabled = session.enabledFeatures ? session.enabledFeatures.includes('layers') : true;
+      // The standard A-Frame path (which the minimal VR probe uses) does not
+      // force WebXR projection layers. Keep the default framebuffer for the
+      // most compatible Quest path.
+      manager.layersEnabled = false;
       manager.setReferenceSpaceType(floor ? 'local-floor' : 'local');
-      // The bedroom has many draw calls and lights. Render at 80% per-eye
-      // resolution in the headset; the foveated center keeps text readable.
-      manager.setFramebufferScaleFactor(.8);
       await manager.setSession(session);
       if (!floor) {
         const local = manager.getReferenceSpace();

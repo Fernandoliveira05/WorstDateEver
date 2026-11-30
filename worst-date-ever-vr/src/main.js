@@ -1775,6 +1775,21 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   updateStory(phone.getState());
   menu.show();
   menu.follow(viewer(), false);
+  if (new URLSearchParams(location.search).has('simple')) {
+    room.object3D.visible = false;
+    menu.close();
+    const menuObject = scene.object3D.getObjectByName('Menu 3D');
+    if (menuObject) menuObject.visible = false;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12),
+      new THREE.MeshBasicMaterial({ color: 0x2ecc71 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, 0, -2);
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshBasicMaterial({ color: 0xff2d55 }));
+    cube.position.set(0, 1.35, -2.2);
+    cube.name = 'VR simple cube';
+    scene.object3D.add(floor, cube);
+  }
   if (phone.getState().phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
   return { tick, phone, scenery, scenePhysics, root, node, date, avatar, menu, benchmark, wardrobe };
 }
