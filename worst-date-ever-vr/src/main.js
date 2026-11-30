@@ -140,6 +140,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let snapHeld = false;
   let lastMonitorTouch = -10;
   let teleportSide = null;
+  let vrEnteredAt = -Infinity;
+  let handStatusShown = false;
   let date;
   const dateKeys = new Set();
   let dateAmbience;
@@ -1385,6 +1387,14 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (immersive) {
       handInteractions();
       teleport.tick(delta);
+      if (!handStatusShown && elapsed - vrEnteredAt > 2.2) {
+        handStatusShown = true;
+        const handSources = Array.from(xrSources()).filter(source => source.hand);
+        const tracked = handPose.getHand('left').active || handPose.getHand('right').active;
+        show(tracked ? 'Mãos rastreadas: os dedos devem acompanhar sua mão.' :
+          handSources.length ? 'Mãos detectadas, mas sem poses de juntas. Verifique o rastreamento de mãos do Quest.' :
+          'Nenhuma mão rastreada. Ative o rastreamento de mãos e afaste os controles.', 8);
+      }
       const gaze = menu.gaze(viewer(), hasXRPointer(), delta);
       menu.hover(menuHover ?? gaze);
     }
@@ -1509,6 +1519,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     scenery.setImmersive(true);
     avatar.setImmersive(true);
     controllerButtons = nativeControllerButtons(scene.xrSession ?? scene.renderer.xr.getSession());
+    vrEnteredAt = elapsed;
+    handStatusShown = false;
     teleportSide = null;
     teleport.hide();
     if (phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
