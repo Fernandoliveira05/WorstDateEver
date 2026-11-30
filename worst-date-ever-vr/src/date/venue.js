@@ -489,6 +489,31 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     } else chair(x, z, yaw + Math.PI, id);
   }
 
+  // The sourced chair models are visual-only. Give every NPC seat a static
+  // seat pad and back so a falling ragdoll can collide with, slide off and be
+  // supported by the actual furniture.
+  if (!picnic) for (const { position: [x, , z], yaw, id } of Object.values(seats)) {
+    if (id === 'player_seat') continue;
+    const rotation = new CANNON.Quaternion();
+    rotation.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), yaw);
+    const pad = new CANNON.Body({
+      mass: 0, type: CANNON.Body.STATIC, quaternion: rotation,
+      position: new CANNON.Vec3(x, .395, z),
+      shape: new CANNON.Box(new CANNON.Vec3(.245, .025, .235))
+    });
+    pad.userData = { soundMaterial: 'wood' };
+    world.addBody(pad);
+    const backX = x - Math.sin(yaw) * .215;
+    const backZ = z - Math.cos(yaw) * .215;
+    const back = new CANNON.Body({
+      mass: 0, type: CANNON.Body.STATIC, quaternion: rotation,
+      position: new CANNON.Vec3(backX, .76, backZ),
+      shape: new CANNON.Box(new CANNON.Vec3(.245, .195, .040))
+    });
+    back.userData = { soundMaterial: 'wood' };
+    world.addBody(back);
+  }
+
 
   const picnicStations = { cup: [-.40,.11,.40], plate: [.44,.045,-.38], menu: [.59,.043,.16] };
   function ceramicProp(kind, id, position, size, restock = false) {
@@ -764,9 +789,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     venueId: venue.id, audio: audioCue, isVr, surfaceHeight: picnic ? .012 : .787,
     complete: (id, mechanical) => voice.physical(id, mechanical) });
   const npcPhysics = createNpcPhysicalSystem(THREE, {
-    actors: [...actors, eventVisitor], date, props, profile: persona.id,
+    world, group, debugGroup: group, actors: [...actors, eventVisitor], date, props,
+    profile: persona.id,
     onHaptic: haptic, onSocial: (action, speed, side) => react(action, speed, side),
-    viewerPosition, audio: audioCue
+    viewerPosition, audio: audioCue,
+    debug: typeof location !== 'undefined' && /ragdoll/i.test(
+      new URLSearchParams(location.search).get('debug') ?? '')
   });
   const candyEffects = createCandyEffects(THREE, { group, camera, actors, date, candy,
     reduced: reducedEffects() });
@@ -1010,6 +1038,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return { character, body };
   });
   const byBody = new Map(ambientTargets.map(({character,body}) => [body,character]));
+  // These old kinematic spheres were sensors for the previous cosmetic system.
+  // They must not absorb momentum from props now that real NPC bodies exist.
+  for (const body of [face, torso, ...ambientTargets.map(target => target.body)]) {
+    body.collisionFilterMask = 0;
+    body.collisionResponse = false;
+    body.aabbNeedsUpdate = true;
+  }
   const impacts = createVenueImpacts(THREE, { world, parent: tableProps, sound: audioCue, defaultSurface: floorSurface,
     broken(prop) {
       physicalScene.removeTableware(prop.id);
@@ -1268,9 +1303,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     else updateActor(date, dateRoute, (t - 1) / 5.4, moving, seated ? Math.min(1, (t - 6.5) / .9) : 0, worldDt, seats.date_seat.yaw);
     const flinch = view.reaction && view.reaction.id.startsWith('impact_') && t - view.reaction.at < 1.2;
     if (flinch) date.actor.userData.activity = 'recoiling';
-    if (flinch) date.animation.gesture('impact', t - view.reaction.at,
-      Math.min(1.45, .5 + view.reaction.speed * .23), view.reaction.direction || 1);
-    else if (qteActive && qte.duration - qte.remaining > 1.6)
+    if (qteActive && qte.duration - qte.remaining > 1.6)
       date.animation.gesture('startle', qte.duration - qte.remaining - 1.6);
     else if (visitorState.visible && !visitorState.leaving &&
       eventAge >= FRIEND_VISIT.arrivalSeconds - .25 && eventAge < FRIEND_VISIT.arrivalSeconds + 1.15)
@@ -1502,6 +1535,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       } else body.position.set(0,-4,0);
       body.aabbNeedsUpdate = true;
     }
+    npcPhysics.prepare(worldDt);
     world.step(1 / 90, worldDt, 5);
     impacts.update(worldDt);
     for (const prop of props) {
@@ -1518,7 +1552,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       prop.mesh.quaternion.copy(prop.body.quaternion);
     }
     physicalScene.tick(dt, view);
-    npcPhysics.tick(dt);
+    npcPhysics.commit(worldDt);
     candyEffects.tick(dt);
     animateMenu(dt);
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
@@ -1723,6 +1757,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   function updateActor(character, route, amount, walk, sitting, dt, yaw) {
     const { actor, mixer, clips, seatPose, animation } = character;
+    if (!character.placed) {
+      character.referenceX = actor.position.x;
+      character.referenceZ = actor.position.z;
+      character.referenceYaw = actor.rotation.y;
+    }
     animation.reset();
     seatPose.reset();
     const lengths = route.slice(0, -1).map((point, i) => Math.hypot(point[0] - route[i + 1][0], point[2] - route[i + 1][2]));
@@ -1733,20 +1772,29 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const blend = lengths[part] ? distance / lengths[part] : 0;
     const goalX = THREE.MathUtils.lerp(from[0], to[0], blend);
     const goalZ = THREE.MathUtils.lerp(from[2], to[2], blend);
-    const x = actor.position.x, z = actor.position.z;
+    const x = character.referenceX ?? actor.position.x;
+    const z = character.referenceZ ?? actor.position.z;
     const occupied = movingActors.filter(other => other !== character && other.placed && other.actor.visible)
       .map(other => other.actor.position);
     const [nextX, nextZ] = character.placed && route.length > 1 ?
       npcStep(x, z, goalX, goalZ, (character.isWaiter ? 1.67 : 2.45) * dt, npcSolids, occupied) : [goalX, goalZ];
+    character.navigation = { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: 2.45 * dt };
+    character.referenceX = nextX;
+    character.referenceZ = nextZ;
     const displacement = Math.hypot(nextX - x, nextZ - z);
     const moving = character.placed ? route.length > 1 && displacement > .001 : walk;
     const targetYaw = moving && character.placed ?
       Math.atan2(nextX - x, nextZ - z) : moving ? Math.atan2(to[0] - from[0], to[2] - from[2]) : yaw;
-    if (!character.placed) actor.rotation.y = targetYaw;
+    if (!character.placed) character.referenceYaw = targetYaw;
     else {
-      const difference = Math.atan2(Math.sin(targetYaw - actor.rotation.y), Math.cos(targetYaw - actor.rotation.y));
-      actor.rotation.y += THREE.MathUtils.clamp(difference, -dt * 8, dt * 8);
+      const currentYaw = character.referenceYaw ?? actor.rotation.y;
+      const difference = Math.atan2(Math.sin(targetYaw - currentYaw), Math.cos(targetYaw - currentYaw));
+      character.referenceYaw = currentYaw + THREE.MathUtils.clamp(difference, -dt * 8, dt * 8);
     }
+    // The physics rig owns the full pose. Reset any previous roll/pitch before
+    // the animation reference is sampled so the reference frame cannot drift
+    // with the ragdoll.
+    actor.rotation.set(0, character.referenceYaw ?? 0, 0);
     actor.position.set(nextX, 0, nextZ);
     character.placed = actor.visible;
     character.walking = moving;
@@ -1758,7 +1806,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     if (moving && clip) clip.setEffectiveTimeScale(THREE.MathUtils.clamp(displacement / Math.max(.01, dt * 1.28), .45, 1.40));
     mixer.update(dt);
-    if (Math.hypot(goalX - nextX, goalZ - nextZ) < .07) seatPose.apply(sitting);
+    if (sitting > 0) seatPose.apply(sitting);
   }
 
   function poseWaiter(server, state, time) {

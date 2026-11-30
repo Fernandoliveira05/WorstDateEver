@@ -1,3 +1,5 @@
+> **Superseded on 2026-11-30.** This document describes the rejected sensor/spring reaction layer. It is kept for history. The implemented system is documented in [npc-ragdoll-2026-11-30.md](npc-ragdoll-2026-11-30.md).
+
 # Systemic NPC contact and reaction layer — 2026-11-30
 
 ## Architecture

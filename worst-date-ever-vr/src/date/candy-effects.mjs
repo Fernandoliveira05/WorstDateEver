@@ -65,6 +65,9 @@ export function createCandyEffects(THREE, { group, camera, actors = [], date, ca
   // Snapshot materials and lights. Clone only geometry-facing materials so the
   // effect never mutates shared/global assets.
   group.traverse(object => {
+    for (let node = object; node; node = node.parent) {
+      if (node.userData?.candyExempt) return;
+    }
     if (object === characterGroup) return;
     if (/sky/i.test(object.name) && object.isMesh) {
       skies.push({ object, visible: object.visible });
