@@ -62,6 +62,23 @@ export function createXrHands(THREE, loader, parent, baseUrl) {
     return true;
   }
 
+  function updateFromSpace(side, space, visible = true) {
+    const item = hands[side];
+    if (!item) return false;
+    const joints = space?.joints;
+    const show = Boolean(visible && space?.visible && joints?.wrist);
+    item.model.visible = show;
+    if (!show) return false;
+    for (const [index, bone] of item.bones) {
+      const joint = joints[HAND_JOINTS[index]];
+      if (!joint) continue;
+      bone.position.copy(joint.position);
+      bone.quaternion.copy(joint.quaternion);
+      bone.scale.copy(joint.scale);
+    }
+    return true;
+  }
+
   function hide() {
     for (const item of Object.values(hands)) if (item) item.model.visible = false;
   }
