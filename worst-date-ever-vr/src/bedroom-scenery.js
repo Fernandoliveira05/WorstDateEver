@@ -233,14 +233,9 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
   }
 
   function setImmersive(enabled) {
-    if (reflection) {
-      reflection.visible = !enabled;
-      stereoMirror.visible = enabled;
-    }
-    // The storefront and street spots are outside the bedroom and force extra
-    // forward-lighting work in every XR fragment. Keep the room/sun/lamp lights.
-    for (const { def, light } of lights)
-      light.visible = !enabled || !/loja|poste/i.test(def.name);
+    if (!reflection) return;
+    reflection.visible = !enabled;
+    stereoMirror.visible = enabled;
   }
 
   const paneColors = data.window.panes.map(id => meshOf(node(id))).filter(Boolean);

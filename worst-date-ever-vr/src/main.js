@@ -37,7 +37,9 @@ wireVrEntry(document.getElementById('scene'), {
 const assets = name => `${import.meta.env.BASE_URL}assets/bedroom/${name}`;
 const brandArt = loadBrandArt(assets('BrandBoard.png'));
 async function loadScene() {
-  const response = await fetch(assets('scene.glb.gz'));
+  // Bump this when the scene bytes or transport encoding changes so a cached
+  // old payload is never reused by the browser.
+  const response = await fetch(assets('scene.glb.gz') + '?v=2');
   if (!response.ok) throw new Error('Bedroom geometry ' + response.status);
   // Caddy/Cloudflare may or may not expose Content-Encoding after transport
   // decompression, so detect the gzip magic bytes from the actual payload.
@@ -1579,10 +1581,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     teleport.hide();
     if (phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
     else show('Perto: segure com a pinça ou o botão lateral. Longe: aponte e use a pinça ou o gatilho. Sem controle: faça a pinça apontando para o chão e solte.', 9);
-    // Shadow maps are the single largest extra pass in this scene. The room
-    // uses baked light pools, so skip live shadows in the headset.
-    scene.renderer.shadowMap.enabled = false;
-    scene.renderer.shadowMap.autoUpdate = false;
+    scene.renderer.shadowMap.enabled = true;
     rig.object3D.position.set(0, 0, .15);
     if (date.active()) pendingSeat = true;
   });
@@ -1737,7 +1736,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           venueMetrics = createVenueMetrics(scene.renderer);
           window.firstDateMetrics = venueMetrics.report;
         }
-        scene.renderer.shadowMap.enabled = !immersive;
+        scene.renderer.shadowMap.enabled = true;
         roomControls.hidden = true;
         roomControls.style.display = 'none';
         show('', 0);
