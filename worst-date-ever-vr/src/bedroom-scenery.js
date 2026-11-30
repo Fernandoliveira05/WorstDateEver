@@ -7,7 +7,7 @@ function meshOf(object) {
   return object?.children.find(child => child.isMesh);
 }
 
-export function createScenery(THREE, root, data, node, loadModel) {
+export function createScenery(THREE, root, data, node, loadModel, streetLights) {
   const rgb = hex => { const c = new THREE.Color(hex);
     return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
   const afternoon = new THREE.Color('#d9bcac');
@@ -183,7 +183,7 @@ export function createScenery(THREE, root, data, node, loadModel) {
     data.window.sky, data.window.fixtures, ...Object.keys(data.specials).filter(id => data.specials[id] === 'ShopGlass')
   ].map(node));
   const addReflectionLayer = object => {
-    if (outside.has(object) || object.name.startsWith('street_')) return;
+    if (outside.has(object) || object.name.startsWith('street_') || object.name === 'Neighborhood meshes') return;
     if (object.isMesh) object.layers.enable(27);
     for (const child of object.children) addReflectionLayer(child);
   };
@@ -300,6 +300,7 @@ export function createScenery(THREE, root, data, node, loadModel) {
     time = next;
     effectsReduced = reduced;
     const night = time === 2;
+    streetLights?.(night);
     const day = time === 1;
     node(data.window.fixtures).visible = night;
     node(data.window.beams).visible = time === 0;

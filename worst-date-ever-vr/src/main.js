@@ -12,6 +12,8 @@ import { createPhone, stylePhoneCase } from './bedroom-phone.js';
 import { loadBrandArt } from './brand-art.js';
 import { createGameMenu } from './game-menu.js';
 import { createScenery } from './bedroom-scenery.js';
+import { dressBedroomStreet, STREET_MODELS } from './bedroom-street.js';
+import { loadSourcedSet } from './date/sourced.js';
 import { createAvatar } from './bedroom-avatar.js';
 import { trackedHandBasis } from './avatar-hands.js';
 import { phoneGrip } from './grip-pose.mjs';
@@ -19,6 +21,8 @@ import { phonePokeCrossing } from './phone-interaction.mjs';
 import { organizeBedroomObjects } from './scene-objects.js';
 import { createCurtain } from './bedroom-curtain.js';
 import { createVenueMetrics } from './date/metrics.js';
+import { snapshotCrockery } from './date/crockery.js';
+import { playPropSound } from './date/prop-audio.js';
 import { createDateCoordinator } from './date/coordinator.js';
 import { walkBedroom } from './bedroom-locomotion.js';
 
@@ -51,13 +55,14 @@ AFRAME.registerComponent('wde-bedroom', {
     const loading = document.getElementById('loading');
     const status = loading.querySelector('span');
     try {
-      const [metadata, model, wardrobe] = await Promise.all([
+      const [metadata, model, wardrobe, imported] = await Promise.all([
         fetch(assets('scene.json')).then(response => {
           if (!response.ok) throw new Error('Bedroom scene metadata ' + response.status);
           return response.json();
         }),
         loadScene(),
-        loader.loadAsync(assets('wardrobe_2door.glb'))
+        loader.loadAsync(assets('wardrobe_2door.glb')),
+        loadSourcedSet([...STREET_MODELS, 'wood-panel-door', 'bedroom-fan', 'bedroom-headphones', 'bedroom-shelf-plant'])
       ]);
       let benchmark;
       if (import.meta.env.DEV) {
@@ -67,7 +72,7 @@ AFRAME.registerComponent('wde-bedroom', {
           benchmark = await prepareBenchmark(loader, model.scene, metadata, asset);
         }
       }
-      this.bedroom = setup(scene, model.scene, metadata, benchmark, wardrobe);
+      this.bedroom = setup(scene, model.scene, metadata, benchmark, wardrobe, imported);
       loading.hidden = true;
       scene.emit('bedroom-ready');
     } catch (error) {
@@ -83,7 +88,7 @@ AFRAME.registerComponent('wde-bedroom', {
   }
 });
 
-function setup(scene, root, data, benchmark, wardrobeGltf) {
+function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const room = document.getElementById('room');
   const camera = document.getElementById('camera');
   const rig = document.getElementById('rig');
@@ -180,13 +185,15 @@ function setup(scene, root, data, benchmark, wardrobeGltf) {
   });
   function node(id) { return named.get(id); }
   root.updateMatrixWorld(true);
-  const upgrade = upgradeBedroom(THREE, root, data, node);
+  const streetLights = dressBedroomStreet(THREE, root, imported);
+  const upgrade = upgradeBedroom(THREE, root, data, node, imported);
   data = upgrade.data;
   for (const [id, object] of upgrade.objects) named.set(id, object);
-  for (const [id, object] of addBedAndShelf(THREE, root, data)) named.set(id, object);
+  for (const [id, object] of addBedAndShelf(THREE, root, data, imported['bedroom-shelf-plant'])) named.set(id, object);
   const wardrobe = createWardrobe(THREE, root, data, wardrobeGltf);
 
   stylePhoneCase(THREE, node(data.phone.id), data.phone);
+  const crockery = snapshotCrockery(THREE, data.props, node);
   const scenePhysics = createBedroomPhysics(THREE, root, data, node, propEvent,
     () => viewer().getWorldPosition(new THREE.Vector3()));
   styleBedroom(THREE, root, data, node);
@@ -195,7 +202,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf) {
   pickable.push(scenePhysics.doorObject, upgrade.bedside.switchMesh, ...upgrade.frames,
     ...upgrade.additions.switches, ...upgrade.shop.buttons, ...upgrade.lockedHandles);
 
-  const scenery = createScenery(THREE, root, data, node, loaderModels);
+  const scenery = createScenery(THREE, root, data, node, loaderModels, streetLights);
   // A-Frame also injects a daylight fill. Mute it at night so the authored
   // moonlight and bedside lamp determine the bedroom contrast.
   const defaultFill = scene.querySelectorAll('[data-aframe-default-light]');
@@ -1207,6 +1214,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf) {
       const ear = viewer();
       const offset = from.clone().sub(ear.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(ear.getWorldQuaternion(new THREE.Quaternion()).invert());
+      if (kind === 'prop_impact' || kind === 'prop_break') {
+        playPropSound(context, offset, { ...effect, reduced: requestedReduced }, kind === 'prop_break');
+        return;
+      }
       const pan = context.createStereoPanner();
       const gain = context.createGain();
       const oscillator = context.createOscillator();
@@ -1528,9 +1539,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf) {
   if (scene.canvas) wireDesktop();
   else scene.addEventListener('render-target-loaded', wireDesktop, { once: true });
   locateDesktop(new THREE.Vector3(...data.start), new THREE.Vector3(...data.forward));
-  let lastPlace;
+  let lastPlace, mountedVenue;
   date = createDateCoordinator(THREE, {
-    camera: camera.object3D, load: loaderModels, bedroomNode: node,
+    camera: camera.object3D, load: loaderModels, crockery,
     bedroomMaterial: prefix => [...prepared].find(material => material.name.startsWith(prefix) && material.map), show, announce: venueSound,
     reset: phone.reset, reducedEffects: () => requestedReduced,
     onGesture() { middleFingerUntil = elapsed + 1.25; },
@@ -1538,6 +1549,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf) {
     viewerPosition() { return viewer().getWorldPosition(new THREE.Vector3()); },
     viewerDirection() { return new THREE.Vector3(0, 0, -1).applyQuaternion(viewer().getWorldQuaternion(new THREE.Quaternion())); },
     change(stage) {
+      mountedVenue?.removeFromParent();
+      mountedVenue = stage;
       setDefaultFill(Boolean(stage) || scenery.time !== 2);
       if (stage) {
         leavePhone();
@@ -1554,7 +1567,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf) {
         phone.cancelSpeech();
         lastPlace = { camera: clone(camera.object3D.position), rig: clone(rig.object3D.position),
           rotation: rig.object3D.rotation.clone(), shadow: scene.renderer.shadowMap.enabled, forward: scene.camera.getWorldDirection(new THREE.Vector3()) };
-        root.visible = false;
+        root.removeFromParent();
         if (new URLSearchParams(location.search).has('venueMetrics')) {
           venueMetrics = createVenueMetrics(scene.renderer);
           window.firstDateMetrics = venueMetrics.report;
@@ -1566,7 +1579,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf) {
         camera.components['wasd-controls']?.pause();
         scene.object3D.add(stage);
       } else {
-        root.visible = true;
+        room.object3D.add(root);
         venueMetrics = null;
         if (!immersive) scene.renderer.shadowMap.enabled = lastPlace.shadow;
         roomControls.hidden = false;

@@ -1,6 +1,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { assetMechanisms, assetsForScene } from '../asset-registry.mjs';
 import { fitSourced } from './sourced.js';
+import { buildParkSky } from './park-sky.js';
 import skyPalette from '../../content/shared/sky.json' with { type: 'json' };
 
 export async function loadPicnicSpread() {
@@ -17,42 +18,13 @@ export async function loadPicnicSpread() {
 }
 
 export function buildPicnicPark(THREE, { box, cylinder, sphere, mat, architecture, upholstery, wood, models }) {
-  const day = skyPalette.day;
-  const skyMaterial = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: {
-      zenith: { value: new THREE.Color(day.zenith) },
-      horizon: { value: new THREE.Color(day.horizon) }
-    },
-    vertexShader: `varying vec3 vWorld;
-      void main(){ vWorld=(modelMatrix*vec4(position,1.)).xyz;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `uniform vec3 zenith; uniform vec3 horizon; varying vec3 vWorld;
-      void main(){ vec3 d=normalize(vWorld-cameraPosition);
-        float v=smoothstep(-.12,.72,d.y);
-        vec3 col=mix(horizon,zenith,v);
-        gl_FragColor=vec4(col,1.); }`
-  });
-  sphere([32, 32, 32], [0, 0, 0], skyMaterial);
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(day.sun), fog: false }));
-  sun.position.set(5.6, 6.6, -26);
-  sun.scale.setScalar(1.35);
-  architecture.add(sun);
-  const cloudMaterial = new THREE.MeshBasicMaterial({ color: new THREE.Color(day.cloud), fog: false });
-  for (const cloud of skyPalette.clouds) {
-    for (let i = 0; i < 3; i++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), cloudMaterial);
-      puff.position.set(cloud.position[0] + (i - 1) * cloud.size[0] * .42,
-        cloud.position[1] + (i % 2) * cloud.size[1] * .4, cloud.position[2]);
-      puff.scale.set(cloud.size[0] * (i === 1 ? .58 : .44), cloud.size[1] * (i === 1 ? .9 : .62),
-        cloud.size[2] * (i === 1 ? .6 : .48));
-      architecture.add(puff);
-    }
-  }
+  buildParkSky(THREE, architecture, skyPalette.day);
   const path = mat(0xd6ba94);
-  box([19, .035, 1.45], [0, .006, -3.36], path);
-  box([1.40, .031, 5.8], [4.20, .005, -5.12], path);
+  box([24, .026, 1.54], [0, .004, -3.40], path);
+  box([1.40, .022, 4.13], [4.20, .002, -6.21], path);
+  box([1.32, .018, 7.4], [-5.65, .003, .06], path);
+  box([10.9, .018, 1.26], [-.20, .004, 4.35], path);
+  box([1.22, .017, 7.3], [5.24, .005, .62], path);
   const trunk = mat(0x76513f);
   const leaves = [mat(0x63864a), mat(0x77984e), mat(0x93a956)];
   const blossoms = [mat(0xc9859d), mat(0xdc9db0), mat(0xaa6e88)];
@@ -85,23 +57,28 @@ export function buildPicnicPark(THREE, { box, cylinder, sphere, mat, architectur
     [-2.65,-7.4,.9,false],[2.35,-7.45,.9,true],[5.8,-5.2,1.15,false],[-5,1.1,1.0,false],
     [4.8,5.1,.86,true],[-4.9,5.4,.82,false],[.4,7.2,.78,false],[8,4.4,.72,false]]
     .forEach(args => tree(...args));
-  const grass = mat(0x6a8c52);
-  for (let i = 0; i < 23; i++) {
-    const x = -8 + (i * 2.17) % 16, z = -5.3 - (i % 7) * .61;
-    sphere([.38, .22, .32], [x, .12, z], leaves[i % leaves.length]);
+  const garden = [
+    [-7.5, -5.5], [-5.7, -6.8], [-4.0, -7.7], [-1.3, -6.7], [1.1, -7.1],
+    [3.7, -7.7], [7.0, -5.4], [8.2, -4.1], [5.9, 2.7], [7.2, 4.1],
+    [4.3, 6.6], [-2.0, 6.2], [-5.0, 5.5], [-6.0, 2.5], [-7.1, .7]
+  ];
+  for (const [i, [x, z]] of garden.entries()) {
+    const width = .9 + (i % 3) * .19;
+    const plant = fitSourced(THREE, models?.bush, [width, width * .66, width * .75],
+      [x, width * .33, z], [0, i * .87, 0]);
+    if (plant) architecture.add(plant);
+    else sphere([.38, .22, .32], [x, .12, z], leaves[i % leaves.length]);
   }
-  for (const x of [-2.25, 1.93, 3.56]) {
-    for (let i = 0; i < 8; i++) {
-      const px = x + (i % 4) * .15, pz = -.37 - Math.floor(i / 4) * .21;
-      cylinder([.009,.116,.009], [px,.06,pz], grass);
-      sphere([.033,.022,.033], [px,.128,pz], blossoms[i % 3]);
-    }
+  for (const [i, [x, z]] of [[-2.30,-.28],[1.96,-.70],[3.56,-.93],[-1.98,2.43],[2.10,2.62]].entries()) {
+    const edge = fitSourced(THREE, models?.['flower-patch'], [.85, .36, .63], [x, .18, z],
+      [0, i * 1.02, 0]);
+    if (edge) architecture.add(edge);
   }
   const cushion = (x, z) => sphere([.34, .080, .28], [x, .081, z], upholstery, architecture);
   cushion(0, .72);
   cushion(0, -1.27);
   for (const x of [-3.0, 2.6]) {
-    const bench = fitSourced(THREE, models?.['park-bench'], [1.65, 1.0, .72], [x, .42, -4.75]);
+    const bench = fitSourced(THREE, models?.['park-bench'], [1.65, 1.0, .72], [x, .5, -4.75]);
     if (bench) {
       architecture.add(bench);
       continue;
@@ -117,8 +94,8 @@ export function buildPicnicPark(THREE, { box, cylinder, sphere, mat, architectur
     ['tree-planter', [.2, .35, 3.75], [1.1, .7, 1.1]],
     ['hedge', [2.6, .5, 3.9], [2.2, 1.0, .65]],
     ['bush', [-2.7, .58, 4.2], [1.5, 1.15, 1.25]],
-    ['park-bench', [1.0, .42, 5.1], [1.65, 1.0, .72]],
-    ['park-bench', [-3.6, .42, 5.6], [1.65, 1.0, .72]]
+    ['park-bench', [1.0, .50, 5.1], [1.65, 1.0, .72]],
+    ['park-bench', [-3.6, .50, 5.6], [1.65, 1.0, .72]]
   ];
   for (const [id, at, size] of extras) {
     const object = fitSourced(THREE, models?.[id], size, at);
@@ -130,13 +107,13 @@ export function buildPicnicPark(THREE, { box, cylinder, sphere, mat, architectur
         [-4.2 + i * 1.35, .15, 4.3 + (i % 2) * .55]);
       if (tuft) architecture.add(tuft);
     }
-  const lamp = fitSourced(THREE, models?.['street-lamp'], [.5, 2.9, .5], [-1.35, 1.45, -3.2]);
+  const lamp = fitSourced(THREE, models?.['street-lamp'], [.5, 2.9, .5], [-1.35, 1.45, -4.35]);
   if (lamp) architecture.add(lamp);
   else {
-    cylinder([.075, 2.25, .075], [-1.35, 1.125, -3.2], trunk);
-    sphere([.15, .18, .15], [-1.35, 2.4, -3.2], mat(0xffe3b4));
+    cylinder([.075, 2.25, .075], [-1.35, 1.125, -4.35], trunk);
+    sphere([.15, .18, .15], [-1.35, 2.4, -4.35], mat(0xffe3b4));
   }
-  for (const [x, z, scale] of [[2.9, -2.9, 1.05], [-2.6, -3.05, .9], [4.8, -4.2, 1.1],
+  for (const [x, z, scale] of [[2.9, -2.15, 1.05], [-2.6, -2.12, .9], [6.32, -4.95, 1.1],
     [-4.6, -4.0, 1.0]]) {
     const flower = fitSourced(THREE, models?.['flower-patch'], [1.1 * scale, .62 * scale, 1.1 * scale],
       [x, .3 * scale, z]);
@@ -147,8 +124,12 @@ export function buildPicnicPark(THREE, { box, cylinder, sphere, mat, architectur
   const stand = fitSourced(THREE, models?.['market-stand'], [2.8, 2.2, 1.6], [4.75, 1.1, -6.55], [0, Math.PI, 0]);
   if (stand) {
     architecture.add(stand);
-    box([2.35, .92, .42], [4.75, .46, -5.80], wood, architecture);
+    box([2.35, .92, .42], [4.75, .46, -5.80], mat(0x337f72), architecture);
     box([2.45, .09, .5], [4.75, .96, -5.80], mat(0xe6c99b), architecture);
+    for (const x of [4.12, 5.35]) {
+      const produce = fitSourced(THREE, models?.['picnic-produce'], [.35, .17, .29], [x, 1.09, -5.85]);
+      if (produce) architecture.add(produce);
+    }
     for (let i = 0; i < 3; i++) {
       const bottle = fitSourced(THREE, models?.['bar-bottle'], [.07, .26, .07],
         [4.0 + i * .75, 1.14, -5.80]);

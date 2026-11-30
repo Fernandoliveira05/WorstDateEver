@@ -229,5 +229,16 @@ test('all six 3D action scenes complete and return their movable table props', (
   assert.deepEqual(results.map(([id]) => id), PHYSICAL_ACTIONS.map(action => action.id));
   assert.deepEqual(props.cup.mesh.position.toArray(), props.cup.position);
   assert.deepEqual(props.plate.mesh.position.toArray(), props.plate.position);
+  assert.ok(scene.prepareOrder('bistro-bruschetta', tray));
+  const dish = tray.children[0];
+  const halfway = new THREE.Vector3(.58, .95, -.10);
+  assert.equal(scene.serveOrder(.5, halfway), false);
+  assert.equal(tray.children.length, 0);
+  assert.deepEqual(dish.getWorldPosition(new THREE.Vector3()).toArray(), halfway.toArray());
+  assert.equal(scene.serveOrder(.75, halfway.clone().addScalar(.006)), false);
+  assert.equal(scene.serveOrder(1), true);
+  assert.equal(dish.parent, props.plate.mesh);
+  assert.deepEqual(dish.position.toArray(), [0, .026, 0]);
+  assert.equal(scene.serveOrder(1), false);
   assert.ok(parent.getObjectByName('Physical interaction props'));
 });

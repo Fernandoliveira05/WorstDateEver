@@ -58,7 +58,9 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
   let foodPieces = [];
   let incoming, plated, servedDrink;
   const deliveryTarget = new THREE.Vector3();
-  const drinkPlacement = new THREE.Vector3(-.13, surfaceHeight, -.10);
+  const drinkPlacement = new THREE.Vector3(.46, surfaceHeight, .105);
+  const servingDish = new THREE.CylinderGeometry(.115, .082, .018, 24);
+  const plateHeight = .026;
   let foodRemaining = false;
   let dateEating = null;
   const fork = new THREE.Group();
@@ -140,6 +142,7 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
     catch { return null; } };
 
   function bodyAt(prop, point) {
+    if (prop.broken) return;
     prop.body.position.set(point.x, point.y, point.z);
     prop.body.previousPosition.copy(prop.body.position);
     prop.body.velocity.setZero();
@@ -153,26 +156,37 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
     if (!item) return false;
     incoming?.dispose();
     incoming = { ...createMenuFood(THREE, item), isDrink: item.category === 'drinks' };
+    if (!incoming.isDrink) {
+      const dish = new THREE.Mesh(servingDish, ceramic);
+      dish.position.y = .009;
+      dish.castShadow = dish.receiveShadow = true;
+      for (const portion of incoming.portions) portion.position.y += .018;
+      incoming.model.add(dish);
+    }
     trayMount.add(incoming.model);
-    incoming.model.position.y = incoming.isDrink ? 0 : .026;
     return true;
   }
 
-  function serveOrder(progress) {
-    if (!incoming) return false;
+  function orderTarget(point) {
+    if (!incoming) return null;
+    if (incoming.isDrink) return root.localToWorld(point.copy(drinkPlacement));
+    if (props.plate.broken) return null;
+    return props.plate.mesh.localToWorld(point.set(0, plateHeight, 0));
+  }
+
+  function serveOrder(progress, wristPosition) {
+    if (!orderTarget(deliveryTarget)) return false;
     const { model, isDrink } = incoming;
-    if (!incoming.origin) {
+    if (!incoming.inHand) {
       root.attach(model);
-      incoming.origin = model.position.clone();
+      incoming.inHand = true;
     }
-    if (isDrink) deliveryTarget.copy(drinkPlacement);
-    else {
-      props.plate.mesh.localToWorld(deliveryTarget.set(0, .026, 0));
-      root.worldToLocal(deliveryTarget);
+    model.quaternion.identity();
+    if (wristPosition && progress < 1) {
+      model.position.copy(root.worldToLocal(deliveryTarget.copy(wristPosition)));
+    } else {
+      model.position.copy(root.worldToLocal(deliveryTarget));
     }
-    const blend = smooth(THREE, progress, 0, 1);
-    model.position.copy(incoming.origin).lerp(deliveryTarget, blend);
-    model.position.y += .10 * Math.sin(Math.PI * blend);
     if (progress < 1) return false;
     if (isDrink) {
       servedDrink?.dispose();
@@ -182,7 +196,7 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
       plated?.dispose();
       plated = incoming;
       props.plate.mesh.add(model);
-      model.position.set(0, .026, 0);
+      model.position.set(0, plateHeight, 0);
       model.quaternion.identity();
       foodPieces = plated.portions;
       foodRemaining = true;
@@ -195,7 +209,7 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
     if (active || view.session.phase !== 'dialogue' || view.beat || !view.canSpeak) return false;
     const challenge = createPhysicalChallenge(id, id === 'toast' ? { duration: 14 } : {});
     const prop = ['offer_food', 'eat'].includes(id) ? props.plate : id === 'toast' ? props.cup : null;
-    if (prop?.owner || ['offer_food', 'eat'].includes(id) && !foodRemaining) return false;
+    if (prop?.broken || prop?.owner || ['offer_food', 'eat'].includes(id) && !foodRemaining) return false;
     if (prop && id !== 'toast') makeKinematic(prop.body);
     const repeats = view.actions.filter(item => item.eventId === 'physical' && item.choiceId.startsWith(id + ':')).length;
     const preview = physicalSocialResult(view.session.matchId, id,
@@ -257,7 +271,7 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
   function restore() {
     if (!active) return;
     const { prop } = active;
-    if (prop && !prop.owner) {
+    if (prop && !prop.broken && !prop.owner) {
       bodyAt(prop, new THREE.Vector3(...prop.position));
       releaseDynamic(prop.body);
     }
@@ -619,14 +633,25 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
   function state() { return active ? { ...active.challenge.state, action: active.challenge.action,
     beats: active.challenge.beats, stage: active.stage, countdown: active.countdown,
     feedback: visuals.feedback() } : null; }
+  function removeTableware(id) {
+    if (id === 'plate') {
+      plated?.dispose();
+      plated = null;
+      foodPieces = [];
+      foodRemaining = false;
+      dateEating = null;
+    }
+    if (active && active.prop === props[id]) cancel();
+  }
   function diningState() { return dateEating ? { eating: true, elapsed: dateEating.elapsed } : { eating: false, elapsed: 0 }; }
   return { begin, tick, input, slash, axis, confirm, showTutorial, cancel, state, focus: () => focus.position,
-    prepareOrder, serveOrder, diningState, dispose() {
+    prepareOrder, orderTarget, serveOrder, removeTableware, diningState, dispose() {
       incoming?.dispose();
       plated?.dispose();
       servedDrink?.dispose();
+      servingDish.dispose();
       visuals.dispose();
     }, lastUsed: () => lastUsed,
-    objects: () => ['table', ...(props.cup.owner ? [] : ['cup']), ...(foodRemaining && !props.plate.owner ? ['food'] : [])],
+    objects: () => ['table', ...(props.cup.broken || props.cup.owner ? [] : ['cup']), ...(foodRemaining && !props.plate.broken && !props.plate.owner ? ['food'] : [])],
     feedback: () => lastFeedback };
 }

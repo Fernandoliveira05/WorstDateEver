@@ -679,8 +679,8 @@
       "file": "assets/sourced/picnic_basket.glb",
       "scene": "venue",
       "name": "Picnic_Basket",
-      "source": null,
-      "creator": "Grab3D / 3dassets.dev",
+      "source": "https://grab3d.com/models/food/picnic-basket/",
+      "creator": "Grab3D",
       "license": "cc0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "original": "public/assets/sourced/picnic_basket.glb",
@@ -688,15 +688,17 @@
         "embedded WebP textures converted to PNG for Unity glTFast",
         "scaled at runtime to scene dimensions"
       ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
+      "usage": "Worst Date Ever bedroom/date props and venue furniture",
+      "upstreamSha256": "c2caa2e52ef6f8edd90009ae39e1588e07c0602337761969ccd007e3a41c7b4e",
+      "runtimeCandidate": "assets/hand-qa/candidates/picnic_basket.glb"
     },
     {
       "id": "picnic_blanket",
       "file": "assets/sourced/picnic_blanket.glb",
       "scene": "venue",
       "name": "Picnic_Blanket",
-      "source": null,
-      "creator": "Grab3D / 3dassets.dev",
+      "source": "https://grab3d.com/models/props/picnic-blanket/",
+      "creator": "Grab3D",
       "license": "cc0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "original": "public/assets/sourced/picnic_blanket.glb",
@@ -704,15 +706,17 @@
         "embedded WebP textures converted to PNG for Unity glTFast",
         "scaled at runtime to scene dimensions"
       ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
+      "usage": "Worst Date Ever bedroom/date props and venue furniture",
+      "upstreamSha256": "6aadd41197628d2e59ec5944becf70af10bdc4bc5868abff6c26847168ad9987",
+      "runtimeCandidate": "assets/hand-qa/candidates/picnic_blanket.glb"
     },
     {
       "id": "picnic_kombucha",
       "file": "assets/sourced/picnic_kombucha.glb",
       "scene": "venue",
       "name": "Picnic_Kombucha",
-      "source": null,
-      "creator": "Grab3D / 3dassets.dev",
+      "source": "https://grab3d.com/models/food/juice-bottle/",
+      "creator": "Grab3D",
       "license": "cc0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "original": "public/assets/sourced/picnic_kombucha.glb",
@@ -720,15 +724,17 @@
         "embedded WebP textures converted to PNG for Unity glTFast",
         "scaled at runtime to scene dimensions"
       ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
+      "usage": "Worst Date Ever bedroom/date props and venue furniture",
+      "upstreamSha256": "18c4798e4dbf874a75a5b07a39aa6422f55b002cba3dde14b78b202327e9ef8e",
+      "runtimeCandidate": "assets/hand-qa/candidates/picnic_kombucha.glb"
     },
     {
       "id": "picnic_sandwich",
       "file": "assets/sourced/picnic_sandwich.glb",
       "scene": "venue",
       "name": "Picnic_Sandwich",
-      "source": null,
-      "creator": "Grab3D / 3dassets.dev",
+      "source": "https://grab3d.com/models/food/sandwich/",
+      "creator": "Grab3D",
       "license": "cc0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "original": "public/assets/sourced/picnic_sandwich.glb",
@@ -736,7 +742,9 @@
         "embedded WebP textures converted to PNG for Unity glTFast",
         "scaled at runtime to scene dimensions"
       ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
+      "usage": "Worst Date Ever bedroom/date props and venue furniture",
+      "upstreamSha256": "9c93bf82e3329986f98be21edeb7e9f428fe31d97a903ce88314796b8cec6f80",
+      "runtimeCandidate": "assets/hand-qa/candidates/picnic_sandwich.glb"
     },
     {
       "id": "pink-flowering-tree",
@@ -1033,6 +1041,370 @@
       "original": "downloads/fmHUuX9AS3.glb.br",
       "modifications": [],
       "usage": "rejected candidate"
+    },
+    {
+      "id": "sushi-shoji",
+      "name": "Shoji Wall",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/YQu7UD8YIS",
+      "sha256": "2fc664b34e3d207b2cc8dec41652e8d4f1d771e430c899494ba14118259315fc",
+      "file": "assets/sourced/sushi-shoji.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "sushi-wood-wall",
+      "name": "Red Wood Wall",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/fCt0206mzB",
+      "sha256": "75a7509ccde3ac02d71d15aad083106928ebfeed77406e8812cb2f3dca77efd7",
+      "file": "assets/sourced/sushi-wood-wall.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "sushi-shelf-wall",
+      "name": "Wall with Shelves",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/rdgWf2LkAR",
+      "sha256": "e4ce5b7ba1b106300d184a802319947fbb9338dfbee20bdd89da6b84e5cb6fb8",
+      "file": "assets/sourced/sushi-shelf-wall.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "sushi-door",
+      "name": "Japanese Door",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/t4otyljz8K",
+      "sha256": "e828c4bab8838b5d7eef983d19a6528ea8d31e60d018a19c9af3bcd7b404cbee",
+      "file": "assets/sourced/sushi-door.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "sushi-floor",
+      "name": "Wood Floor",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/Jw4zM0TcVo",
+      "sha256": "09969afdf0dbca357adb21aefb73eeb0a5de75decda12b53a8a1319fb080bc8c",
+      "file": "assets/sourced/sushi-floor.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "sushi-counter",
+      "name": "Counter Straight",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/zpURbFzEbv",
+      "sha256": "e0201e0aad0c0c83bd3ecbe41074b6105374654aa98a023dd8cbc1e1d9405a43",
+      "file": "assets/sourced/sushi-counter.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "sushi-stool",
+      "name": "Stool",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/ngWUQ7Dt9u",
+      "sha256": "d79a2ebb4cf45a3a621624215f720c0211ae82603fa4094df521815155b3ca25",
+      "file": "assets/sourced/sushi-stool.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "sushi-ramen",
+      "name": "Ramen",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/DTOzkHhvDK",
+      "sha256": "844bef68ca80d4409ccc04a587dce60239cb00dccfb23ca14875e5d85d71c494",
+      "file": "assets/sourced/sushi-ramen.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "sushi-onigiri",
+      "name": "Onigiri",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/VWPcsVqOiP",
+      "sha256": "0d8430657f9e7720c33e104445b0168eab9a760a31f4a76f49ff1a013171f9ff",
+      "file": "assets/sourced/sushi-onigiri.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "sushi-nigiri",
+      "name": "Salmon Nigiri",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/wM171KITJX",
+      "sha256": "0e621dabb0ede33f844adb5ae7d4aa7623ee1c4ed48d49738b8abc6c520b559c",
+      "file": "assets/sourced/sushi-nigiri.glb",
+      "scene": "sushi",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "wood-panel-door",
+      "name": "Wooden Door",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/P09FqyST04",
+      "sha256": "6912298166ea64411efd038cea9dab7ee4a62f540797f4c04669c235a95df253",
+      "file": "assets/sourced/wood-panel-door.glb",
+      "scene": "venue",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "venue-wall",
+      "name": "Wall",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/N8d0nkQGOn",
+      "sha256": "ab1bd3da739c892a1ebc5c842efd3c48817510ea1319b89d5b146be85a89f8a4",
+      "file": "assets/sourced/venue-wall.glb",
+      "scene": "venue",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "venue-window",
+      "name": "Wall Window Wide",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/Z9HQXeRxiZ",
+      "sha256": "a91c1a096a38b968ddcd5e1b1f7fec2379eebb6545c55520bc5585079735692f",
+      "file": "assets/sourced/venue-window.glb",
+      "scene": "venue",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "bistro-cabinet",
+      "name": "Kitchen Cabinet",
+      "creator": "Kay Lousberg",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/sS6Llv1TG5",
+      "sha256": "ba33852f01f8aaa1004922975764550c015417864573c79d59bee2b349c1c23b",
+      "file": "assets/sourced/bistro-cabinet.glb",
+      "scene": "venue",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "bistro-towel",
+      "name": "Paper Towel",
+      "creator": "Kay Lousberg",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/dg0I8qKqtT",
+      "sha256": "5a1258e1dab20f1487c4296dcd3d29b715518a3eb65bd973735b82fd9c6fa7c2",
+      "file": "assets/sourced/bistro-towel.glb",
+      "scene": "venue",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "bistro-sauce",
+      "name": "Ketchup",
+      "creator": "Kay Lousberg",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/7c70jKYWI3",
+      "sha256": "9599d7674056227d85366e6901ac469b14caa4bb617de36a483e34c67a99c79d",
+      "file": "assets/sourced/bistro-sauce.glb",
+      "scene": "venue",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "bistro-mustard",
+      "name": "Mustard Bottle",
+      "creator": "Kay Lousberg",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/ezqrnTpJyb",
+      "sha256": "51ef9f8aeb0b313c167e8b0a4b26004da15cc932dc67eb94ab4aa72be2d2dcdc",
+      "file": "assets/sourced/bistro-mustard.glb",
+      "scene": "venue",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "picnic-produce",
+      "name": "Crate of Tomatoes",
+      "creator": "Kay Lousberg",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/YrCZgQcpMN",
+      "sha256": "9db75968139a849b85382939ba62eaaa79966c1974dd3e974978e4959a2613ae",
+      "file": "assets/sourced/picnic-produce.glb",
+      "scene": "picnic",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "street-house-teal",
+      "name": "House",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/gAIES4rNfE",
+      "sha256": "87ae18ccddda830e8ad2091fae7323cb843597100e8d4876e42c9fb554314f9b",
+      "file": "assets/sourced/street-house-teal.glb",
+      "scene": "street",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "street-house-pair",
+      "name": "Two story house",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/hmXhiLDf8D",
+      "sha256": "ebdd5f55ed834bff60f043258ff32d5f9edb60c11753047c6cefcbfff9b895f9",
+      "file": "assets/sourced/street-house-pair.glb",
+      "scene": "street",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "street-shop-wide",
+      "name": "Small Building",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/t9j9Lof5ul",
+      "sha256": "3948f8dedc972be9c83917c2565eb63f6d5ee10541e606e496873e4202b311df",
+      "file": "assets/sourced/street-shop-wide.glb",
+      "scene": "street",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "street-shop-corner",
+      "name": "Small Building",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/QjL4Fo9dU9",
+      "sha256": "089b251fd12c2a892fbcc8134f9ee0c7d24afd336defa6784e113c17231a9ed9",
+      "file": "assets/sourced/street-shop-corner.glb",
+      "scene": "street",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "bedroom-fan",
+      "name": "Ceiling Fan",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/6UCDIZTNn3",
+      "sha256": "ec10b125696367f2178589d5b784c764622840da2157084d7bbd8931ecadf83d",
+      "file": "assets/sourced/bedroom-fan.glb",
+      "scene": "bedroom",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "bedroom-headphones",
+      "name": "Headphones",
+      "creator": "CreativeTrio",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/PSsWSIAYIL",
+      "sha256": "8b34489472f7c23795d9e286ade2996c7f7e602f643a58ef3af20dbe4d73e75c",
+      "file": "assets/sourced/bedroom-headphones.glb",
+      "scene": "bedroom",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "bedroom-shelf-plant",
+      "name": "Plant Small",
+      "creator": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/4f6vwL8vo9",
+      "sha256": "b856d5a38a8343ec7dc43921dfcc49af8614afbb91d16ef0a18d7ca99a26801c",
+      "file": "assets/sourced/bedroom-shelf-plant.glb",
+      "scene": "bedroom",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
+    },
+    {
+      "id": "venue-tile-floor",
+      "name": "Tile Floor",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://poly.pizza/m/62HS0TUrVx",
+      "sha256": "f05cf9232919b060e47376a2057a28934f311d832dcf72110f168f9f2a84f96a",
+      "file": "assets/sourced/venue-tile-floor.glb",
+      "scene": "venue",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": [
+        "Fit to meter-scale scene bounds at runtime"
+      ]
     }
   ]
 }

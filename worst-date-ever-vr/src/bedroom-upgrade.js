@@ -1,3 +1,4 @@
+import { fitSourced } from './date/sourced.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { applySurfaceTexture } from './bedroom-style.js';
 import { addBedroomProps } from './bedroom-props.js';
@@ -40,7 +41,7 @@ function trimExport(THREE, root) {
   });
 }
 
-export function upgradeBedroom(THREE, root, original, node) {
+export function upgradeBedroom(THREE, root, original, node, imported = {}) {
   const group = new THREE.Group();
   group.name = 'Ventilador, quadros e corredor';
   root.add(group);
@@ -100,25 +101,45 @@ export function upgradeBedroom(THREE, root, original, node) {
     });
   }
 
-  const additions = addBedroomProps(THREE, group, data, { fabricTexture, woodTexture });
+  const additions = addBedroomProps(THREE, group, data, { fabricTexture, woodTexture, headphones: imported['bedroom-headphones'] });
   const fan = new THREE.Group();
   fan.position.set(.33, 2.70, -.42);
   group.add(fan);
-  cylinder(fan, .11, .07, [0, .145, 0], black);
-  cylinder(fan, .024, .15, [0, .045, 0], brass);
   const rotor = new THREE.Group();
+  rotor.name = 'Pás do ventilador';
   fan.add(rotor);
-  cylinder(rotor, .135, .12, [0, -.075, 0], black);
-  cylinder(fan, .095, .045, [0, -.151, 0], brass);
-  cylinder(fan, .035, .032, [.082, -.163, 0], brass);
-  cylinder(fan, .016, .036, [.10, -.184, 0], brass);
-  for (let i = 0; i < 4; i++) {
-    const arm = new THREE.Group();
-    arm.rotation.y = i * Math.PI / 2;
-    rotor.add(arm);
-    box(arm, [.105, .022, .18], [0, -.064, .16], brass);
-    const blade = shape(arm, new RoundedBoxGeometry(.155, .023, .41, 3, .011), walnut, [0, -.074, .37]);
-    blade.rotation.z = .09;
+  if (imported['bedroom-fan']) {
+    const model = imported['bedroom-fan'].clone(true);
+    model.userData.sourcedModel = 'bedroom-fan';
+    model.scale.setScalar(2.08);
+    model.position.y = .145;
+    fan.add(model);
+    const blades = [];
+    model.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      mesh.geometry.computeBoundingBox();
+      const { min, max } = mesh.geometry.boundingBox;
+      if (max.x - min.x > .32) blades.push(mesh);
+      mesh.castShadow = mesh.receiveShadow = true;
+    });
+    fan.updateWorldMatrix(true, true);
+    for (const blade of blades) rotor.attach(blade);
+    cylinder(fan, .014, .095, [.10, -.151, 0], brass);
+  } else {
+    cylinder(fan, .11, .07, [0, .145, 0], black);
+    cylinder(fan, .024, .15, [0, .045, 0], brass);
+    cylinder(rotor, .135, .12, [0, -.075, 0], black);
+    cylinder(fan, .095, .045, [0, -.151, 0], brass);
+    cylinder(fan, .035, .032, [.082, -.163, 0], brass);
+    cylinder(fan, .016, .036, [.10, -.184, 0], brass);
+    for (let i = 0; i < 4; i++) {
+      const arm = new THREE.Group();
+      arm.rotation.y = i * Math.PI / 2;
+      rotor.add(arm);
+      box(arm, [.105, .022, .18], [0, -.064, .16], brass);
+      const blade = shape(arm, new RoundedBoxGeometry(.155, .023, .41, 3, .011), walnut, [0, -.074, .37]);
+      blade.rotation.z = .09;
+    }
   }
   const pull = data.pulls.find(item => item.cord);
   if (pull) {
@@ -211,11 +232,28 @@ export function upgradeBedroom(THREE, root, original, node) {
     for (const [index, x] of doors.entries()) {
       const xOffset = x - (side < 0 ? .35 : 0);
       box(corridor, [.93, 2.18, .057], [xOffset, 1.091, doorZ - side * .014], trim);
-      const door = box(corridor, [.81, 2.03, .063], [xOffset, 1.028, doorZ - side * .044], darkDoor);
-      if (index === 2 && side === 1) door.rotation.y = -.14;
-      for (const y of [.57, 1.46])
-        box(door, [.60, .63, .025], [0, y - 1.028, -side * .035], inset);
-      const handle = shape(door, new THREE.SphereGeometry(.025, 10, 8), iron, [.29, -.041, -side * .061]);
+      const leaf = new THREE.Group();
+      leaf.position.set(xOffset, 1.028, doorZ - side * .044);
+      if (index === 2 && side === 1) leaf.rotation.y = -.14;
+      corridor.add(leaf);
+      const door = fitSourced(THREE, imported['wood-panel-door'], [.81, 2.03, .105], [0, 0, 0],
+        [0, -side * Math.PI / 2, 0]);
+      if (door) {
+        const finish = interior(0x473b36, .96);
+        door.traverse(mesh => {
+          if (!mesh.isMesh) return;
+          mesh.layers.enable(27);
+          if (/^handle(?:_|$)/i.test(mesh.name)) mesh.visible = false;
+          finish.map ??= mesh.material.map;
+          mesh.material = finish;
+        });
+        leaf.add(door);
+      } else {
+        box(leaf, [.81, 2.03, .063], [0, 0, 0], darkDoor);
+        for (const y of [.57, 1.46])
+          box(leaf, [.60, .63, .025], [0, y - 1.028, -side * .035], inset);
+      }
+      const handle = shape(leaf, new THREE.SphereGeometry(.025, 10, 8), iron, [.29, -.041, -side * .066]);
       handle.name = 'Maçaneta do corredor';
       handle.userData.lockedDoorSide = -side;
       lockedHandles.push(handle);

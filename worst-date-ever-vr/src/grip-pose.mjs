@@ -336,7 +336,7 @@ export function authoredGrip(THREE, body, zones, contact, from, basis, side, sec
       anchor.addScaledVector(backward, THREE.MathUtils.clamp(local.clone().sub(anchor).dot(backward), low, .56));
     }
     const priority = Number(entry.priority) || 0;
-    const rank = anchor.distanceToSquared(local) + (1 - alignment) * .008 - priority;
+    const rank = anchor.distanceToSquared(local) + (1 - alignment) * (entry.approach_weight ?? .008) - priority;
     if (rank >= score) continue;
     const wristBack = new THREE.Vector3(0, 0, 1).applyQuaternion(basis).applyQuaternion(inverse);
     const soft = entry.finger_pose === 'soft_pinch';

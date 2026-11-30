@@ -140,6 +140,7 @@ namespace WorstDateEver
             chime = DateSound("Chime", 698, 497, .23f);
             sound = DateSound("Tableware", 444, 185, .18f);
             murmur = DateSound("Conversation murmur", 140, 105, .27f);
+            gameObject.AddComponent<FirstDateMusic>().Play(story.Venue.id);
             StartCoroutine(Cut(true));
         }
 

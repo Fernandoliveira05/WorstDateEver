@@ -1,3 +1,4 @@
+import { fitSourced } from './date/sourced.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { applySurfaceTexture, bedroomPalette } from './bedroom-style.js';
 import { crossesButtonFace } from './scene-objects.js';
@@ -158,12 +159,16 @@ export function addBedroomProps(THREE, room, data, finishes) {
   ]);
 
   const headphones = root('desk-headphones', [1.431, 1.035, 3.160]);
-  const band = new THREE.TorusGeometry(.074, .009, 10, 32, Math.PI);
-  add(headphones, band, plum, [0, .057, 0]);
-  for (const side of [-1, 1]) {
-    box(headphones, [.045, .077, .066], [side * .070, .048, 0], plum, .018);
-    box(headphones, [.025, .065, .059], [side * .049, .048, 0], rose, .012);
-    box(headphones, [.014, .046, .033], [side * .087, .049, 0], brass, .005);
+  const fittedHeadphones = fitSourced(THREE, finishes.headphones, [.18, .132, .072], [0, .067, 0]);
+  if (fittedHeadphones) headphones.add(fittedHeadphones);
+  else {
+    const band = new THREE.TorusGeometry(.074, .009, 10, 32, Math.PI);
+    add(headphones, band, plum, [0, .057, 0]);
+    for (const side of [-1, 1]) {
+      box(headphones, [.045, .077, .066], [side * .070, .048, 0], plum, .018);
+      box(headphones, [.025, .065, .059], [side * .049, .048, 0], rose, .012);
+      box(headphones, [.014, .046, .033], [side * .087, .049, 0], brass, .005);
+    }
   }
   loose(headphones, 'Fones de ouvido', .21, [
     collider([.171, .027, .029], [0, .120, 0]),

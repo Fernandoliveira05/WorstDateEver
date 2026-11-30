@@ -1,5 +1,6 @@
 export function createNpcAnimation(THREE, actor, bones) {
-  const overlays = [bones.Head, bones.Jaw, bones.Spine, bones.Chest,
+  const overlays = [bones.Head, bones.Jaw, bones.Abdomen, bones.Torso, bones.Spine, bones.Chest,
+    bones.WristL, bones.WristR,
     bones.UpperArmL, bones.UpperArmR, bones.LowerArmL, bones.LowerArmR]
     .filter(Boolean).map(bone => [bone, bone.quaternion.clone()]);
   let saved = false;
@@ -141,5 +142,42 @@ export function createNpcAnimation(THREE, actor, bones) {
     }
   }
 
-  return { reset, gesture, dance, mood };
+  function reach(side, point, blend = 1) {
+    capture();
+    poseArm(side, point, blend);
+  }
+
+  function lean(amount) {
+    capture();
+    if (!amount) return;
+    const axis = new THREE.Vector3(1, 0, 0).applyQuaternion(actor.getWorldQuaternion(new THREE.Quaternion()));
+    const torso = bones.Abdomen && bones.Torso
+      ? [[bones.Abdomen, .52], [bones.Torso, .35], [bones.Chest, .13]]
+      : [[bones.Spine, .55], [bones.Chest, bones.Spine ? .45 : 1]];
+    for (const [bone, weight] of torso) {
+      if (!bone) continue;
+      const parentRotation = bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+      const localAxis = axis.clone().applyQuaternion(parentRotation).normalize();
+      bone.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(localAxis, amount * weight));
+      bone.updateWorldMatrix(true, true);
+    }
+  }
+
+  function alignHand(side, direction, normal, blend = 1) {
+    const wrist = bones['Wrist' + side], middle = bones['Middle2' + side];
+    const index = bones['Index2' + side], pinky = bones['Pinky2' + side];
+    if (!wrist || !middle || !index || !pinky || !blend) return;
+    capture();
+    aim(wrist, middle, direction, blend);
+    const handAxis = middle.getWorldPosition(new THREE.Vector3()).sub(wrist.getWorldPosition(new THREE.Vector3())).normalize();
+    const across = index.getWorldPosition(new THREE.Vector3()).sub(pinky.getWorldPosition(new THREE.Vector3()));
+    across.addScaledVector(handAxis, -across.dot(handAxis)).normalize();
+    const flat = new THREE.Vector3().crossVectors(handAxis, normal).normalize();
+    if (side === 'R') flat.negate();
+    const roll = Math.atan2(new THREE.Vector3().crossVectors(across, flat).dot(handAxis), across.dot(flat));
+    const localAxis = handAxis.applyQuaternion(wrist.getWorldQuaternion(new THREE.Quaternion()).invert());
+    wrist.rotateOnAxis(localAxis, roll * blend);
+  }
+
+  return { reset, gesture, dance, mood, reach, lean, alignHand };
 }

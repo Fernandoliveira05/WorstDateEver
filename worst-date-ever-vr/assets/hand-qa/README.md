@@ -38,7 +38,7 @@ The A-Frame baseline joins all 265 catalog IDs with the interaction matrix, runt
 | Atmosphere and transitions | 8 | 0 | 5 | 2 | 1 |
 | **Total** | **265** | **5** | **35** | **65** | **160** |
 
-The current sushi, bistro and barzinho dates share an interior layout and borrow the same bedroom mug, plate and notebook. The sushi chopsticks are decorative. Park scenery uses geometry assembled at runtime. The city mappings refer to the backdrop seen from the bedroom. A runtime mapping records presence only. The original five benchmark candidates have independent `REWORK` reports. Required live captures, physical Quest 3 verification and human sign-off remain open.
+The table records the earlier benchmark baseline. The [current WebXR art review](../../docs/webxr-art-audit.md) documents the newer runtime replacements for the bedroom, park, venue interiors, and city backdrop. A runtime mapping records presence only. The original five benchmark candidates have independent `REWORK` reports. Required live captures, physical Quest 3 verification and human sign-off remain open.
 
 ## Grip and style rework evidence
 

@@ -1,3 +1,4 @@
+import { fitSourced } from './date/sourced.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export const bedroomPalette = Object.freeze({
@@ -132,7 +133,7 @@ export function styleBedroom(THREE, root, data, node) {
   node('wde_78')?.traverse(mesh => tint(mesh, 0xe9d5b3, .44));
 }
 
-export function addBedAndShelf(THREE, root, data) {
+export function addBedAndShelf(THREE, root, data, shelfPlant) {
   const p = bedroomPalette;
   const surfaces = bedroomTextures(root);
   const objects = [];
@@ -236,28 +237,32 @@ export function addBedAndShelf(THREE, root, data) {
   plant.position.set(.265, .028, .014);
   shelf.add(plant);
   loose(plant, 'shelf-plant', 'Vaso de planta', .37, collider([.133, .109, .133], [0, .0545, 0]));
-  add(plant, new THREE.CylinderGeometry(.072, .053, .104, 20), [0, .052, 0], p.clay);
-  const rim = add(plant, new THREE.TorusGeometry(.068, .006, 6, 20), [0, .102, 0], 0xce8d67);
-  rim.rotation.x = Math.PI / 2;
-  add(plant, new THREE.CylinderGeometry(.063, .063, .008, 20), [0, .1, 0], p.oak);
-  const leafShape = new THREE.Shape();
-  leafShape.moveTo(0, -.045);
-  leafShape.bezierCurveTo(-.064, .004, -.037, .072, 0, .03);
-  leafShape.bezierCurveTo(.037, .072, .064, .004, 0, -.045);
-  const leafGeometry = new THREE.ShapeGeometry(leafShape, 6);
-  for (const color of [p.olive, 0x899645, 0xa4a554]) material(color).side = THREE.DoubleSide;
-  for (let stem = 0; stem < 4; stem++) {
-    const angle = stem * 2 * Math.PI / 4;
-    const curve = new THREE.CubicBezierCurve3(
-      new THREE.Vector3(0, .104, 0), new THREE.Vector3(Math.sin(angle) * .105, .277, Math.cos(angle) * .123),
-      new THREE.Vector3(Math.sin(angle) * .128, .225, Math.cos(angle) * .125),
-      new THREE.Vector3(Math.sin(angle) * .156, Math.sin(angle) > .8 ? -.14 : .14, Math.cos(angle) * .14));
-    add(plant, new THREE.TubeGeometry(curve, 8, .0025, 4, false), [0, 0, 0], p.olive);
-    for (let i = 0; i < 4; i++) {
-      const v = curve.getPoint(.34 + i * .207);
-      const leaf = add(plant, leafGeometry, v.toArray(), [p.olive, 0x899645, 0xa4a554][(i + stem) % 3]);
-      leaf.rotation.set((i % 2 ? -.46 : .38), angle + .36, i % 2 ? .62 : -.59);
-      leaf.scale.setScalar(1.04 - i * .095);
+  const fittedPlant = fitSourced(THREE, shelfPlant, [.135, .23, .135], [0, .115, 0]);
+  if (fittedPlant) plant.add(fittedPlant);
+  else {
+    add(plant, new THREE.CylinderGeometry(.072, .053, .104, 20), [0, .052, 0], p.clay);
+    const rim = add(plant, new THREE.TorusGeometry(.068, .006, 6, 20), [0, .102, 0], 0xce8d67);
+    rim.rotation.x = Math.PI / 2;
+    add(plant, new THREE.CylinderGeometry(.063, .063, .008, 20), [0, .1, 0], p.oak);
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0, -.045);
+    leafShape.bezierCurveTo(-.064, .004, -.037, .072, 0, .03);
+    leafShape.bezierCurveTo(.037, .072, .064, .004, 0, -.045);
+    const leafGeometry = new THREE.ShapeGeometry(leafShape, 6);
+    for (const color of [p.olive, 0x899645, 0xa4a554]) material(color).side = THREE.DoubleSide;
+    for (let stem = 0; stem < 4; stem++) {
+      const angle = stem * 2 * Math.PI / 4;
+      const curve = new THREE.CubicBezierCurve3(
+        new THREE.Vector3(0, .104, 0), new THREE.Vector3(Math.sin(angle) * .105, .277, Math.cos(angle) * .123),
+        new THREE.Vector3(Math.sin(angle) * .128, .225, Math.cos(angle) * .125),
+        new THREE.Vector3(Math.sin(angle) * .156, Math.sin(angle) > .8 ? -.14 : .14, Math.cos(angle) * .14));
+      add(plant, new THREE.TubeGeometry(curve, 8, .0025, 4, false), [0, 0, 0], p.olive);
+      for (let i = 0; i < 4; i++) {
+        const v = curve.getPoint(.34 + i * .207);
+        const leaf = add(plant, leafGeometry, v.toArray(), [p.olive, 0x899645, 0xa4a554][(i + stem) % 3]);
+        leaf.rotation.set((i % 2 ? -.46 : .38), angle + .36, i % 2 ? .62 : -.59);
+        leaf.scale.setScalar(1.04 - i * .095);
+      }
     }
   }
   return objects;

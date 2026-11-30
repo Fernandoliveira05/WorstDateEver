@@ -11,6 +11,9 @@ export function loadSourced(id) {
     cache.set(id, loader.loadAsync(sourcedUrl(id)).then(gltf => {
       gltf.scene.name = id;
       return gltf.scene;
+    }).catch(error => {
+      cache.delete(id);
+      throw error;
     }));
   }
   return cache.get(id);
@@ -27,26 +30,25 @@ export async function loadSourcedSet(ids) {
 /** Clone and fit a sourced GLB inside a metre-sized box, centred at position. */
 export function fitSourced(THREE, source, size, position, rotation = [0, 0, 0]) {
   if (!source) return null;
-  const model = source.clone(true);
-  model.rotation.set(...rotation);
-  model.updateMatrixWorld(true);
-  const first = new THREE.Box3().setFromObject(model);
+  const fitted = new THREE.Group();
+  fitted.name = source.name;
+  fitted.userData.sourcedModel = source.name;
+  const visual = source.clone(true);
+  visual.rotation.set(...rotation);
+  fitted.add(visual);
+  fitted.updateMatrixWorld(true);
+  const first = new THREE.Box3().setFromObject(visual, true);
+  if (first.isEmpty()) return null;
   const extent = first.getSize(new THREE.Vector3());
-  model.scale.multiply(new THREE.Vector3(
-    size[0] / Math.max(.0001, extent.x),
-    size[1] / Math.max(.0001, extent.y),
-    size[2] / Math.max(.0001, extent.z)));
-  model.updateMatrixWorld(true);
-  const fitted = new THREE.Box3().setFromObject(model);
-  const centre = fitted.getCenter(new THREE.Vector3());
-  model.position.add(new THREE.Vector3(position[0] - centre.x, position[1] - centre.y,
-    position[2] - centre.z));
-  model.traverse(object => {
+  visual.position.sub(first.getCenter(new THREE.Vector3()));
+  fitted.scale.set(...size.map((value, axis) => value / Math.max(.0001, extent.getComponent(axis))));
+  fitted.position.fromArray(position);
+  fitted.traverse(object => {
     if (!object.isMesh) return;
     object.castShadow = true;
     object.receiveShadow = true;
   });
-  return model;
+  return fitted;
 }
 
 export const VENUE_MODELS = {
@@ -62,4 +64,4 @@ export const VENUE_MODELS = {
 
 export const PARK_MODELS = ['green-canopy-tree', 'pink-flowering-tree', 'park-bench', 'market-stand',
   'street-lamp', 'flower-patch', 'mushrooms', 'trash-bin', 'bike-rack', 'park-sign',
-  'tree-planter', 'hedge', 'bush', 'grass-clump'];
+  'tree-planter', 'hedge', 'bush', 'grass-clump', 'wood-panel-door', 'bar-bottle', 'picnic-produce'];
