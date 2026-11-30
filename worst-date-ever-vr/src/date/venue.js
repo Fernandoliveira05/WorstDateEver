@@ -68,7 +68,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const tableModel = models[tableId], chairModel = models[chairId];
   const bottleModel = models['bar-bottle'], plantModel = models['bedroom-shelf-plant'], jukeboxModel = models.jukebox;
   const speech = createNpcSpeech(persona.id);
-  const music = createVenueMusic(venue.id, { reduced: reducedEffects() });
+  const music = createVenueMusic(venue.sceneVariant ?? venue.id, { reduced: reducedEffects() });
   let musicStarted = false;
   const unlockMusic = () => music.start();
   if (typeof window !== 'undefined') window.addEventListener('pointerdown', unlockMusic, { passive: true });
