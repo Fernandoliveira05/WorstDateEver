@@ -102,11 +102,26 @@ export function muscleAngularError(current, target, outAxis = new CANNON.Vec3())
   return quaternionWorldError(current, target, outAxis);
 }
 
-function impactSeverity(impulse, entry) {
+function impactSeverity(impulse, entry, direction = null, point = null) {
   // A light head/arm is easier to compromise than a heavy chest. The physical
-  // displacement still comes from the actual impulse and body inertia; this
-  // factor only gates the muscle/state response.
-  return Math.max(0, impulse) * Math.sqrt(8 / Math.max(1, entry.body.mass));
+  // displacement still comes from the actual impulse vector and body inertia;
+  // this factor only gates the muscle/state response. Horizontal impulses are
+  // more destabilising than pure vertical ones, and an off-centre contact adds
+  // a bounded lever term.
+  let severity = Math.max(0, impulse) * Math.sqrt(8 / Math.max(1, entry.body.mass));
+  if (!direction) return severity;
+  const length = Math.hypot(direction.x, direction.y, direction.z);
+  if (length < 1e-6) return severity;
+  const horizontal = Math.hypot(direction.x, direction.z) / length;
+  severity *= .60 + .40 * horizontal;
+  if (point) {
+    const dx = point.x - entry.body.position.x;
+    const dy = point.y - entry.body.position.y;
+    const dz = point.z - entry.body.position.z;
+    const lever = Math.hypot(dx, dy, dz);
+    severity *= 1 + Math.min(.35, lever * .70);
+  }
+  return severity;
 }
 
 export function createRagdollRig(THREE, {
@@ -368,8 +383,11 @@ export function createRagdollRig(THREE, {
     if (rig.lastCollisionKey === key) return;
     rig.lastCollisionKey = key;
     const point = other.position.clone();
+    const relative = other.velocity.vsub(entry.body.velocity);
+    const direction = relative.length() > .01 ? relative.unit() :
+      entry.body.position.vsub(other.position).unit();
     applyPhysicalImpact(rig, entry, impulse, point, prop ? 'object' : 'hand',
-      prop?.body?.mass ?? otherMass, other);
+      prop?.body?.mass ?? otherMass, other, direction);
   }
 
   function updateReference() {
@@ -676,9 +694,10 @@ export function createRagdollRig(THREE, {
     state.debug?.stateChanged(state);
   }
 
-  function applyPhysicalImpact(rig, entry, impulse, point, source, sourceMass, other) {
+  function applyPhysicalImpact(rig, entry, impulse, point, source, sourceMass, other,
+    direction = null) {
     for (const bodyEntry of rig.entries) bodyEntry.body.wakeUp();
-    const severity = impactSeverity(impulse, entry);
+    const severity = impactSeverity(impulse, entry, direction, point);
     rig.totalImpulse += impulse;
     rig.lastImpact = { at: world.time, body: entry.key, impulse, severity, source,
       point: point.clone() };
@@ -690,7 +709,7 @@ export function createRagdollRig(THREE, {
     if (strong) enterState('ragdoll');
     else if (stagger && rig.state !== 'ragdoll') enterState('staggering');
     else if (partial && rig.state !== 'ragdoll' && rig.state !== 'staggering') enterState('partial');
-    onImpact({ rig, entry, impulse, severity, point, source, sourceMass, other });
+    onImpact({ rig, entry, impulse, severity, point, direction, source, sourceMass, other });
     state.debug?.impact(entry, severity, point, source);
   }
 
@@ -710,7 +729,8 @@ export function createRagdollRig(THREE, {
       impulse.z ?? impulse[2] ?? 0);
     const impulseObject = new CANNON.Vec3(impulse.x ?? impulse[0] ?? 0,
       impulse.y ?? impulse[1] ?? 0, impulse.z ?? impulse[2] ?? 0);
-    const severity = impactSeverity(impulseObject.length(), entry);
+    const severity = impactSeverity(impulseObject.length(), entry,
+      impulseObject.unit(), point);
     const strong = severity > RAGDOLL_LIMITS.ragdollImpulse;
     const stagger = severity > RAGDOLL_LIMITS.staggerImpulse;
     if (severity > RAGDOLL_LIMITS.partialImpulse) {

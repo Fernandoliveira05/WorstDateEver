@@ -164,13 +164,35 @@ does not decide the pose. Once the rig exists, the solver transfers momentum
 and the target body’s mass/inertia determines the result. The state gate is
 target-mass aware:
 
-`severity = impulse * sqrt(8 kg / targetBodyMass)`
+`severity = impulse * sqrt(8 kg / targetBodyMass) * (0.60 + 0.40 * horizontalFraction) * leverFactor`
 
 so a head or arm impact is more compromising than the same impulse on the
-chest. A light thrown glass may leave the actor staggering; a hand punch or a
-heavier/faster object can start the full ragdoll. The route stays frozen while
-the actor is physical, so recovery happens at the impact location instead of
-snapping back onto the old path.
+chest, horizontal/diagonal impulses are more destabilising than pure vertical
+ones, and an off-centre contact adds a bounded lever term. A light thrown glass
+may leave the actor staggering; a hand punch or a heavier/faster object can
+start the full ragdoll. The route stays frozen while the actor is physical, so
+recovery happens at the impact location instead of snapping back onto the old
+path.
+
+## Self-collision
+
+The previous version disabled same-rig collisions globally to keep the solver
+quiet, which allowed limbs to pass through the torso in a ragdoll. That global
+filter is gone.
+
+- **Active/seated:** same-rig pairs are skipped because the authored reference
+  pose already occupies the chair and the solver would fight the reference.
+- **Partial/staggering/ragdoll/recovery:** non-adjacent body parts collide.
+  Arms, hands, head, legs and feet cannot merge into the torso or each other.
+- Directly jointed parts keep `collideConnected = false` at the socket, and
+  shoulder/hip cylinder colliders are shifted slightly distally. Socket overlap
+  at the joint is intentional; it avoids a constant separation impulse.
+- The fall/walking videos are rendered with self-collision active in the
+  knocked-over state.
+
+The collision shapes are simplified primitives, so a fully extreme fold can
+still show a small socket overlap; it is no longer the case that an entire arm
+or leg can pass through the body.
 
 ## Impact transfer
 
@@ -188,7 +210,9 @@ snapping back onto the old path.
 The solver transfers momentum from the proxy to the NPC. No manual impulse is
 added after the collision. Sustained contact keeps pushing for as long as the
 hand target keeps moving. The proxy has no collision with props or the room, so
-it cannot destabilize held items.
+it cannot destabilize held items. The contact normal, incoming velocity and
+contact point determine the linear/angular response; the same force applied
+from the other side moves the body the other way.
 
 ### Props
 
@@ -270,6 +294,7 @@ velocity arrows, state, muscle strength, instability and root displacement.
 - [Acceptance JSON](evidence/ragdoll/acceptance.json)
 - [Impulse results](evidence/ragdoll/impulse-results.json)
 - [Object results](evidence/ragdoll/object-results.json)
+- [Direction results](evidence/ragdoll/direction-results.json)
 
 ## Acceptance results
 
@@ -284,6 +309,7 @@ velocity arrows, state, muscle strength, instability and root displacement.
 | G — sustained push | 30-frame hand servo push moves the chest 0.068 m and head 0.125 m; state passes through `staggering`/`ragdoll`. |
 | H — seated reaction | Three 55 N·s pelvis shoves move the pelvis off the seat (x −0.01 → 0.30 m, y 0.62 → 0.53 m) and drop the head from 1.13 m to 0.44 m; the video shows the full floor fall and recovery. |
 | P — walking activation | Walking date at `seating`, no rig. A hand punch creates the rig before the solver step and sets `ragdoll`; hand event impulse 14.78 (chest). A thrown 0.31 kg bottle creates the same rig but only `staggering` (1.60 impulse). |
+| Q — force vector | Horizontal 4 N·s chest → `ragdoll`, immediate +0.5 m/s x; downward 4 → `staggering`, −0.5 m/s y; upward 4 → `staggering`, +0.5 m/s y; diagonal 3/−2 → `ragdoll`, +0.38/−0.25 m/s. The state gate is direction/lever aware; the physical motion follows the vector. |
 | I — object mass | 0.16 kg glass → impulse 0.926, `partial`; 0.31 kg bottle → impulse 1.761, `staggering`; head angular speed 5.08 vs 5.88 rad/s. |
 | J — accumulated instability | Repeated shoves produce progressive pelvis/head displacement instead of resetting; video shows a multi-hit fall. |
 | K — environment | Fall sequence minimum body heights: pelvis 0.11 m, chest 0.41 m, head 0.52 m. No body passes below the floor (`< −0.05 m`); the chair/floor collide. |
@@ -330,6 +356,7 @@ velocity arrows, state, muscle strength, instability and root displacement.
   physical bodies for exact collider alignment; extreme constraint stress can
   stretch a limb a few centimetres. This is the trade-off chosen to prevent
   feet/hands from drifting away from their colliders.
+- **Self-collision is state-gated.** Active/seated poses skip same-rig collision to avoid fighting the authored reference; displaced/ragdoll states enable non-adjacent self-collision. Directly jointed sockets still overlap intentionally. The simplified primitive colliders can show a small socket overlap in extreme folds.
 - **Explicit limb grabbing is not bound.** Sustained pushing and dragging
   through the dynamic hand proxy work; a dedicated “grab the forearm with a
   temporary constraint” action is not exposed by the current input scheme.

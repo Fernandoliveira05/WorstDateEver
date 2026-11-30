@@ -12,6 +12,7 @@ Run from the project root.
 node tools/npc-qa/acceptance.mjs   # A/B/C/D/E/F/G/H/J/K/L/N/O -> docs/evidence/ragdoll/acceptance.json
 node tools/npc-qa/impulse.mjs      # clean directional/off-centre/limb numbers
 node tools/npc-qa/object.mjs       # light vs heavy prop impact
+node tools/npc-qa/direction.mjs    # horizontal / vertical / diagonal force response
 node tools/npc-qa/video.mjs fall   # frame sequence -> docs/evidence/ragdoll/fall
 node tools/npc-qa/video.mjs gravity
 node tools/npc-qa/video.mjs push

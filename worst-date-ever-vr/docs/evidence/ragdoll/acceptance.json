@@ -380,5 +380,60 @@
     },
     "severityRule": "impulse * sqrt(8 / targetBodyMass)",
     "source": "sensor activation run + walking.mp4"
+  },
+  "Q_force_vector": {
+    "horizontal": {
+      "state": "ragdoll",
+      "immediateVelocity": [
+        0.5,
+        0,
+        0
+      ],
+      "chestDelta": [
+        0.022,
+        -0.031,
+        -0.004
+      ]
+    },
+    "down": {
+      "state": "staggering",
+      "immediateVelocity": [
+        0,
+        -0.5,
+        0
+      ],
+      "chestDelta": [
+        0.004,
+        -0.001,
+        -0.006
+      ]
+    },
+    "up": {
+      "state": "staggering",
+      "immediateVelocity": [
+        0,
+        0.5,
+        0
+      ],
+      "chestDelta": [
+        0.007,
+        0.001,
+        -0.011
+      ]
+    },
+    "diagonal": {
+      "state": "ragdoll",
+      "immediateVelocity": [
+        0.38,
+        -0.25,
+        0
+      ],
+      "chestDelta": [
+        0.018,
+        -0.037,
+        -0.004
+      ]
+    },
+    "source": "direction-results.json"
   }
 }
