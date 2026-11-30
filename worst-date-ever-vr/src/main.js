@@ -1389,11 +1389,15 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       teleport.tick(delta);
       if (!handStatusShown && elapsed - vrEnteredAt > 2.2) {
         handStatusShown = true;
+        const session = scene.xrSession ?? scene.renderer?.xr?.getSession?.();
+        const features = session?.enabledFeatures ?? [];
         const handSources = Array.from(xrSources()).filter(source => source.hand);
-        const tracked = handPose.getHand('left').active || handPose.getHand('right').active;
+        const left = handPose.getHand('left');
+        const right = handPose.getHand('right');
+        const tracked = left.active || right.active;
         show(tracked ? 'Mãos rastreadas: os dedos devem acompanhar sua mão.' :
-          handSources.length ? 'Mãos detectadas, mas sem poses de juntas. Verifique o rastreamento de mãos do Quest.' :
-          'Nenhuma mão rastreada. Ative o rastreamento de mãos e afaste os controles.', 8);
+          `Mãos ${features.includes('hand-tracking') ? 'habilitadas' : 'desabilitadas'}; ` +
+          `fontes ${handSources.length}; juntas L${left.jointCount} R${right.jointCount}.`, 10);
       }
       const gaze = menu.gaze(viewer(), hasXRPointer(), delta);
       menu.hover(menuHover ?? gaze);
