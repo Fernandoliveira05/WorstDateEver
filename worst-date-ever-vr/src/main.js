@@ -761,46 +761,21 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   let controllerButtons;
   const xrConnections = new Map();
-  const xrHandSpaces = new Map();
   function trackControllerSpaces() {
     for (let i = 0; i < 2; i++) {
       const pointer = scene.renderer.xr.getController(i);
       const grip = scene.renderer.xr.getControllerGrip(i);
-      const hand = scene.renderer.xr.getHand(i);
-      rig.object3D.add(pointer, grip, hand);
+      rig.object3D.add(pointer, grip);
       pointer.addEventListener('connected', ({ data }) => {
-        if (!data?.handedness) return;
-        if (data.hand) xrHandSpaces.set(data.handedness, hand);
-        else xrConnections.set(data.handedness, { source: data, pointer, grip });
+        if (data?.handedness && !data.hand) xrConnections.set(data.handedness, { source: data, pointer, grip });
       });
       pointer.addEventListener('disconnected', ({ data }) => {
-        const side = data?.handedness;
-        if (xrHandSpaces.get(side) === hand) xrHandSpaces.delete(side);
-        if (xrConnections.get(side)?.source === data) xrConnections.delete(side);
+        if (xrConnections.get(data?.handedness)?.source === data) xrConnections.delete(data.handedness);
       });
     }
   }
   if (scene.renderer?.xr) trackControllerSpaces();
   else scene.addEventListener('renderstart', trackControllerSpaces, { once: true });
-
-  function xrHandSpace(side) {
-    const mapped = xrHandSpaces.get(side);
-    if (mapped) return mapped;
-    const session = scene.renderer?.xr?.getSession?.() ?? scene.xrSession;
-    const sources = session?.inputSources ?? [];
-    const index = sources.findIndex(source => source.handedness === side && source.hand);
-    if (index < 0) return null;
-    const hand = scene.renderer.xr.getHand(index);
-    rig.object3D.add(hand);
-    xrHandSpaces.set(side, hand);
-    return hand;
-  }
-
-  function updateHandVisual(side, hand, fallbackVisible) {
-    const space = xrHandSpace(side);
-    if (space?.visible && xrHands.updateFromSpace(side, space, true)) return true;
-    return xrHands.update(side, hand, fallbackVisible);
-  }
 
   function displayRay(control, pose, length) {
     control.line.visible = Boolean(pose);
@@ -1065,7 +1040,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     for (const side of ['left', 'right']) {
       const webHand = handPose.getHand(side);
       const seenHand = trackedHands.get(side);
-      updateHandVisual(side, webHand, webHand.active ||
+      xrHands.update(side, webHand, webHand.active ||
         (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE));
       const control = controls[side];
       control.marker.visible = false;
@@ -1256,7 +1231,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     for (const side of ['left', 'right']) {
       const hand = handPose.getHand(side);
       const seenHand = trackedHands.get(side);
-      updateHandVisual(side, hand, hand.active ||
+      xrHands.update(side, hand, hand.active ||
         (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE));
       controllerInput(side, stage, !hand.active);
       const control = controls[side];
@@ -1498,12 +1473,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         }
       }
     }
-    // Articulated WebXR hands own visible tracked hands; controller hands keep
-    // the avatar's first-person mesh.
-    const showAvatarHands = {
-      left: !poses.left?.tracked && !xrHands.isVisible('left'),
-      right: !poses.right?.tracked && !xrHands.isVisible('right')
-    };
+    // Tracked hands use the articulated WebXR mesh; controller hands keep the
+    // avatar's first-person mesh.
+    const showAvatarHands = { left: !poses.left?.tracked, right: !poses.right?.tracked };
     const fingertips = avatar.tick(viewer(), immersive ? poses : {}, delta,
       immersive ? showAvatarHands : false);
     if (venue || !immersive || !fingertips) return;
@@ -1556,7 +1528,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     controllerButtons?.dispose();
     controllerButtons = null;
     xrConnections.clear();
-    xrHandSpaces.clear();
     trackedHands.clear();
     handVisibility.clear();
     for (const side of ['left','right']) {
