@@ -40,6 +40,9 @@ export function wireVrEntry(scene, controls, browser = window) {
       manager.enabled = true;
       manager.layersEnabled = session.enabledFeatures ? session.enabledFeatures.includes('layers') : true;
       manager.setReferenceSpaceType(floor ? 'local-floor' : 'local');
+      // The bedroom has many draw calls and lights. Render at 80% per-eye
+      // resolution in the headset; the foveated center keeps text readable.
+      manager.setFramebufferScaleFactor(.8);
       await manager.setSession(session);
       if (!floor) {
         const local = manager.getReferenceSpace();

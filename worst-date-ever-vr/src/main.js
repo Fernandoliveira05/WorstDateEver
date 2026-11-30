@@ -1513,12 +1513,17 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     teleport.hide();
     if (phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
     else show('Perto: segure com a pinça ou o botão lateral. Longe: aponte e use a pinça ou o gatilho. Sem controle: faça a pinça apontando para o chão e solte.', 9);
-    scene.renderer.shadowMap.enabled = true;
+    // Shadow maps are the single largest extra pass in this scene. The room
+    // uses baked light pools, so skip live shadows in the headset.
+    scene.renderer.shadowMap.enabled = false;
+    scene.renderer.shadowMap.autoUpdate = false;
     rig.object3D.position.set(0, 0, .15);
     if (date.active()) pendingSeat = true;
   });
   scene.addEventListener('exit-vr', () => {
     immersive = false;
+    scene.renderer.shadowMap.enabled = false;
+    scene.renderer.shadowMap.autoUpdate = true;
     teleport.hide();
     teleportSide = null;
     xrHands.hide();
@@ -1665,7 +1670,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           venueMetrics = createVenueMetrics(scene.renderer);
           window.firstDateMetrics = venueMetrics.report;
         }
-        scene.renderer.shadowMap.enabled = true;
+        scene.renderer.shadowMap.enabled = !immersive;
         roomControls.hidden = true;
         roomControls.style.display = 'none';
         show('', 0);
