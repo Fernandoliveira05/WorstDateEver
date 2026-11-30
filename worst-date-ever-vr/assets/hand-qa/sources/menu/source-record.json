@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "menu",
+  "reference": "assets/tripo/references/wde-04-bistro-candidates/04-menu.png",
+  "provider": "3dassets.dev",
+  "title": "Table menu holder (Restaurant Kitchen and Dining Room)",
+  "page": "https://3dassets.dev/assets/restaurant-kitchen-and-dining-menu-holder-54030b60",
+  "download": "https://cdn.3dassets.dev/assets/16522/v1/model.glb",
+  "pack": "restaurant-kitchen-and-dining",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 27308,
+    "triangles": 532,
+    "vertices": 1596,
+    "meshes": 2,
+    "materials": 2,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.06399503293822005,
+        0,
+        -0.04242937873259255
+      ],
+      "max": [
+        0.06399503293822005,
+        0.19144757091999054,
+        0.04242937873259255
+      ]
+    },
+    "sizeMeters": [
+      0.128,
+      0.191,
+      0.085
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/menu/restaurant-kitchen-and-dining-menu-holder-54030b60.glb",
+    "sha256": "e8294a2bb62d1eb2ea38088094834ca37e1c1754a236f3408ffa10251d8dc189",
+    "bytes": 27308
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/menu.glb",
+    "sha256": "e8294a2bb62d1eb2ea38088094834ca37e1c1754a236f3408ffa10251d8dc189",
+    "bytes": 27308
+  }
+}

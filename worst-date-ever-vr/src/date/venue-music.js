@@ -1,0 +1,231 @@
+// Tiny procedural soundtrack engine. No external audio files: each venue gets
+// a deterministic, low-volume loop plus a room-tone layer. The scheduler is
+// driven by the venue tick so it stops cleanly when the date ends.
+
+export const VENUE_SONGS = {
+  picnic: {
+    tempo: 104, key: 60, scale: [0, 2, 4, 7, 9, 12], wave: 'triangle',
+    bassWave: 'sine', progression: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]],
+    pattern: [0, 2, 4, 2, 5, 4, 2, 0, 1, 3, 5, 3, 4, 2, 1, 0],
+    pulse: 104, color: 'park'
+  },
+  sushi: {
+    tempo: 72, key: 62, scale: [0, 3, 5, 7, 10, 12], wave: 'sawtooth',
+    bassWave: 'triangle', progression: [[0, 3, 7], [5, 8, 12], [3, 7, 10], [0, 3, 7]],
+    pattern: [0, 2, 1, 3, 0, 4, 3, 1, 0, 2, 4, 3, 1, 0, 2, 1],
+    pulse: 72, color: 'lantern'
+  },
+  bistro: {
+    tempo: 92, key: 60, scale: [0, 2, 3, 5, 7, 9, 10, 12], wave: 'triangle',
+    bassWave: 'sine', progression: [[0, 4, 7, 11], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17]],
+    pattern: [0, 3, 4, 2, 5, 4, 6, 3, 1, 4, 5, 3, 6, 2, 4, 1],
+    pulse: 92, color: 'wine'
+  },
+  bar: {
+    tempo: 120, key: 57, scale: [0, 3, 5, 7, 10, 12], wave: 'square',
+    bassWave: 'triangle', progression: [[0, 3, 7], [0, 5, 8], [3, 7, 10], [5, 8, 12]],
+    pattern: [0, 2, 3, 2, 4, 3, 5, 4, 2, 3, 4, 5, 3, 2, 1, 0],
+    pulse: 120, color: 'neon'
+  }
+};
+
+export function songFor(venueId) {
+  return VENUE_SONGS[venueId] ?? VENUE_SONGS.bistro;
+}
+
+const midi = note => 440 * 2 ** ((note - 69) / 12);
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+export function createVenueMusic(venueId, { reduced = false } = {}) {
+  const song = songFor(venueId);
+  let context, master, compressor, delay, feedback, ambientGain, noise;
+  let running = false, nextStep = 0, nextTime = 0, step = 0, ambientTimer = 0;
+  let ducked = false, seed = 0x9e3779b9;
+
+  const random = () => {
+    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+    return ((seed >>> 0) / 0xffffffff);
+  };
+
+  function build() {
+    if (context) return true;
+    const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+    if (!Audio) return false;
+    context = new Audio();
+    compressor = context.createDynamicsCompressor();
+    compressor.threshold.value = -18;
+    compressor.knee.value = 18;
+    compressor.ratio.value = 5;
+    master = context.createGain();
+    master.gain.value = 0;
+    delay = context.createDelay(1.2);
+    delay.delayTime.value = song.color === 'park' ? .19 : .23;
+    feedback = context.createGain();
+    feedback.gain.value = .16;
+    const damp = context.createBiquadFilter();
+    damp.type = 'lowpass'; damp.frequency.value = 2200;
+    delay.connect(damp).connect(feedback).connect(delay);
+    master.connect(compressor);
+    compressor.connect(context.destination);
+    master.connect(delay);
+    noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = random() * 2 - 1;
+    ambientGain = context.createGain();
+    ambientGain.gain.value = 0;
+    ambientGain.connect(master);
+    return true;
+  }
+
+  function tone(time, frequency, duration, wave = song.wave, level = .045, cutoff = 1800, pan = 0) {
+    const osc = context.createOscillator();
+    const gain = context.createGain();
+    const filter = context.createBiquadFilter();
+    const panner = context.createStereoPanner();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(frequency, time);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(cutoff, time);
+    gain.gain.setValueAtTime(.0001, time);
+    gain.gain.exponentialRampToValueAtTime(level, time + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, time + duration);
+    panner.pan.value = pan;
+    osc.connect(gain).connect(filter).connect(panner).connect(master);
+    if (song.color !== 'neon') filter.connect(delay);
+    osc.start(time);
+    osc.stop(time + duration + .03);
+    osc.onended = () => { osc.disconnect(); gain.disconnect(); filter.disconnect(); panner.disconnect(); };
+  }
+
+  function hit(time, kind) {
+    const src = context.createBufferSource();
+    src.buffer = noise;
+    const gain = context.createGain();
+    const filter = context.createBiquadFilter();
+    const panner = context.createStereoPanner();
+    filter.type = kind === 'kick' ? 'lowpass' : 'bandpass';
+    filter.frequency.value = kind === 'kick' ? 95 : kind === 'brush' ? 1800 : 5200;
+    filter.Q.value = kind === 'kick' ? .7 : 1.2;
+    gain.gain.setValueAtTime(.0001, time);
+    gain.gain.exponentialRampToValueAtTime(kind === 'kick' ? .10 : .028, time + .006);
+    gain.gain.exponentialRampToValueAtTime(.0001, time + (kind === 'kick' ? .20 : .075));
+    panner.pan.value = kind === 'brush' ? .18 : 0;
+    src.connect(filter).connect(gain).connect(panner).connect(master);
+    src.start(time);
+    src.stop(time + .24);
+    src.onended = () => { src.disconnect(); filter.disconnect(); gain.disconnect(); panner.disconnect(); };
+  }
+
+  function ambient(time = context.currentTime) {
+    const src = context.createBufferSource();
+    src.buffer = noise;
+    src.loop = true;
+    const filter = context.createBiquadFilter();
+    filter.type = song.color === 'park' ? 'bandpass' : 'lowpass';
+    filter.frequency.value = song.color === 'park' ? 620 : song.color === 'neon' ? 280 : 420;
+    filter.Q.value = song.color === 'park' ? .34 : .7;
+    const gain = context.createGain();
+    gain.gain.value = reduced ? .006 : song.color === 'park' ? .014 : .010;
+    src.connect(filter).connect(gain).connect(ambientGain);
+    src.start(time);
+    ambientNodes.push({ src, filter, gain });
+  }
+
+  let ambientNodes = [];
+
+  function scheduleStep(time) {
+    const bar = Math.floor(step / 16) % song.progression.length;
+    const chord = song.progression[bar];
+    const noteIndex = song.pattern[step % 16];
+    if (song.color === 'park' && step % 16 === 0) {
+      const root = song.key + chord[0];
+      tone(time, midi(root), 1.5, 'sine', .028, 800, -.15);
+      tone(time + .01, midi(root + chord[1]), 1.35, 'sine', .018, 900, .15);
+    }
+    if (song.color === 'sushi' && step % 8 === 0)
+      tone(time, midi(song.key + chord[0] - 12), 1.7, 'triangle', .026, 520, 0);
+    if (song.color === 'bistro' && step % 8 === 0)
+      tone(time, midi(song.key + chord[0] - 12), 1.2, 'sine', .032, 620, -.1);
+    if (song.color === 'neon' && step % 4 === 0)
+      tone(time, midi(song.key + chord[0] - 12), .42, 'triangle', .05, 480, 0);
+    const melody = song.key + song.scale[noteIndex % song.scale.length] + (step % 32 < 16 ? 12 : 0);
+    const level = song.color === 'neon' ? .035 : song.color === 'sushi' ? .026 : .027;
+    if (song.color === 'park') {
+      if (step % 2 === 0) tone(time, midi(melody), .32, 'triangle', level, 2600, -.18);
+    } else if (song.color === 'sushi') {
+      if (step % 4 === 0 || random() > .57)
+        tone(time, midi(melody), .55, 'sawtooth', level, 1200, .12);
+    } else if (song.color === 'bistro') {
+      if (step % 2 === 0) tone(time, midi(melody), .38, 'triangle', level, 1500, .08);
+      if (step % 8 === 4) tone(time, midi(melody + 4), .26, 'sine', level * .8, 1800, -.14);
+    } else {
+      if (step % 2 === 0) tone(time, midi(melody), .24, 'square', level * .9, 1500, .08);
+      if (step % 8 === 6) tone(time, midi(melody + 7), .20, 'square', level * .7, 1300, -.12);
+    }
+    if (step % 4 === 0) hit(time, song.color === 'neon' ? 'kick' : 'brush');
+    if (step % 8 === 2 || step % 8 === 6) hit(time, 'brush');
+  }
+
+  function schedule() {
+    if (!running || !context || context.state !== 'running') return;
+    const horizon = context.currentTime + .18;
+    if (nextTime < context.currentTime) nextTime = context.currentTime + .02;
+    while (nextTime < horizon) {
+      scheduleStep(nextTime);
+      nextTime += 60 / song.tempo / 2;
+      step = (step + 1) % 32;
+    }
+    ambientTimer -= .18;
+    if (ambientTimer <= 0 && ambientNodes.length < 2) {
+      ambientTimer = 5.5;
+      ambient(context.currentTime + .05);
+    }
+  }
+
+  return {
+    start() {
+      if (!build()) return false;
+      if (running) {
+        if (context.state === 'suspended') void context.resume().catch(() => {});
+        return true;
+      }
+      running = true;
+      const resume = context.state === 'suspended' ? context.resume() : Promise.resolve();
+      void resume.catch(() => {});
+      nextTime = context.currentTime + .05;
+      step = 0; ambientTimer = .1;
+      master.gain.cancelScheduledValues(context.currentTime);
+      master.gain.setValueAtTime(.0001, context.currentTime);
+      master.gain.exponentialRampToValueAtTime(reduced ? .035 : .085, context.currentTime + 1.1);
+      ambient(context.currentTime);
+      return true;
+    },
+    tick(dt, { duck = false } = {}) {
+      if (!running) return;
+      if (duck !== ducked) {
+        ducked = duck;
+        const target = duck ? .030 : reduced ? .035 : .085;
+        master.gain.setTargetAtTime(target, context.currentTime, .16);
+      }
+      schedule();
+    },
+    stop() {
+      if (!running) return;
+      running = false;
+      if (context) master.gain.setTargetAtTime(.0001, context.currentTime, .25);
+      for (const node of ambientNodes) {
+        try { node.src.stop(); } catch { /* already stopped */ }
+        node.src.disconnect(); node.filter.disconnect(); node.gain.disconnect();
+      }
+      ambientNodes = [];
+    },
+    get state() {
+      return { running, ducked, context: context?.state ?? 'absent', song: song.color };
+    },
+    dispose() {
+      this.stop();
+      if (context) void context.close().catch(() => {});
+      context = undefined;
+    }
+  };
+}

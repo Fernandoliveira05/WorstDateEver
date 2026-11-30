@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "bedside-lamp",
+  "reference": "assets/tripo/references/wde-08-architecture-lighting-candidates/08-bedside-lamp.png",
+  "provider": "3dassets.dev",
+  "title": "Table Lamp Dome (Bedroom and Living Room Furniture)",
+  "page": "https://3dassets.dev/assets/bedroom-and-living-room-furniture-table-lamp-dome-0c974308",
+  "download": "https://cdn.3dassets.dev/assets/38799/v1/model.glb",
+  "pack": "bedroom-and-living-room-furniture",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 28884,
+    "triangles": 630,
+    "vertices": 1393,
+    "meshes": 3,
+    "materials": 3,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.1632000058889389,
+        0,
+        -0.16154643974143904
+      ],
+      "max": [
+        0.1632000058889389,
+        0.44999320928585934,
+        0.16154643974143904
+      ]
+    },
+    "sizeMeters": [
+      0.326,
+      0.45,
+      0.323
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/bedside-lamp/bedroom-and-living-room-furniture-table-lamp-dome-0c974308.glb",
+    "sha256": "f66836ccb5e1bc62dadc20fae5803d4c4f4233194aec4be5bc4eaa4537b62a98",
+    "bytes": 28884
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/bedside-lamp.glb",
+    "sha256": "f66836ccb5e1bc62dadc20fae5803d4c4f4233194aec4be5bc4eaa4537b62a98",
+    "bytes": 28884
+  }
+}

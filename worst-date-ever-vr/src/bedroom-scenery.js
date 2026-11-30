@@ -1,11 +1,15 @@
+import { candyAtmosphere } from './candies.mjs';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import skyPalette from '../content/shared/sky.json' with { type: 'json' };
 
 function meshOf(object) {
   if (object?.isMesh) return object;
   return object?.children.find(child => child.isMesh);
 }
 
-export function createScenery(THREE, root, data, node, loadModel) {
+export function createScenery(THREE, root, data, node, loadModel, streetLights) {
+  const rgb = hex => { const c = new THREE.Color(hex);
+    return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
   const afternoon = new THREE.Color('#d9bcac');
   const daylight = new THREE.Color('#dfebf1');
   const moonlight = new THREE.Color('#9facd2');
@@ -14,6 +18,10 @@ export function createScenery(THREE, root, data, node, loadModel) {
   let clock = 0;
   let frame = 0;
   let effectsReduced = false;
+  let candy;
+  const amberTint = new THREE.Color('#ffc388');
+  const roseTint = new THREE.Color('#f1aac9');
+  const clearTint = new THREE.Color('#d9ebfb');
 
   const ambient = new THREE.HemisphereLight(0xffe5c8, 0x766778, 1.3);
   root.add(ambient);
@@ -70,19 +78,19 @@ export function createScenery(THREE, root, data, node, loadModel) {
       float el=asin(clamp(direction.y,-1.,1.));
       vec2 p=vec2(az,el)*19.+vec2(0.,1.45);
       float v=smoothstep(1.4,8.8,p.y);
-      vec3 col=mix(vec3(.91,.62,.46),vec3(.34,.55,.72),v);
+      vec3 col=mix(${rgb(skyPalette.golden.horizon)},${rgb(skyPalette.golden.zenith)},v);
       if(hour>1.5){
-        col=mix(vec3(.16,.22,.36),vec3(.04,.065,.16),v);
+        col=mix(${rgb(skyPalette.night.horizon)},${rgb(skyPalette.night.zenith)},v);
         vec2 star=p*3.9;
         col+=.62*(1.-smoothstep(.027,.09,length(fract(star)-.5)))*step(.80,hash(floor(star)));
         vec2 moon=p-vec2(-4.63,6.32);
         float crescent=(1.-smoothstep(.29,.32,length(moon)))*smoothstep(.27,.31,length(moon-vec2(.14,.09)));
-        col=mix(col,vec3(.93,.92,.81),crescent);
-      } else if(hour>.5) col=mix(vec3(.70,.83,.90),vec3(.29,.60,.83),v);
+        col=mix(col,${rgb(skyPalette.day.star)},crescent);
+      } else if(hour>.5) col=mix(${rgb(skyPalette.day.horizon)},${rgb(skyPalette.day.zenith)},v);
       else {
         float sun=length((p-vec2(-6.05,4.15))*vec2(1.,1.07));
-        col=mix(col,vec3(1.,.71,.43),(1.-smoothstep(.3,2.8,sun))*.52);
-        col=mix(col,vec3(1.,.94,.70),1.-smoothstep(.41,.44,sun));
+        col=mix(col,${rgb(skyPalette.golden.sun)},(1.-smoothstep(.3,2.8,sun))*.52);
+        col=mix(col,${rgb(skyPalette.day.sun)},1.-smoothstep(.41,.44,sun));
       }
       gl_FragColor=vec4(col,1.);
     }`, { side: THREE.BackSide });
@@ -175,7 +183,7 @@ export function createScenery(THREE, root, data, node, loadModel) {
     data.window.sky, data.window.fixtures, ...Object.keys(data.specials).filter(id => data.specials[id] === 'ShopGlass')
   ].map(node));
   const addReflectionLayer = object => {
-    if (outside.has(object) || object.name.startsWith('street_')) return;
+    if (outside.has(object) || object.name.startsWith('street_') || object.name === 'Neighborhood meshes') return;
     if (object.isMesh) object.layers.enable(27);
     for (const child of object.children) addReflectionLayer(child);
   };
@@ -206,12 +214,13 @@ export function createScenery(THREE, root, data, node, loadModel) {
       reflected.layers.enable(26);
       return reflected;
     };
-    let lastFrame = -1;
+    let lastFrame = -1, lastCamera;
     reflection.onBeforeRender = function (renderer, sceneGraph, camera) {
       // Reflector changes the active framebuffer and viewport. Keep that
       // nested render outside the headset's stereo render pass.
-      if (renderer.xr.isPresenting || frame === lastFrame) return;
+      if (renderer.xr.isPresenting || (frame === lastFrame && camera === lastCamera)) return;
       lastFrame = frame;
+      lastCamera = camera;
       const { autoUpdate, needsUpdate } = renderer.shadowMap;
       renderer.shadowMap.autoUpdate = false;
       renderer.shadowMap.needsUpdate = false;
@@ -251,10 +260,18 @@ export function createScenery(THREE, root, data, node, loadModel) {
     lamps: { rear: car.rear.flatMap(id => colorMeshes(node(id))), front: car.front.flatMap(id => colorMeshes(node(id))) }
   }));
   const signals = data.signals.map(signal => signal.flatMap(id => colorMeshes(node(id))));
+  const street = root.getObjectByName('Neighborhood meshes');
+  const exterior = root.getObjectByName('Exterior effects');
+  const streetPeople = new THREE.Group();
+  streetPeople.name = 'Street pedestrians';
+  root.add(streetPeople);
+  function setCorridor(active) {
+    for (const part of [street, exterior, streetPeople]) if (part) part.visible = !active;
+  }
   const walkers = data.walkers.map(def => {
     const object = new THREE.Group();
     object.name = def.name;
-    root.add(object);
+    streetPeople.add(object);
     object.visible = false;
     const pedestrian = { ...def, path: route(THREE, def.route, false), object };
     loadModel(`Characters/${def.model}`).then(({ scene: model, animations }) => {
@@ -283,6 +300,7 @@ export function createScenery(THREE, root, data, node, loadModel) {
     time = next;
     effectsReduced = reduced;
     const night = time === 2;
+    streetLights?.(night);
     const day = time === 1;
     node(data.window.fixtures).visible = night;
     node(data.window.beams).visible = time === 0;
@@ -290,8 +308,11 @@ export function createScenery(THREE, root, data, node, loadModel) {
       material.uniforms.hour.value = time;
       material.uniforms.strength.value = reduced ? .37 : 1;
     }
-    ambient.color.copy(night ? moonlight : day ? daylight : afternoon);
-    ambient.intensity = night ? .56 : day ? 1.64 : 1.45;
+    const effect = candyAtmosphere(candy, reduced);
+    ambient.color.copy(night ? moonlight : day ? daylight : afternoon)
+      .lerp(amberTint, effect.amber * .29).lerp(roseTint, effect.rose * .22)
+      .lerp(clearTint, effect.clarity * .27);
+    ambient.intensity = (night ? .56 : day ? 1.64 : 1.45) + effect.amber * .10;
     for (const { light, def } of lights) {
       if (def.night) light.visible = night;
       if (def.name === 'Sol pela janela') {
@@ -363,10 +384,11 @@ export function createScenery(THREE, root, data, node, loadModel) {
 
   setTime(0, false);
   return {
-    tick, setTime, setImmersive, cars, walkers,
-    toggleLamp() {
-      const lamp = lightByName.get('Abajur');
-      if (lamp) lamp.visible = !lamp.visible;
+    tick, setTime, setImmersive, setCorridor, cars, walkers,
+    setCandy(next) {
+      if (candy === next) return;
+      candy = next;
+      setTime(time, effectsReduced);
     },
     setAftermath(active) {
       lightByName.get('Luz ambiente fria')?.color.set(active && !effectsReduced ? '#aa5689' : '#b5c6dc');

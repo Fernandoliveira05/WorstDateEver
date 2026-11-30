@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "hot-sauce",
+  "reference": "assets/tripo/references/wde-05-barzinho-candidates/05-hot-sauce.png",
+  "provider": "3dassets.dev",
+  "title": "Squeezy Sauce Bottle (Food, Fresh Produce and Groceries)",
+  "page": "https://3dassets.dev/assets/fresh-produce-and-groceries-ketchup-bottle-f4d88235",
+  "download": "https://cdn.3dassets.dev/assets/24441/v1/model.glb",
+  "pack": "fresh-produce-and-groceries",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 93688,
+    "triangles": 1900,
+    "vertices": 5700,
+    "meshes": 3,
+    "materials": 3,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.03280000016093254,
+        0,
+        -0.03280000016093254
+      ],
+      "max": [
+        0.03280000016093254,
+        0.20520000159740448,
+        0.03280000016093254
+      ]
+    },
+    "sizeMeters": [
+      0.066,
+      0.205,
+      0.066
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/hot-sauce/fresh-produce-and-groceries-ketchup-bottle-f4d88235.glb",
+    "sha256": "f23f1959a319eeb33edac91e52486c5e7f331cd50a52b08da01e12ec449a4eb5",
+    "bytes": 93688
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/hot-sauce.glb",
+    "sha256": "f23f1959a319eeb33edac91e52486c5e7f331cd50a52b08da01e12ec449a4eb5",
+    "bytes": 93688
+  }
+}

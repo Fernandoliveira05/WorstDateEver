@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "cake-slice",
+  "reference": "assets/tripo/references/wde-04-bistro-candidates/09-cake-slice.png",
+  "provider": "3dassets.dev",
+  "title": "Layer cake slice (Cafe, Bakery and Coffee Bar)",
+  "page": "https://3dassets.dev/assets/bakery-and-cafe-cake-slice-c96344d0",
+  "download": "https://cdn.3dassets.dev/assets/22244/v1/model.glb",
+  "pack": "bakery-and-cafe",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 24960,
+    "triangles": 468,
+    "vertices": 1404,
+    "meshes": 3,
+    "materials": 3,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.10499999672174454,
+        4.809326014036663e-06,
+        -0.10499999672174454
+      ],
+      "max": [
+        0.10499999672174454,
+        0.10800044350567937,
+        0.10499999672174454
+      ]
+    },
+    "sizeMeters": [
+      0.21,
+      0.108,
+      0.21
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/cake-slice/bakery-and-cafe-cake-slice-c96344d0.glb",
+    "sha256": "beff9f617e595a97349392184813bff09e88e956f7a84d011f2b8de3bf4cea6d",
+    "bytes": 24960
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/cake-slice.glb",
+    "sha256": "beff9f617e595a97349392184813bff09e88e956f7a84d011f2b8de3bf4cea6d",
+    "bytes": 24960
+  }
+}

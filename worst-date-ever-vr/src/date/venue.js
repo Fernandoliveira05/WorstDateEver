@@ -1,6 +1,9 @@
+import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
+import { createVenueMusic } from './venue-music.js';
 import { impactClass, sweptContact } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
+import { npcStep, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
 import { createSeatPose } from './seat-ik.js';
 import * as CANNON from 'cannon-es';
@@ -9,13 +12,22 @@ import { createPhysicsWorld, makeKinematic, releaseDynamic } from '../physics-wo
 import layout from '../../content/shared/venue-layout.json';
 import { objectGroup } from '../scene-objects.js';
 import { INTERACTION_STYLE, arcSlots, cardWidth, cardCorners, gazeShowsMenu } from './interaction-arc.mjs';
+import { authoredGrip, heldGripPose, gripSurface, objectGrip } from '../grip-pose.mjs';
+import { tabletopGripZones } from './venue-grips.js';
+import { fitCrockery } from './crockery.js';
+import { createVenueImpacts } from './venue-impacts.js';
+import { drawVenueMark, drawVenuePrint, makeVenueSign, venueBrands } from './venue-brand.js';
+import { blanketPull } from '../asset-registry.mjs';
+import { buildPicnicPark, loadPicnicSpread } from './picnic.js';
+import { fitSourced, loadSourcedSet, VENUE_MODELS, PARK_MODELS } from './sourced.js';
+import { BISTRO_MODELS, ROOM_MODELS, SUSHI_MODELS, dressVenueShell, placeRoomModel } from './venue-architecture.js';
 import { EVENT_VISUAL_STYLE, eventArcPlacement, eventCueState } from './event-presentation.mjs';
 import { qteConfig, qteMenuAnchor, qteMenuSlots } from './qte.mjs';
 import { FRIEND_VISIT, friendVisitMotion } from './event-visitor.mjs';
 import { SKILL_UI, actionCategories, availablePhysicalActions, fixedSkillAnchor } from './physical-interactions.mjs';
 import { createPhysicalScene } from './physical-scene.js';
 import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
-import menuCatalog from '../../content/shared/menu-items.json';
+import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { seededRandom } from './event-core.mjs';
 
 const hudFont = '"WDE DM Sans", "Avenir Next", Arial, sans-serif';
@@ -32,16 +44,34 @@ function loadHudFont() {
 }
 
 const themes = {
-  cafe: { wall: 0xc69b79, seat: 0x637f6c, title: 'CAFÉ · FILTRO & PROSA', sky: 0xf2bea2 },
-  sushi: { wall: 0x966d76, seat: 0x963d46, title: 'SUSHI · KOI TORTO', sky: 0x5b638a },
-  bistro: { wall: 0x998276, seat: 0x6e803f, title: 'BISTRÔ · A MESA É NOSSA', sky: 0x54526e },
-  bar: { wall: 0x817492, seat: 0x64557c, title: 'BAR · ÚLTIMO PEDIDO', sky: 0x3d4270 }
+  picnic: { wall: 0xd0ac83, seat: 0xb26b83, title: 'PIQUENIQUE NO PARQUE', sky: 0xb8d8e3 },
+  sushi: { wall: 0x5b3a2d, seat: 0x963d46, sky: 0x5b638a, ceiling: 0x493634 },
+  bistro: { wall: 0xd2ae93, seat: 0x3e6552, sky: 0x514565, ceiling: 0x6b464c },
+  bar: { wall: 0x3a281e, seat: 0x64557c, sky: 0x3d4270, ceiling: 0x3a263d }
 };
 
-export async function createVenue(THREE, { venue, persona, load, camera, bedroomNode, bedroomMaterial, announce, recenter, restart, voice, react, onGesture, viewerPosition, viewerDirection, isVr = () => false }) {
-  await loadHudFont();
-  const theme = themes[venue.id];
+export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, recenter, restart, voice, react, onGesture, viewerPosition, viewerDirection, isVr = () => false }) {
+  const picnic = venue.sceneVariant === 'picnic';
+  const routes = venueNpcRoutes(picnic);
+  const theme = themes[venue.sceneVariant] ?? themes[venue.id];
+  const brand = venueBrands[venue.id];
+  const floorSurface = picnic ? 'grass' : venue.id === 'bistro' ? 'tile' : 'wood';
+  const tableId = VENUE_MODELS.table[venue.id];
+  const chairId = VENUE_MODELS.chair[venue.id];
+  const foodIds = picnic ? [] : VENUE_MODELS.food[venue.id] ?? [];
+  const venueIds = picnic ? PARK_MODELS : [tableId, chairId, ...foodIds, ...ROOM_MODELS,
+    'water-glass', 'wine-glass', 'bar-bottle', 'sake-cup', 'chopsticks', 'beer-bucket',
+    ...(venue.id === 'sushi' ? SUSHI_MODELS : []),
+    ...(venue.id === 'bistro' ? [...BISTRO_MODELS, 'flower-vase'] : []),
+    ...(venue.id === 'bar' ? ['bar-bottle', 'bar-counter', 'bistro-sauce', 'bistro-mustard', 'jukebox'] : [])];
+  const [, spread, models] = await Promise.all([loadHudFont(), picnic ? loadPicnicSpread() : [], loadSourcedSet(venueIds)]);
+  const tableModel = models[tableId], chairModel = models[chairId];
+  const bottleModel = models['bar-bottle'], plantModel = models['bedroom-shelf-plant'], jukeboxModel = models.jukebox;
   const speech = createNpcSpeech(persona.id);
+  const music = createVenueMusic(venue.id, { reduced: reducedEffects() });
+  let musicStarted = false;
+  const unlockMusic = () => music.start();
+  if (typeof window !== 'undefined') window.addEventListener('pointerdown', unlockMusic, { passive: true });
   const group = new THREE.Group();
   group.name = 'date-' + venue.id;
   const architecture = objectGroup(THREE, group, 'Venue architecture');
@@ -53,13 +83,20 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
   const mat = (color, roughness = .8) => new THREE.MeshStandardMaterial({ color, roughness });
   const borrowedMaterials = new Set();
   const borrowedGeometry = new Set();
+  function borrow(mesh) {
+    borrowedGeometry.add(mesh.geometry);
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
+      borrowedMaterials.add(material);
+  }
+  for (const source of Object.values(models)) source.traverse(node => { if (node.isMesh) borrow(node); });
   const wood = mat(0x8e5b42);
   wood.map = bedroomMaterial('Surface-Walnut-')?.map ?? null;
   const brass = mat(0xc09059, .45);
   const metal = mat(0x39303a, .6);
   const ceramic = mat(0xf3e2c5, .37);
-  const floor = mat(0x92695b);
-  const boards = bedroomMaterial('Surface-Floorboards-')?.map;
+  const floors = { picnic: 0x7b9c55, sushi: 0x5d3b2a, bistro: 0x8f6458, bar: 0x3b2820 };
+  const floor = mat(floors[venue.sceneVariant] ?? floors[venue.id] ?? 0x92695b);
+  const boards = !picnic && bedroomMaterial('Surface-Floorboards-')?.map;
   if (boards) { floor.map = boards.clone(); floor.map.repeat.set(4, 5); floor.map.needsUpdate = true; }
   const upholstery = mat(theme.seat);
   upholstery.map = bedroomMaterial('Surface-Weave-')?.map ?? null;
@@ -86,6 +123,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     const body = new CANNON.Body({ mass, position: new CANNON.Vec3(...position),
       shape: new CANNON.Box(new CANNON.Vec3(...size.map(value => value / 2))),
       linearDamping: .35, angularDamping: .4 });
+    body.userData = { dynamicMass: mass, soundMaterial: !mass && position[1] < 0 ? floorSurface : 'wood' };
     world.addBody(body);
     if (!mass) solids.push({ size, position });
     return body;
@@ -95,8 +133,15 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     return box(size, position, material);
   };
 
-  lights.add(new THREE.HemisphereLight(0xffe9d5, 0x7c728f, 2.15));
-  const light = new THREE.DirectionalLight(0xffdcc0, 2.1);
+  const atmosphere = picnic
+    ? { sky: 0xcfe6f2, ground: 0x718052, hemi: 2.55, key: 0xfff0d8, keyIntensity: 2.6, lamp: 0xffe3b4, pendant: 0 }
+    : venue.id === 'sushi'
+      ? { sky: 0xffd9a5, ground: 0x5b3a2d, hemi: 1.55, key: 0xffbe78, keyIntensity: 1.8, lamp: 0xffb45d, pendant: 1.35 }
+      : venue.id === 'bistro'
+        ? { sky: 0xffe1ce, ground: 0x6f555c, hemi: 1.65, key: 0xffcfaa, keyIntensity: 1.85, lamp: 0xffb676, pendant: 1.3 }
+        : { sky: 0xffc680, ground: 0x24171c, hemi: .58, key: 0xff9b5a, keyIntensity: .72, lamp: 0xff8d52, pendant: .72 };
+  lights.add(new THREE.HemisphereLight(atmosphere.sky, atmosphere.ground, atmosphere.hemi));
+  const light = new THREE.DirectionalLight(atmosphere.key, atmosphere.keyIntensity);
   light.position.set(-4, 5, 2);
   light.target.position.set(0, 0, -3);
   lights.add(light.target);
@@ -106,37 +151,81 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
   light.shadow.normalBias = .026;
   light.shadow.bias = -.00014;
   lights.add(light);
-  solidBox([11.5, .1, 10], [0, -.05, -3.15], floor);
-  box([11.5, .12, 10], [0, 3.3, -3.15], mat(0x6f555c));
-  box([11.5, 3.3, .18], [0, 1.65, 1.84], wall);
-  for (let i = 0; i <= 20; i++)
-    box([11.4, .002, .012], [0, .006, 1.77 - i * .48], wood);
-  for (const x of [-5.55, 5.55]) {
-    solidBox([.18, 3.3, 10], [x, 1.65, -3.15], wall);
-    box([.24, .18, 10], [x, .1, -3.15], wood);
-    for (const z of [-.8, -3.4, -6.1]) {
-      box([.26, 3.1, .14], [x, 1.57, z], wood);
-      box([.045, .85, 1.16], [x - Math.sign(x) * .1, .59, z + .71], upholstery);
-      box([.05, .058, 1.28], [x - Math.sign(x) * .12, 1.02, z + .71], wood);
+  light.shadow.radius = 3;
+  if (!picnic && venue.id === 'sushi') {
+    const shoji = new THREE.PointLight(0x9fc4ff, 1.35, 7, 2);
+    shoji.position.set(0, 2.5, -7.35);
+    lights.add(shoji);
+    for (const x of [-3.2, 3.2]) {
+      const pool = new THREE.PointLight(0xffb45d, 1.05, 3.2, 2);
+      pool.position.set(x, 1.65, -4.2);
+      lights.add(pool);
     }
   }
-  solidBox([11.2, 1.01, .17], [0, .505, -7.9], wood);
-  box([11.2, .53, .17], [0, 3.05, -7.9], wall);
-  const windowLight = new THREE.MeshBasicMaterial({ color: theme.sky });
-  box([11.2, 1.82, .07], [0, 1.93, -7.96], windowLight);
-  for (let x = -5.5; x <= 5.5; x += 1.1)
-    box([.065, 1.91, .18], [x, 1.94, -7.84], wood);
-  for (let i = 0; i < 25; i++) {
-    const x = (i * 2.73) % 10.7 - 5.35;
-    const height = .16 + (i * .567) % .84;
-    box([.16 + (i * .17) % .42, height, .04], [x, 1.02 + height / 2, -7.88],
-      i % 2 ? mat(0x54485d) : mat(0x63536c));
+  if (!picnic && venue.id === 'bistro') {
+    const windowFill = new THREE.PointLight(0x9cb7dc, 1.15, 7.5, 2);
+    windowFill.position.set(0, 2.35, -7.45);
+    lights.add(windowFill);
+    for (const [x, z] of [[-2.9, -2.25], [2.35, -4.9], [0, -2.55]]) {
+      const tableLamp = new THREE.PointLight(0xffb676, .62, 2.2, 2);
+      tableLamp.position.set(x, 1.18, z);
+      lights.add(tableLamp);
+    }
   }
-  for (let x = -3.8; x <= 3.8; x += 3.8) {
-    box([.035, .7, .035], [x, 2.93, -2.6], metal);
-    cylinder([.39, .14, .39], [x, 2.55, -2.6], brass);
-    cylinder([.33, .015, .33], [x, 2.477, -2.6],
-      new THREE.MeshBasicMaterial({ color: 0xffd38e }));
+  if (!picnic && venue.id === 'bar') {
+    for (const [x, y, z, color] of [[-3.1, 2.1, -7.1, 0xff315f], [3.6, 1.7, -6.4, 0xff7a2f],
+      [0.1, 2.5, -5.0, 0xff4f86]]) {
+      const neon = new THREE.PointLight(color, 3.2, 4.5, 2);
+      neon.position.set(x, y, z);
+      lights.add(neon);
+    }
+    const shelf = new THREE.PointLight(0xffad66, 3.1, 5.2, 2);
+    shelf.position.set(0, 2.05, -7.45);
+    lights.add(shelf);
+    const spotlight = new THREE.SpotLight(0xffb067, 1.7, 6.5, Math.PI * .27, .72, 1.5);
+    spotlight.position.set(0, 3.15, -1.9);
+    spotlight.target.position.set(0, .8, -.8);
+    spotlight.castShadow = true;
+    spotlight.shadow.mapSize.set(512, 512);
+    spotlight.shadow.bias = -.0002;
+    lights.add(spotlight, spotlight.target);
+  }
+  const lampFill = [];
+  if (picnic) {
+    solidBox([22, .1, 22], [0, -.05, -3.15], floor);
+    buildPicnicPark(THREE, { box, cylinder, sphere, mat, architecture, upholstery, wood, models });
+  } else {
+    dressVenueShell(THREE, { models, variant: venue.id, architecture, box, physicsBox,
+      wall, floor, wood, skyline: theme.sky, mat });
+    box([11.5, .12, 10], [0, 3.3, -3.15], mat(theme.ceiling));
+    const bistro = venue.id === 'bistro';
+    if (bistro) box([10.96, .07, .054], [0, 3.06, 1.725], brass);
+    for (const x of venue.id === 'sushi' ? [] : [-3.8, 0, 3.8]) {
+      const hanger = bistro ? brass : metal;
+      box([.032, .63, .032], [x, 2.955, -2.6], hanger);
+      const bulb = new THREE.MeshBasicMaterial({ color: 0xffd38e });
+      if (bistro) {
+        const shade = mat(0x754453, .64);
+        const shadeGeo = new THREE.CylinderGeometry(.12, .32, .25, 20, 1, true);
+        g(shadeGeo, [1,1,1], [x, 2.59, -2.6], shade);
+        cylinder([.319, .022, .319], [x, 2.465, -2.6], brass);
+        sphere([.145,.095,.145], [x, 2.47, -2.6], bulb);
+      } else {
+        cylinder([.34, .125, .34], [x, 2.55, -2.6], brass);
+        cylinder([.30, .015, .30], [x, 2.485, -2.6], bulb);
+      }
+      if (candy === 'morango') {
+        const spill = new THREE.PointLight(0xf48aa9, .64, 3.6, 2);
+        spill.position.set(x, 2.28, -2.6);
+        lights.add(spill);
+        lampFill.push({ bulb, spill });
+      }
+      if (atmosphere.pendant) {
+        const pendant = new THREE.PointLight(atmosphere.lamp, atmosphere.pendant, 4.8, 2);
+        pendant.position.set(x, 2.32, -2.6);
+        lights.add(pendant);
+      }
+    }
   }
 
   const door = (x, z, color, rotation = 0) => {
@@ -144,26 +233,213 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     pivot.position.set(x, 0, z);
     pivot.rotation.y = rotation;
     group.add(pivot);
-    box([.94, 2.15, .08], [.46, 1.075, 0], mat(color), pivot);
-    box([.78, .49, .093], [.46, 1.7, 0], wood, pivot);
-    sphere([.038, .038, .038], [.83, 1.04, .062], brass, pivot);
+    const sushiDoor = venue.id === 'sushi' && models['sushi-door'];
+    if (!placeRoomModel(THREE, models, sushiDoor ? 'sushi-door' : 'wood-panel-door', pivot,
+      [.94, 2.15, .10], [.47, 1.075, 0], sushiDoor ? 0 : Math.PI / 2, true)) {
+      box([.94, 2.15, .08], [.47, 1.075, 0], mat(color), pivot);
+      box([.78, .49, .093], [.47, 1.7, 0], wood, pivot);
+      sphere([.038, .038, .038], [.83, 1.04, .062], brass, pivot);
+    }
     return pivot;
   };
-  const restroom = door(-5.35, -6.03, 0x695263, Math.PI / 2);
-  const entrance = door(3.72, -7.72, 0x70434b);
+  const restroomYaw = picnic ? 0 : Math.PI / 2;
+  const restroom = picnic ? door(-5.71, -5.55, 0x695263) : door(-5.35, -6.03, 0x695263, restroomYaw);
+  if (picnic) restroom.scale.setScalar(.82);
+  const entrance = picnic ? new THREE.Group() : door(3.72, -7.72, 0x70434b);
+  const roomDoors = picnic ? [restroom] : [restroom, entrance];
+  const manualDoors = new Map();
+  function manualDoorAngle(door, time) {
+    const age = time - (manualDoors.get(door) ?? -10);
+    return -.86 * THREE.MathUtils.smoothstep(age, 0, .6) *
+      (1 - THREE.MathUtils.smoothstep(age, 2.7, 3.35));
+  }
+  function pressRoomDoor(door) {
+    if (!current || current.session.phase === 'waiting') return false;
+    if (door === restroom && current.beat?.definition.id === 'bathroom_mishap' &&
+      ['qte', 'choice_window'].includes(current.beat.phase)) return voice.choose('help');
+    if (current.time - (manualDoors.get(door) ?? -10) >= 3.35) {
+      manualDoors.set(door, current.time);
+      audioCue('interaction_hit', door.position);
+    }
+    return true;
+  }
   const switchSign = textPlane(THREE, .40, .15, 'WC', 208, 72);
-  switchSign.position.set(-5.18, 2.34, -6.51);
-  switchSign.rotation.y = Math.PI / 2;
+  switchSign.position.set(...(picnic ? [-5.35, 1.80, -5.48] : [-5.18, 2.34, -6.51]));
+  switchSign.rotation.y = restroomYaw;
   group.add(switchSign);
-  const sign = textPlane(THREE, 2.15, .28, theme.title, 1024, 125);
-  sign.position.set(-.15, 2.96, -7.76);
-  group.add(sign);
+  if (picnic) {
+    const sign = textPlane(THREE, 1, .28, 'QUIOSQUE', 1024, 125);
+    sign.position.set(4.75, 1.23, -6.10);
+    group.add(sign);
+  } else makeVenueSign(THREE, venue.id, architecture, box, mat);
 
-  solidBox([1.32, 1.1, 1.72], [4.76, .55, -3.57], wood);
-  box([1.37, .055, 1.79], [4.76, 1.12, -3.57], ceramic);
-  for (let i = 0; i < 5; i++) {
-    cylinder([.066, .16 + i % 2 * .08, .066], [4.84 + i * .1, 1.23, -3.72], mat(i % 2 ? 0x799075 : 0xae5e45));
-    cylinder([.034, .06, .034], [4.84 + i * .1, 1.35, -3.72], brass);
+  if (!picnic && venue.id === 'sushi') {
+    for (const x of [-2.08, 0, 2.08]) {
+      const size = [2.08, .97, .85], at = [x, .485, -6.68];
+      if (placeRoomModel(THREE, models, 'sushi-counter', furnishings, size, at, Math.PI, true))
+        physicsBox(size, at);
+      else solidBox(size, at, wood);
+    }
+    for (const x of [-3.0, 0, 3.0]) {
+      if (!placeRoomModel(THREE, models, 'paper-lantern', architecture, [.58, .61, .58], [x, 2.67, -4.35])) {
+        cylinder([.25, .29, .25], [x, 2.68, -4.35], mat(0xffe0a8, .72));
+        cylinder([.09, .03, .09], [x, 3.0, -4.35], brass);
+      }
+      const lantern = new THREE.PointLight(0xffb45d, 1.4, 4.2, 2);
+      lantern.position.set(x, 2.55, -4.35);
+      lights.add(lantern);
+      if (candy === 'morango') {
+        const spill = new THREE.PointLight(0xf48aa9, .64, 3.6, 2);
+        spill.position.set(x, 2.49, -4.35);
+        lights.add(spill);
+        lampFill.push({ bulb: null, spill });
+      }
+    }
+  }
+  if (!picnic && venue.id === 'bistro') {
+    const walnut = mat(0x553640);
+    const wine = mat(0x733749);
+    const brassWarm = mat(0xc38a53, .48);
+    for (const x of [-1.89, 1.37]) {
+      box([.065, 2.98, .067], [x, 1.49, -7.765], brassWarm);
+    }
+    box([3.10, .08, .15], [-.25, 1.53, -7.74], brassWarm);
+    for (let i = 0; i < 13; i++)
+      box([.046, .92, .07], [-1.73 + .244 * i, .53, -7.78], walnut);
+    for (const [x, width] of [[-4.44, .28], [-1.88, .156], [1.38, .155], [3.51, .206]]) {
+      box([width, 1.81, .087], [x, 1.88, -7.77], wine);
+      box([width, .054, .117], [x, 1.49, -7.754], brassWarm);
+    }
+    const bench = fitSourced(THREE, models.booth, [2.48, 1.18, .7], [-3.3, .59, 1.22], [0, Math.PI, 0]);
+    if (bench) furnishings.add(bench);
+    box([2.45, .09, .43], [2.97, 1.39, 1.52], wood);
+    const flowers = fitSourced(THREE, models['flower-vase'], [.22, .35, .22], [3.55, 1.61, 1.50]);
+    if (flowers) furnishings.add(flowers);
+  }
+  if (!picnic && venue.id === 'bar') {
+    for (let level = 0; level < 2; level++) {
+      const y = 1.06 + level * .52;
+      box([3.50, .07, .38], [-.75, y, -7.61], wood);
+      for (let i = 0; i < 8; i++) {
+        const at = [-2.22 + i * .42, y + .155, -7.6];
+        const bottle = bottleModel ? fitSourced(THREE, bottleModel, [.06, .24, .06], at,
+          [0, i * .65, 0]) : null;
+        if (bottle) furnishings.add(bottle);
+        else cylinder([.045, .15, .045], at, mat(i % 2 ? 0x4a7350 : 0x9b4f36, .74));
+      }
+    }
+    for (let row = 0; row < 2; row++) {
+      const z = row ? -5.1 : -2.55;
+      box([9.6, .025, .025], [0, 2.98, z], brass);
+      const colors = [0xe66f5c, 0xf0be4e, 0x5e9b9a, 0x8c6ba8];
+      for (let i = 0; i < 14; i++) {
+        const flag = box([.22, .22, .025], [-4.5 + i * .69, 2.84, z], mat(colors[i % 4], .8));
+        flag.rotation.z = Math.PI / 4;
+      }
+    }
+  }
+  if (!picnic) {
+    const backZ = 1.80;
+    const frame = mat(venue.id === 'bar' ? 0x2a1b18 : 0x3d2a24, .82);
+    const art = mat(venue.id === 'sushi' ? 0x4c6b82 : 0x9a5e64, .8);
+    for (let i = 0; i < 3; i++) {
+      const x = -3.3 + i * 3.3;
+      box([1.05, .78, .05], [x, 1.95, backZ - .079], frame);
+      box([.92, .65, .05], [x, 1.95, backZ - .109], art);
+      const print = textPlane(THREE, .83, .58, '', 512, 360);
+      drawVenuePrint(print.material.map.image.getContext('2d'), venue.id, i);
+      print.material.map.needsUpdate = true;
+      print.position.set(x, 1.95, backZ - .138);
+      print.rotation.y = Math.PI;
+      architecture.add(print);
+    }
+    box([3.2, .07, .32], [2.9, 1.15, backZ - .18], wood);
+    if (bottleModel)
+      for (let i = 0; i < 6; i++)
+        furnishings.add(fitSourced(THREE, bottleModel, [.07, .26, .07],
+          [1.8 + i * .45, 1.32, backZ - .18], [0, i * .72, 0]));
+    box([1.5, .06, .06], [-4.55, 1.62, backZ - .07], brass);
+    for (let i = 0; i < 3; i++)
+      box([.035, .16, .035], [-5.0 + i * .45, 1.52, backZ - .08], brass);
+    for (const x of [-4.85, 4.85]) {
+      const planter = venue.id === 'bistro' ? models['flower-vase'] ?? plantModel : plantModel;
+      const plant = fitSourced(THREE, planter, [.49, .84, .49], [x, .42, .0]);
+      if (plant) furnishings.add(plant);
+    }
+    for (const side of [-1, 1]) {
+      box([.28, .34, .2], [side * 5.35, 2.02, 1.2], brass);
+      const sconce = new THREE.PointLight(venue.id === 'bar' ? 0xff9452 : 0xffc684,
+        venue.id === 'bar' ? .75 : .9, 2.8, 2);
+      sconce.position.set(side * 5.22, 2.02, 1.2);
+      lights.add(sconce);
+    }
+    for (const [i, [side, z]] of [[-1, -.44], [-1, -2.88], [1, -5.14], [1, -1.32]].entries()) {
+      const x = side * 5.388;
+      const plinth = mat(venue.id === 'sushi' ? 0x56372c : venue.id === 'bistro' ? 0x422f3a : 0x392b39);
+      box([.071, .82, .82], [x, 1.82, z], plinth);
+      box([.055, .65, .65], [x - side * .048, 1.82, z], brass);
+      const print = textPlane(THREE, .56, .55, '', 384, 384);
+      drawVenuePrint(print.material.map.image.getContext('2d'), venue.id, i);
+      print.material.map.needsUpdate = true;
+      print.rotation.y = -side * Math.PI / 2;
+      print.position.set(x - side * .078, 1.82, z);
+      architecture.add(print);
+    }
+    if (jukeboxModel) {
+      const juke = fitSourced(THREE, jukeboxModel, [.8, 1.5, .4], [4.55, .75, -4.75],
+        [0, -Math.PI / 2, 0]);
+      if (juke) furnishings.add(juke);
+    }
+    if (venue.id === 'sushi') {
+      for (const x of [-2.16, -.70]) {
+        const stool = fitSourced(THREE, models['sushi-stool'] ?? chairModel, [.43, .57, .43], [x, .285, -6.0]);
+        if (stool) furnishings.add(stool);
+      }
+    }
+    if (venue.id === 'bistro') {
+      for (const z of [-2.12, -1.18]) {
+        const size = [.55, .86, .94], at = [4.98, .43, z];
+        const cabinet = placeRoomModel(THREE, models, 'bistro-cabinet', furnishings, size, at, -Math.PI / 2, true);
+        if (cabinet) {
+          cabinet.traverse(node => {
+            if (!node.isMesh) return;
+            const tint = material => {
+              const painted = material.clone();
+              painted.color.multiply(new THREE.Color(0x7d9c7a));
+              return painted;
+            };
+            node.material = Array.isArray(node.material) ? node.material.map(tint) : tint(node.material);
+          });
+          physicsBox(size, at);
+        } else solidBox(size, at, wood);
+        box([.60, .06, .945], [4.96, .879, z], mat(0x7f5143));
+        const servedCup = fitSourced(THREE, models['coffee-cup'], [.13,.12,.12], [4.95, .969, z + .16]);
+        if (servedCup) furnishings.add(servedCup);
+      }
+      const vase = fitSourced(THREE, models['flower-vase'],
+        [.16, .28, .16], [-2.9, .88, -2.25]);
+      if (vase) furnishings.add(vase);
+    }
+    const counterSize = [1.32, 1.10, 1.72], counterAt = [4.76, .55, -3.57];
+    if (venue.id === 'bar' && placeRoomModel(THREE, models, 'bar-counter', furnishings,
+      counterSize, counterAt, -Math.PI / 2, true)) physicsBox(counterSize, counterAt);
+    else {
+      const cabinet = mat(venue.id === 'bistro' ? 0x3a6150 : 0x4f3029);
+      solidBox(counterSize, counterAt, cabinet);
+      const rim = mat(venue.id === 'bistro' ? 0xae7555 : 0xc19a67, .61);
+      box([1.40, .055, 1.81], [4.76, 1.115, -3.57], rim);
+      box([.036, .80, 1.50], [4.08, .54, -3.57], mat(venue.id === 'bistro' ? 0x244635 : 0x5b3d33));
+      for (const z of [-4.26, -3.80, -3.34, -2.88])
+        box([.040, .91, .031], [4.055, .53, z], rim);
+      if (venue.id === 'bistro') {
+        for (const [i, z] of [-3.99, -3.73, -3.46].entries()) {
+          const cup = fitSourced(THREE, models['coffee-cup'], [.105, .10, .090], [4.73 + (i % 2) * .17, 1.192, z]);
+          if (cup) furnishings.add(cup);
+        }
+        const plant = fitSourced(THREE, plantModel, [.27, .37, .25], [4.98, 1.327, -2.97]);
+        if (plant) furnishings.add(plant);
+      }
+    }
   }
 
   function chair(x, z, yaw, name) {
@@ -179,81 +455,124 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       box([.05, .53, .047], [px, .65, .20], wood, root);
     }
   }
-  for (const [x, , z] of layout.tables) {
-    solidBox([1.28, .07, 1.02], [x, .75, z], wood);
-    cylinder([.11, .72, .11], [x, .36, z], metal);
-    cylinder([.31, .035, .31], [x, .024, z], brass);
+  for (const [x, , z] of picnic ? [] : layout.tables) {
+    if (tableModel) {
+      const visual = fitSourced(THREE, tableModel, [1.28, .785, 1.02], [x, .3925, z]);
+      if (visual) furnishings.add(visual);
+      physicsBox([1.28, .785, 1.02], [x, .3925, z]);
+    } else {
+      solidBox([1.28, .07, 1.02], [x, .75, z], wood);
+      cylinder([.11, .72, .11], [x, .36, z], metal);
+      cylinder([.31, .035, .31], [x, .024, z], brass);
+    }
+    if (venue.id === 'bistro') box([.24, .005, .78], [x, .789, z], mat(0xb16e66));
+    if (x) {
+      const candle = fitSourced(THREE, models.candle, [.060, .122, .060], [x, .846, z + .07]);
+      if (candle) furnishings.add(candle);
+    }
     for (const shift of [-.38, .38]) {
       box([.29, .002, .35], [x + shift, .787, z], upholstery);
-      if (x) cylinder([.13, .025, .13], [x + shift, .806, z], ceramic);
     }
   }
 
   const seats = Object.fromEntries(layout.seats.map(seat => [seat.id, seat]));
-  for (const { position: [x, , z], yaw, id } of layout.seats) chair(x, z, yaw + Math.PI, id);
+  seats.entry_guest = { ...seats.entry_guest, position: routes.guest.at(-1) };
+  seats.restroom_guest = { ...seats.restroom_guest, position: routes.restroom[0] };
+  if (!picnic) for (const { position: [x, , z], yaw, id } of Object.values(seats)) {
+    if (id === 'spare_3') continue;
+    if (chairModel && id !== 'player_seat') {
+      const visual = fitSourced(THREE, chairModel, [.49, .87, .51], [x, .435, z],
+        [0, yaw, 0]);
+      if (visual) furnishings.add(visual);
+    } else chair(x, z, yaw + Math.PI, id);
+  }
 
-  if (venue.id === 'sushi') {
-    for (let i = 0; i < 11; i++) {
-      const x = -4.65 + i * .92;
-      box([.87, .38, .03], [x, 2.58, -7.71], i % 3 === 0 ? upholstery : ceramic);
-      box([.012, .42, .06], [x + .44, 2.57, -7.7], wood);
-    }
-    const nori = mat(0x273b33);
-    for (const [x, z] of [[-.12, -.36], [.02, -.43], [.14, -.47]]) {
-      cylinder([.042, .04, .042], [x, .806, z], nori);
-      cylinder([.033, .002, .033], [x, .827, z], ceramic);
-      cylinder([.016, .003, .016], [x, .829, z], mat(0xdf8b64));
-    }
-    for (const offset of [.03, .054]) {
-      const stick = box([.012, .015, .25], [offset + .42, .798, .11], brass);
-      stick.rotation.y = -.35;
+
+  const picnicStations = { cup: [-.40,.11,.40], plate: [.44,.045,-.38], menu: [.59,.043,.16] };
+  function ceramicProp(kind, id, position, size, restock = false) {
+    const { intact, shards, breakSpeed } = fitCrockery(THREE, crockery[kind], size, borrow);
+    const mesh = objectGroup(THREE, tableProps, id);
+    mesh.add(intact);
+    mesh.position.fromArray(position);
+    return { id, mesh, position, size, body: physicsBox(size, position, kind === 'plate' ? .34 : .24),
+      material: 'ceramic', shards, breakSpeed, kind, restock };
+  }
+  const props = layout.props.map(({ id, position: tablePosition, size }) => {
+    const position = picnic ? picnicStations[id] ?? tablePosition : id === 'plate' ? [.46, .805, -.32] : tablePosition;
+    if (id !== 'menu') return ceramicProp(id, id, position, size, true);
+    return { id, mesh: objectGroup(THREE, tableProps, id), position, size, body: physicsBox(size, position, .24), material: 'paper' };
+  });
+  if (!picnic) for (const [x, , z] of layout.tables.slice(1)) {
+    for (const side of [-1, 1]) {
+      const px = x + side * .36;
+      props.push(ceramicProp('plate', 'side-plate ' + x + '/' + z + '/' + side, [px, .80, z], [.205,.031,.205]));
+      if (side > 0) props.push(ceramicProp('cup', 'side-mug ' + x + '/' + z, [px, .848, z - .23], [.14,.124,.10]));
     }
   }
 
-  const original = { cup: 'wde_78', plate: 'wde_106' };
-  const props = layout.props.map(({ id, position, size }) => {
-    const mesh = new THREE.Group();
-    if (id === 'menu') {
-      tableProps.add(mesh);
-      return { id, mesh, position, size, body: physicsBox(size, position, .24) };
+  const foodStations = {
+    picnic: [['picnic-produce', [-.64, .08, -.11], [.28, .13, .23], .26]],
+    sushi: [['sushi-platter', [-.12, .845, -.52], [.40, .10, .26], .55, 'ceramic', 3.7],
+      ['sake-flask', [.40, .87, -.58], [.10, .28, .10], .38, 'ceramic', 3.3],
+      ['shoyu-dish', [-.48, .845, -.30], [.18, .05, .18], .30, 'ceramic', 3.25],
+      ['sushi-nigiri', [-.36, .82, -.08], [.05, .041, .095], .07],
+      ['sushi-onigiri', [-.38, .82, -.19], [.08, .069, .038], .11],
+      ['sushi-ramen', [.43, .845, -.08], [.19, .12, .19], .34, 'ceramic', 3.6],
+      ['sake-cup', [-.52, .845, -.56], [.065, .065, .065], .095, 'ceramic', 3],
+      ['chopsticks', [.20, .8, .08], [.04, .015, .23], .06, 'wood']],
+    bistro: [['cake-slice', [-.14, .845, -.60], [.24, .16, .18], .34],
+      ['coffee-cup', [.30, .86, -.56], [.16, .16, .16], .30, 'ceramic', 3.15],
+      ['bistro-towel', [-.43, .875, -.47], [.095, .18, .095], .13, 'cloth'],
+      ['bistro-sauce', [-.50, .875, -.13], [.072, .18, .072], .19, 'plastic'],
+      ['wine-glass', [.19, .89, -.18], [.089, .204, .092], .16, 'glass', 2.55],
+      ['water-glass', [.27, .85, .03], [.080, .112, .080], .19, 'glass', 2.8],
+      ['bar-bottle', [-.23, .95, .12], [.083, .25, .084], .31, 'glass', 3.05]],
+    bar: [['beer-mug', [-.30, .86, -.48], [.17, .25, .17], .62, 'glass', 3.45],
+      ['petiscos-bowl', [.16, .85, -.55], [.30, .06, .30], .42, 'ceramic', 3.4],
+      ['hot-sauce', [-.49, .89, -.29], [.075, .21, .075], .28, 'glass', 2.95],
+      ['bistro-mustard', [-.48, .875, -.12], [.065, .18, .065], .19, 'plastic'],
+      ['water-glass', [.20, .86, -.18], [.080, .103, .080], .17, 'glass', 2.7],
+      ['beer-bucket', [-.25, .90, .19], [.146, .157, .142], .31, 'metal'],
+      ['bar-bottle', [-.10, .94, -.49], [.065, .224, .065], .32, 'glass', 2.95]],
+    cafe: [['cake-slice', [-.14, .845, -.60], [.24, .16, .18], .34],
+      ['coffee-cup', [.30, .86, -.56], [.16, .16, .16], .30, 'ceramic', 3.15]]
+  };
+  for (const [id, position, size, mass, material = 'cloth', breakSpeed] of foodStations[venue.sceneVariant ?? venue.id] ?? []) {
+    const visual = fitSourced(THREE, models[id], size, [0, 0, 0]);
+    if (!visual) continue;
+    if (id === 'wine-glass' || id === 'water-glass') {
+      const crystal = new THREE.MeshPhysicalMaterial({ color: 0xcdffed, transparent: true,
+        opacity: .33, roughness: .16, metalness: .12, depthWrite: false });
+      visual.traverse(node => {
+        if (!node.isMesh) return;
+        node.material = crystal;
+        node.castShadow = false;
+      });
     }
-    const source = bedroomNode(original[id]);
-    if (!source) throw new Error('Missing bedroom prop ' + original[id]);
-    const reproduce = item => {
-      const placed = item.isMesh ? new THREE.Mesh(item.geometry, item.material) : new THREE.Group();
-      placed.position.copy(item.position);
-      placed.quaternion.copy(item.quaternion);
-      placed.scale.copy(item.scale);
-      for (const child of item.children) {
-        if (/cerâmica[ _]inteira|alça[ _]curva/i.test(child.name)) placed.add(reproduce(child));
-      }
-      return placed;
-    };
-    const copy = reproduce(source);
-    copy.traverse(item => {
-      if (!item.isMesh) return;
-      item.castShadow = true;
-      borrowedGeometry.add(item.geometry);
-      for (const material of Array.isArray(item.material) ? item.material : [item.material])
-        borrowedMaterials.add(material);
-    });
-    copy.position.set(0, 0, 0);
-    copy.rotation.set(0, 0, 0);
-    copy.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(copy, true);
-    const extents = bounds.getSize(new THREE.Vector3());
-    if (!bounds.isEmpty()) {
-      const center = bounds.getCenter(new THREE.Vector3());
-      const fitted = new THREE.Group();
-      fitted.scale.fromArray(size.map((value, i) => value / Math.max(.001, extents.getComponent(i))));
-      copy.position.sub(center);
-      fitted.add(copy);
-      mesh.add(fitted);
-    } else throw new Error('Missing intact geometry for ' + id);
+    const mesh = new THREE.Group();
+    mesh.name = id;
+    mesh.add(visual);
+    position[1] = (picnic ? .012 : .787) + size[1] / 2 + .003;
+    mesh.position.fromArray(position);
     tableProps.add(mesh);
-    return { id, mesh, position, size, body: physicsBox(size, position, id === 'plate' ? .34 : .24) };
-  });
-
+    props.push({ id, mesh, position, size, body: physicsBox(size, position, mass),
+      grip_zones: tabletopGripZones(id, size), material, breakSpeed });
+  }
+  for (const model of spread) {
+    const cloth = model.cloth;
+    const body = new CANNON.Body({ mass: cloth ? 0 : model.mass, position: new CANNON.Vec3(...model.position),
+      linearDamping: .35, angularDamping: .4 });
+    for (const { size, position } of model.shapes)
+      body.addShape(new CANNON.Box(new CANNON.Vec3(...size.map(value => value / 2))), new CANNON.Vec3(...position));
+    body.userData = { ...body.userData, cloth: Boolean(cloth) };
+    world.addBody(body);
+    tableProps.add(model.model);
+    props.push({ ...model, mesh: model.model, body, cloth, pull: 0,
+      material: model.id === 'picnic_kombucha' ? 'glass' : cloth ? 'cloth' : 'wood',
+      breakSpeed: model.id === 'picnic_kombucha' ? 3.25 : undefined,
+      bottom: Math.min(...model.shapes.map(shape => shape.position[1] - shape.size[1] / 2)),
+      size: new THREE.Box3().setFromObject(model.model).getSize(new THREE.Vector3()).toArray() });
+  }
   const propsById = Object.fromEntries(props.map(prop => [prop.id, prop]));
   const menuState = { page: 0, held: false };
   const menuProp = propsById.menu;
@@ -272,7 +591,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
   menuBook.add(menuHinge);
   menuHinge.position.y = .004;
   menuHinge.rotation.z = -Math.PI;
-  const binding = mat(0x582840);
+  const binding = mat(brand ? new THREE.Color(brand.base) : 0x582840);
   const paper = mat(0xe2cdbb);
   box([.012,.015,.30], [0,0,0], binding, menuBook);
   box([.108,.006,.30], [.054,-.006,0], binding, menuBook);
@@ -283,12 +602,13 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
   cover.position.set(-.054,-.0064,0);
   const coverCanvas = cover.material.map.image;
   const coverInk = coverCanvas.getContext('2d');
-  coverInk.fillStyle = '#582840'; coverInk.fillRect(0, 0, 384, 1080);
-  coverInk.strokeStyle = '#c994a7'; coverInk.lineWidth = 4; coverInk.strokeRect(16, 16, 352, 1048);
+  coverInk.fillStyle = brand?.base ?? '#582840'; coverInk.fillRect(0, 0, 384, 1080);
+  coverInk.strokeStyle = brand?.accent ?? '#c994a7'; coverInk.lineWidth = 4; coverInk.strokeRect(16, 16, 352, 1048);
   coverInk.textAlign = 'center';
   coverInk.fillStyle = '#fff1dc'; coverInk.font = '42px Georgia'; coverInk.fillText('Cardápio', 192, 495);
   coverInk.font = '23px Georgia'; coverInk.fillText('Segure para abrir', 192, 560);
   coverInk.fillText('e ativar a voz', 192, 598);
+  if (brand) drawVenueMark(coverInk, venue.id, 192, 303, 243);
   cover.material.map.needsUpdate = true;
   menuHinge.add(cover);
   const menuPages = [];
@@ -317,7 +637,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       ctx.strokeStyle = '#b77d91'; ctx.lineWidth = 8; ctx.strokeRect(18, 18, 476, 988);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#79445d'; ctx.font = '600 26px Georgia';
-      ctx.fillText('WORST DATE · ' + venue.id.toUpperCase(), 256, 86);
+      ctx.fillText((brand?.name ?? 'Piquenique').toUpperCase(), 256, 86);
       ctx.fillStyle = '#38162d'; ctx.font = 'bold 52px Georgia';
       ctx.fillText(menuCatalog.categoryLabels[category].toUpperCase(), 256, 184);
       ctx.strokeStyle = '#c89bad'; ctx.lineWidth = 3; ctx.beginPath();
@@ -412,18 +732,34 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       const clip = animations.find(clip => clip.name.split('|').at(-1) === suffix);
       if (clip) clips[key] = mixer.clipAction(clip);
     }
-    const bones = Object.fromEntries(collectBones(scene).map(bone => [bone.name.replaceAll(/[^a-zA-Z]/g, ''), bone]));
-    return { actor, mixer, clips, bones, isWaiter: index === 5, seatPose: createSeatPose(THREE, actor, bones),
+    const bones = Object.fromEntries(collectBones(scene).map(bone => [bone.name.replaceAll(/[^a-zA-Z0-9]/g, ''), bone]));
+    const seat = picnic && index === 0 ? { seatTop: .16, floorSeat: true } :
+      picnic && index === 5 ? { seatTop: .04 } : undefined;
+    return { actor, mixer, clips, bones, isWaiter: index === 5, seatPose: createSeatPose(THREE, actor, bones, seat),
       animation: createNpcAnimation(THREE, actor, bones) };
   };
   const actors = loaded.slice(0, characterNames.length).map(makeActor);
-  actors[5].actor.position.fromArray(layout.stations.find(item => item.id === 'service_counter').position);
+  actors[5].actor.position.fromArray(routes.serviceHome);
   const eventVisitor = makeActor(loaded.at(-1), characterNames.length);
   eventVisitor.actor.name = 'Event visitor for ' + persona.id;
   eventVisitor.actor.visible = false;
+  const movingActors = [...actors, eventVisitor];
+  const npcSolids = solids.filter(({ size, position }) => position[1] + size[1] / 2 > .30);
+  if (!picnic) {
+    for (const seat of [seats.spare_1, seats.spare_2]) {
+      const [x, , z] = seat.position;
+      npcSolids.push({ position: [x,.45,z], size: [.49,.9,.51] });
+    }
+  } else {
+    for (const [x, z, width, depth] of [[4.75,-5.8,2.45,.5],[-3,-4.75,1.65,.72],[2.6,-4.75,1.65,.72],
+      [-1.35,-4.35,.28,.28],[3.25,-2,.4,.4],[-4.7,-5.1,.4,.4],[5.8,-5.2,.4,.4],
+      [-5.30,-6.13,1.55,1.15]]) {
+      npcSolids.push({ position: [x,.5,z], size: [width,1,depth] });
+    }
+  }
   const date = actors[0];
   const physicalScene = createPhysicalScene(THREE, { parent: tableProps, camera, date, props: propsById,
-    venueId: venue.id, audio: audioCue, isVr,
+    venueId: venue.id, audio: audioCue, isVr, surfaceHeight: picnic ? .012 : .787,
     complete: (id, mechanical) => voice.physical(id, mechanical) });
   let interactionMenu = 'root';
   let interactionCategory = null;
@@ -431,14 +767,21 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
   dateDrink.visible = false;
   const glass = new THREE.MeshBasicMaterial({ color: 0x9cc4d0, transparent: true, opacity: .68 });
   const splash = Array.from({ length: 7 }, () => sphere([.03,.009,.021], [0,0,0], glass));
-  const tray = cylinder([.22, .022, .22], [.22, 1.0, .28], brass, actors[5].actor);
-  const trayDish = cylinder([.103, .025, .103], [.20, 1.023, .29], ceramic, actors[5].actor);
-  const trayMount = objectGroup(THREE, actors[5].actor, 'Pedido na bandeja');
-  trayMount.position.set(.20, 1.012, .29);
-  tray.visible = trayDish.visible = trayMount.visible = false;
+  const trayRig = objectGroup(THREE, actors[5].actor, 'Service tray on left hand');
+  cylinder([.176, .022, .176], [0, 0, 0], brass, trayRig);
+  const trayMount = objectGroup(THREE, trayRig, 'Pedido na bandeja');
+  trayMount.position.y = .012;
+  trayRig.visible = false;
+  const carryWrist = new THREE.Vector3();
+  const itemStart = new THREE.Vector3();
+  const surfaceTarget = new THREE.Vector3();
+  const handTarget = new THREE.Vector3();
+  const deliveryHand = new THREE.Vector3();
+  const palmOffset = new THREE.Vector3();
+  const handDirection = new THREE.Vector3();
   const menuItems = menuCatalog.venues[venue.id];
   const wrongDish = g(new THREE.TorusGeometry(.053, .022, 9, 20), [1,1,1],
-    [.20,1.048,.29], mat(0xda6d9b), actors[5].actor);
+    [0,.045,0], mat(0xda6d9b), trayRig);
   wrongDish.rotation.x = -Math.PI / 2;
   wrongDish.visible = false;
 
@@ -611,7 +954,9 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
   interfaces.add(skillCancel);
   const qteCup = new THREE.Group();
   qteCup.name = 'water-spill-qte-cup';
-  qteCup.position.set(-.32, 1.11, -.20);
+  // The cup must rest on the cloth/table surface; the old fixed heights left
+  // it floating well above the picnic blanket and every restaurant table.
+  qteCup.position.set(-.32, (picnic ? .012 : .787) + .073, -.20);
   qteCup.visible = false;
   const qteGlass = new THREE.MeshBasicMaterial({ color: 0xb9e4f5, transparent: true,
     opacity: .56, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
@@ -656,6 +1001,13 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     return { character, body };
   });
   const byBody = new Map(ambientTargets.map(({character,body}) => [body,character]));
+  const impacts = createVenueImpacts(THREE, { world, parent: tableProps, sound: audioCue, defaultSurface: floorSurface,
+    broken(prop) {
+      physicalScene.removeTableware(prop.id);
+      if (prop.restock) prop.restockAt = world.time + 8;
+    }
+  });
+  for (const prop of props) impacts.watch(prop);
   const handSteps = new Map();
   const swipes = new Map();
   let tickSeconds = 1 / 60;
@@ -681,8 +1033,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
   let lastResolvedMenu;
   let lastEventCue = '';
   let lastEventNotice = '';
-  let lastEventVisual;
-  let waiterEventStart;
+  let visitorDeparting = false;
   let tableService = null;
   let serviceRandom;
   let handledOrderTurns = new Set();
@@ -704,7 +1055,26 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
   let renderedTime = 0;
   const hitTarget = new THREE.Vector3();
 
-  function audioCue(kind, source) { announce(kind, source); }
+  function audioCue(kind, source, details) {
+    announce(kind, source, { ...candyAtmosphere(candy, reducedEffects()), ...details });
+  }
+
+  let previousEffects;
+  function updateCandyLighting() {
+    if (!candy) return;
+    const reduced = reducedEffects();
+    if (reduced === previousEffects) return;
+    previousEffects = reduced;
+    const effect = candyAtmosphere(candy, reduced);
+    light.color.setHex(atmosphere.key).lerp(new THREE.Color(0xffb765), .57 * effect.amber)
+      .lerp(new THREE.Color(0xfff4e7), .66 * effect.clarity);
+    light.intensity = atmosphere.keyIntensity + .28 * effect.amber + .09 * effect.clarity;
+    for (const { bulb, spill } of lampFill) {
+      bulb?.color.setHex(0xffd38e).lerp(new THREE.Color(0xff9bbd), .80 * effect.rose);
+      spill.intensity = .78 * effect.rose;
+    }
+  }
+  updateCandyLighting();
   function tintWorld(amount, settings) {
     if (Math.abs(amount - lastWorldTint) < .005) return;
     lastWorldTint = amount;
@@ -723,7 +1093,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     }
   }
   function resetProp(prop) {
-    if (prop.owner) return;
+    if (prop.owner || prop.broken) return;
     prop.releasedAt = null;
     prop.body.position.set(...prop.position);
     prop.body.previousPosition.copy(prop.body.position);
@@ -738,7 +1108,22 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     if (!voice.state().busy) speech.say(current, true);
   }
 
+  function restockProp(prop) {
+    if (props.some(item => item !== prop && !item.broken &&
+        item.body.position.distanceTo(new CANNON.Vec3(...prop.position)) < (item.size[0] + prop.size[0]) * .45)) return;
+    prop.broken = false;
+    prop.mesh.visible = true;
+    prop.restockAt = undefined;
+    resetProp(prop);
+    world.addBody(prop.body);
+  }
+
   function tick(dt, view) {
+    if (!musicStarted) {
+      musicStarted = true;
+      music.start();
+    }
+    updateCandyLighting();
     current = view;
     tickSeconds = dt;
     const worldDt = view.worldDelta ?? dt;
@@ -746,10 +1131,6 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     const t = view.time;
     const beat = view.beat;
     const eventVisual = beat?.definition.visual ?? beat?.definition.id;
-    if (eventVisual !== lastEventVisual) {
-      waiterEventStart = actors[5].actor.position.clone();
-      lastEventVisual = eventVisual;
-    }
     const eventState = eventCueState(beat, t);
     const eventAge = beat ? Math.max(0, t - beat.at) : 0;
     const qte = view.qte;
@@ -779,6 +1160,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       }
       qteFocusPoint.fromArray(qteSettings.focus);
       qteSourcePoint.copy(qteFocusPoint);
+      if (beat.definition.id === 'water_spill') qteSourcePoint.copy(qteCup.position).addScaledVector(worldUp, .07);
       if (beat.definition.id === 'dropped_menu')
         qteSourcePoint.copy(propsById.menu.mesh.position).addScaledVector(worldUp, .12);
     } else {
@@ -847,23 +1229,29 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     actors[2].actor.userData.activity = duties[1].active ? 'eating' : 'seated';
     actors[3].actor.userData.activity = duties[2].active ? 'talking' : 'seated';
     actors[4].actor.userData.activity = !duties[3].active ? 'away' : duties[3].age < 5 || duties[3].age > 12 ? 'walking' : 'seated';
-    actors[5].actor.userData.activity = duties[4].active ? 'serving' : 'waiting';
-    const visitorState = friendVisitMotion(beat, t);
+    const visit = friendVisitMotion(beat, t);
+    if (visit.visible) visitorDeparting = Boolean(visit.leaving);
+    const visitorExit = routes.visitor[0];
+    const needsToExit = visitorDeparting && Math.hypot(eventVisitor.actor.position.x - visitorExit[0],
+      eventVisitor.actor.position.z - visitorExit[2]) > .07;
+    const visitorState = !visit.visible && needsToExit ? { visible: true, leaving: true, progress: 1 } : visit;
     eventVisitor.actor.userData.activity = visitorState.visible ?
       visitorState.arriving || visitorState.leaving && visitorState.progress > 0 ? 'walking' : 'waiting' : 'away';
     eventVisitor.actor.userData.need = { need: 'espera', level: visitorState.visible ? .8 : 0,
       remaining: Math.max(0, (beat?.closesAt ?? t) - t) };
     date.actor.userData.need = { need: 'conforto', level: view.session.relationship.safety / 100,
       remaining: Math.max(0, (beat?.closesAt ?? t) - t) };
-    const dateRoute = layout.dateRoute;
+    const dateRoute = routes.arrival;
     const moving = view.session.phase === 'arriving';
     const leave = view.departureAt == null ? -1 : t - view.departureAt;
-    const exitProgress = THREE.MathUtils.clamp((leave - .7) / 4.1, 0, 1);
-    date.actor.visible = view.session.phase !== 'waiting' && exitProgress < 1;
+    const exitProgress = THREE.MathUtils.clamp((leave - .7) / Math.max(4.1, pathLength(dateRoute) / 2), 0, 1);
+    const exit = dateRoute[0];
+    const atExit = Math.hypot(date.actor.position.x - exit[0], date.actor.position.z - exit[2]) < .07;
+    date.actor.visible = view.session.phase !== 'waiting' && !(exitProgress >= 1 && atExit);
     const seated = ['seating', 'dialogue', 'ending', 'completed'].includes(view.session.phase);
-    if (leave >= 0) updateActor(date, dateRoute, 1 - exitProgress, leave > .7 && exitProgress < 1,
-      THREE.MathUtils.clamp(1 - leave / .7, 0, 1), worldDt, seats.date_seat.yaw, true);
-    else updateActor(date, dateRoute, (t - 1) / 4, moving, seated ? Math.min(1, (t - 6.5) / .9) : 0, worldDt, seats.date_seat.yaw);
+    if (leave >= 0) updateActor(date, [...dateRoute].reverse(), exitProgress, leave > .7 && exitProgress < 1,
+      THREE.MathUtils.clamp(1 - leave / .7, 0, 1), worldDt, seats.date_seat.yaw);
+    else updateActor(date, dateRoute, (t - 1) / 5.4, moving, seated ? Math.min(1, (t - 6.5) / .9) : 0, worldDt, seats.date_seat.yaw);
     const flinch = view.reaction && view.reaction.id.startsWith('impact_') && t - view.reaction.at < 1.2;
     if (flinch) date.actor.userData.activity = 'recoiling';
     if (flinch) date.animation.gesture('impact', t - view.reaction.at,
@@ -924,10 +1312,6 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       t - gestureStart < 1.28 && date.actor.visible);
     if (dateDrink.visible) wrist.getWorldPosition(dateDrink.position).add(new THREE.Vector3(0,.06,0));
 
-    const visitorEntrance = visitorState.visible && eventAge < 1.8 ?
-      -.72 * Math.sin(Math.PI * eventAge / 1.8) : 0;
-    entrance.rotation.y = visitorEntrance ||
-      (moving && t < 2.3 ? -.9 * Math.sin(Math.PI * Math.min(1, (t - 1) / 1.3)) : 0);
 
     const bathroomTime = duties[0].active ? duties[0].age : 0;
     const bathroomBeat = eventVisual === 'bathroom_mishap' &&
@@ -940,106 +1324,130 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
         -.72 * THREE.MathUtils.smoothstep(t - beat.resolvedAt, 0, .9) *
           (1 - THREE.MathUtils.smoothstep(t - beat.resolvedAt, 3.2, 4.5)) :
         bathroomBeat ? Math.sin(eventAge * 19) * .12 * doorJolt :
-          bathroomTime >= 9 && bathroomTime < 11 || bathroomTime >= 14 && bathroomTime < 16 ? -.75 : 0;
-    restroom.rotation.y = Math.PI / 2 + bathroomAngle;
+          -(THREE.MathUtils.smoothstep(bathroomTime, 8.1, 9.4) *
+          (1 - THREE.MathUtils.smoothstep(bathroomTime, 15.5, 16.8))) * 1.4;
+    restroom.rotation.y = restroomYaw + (bathroomAngle || manualDoorAngle(restroom, t));
     const bath = bathroomTime < 6 ? 0 : bathroomTime < 11 ? (bathroomTime - 6) / 5 :
       bathroomTime < 14 ? 1 : Math.max(0, 1 - (bathroomTime - 14) / 5);
     const bathSit = bathroomTime < 6 ? THREE.MathUtils.clamp(6 - bathroomTime, 0, 1) :
       THREE.MathUtils.clamp(bathroomTime - 19, 0, 1);
-    updateActor(actors[1], layout.restroomRoute, bath, (bath > 0 && bath < 1), bathSit, worldDt, seats.restroom_guest.yaw, bathroomTime >= 14);
-    actors[1].actor.visible = bath !== 1;
+    actors[1].actor.visible = picnic || bath !== 1;
+    if (picnic) updateActor(actors[1], [parkGuest], 0, false, 0, worldDt, .56);
+    else {
+      const returning = bathroomTime >= 14;
+      updateActor(actors[1], returning ? [...routes.restroom].reverse() : routes.restroom,
+        returning ? 1 - bath : bath, bath > 0 && bath < 1, bathSit, worldDt, seats.restroom_guest.yaw);
+    }
     for (const [index, name] of [[2, 'chat_near'], [3, 'chat_far']]) {
       const seat = seats[name];
-      updateActor(actors[index], [seat.position], 0, false, 1, worldDt, seat.yaw);
-      if (duties[index - 1].active && beat?.phase !== 'animate' && beat?.phase !== 'choice_window')
+      if (picnic) {
+        const progress = (t + index * 5) % 22 / 22;
+        actors[index].actor.visible = progress > .02 && progress < .98;
+        updateActor(actors[index], parkWalkerRoutes[index - 2], progress, true, 0, worldDt, seat.yaw);
+        actors[index].actor.userData.activity = 'walking';
+      } else updateActor(actors[index], [seat.position], 0, false, 1, worldDt, seat.yaw);
+      if (!picnic && duties[index - 1].active && beat?.phase !== 'animate' && beat?.phase !== 'choice_window')
         actors[index].animation.gesture(index === 2 ? 'sip' : 'nod', duties[index-1].age);
     }
     const entryDuty = duties[3];
     const entry = entryDuty.age;
     const guest = entry < 5 ? entry / 5 : entry > 12 ? Math.max(0, 1 - (entry - 12) / 6) : 1;
     const guestSit = THREE.MathUtils.clamp(Math.min(entry - 5, 12 - entry), 0, 1);
-    actors[4].actor.visible = entryDuty.active;
-    if (entryDuty.active) updateActor(actors[4], layout.entranceRoute, guest, guest > 0 && guest < 1, guestSit, worldDt,
-      seats.entry_guest.yaw, entry > 12);
+    const staff = picnic ? parkVendor : venue.id === 'sushi' ? [-1.55, 0, -7.53] :
+      venue.id === 'bar' ? [4.65, 0, -4.88] : null;
+    actors[4].actor.visible = Boolean(staff) || entryDuty.active;
+    if (staff) {
+      updateActor(actors[4], [staff], 0, false, 0, worldDt, picnic ? 0 : venue.id === 'bar' ? -.22 : 0);
+      const age = (t + 2.2) % 9;
+      const work = THREE.MathUtils.smoothstep(age, .9, 1.4) *
+        (1 - THREE.MathUtils.smoothstep(age, 4.2, 4.9));
+      if (work) {
+        const height = picnic ? 1.08 : venue.id === 'bar' ? 1.19 : 1.04;
+        const station = new THREE.Vector3(staff[0] - .14 + .14 * Math.sin(age * 3),
+          height + .035 * Math.sin(age * 6), staff[2] + .36);
+        actors[4].animation.lean(.12 * work);
+        actors[4].animation.reach('R', station, work);
+      } else if (age < .9) actors[4].animation.gesture('nod', age, .4);
+      actors[4].actor.userData.activity = work ? 'serving' : 'waiting';
+    } else if (entryDuty.active) {
+      const leaving = entry > 12;
+      const seatedAtStart = t - entry < .01 && !leaving;
+      const route = seatedAtStart ? [seats.entry_guest.position] :
+        leaving ? [...routes.guest].reverse() : routes.guest;
+      updateActor(actors[4], route, seatedAtStart ? 0 : leaving ? 1 - guest : guest,
+        !seatedAtStart && guest > 0 && guest < 1, seatedAtStart ? 1 : guestSit, worldDt, seats.entry_guest.yaw);
+    }
     eventVisitor.actor.visible = visitorState.visible;
+    if (!visitorState.visible) visitorDeparting = false;
     if (visitorState.visible) {
-      const route = visitorState.leaving ? [...FRIEND_VISIT.route].reverse() : FRIEND_VISIT.route;
+      const route = visitorState.leaving ? [...routes.visitor].reverse() : routes.visitor;
       updateActor(eventVisitor, route, visitorState.progress,
         visitorState.leaving ? visitorState.progress > 0 && visitorState.progress < 1 : visitorState.arriving,
         0, worldDt, -Math.PI / 2);
       if (!visitorState.leaving && eventAge >= FRIEND_VISIT.arrivalSeconds - .45)
         eventVisitor.animation.gesture('wave', eventAge - FRIEND_VISIT.arrivalSeconds + .45);
-      if (visitorState.leaving && beat.choiceId === 'introduce')
+      if (visitorState.leaving && beat?.choiceId === 'introduce')
         eventVisitor.animation.gesture('nod', t - beat.resolvedAt);
       if (eventCue.visible && eventVisual === 'awkward_friend') {
         eventCue.position.copy(eventVisitor.actor.position).addScaledVector(worldUp, 1.84);
         eventCue.lookAt(playerPosition);
       }
-      if (renderedTime < beat.at + FRIEND_VISIT.arrivalSeconds &&
+      if (!visitorState.leaving && renderedTime < beat.at + FRIEND_VISIT.arrivalSeconds &&
         t >= beat.at + FRIEND_VISIT.arrivalSeconds)
         audioCue('friend_arrival', eventVisitor.actor.position);
     }
-    const shift = duties[4].active ? duties[4].age + 3 : 0;
+    if (!picnic) {
+      const doorProximity = Math.min(...[date, actors[4], eventVisitor].filter(({ actor }) => actor.visible)
+        .map(({ actor }) => Math.hypot(actor.position.x - 4.19, actor.position.z + 7.72)));
+      const angle = -1.50 * (1 - THREE.MathUtils.smoothstep(doorProximity, .40, 1.42));
+      const targetAngle = Math.min(angle, manualDoorAngle(entrance, t));
+      entrance.rotation.y = THREE.MathUtils.lerp(entrance.rotation.y, targetAngle, Math.min(1, worldDt * 7));
+    }
     const waiterAtDate = ['water_spill','wrong_order'].includes(eventVisual) && beat.phase !== 'cooldown';
     const server = actors[5];
-    const previousServer = server.actor.position.clone();
-    const servingProgress = THREE.MathUtils.smoothstep(eventAge, .1, 2.7);
-    const servingRoute = waiterAtDate ? [waiterEventStart.toArray(), [-1.15,0,-.64]] : layout.waiterRoute;
+    const serviceProgress = THREE.MathUtils.smoothstep(eventAge, .05, 4.4);
     const tableMotion = updateTableService(t, worldDt, view.orders);
-    const carryingOrder = tableMotion?.phase === 'returning' || tableMotion?.phase === 'presenting' && !tableMotion.delivered;
-    const eventTray = waiterAtDate && eventVisual === 'water_spill';
-    tray.visible = carryingOrder || eventTray;
-    trayMount.visible = carryingOrder;
-    trayDish.visible = carryingOrder && menuItems.find(item => item.id === tableMotion.order.id)?.category !== 'drinks';
+    server.actor.visible = Boolean(tableMotion) || waiterAtDate;
     if (!tableMotion && waiterAtDate) {
-      updateActor(server, servingRoute, servingProgress, servingProgress < 1, 0, worldDt,
-        -Math.PI / 2, false);
-    } else if (!tableMotion) {
-      const counter = layout.stations.find(item => item.id === 'service_counter').position;
-      server.actor.position.set(counter[0], counter[1], counter[2]);
-      server.actor.rotation.y += Math.atan2(Math.sin(-Math.PI / 2 - server.actor.rotation.y),
-        Math.cos(-Math.PI / 2 - server.actor.rotation.y)) * Math.min(1, worldDt * 2.5);
-      const idle = server.clips.idle;
-      if (idle && idle !== server.active) { server.active?.fadeOut(.24); idle.reset().fadeIn(.24).play(); server.active = idle; }
-      server.mixer.update(worldDt);
-      server.seatPose.apply(0);
-    } else if (tableMotion.phase === 'presenting') {
-      server.animation.gesture('reach', Math.min(1.49, t - tableMotion.deliveryAt), .85);
+      updateActor(server, routes.service, serviceProgress, serviceProgress < 1, 0, worldDt, -Math.PI / 2);
     }
-    server.actor.userData.activity = tableMotion ?
-      (['approaching','departing','returning','leaving'].includes(tableMotion.phase) ? 'walking' :
-        tableMotion.phase === 'presenting' ? 'serving' : 'waiting') : waiterAtDate ? 'serving' : 'waiting';
-    if (renderedTime > 0) {
-      const intended = server.actor.position.clone().sub(previousServer);
-      const maxSpeed = tableMotion ? 1.08 : waiterAtDate ? 1.35 : 0;
-      if (intended.length() > worldDt * maxSpeed)
-        server.actor.position.copy(previousServer.add(intended.clampLength(0, worldDt * maxSpeed)));
-    }
-    wrongDish.visible = eventVisual === 'wrong_order' && ['animate','choice_window','resolve'].includes(beat.phase);
-    wrongDish.rotation.z = wrongDish.visible ? Math.sin(Math.min(3, eventAge) * 8) * .14 *
-      Math.max(0, 1 - eventAge / 3) : 0;
+    const eventTray = !tableMotion && waiterAtDate;
+    const orderOnTray = tableMotion?.phase === 'returning' || tableMotion?.phase === 'presenting' && !tableMotion.delivered;
+    trayRig.visible = Boolean(eventTray || orderOnTray || ['presenting', 'leaving'].includes(tableMotion?.phase));
+    trayMount.visible = Boolean(orderOnTray);
+    wrongDish.visible = eventTray && eventVisual === 'wrong_order';
+    server.actor.userData.activity = server.actor.visible ?
+      server.walking ? 'walking' : tableMotion?.phase === 'presenting' || waiterAtDate ? 'serving' : 'waiting' : 'away';
     if (beat && ['qte', 'animate', 'choice_window'].includes(beat.phase)) {
-      if (eventVisual === 'water_spill') server.animation.gesture('startle',
+      if (eventTray && eventVisual === 'water_spill') server.animation.gesture('startle',
         qteActive ? qte.duration - qte.remaining - 1.4 : eventAge - 2.05);
-      if (eventVisual === 'wrong_order') server.animation.gesture('shrug', eventAge - 2.0);
-      if (eventVisual === 'loud_guest' && actors[2].bones.Head) {
+      if (eventTray && eventVisual === 'wrong_order') server.animation.gesture('shrug', eventAge - 2.0);
+      if (eventVisual === 'loud_guest' && actors[2].bones.Head && !actors[2].walking) {
         actors[2].animation.gesture('laugh', Math.min(1.42, Math.max(0, t - beat.at - .55)));
       }
     }
-    tray.rotation.z = qteActive ? .44 * THREE.MathUtils.smoothstep(1 - qte.remaining / qte.duration, .1, .92) :
-      eventVisual === 'water_spill' && beat.phase === 'animate' ?
-        .43 * Math.sin(Math.PI * THREE.MathUtils.smoothstep(eventAge, 1.45, 2.7)) : 0;
+    if (trayRig.visible) {
+      trayRig.rotation.z = eventTray && eventVisual === 'water_spill' ?
+        qteActive ? .44 * THREE.MathUtils.smoothstep(1 - qte.remaining / qte.duration, .1, .92) :
+          .43 * Math.sin(Math.PI * THREE.MathUtils.smoothstep(eventAge, 2.2, 3.5)) : 0;
+      poseWaiter(server, tableMotion, t);
+    }
     if (beat && (beat.phase === 'animate' || qteActive && eventVisual !== 'water_spill') &&
       lastBeat !== beat.definition.id) {
       lastBeat = beat.definition.id;
-      const emitter = eventVisual === 'loud_guest' ? actors[2].actor.position :
+      const emitter = picnic && eventVisual === 'water_spill' ? propsById.picnic_kombucha.mesh.position :
+        eventVisual === 'loud_guest' ? actors[2].actor.position :
         eventVisual === 'bathroom_mishap' ? restroom.position :
           eventVisual === 'awkward_friend' ? eventVisitor.actor.position : actors[5].actor.position;
       audioCue(eventVisual, emitter);
       if (beat.presentation.prop) {
         const prop = propsById[beat.presentation.prop];
-        resetProp(prop);
-        if (!prop.owner && eventVisual === 'dropped_menu') prop.body.velocity.set(0, .17, 1.27);
+        if (prop) {
+          resetProp(prop);
+          if (!prop.owner && eventVisual === 'dropped_menu') prop.body.velocity.set(0, .17, 1.27);
+          if (picnic && !prop.owner && eventVisual === 'water_spill')
+            prop.body.angularVelocity.set(0, 0, 7);
+        }
       }
     }
     if (eventVisual === 'dropped_menu' && beat.phase === 'resolve' && beat.choiceId === 'grab' &&
@@ -1054,18 +1462,23 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       splash[i].visible = water && (flying || eventAge >= 3.45);
       const flight = THREE.MathUtils.clamp((eventAge - 2 - i * .055) / .75, 0, 1);
       const angle = i * 2.4;
-      splash[i].position.set(-.32 + Math.cos(angle) * (.035 + flight * .14),
-        flying ? .82 + Math.sin(Math.PI * flight) * (.09 + i * .008) : .793,
-        (beat?.choiceId === 'protect' ? .08 : -.25) + Math.sin(angle) * (.035 + flight * .15));
+      splash[i].position.set((picnic ? .25 : -.32) + Math.cos(angle) * (.035 + flight * .14),
+        (picnic ? .031 : .793) + (flying ? .027 + Math.sin(Math.PI * flight) * (.09 + i * .008) : 0),
+        (picnic ? .27 : beat?.choiceId === 'protect' ? .08 : -.25) + Math.sin(angle) * (.035 + flight * .15));
     }
-    if (renderedTime < 1 && t >= 1) audioCue('entrance', date.actor.position);
+    if (renderedTime < 1 && t >= 1) {
+      audioCue('entrance', date.actor.position);
+      if (candy === 'hortela') audioCue('mint', date.actor.position);
+    }
     if (moving && Math.floor(t * 2) !== Math.floor(renderedTime * 2)) audioCue('step', date.actor.position);
-    if (Math.floor(t / 6) > Math.floor(renderedTime / 6)) audioCue('ambience', actors[5].actor.position);
+    if (Math.floor(t / 6) > Math.floor(renderedTime / 6))
+      audioCue('ambience', actors[picnic ? 2 : 5].actor.position);
     renderedTime = t;
 
+    for (const character of movingActors) if (!character.actor.visible) character.placed = false;
     for (const { character, body } of ambientTargets) {
       if (character.actor.visible && character.bones.Head) {
-        if (character.hit && t - character.hit.at < 1.35) {
+        if (character.hit && t - character.hit.at < 1.35 && !(character === server && trayRig.visible)) {
           character.animation.reset();
           character.animation.gesture('impact', t - character.hit.at,
             Math.min(1.3, character.hit.speed * .25), character.hit.side);
@@ -1076,7 +1489,16 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       body.aabbNeedsUpdate = true;
     }
     world.step(1 / 90, worldDt, 5);
+    impacts.update(worldDt);
     for (const prop of props) {
+      if (prop.broken) {
+        if (prop.restockAt <= world.time) restockProp(prop);
+        continue;
+      }
+      if (prop.cloth) {
+        const target = prop.owner ? prop.pull : 0;
+        prop.setPull(prop.edge, target, Math.min(1, dt * 12), prop.clothAnchor);
+      }
       if (prop.body.position.y < -.22 || Math.abs(prop.body.position.x) > 6 || prop.body.position.z > 2.2) resetProp(prop);
       prop.mesh.position.copy(prop.body.position);
       prop.mesh.quaternion.copy(prop.body.quaternion);
@@ -1085,6 +1507,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     animateMenu(dt);
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const voiceState = voice.state();
+    music.tick(dt, { duck: voiceState.busy || voiceState.recording });
     const orderHint = menuState.held ? (voiceState.menuRecording ? '● Microfone aberto · diga o nome do item' :
       voiceState.message || (!voiceState.ready ? 'Microfone indisponível neste navegador' :
         voiceState.menuPaused ? 'Solte e pegue o cardápio para reabrir o microfone' :
@@ -1282,42 +1705,100 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     failureScreen.update(view);
   }
 
-  function updateActor(character, route, amount, walk, sitting, dt, yaw, reverse = false) {
+  function updateActor(character, route, amount, walk, sitting, dt, yaw) {
     const { actor, mixer, clips, seatPose, animation } = character;
     animation.reset();
     seatPose.reset();
-    const clamped = Math.min(1, Math.max(0, amount));
     const lengths = route.slice(0, -1).map((point, i) => Math.hypot(point[0] - route[i + 1][0], point[2] - route[i + 1][2]));
-    let distance = clamped * lengths.reduce((sum, length) => sum + length, 0);
+    let distance = THREE.MathUtils.clamp(amount, 0, 1) * lengths.reduce((sum, length) => sum + length, 0);
     let part = 0;
     while (part < lengths.length - 1 && distance > lengths[part]) distance -= lengths[part++];
     const from = route[part], to = route[part + 1] ?? from;
     const blend = lengths[part] ? distance / lengths[part] : 0;
-    actor.position.set(THREE.MathUtils.lerp(from[0], to[0], blend), 0,
-      THREE.MathUtils.lerp(from[2], to[2], blend));
-    const targetYaw = walk ? Math.atan2(to[0] - from[0], to[2] - from[2]) + (reverse ? Math.PI : 0) : yaw;
-    if (character.isWaiter) {
+    const goalX = THREE.MathUtils.lerp(from[0], to[0], blend);
+    const goalZ = THREE.MathUtils.lerp(from[2], to[2], blend);
+    const x = actor.position.x, z = actor.position.z;
+    const occupied = movingActors.filter(other => other !== character && other.placed && other.actor.visible)
+      .map(other => other.actor.position);
+    const [nextX, nextZ] = character.placed && route.length > 1 ?
+      npcStep(x, z, goalX, goalZ, (character.isWaiter ? 1.67 : 2.45) * dt, npcSolids, occupied) : [goalX, goalZ];
+    const displacement = Math.hypot(nextX - x, nextZ - z);
+    const moving = character.placed ? route.length > 1 && displacement > .001 : walk;
+    const targetYaw = moving && character.placed ?
+      Math.atan2(nextX - x, nextZ - z) : moving ? Math.atan2(to[0] - from[0], to[2] - from[2]) : yaw;
+    if (!character.placed) actor.rotation.y = targetYaw;
+    else {
       const difference = Math.atan2(Math.sin(targetYaw - actor.rotation.y), Math.cos(targetYaw - actor.rotation.y));
-      actor.rotation.y += difference * Math.min(1, dt * 3.2);
-    } else actor.rotation.y = targetYaw;
-    const clip = walk ? clips.walk : clips.idle;
+      actor.rotation.y += THREE.MathUtils.clamp(difference, -dt * 8, dt * 8);
+    }
+    actor.position.set(nextX, 0, nextZ);
+    character.placed = actor.visible;
+    character.walking = moving;
+    const clip = moving ? clips.walk : clips.idle;
     if (clip && clip !== character.active) {
       character.active?.fadeOut(.16);
       clip.reset().fadeIn(.16).play();
       character.active = clip;
     }
+    if (moving && clip) clip.setEffectiveTimeScale(THREE.MathUtils.clamp(displacement / Math.max(.01, dt * 1.28), .45, 1.40));
     mixer.update(dt);
-    seatPose.apply(sitting);
+    if (Math.hypot(goalX - nextX, goalZ - nextZ) < .07) seatPose.apply(sitting);
   }
 
-  const tableServicePoint = [1.15, 0, -.78];
+  function poseWaiter(server, state, time) {
+    const { actor, animation, bones } = server;
+    const age = state?.phase === 'presenting' ? time - state.deliveryAt : 0;
+    const bend = THREE.MathUtils.smoothstep(age, .12, .94) *
+      (1 - THREE.MathUtils.smoothstep(age, 1.52, 2.26));
+    animation.lean(bend * (picnic ? 1.02 : .52));
+    const carryHeight = 1.06 - bend * .045 + (server.walking ? Math.sin(time * 10) * .009 : 0);
+    animation.reach('L', actor.localToWorld(carryWrist.set(.27 + .08 * bend, carryHeight, .28 - .07 * bend)));
+    animation.alignHand('L', handDirection.set(.02, 0, 1).applyQuaternion(actor.quaternion), worldUp);
+    if (bones.WristL) actor.worldToLocal(bones.WristL.getWorldPosition(carryWrist));
+    else carryWrist.set(.27, carryHeight, .28);
+    trayRig.position.copy(carryWrist);
+    trayRig.position.y += .036;
+    trayRig.position.z += .105;
+    if (!age || !bones.WristR) return;
+
+    palmOffset.set(.035, state.isDrink ? .061 : .019, state.isDrink ? -.054 : -.133).applyQuaternion(actor.quaternion);
+    if (state.setDown) {
+      const release = 1 - THREE.MathUtils.smoothstep(age, 1.53, 2.14);
+      handTarget.copy(state.setDown).add(palmOffset);
+      handTarget.y += (1 - release) * .14;
+      animation.reach('R', handTarget, release);
+      return;
+    }
+    if (!physicalScene.orderTarget(surfaceTarget)) {
+      state.deliveryAt = time;
+      return;
+    }
+    const travel = THREE.MathUtils.smoothstep(age, .48, 1.52);
+    trayMount.getWorldPosition(itemStart);
+    if (age >= .48) {
+      state.liftFrom ??= itemStart.clone();
+      itemStart.copy(state.liftFrom);
+    }
+    handTarget.copy(itemStart).lerp(surfaceTarget, travel).add(palmOffset);
+    handTarget.y += .108 * Math.sin(Math.PI * travel);
+    const reach = THREE.MathUtils.smoothstep(age, .05, .48);
+    animation.reach('R', handTarget, reach);
+    handDirection.copy(palmOffset).negate();
+    animation.alignHand('R', handDirection, worldUp, reach);
+    if (age < .48) return;
+    bones.WristR.getWorldPosition(deliveryHand).sub(palmOffset);
+    state.delivered = physicalScene.serveOrder(travel, deliveryHand);
+    if (state.delivered) {
+      state.setDown = surfaceTarget.clone();
+      trayMount.visible = false;
+      audioCue('interaction_clink', surfaceTarget);
+    }
+  }
+
   function beginTableService() {
     if (tableService) return;
-    const origin = actors[5].actor.position.toArray();
-    const route = [origin, [3.9, 0, -3.7], [2.5, 0, -3.7],
-      [1.15, 0, -2.25], tableServicePoint];
-    tableService = { phase: 'approaching', route, startedAt: current?.time ?? 0, order: null,
-      wait: 0, deliveryAt: 0 };
+    tableService = { phase: 'approaching', route: routes.service, startedAt: current?.time ?? 0, order: null,
+      deliveryAt: 0 };
   }
   const pathLength = route => route.slice(1).reduce((total, point, index) => {
     const from = route[index]; return total + Math.hypot(point[0] - from[0], point[2] - from[2]);
@@ -1339,21 +1820,28 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     if (!tableService) return false;
     const state = tableService;
     const server = actors[5];
+    server.actor.visible = true;
     if (state.phase === 'ready' && queuedOrders.length) {
       state.order = queuedOrders.shift();
+      state.isDrink = menuItems.find(item => item.id === state.order.id)?.category === 'drinks';
       state.phase = 'departing';
       state.startedAt = time;
       state.route = [...state.route].reverse();
-    } else if (state.phase === 'waiting_food' && time >= state.readyAt) {
+    } else if (state.phase === 'waiting_food' && time >= state.readyAt && (state.isDrink || !propsById.plate.broken)) {
       state.phase = 'returning'; state.startedAt = time;
       state.route = [...state.route].reverse();
+      if (state.isDrink) {
+        const [x, y, z] = state.route.at(-1);
+        state.route[state.route.length - 1] = [x, y, z + .34];
+      }
       physicalScene.prepareOrder(state.order.id, trayMount);
     }
     if (state.phase === 'approaching' || state.phase === 'departing' || state.phase === 'returning' || state.phase === 'leaving') {
       const travel = serviceProgress(state.route, state.startedAt, time);
       updateActor(server, state.route, travel.progress, travel.progress < .999, 0, worldDt,
-        -Math.PI / 2, false);
-      if (travel.progress >= .999) {
+        -Math.PI / 2);
+      if (travel.progress >= .999 && Math.hypot(server.actor.position.x - state.route.at(-1)[0],
+        server.actor.position.z - state.route.at(-1)[2]) < .07) {
         if (state.phase === 'approaching') { state.phase = 'ready'; state.route = [...state.route]; }
         else if (state.phase === 'departing') {
           state.phase = 'waiting_food';
@@ -1364,34 +1852,37 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
         } else if (state.phase === 'leaving') tableService = null;
       }
     } else if (state.phase === 'ready' || state.phase === 'waiting_food' || state.phase === 'presenting') {
-      server.actor.position.set(...(state.phase === 'waiting_food' ? state.route.at(-1) : tableServicePoint));
-      server.actor.rotation.y = -Math.PI / 2;
-      const clip = server.clips.idle;
-      if (clip && clip !== server.active) { server.active?.fadeOut(.2); clip.reset().fadeIn(.2).play(); server.active = clip; }
-      server.mixer.update(worldDt);
-      server.seatPose.apply(0);
-      if (state.phase === 'presenting' && !state.delivered && time - state.deliveryAt >= .30) {
-        state.delivered = physicalScene.serveOrder(Math.min(1, (time - state.deliveryAt - .30) / .65));
-        if (state.delivered) audioCue('interaction_clink', server.actor.position);
-      }
-      if (state.phase === 'presenting' && time - state.deliveryAt > 2.1) {
+      const point = state.route.at(-1);
+      const age = time - state.deliveryAt;
+      const bend = state.phase === 'presenting' ?
+        THREE.MathUtils.smoothstep(age, .10, .95) * (1 - THREE.MathUtils.smoothstep(age, 1.55, 2.30)) : 0;
+      const stance = bend ? [point[0] - .096 * bend, 0, point[2] + (state.isDrink ? .30 : .27) * bend] : point;
+      const crouch = picnic ? 1 : state.isDrink ? .58 : .53;
+      updateActor(server, [stance], 0, false, bend * crouch, worldDt, -Math.PI / 2);
+      if (state.phase === 'presenting' && age > 2.35) {
         state.phase = 'leaving'; state.startedAt = time; state.route = [...state.route].reverse();
-      }
-      if (state.phase === 'waiting_food' && state.order) {
-        state.phase = 'waiting_food';
       }
     }
     return state;
   }
 
-  function pickup(id, prop, point, rotation, distance) {
-    if (!prop || prop.owner || holds.has(id) || prop === menuProp && menuReturning) return false;
+  function pickup(id, prop, point, rotation, distance, from = point) {
+    if (!prop || prop.broken || prop.owner || holds.has(id) || prop === menuProp && menuReturning) return false;
     prop.owner = id;
     prop.releasedAt = null;
     const offset = new THREE.Vector3().copy(prop.body.position).sub(point).applyQuaternion(rotation.clone().invert());
     const q = rotation.clone().invert().multiply(new THREE.Quaternion().copy(prop.body.quaternion));
-    holds.set(id, { prop, offset, q, distance });
-    makeKinematic(prop.body);
+    const side = id.endsWith('left') ? 'left' : 'right';
+    const shape = prop.kind === 'plate' ? 'plate' : prop.kind === 'cup' || ['coffee-cup', 'beer-mug'].includes(prop.id) ? 'mug' :
+      Math.min(...prop.size) < .05 ? 'pinch' : 'wrap';
+    const grip = (prop.grip_zones && authoredGrip(THREE, prop.body, prop.grip_zones, point, from, rotation, side)) ||
+      (!prop.cloth && objectGrip(THREE, prop.body, shape, point, rotation, side));
+    holds.set(id, { prop, offset, q, distance, grip, start: point.clone() });
+    if (prop.cloth) {
+      prop.pull = 0;
+      prop.edge = grip?.zone;
+      prop.clothAnchor = grip?.anchor;
+    } else makeKinematic(prop.body);
     if (prop.id === 'menu') {
       menuState.held = true;
       prop.body.velocity.setZero();
@@ -1410,14 +1901,16 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     return true;
   }
 
-  function press(id, ray, rotation, directPoint, grab) {
+  function press(id, ray, rotation, directPoint, grab, wrist = ray.ray.origin) {
     if (failureScreen.visible) {
       if (failureScreen.ready && !grab) restart();
       return true;
     }
     const interactiveButtons = [...cards.values()].filter(card => card.visible && card.userData.action);
     const minigameButtons = [tutorialButton, skillHelp, skillCancel].filter(item => item.visible && item.parent?.visible);
-    const buttonHits = ray.intersectObjects([heading, ...minigameButtons,
+    const replay = current?.caption && (current.speechRef ||
+      current.gesture !== 'none' && current.caption !== current.beat?.presentation.line);
+    const buttonHits = ray.intersectObjects([...(replay ? [heading] : []), ...minigameButtons,
       ...interactiveButtons.flatMap(card => card.children)]);
     const button = buttonHits[0];
     if (!grab && button) {
@@ -1434,6 +1927,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     if (skillState) {
       if (skillState.action.id === 'toast' && grab) {
         const prop = propsById.cup;
+        if (prop.broken) return true;
         if (directPoint && directPoint.distanceTo(prop.mesh.position) < .18)
           return pickup(id, prop, directPoint, rotation, 0);
         const cupHit = ray.intersectObjects([prop.mesh], true)[0];
@@ -1441,27 +1935,46 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       }
       return true;
     }
-    if (current?.qte && (ray.intersectObjects(qteCup.children, true)[0]?.distance < 3.8 ||
+    if (current?.qte && qteCup.visible && (ray.intersectObjects(qteCup.children, true)[0]?.distance < 3.8 ||
       directPoint?.distanceTo(qteCup.position) < .17)) {
       voice.choose('help');
       return true;
     }
-    const eligible = props.filter(prop => !prop.owner);
+    const eligible = props.filter(prop => !prop.broken && !prop.owner);
+    const hit = ray.intersectObjects(eligible.map(prop => prop.mesh), true)[0];
+    if (!grab && hit && hit.distance <= 3.8) {
+      const basket = propsById.picnic_basket;
+      if (basket?.lids.some(lid => lid === hit.object || lid.children.includes(hit.object))) {
+        basket.open = !basket.open;
+        basket.setOpen(Number(basket.open));
+        return true;
+      }
+    }
     if (directPoint) {
       let nearest, best = Infinity;
       for (const prop of eligible) {
-        const distance = directPoint.distanceTo(prop.mesh.position);
-        if (distance >= best || distance >= Math.max(...prop.size) / 2 + .07) continue;
+        const distance = gripSurface(THREE, prop.body)(directPoint);
+        if (distance >= best || distance >= .07) continue;
         best = distance;
         nearest = prop;
       }
-      if (pickup(id, nearest, directPoint, rotation, 0)) return true;
+      if (pickup(id, nearest, directPoint, rotation, 0, wrist)) return true;
     }
-    const hit = ray.intersectObjects(eligible.map(prop => prop.mesh), true)[0];
+    if (!grab) {
+      const far = ray.far;
+      ray.far = 9.8;
+      const doorHit = ray.intersectObjects(roomDoors, true)[0];
+      ray.far = far;
+      if (doorHit && doorHit.distance < (hit?.distance ?? Infinity)) {
+        let door = doorHit.object;
+        while (door && !roomDoors.includes(door)) door = door.parent;
+        if (door && pressRoomDoor(door)) return true;
+      }
+    }
     if (!hit || hit.distance > 3.8) return false;
     let object = hit.object;
     while (object.parent !== tableProps) object = object.parent;
-    return pickup(id, eligible.find(prop => prop.mesh === object), hit.point, rotation, hit.distance);
+    return pickup(id, eligible.find(prop => prop.mesh === object), hit.point, rotation, hit.distance, ray.ray.origin);
   }
 
   function focus(ray) {
@@ -1491,7 +2004,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       if (activate && failureScreen.ready) restart();
       return true;
     }
-    if (current?.qte && point.distanceTo(qteCup.position) < .17) {
+    if (current?.qte && qteCup.visible && point.distanceTo(qteCup.position) < .17) {
       if (activate) voice.choose('help');
       return true;
     }
@@ -1544,15 +2057,19 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       held.menuLastX = horizontal;
       return;
     }
-    const target = (distance ? ray.ray.at(distance, new THREE.Vector3()) : directPoint.clone())
-      .add(offset.clone().applyQuaternion(rotation));
+    const point = distance ? ray.ray.at(distance, new THREE.Vector3()) : directPoint.clone();
+    if (prop.cloth) {
+      prop.pull = blanketPull(THREE, prop.body, held.grip, point.sub(held.start));
+      return;
+    }
+    const target = point.add(offset.clone().applyQuaternion(rotation));
     const old = new THREE.Vector3().copy(prop.body.position);
     // Keep the plate and mug above the solid table while they are held.
     for (const { position: [x, y, z], size: [w, h, depth] } of solids) {
       if (Math.abs(target.x - x) < w / 2 + prop.size[0] / 2 &&
         Math.abs(target.z - z) < depth / 2 + prop.size[2] / 2 &&
-        old.y >= y + h / 2 && target.y < y + h / 2 + prop.size[1] / 2)
-        target.y = y + h / 2 + prop.size[1] / 2 + .001;
+        old.y >= y + h / 2 && target.y < y + h / 2 - (prop.bottom ?? -prop.size[1] / 2))
+        target.y = y + h / 2 - (prop.bottom ?? -prop.size[1] / 2) + .001;
     }
     prop.body.position.copy(target);
     const velocity = target.clone().sub(old).multiplyScalar(1 / Math.max(.008, tickSeconds)).clampLength(0, 7);
@@ -1575,6 +2092,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
       return;
     }
     held.prop.owner = null;
+    if (held.prop.cloth) return;
     held.prop.releasedAt = throwIt ? current?.time : null;
     releaseDynamic(held.prop.body);
     if (throwIt && held.speed) held.prop.body.velocity.set(held.speed.x, held.speed.y, held.speed.z);
@@ -1636,7 +2154,7 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     }));
   }
 
-  return { group, tick, press, focus, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
+  return { group, tick, press, focus, music, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     turnMenuPage, menuHands,
     skillInput: (direction, cut) => physicalScene.input(direction, cut),
     skillSlash: (side, x, y, z) => physicalScene.slash(side, x, y, z),
@@ -1645,10 +2163,19 @@ export async function createVenue(THREE, { venue, persona, load, camera, bedroom
     skillConfirm: () => physicalScene.confirm(), skillHelp: () => physicalScene.showTutorial(),
     skillPlaying: () => physicalScene.state()?.stage === 'playing',
     cancelInteraction: () => physicalScene.cancel(), isInteracting: () => Boolean(physicalScene.state()),
-    heldBody: id => holds.get(id)?.prop.body,
+    heldPose(id, pose) {
+      const hold = holds.get(id);
+      if (!hold || hold.distance) return pose;
+      const { prop, grip } = hold;
+      return heldGripPose(THREE, prop.body, prop.cloth ? prop.displaceGrip(grip) : grip, pose);
+    },
+    seatHeight: picnic ? .96 : 1.43,
     player: new THREE.Vector3(...seats.player_seat.position),
     dispose() {
       speech.stop();
+      if (typeof window !== 'undefined') window.removeEventListener('pointerdown', unlockMusic);
+      music.dispose();
+      impacts.dispose();
       physicalScene.dispose();
       failureScreen.dispose();
       camera?.remove(captionRig);

@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "coffee-cup",
+  "reference": "assets/tripo/references/wde-04-bistro-candidates/08-coffee-cup.png",
+  "provider": "3dassets.dev",
+  "title": "Ceramic cup and saucer (Cafe, Bakery and Coffee Bar)",
+  "page": "https://3dassets.dev/assets/bakery-and-cafe-cup-and-saucer-01dd63c2",
+  "download": "https://cdn.3dassets.dev/assets/22230/v1/model.glb",
+  "pack": "bakery-and-cafe",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 27480,
+    "triangles": 550,
+    "vertices": 1650,
+    "meshes": 1,
+    "materials": 1,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.07500000298023224,
+        2.988827225998414e-06,
+        -0.07500000298023224
+      ],
+      "max": [
+        0.07500000298023224,
+        0.08799701069593685,
+        0.07500000298023224
+      ]
+    },
+    "sizeMeters": [
+      0.15,
+      0.088,
+      0.15
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/coffee-cup/bakery-and-cafe-cup-and-saucer-01dd63c2.glb",
+    "sha256": "aa8b1b67618073a149927aff18f4ed4ddbdff42a590e94d4d823f31dc3abb4be",
+    "bytes": 27480
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/coffee-cup.glb",
+    "sha256": "aa8b1b67618073a149927aff18f4ed4ddbdff42a590e94d4d823f31dc3abb4be",
+    "bytes": 27480
+  }
+}

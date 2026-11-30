@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "flower-vase",
+  "reference": "assets/tripo/references/wde-04-bistro-candidates/10-flower-vase.png",
+  "provider": "3dassets.dev",
+  "title": "Table vase (Restaurant Kitchen and Dining Room)",
+  "page": "https://3dassets.dev/assets/restaurant-kitchen-and-dining-table-vase-3e7cd6a3",
+  "download": "https://cdn.3dassets.dev/assets/16537/v1/model.glb",
+  "pack": "restaurant-kitchen-and-dining",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 17952,
+    "triangles": 352,
+    "vertices": 1056,
+    "meshes": 1,
+    "materials": 1,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.052002776298760295,
+        0,
+        -0.052002776298760295
+      ],
+      "max": [
+        0.052002776298760295,
+        0.17499999701976776,
+        0.052002776298760295
+      ]
+    },
+    "sizeMeters": [
+      0.104,
+      0.175,
+      0.104
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/flower-vase/restaurant-kitchen-and-dining-table-vase-3e7cd6a3.glb",
+    "sha256": "1b1f1b54b12f941379bee087f36043461d629fb6a3de57a676f0cfeef6f8d0cf",
+    "bytes": 17952
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/flower-vase.glb",
+    "sha256": "1b1f1b54b12f941379bee087f36043461d629fb6a3de57a676f0cfeef6f8d0cf",
+    "bytes": 17952
+  }
+}

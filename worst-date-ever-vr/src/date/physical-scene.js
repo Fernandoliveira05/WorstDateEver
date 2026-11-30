@@ -2,13 +2,13 @@ import { createPhysicalChallenge, physicalSocialResult } from './physical-intera
 import { createMinigameVisuals } from './minigame-visuals.js';
 import { markTutorialSeen, tutorialSeen } from './skill-tutorial.mjs';
 import { makeKinematic, releaseDynamic } from '../physics-world.mjs';
-import menuCatalog from '../../content/shared/menu-items.json';
+import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { createMenuFood } from './menu-food.js';
 
 const smooth = (THREE, x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
 
 export function createPhysicalScene(THREE, { parent, camera, date, props, venueId, audio, complete,
-  isVr = () => false, storage = null }) {
+  isVr = () => false, storage = null, surfaceHeight = .787 }) {
   const root = new THREE.Group();
   root.name = 'Physical interaction props';
   parent.add(root);
@@ -33,8 +33,13 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
     return cup;
   }
   const dateCup = makeCup(), trickCup = makeCup();
-  dateCup.position.set(.17,.86,-.63);
-  trickCup.position.set(.36,.86,.02);
+  const cupRest = surfaceHeight + .073;
+  const fruitRest = surfaceHeight + .053;
+  const homeDateCup = new THREE.Vector3(.17, cupRest, -.63);
+  const homeTrickCup = new THREE.Vector3(.36, cupRest, .02);
+  dateCup.position.copy(homeDateCup);
+  trickCup.position.copy(homeTrickCup);
+  dateCup.visible = trickCup.visible = false;
   const liquid = new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.01,14),
     new THREE.MeshBasicMaterial({ color: 0xc8a3dd, transparent: true, opacity: .63,
       side: THREE.DoubleSide, depthWrite: false }));
@@ -53,7 +58,9 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
   let foodPieces = [];
   let incoming, plated, servedDrink;
   const deliveryTarget = new THREE.Vector3();
-  const drinkPlacement = new THREE.Vector3(-.13, .787, -.10);
+  const drinkPlacement = new THREE.Vector3(.46, surfaceHeight, .105);
+  const servingDish = new THREE.CylinderGeometry(.115, .082, .018, 24);
+  const plateHeight = .026;
   let foodRemaining = false;
   let dateEating = null;
   const fork = new THREE.Group();
@@ -96,8 +103,8 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
       }
     }
     root.add(group);
-    group.position.set((index - 1) * .14, .84, -.11);
-    group.visible = true;
+    group.position.set((index - 1) * .14, fruitRest, -.11);
+    group.visible = false;
     return { mesh: group, fallen: false, velocity: new THREE.Vector3(), rest: group.position.clone(),
       start: group.position.clone() };
   });
@@ -128,14 +135,14 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
   const target = new THREE.Vector3();
   const cameraPoint = new THREE.Vector3();
   const cameraQuat = new THREE.Quaternion();
-  const homeDateCup = new THREE.Vector3(.17,.86,-.63);
-  const sharedPoint = new THREE.Vector3(-.04,1.08,-.52);
+  const sharedPoint = new THREE.Vector3(-.04, surfaceHeight + .293, -.52);
   let active = null, lastUsed = {}, axisHeld = false, lastFeedback = null;
   const headAngles = new THREE.Euler(0, 0, 0, 'YXZ');
   const getStorage = () => { try { return storage ?? (typeof window !== 'undefined' ? window.localStorage : null); }
     catch { return null; } };
 
   function bodyAt(prop, point) {
+    if (prop.broken) return;
     prop.body.position.set(point.x, point.y, point.z);
     prop.body.previousPosition.copy(prop.body.position);
     prop.body.velocity.setZero();
@@ -149,26 +156,37 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
     if (!item) return false;
     incoming?.dispose();
     incoming = { ...createMenuFood(THREE, item), isDrink: item.category === 'drinks' };
+    if (!incoming.isDrink) {
+      const dish = new THREE.Mesh(servingDish, ceramic);
+      dish.position.y = .009;
+      dish.castShadow = dish.receiveShadow = true;
+      for (const portion of incoming.portions) portion.position.y += .018;
+      incoming.model.add(dish);
+    }
     trayMount.add(incoming.model);
-    incoming.model.position.y = incoming.isDrink ? 0 : .026;
     return true;
   }
 
-  function serveOrder(progress) {
-    if (!incoming) return false;
+  function orderTarget(point) {
+    if (!incoming) return null;
+    if (incoming.isDrink) return root.localToWorld(point.copy(drinkPlacement));
+    if (props.plate.broken) return null;
+    return props.plate.mesh.localToWorld(point.set(0, plateHeight, 0));
+  }
+
+  function serveOrder(progress, wristPosition) {
+    if (!orderTarget(deliveryTarget)) return false;
     const { model, isDrink } = incoming;
-    if (!incoming.origin) {
+    if (!incoming.inHand) {
       root.attach(model);
-      incoming.origin = model.position.clone();
+      incoming.inHand = true;
     }
-    if (isDrink) deliveryTarget.copy(drinkPlacement);
-    else {
-      props.plate.mesh.localToWorld(deliveryTarget.set(0, .026, 0));
-      root.worldToLocal(deliveryTarget);
+    model.quaternion.identity();
+    if (wristPosition && progress < 1) {
+      model.position.copy(root.worldToLocal(deliveryTarget.copy(wristPosition)));
+    } else {
+      model.position.copy(root.worldToLocal(deliveryTarget));
     }
-    const blend = smooth(THREE, progress, 0, 1);
-    model.position.copy(incoming.origin).lerp(deliveryTarget, blend);
-    model.position.y += .10 * Math.sin(Math.PI * blend);
     if (progress < 1) return false;
     if (isDrink) {
       servedDrink?.dispose();
@@ -178,7 +196,7 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
       plated?.dispose();
       plated = incoming;
       props.plate.mesh.add(model);
-      model.position.set(0, .026, 0);
+      model.position.set(0, plateHeight, 0);
       model.quaternion.identity();
       foodPieces = plated.portions;
       foodRemaining = true;
@@ -191,7 +209,7 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
     if (active || view.session.phase !== 'dialogue' || view.beat || !view.canSpeak) return false;
     const challenge = createPhysicalChallenge(id, id === 'toast' ? { duration: 14 } : {});
     const prop = ['offer_food', 'eat'].includes(id) ? props.plate : id === 'toast' ? props.cup : null;
-    if (prop?.owner || ['offer_food', 'eat'].includes(id) && !foodRemaining) return false;
+    if (prop?.broken || prop?.owner || ['offer_food', 'eat'].includes(id) && !foodRemaining) return false;
     if (prop && id !== 'toast') makeKinematic(prop.body);
     const repeats = view.actions.filter(item => item.eventId === 'physical' && item.choiceId.startsWith(id + ':')).length;
     const preview = physicalSocialResult(view.session.matchId, id,
@@ -203,10 +221,16 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
       correction: null, headHome: null };
     if (id === 'juggle') for (const fruit of fruits) {
       fruit.fallen = false; fruit.velocity.set(0,0,0);
-      fruit.start.copy(fruit.mesh.position);
+      fruit.mesh.position.copy(fruit.rest);
+      fruit.mesh.rotation.set(0, 0, 0);
+      fruit.mesh.visible = true;
+      fruit.start.copy(fruit.rest);
     }
-    if (id === 'balance') trickCup.rotation.set(0,0,0);
-    if (id === 'balance') for (const drop of droplets) drop.mesh.visible = false;
+    if (id === 'balance') {
+      trickCup.rotation.set(0,0,0);
+      trickCup.visible = true;
+      for (const drop of droplets) drop.mesh.visible = false;
+    }
     if (['dance','juggle','balance'].includes(id))
       danceHands.forEach(hand => { hand.mesh.visible = true; });
     if (challenge.action.type !== 'instant') visuals.start(id);
@@ -247,15 +271,14 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
   function restore() {
     if (!active) return;
     const { prop } = active;
-    if (prop && !prop.owner) {
+    if (prop && !prop.broken && !prop.owner) {
       bodyAt(prop, new THREE.Vector3(...prop.position));
       releaseDynamic(prop.body);
     }
-    if (active.challenge.action.id === 'balance' && active.challenge.state.result !== 'failure')
-      trickCup.position.set(.36,.86,.02);
+    trickCup.position.copy(homeTrickCup);
+    dateCup.visible = trickCup.visible = false;
     dateCup.position.copy(homeDateCup);
-    for (const fruit of fruits) if (fruit.mesh.position.y > .84 && active.challenge.state.result)
-      fruit.mesh.position.y = .84;
+    for (const fruit of fruits) fruit.mesh.visible = false;
     danceHands.forEach(hand => { hand.mesh.visible = false; });
     playerHand.visible = false;
     fork.visible = false;
@@ -330,7 +353,7 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
     const prop = props.plate;
     const accept = social !== 'refuse';
     const toward = smooth(THREE, age, .25, 1.15) * (1 - smooth(THREE, age, 2.5, 3.65));
-    target.fromArray(prop.position).lerp(new THREE.Vector3(.07,.83,-.53), toward);
+    target.fromArray(prop.position).lerp(new THREE.Vector3(.07,surfaceHeight + .043,-.53), toward);
     bodyAt(prop, target);
     playerHand.position.copy(target).add(new THREE.Vector3(.11,-.045,.06));
     playerHand.scale.setScalar(Math.min(1, smooth(THREE, age, 0, .35)) *
@@ -399,7 +422,7 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
       trickCup.rotation.z += dt * 4;
       const overTable = Math.abs(trickCup.position.x) < .61 &&
         trickCup.position.z > -.77 && trickCup.position.z < .22;
-      const surface = overTable ? .86 : .07;
+      const surface = overTable ? cupRest : .07;
       if (trickCup.position.y < surface) {
         trickCup.position.y = surface;
         drop.velocity.y = Math.abs(drop.velocity.y) * .28;
@@ -433,7 +456,10 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
     if (active.drop) for (const { mesh, velocity } of droplets) if (mesh.visible) {
       velocity.y -= 3.6 * dt;
       mesh.position.addScaledVector(velocity, dt);
-      if (mesh.position.y < .86) { mesh.position.y = .86; velocity.set(0,0,0); }
+      if (mesh.position.y < surfaceHeight + .006) {
+        mesh.position.y = surfaceHeight + .006;
+        velocity.set(0,0,0);
+      }
     }
     lookAt(trickCup.position);
     const risk = Math.min(1, Math.hypot(state.tilt, state.tiltY) / .68);
@@ -467,8 +493,8 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
         fruit.velocity.y -= 4.9 * dt;
         fruit.mesh.position.addScaledVector(fruit.velocity, dt);
         fruit.mesh.rotation.z += dt * 5;
-        if (fruit.mesh.position.y <= .84) {
-          fruit.mesh.position.y = .84;
+        if (fruit.mesh.position.y <= fruitRest) {
+          fruit.mesh.position.y = fruitRest;
           fruit.velocity.y = Math.abs(fruit.velocity.y) * .32;
           fruit.velocity.x *= .7;
           if (!active.sound.has('fruit' + index)) {
@@ -487,7 +513,7 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
           const phase = THREE.MathUtils.clamp((state.elapsed - start) / Math.max(.1, next.at - start), 0, 1);
           if (state.elapsed < start) fruit.mesh.position.copy(fruit.rest);
           else fruit.mesh.position.set(THREE.MathUtils.lerp(from, to, phase),
-            .91 + Math.sin(Math.PI * phase) * (.30 + .06 * state.hits / 6),
+            fruitRest + .07 + Math.sin(Math.PI * phase) * (.30 + .06 * state.hits / 6),
             -.14 - Math.sin(Math.PI * phase) * .11);
           fruit.mesh.rotation.z = Math.sin(Math.PI * phase) * .34 + state.elapsed * .25;
         } else {
@@ -607,14 +633,25 @@ export function createPhysicalScene(THREE, { parent, camera, date, props, venueI
   function state() { return active ? { ...active.challenge.state, action: active.challenge.action,
     beats: active.challenge.beats, stage: active.stage, countdown: active.countdown,
     feedback: visuals.feedback() } : null; }
+  function removeTableware(id) {
+    if (id === 'plate') {
+      plated?.dispose();
+      plated = null;
+      foodPieces = [];
+      foodRemaining = false;
+      dateEating = null;
+    }
+    if (active && active.prop === props[id]) cancel();
+  }
   function diningState() { return dateEating ? { eating: true, elapsed: dateEating.elapsed } : { eating: false, elapsed: 0 }; }
   return { begin, tick, input, slash, axis, confirm, showTutorial, cancel, state, focus: () => focus.position,
-    prepareOrder, serveOrder, diningState, dispose() {
+    prepareOrder, orderTarget, serveOrder, removeTableware, diningState, dispose() {
       incoming?.dispose();
       plated?.dispose();
       servedDrink?.dispose();
+      servingDish.dispose();
       visuals.dispose();
     }, lastUsed: () => lastUsed,
-    objects: () => ['table', ...(props.cup.owner ? [] : ['cup']), ...(foodRemaining && !props.plate.owner ? ['food'] : [])],
+    objects: () => ['table', ...(props.cup.broken || props.cup.owner ? [] : ['cup']), ...(foodRemaining && !props.plate.broken && !props.plate.owner ? ['food'] : [])],
     feedback: () => lastFeedback };
 }

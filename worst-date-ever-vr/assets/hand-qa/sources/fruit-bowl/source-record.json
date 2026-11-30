@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "fruit-bowl",
+  "reference": "assets/tripo/references/wde-02-picnic-core/06-fruit-bowl.png",
+  "provider": "3dassets.dev",
+  "title": "Wooden Market Bowl (Food, Fresh Produce and Groceries)",
+  "page": "https://3dassets.dev/assets/fresh-produce-and-groceries-wooden-market-bowl-24ec8579",
+  "download": "https://cdn.3dassets.dev/assets/24454/v1/model.glb",
+  "pack": "fresh-produce-and-groceries",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 84744,
+    "triangles": 1728,
+    "vertices": 5184,
+    "meshes": 2,
+    "materials": 2,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.20000000298023224,
+        1.07434095652989e-05,
+        -0.20000000298023224
+      ],
+      "max": [
+        0.20000000298023224,
+        0.11198926004750409,
+        0.20000000298023224
+      ]
+    },
+    "sizeMeters": [
+      0.4,
+      0.112,
+      0.4
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/fruit-bowl/fresh-produce-and-groceries-wooden-market-bowl-24ec8579.glb",
+    "sha256": "f73d5aa56e867c376bb041e529a1ef14f38308e68dc9ba4e858670dc2724b1ea",
+    "bytes": 84744
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/fruit-bowl.glb",
+    "sha256": "f73d5aa56e867c376bb041e529a1ef14f38308e68dc9ba4e858670dc2724b1ea",
+    "bytes": 84744
+  }
+}
