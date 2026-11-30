@@ -11,11 +11,15 @@ npm test
 npm run build
 ```
 
-Vite serves the development edition at `http://localhost:5173`. For Quest Browser, serve the generated `dist/` over HTTPS and select **Enter VR**. The browser needs WebXR and hand tracking or compatible controllers. The bedroom dating app’s microphone uses the browser’s Portuguese speech recognition when available, with question buttons as a fallback.
+Vite serves the development edition at `http://localhost:5173`. For Quest Browser, serve the generated `dist/` over HTTPS and select **Enter VR**. The browser needs WebXR and hand tracking or compatible controllers. Hand tracking is requested as an optional feature, so the same build works with controllers, with bare hands, or if tracking is briefly lost. The bedroom dating app’s microphone uses the browser’s Portuguese speech recognition when available, with question buttons as a fallback.
+
+### Bare-hand bedroom movement
+
+Point an index finger at the floor until the target ring appears, then pinch. While pinching, the blue arc and floor ring follow the aimed spot; release the pinch to step there. The landing spot is rejected when it is outside the bedroom/corridor, more than 2.8 m away, or blocked by furniture, so the preview disappears instead of moving the player through geometry. Pinching an object, the phone, or the menu still performs that interaction instead of teleporting.
 
 | Action | Desktop | Headset |
 | --- | --- | --- |
-| Look and move | Drag and use WASD | Look around and use the left thumbstick when using controllers |
+| Look and move | Drag and use WASD | Look around and use the left thumbstick with controllers. With bare hands, pinch while pointing at the floor and release on the blue landing ring |
 | Pick up or throw | Hold and release right click | Pinch or use the controller grip |
 | Tap or swipe the phone | Left click or drag | Touch with the index finger or use the trigger and ray |
 | Read the phone at close range | **Ler celular** or Q | Pick up the phone |

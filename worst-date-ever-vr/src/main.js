@@ -25,6 +25,7 @@ import { snapshotCrockery } from './date/crockery.js';
 import { playPropSound } from './date/prop-audio.js';
 import { createDateCoordinator } from './date/coordinator.js';
 import { walkBedroom } from './bedroom-locomotion.js';
+import { createTeleportPreview } from './bedroom-teleport.js';
 
 const THREE = AFRAME.THREE;
 wireVrEntry(document.getElementById('scene'), {
@@ -136,6 +137,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let lastHead;
   let snapHeld = false;
   let lastMonitorTouch = -10;
+  let teleportSide = null;
   let date;
   const dateKeys = new Set();
   let dateAmbience;
@@ -737,6 +739,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const floor = new THREE.Plane(up, 0);
   const xrVisuals = new THREE.Group();
   scene.object3D.add(xrVisuals);
+  const teleport = createTeleportPreview(THREE, scene.object3D);
   const pointerGeometry = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,-1)
   ]);
@@ -973,11 +976,39 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   function stepToFloor(landing) {
     const safe = reachableFloor(landing);
-    if (!safe) return;
+    if (!safe) return null;
     const head = viewer().getWorldPosition(new THREE.Vector3());
     rig.object3D.position.x += safe.x - head.x;
     rig.object3D.position.z += safe.z - head.z;
     lastHead = safe;
+    return safe;
+  }
+
+  // While a tracked hand is pinching open floor, keep the preview attached to
+  // the aimed spot. The landing is committed only when the pinch is released.
+  function updateHandTeleport(side, hand, control, aiming) {
+    const hide = () => {
+      if (teleportSide === side) {
+        teleport.hide();
+        teleportSide = null;
+      }
+    };
+    if (!hand.pinched || !control.landing) {
+      hide();
+      return false;
+    }
+    const blocked = !aiming?.spot || scenePhysics.hand.has(side) || inputs.has(side) ||
+      phoneRays.has(side) || handPokes.has(side);
+    if (blocked) {
+      control.landing = null;
+      hide();
+      return false;
+    }
+    control.landing.copy(aiming.spot);
+    teleport.show(aiming.spot, hand.pinchPosition);
+    teleportSide = side;
+    control.marker.visible = false;
+    return true;
   }
 
   function contactBedroom(from, to, previousTime, radius, fingertip = false) {
@@ -1013,6 +1044,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           if (inputs.has(side) || phoneRays.has(side)) finish(side, false, false);
           scenePhysics.release(side, false);
           control.landing = null;
+          if (teleportSide === side) {
+            teleport.hide();
+            teleportSide = null;
+          }
           if (handPokes.has(side)) phone.release(side, handPokes.get(side), false);
           handPokes.delete(side);
           phoneTips.delete(side);
@@ -1090,10 +1125,19 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         }
         finish(side, false);
         if (control.landing) {
-          stepToFloor(control.landing);
+          const landed = stepToFloor(control.landing);
           control.landing = null;
+          if (teleportSide === side) {
+            teleport.hide();
+            teleportSide = null;
+          }
+          if (landed) {
+            haptic(side, .32);
+            sound.teleport();
+          }
         }
       }
+      updateHandTeleport(side, webHand, control, aiming);
       const was = previous.get(side);
       let fingertipContact;
       if (!webHand.pinched && !scenePhysics.hand.has(side)) {
@@ -1288,6 +1332,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     menuHover = null;
     date.tick(delta);
     if (date.active()) {
+      teleport.hide();
+      teleportSide = null;
       if (!immersive) date.active().skillAxis(Number(skillKeys.right) - Number(skillKeys.left),
         Number(skillKeys.down) - Number(skillKeys.up), delta, false);
       venueMetrics?.collect(performance.now());
@@ -1313,6 +1359,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     menu.follow(viewer(), immersive);
     if (immersive) {
       handInteractions();
+      teleport.tick(delta);
       const gaze = menu.gaze(viewer(), hasXRPointer(), delta);
       menu.hover(menuHover ?? gaze);
     }
@@ -1432,14 +1479,18 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     scenery.setImmersive(true);
     avatar.setImmersive(true);
     controllerButtons = nativeControllerButtons(scene.xrSession ?? scene.renderer.xr.getSession());
+    teleportSide = null;
+    teleport.hide();
     if (phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
-    else show('Perto: segure com a pinça ou o botão lateral. Longe: aponte e use a pinça ou o gatilho.', 8);
+    else show('Perto: segure com a pinça ou o botão lateral. Longe: aponte e use a pinça ou o gatilho. Sem controle: faça a pinça apontando para o chão e solte.', 9);
     scene.renderer.shadowMap.enabled = true;
     rig.object3D.position.set(0, 0, .15);
     if (date.active()) pendingSeat = true;
   });
   scene.addEventListener('exit-vr', () => {
     immersive = false;
+    teleport.hide();
+    teleportSide = null;
     scenery.setImmersive(false);
     avatar.setImmersive(false);
     menu.resetGaze();
@@ -1621,7 +1672,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
   });
   if (import.meta.env.DEV) {
-    window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu };
+    window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport };
   }
   const debugVenue = new URLSearchParams(location.search).get('venue');
   if (debugVenue) {
@@ -1879,6 +1930,22 @@ function makeBedroomSound() {
         voice.onended = () => { voice.disconnect(); pulse.disconnect(); };
       }
       setTimeout(() => { throat.disconnect(); speaker.disconnect(); }, 500);
+    },
+    teleport() {
+      if (context?.state !== 'running') return;
+      const now = context.currentTime;
+      const gain = context.createGain();
+      const tone = context.createOscillator();
+      tone.type = 'sine';
+      tone.frequency.setValueAtTime(196, now);
+      tone.frequency.exponentialRampToValueAtTime(659.25, now + .16);
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(.045, now + .018);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + .21);
+      tone.connect(gain).connect(context.destination);
+      tone.start(now);
+      tone.stop(now + .22);
+      tone.onended = () => { tone.disconnect(); gain.disconnect(); };
     },
     play(match, volume) {
       if (context?.state !== 'running') return;
