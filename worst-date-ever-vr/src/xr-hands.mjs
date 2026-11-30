@@ -1,4 +1,4 @@
-import { HAND_JOINTS } from './hand-pose.mjs';
+import { HAND_JOINTS, INDEX_TIP_INDEX, WRIST_INDEX } from './hand-pose.mjs';
 
 const SKIN = 0xd7a57e;
 
@@ -14,11 +14,38 @@ export function applyJointTransforms(bones, matrices) {
   }
 }
 
+// The hand has only 25 bones, so the compatibility shader can read them
+// directly as uniforms instead of sampling a floating-point bone texture.
+function useHandBoneUniforms(mesh, materials) {
+  const skeleton = mesh.skeleton;
+  const count = skeleton.bones.length;
+  const matrices = { value: new Float32Array(count * 16) };
+  for (const material of materials) {
+    material.customProgramCacheKey = () => 'xr-hand-bone-uniforms:' + count;
+    material.onBeforeCompile = shader => {
+      shader.uniforms.xrHandBones = matrices;
+      shader.vertexShader = shader.vertexShader.replace('#include <skinning_pars_vertex>', `
+        #ifdef USE_SKINNING
+          uniform mat4 bindMatrix;
+          uniform mat4 bindMatrixInverse;
+          uniform mat4 xrHandBones[ ${count} ];
+          mat4 getBoneMatrix(const in float index) {
+            return xrHandBones[int(index)];
+          }
+        #endif
+      `);
+    };
+  }
+  mesh.onBeforeRender = () => {
+    matrices.value.set(skeleton.boneMatrices.subarray(0, matrices.value.length));
+  };
+}
+
 /**
  * Loads the standard WebXR articulated hand models. They live under the XR rig
  * because the pipeline's jointMatrices are in the renderer reference space.
  */
-export function createXrHands(THREE, loader, parent, baseUrl) {
+export function createXrHands(THREE, loader, parent, baseUrl, { uniformSkinning = false, trace = null } = {}) {
   const root = new THREE.Group();
   root.name = 'XR articulated hands';
   parent.add(root);
@@ -39,6 +66,8 @@ export function createXrHands(THREE, loader, parent, baseUrl) {
         object.receiveShadow = false;
         object.renderOrder = 2;
         const materials = Array.isArray(object.material) ? object.material : [object.material];
+        if (uniformSkinning && object.isSkinnedMesh && object.skeleton.bones.length === HAND_JOINTS.length)
+          useHandBoneUniforms(object, materials);
         for (const material of materials) {
           material.color?.set(SKIN);
           if ('roughness' in material) material.roughness = .82;
@@ -59,23 +88,7 @@ export function createXrHands(THREE, loader, parent, baseUrl) {
     item.model.visible = show;
     if (!show) return false;
     applyJointTransforms(item.bones, hand.jointMatrices);
-    return true;
-  }
-
-  function updateFromSpace(side, space, visible = true) {
-    const item = hands[side];
-    if (!item) return false;
-    const joints = space?.joints;
-    const show = Boolean(visible && space?.visible && joints?.wrist);
-    item.model.visible = show;
-    if (!show) return false;
-    for (const [index, bone] of item.bones) {
-      const joint = joints[HAND_JOINTS[index]];
-      if (!joint) continue;
-      bone.position.copy(joint.position);
-      bone.quaternion.copy(joint.quaternion);
-      bone.scale.copy(joint.scale);
-    }
+    if (trace?.active) trace.handSample(side, item.bones.get(WRIST_INDEX)?.position, item.bones.get(INDEX_TIP_INDEX)?.position);
     return true;
   }
 

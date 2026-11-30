@@ -1,6 +1,9 @@
 import { candyAtmosphere, candyById } from './candies.mjs';
-import { currentXrFrame, controllerSpaces, nativeControllerButtons, pointRay, sampleSpace, trackedObjectPose } from './xr-input.js';
+import { currentXrFrame, controllerSpaces, nativeControllerButtons, pointRay, sampleSpace, sampleViewerPose } from './xr-input.js';
 import { wireVrEntry } from './vr-entry.js';
+import { createVrLoadingScreen } from './vr-loading.js';
+import { createVrCompatibilityMaterials } from './vr-compat.js';
+import { createVrTrace } from './vr-trace.js';
 import AFRAME from 'aframe';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createHandVisibility, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
@@ -30,24 +33,32 @@ import { walkBedroom } from './bedroom-locomotion.js';
 import { createTeleportPreview } from './bedroom-teleport.js';
 
 const THREE = AFRAME.THREE;
-wireVrEntry(document.getElementById('scene'), {
+const startupOptions = new URLSearchParams(location.search);
+const compatibilityMode = startupOptions.get('vr') === 'compat';
+const vrTrace = createVrTrace(startupOptions);
+const vrEntry = wireVrEntry(document.getElementById('scene'), {
   button: document.getElementById('enter-vr'),
-  status: document.getElementById('vr-status')
+  status: document.getElementById('vr-status'),
+  trace: vrTrace,
+  createLoadingScreen: scene => createVrLoadingScreen(THREE, scene, compatibilityMode, vrTrace)
 });
 const assets = name => `${import.meta.env.BASE_URL}assets/bedroom/${name}`;
 const brandArt = loadBrandArt(assets('BrandBoard.png'));
-async function loadScene() {
+async function loadScene(signal, report) {
   // Bump this when the scene bytes or transport encoding changes so a cached
   // old payload is never reused by the browser.
-  const response = await fetch(assets('scene.glb.gz') + '?v=2');
+  const response = await fetch(assets('scene.glb.gz') + '?v=2', { signal });
   if (!response.ok) throw new Error('Bedroom geometry ' + response.status);
   // Caddy/Cloudflare may or may not expose Content-Encoding after transport
   // decompression, so detect the gzip magic bytes from the actual payload.
   let bytes = new Uint8Array(await response.arrayBuffer());
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    report('Descompactando o quarto…');
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   }
+  signal.throwIfAborted();
+  report('Carregando modelos e texturas…');
   return loader.parseAsync(bytes.buffer,
     new URL(assets(''), window.location.href).href);
 }
@@ -64,20 +75,27 @@ AFRAME.registerComponent('wde-bedroom', {
     const loading = document.getElementById('loading');
     const status = loading.querySelector('span');
     const retry = document.getElementById('retry-load');
+    const progress = document.getElementById('load-progress');
+    const controller = new AbortController();
+    const { signal } = controller;
+    const report = message => { if (!signal.aborted) status.textContent = message; };
+    let timer;
     retry?.addEventListener('click', () => location.reload(), { once: true });
     try {
       const loaded = Promise.all([
-        fetch(assets('scene.json')).then(response => {
+        fetch(assets('scene.json'), { signal }).then(response => {
           if (!response.ok) throw new Error('Bedroom scene metadata ' + response.status);
           return response.json();
         }),
-        loadScene(),
+        loadScene(signal, report),
         loader.loadAsync(assets('wardrobe_2door.glb')),
         loadSourcedSet([...STREET_MODELS, 'wood-panel-door', 'bedroom-fan', 'bedroom-headphones', 'bedroom-shelf-plant'])
       ]);
-      const timeout = new Promise((_, reject) => setTimeout(
-        () => reject(new Error('O carregamento demorou demais.')), 120000));
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('O carregamento demorou demais.')), 120000);
+      });
       const [metadata, model, wardrobe, imported] = await Promise.race([loaded, timeout]);
+      report('Preparando o quarto…');
       let benchmark;
       if (import.meta.env.DEV) {
         const asset = new URLSearchParams(location.search).get('assetQA');
@@ -86,20 +104,36 @@ AFRAME.registerComponent('wde-bedroom', {
           benchmark = await prepareBenchmark(loader, model.scene, metadata, asset);
         }
       }
+      signal.throwIfAborted();
       this.bedroom = setup(scene, model.scene, metadata, benchmark, wardrobe, imported);
+      report('Preparando a imagem…');
+      const firstFrame = new Promise(resolve => { this.firstFrame = resolve; });
+      await Promise.race([firstFrame, timeout]);
       loading.hidden = true;
       scene.emit('bedroom-ready');
     } catch (error) {
+      controller.abort();
       console.error('Não foi possível carregar o quarto.', error);
-      status.textContent = 'Não foi possível carregar o quarto. Verifique a conexão e tente novamente.';
+      status.textContent = error.message === 'O carregamento demorou demais.'
+        ? error.message : 'Não foi possível carregar o quarto. Tente novamente.';
+      progress.hidden = true;
       retry.hidden = false;
       const vrStatus = document.getElementById('vr-status');
       vrStatus.textContent = 'O quarto precisa carregar antes de entrar em VR. Use Recarregar.';
       vrStatus.hidden = false;
+    } finally {
+      clearTimeout(timer);
+      this.firstFrame = null;
     }
   },
   tick(_, milliseconds) {
-    if (milliseconds > 0) this.bedroom?.tick(Math.min(milliseconds / 1000, .05));
+    if (vrTrace?.active && this.el.renderer?.xr.isPresenting) vrTrace.mark('tick');
+    if (milliseconds > 0 && !vrEntry?.loading) this.bedroom?.tick(Math.min(milliseconds / 1000, .05));
+  },
+  tock() {
+    if (vrTrace?.active && this.el.renderer?.xr.isPresenting) vrTrace.mark('tock');
+    this.firstFrame?.();
+    vrEntry?.tock();
   }
 });
 
@@ -142,7 +176,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let lastCandyOwner;
   let requestedTime = 0, requestedReduced = false;
   const forceHaunt = new URLSearchParams(location.search).get('haunt') === '1';
-  const useThreeHands = new URLSearchParams(location.search).get('hands') !== 'avatar';
+  const showTrackedHands = new URLSearchParams(location.search).get('hands') !== 'avatar';
   let canvas;
   let monitorOn = true;
   const readButton = document.getElementById('readPhone');
@@ -165,11 +199,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   function viewer() {
     const reference = scene.renderer?.xr.getReferenceSpace();
-    let pose;
-    const frame = currentXrFrame(scene);
-    if (immersive && reference && frame) {
-      try { pose = frame.getViewerPose(reference); } catch { /* A controller callback can run between XR frames. */ }
-    }
+    const pose = immersive ? sampleViewerPose(currentXrFrame(scene), reference, scene.time) : null;
     if (!pose) return scene.camera;
     const { position, orientation } = pose.transform;
     actor.position.set(position.x, position.y, position.z);
@@ -222,6 +252,15 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     ...upgrade.additions.switches, ...upgrade.shop.buttons, ...upgrade.lockedHandles);
 
   const scenery = createScenery(THREE, root, data, node, loaderModels, streetLights);
+  const compatibility = compatibilityMode ? createVrCompatibilityMaterials(THREE) : null;
+  scene.object3D.onBeforeRender = (renderer, graph, view) => {
+    // Three has updated both eye poses here, even on the first full XR frame.
+    scenery.updateExterior(renderer.xr.isPresenting ? view : null);
+    // Use the same materials in the pre-entry preview to warm their shaders
+    // before the headset starts presenting at its full frame rate.
+    if (compatibility && !date?.active()) compatibility.apply(graph, view);
+  };
+  if (compatibility) scene.object3D.onAfterRender = compatibility.restore;
   // A-Frame also injects a daylight fill. Mute it at night so the authored
   // moonlight and bedside lamp determine the bedroom contrast.
   const defaultFill = scene.querySelectorAll('[data-aframe-default-light]');
@@ -230,13 +269,15 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
   const avatar = createAvatar(THREE, scene.object3D, loaderModels);
   const xrHands = createXrHands(THREE, loader, rig.object3D,
-    `${import.meta.env.BASE_URL}assets/hand/`);
+    `${import.meta.env.BASE_URL}assets/hand/`, { uniformSkinning: compatibilityMode, trace: vrTrace });
   const phone = createPhone(THREE, node(data.phone.id), data.phone, assets, updateStory, brandArt, state => { void date?.start(state); });
   const menu = createGameMenu(THREE, scene, brandArt, {
     cycleWindow: phone.cycleWindow, toggleEffects: phone.toggleEffects,
     quit: () => { void scene.xrSession?.end().catch(console.warn); }
   });
-  const handPose = getHandPosePipeline(scene);
+  // Quest can reuse XRFrame data for bulk fillPoses while getJointPose still
+  // advances. Correctness is the default; bulk sampling is an explicit opt-in.
+  const handPose = getHandPosePipeline(scene, { individualJoints: startupOptions.get('joints') !== 'bulk' });
   pickable.push(phone.screen);
   phone.screen.layers.enable(27);
 
@@ -775,58 +816,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   let controllerButtons;
-  const xrConnections = new Map();
-  const xrHandSpaces = new Map();
-  function trackControllerSpaces() {
-    for (let i = 0; i < 2; i++) {
-      const pointer = scene.renderer.xr.getController(i);
-      const grip = scene.renderer.xr.getControllerGrip(i);
-      const hand = scene.renderer.xr.getHand(i);
-      rig.object3D.add(pointer, grip);
-      pointer.addEventListener('connected', ({ data }) => {
-        if (!data?.handedness) return;
-        if (data.hand) xrHandSpaces.set(data.handedness, hand);
-        else xrConnections.set(data.handedness, { source: data, pointer, grip });
-      });
-      pointer.addEventListener('disconnected', ({ data }) => {
-        const side = data?.handedness;
-        if (xrHandSpaces.get(side) === hand) xrHandSpaces.delete(side);
-        if (xrConnections.get(side)?.source === data) xrConnections.delete(side);
-      });
-    }
-  }
-  if (scene.renderer?.xr) trackControllerSpaces();
-  else scene.addEventListener('renderstart', trackControllerSpaces, { once: true });
 
-  function xrHandSpace(side) {
-    const mapped = xrHandSpaces.get(side);
-    if (mapped) return mapped;
-    const session = scene.renderer?.xr?.getSession?.() ?? scene.xrSession;
-    const sources = session?.inputSources ?? [];
-    const index = sources.findIndex(source => source.handedness === side && source.hand);
-    if (index < 0) return null;
-    const hand = scene.renderer.xr.getHand(index);
-    xrHandSpaces.set(side, hand);
-    return hand;
-  }
-
-  function updateHandVisual(side, hand, fallbackVisible) {
-    if (useThreeHands) {
-      const space = xrHandSpace(side);
-      const wrist = space?.joints?.wrist;
-      const tip = space?.joints?.['index-finger-tip'];
-      if (space?.visible && wrist && tip) {
-        // Three's hand group is in reference-space coordinates. Reject a wrist
-        // that is effectively inside the head, implausibly far away, or a joint
-        // span that cannot be a hand; a bad transform there would fill the view.
-        const head = rig.object3D.worldToLocal(viewer().getWorldPosition(new THREE.Vector3()));
-        const distance = wrist.position.distanceTo(head);
-        const span = wrist.position.distanceTo(tip.position);
-        if (distance >= .06 && distance <= 1.8 && span >= .02 && span <= .35 &&
-          xrHands.updateFromSpace(side, space, true)) return true;
-      }
-    }
-    return xrHands.update(side, hand, useThreeHands ? fallbackVisible : false);
+  function updateHandVisual(side, hand, visible) {
+    // Use the same guarded WebXR sample for the model and gestures. Three's
+    // optional hand groups assume both pinch joints exist before scene tick.
+    return xrHands.update(side, hand, showTrackedHands && visible);
   }
 
   function displayRay(control, pose, length) {
@@ -854,15 +848,13 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   function controllerInput(side, venue, useHandRay) {
     const control = controls[side];
     const id = 'controller-' + side;
-    const connection = xrConnections.get(side);
     const sources = Array.from(xrSources());
     const source = sources.find(item => item.handedness === side && !item.hand &&
       item.targetRayMode !== 'gaze' && (item.gripSpace || item.targetRaySpace)) ??
-      (useHandRay ? sources.find(item => item.hand && item.handedness === side) : undefined) ?? connection?.source;
-    const tracked = connection?.source === source && connection ? {
-      pointer: trackedObjectPose(THREE, connection.pointer), grip: trackedObjectPose(THREE, connection.grip)
-    } : undefined;
-    const sampled = controllerSpaces(THREE, scene, rig.object3D, source, side, tracked);
+      (useHandRay ? sources.find(item => item.hand && item.handedness === side) : undefined);
+    // Sample in the scene tick. Three's optional controller groups would also
+    // sample these same spaces before the tick, with no guard on getPose.
+    const sampled = controllerSpaces(THREE, scene, rig.object3D, source, side);
     if (source !== control.source) {
       control.lastPose = null;
       control.buttons = [false, false];
@@ -1088,7 +1080,14 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   function handInteractions() {
+    if (vrTrace?.active) vrTrace.mark('hand-sample');
     handPose.update();
+    if (vrTrace?.active) {
+      const left = handPose.getHand('left');
+      const right = handPose.getHand('right');
+      vrTrace.mark('hand-sampled', Number(left.active) + Number(right.active));
+      if (left.rejected || right.rejected) vrTrace.mark('hand-rejected', Number(left.rejected) + Number(right.rejected));
+    }
     for (const side of ['left', 'right']) {
       const webHand = handPose.getHand(side);
       const seenHand = trackedHands.get(side);
@@ -1117,6 +1116,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         }
         continue;
       }
+      if (vrTrace?.active) vrTrace.mark('hand-interact');
       trackedHands.set(side, elapsed);
       const { wristWorld, pinchPosition, indexTipWorld, wristPosition } = webHand;
       const actions = webHand.actions ?? {};
@@ -1148,7 +1148,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (!menuHit && nativeAim) pointRay(THREE, ray, nativeAim);
       const nativeScreen = !menuHit && nativeAim && phoneTarget(side, indexTipWorld);
       if (!nativeScreen) ray.set(origin, direction);
-      const screenHit = nativeScreen || (!menuHit && phoneTarget(side, indexTipWorld));
+      const screenHit = menuHit ? null : (nativeScreen || phoneTarget(side, indexTipWorld));
       const aiming = handAim(origin, control, screenHit, direction, menuHit);
       // Floor targeting is a point/pinch action, not a side effect of letting
       // the hand hang downward while making a fist.
@@ -1243,11 +1243,13 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       previous.set(side, { point: clone(indexTipWorld), wrist: wristPosition.clone(), palm,
         doorPalm, doorTip, time: elapsed });
     }
+    if (vrTrace?.active) vrTrace.mark('hand-return');
   }
 
   function moveXR(delta) {
     const head = viewer();
     const point = head.getWorldPosition(new THREE.Vector3());
+    if (lastHead && lastHead.distanceToSquared(point) > 20 ** 2) return;
     const direction = head.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
     const right = direction.clone().cross(up);
     const { stick } = controls.left;
@@ -1444,8 +1446,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         const handSources = Array.from(xrSources()).filter(source => source.hand);
         const left = handPose.getHand('left');
         const right = handPose.getHand('right');
-        const leftJoints = left.jointCount || (xrHandSpace('left')?.joints?.wrist ? 25 : 0);
-        const rightJoints = right.jointCount || (xrHandSpace('right')?.joints?.wrist ? 25 : 0);
+        const leftJoints = left.jointCount;
+        const rightJoints = right.jointCount;
         const tracked = left.active || right.active || leftJoints || rightJoints;
         show(tracked ? 'Mãos rastreadas: os dedos devem acompanhar sua mão.' :
           `Mãos ${features.includes('hand-tracking') ? 'habilitadas' : 'desabilitadas'}; ` +
@@ -1581,11 +1583,14 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     teleport.hide();
     if (phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
     else show('Perto: segure com a pinça ou o botão lateral. Longe: aponte e use a pinça ou o gatilho. Sem controle: faça a pinça apontando para o chão e solte.', 9);
-    scene.renderer.shadowMap.enabled = true;
+    // The room keeps its authored lighting, including the window and lamp.
+    // Skip the extra full-scene shadow pass in immersive bedroom frames.
+    scene.renderer.shadowMap.enabled = Boolean(date.active());
     rig.object3D.position.set(0, 0, .15);
     if (date.active()) pendingSeat = true;
   });
   scene.addEventListener('exit-vr', () => {
+    compatibility?.restore();
     immersive = false;
     scene.renderer.shadowMap.enabled = false;
     scene.renderer.shadowMap.autoUpdate = true;
@@ -1597,8 +1602,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     menu.resetGaze();
     controllerButtons?.dispose();
     controllerButtons = null;
-    xrConnections.clear();
-    xrHandSpaces.clear();
     trackedHands.clear();
     handVisibility.clear();
     for (const side of ['left','right']) {
@@ -1745,7 +1748,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       } else {
         room.object3D.add(root);
         venueMetrics = null;
-        if (!immersive) scene.renderer.shadowMap.enabled = lastPlace.shadow;
+        scene.renderer.shadowMap.enabled = !immersive && lastPlace.shadow;
         roomControls.hidden = false;
         roomControls.style.display = '';
         camera.components['wasd-controls']?.play();

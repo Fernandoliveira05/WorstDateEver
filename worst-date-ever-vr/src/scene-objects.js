@@ -37,7 +37,7 @@ export function organizeBedroomObjects(THREE, root, data) {
   const street = new Set([...data.cars.flatMap(item => [item.id, ...(item.wheels ?? [])]),
     ...data.signals.flat()]);
   const effects = new Set([data.window.sky, ...data.window.clouds, ...data.window.mountains,
-    ...data.window.birds, ...data.window.beams, ...data.window.fixtures]);
+    ...data.window.birds.map(bird => bird.body), data.window.fixtures]);
   const destinations = new Set(Object.values(groups));
   for (const object of [...model.children]) {
     if (destinations.has(object)) continue;
@@ -47,7 +47,7 @@ export function organizeBedroomObjects(THREE, root, data) {
       : windows.has(id) ? 'Window and mirror'
       : textiles.has(id) ? 'Clothing and bedding'
       : props.has(id) ? 'Loose props'
-      : (data.specials[id] || effects.has(id)) ? 'Exterior effects'
+      : ((data.specials[id] && id !== data.window.beams) || effects.has(id)) ? 'Exterior effects'
       : id.startsWith('street_') || street.has(id) ? 'Neighborhood meshes'
       : 'Static bedroom meshes';
     groups[category].add(object);

@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 
 const radius = .165;
 const strides = .045;
+const maxRoomSteps = 512;
 
 // Compare a vertical player capsule against solid furniture and door/tray boxes in plan view.
 export function walkBedroom(start, goal, obstacles, height) {
@@ -11,6 +12,9 @@ export function walkBedroom(start, goal, obstacles, height) {
   const path = new Vector3().subVectors(goal, start);
   const steps = Math.max(1, Math.ceil(Math.hypot(path.x, path.z) / strides));
   const at = start.clone();
+  // A bad tracking sample can request millions of collision probes in one
+  // frame. The entire bedroom and corridor fit inside this sweep budget.
+  if (!Number.isFinite(steps) || steps > maxRoomSteps || !Number.isFinite(goal.y)) return at;
   const distance = (box, x, z) => {
     const dx = x - box.x, dz = z - box.z;
     const u = Math.abs(dx * box.ux + dz * box.uz) - box.hw;

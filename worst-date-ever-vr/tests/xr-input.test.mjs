@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { controllerSpaces, pointRay } from '../src/xr-input.js';
+import { controllerSpaces, pointRay, sampleViewerPose } from '../src/xr-input.js';
 import { handTriangles } from '../src/avatar-hands.js';
 
 test('controller model uses grip independently from the pointing ray', () => {
@@ -65,6 +65,37 @@ test('XR pose sampling uses the active renderer frame when the scene frame has e
   };
   const hand = { handedness: 'left', hand: new Map(), targetRaySpace: {} };
   assert.deepEqual(controllerSpaces(THREE, scene, rig, hand, 'left').aim.position.toArray(), [.2, 1.2, -.3]);
+});
+
+test('a temporarily unavailable hand pointing pose recovers on the following frame', () => {
+  const rig = new THREE.Group();
+  const source = { handedness: 'left', hand: new Map(), targetRaySpace: {} };
+  const scene = {
+    renderer: { xr: { getReferenceSpace: () => ({}) } },
+    frame: { getPose() { throw new DOMException('Tracking is changing', 'InvalidStateError'); } }
+  };
+  assert.equal(controllerSpaces(THREE, scene, rig, source, 'left'), null);
+
+  const transform = { matrix: new THREE.Matrix4().makeTranslation(.2, 1.2, -.3).elements };
+  scene.frame = { getPose: () => ({ transform }) };
+  assert.deepEqual(controllerSpaces(THREE, scene, rig, source, 'left').aim.position.toArray(), [.2, 1.2, -.3]);
+});
+
+test('viewer tracking is sampled once for each frame and reference space', () => {
+  let reads = 0;
+  const first = {}, second = {};
+  const frame = { getViewerPose: reference => ({ reference, reads: ++reads }) };
+  assert.equal(sampleViewerPose(frame, first), sampleViewerPose(frame, first));
+  assert.equal(reads, 1);
+  assert.equal(sampleViewerPose(frame, second).reference, second);
+  assert.equal(reads, 2);
+  frame.predictedDisplayTime = 24;
+  assert.equal(sampleViewerPose(frame, second).reads, 3);
+  frame.predictedDisplayTime = 36;
+  assert.equal(sampleViewerPose(frame, second).reads, 4);
+  delete frame.predictedDisplayTime;
+  assert.equal(sampleViewerPose(frame, second, 48).reads, 5);
+  assert.equal(sampleViewerPose(frame, second, 60).reads, 6);
 });
 
 test('native hand select pulses survive missing or incomplete joint samples', async () => {

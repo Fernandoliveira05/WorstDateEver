@@ -12,6 +12,7 @@
       #loading[hidden] { display: none; }
       #loading strong { font-size: clamp(26px, 5vw, 48px); line-height: 1.1; }
       #loading span { margin-top: 4px; opacity: .8; }
+      #load-progress { width: min(230px, 65vw); height: 8px; margin: 4px 0; accent-color: #f6dcdf; }
       #retry-load { cursor: pointer; border: 0; border-radius: 8px; padding: 10px 16px; color: #271836; background: #f6dcdf; font: 700 15px system-ui, sans-serif; }
       #narrator { left: 50%; bottom: 81px; transform: translateX(-50%); max-width: min(80vw, 620px); text-align: center; pointer-events: none; }
       body.menu-open #narrator { bottom: 53px; }
@@ -30,7 +31,8 @@
   <body>
     <div id="loading" role="status">
       <strong>Worst Date Ever VR</strong>
-      <span>Carregando o quarto…</span>
+      <span>Preparando o jogo…</span>
+      <progress id="load-progress" aria-label="Carregando o quarto"></progress>
       <button id="retry-load" type="button" hidden>Recarregar</button>
     </div>
     <div class="menu-accessibility" id="menu-status" aria-live="polite"></div>
@@ -56,6 +58,13 @@
       </a-entity>
       <a-entity id="room"></a-entity>
     </a-scene>
+    <script>
+      if (new URLSearchParams(location.search).get('vr') === 'compat') {
+        const scene = document.getElementById('scene');
+        const settings = scene.getAttribute('renderer');
+        scene.setAttribute('renderer', settings.replace('antialias: true', 'antialias: false'));
+      }
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -265,8 +265,18 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
   const streetPeople = new THREE.Group();
   streetPeople.name = 'Street pedestrians';
   root.add(streetPeople);
-  function setCorridor(active) {
-    for (const part of [street, exterior, streetPeople]) if (part) part.visible = !active;
+  const outsideGroups = [street, exterior, streetPeople, ...data.window.panes.map(node)].filter(Boolean);
+  const windowBounds = new THREE.Box3();
+  for (const id of data.curtains) {
+    const curtain = node(id);
+    if (curtain) windowBounds.expandByObject(curtain);
+  }
+  windowBounds.expandByScalar(.25);
+  const windowInView = createWindowVisibility(THREE, windowBounds);
+  let inCorridor = false;
+  function updateExterior(xrCamera) {
+    const visible = !inCorridor && windowInView(xrCamera?.cameras ?? []);
+    for (const part of outsideGroups) part.visible = visible;
   }
   const walkers = data.walkers.map(def => {
     const object = new THREE.Group();
@@ -384,7 +394,8 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
 
   setTime(0, false);
   return {
-    tick, setTime, setImmersive, setCorridor, cars, walkers,
+    tick, setTime, setImmersive, updateExterior, cars, walkers,
+    setCorridor(active) { inCorridor = active; },
     setCandy(next) {
       if (candy === next) return;
       candy = next;
@@ -394,6 +405,21 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
       lightByName.get('Luz ambiente fria')?.color.set(active && !effectsReduced ? '#aa5689' : '#b5c6dc');
     },
     get time() { return time; }, get reduced() { return effectsReduced; }
+  };
+}
+
+export function createWindowVisibility(THREE, bounds) {
+  const frustum = new THREE.Frustum();
+  const clipFromWorld = new THREE.Matrix4();
+  return eyes => {
+    if (bounds.isEmpty() || !eyes.length) return true;
+    // One eye can see the window at the edge of its view before the other.
+    // Keep the exterior visible if the viewer gets close to the wall opening.
+    return eyes.some(eye => {
+      if (eye.matrixWorld.elements[14] >= bounds.min.z) return true;
+      clipFromWorld.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
+      return frustum.setFromProjectionMatrix(clipFromWorld).intersectsBox(bounds);
+    });
   };
 }
 

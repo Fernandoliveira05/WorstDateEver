@@ -21,3 +21,9 @@ test('a closed door blocks the player and an open door clears the doorway', () =
   assert.ok(walkBedroom(player(0, -1), player(0, .4), [closed], 1.6).z < -.19);
   assert.ok(walkBedroom(player(0, -1), player(0, .4), [open], 1.6).z > .39);
 });
+
+test('tracking jumps outside the room do not start an unbounded collision sweep', () => {
+  const start = player(.3, .6);
+  assert.deepEqual(walkBedroom(start, player(1e12, 0), [wall], 1.6), start);
+  assert.deepEqual(walkBedroom(start, player(Infinity, 0), [wall], 1.6), start);
+});

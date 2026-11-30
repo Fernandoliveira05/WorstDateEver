@@ -187,6 +187,34 @@ test('pipeline caches the same scene.frame instead of composing twice', () => {
   assert.equal(pipeline.frame, sceneEl.frame);
 });
 
+test('a reused XRFrame refreshes joints and pinch state when its timestamp advances', () => {
+  const mock = makeFakeScene(new THREE.Vector3());
+  const frame = mock.sceneEl.frame;
+  frame.predictedDisplayTime = 12;
+  const pipeline = new HandPosePipeline(mock.sceneEl);
+  assert.ok(pipeline.update().right.justPinched);
+
+  mock.nextFrame({ wristX: .35, pinched: false });
+  mock.sceneEl.frame = frame;
+  frame.predictedDisplayTime = 24;
+  const hand = pipeline.update().right;
+  assert.ok(Math.abs(hand.wristPosition.x - .35) < 1e-6);
+  assert.equal(hand.justReleased, true);
+});
+
+test('scene time refreshes a reused frame when it has no display timestamp', () => {
+  const mock = makeFakeScene(new THREE.Vector3());
+  const frame = mock.sceneEl.frame;
+  mock.sceneEl.time = 12;
+  const pipeline = new HandPosePipeline(mock.sceneEl);
+  assert.ok(pipeline.update().right.justPinched);
+
+  mock.nextFrame({ pinched: false });
+  mock.sceneEl.frame = frame;
+  mock.sceneEl.time = 24;
+  assert.equal(pipeline.update().right.justReleased, true);
+});
+
 test('hands remain usable when the browser only provides per-joint poses', () => {
   const { sceneEl } = makeFakeScene({ x: 1, y: .5, z: -2 });
   sceneEl.frame = {
@@ -201,6 +229,22 @@ test('hands remain usable when the browser only provides per-joint poses', () =>
   assert.ok(hand.justPinched);
   assert.ok(Math.abs(hand.wristPosition.x - 1.1) < 1e-6);
   assert.ok(Math.abs(hand.jointRadii[WRIST_INDEX] - .009) < 1e-6);
+});
+
+test('individual joint mode uses current joint poses even when a bulk sampler is available', () => {
+  const mock = makeFakeScene(new THREE.Vector3());
+  const pipeline = new HandPosePipeline(mock.sceneEl, { individualJoints: true });
+  let bulkReads = 0;
+  for (const wristX of [.1, .3]) {
+    const frame = mock.nextFrame({ wristX });
+    frame.fillPoses = () => { bulkReads++; return true; };
+    frame.getJointPose = joint => {
+      const { x, y, z } = joint.position;
+      return { transform: { matrix: new THREE.Matrix4().makeTranslation(x, y, z).elements }, radius: .008 };
+    };
+    assert.ok(Math.abs(pipeline.update().right.wristPosition.x - wristX) < 1e-6);
+  }
+  assert.equal(bulkReads, 0);
 });
 
 test('a missing joint frame does not lose the next pinch release', () => {
@@ -226,6 +270,33 @@ test('individual joint sampling recovers when the batch sample fails', () => {
   });
   assert.ok(pipeline.update().right.active);
   assert.equal(pipeline.getHand('right').jointCount, 25);
+});
+
+test('impossible joint poses are dropped and tracking recovers on a valid frame', () => {
+  const mock = makeFakeScene(new THREE.Vector3());
+  const pipeline = new HandPosePipeline(mock.sceneEl);
+  for (const corrupt of [
+    transforms => { transforms[9 * 16 + 12] = 1e12; },
+    transforms => { transforms[9 * 16 + 12] = Infinity; },
+    transforms => { transforms[0] = 0; },
+    transforms => { for (let i = 12; i < transforms.length; i += 16) transforms[i] += 1e6; }
+  ]) {
+    const frame = mock.nextFrame();
+    frame.getViewerPose = () => ({ transform: { position: { x: 0, y: 1.6, z: 0 } } });
+    const fill = frame.fillPoses;
+    frame.fillPoses = (spaces, reference, output) => {
+      fill(spaces, reference, output);
+      corrupt(output);
+      return true;
+    };
+    const hand = pipeline.update().right;
+    assert.equal(hand.active, false);
+    assert.equal(hand.rejected, true);
+    assert.equal(hand.justPinched, false);
+  }
+  mock.nextFrame({ pinched: false });
+  assert.equal(pipeline.update().right.active, true);
+  assert.equal(pipeline.getHand('right').rejected, false);
 });
 
 test('the hand visual survives a brief dropout and yields to the controller after a sustained loss', () => {

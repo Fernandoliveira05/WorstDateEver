@@ -2,6 +2,20 @@ export function currentXrFrame(scene) {
   return scene.renderer?.xr?.getFrame?.() ?? scene.frame;
 }
 
+const viewerSamples = new WeakMap();
+
+export function sampleViewerPose(frame, reference, sceneTime) {
+  if (!frame || !reference) return null;
+  const time = frame.predictedDisplayTime ?? sceneTime;
+  const cached = viewerSamples.get(frame);
+  if (cached?.reference === reference && cached.time === time) return cached.pose;
+  let pose = null;
+  try { pose = frame.getViewerPose?.(reference) ?? null; }
+  catch { /* An input event can reference a frame that has already ended. */ }
+  viewerSamples.set(frame, { reference, time, pose });
+  return pose;
+}
+
 export function sampleSpace(THREE, scene, rig, space, frame = currentXrFrame(scene)) {
   const reference = scene.renderer.xr.getReferenceSpace();
   if (!space || !reference || !frame) return null;

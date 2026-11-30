@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { currentXrFrame } from './xr-input.js';
+import { currentXrFrame, sampleViewerPose } from './xr-input.js';
 import { HAND_ACTION_THRESHOLDS, classifyHandActions, emptyHandActions } from './hand-actions.mjs';
 
 // WebXR hand joint order used by XRHand and A-Frame 1.8.
@@ -39,6 +39,8 @@ export const INDEX_TIP_INDEX = HAND_JOINTS.indexOf('index-finger-tip');
 
 const MIN_PINCH_CONTACT_M = 0.010;
 const MAX_PINCH_CONTACT_M = 0.026;
+const MAX_WRIST_FROM_VIEWER = 2.5;
+const MAX_JOINT_FROM_WRIST = .5;
 
 /**
  * A pinch starts at roughly 92% of the sum of both fingertip radii and ends
@@ -80,6 +82,7 @@ function createHandState(name) {
   return {
     name,
     active: false,
+    rejected: false,
     hasPoses: false,
     source: null,
     hand: null,
@@ -134,6 +137,26 @@ function resolveJointSpaces(hand, target) {
   return complete;
 }
 
+function plausibleHandTransforms(poses, viewerPosition) {
+  if (!poses.every(Number.isFinite)) return false;
+  const wrist = WRIST_INDEX * 16;
+  const x = poses[wrist + 12], y = poses[wrist + 13], z = poses[wrist + 14];
+  if (viewerPosition &&
+      Math.hypot(x - viewerPosition.x, y - viewerPosition.y, z - viewerPosition.z) > MAX_WRIST_FROM_VIEWER) return false;
+
+  for (let i = 0; i < poses.length; i += 16) {
+    const dx = poses[i + 12] - x, dy = poses[i + 13] - y, dz = poses[i + 14] - z;
+    if (dx * dx + dy * dy + dz * dz > MAX_JOINT_FROM_WRIST ** 2) return false;
+    // XR joint poses are rigid transforms. Reject collapsed or blown-up axes
+    // before decomposing the matrix or feeding it to hand skinning.
+    for (let axis = i; axis < i + 12; axis += 4) {
+      const length = poses[axis] ** 2 + poses[axis + 1] ** 2 + poses[axis + 2] ** 2;
+      if (length < .25 || length > 2.25) return false;
+    }
+  }
+  return true;
+}
+
 /**
  * Same-frame WebXR pose source shared by hand visuals, grabs and fingertip
  * taps. XR joint poses are expressed in the Three.js XR reference space and
@@ -141,9 +164,11 @@ function resolveJointSpaces(hand, target) {
  * (the tracking rig), exactly matching Three's WebXRManager camera update.
  */
 export class HandPosePipeline {
-  constructor(sceneEl) {
+  constructor(sceneEl, { individualJoints = false } = {}) {
     this.sceneEl = sceneEl;
+    this.individualJoints = individualJoints;
     this.frame = null;
+    this.frameTime = undefined;
     this.referenceSpace = null;
     this.rigWorld = new THREE.Matrix4();
     this.hands = {
@@ -185,12 +210,14 @@ export class HandPosePipeline {
 
     if (!frame || !referenceSpace) {
       this.frame = null;
+      this.frameTime = undefined;
       this.referenceSpace = null;
       for (const state of Object.values(this.hands)) {
         state.wasPinched = state.pinched;
         state.justPinched = false;
         state.justReleased = false;
         state.active = false;
+        state.rejected = false;
         state.hasPoses = false;
         state.jointCount = 0;
         state.actions = { ...state.actions, justPinch: false, justReleased: false,
@@ -199,11 +226,15 @@ export class HandPosePipeline {
       return this.hands;
     }
 
-    if (frame === this.frame && referenceSpace === this.referenceSpace) {
+    // WebXR can reuse the session's animation-frame object. The timestamp
+    // changes even when object identity does not.
+    const time = frame.predictedDisplayTime ?? sceneEl.time;
+    if (frame === this.frame && time === this.frameTime && referenceSpace === this.referenceSpace) {
       return this.hands;
     }
 
     this.frame = frame;
+    this.frameTime = time;
     this.referenceSpace = referenceSpace;
 
     const cameraObject = sceneEl.camera?.el?.object3D;
@@ -223,6 +254,7 @@ export class HandPosePipeline {
       state.justReleased = false;
       state.wasPinched = state.pinched;
       state.active = false;
+      state.rejected = false;
       state.hasPoses = false;
       state.jointCount = 0;
       state.actions = { ...state.actions, justPinch: false, justReleased: false,
@@ -253,10 +285,11 @@ export class HandPosePipeline {
       // fillPoses/fillJointRadii preserve the order of the supplied joint
       // spaces, so both the pose and radius buffers map to HAND_JOINTS.
       let batched = false;
-      try {
-        batched = frame.fillPoses?.(state.jointSpaces, referenceSpace, state.jointPoses) &&
-          state.jointPoses.every(Number.isFinite);
-      } catch { /* Fall back to the individual joint operation. */ }
+      if (!this.individualJoints || !frame.getJointPose) {
+        try {
+          batched = frame.fillPoses?.(state.jointSpaces, referenceSpace, state.jointPoses);
+        } catch { /* Fall back to the individual joint operation. */ }
+      }
       if (batched) {
         try {
           if (!frame.fillJointRadii?.(state.jointSpaces, state.jointRadii)) state.jointRadii.fill(.008);
@@ -274,6 +307,12 @@ export class HandPosePipeline {
         if (!sampled) continue;
       }
 
+      const viewerPosition = sampleViewerPose(frame, referenceSpace, sceneEl.time)?.transform?.position;
+      if (!plausibleHandTransforms(state.jointPoses, viewerPosition)) {
+        state.rejected = true;
+        continue;
+      }
+
       state.source = source;
       state.hand = hand;
       state.active = true;
@@ -289,7 +328,9 @@ export class HandPosePipeline {
         // reference space that Three's WebXRManager uses for the XR camera.
         // World matrices above are only for scene-space interactions.
         local.decompose(this._position, this._quaternion, this._scale);
-        const radius = Math.max(.001, state.jointRadii[i] || .008);
+        const measuredRadius = state.jointRadii[i];
+        const radius = measuredRadius >= .001 && measuredRadius <= .06 ? measuredRadius : .008;
+        state.jointRadii[i] = radius;
         this._radiusScale.setScalar(radius);
         state.visualMatrices[i].compose(this._position, this._quaternion, this._radiusScale);
       }
@@ -323,9 +364,9 @@ export class HandPosePipeline {
 
 let sharedPipeline = null;
 
-export function getHandPosePipeline(sceneEl) {
+export function getHandPosePipeline(sceneEl, options) {
   if (!sharedPipeline || sharedPipeline.sceneEl !== sceneEl) {
-    sharedPipeline = new HandPosePipeline(sceneEl);
+    sharedPipeline = new HandPosePipeline(sceneEl, options);
   }
   return sharedPipeline;
 }
