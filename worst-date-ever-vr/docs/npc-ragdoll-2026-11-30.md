@@ -147,6 +147,31 @@ pelvis while the character is upright. It is:
 This is a seated posture controller, not a permanent weld. The player can
 still tilt, rotate and unseat the NPC; repeated shoves do exactly that.
 
+## Walking activation
+
+Walking actors are not permanently animation-only. A lightweight sensor layer
+tracks their animated bone spheres. When a fast hand proxy or thrown prop
+reaches an unrigged visible actor within range, the system:
+
+1. detects the swept/proximity contact **before** the physics step;
+2. creates the full 16-body rig at the actor’s current pose;
+3. freezes that actor’s route reference so the pathfinder cannot drag the
+   physical body;
+4. lets the real hand proxy or prop collide in the same solver step.
+
+The sensor is an **activation trigger only**. It does not apply an impulse and
+does not decide the pose. Once the rig exists, the solver transfers momentum
+and the target body’s mass/inertia determines the result. The state gate is
+target-mass aware:
+
+`severity = impulse * sqrt(8 kg / targetBodyMass)`
+
+so a head or arm impact is more compromising than the same impulse on the
+chest. A light thrown glass may leave the actor staggering; a hand punch or a
+heavier/faster object can start the full ragdoll. The route stays frozen while
+the actor is physical, so recovery happens at the impact location instead of
+snapping back onto the old path.
+
 ## Impact transfer
 
 ### Hands
@@ -239,6 +264,8 @@ velocity arrows, state, muscle strength, instability and root displacement.
 - [Fall contact sheet](evidence/ragdoll/fall-contact.png)
 - [Gravity contact sheet](evidence/ragdoll/gravity-contact.png)
 - [Push contact sheet](evidence/ragdoll/push-contact.png)
+- [Walking-impact video](evidence/ragdoll/walking.mp4)
+- [Walking-impact contact sheet](evidence/ragdoll/walking-contact.png)
 - [Debug overlay](evidence/ragdoll/debug-overlay.png)
 - [Acceptance JSON](evidence/ragdoll/acceptance.json)
 - [Impulse results](evidence/ragdoll/impulse-results.json)
@@ -256,6 +283,7 @@ velocity arrows, state, muscle strength, instability and root displacement.
 | F — propagation | Chest impulse moves chest, head and the opposite arm through the constraints (`+0.006`, `+0.002`, `−0.036 m`). |
 | G — sustained push | 30-frame hand servo push moves the chest 0.068 m and head 0.125 m; state passes through `staggering`/`ragdoll`. |
 | H — seated reaction | Three 55 N·s pelvis shoves move the pelvis off the seat (x −0.01 → 0.30 m, y 0.62 → 0.53 m) and drop the head from 1.13 m to 0.44 m; the video shows the full floor fall and recovery. |
+| P — walking activation | Walking date at `seating`, no rig. A hand punch creates the rig before the solver step and sets `ragdoll`; hand event impulse 14.78 (chest). A thrown 0.31 kg bottle creates the same rig but only `staggering` (1.60 impulse). |
 | I — object mass | 0.16 kg glass → impulse 0.926, `partial`; 0.31 kg bottle → impulse 1.761, `staggering`; head angular speed 5.08 vs 5.88 rad/s. |
 | J — accumulated instability | Repeated shoves produce progressive pelvis/head displacement instead of resetting; video shows a multi-hit fall. |
 | K — environment | Fall sequence minimum body heights: pelvis 0.11 m, chest 0.41 m, head 0.52 m. No body passes below the floor (`< −0.05 m`); the chair/floor collide. |
@@ -277,8 +305,9 @@ velocity arrows, state, muscle strength, instability and root displacement.
 - `src/date/npc-ragdoll.mjs` — bodies, constraints, muscles, states, support,
   sync and debug state.
 - `src/date/npc-ragdoll-debug.mjs` — collider/joint/COM/support/contact overlay.
-- `src/date/npc-physical.mjs` — per-scene orchestration, hand proxies, prop
-  collision classification, social/haptic hooks and test API.
+- `src/date/npc-physical.mjs` — per-scene orchestration, walking activation
+  sensors, hand proxies, prop collision classification, social/haptic hooks and
+  test API.
 - `src/date/venue.js` — rig integration, ordering, seat colliders, collision
   sensor disabling, navigation reference separation.
 - `src/date/candy-effects.mjs` — excludes the debug overlay from perception
@@ -314,7 +343,9 @@ velocity arrows, state, muscle strength, instability and root displacement.
 - **Hand proxies are simplified.** They are 0.068 m spheres, not full hand
   collision meshes. Index-finger pinches still drive the existing prop system;
   the ragdoll sees the wrist-space proxy.
-- **Navigation/rig separation is deliberate.** Walking actors stay animated
-  until they stop and become interaction targets. This avoids the rope fight
-  between a pathfinder and a ragdoll, but a walking NPC is not a full ragdoll
-  at every step of locomotion.
+- **Walking activation is range/impact gated.** A walking actor remains
+  animation/navigation driven until a fast hand or object reaches it within
+  about 7 m. A slow walk-by does not instantiate a rig. Once activated, the
+  route freezes and the actor is fully physical; this avoids the pathfinder
+  dragging the ragdoll, but it also means a walking NPC is not physical before
+  the impact.

@@ -352,5 +352,31 @@
   "O_animation_ownership": {
     "worstAngleErrorRad": 8e-05,
     "pass": true
+  },
+  "P_walking_activation": {
+    "phase": "seating",
+    "activity": "walking",
+    "rigBefore": false,
+    "handPunch": {
+      "state": "ragdoll",
+      "event": {
+        "part": "chest",
+        "impulse": 14.78,
+        "source": "hand",
+        "kind": "punch"
+      }
+    },
+    "thrownBottle": {
+      "mass": 0.31,
+      "state": "staggering",
+      "event": {
+        "part": "chest",
+        "impulse": 1.6,
+        "source": "object",
+        "kind": "push"
+      }
+    },
+    "severityRule": "impulse * sqrt(8 / targetBodyMass)",
+    "source": "sensor activation run + walking.mp4"
   }
 }

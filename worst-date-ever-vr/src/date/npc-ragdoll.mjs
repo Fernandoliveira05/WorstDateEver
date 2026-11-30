@@ -102,6 +102,13 @@ export function muscleAngularError(current, target, outAxis = new CANNON.Vec3())
   return quaternionWorldError(current, target, outAxis);
 }
 
+function impactSeverity(impulse, entry) {
+  // A light head/arm is easier to compromise than a heavy chest. The physical
+  // displacement still comes from the actual impulse and body inertia; this
+  // factor only gates the muscle/state response.
+  return Math.max(0, impulse) * Math.sqrt(8 / Math.max(1, entry.body.mass));
+}
+
 export function createRagdollRig(THREE, {
   character, world, profile = {}, onImpact = () => {}, debug = null, rigIndex = 0,
   musclesEnabled = true
@@ -664,18 +671,20 @@ export function createRagdollRig(THREE, {
 
   function applyPhysicalImpact(rig, entry, impulse, point, source, sourceMass, other) {
     for (const bodyEntry of rig.entries) bodyEntry.body.wakeUp();
+    const severity = impactSeverity(impulse, entry);
     rig.totalImpulse += impulse;
-    rig.lastImpact = { at: world.time, body: entry.key, impulse, source, point: point.clone() };
-    const strong = impulse > RAGDOLL_LIMITS.ragdollImpulse;
-    const stagger = impulse > RAGDOLL_LIMITS.staggerImpulse;
-    const partial = impulse > RAGDOLL_LIMITS.partialImpulse;
-    if (partial) entry.weakness = Math.max(entry.weakness, Math.min(.9, .22 + impulse * .06));
-    rig.instability += impulse * .055;
+    rig.lastImpact = { at: world.time, body: entry.key, impulse, severity, source,
+      point: point.clone() };
+    const strong = severity > RAGDOLL_LIMITS.ragdollImpulse;
+    const stagger = severity > RAGDOLL_LIMITS.staggerImpulse;
+    const partial = severity > RAGDOLL_LIMITS.partialImpulse;
+    if (partial) entry.weakness = Math.max(entry.weakness, Math.min(.9, .22 + severity * .06));
+    rig.instability += severity * .055;
     if (strong) enterState('ragdoll');
     else if (stagger && rig.state !== 'ragdoll') enterState('staggering');
     else if (partial && rig.state !== 'ragdoll' && rig.state !== 'staggering') enterState('partial');
-    onImpact({ rig, entry, impulse, point, source, sourceMass, other });
-    state.debug?.impact(entry, impulse, point, source);
+    onImpact({ rig, entry, impulse, severity, point, source, sourceMass, other });
+    state.debug?.impact(entry, severity, point, source);
   }
 
   function applyImpulse(key, impulse, worldPoint = null) {
@@ -694,16 +703,17 @@ export function createRagdollRig(THREE, {
       impulse.z ?? impulse[2] ?? 0);
     const impulseObject = new CANNON.Vec3(impulse.x ?? impulse[0] ?? 0,
       impulse.y ?? impulse[1] ?? 0, impulse.z ?? impulse[2] ?? 0);
-    const strong = magnitude > RAGDOLL_LIMITS.ragdollImpulse;
-    const stagger = magnitude > RAGDOLL_LIMITS.staggerImpulse;
-    if (magnitude > RAGDOLL_LIMITS.partialImpulse) {
-      entry.weakness = Math.max(entry.weakness, Math.min(.9, .22 + magnitude * .06));
+    const severity = impactSeverity(impulseObject.length(), entry);
+    const strong = severity > RAGDOLL_LIMITS.ragdollImpulse;
+    const stagger = severity > RAGDOLL_LIMITS.staggerImpulse;
+    if (severity > RAGDOLL_LIMITS.partialImpulse) {
+      entry.weakness = Math.max(entry.weakness, Math.min(.9, .22 + severity * .06));
     }
-    state.instability += impulseObject.length() * .055;
+    state.instability += severity * .055;
     if (strong) enterState('ragdoll');
     else if (stagger && state.state !== 'ragdoll') enterState('staggering');
-    else if (magnitude > RAGDOLL_LIMITS.partialImpulse && state.state !== 'ragdoll') enterState('partial');
-    state.debug?.impact(entry, magnitude, point, 'impulse');
+    else if (severity > RAGDOLL_LIMITS.partialImpulse && state.state !== 'ragdoll') enterState('partial');
+    state.debug?.impact(entry, severity, point, 'impulse');
     return true;
   }
 

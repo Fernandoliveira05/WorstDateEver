@@ -9,7 +9,8 @@ for(let i=0;i<120;i++){if(await ev(send,'!!window.__wde'))break;await wait(250)}
 await ev(send,`(()=>{window.__wde.menu?.close?.();const g=window.__wde.scene.object3D.getObjectByName('Menu 3D');if(g)g.visible=false;return true})()`);
 await send('Input.dispatchMouseEvent',{type:'mousePressed',x:640,y:420,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:640,y:420,button:'left',clickCount:1});
 for(let i=0;i<120;i++){if(await ev(send,'!!window.__wde.date.active()'))break;await wait(250)}
-const setup=await ev(send,`(()=>{const d=window.__wde.date;for(let i=0;i<420;i++)d.tick(1/30);const s=window.__wde.scene;s.pause();
+const warmup = scenario === 'walking' ? 205 : 420;
+const setup=await ev(send,`(()=>{const d=window.__wde.date;for(let i=0;i<${warmup};i++)d.tick(1/30);const s=window.__wde.scene;s.pause();
   const a=d.active();const g=a.group;for(let i=1;i<6;i++){const o=g.getObjectByName('Venue actor '+i);if(o)o.visible=false}const v=g.getObjectByName('Event visitor for bia');if(v)v.visible=false;
   for(const n of ['Conversation and feedback','Table props']){const o=g.getObjectByName(n);if(o)o.visible=false}
   const furn=g.getObjectByName('Venue furniture');if(furn)furn.children.forEach(o=>{if(Math.abs(o.position.x)<.4&&Math.abs(o.position.z+.27)<.4)o.visible=false});
@@ -23,7 +24,15 @@ const frame=async name=>{await ev(send,`(()=>{const s=window.__wde.scene;s.rende
 const tick=async n=>ev(send,`(()=>{const d=window.__wde.date;for(let i=0;i<${n};i++)d.tick(1/30);return true})()`);
 const state=async()=>ev(send,`(()=>{const r=[...window.__wde.date.active().npcPhysics.rigs.values()][0];const s=r?.snapshot();return s?{state:s.state,pelvis:s.pelvis.position.map(v=>+v.toFixed(2)),chest:s.chest.position.map(v=>+v.toFixed(2)),head:s.head.position.map(v=>+v.toFixed(2))}:null})()`);
 const rows=[];
-if(scenario==='gravity'){
+if(scenario==='walking'){
+  await frame('000-idle');rows.push({f:0,s:await state()});
+  const chest=await ev(send,`(()=>{const a=window.__wde.date.active();const b=a.group.getObjectByName('Venue actor 0').getObjectByName('Chest');const p=b.getWorldPosition(new AFRAME.THREE.Vector3());return {x:p.x,y:p.y,z:p.z}})()`);
+  const npPush=async z=>ev(send,`(()=>{window.__wde.date.active().npcPhysics.handContact('qa',new AFRAME.THREE.Vector3(${chest.x},${chest.y},${z}),1/30);return true})()`);
+  await npPush(chest.z+.28);await tick(1);
+  await npPush(chest.z-.02);await tick(1);
+  for(let i=1;i<=22;i++){await tick(1);await frame(String(i).padStart(3,'0'));rows.push({f:i,s:await state()})}
+  await ev(send,`(()=>{window.__wde.date.active().npcPhysics.handContact('qa',null);return true})()`);
+}else if(scenario==='gravity'){
   await frame('000-idle');rows.push({f:'000-idle',s:await state()});
   await ev(send,`(()=>{const np=window.__wde.date.active().npcPhysics;np.setMusclesEnabled(false,0);return true})()`);
   for(let i=1;i<=20;i++){await tick(4);await frame(String(i).padStart(3,'0'));rows.push({f:i,s:await state()})}

@@ -15,11 +15,14 @@ node tools/npc-qa/object.mjs       # light vs heavy prop impact
 node tools/npc-qa/video.mjs fall   # frame sequence -> docs/evidence/ragdoll/fall
 node tools/npc-qa/video.mjs gravity
 node tools/npc-qa/video.mjs push
+node tools/npc-qa/video.mjs walking  # walking actor gets a rig on a fast hand hit
 ```
 
 The video harness pauses the A-Frame loop, hides HUD/table props, and renders
 with a temporary side camera so the physical body is visible. It does not change
 gameplay code paths; the physics world, rig, states and solver are the same.
+The `walking` scenario warms up only to the seating transition, before the date
+has a rig, then delivers a hand punch through the sensor activation path.
 
 The in-game debug surface is available at:
 

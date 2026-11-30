@@ -1757,7 +1757,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   function updateActor(character, route, amount, walk, sitting, dt, yaw) {
     const { actor, mixer, clips, seatPose, animation } = character;
-    if (!character.placed) {
+    if (!character.placed && !character.referenceFrozen) {
       character.referenceX = actor.position.x;
       character.referenceZ = actor.position.z;
       character.referenceYaw = actor.rotation.y;
@@ -1772,20 +1772,28 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const blend = lengths[part] ? distance / lengths[part] : 0;
     const goalX = THREE.MathUtils.lerp(from[0], to[0], blend);
     const goalZ = THREE.MathUtils.lerp(from[2], to[2], blend);
+    const frozen = character.referenceFrozen === true;
     const x = character.referenceX ?? actor.position.x;
     const z = character.referenceZ ?? actor.position.z;
     const occupied = movingActors.filter(other => other !== character && other.placed && other.actor.visible)
       .map(other => other.actor.position);
-    const [nextX, nextZ] = character.placed && route.length > 1 ?
+    const [nextX, nextZ] = frozen ? [x, z] : character.placed && route.length > 1 ?
       npcStep(x, z, goalX, goalZ, (character.isWaiter ? 1.67 : 2.45) * dt, npcSolids, occupied) : [goalX, goalZ];
-    character.navigation = { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: 2.45 * dt };
-    character.referenceX = nextX;
-    character.referenceZ = nextZ;
+    character.navigation = { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: 2.45 * dt, frozen };
+    if (!frozen) {
+      character.referenceX = nextX;
+      character.referenceZ = nextZ;
+    }
     const displacement = Math.hypot(nextX - x, nextZ - z);
-    const moving = character.placed ? route.length > 1 && displacement > .001 : walk;
-    const targetYaw = moving && character.placed ?
-      Math.atan2(nextX - x, nextZ - z) : moving ? Math.atan2(to[0] - from[0], to[2] - from[2]) : yaw;
-    if (!character.placed) character.referenceYaw = targetYaw;
+    const moving = frozen ? false : character.placed ? route.length > 1 && displacement > .001 : walk;
+    const targetYaw = frozen ? (character.referenceYaw ?? yaw) :
+      moving && character.placed ? Math.atan2(nextX - x, nextZ - z) :
+        moving ? Math.atan2(to[0] - from[0], to[2] - from[2]) : yaw;
+    if (frozen) {
+      // Keep the route stopped while the rig owns the body. Recovery returns
+      // to this pose; it does not drag the ragdoll along the old path.
+      character.referenceYaw ??= targetYaw;
+    } else if (!character.placed) character.referenceYaw = targetYaw;
     else {
       const currentYaw = character.referenceYaw ?? actor.rotation.y;
       const difference = Math.atan2(Math.sin(targetYaw - currentYaw), Math.cos(targetYaw - currentYaw));

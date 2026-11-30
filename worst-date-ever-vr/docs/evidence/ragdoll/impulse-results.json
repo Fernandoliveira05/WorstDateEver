@@ -14,7 +14,7 @@
       0,
       0
     ],
-    "chestDx": -0.0117,
+    "chestDx": -0.0085,
     "state": "ragdoll"
   },
   "offCenter": {
@@ -26,14 +26,14 @@
     "state": "staggering"
   },
   "limb": {
-    "relativeHandDisplacement": 0.141,
-    "sign": -1,
-    "state": "staggering"
+    "relativeHandDisplacement": 0.017,
+    "sign": 1,
+    "state": "ragdoll"
   },
   "propagation": {
-    "chestDx": 0.006,
-    "headDx": 0.002,
-    "armDx": -0.036,
+    "chestDx": 0.007,
+    "headDx": -0.001,
+    "armDx": 0.038,
     "state": "ragdoll"
   }
 }
