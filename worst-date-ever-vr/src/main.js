@@ -39,10 +39,14 @@ const brandArt = loadBrandArt(assets('BrandBoard.png'));
 async function loadScene() {
   const response = await fetch(assets('scene.glb.gz'));
   if (!response.ok) throw new Error('Bedroom geometry ' + response.status);
-  const stream = response.headers.get('Content-Encoding')?.includes('gzip')
-    ? response.body
-    : response.body.pipeThrough(new DecompressionStream('gzip'));
-  return loader.parseAsync(await new Response(stream).arrayBuffer(),
+  // Caddy/Cloudflare may or may not expose Content-Encoding after transport
+  // decompression, so detect the gzip magic bytes from the actual payload.
+  let bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  return loader.parseAsync(bytes.buffer,
     new URL(assets(''), window.location.href).href);
 }
 const loader = new GLTFLoader();
@@ -57,8 +61,10 @@ AFRAME.registerComponent('wde-bedroom', {
     const scene = this.el;
     const loading = document.getElementById('loading');
     const status = loading.querySelector('span');
+    const retry = document.getElementById('retry-load');
+    retry?.addEventListener('click', () => location.reload(), { once: true });
     try {
-      const [metadata, model, wardrobe, imported] = await Promise.all([
+      const loaded = Promise.all([
         fetch(assets('scene.json')).then(response => {
           if (!response.ok) throw new Error('Bedroom scene metadata ' + response.status);
           return response.json();
@@ -67,6 +73,9 @@ AFRAME.registerComponent('wde-bedroom', {
         loader.loadAsync(assets('wardrobe_2door.glb')),
         loadSourcedSet([...STREET_MODELS, 'wood-panel-door', 'bedroom-fan', 'bedroom-headphones', 'bedroom-shelf-plant'])
       ]);
+      const timeout = new Promise((_, reject) => setTimeout(
+        () => reject(new Error('O carregamento demorou demais.')), 120000));
+      const [metadata, model, wardrobe, imported] = await Promise.race([loaded, timeout]);
       let benchmark;
       if (import.meta.env.DEV) {
         const asset = new URLSearchParams(location.search).get('assetQA');
@@ -80,9 +89,10 @@ AFRAME.registerComponent('wde-bedroom', {
       scene.emit('bedroom-ready');
     } catch (error) {
       console.error('Não foi possível carregar o quarto.', error);
-      status.textContent = 'Não foi possível carregar o quarto. Atualize a página para tentar novamente.';
+      status.textContent = 'Não foi possível carregar o quarto. Verifique a conexão e tente novamente.';
+      retry.hidden = false;
       const vrStatus = document.getElementById('vr-status');
-      vrStatus.textContent = 'O quarto precisa carregar antes de entrar em VR. Atualize a página.';
+      vrStatus.textContent = 'O quarto precisa carregar antes de entrar em VR. Use Recarregar.';
       vrStatus.hidden = false;
     }
   },
@@ -130,6 +140,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let lastCandyOwner;
   let requestedTime = 0, requestedReduced = false;
   const forceHaunt = new URLSearchParams(location.search).get('haunt') === '1';
+  const useThreeHands = new URLSearchParams(location.search).get('hands') !== 'avatar';
   let canvas;
   let monitorOn = true;
   const readButton = document.getElementById('readPhone');
@@ -798,20 +809,22 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   function updateHandVisual(side, hand, fallbackVisible) {
-    const space = xrHandSpace(side);
-    const wrist = space?.joints?.wrist;
-    const tip = space?.joints?.['index-finger-tip'];
-    if (space?.visible && wrist && tip) {
-      // Three's hand group is in reference-space coordinates. Reject a wrist
-      // that is effectively inside the head, implausibly far away, or a joint
-      // span that cannot be a hand; a bad transform there would fill the view.
-      const head = rig.object3D.worldToLocal(viewer().getWorldPosition(new THREE.Vector3()));
-      const distance = wrist.position.distanceTo(head);
-      const span = wrist.position.distanceTo(tip.position);
-      if (distance >= .06 && distance <= 1.8 && span >= .02 && span <= .35 &&
-        xrHands.updateFromSpace(side, space, true)) return true;
+    if (useThreeHands) {
+      const space = xrHandSpace(side);
+      const wrist = space?.joints?.wrist;
+      const tip = space?.joints?.['index-finger-tip'];
+      if (space?.visible && wrist && tip) {
+        // Three's hand group is in reference-space coordinates. Reject a wrist
+        // that is effectively inside the head, implausibly far away, or a joint
+        // span that cannot be a hand; a bad transform there would fill the view.
+        const head = rig.object3D.worldToLocal(viewer().getWorldPosition(new THREE.Vector3()));
+        const distance = wrist.position.distanceTo(head);
+        const span = wrist.position.distanceTo(tip.position);
+        if (distance >= .06 && distance <= 1.8 && span >= .02 && span <= .35 &&
+          xrHands.updateFromSpace(side, space, true)) return true;
+      }
     }
-    return xrHands.update(side, hand, fallbackVisible);
+    return xrHands.update(side, hand, useThreeHands ? fallbackVisible : false);
   }
 
   function displayRay(control, pose, length) {

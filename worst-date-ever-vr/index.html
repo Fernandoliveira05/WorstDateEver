@@ -8,10 +8,11 @@
     <style>
       html, body { margin: 0; height: 100%; background: #211628; color: #fff4ea; font: 14px system-ui, sans-serif; }
       #loading, #narrator, #controls { position: fixed; z-index: 3; }
-      #loading { inset: 0; display: grid; place-content: center; text-align: center; background: #211628; }
+      #loading { inset: 0; display: grid; justify-items: center; align-content: center; gap: 10px; text-align: center; background: #211628; }
       #loading[hidden] { display: none; }
       #loading strong { font-size: clamp(26px, 5vw, 48px); line-height: 1.1; }
-      #loading span { margin-top: 14px; opacity: .8; }
+      #loading span { margin-top: 4px; opacity: .8; }
+      #retry-load { cursor: pointer; border: 0; border-radius: 8px; padding: 10px 16px; color: #271836; background: #f6dcdf; font: 700 15px system-ui, sans-serif; }
       #narrator { left: 50%; bottom: 81px; transform: translateX(-50%); max-width: min(80vw, 620px); text-align: center; pointer-events: none; }
       body.menu-open #narrator { bottom: 53px; }
       #narrator:empty { display: none; }
@@ -30,6 +31,7 @@
     <div id="loading" role="status">
       <strong>Worst Date Ever VR</strong>
       <span>Carregando o quarto…</span>
+      <button id="retry-load" type="button" hidden>Recarregar</button>
     </div>
     <div class="menu-accessibility" id="menu-status" aria-live="polite"></div>
     <div id="narrator" aria-live="polite"></div>
