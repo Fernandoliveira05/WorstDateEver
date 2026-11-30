@@ -17,13 +17,15 @@
 
 ## Finger mapping and hand actions
 
-- The first-person hand mesh uses the WebXR joint chain for every finger:
-  metacarpal, proximal, intermediate and distal/tip for index through pinky,
-  and the three thumb bones plus tip. Each avatar finger bone is aligned to its
-  matching joint segment, so curl and spread come from the real hand.
-- Finger tracking is no longer disabled while a prop is held. The native joint
-  pose drives the fingers, then the existing surface-conform pass seats the
-  fingertips on the prop.
+- When a WebXR hand input source is active, the first-person hand switches to
+  the standard articulated WebXR hand mesh in
+  [`public/assets/hand`](../public/assets/hand). It has one bone per joint and
+  separate finger geometry, and every bone receives its matching joint matrix
+  one-to-one, so individual finger curl and spread mirror the real hand.
+- Controllers keep the avatar’s first-person hand. The full-body avatar hands
+  still pose from the tracked skeleton for the mirror and body.
+- Finger tracking is not disabled while a prop is held. The held prop conforms
+  the fingertips after the tracked finger pose is applied.
 - [`src/hand-actions.mjs`](../src/hand-actions.mjs) centralizes the thresholds.
   Curl is normalized from the actual joint bend (0 straight, 1 fully curled).
   Pinch uses fingertip radii. Point, open palm, fist and grab each have their own
@@ -44,8 +46,8 @@
 ## Verification
 
 - `node --test tests/teleport-preview.test.mjs` — 2/2 passing.
-- `npm test` — 159/159 passing, including per-finger bone mapping and action
-  threshold tests.
+- `npm test` — 160/160 passing, including per-finger bone mapping, articulated
+  hand joint-copy and action threshold tests.
 - `npm run build` — production build succeeds.
 - Headless Chromium rendered the preview without console errors and loaded the
   same module inside the bedroom scene.

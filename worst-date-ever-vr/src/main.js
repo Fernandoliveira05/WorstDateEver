@@ -16,6 +16,7 @@ import { createScenery } from './bedroom-scenery.js';
 import { dressBedroomStreet, STREET_MODELS } from './bedroom-street.js';
 import { loadSourcedSet } from './date/sourced.js';
 import { createAvatar } from './bedroom-avatar.js';
+import { createXrHands } from './xr-hands.mjs';
 import { trackedHandBasis } from './avatar-hands.js';
 import { phoneGrip } from './grip-pose.mjs';
 import { phonePokeCrossing } from './phone-interaction.mjs';
@@ -213,6 +214,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     for (const light of defaultFill) light.object3D.visible = visible;
   }
   const avatar = createAvatar(THREE, scene.object3D, loaderModels);
+  const xrHands = createXrHands(THREE, loader, rig.object3D,
+    `${import.meta.env.BASE_URL}assets/hand/`);
   const phone = createPhone(THREE, node(data.phone.id), data.phone, assets, updateStory, brandArt, state => { void date?.start(state); });
   const menu = createGameMenu(THREE, scene, brandArt, {
     cycleWindow: phone.cycleWindow, toggleEffects: phone.toggleEffects,
@@ -1036,6 +1039,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     handPose.update();
     for (const side of ['left', 'right']) {
       const webHand = handPose.getHand(side);
+      const seenHand = trackedHands.get(side);
+      xrHands.update(side, webHand, webHand.active ||
+        (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE));
       const control = controls[side];
       control.marker.visible = false;
       controllerInput(side, null, !webHand.active);
@@ -1224,6 +1230,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     seatedSkillTime = elapsed;
     for (const side of ['left', 'right']) {
       const hand = handPose.getHand(side);
+      const seenHand = trackedHands.get(side);
+      xrHands.update(side, hand, hand.active ||
+        (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE));
       controllerInput(side, stage, !hand.active);
       const control = controls[side];
       control.marker.visible = false;
@@ -1435,6 +1444,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const venue = date.active();
     const menuHands = venue?.menuHands();
     if (menuHands) {
+      xrHands.hide();
       avatar.tick(viewer(), menuHands, delta, true);
       return;
     }
@@ -1463,7 +1473,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         }
       }
     }
-    const fingertips = avatar.tick(viewer(), immersive ? poses : {}, delta);
+    // Tracked hands use the articulated WebXR mesh; controller hands keep the
+    // avatar's first-person mesh.
+    const showAvatarHands = { left: !poses.left?.tracked, right: !poses.right?.tracked };
+    const fingertips = avatar.tick(viewer(), immersive ? poses : {}, delta,
+      immersive ? showAvatarHands : false);
     if (venue || !immersive || !fingertips) return;
     for (const side of ['left', 'right']) {
       const control = controls[side];
@@ -1507,6 +1521,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     immersive = false;
     teleport.hide();
     teleportSide = null;
+    xrHands.hide();
     scenery.setImmersive(false);
     avatar.setImmersive(false);
     menu.resetGaze();
@@ -1689,7 +1704,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   });
   if (import.meta.env.DEV) {
     window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose,
-      handActionThresholds: HAND_ACTION_THRESHOLDS };
+      xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS };
   }
   const debugVenue = new URLSearchParams(location.search).get('venue');
   if (debugVenue) {

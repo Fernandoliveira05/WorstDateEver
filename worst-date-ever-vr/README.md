@@ -17,7 +17,7 @@ Vite serves the development edition at `http://localhost:5173`. For Quest Browse
 
 Point an index finger at the floor until the target ring appears, then pinch. While pinching, the blue arc and floor ring follow the aimed spot; release the pinch to step there. The landing spot is rejected when it is outside the bedroom/corridor, more than 2.8 m away, or blocked by furniture, so the preview disappears instead of moving the player through geometry. Pinching an object, the phone, or the menu still performs that interaction instead of teleporting.
 
-Each tracked finger drives the matching first-person avatar bone from the WebXR joint chain, including while holding a prop; the prop surface still conforms the fingertips. Hand actions use separate enter/exit thresholds in [`src/hand-actions.mjs`](src/hand-actions.mjs):
+With hand tracking active, the first-person hand is the standard articulated WebXR hand mesh: one bone per tracked joint and separate finger geometry, copied directly from the joint transforms. Controllers still use the avatar’s hand. The full-body avatar hands continue to pose as well, and a held prop still conforms the fingertips. Hand actions use separate enter/exit thresholds in [`src/hand-actions.mjs`](src/hand-actions.mjs):
 
 | Action | Enter threshold |
 | --- | --- |
