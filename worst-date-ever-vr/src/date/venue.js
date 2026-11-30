@@ -2,6 +2,7 @@ import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
 import { createVenueMusic } from './venue-music.js';
 import { createNpcPhysicalSystem } from './npc-physical.mjs';
+import { createCandyEffects } from './candy-effects.mjs';
 import { impactClass, sweptContact } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
 import { npcStep, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
@@ -767,6 +768,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     onHaptic: haptic, onSocial: (action, speed, side) => react(action, speed, side),
     viewerPosition, audio: audioCue
   });
+  const candyEffects = createCandyEffects(THREE, { group, camera, actors, date, candy,
+    reduced: reducedEffects() });
   let interactionMenu = 'root';
   let interactionCategory = null;
   const dateDrink = cylinder([.035,.072,.035], [0,-4,0], ceramic);
@@ -1516,6 +1519,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     physicalScene.tick(dt, view);
     npcPhysics.tick(dt);
+    candyEffects.tick(dt);
     animateMenu(dt);
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const voiceState = voice.state();
@@ -2167,7 +2171,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
-  return { group, tick, press, focus, music, npcPhysics, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
+  return { group, tick, press, focus, music, npcPhysics, candyEffects, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     turnMenuPage, menuHands,
     skillInput: (direction, cut) => physicalScene.input(direction, cut),
     skillSlash: (side, x, y, z) => physicalScene.slash(side, x, y, z),
@@ -2186,6 +2190,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     player: new THREE.Vector3(...seats.player_seat.position),
     dispose() {
       speech.stop();
+      candyEffects.dispose();
       npcPhysics.dispose();
       if (typeof window !== 'undefined') window.removeEventListener('pointerdown', unlockMusic);
       music.dispose();

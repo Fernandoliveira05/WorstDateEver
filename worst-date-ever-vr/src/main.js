@@ -1626,8 +1626,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const debugVenue = new URLSearchParams(location.search).get('venue');
   if (debugVenue) {
     const matchId = ({ sushi: 'rafa', bistro: 'bia', bar: 'luiza', picnic: 'caio' })[debugVenue] ?? debugVenue;
+    const debugCandy = new URLSearchParams(location.search).get('candy') || undefined;
     queueMicrotask(() => date.start({ schemaVersion: 1, phase: 'exit', avatarGender: 'male',
-      preference: 'all', matchId, substance: 'none' }));
+      preference: 'all', matchId, substance: 'none', ...(debugCandy ? { candy: debugCandy } : {}) }));
   }
   updateStory(phone.getState());
   menu.show();
