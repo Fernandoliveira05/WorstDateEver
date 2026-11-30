@@ -16,12 +16,12 @@ for(const sign of [1,-1]){
 }
 {
   const page=await session();
-  out.limb=await ev(page.send,`(()=>{const d=window.__wde.date;const r=${R};for(const e of r.entries){e.body.velocity.setZero();e.body.angularVelocity.setZero()}const a=r.byKey.get('upperArmL');const h=r.byKey.get('handL');const c=r.byKey.get('chest');const rel0=h.body.position.clone().vsub(c.body.position);r.applyImpulse('upperArmL',{x:.9,y:.15,z:0},{x:a.body.position.x+.02,y:a.body.position.y+.08,z:a.body.position.z});for(let i=0;i<3;i++)d.tick(1/30);const rel1=h.body.position.clone().vsub(c.body.position);return {relativeHandDisplacement:+rel1.vsub(rel0).length().toFixed(3),sign:Math.sign(rel1.x-rel0.x),state:r.state}})()`);
+  out.limb=await ev(page.send,`(()=>{const d=window.__wde.date;const r=${R};for(const e of r.entries){e.body.velocity.setZero();e.body.angularVelocity.setZero()}const a=r.byKey.get('upperArmL');const h=r.byKey.get('handL');const c=r.byKey.get('chest');const rel0=h.body.position.clone().vsub(c.body.position);r.applyImpulse('upperArmL',{x:1.2,y:.15,z:0},{x:a.body.position.x+.02,y:a.body.position.y+.08,z:a.body.position.z});for(let i=0;i<3;i++)d.tick(1/30);const rel1=h.body.position.clone().vsub(c.body.position);return {relativeHandDisplacement:+rel1.vsub(rel0).length().toFixed(3),sign:Math.sign(rel1.x-rel0.x),state:r.state}})()`);
   await page.send('Page.close').catch(()=>{});page.ws.close();
 }
 {
   const page=await session();
-  out.propagation=await ev(page.send,`(()=>{const d=window.__wde.date;const r=${R};for(const e of r.entries){e.body.velocity.setZero();e.body.angularVelocity.setZero()}const c=r.byKey.get('chest'),h=r.byKey.get('head'),a=r.byKey.get('upperArmL');const b={c:c.body.position.clone(),h:h.body.position.clone(),a:a.body.position.clone()};r.applyImpulse('chest',{x:2.2,y:.1,z:0},{x:b.c.x,y:b.c.y+.18,z:b.c.z});for(let i=0;i<3;i++)d.tick(1/30);return {chestDx:+(c.body.position.x-b.c.x).toFixed(3),headDx:+(h.body.position.x-b.h.x).toFixed(3),armDx:+(a.body.position.x-b.a.x).toFixed(3),state:r.state}})()`);
+  out.propagation=await ev(page.send,`(()=>{const d=window.__wde.date;const r=${R};for(const e of r.entries){e.body.velocity.setZero();e.body.angularVelocity.setZero()}const c=r.byKey.get('chest'),h=r.byKey.get('head'),a=r.byKey.get('upperArmL');const b={c:c.body.position.clone(),h:h.body.position.clone(),a:a.body.position.clone()};r.applyImpulse('chest',{x:3.0,y:.1,z:0},{x:b.c.x,y:b.c.y+.18,z:b.c.z});for(let i=0;i<3;i++)d.tick(1/30);return {chestDx:+(c.body.position.x-b.c.x).toFixed(3),headDx:+(h.body.position.x-b.h.x).toFixed(3),armDx:+(a.body.position.x-b.a.x).toFixed(3),headAngular:+h.body.angularVelocity.length().toFixed(2),armAngular:+a.body.angularVelocity.length().toFixed(2),state:r.state}})()`);
   await page.send('Page.close').catch(()=>{});page.ws.close();
 }
 fs.writeFileSync('docs/evidence/ragdoll/impulse-results.json',JSON.stringify(out,null,2));

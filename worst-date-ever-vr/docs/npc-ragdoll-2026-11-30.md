@@ -279,8 +279,8 @@ velocity arrows, state, muscle strength, instability and root displacement.
 | B — animation-independent | With no hit clip applied, a +4 N·s chest impulse produces immediate +0.5 m/s chest velocity and visible displacement. |
 | C — directional | +4 → +0.5 m/s / +0.0032 m; −4 → −0.5 m/s / −0.0117 m. Opposite directions produce opposite motion. |
 | D — off-centre | Off-centre head impulse produces immediate angular velocity `[-0.436, 3.054, -4.275] rad/s`. |
-| E — limb isolation | Arm impulse moves the hand 0.141 m relative to the chest while the arm stays attached. |
-| F — propagation | Chest impulse moves chest, head and the opposite arm through the constraints (`+0.006`, `+0.002`, `−0.036 m`). |
+| E — limb isolation | Arm impulse moves the hand 0.165 m relative to the chest while the arm stays attached (`staggering`, not a full ragdoll). |
+| F — propagation | Chest impulse propagates through the constraints: head/arm angular speeds 2.66 and 11.98 rad/s, chest +0.012 m, arm −0.031 m. |
 | G — sustained push | 30-frame hand servo push moves the chest 0.068 m and head 0.125 m; state passes through `staggering`/`ragdoll`. |
 | H — seated reaction | Three 55 N·s pelvis shoves move the pelvis off the seat (x −0.01 → 0.30 m, y 0.62 → 0.53 m) and drop the head from 1.13 m to 0.44 m; the video shows the full floor fall and recovery. |
 | P — walking activation | Walking date at `seating`, no rig. A hand punch creates the rig before the solver step and sets `ragdoll`; hand event impulse 14.78 (chest). A thrown 0.31 kg bottle creates the same rig but only `staggering` (1.60 impulse). |
