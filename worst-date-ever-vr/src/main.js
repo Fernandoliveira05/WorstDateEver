@@ -1200,7 +1200,17 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         if (!dateKeys.has(side) && stage.poke(hand.indexTipWorld)) dateKeys.add(side);
         else if (dateKeys.has(side) && !stage.pokeNear(hand.indexTipWorld)) dateKeys.delete(side);
       }
-      stage.handContact(side, hand.pinched ? null : hand.wristPosition.clone().lerp(hand.indexTipWorld, .43));
+      stage.handContact(side, hand.wristPosition.clone().lerp(hand.indexTipWorld, .43));
+    }
+  }
+
+  function haptic(side, amount) {
+    if (!immersive || !['left', 'right'].includes(side)) return;
+    const source = Array.from(xrSources()).find(item => item.handedness === side && item.gamepad);
+    const actuator = source?.gamepad?.hapticActuators?.[0];
+    if (actuator?.pulse) {
+      try { void actuator.pulse(Math.max(.05, Math.min(1, amount)), 70).catch(() => {}); }
+      catch { /* actuator is optional */ }
     }
   }
 
@@ -1546,6 +1556,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     reset: phone.reset, reducedEffects: () => requestedReduced,
     onGesture() { middleFingerUntil = elapsed + 1.25; },
     isVr() { return immersive; },
+    haptic,
     viewerPosition() { return viewer().getWorldPosition(new THREE.Vector3()); },
     viewerDirection() { return new THREE.Vector3(0, 0, -1).applyQuaternion(viewer().getWorldQuaternion(new THREE.Quaternion())); },
     change(stage) {

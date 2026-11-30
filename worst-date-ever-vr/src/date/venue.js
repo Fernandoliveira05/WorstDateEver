@@ -1,6 +1,7 @@
 import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
 import { createVenueMusic } from './venue-music.js';
+import { createNpcPhysicalSystem } from './npc-physical.mjs';
 import { impactClass, sweptContact } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
 import { npcStep, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
@@ -50,7 +51,7 @@ const themes = {
   bar: { wall: 0x3a281e, seat: 0x64557c, sky: 0x3d4270, ceiling: 0x3a263d }
 };
 
-export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, recenter, restart, voice, react, onGesture, viewerPosition, viewerDirection, isVr = () => false }) {
+export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, recenter, restart, voice, react, onGesture, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
   const picnic = venue.sceneVariant === 'picnic';
   const routes = venueNpcRoutes(picnic);
   const theme = themes[venue.sceneVariant] ?? themes[venue.id];
@@ -761,6 +762,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const physicalScene = createPhysicalScene(THREE, { parent: tableProps, camera, date, props: propsById,
     venueId: venue.id, audio: audioCue, isVr, surfaceHeight: picnic ? .012 : .787,
     complete: (id, mechanical) => voice.physical(id, mechanical) });
+  const npcPhysics = createNpcPhysicalSystem(THREE, {
+    actors: [...actors, eventVisitor], date, props, profile: persona.id,
+    onHaptic: haptic, onSocial: (action, speed, side) => react(action, speed, side),
+    viewerPosition, audio: audioCue
+  });
   let interactionMenu = 'root';
   let interactionCategory = null;
   const dateDrink = cylinder([.035,.072,.035], [0,-4,0], ceramic);
@@ -1017,6 +1023,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if ((!character && body !== face && body !== torso) || !current || prop.owner ||
       current.time - (prop.releasedAt ?? -20) > 2) return;
     const speed = Math.abs(contact.getImpactVelocityAlongNormal());
+    if (npcPhysics.objectImpact(prop, speed,
+        new THREE.Vector3(prop.body.position.x, prop.body.position.y, prop.body.position.z))) {
+      prop.releasedAt = null;
+      return;
+    }
     const action = impactClass(speed, prop.body.mass);
     if (!action) return;
     const side = Math.sign(prop.body.velocity.x) || 1;
@@ -1504,6 +1515,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       prop.mesh.quaternion.copy(prop.body.quaternion);
     }
     physicalScene.tick(dt, view);
+    npcPhysics.tick(dt);
     animateMenu(dt);
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const voiceState = voice.state();
@@ -2109,6 +2121,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function handContact(id, point) {
+    if (point) npcPhysics.handContact(id, point, tickSeconds);
     if (physicalScene.state()) { handSteps.delete(id); return; }
     const previous = handSteps.get(id);
     if (!point || holds.has(id)) { handSteps.delete(id); return; }
@@ -2154,7 +2167,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
-  return { group, tick, press, focus, music, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
+  return { group, tick, press, focus, music, npcPhysics, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     turnMenuPage, menuHands,
     skillInput: (direction, cut) => physicalScene.input(direction, cut),
     skillSlash: (side, x, y, z) => physicalScene.slash(side, x, y, z),
@@ -2173,6 +2186,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     player: new THREE.Vector3(...seats.player_seat.position),
     dispose() {
       speech.stop();
+      npcPhysics.dispose();
       if (typeof window !== 'undefined') window.removeEventListener('pointerdown', unlockMusic);
       music.dispose();
       impacts.dispose();
