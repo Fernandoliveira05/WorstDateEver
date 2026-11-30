@@ -329,7 +329,6 @@ export function createRagdollRig(THREE, {
     state.seatAnchor = { anchor, constraint, attached: true };
   }
 
-  ensureSelfCollisionFilter(world, state);
   state.entries.forEach(entry => {
     entry.body.addEventListener('collide', event => handleCollision(state, entry, event));
   });
@@ -779,18 +778,4 @@ function boneDepth(bone) {
   let depth = 0;
   for (let node = bone.parent; node; node = node.parent) depth++;
   return depth;
-}
-
-function ensureSelfCollisionFilter(world, rig) {
-  if (!world.userData) world.userData = {};
-  if (!world.userData.ragdollFilterInstalled) {
-    const original = world.broadphase.needBroadphaseCollision.bind(world.broadphase);
-    world.broadphase.needBroadphaseCollision = function needBroadphaseCollision(a, b) {
-      const idA = a.userData?.ragdollId;
-      if (idA && idA === b.userData?.ragdollId) return false;
-      return original(a, b);
-    };
-    world.userData.ragdollFilterInstalled = true;
-  }
-  rig.bodies = rig.entries.map(entry => entry.body);
 }
