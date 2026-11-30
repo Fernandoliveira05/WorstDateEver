@@ -1,10 +1,10 @@
 import { fitSourced } from './date/sourced.js';
 
 const facades = [
-  ['street-shop-wide', [-3.87, 1.19, 14.02], [3.60, 2.78, 3.48], 0xd6b97e, 'PADARIA'],
-  ['street-shop-corner', [3.80, 1.18, 14.0], [3.58, 2.76, 3.48], 0x83a8a1, 'MERCADINHO'],
-  ['street-house-teal', [8.25, 1.05, 15.21], [2.38, 2.58, 1.90], 0xd4a279],
-  ['street-house-pair', [-8.55, 1.17, 15.80], [2.48, 2.82, 2.04], 0xc2bea4]
+  ['street-shop-wide', [-4.20, 2.80, 14.02], [5.20, 5.60, 4.20], 0xd6b97e],
+  ['street-shop-corner', [4.20, 2.80, 14.00], [5.20, 5.60, 4.20], 0x83a8a1],
+  ['street-house-teal', [10.45, 2.40, 15.21], [3.60, 4.80, 2.80], 0xd4a279],
+  ['street-house-pair', [-10.45, 2.40, 15.80], [3.60, 4.80, 2.80], 0xc2bea4]
 ];
 
 export const STREET_MODELS = facades.map(([id]) => id);
@@ -17,14 +17,14 @@ export function dressBedroomStreet(THREE, root, models) {
   if (!street) return;
   const replaced = [];
   const lanterns = [];
-  for (const [id, center, size, paint, sign] of facades) {
+  for (const [id, center, size, paint] of facades) {
     const model = fitSourced(THREE, models[id], size, center);
     if (!model) continue;
     const [x, , z] = center;
     const [w, , d] = size;
     replaced.push(new THREE.Box3(
       new THREE.Vector3(x - w / 2 - .30, -.25, z - d / 2 - .33),
-      new THREE.Vector3(x + w / 2 + .30, 3.8, z + d / 2 + .37)));
+      new THREE.Vector3(x + w / 2 + .30, center[1] + size[1] / 2 + .45, z + d / 2 + .37)));
     model.traverse(mesh => {
       if (!mesh.isMesh) return;
       mesh.castShadow = false;
@@ -40,24 +40,6 @@ export function dressBedroomStreet(THREE, root, models) {
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(tint) : tint(mesh.material);
     });
     street.add(model);
-    if (sign) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 384; canvas.height = 80;
-      const context = canvas.getContext('2d');
-      context.fillStyle = id === 'street-shop-wide' ? '#a64a41' : '#2d6762';
-      context.fillRect(0, 0, 384, 80);
-      context.fillStyle = '#fff0c9';
-      context.font = 'bold 38px system-ui';
-      context.textAlign = 'center';
-      context.fillText(sign, 192, 54);
-      const map = new THREE.CanvasTexture(canvas);
-      map.colorSpace = THREE.SRGBColorSpace;
-      const board = new THREE.Mesh(new THREE.PlaneGeometry(2.16, .45),
-        new THREE.MeshBasicMaterial({ map }));
-      board.position.set(x, 2.10, z - d / 2 - .018);
-      board.rotation.y = Math.PI;
-      street.add(board);
-    }
   }
 
   root.updateWorldMatrix(true, true);
