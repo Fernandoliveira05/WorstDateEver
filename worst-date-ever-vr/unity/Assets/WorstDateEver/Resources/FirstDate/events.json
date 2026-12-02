@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "water_spill",
+      "category": "major",
+      "visual": "water_spill",
+      "minElapsedSeconds": 70,
+      "minConversationTurns": 1,
+      "venueIds": [
+        "cafe",
+        "sushi",
+        "bistro",
+        "bar"
+      ],
+      "weight": 3,
+      "cooldownSeconds": 120,
+      "prerequisites": [
+        "date_seated"
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "label": "Segurar o copo",
+          "relationshipDelta": {
+            "interest": 6,
+            "awkwardness": -3
+          },
+          "contextSummary": "segurou o copo antes que a água caísse"
+        },
+        {
+          "id": "protect",
+          "label": "Proteger o date",
+          "relationshipDelta": {
+            "interest": 4,
+            "safety": 4
+          },
+          "contextSummary": "protegeu o date enquanto a água caiu na mesa"
+        },
+        {
+          "id": "ignore",
+          "label": "Não fazer nada",
+          "relationshipDelta": { "interest": -4, "awkwardness": 5, "safety": -3 },
+          "contextSummary": "não reagiu e a água respingou no date"
+        }
+      ],
+      "summaryTemplate": "Uma bebida derramou durante o encontro, e o jogador {choice}."
+    },
+    {
+      "id": "wrong_order",
+      "category": "minor",
+      "visual": "wrong_order",
+      "personaIds": ["rafa", "bia"],
+      "minElapsedSeconds": 65,
+      "minConversationTurns": 1,
+      "venueIds": [
+        "cafe",
+        "sushi",
+        "bistro",
+        "bar"
+      ],
+      "weight": 2,
+      "cooldownSeconds": 105,
+      "prerequisites": [
+        "date_seated"
+      ],
+      "choices": [
+        {
+          "id": "clarify",
+          "label": "Avisar com educação",
+          "relationshipDelta": {
+            "interest": 4,
+            "patience": 2
+          },
+          "contextSummary": "corrigiu o pedido gentilmente"
+        },
+        {
+          "id": "accept",
+          "label": "Aceitar o pedido errado",
+          "relationshipDelta": {
+            "awkwardness": 3
+          },
+          "contextSummary": "aceitou o pedido errado"
+        }
+      ],
+      "summaryTemplate": "O pedido veio errado e o jogador {choice}."
+    },
+    {
+      "id": "loud_guest",
+      "category": "minor",
+      "visual": "loud_guest",
+      "personaIds": ["luiza", "rafa"],
+      "minElapsedSeconds": 75,
+      "minConversationTurns": 2,
+      "relationshipCondition": { "patience": { "min": 30 } },
+      "venueIds": [
+        "cafe",
+        "sushi",
+        "bistro",
+        "bar"
+      ],
+      "weight": 2,
+      "cooldownSeconds": 100,
+      "prerequisites": [
+        "date_seated"
+      ],
+      "choices": [
+        {
+          "id": "joke",
+          "label": "Fazer piada",
+          "relationshipDelta": {
+            "interest": 4,
+            "awkwardness": -2
+          },
+          "contextSummary": "fez uma piada sobre o barulho"
+        },
+        {
+          "id": "ignore",
+          "label": "Continuar conversando",
+          "relationshipDelta": { "interest": 2 },
+          "contextSummary": "continuou a conversa"
+        }
+      ],
+      "summaryTemplate": "Um cliente falou alto e o jogador {choice}."
+    },
+    {
+      "id": "bathroom_mishap",
+      "category": "minor",
+      "visual": "bathroom_mishap",
+      "personaIds": ["caio", "bia"],
+      "minElapsedSeconds": 80,
+      "minConversationTurns": 2,
+      "venueIds": [
+        "cafe",
+        "sushi",
+        "bistro",
+        "bar"
+      ],
+      "weight": 2,
+      "cooldownSeconds": 110,
+      "prerequisites": [
+        "date_seated"
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "label": "Segurar a porta",
+          "relationshipDelta": {
+            "interest": 5,
+            "safety": 3
+          },
+          "contextSummary": "segurou a porta do banheiro"
+        },
+        {
+          "id": "ignore",
+          "label": "Não se envolver",
+          "relationshipDelta": { "interest": -2, "awkwardness": 3 },
+          "contextSummary": "não se envolveu"
+        }
+      ],
+      "summaryTemplate": "Houve uma confusão na porta do banheiro; jogador {choice}."
+    },
+    {
+      "id": "dropped_menu",
+      "category": "minor",
+      "visual": "dropped_menu",
+      "minElapsedSeconds": 60,
+      "minConversationTurns": 1,
+      "venueIds": [
+        "cafe",
+        "sushi",
+        "bistro",
+        "bar"
+      ],
+      "weight": 2,
+      "cooldownSeconds": 95,
+      "prerequisites": [
+        "date_seated"
+      ],
+      "choices": [
+        {
+          "id": "grab",
+          "label": "Pegar o que caiu",
+          "relationshipDelta": {
+            "interest": 5,
+            "awkwardness": -3
+          },
+          "contextSummary": "pegou o cardápio"
+        },
+        {
+          "id": "ignore",
+          "label": "Deixar cair",
+          "relationshipDelta": {
+            "interest": -3,
+            "awkwardness": 4
+          },
+          "contextSummary": "deixou o cardápio no chão"
+        }
+      ],
+      "summaryTemplate": "O cardápio caiu e o jogador {choice}."
+    },
+    {
+      "id": "awkward_friend",
+      "category": "major",
+      "visual": "awkward_friend",
+      "minElapsedSeconds": 85,
+      "minConversationTurns": 2,
+      "relationshipCondition": { "safety": { "min": 50 } },
+      "blockedAfterActions": ["impact_hard"],
+      "venueIds": [
+        "cafe",
+        "sushi",
+        "bistro",
+        "bar"
+      ],
+      "weight": 1,
+      "cooldownSeconds": 135,
+      "prerequisites": [
+        "date_seated"
+      ],
+      "choices": [
+        {
+          "id": "introduce",
+          "label": "Apresentar a pessoa",
+          "relationshipDelta": {
+            "interest": 5,
+            "awkwardness": -2
+          },
+          "contextSummary": "apresentou a pessoa"
+        },
+        {
+          "id": "change_topic",
+          "label": "Mudar de assunto",
+          "relationshipDelta": {
+            "interest": -3,
+            "awkwardness": 5
+          },
+          "contextSummary": "mudou de assunto"
+        }
+      ],
+      "summaryTemplate": "Uma pessoa conhecida interrompeu o encontro, e o jogador {choice}."
+    }
+  ]
+}

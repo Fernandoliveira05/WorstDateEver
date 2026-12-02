@@ -1,0 +1,403 @@
+{
+  "runtime": {
+    "phase": "dialogue"
+  },
+  "A_gravity": {
+    "stateBefore": "active",
+    "stateAfter": "ragdoll",
+    "headBefore": [
+      -0.17467843646366937,
+      1.0832670811459189,
+      -1.2163559870173082
+    ],
+    "headAfter": [
+      -0.8210099380527629,
+      0.1146489988199806,
+      -1.5463575009533839
+    ],
+    "pelvisBefore": [
+      -0.013725885676396498,
+      0.6199241062000442,
+      -1.3219991720117756
+    ],
+    "pelvisAfter": [
+      -0.3683201326590668,
+      0.42553190378896033,
+      -1.4080030233136929
+    ],
+    "drop": 0.969
+  },
+  "B_animation_independent": {
+    "state": "ragdoll",
+    "immediateChestVelocityX": 0.5,
+    "chestDelta": 0.037,
+    "headDelta": -0.067
+  },
+  "C_direction_plus": {
+    "state": "ragdoll",
+    "immediateChestVelocityX": 0.5,
+    "chestDx": 0.015,
+    "headDx": -0.035
+  },
+  "C_direction_minus": {
+    "state": "ragdoll",
+    "immediateChestVelocityX": -0.5,
+    "chestDx": -0.005,
+    "headDx": 0.011
+  },
+  "D_off_center": {
+    "angularVelocity": [
+      -0.327,
+      2.872,
+      -4.967
+    ],
+    "headState": "staggering"
+  },
+  "E_limb_isolation": {
+    "state": "ragdoll",
+    "armDelta": -0.005,
+    "handDelta": 0.073
+  },
+  "F_propagation": {
+    "state": "ragdoll",
+    "chestDx": -0.022,
+    "headDx": -0.057,
+    "handDx": 0.106
+  },
+  "G_sustained_push": {
+    "state": "ragdoll",
+    "chestDz": -0.098,
+    "headDz": -0.096,
+    "pelvisDz": 0.003
+  },
+  "H_seated_fall": {
+    "initial": {
+      "state": "active",
+      "pelvis": [
+        -0.013727081998675186,
+        0.619927779433214,
+        -1.3220004651010622
+      ]
+    },
+    "hits": [
+      {
+        "i": 0,
+        "state": "ragdoll",
+        "pelvis": [
+          0.03,
+          0.59,
+          -1.24
+        ],
+        "head": [
+          -0.43,
+          0.8,
+          -0.96
+        ]
+      },
+      {
+        "i": 1,
+        "state": "ragdoll",
+        "pelvis": [
+          0.11,
+          0.59,
+          -1.22
+        ],
+        "head": [
+          -0.45,
+          0.73,
+          -1.24
+        ]
+      },
+      {
+        "i": 2,
+        "state": "ragdoll",
+        "pelvis": [
+          0.13,
+          0.58,
+          -1.23
+        ],
+        "head": [
+          -0.42,
+          0.76,
+          -1.21
+        ]
+      },
+      {
+        "i": 3,
+        "state": "ragdoll",
+        "pelvis": [
+          0.14,
+          0.58,
+          -1.23
+        ],
+        "head": [
+          -0.4,
+          0.79,
+          -1.15
+        ]
+      },
+      {
+        "i": 4,
+        "state": "ragdoll",
+        "pelvis": [
+          0.15,
+          0.59,
+          -1.21
+        ],
+        "head": [
+          -0.41,
+          0.76,
+          -1.17
+        ]
+      }
+    ]
+  },
+  "J_accumulating": {
+    "hits": [
+      {
+        "i": 0,
+        "state": "ragdoll",
+        "pelvis": [
+          0.03,
+          0.59,
+          -1.24
+        ],
+        "head": [
+          -0.43,
+          0.8,
+          -0.96
+        ]
+      },
+      {
+        "i": 1,
+        "state": "ragdoll",
+        "pelvis": [
+          0.11,
+          0.59,
+          -1.22
+        ],
+        "head": [
+          -0.45,
+          0.73,
+          -1.24
+        ]
+      },
+      {
+        "i": 2,
+        "state": "ragdoll",
+        "pelvis": [
+          0.13,
+          0.58,
+          -1.23
+        ],
+        "head": [
+          -0.42,
+          0.76,
+          -1.21
+        ]
+      },
+      {
+        "i": 3,
+        "state": "ragdoll",
+        "pelvis": [
+          0.14,
+          0.58,
+          -1.23
+        ],
+        "head": [
+          -0.4,
+          0.79,
+          -1.15
+        ]
+      },
+      {
+        "i": 4,
+        "state": "ragdoll",
+        "pelvis": [
+          0.15,
+          0.59,
+          -1.21
+        ],
+        "head": [
+          -0.41,
+          0.76,
+          -1.17
+        ]
+      }
+    ]
+  },
+  "K_environment": {
+    "minBodyY": 0.51,
+    "bodiesBelowFloor": false
+  },
+  "L_recovery": {
+    "maxPelvisJump": 0.009,
+    "states": [
+      {
+        "i": 0,
+        "state": "ragdoll",
+        "pelvis": [
+          0.14,
+          0.59,
+          -1.21
+        ]
+      },
+      {
+        "i": 5,
+        "state": "recovery",
+        "pelvis": [
+          0.12,
+          0.59,
+          -1.21
+        ]
+      },
+      {
+        "i": 20,
+        "state": "recovery",
+        "pelvis": [
+          0.13,
+          0.59,
+          -1.22
+        ]
+      },
+      {
+        "i": 40,
+        "state": "recovery",
+        "pelvis": [
+          0.21,
+          0.53,
+          -1.27
+        ]
+      },
+      {
+        "i": 60,
+        "state": "recovery",
+        "pelvis": [
+          0.18,
+          0.52,
+          -1.28
+        ]
+      },
+      {
+        "i": 77,
+        "state": "seated",
+        "pelvis": [
+          0.16,
+          0.53,
+          -1.29
+        ]
+      },
+      {
+        "i": 80,
+        "state": "seated",
+        "pelvis": [
+          0.16,
+          0.53,
+          -1.29
+        ]
+      },
+      {
+        "i": 100,
+        "state": "seated",
+        "pelvis": [
+          0.16,
+          0.53,
+          -1.29
+        ]
+      },
+      {
+        "i": 120,
+        "state": "seated",
+        "pelvis": [
+          0.16,
+          0.53,
+          -1.29
+        ]
+      },
+      {
+        "i": 140,
+        "state": "seated",
+        "pelvis": [
+          0.16,
+          0.53,
+          -1.29
+        ]
+      }
+    ],
+    "finalState": "seated",
+    "finalPelvis": [
+      0.16,
+      0.53,
+      -1.29
+    ],
+    "finalHead": [
+      0.17,
+      1.04,
+      -1.22
+    ]
+  },
+  "I_object_wine-glass": {
+    "mass": 0.16,
+    "state": "partial",
+    "headDx": -0.06,
+    "chestDx": -0.013,
+    "impact": {
+      "events": [
+        {
+          "part": "chest",
+          "impulse": 0.953
+        }
+      ],
+      "headAngular": 3.46
+    }
+  },
+  "I_object_bar-bottle": {
+    "mass": 0.31,
+    "state": "staggering",
+    "headDx": -0.114,
+    "chestDx": -0.027,
+    "impact": {
+      "events": [
+        {
+          "part": "chest",
+          "impulse": 1.758
+        }
+      ],
+      "headAngular": 6.56
+    }
+  },
+  "N_candy_face": {
+    "candy": {
+      "state": "active",
+      "face": true,
+      "faceVisible": true,
+      "local": [
+        0,
+        0.015,
+        0.095
+      ],
+      "headWorld": [
+        -0.07736622357483053,
+        1.1376718241451247,
+        -1.2164990643874967
+      ]
+    },
+    "localBefore": [
+      0,
+      0.015,
+      0.095
+    ],
+    "localAfter": [
+      0,
+      0.015,
+      0.095
+    ],
+    "faceVisible": true,
+    "headMoved": -0.171,
+    "state": "ragdoll"
+  },
+  "O_animation_ownership": {
+    "worstAngleErrorRad": 0.00022,
+    "pass": true
+  }
+}

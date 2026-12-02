@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "beer-mug",
+  "reference": "assets/tripo/references/wde-05-barzinho-candidates/01-beer-mug.png",
+  "provider": "3dassets.dev",
+  "title": "Dimpled tankard (Bar, Pub and Brewery Taproom)",
+  "page": "https://3dassets.dev/assets/bar-pub-and-brewery-taproom-dimpled-tankard-41bdeada",
+  "download": "https://cdn.3dassets.dev/assets/18434/v1/model.glb",
+  "pack": "bar-pub-and-brewery-taproom",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 14916,
+    "triangles": 288,
+    "vertices": 864,
+    "meshes": 1,
+    "materials": 1,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.050002136508546145,
+        0,
+        -0.04999873504331627
+      ],
+      "max": [
+        0.050002136508546145,
+        0.14000000059604645,
+        0.07675623238375702
+      ]
+    },
+    "sizeMeters": [
+      0.1,
+      0.14,
+      0.127
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/beer-mug/bar-pub-and-brewery-taproom-dimpled-tankard-41bdeada.glb",
+    "sha256": "92c789b1101f976aea515b6361ad71e4dc66d9eeb686359754b16b6652bcc1be",
+    "bytes": 14916
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/beer-mug.glb",
+    "sha256": "92c789b1101f976aea515b6361ad71e4dc66d9eeb686359754b16b6652bcc1be",
+    "bytes": 14916
+  }
+}

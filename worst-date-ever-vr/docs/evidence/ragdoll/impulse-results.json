@@ -1,0 +1,41 @@
+{
+  "direction_plus": {
+    "immediateVelocity": [
+      0.5,
+      0,
+      0
+    ],
+    "chestDx": 0.0032,
+    "state": "ragdoll"
+  },
+  "direction_minus": {
+    "immediateVelocity": [
+      -0.5,
+      0,
+      0
+    ],
+    "chestDx": -0.0117,
+    "state": "ragdoll"
+  },
+  "offCenter": {
+    "immediateAngular": [
+      -0.436,
+      3.054,
+      -4.275
+    ],
+    "state": "staggering"
+  },
+  "limb": {
+    "relativeHandDisplacement": 0.165,
+    "sign": 1,
+    "state": "staggering"
+  },
+  "propagation": {
+    "chestDx": 0.012,
+    "headDx": 0.003,
+    "armDx": -0.031,
+    "headAngular": 2.66,
+    "armAngular": 11.98,
+    "state": "staggering"
+  }
+}

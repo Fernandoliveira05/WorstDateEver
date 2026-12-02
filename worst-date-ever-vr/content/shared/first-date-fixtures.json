@@ -1,0 +1,60 @@
+{
+  "fixtures": [
+    {
+      "matchId": "caio",
+      "seed": 0,
+      "choice": "honest",
+      "expectedVenue": "cafe",
+      "expectedEvent": "water_spill",
+      "expectedOutcome": "good",
+      "expectedRelationship": {
+        "interest": 66,
+        "awkwardness": 9,
+        "patience": 67,
+        "safety": 65
+      }
+    },
+    {
+      "matchId": "rafa",
+      "seed": 963817,
+      "choice": "brag",
+      "expectedVenue": "sushi",
+      "expectedEvent": "wrong_order",
+      "expectedOutcome": "disaster",
+      "expectedRelationship": {
+        "interest": 31,
+        "awkwardness": 48,
+        "patience": 39,
+        "safety": 65
+      }
+    },
+    {
+      "matchId": "bia",
+      "seed": 247643,
+      "choice": "joke",
+      "expectedVenue": "bistro",
+      "expectedEvent": "water_spill",
+      "expectedOutcome": "awkward",
+      "expectedRelationship": {
+        "interest": 57,
+        "awkwardness": 24,
+        "patience": 61,
+        "safety": 65
+      }
+    },
+    {
+      "matchId": "luiza",
+      "seed": 331193,
+      "choice": "honest",
+      "expectedVenue": "bar",
+      "expectedEvent": "dropped_menu",
+      "expectedOutcome": "good",
+      "expectedRelationship": {
+        "interest": 65,
+        "awkwardness": 9,
+        "patience": 67,
+        "safety": 65
+      }
+    }
+  ]
+}

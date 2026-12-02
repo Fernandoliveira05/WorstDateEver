@@ -1,0 +1,5122 @@
+{
+  "meta": {
+    "startedAt": "2026-12-01T14:20:39.962Z",
+    "cdp": "http://127.0.0.1:9391",
+    "base": "http://127.0.0.1:5391/",
+    "out": "/tmp/opencode/ragdoll-qa-20261201-105242/evidence",
+    "finishedAt": "2026-12-01T14:23:22.530Z"
+  },
+  "idle": {
+    "loadedMs": 14487,
+    "info": {
+      "phase": "dialogue",
+      "worldTime": 13.8,
+      "rigs": 1,
+      "state": "active",
+      "seated": true,
+      "sensors": 7,
+      "viewer": [
+        0,
+        1.43,
+        0.7
+      ],
+      "actor": [
+        0.4498083019832383,
+        -0.23218636021172168,
+        -1.44495559497871
+      ],
+      "debug": true
+    },
+    "before": {
+      "t": 13.8,
+      "state": "active",
+      "stateTime": 6.4,
+      "seated": true,
+      "muscles": true,
+      "muscle": 1,
+      "instability": 0,
+      "fastest": 0.6891,
+      "comOffset": 0.1214,
+      "supportRadius": 0.31,
+      "overSupport": null,
+      "pelvis": [
+        -0.0137,
+        0.6199,
+        -1.322
+      ],
+      "chest": [
+        -0.1633,
+        0.9092,
+        -1.26
+      ],
+      "head": [
+        -0.1756,
+        1.09,
+        -1.2125
+      ],
+      "footL": [
+        0.362,
+        0.076,
+        -0.9904
+      ],
+      "refErr": {
+        "footL": 0.3137,
+        "pelvis": 0.0701,
+        "chest": 0.1924,
+        "head": 0.1958,
+        "handL": 0.1353
+      },
+      "shapeMinY": -0.0002,
+      "shapeMinKey": "footR",
+      "aabbMinY": -0.0002,
+      "aabbMinKey": "footR",
+      "maxAngular": 11.8397,
+      "maxAngularKey": "neck",
+      "envGap": -0.0092,
+      "envPair": "chest/static:wood",
+      "selfGap": null,
+      "selfPair": null,
+      "deepEnv": 0,
+      "deepSelf": 0,
+      "ragContacts": 3,
+      "penetratingContacts": 2,
+      "seatAttached": true
+    },
+    "after": {
+      "t": 33.8,
+      "state": "active",
+      "stateTime": 26.4,
+      "seated": true,
+      "muscles": true,
+      "muscle": 1,
+      "instability": 0,
+      "fastest": 1.5118,
+      "comOffset": 0.1235,
+      "supportRadius": 0.31,
+      "overSupport": null,
+      "pelvis": [
+        -0.0137,
+        0.6199,
+        -1.322
+      ],
+      "chest": [
+        -0.1049,
+        0.9484,
+        -1.2926
+      ],
+      "head": [
+        -0.1121,
+        1.1462,
+        -1.2406
+      ],
+      "footL": [
+        0.4134,
+        0.0676,
+        -0.9211
+      ],
+      "refErr": {
+        "footL": 0.3806,
+        "pelvis": 0.0735,
+        "chest": 0.117,
+        "head": 0.1806,
+        "handL": 0.322
+      },
+      "shapeMinY": -0.0024,
+      "shapeMinKey": "footL",
+      "aabbMinY": -0.0024,
+      "aabbMinKey": "footL",
+      "maxAngular": 26,
+      "maxAngularKey": "neck",
+      "envGap": -0.0032,
+      "envPair": "pelvis/static:wood",
+      "selfGap": null,
+      "selfPair": null,
+      "deepEnv": 0,
+      "deepSelf": 0,
+      "ragContacts": 2,
+      "penetratingContacts": 2,
+      "seatAttached": true
+    },
+    "run": {
+      "start": {
+        "t": 13.8,
+        "state": "active",
+        "stateTime": 6.4,
+        "seated": true,
+        "muscles": true,
+        "muscle": 1,
+        "instability": 0,
+        "fastest": 0.6891,
+        "comOffset": 0.1214,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          -0.0137,
+          0.6199,
+          -1.322
+        ],
+        "chest": [
+          -0.1633,
+          0.9092,
+          -1.26
+        ],
+        "head": [
+          -0.1756,
+          1.09,
+          -1.2125
+        ],
+        "footL": [
+          0.362,
+          0.076,
+          -0.9904
+        ],
+        "refErr": {
+          "footL": 0.3137,
+          "pelvis": 0.0701,
+          "chest": 0.1924,
+          "head": 0.1958,
+          "handL": 0.1353
+        },
+        "shapeMinY": -0.0002,
+        "shapeMinKey": "footR",
+        "aabbMinY": -0.0002,
+        "aabbMinKey": "footR",
+        "maxAngular": 11.8397,
+        "maxAngularKey": "neck",
+        "envGap": -0.0092,
+        "envPair": "chest/static:wood",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 3,
+        "penetratingContacts": 2,
+        "seatAttached": true
+      },
+      "end": {
+        "t": 33.8,
+        "state": "active",
+        "stateTime": 26.4,
+        "seated": true,
+        "muscles": true,
+        "muscle": 1,
+        "instability": 0,
+        "fastest": 1.5118,
+        "comOffset": 0.1235,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          -0.0137,
+          0.6199,
+          -1.322
+        ],
+        "chest": [
+          -0.1049,
+          0.9484,
+          -1.2926
+        ],
+        "head": [
+          -0.1121,
+          1.1462,
+          -1.2406
+        ],
+        "footL": [
+          0.4134,
+          0.0676,
+          -0.9211
+        ],
+        "refErr": {
+          "footL": 0.3806,
+          "pelvis": 0.0735,
+          "chest": 0.117,
+          "head": 0.1806,
+          "handL": 0.322
+        },
+        "shapeMinY": -0.0024,
+        "shapeMinKey": "footL",
+        "aabbMinY": -0.0024,
+        "aabbMinKey": "footL",
+        "maxAngular": 26,
+        "maxAngularKey": "neck",
+        "envGap": -0.0032,
+        "envPair": "pelvis/static:wood",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 2,
+        "penetratingContacts": 2,
+        "seatAttached": true
+      },
+      "transitions": [],
+      "series": [
+        {
+          "tick": 0,
+          "t": 13.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1724,
+            1.0851,
+            -1.2005
+          ],
+          "footL": [
+            0.3327,
+            0.0715,
+            -1.0048
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0002,
+          "envGap": -0.0047,
+          "selfGap": null
+        },
+        {
+          "tick": 15,
+          "t": 14.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1544,
+            1.1023,
+            -1.1848
+          ],
+          "footL": [
+            0.1878,
+            0.0686,
+            -0.8635
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0014,
+          "envGap": -0.0034,
+          "selfGap": null
+        },
+        {
+          "tick": 30,
+          "t": 14.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1945,
+            1.0867,
+            -1.1914
+          ],
+          "footL": [
+            0.1333,
+            0.0684,
+            -0.9624
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0016,
+          "envGap": -0.002,
+          "selfGap": null
+        },
+        {
+          "tick": 45,
+          "t": 15.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0568,
+            1.1653,
+            -1.2543
+          ],
+          "footL": [
+            0.4239,
+            0.1028,
+            -0.8942
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0005,
+          "envGap": null,
+          "selfGap": null
+        },
+        {
+          "tick": 60,
+          "t": 15.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.2466,
+            1.0624,
+            -1.2183
+          ],
+          "footL": [
+            0.3873,
+            0.0701,
+            -0.9892
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0002,
+          "envGap": -0.001,
+          "selfGap": null
+        },
+        {
+          "tick": 75,
+          "t": 16.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.2115,
+            1.0197,
+            -1.1202
+          ],
+          "footL": [
+            0.2883,
+            0.0839,
+            -0.8898
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0002,
+          "envGap": -0.0013,
+          "selfGap": null
+        },
+        {
+          "tick": 90,
+          "t": 16.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.189,
+            1.087,
+            -1.227
+          ],
+          "footL": [
+            0.2585,
+            0.0702,
+            -0.9046
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0002,
+          "envGap": -0.0068,
+          "selfGap": null
+        },
+        {
+          "tick": 105,
+          "t": 17.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.2758,
+            1.004,
+            -1.1414
+          ],
+          "footL": [
+            0.3463,
+            0.0722,
+            -0.9663
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0002,
+          "envGap": -0.0012,
+          "selfGap": null
+        },
+        {
+          "tick": 120,
+          "t": 17.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.62,
+            -1.322
+          ],
+          "head": [
+            -0.0437,
+            1.1115,
+            -1.1095
+          ],
+          "footL": [
+            0.1443,
+            0.0673,
+            -0.9364
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0027,
+          "envGap": -0.0027,
+          "selfGap": null
+        },
+        {
+          "tick": 135,
+          "t": 18.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0543,
+            1.1454,
+            -1.2505
+          ],
+          "footL": [
+            0.2503,
+            0.0683,
+            -0.9653
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0017,
+          "envGap": -0.0055,
+          "selfGap": null
+        },
+        {
+          "tick": 150,
+          "t": 18.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0287,
+            1.1305,
+            -1.2196
+          ],
+          "footL": [
+            0.2585,
+            0.0645,
+            -1.0264
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0055,
+          "envGap": -0.0055,
+          "selfGap": null
+        },
+        {
+          "tick": 165,
+          "t": 19.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0267,
+            1.1321,
+            -1.2794
+          ],
+          "footL": [
+            0.192,
+            0.0716,
+            -0.9859
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0088,
+          "selfGap": null
+        },
+        {
+          "tick": 180,
+          "t": 19.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            0.0197,
+            1.1479,
+            -1.2858
+          ],
+          "footL": [
+            0.5114,
+            0.1695,
+            -0.8513
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0003,
+          "selfGap": null
+        },
+        {
+          "tick": 195,
+          "t": 20.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0284,
+            1.137,
+            -1.1936
+          ],
+          "footL": [
+            0.4229,
+            0.0693,
+            -0.9915
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0007,
+          "envGap": -0.0053,
+          "selfGap": null
+        },
+        {
+          "tick": 210,
+          "t": 20.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.011,
+            1.1324,
+            -1.2071
+          ],
+          "footL": [
+            0.3802,
+            0.0653,
+            -1.0024
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0047,
+          "envGap": -0.0047,
+          "selfGap": null
+        },
+        {
+          "tick": 225,
+          "t": 21.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            0.0067,
+            1.1232,
+            -1.2086
+          ],
+          "footL": [
+            0.4065,
+            0.0692,
+            -1.0437
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0008,
+          "envGap": -0.0062,
+          "selfGap": null
+        },
+        {
+          "tick": 240,
+          "t": 21.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.131,
+            1.1237,
+            -1.2883
+          ],
+          "footL": [
+            0.3585,
+            0.0719,
+            -0.9874
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0002,
+          "envGap": -0.0027,
+          "selfGap": null
+        },
+        {
+          "tick": 255,
+          "t": 22.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1213,
+            1.1077,
+            -1.2121
+          ],
+          "footL": [
+            0.3709,
+            0.0996,
+            -0.9724
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0016,
+          "selfGap": null
+        },
+        {
+          "tick": 270,
+          "t": 22.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1172,
+            1.0884,
+            -1.2092
+          ],
+          "footL": [
+            0.3969,
+            0.0686,
+            -0.9742
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0014,
+          "envGap": -0.0038,
+          "selfGap": null
+        },
+        {
+          "tick": 285,
+          "t": 23.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.2101,
+            1.0774,
+            -1.2128
+          ],
+          "footL": [
+            0.3701,
+            0.0777,
+            -1.0002
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0068,
+          "selfGap": null
+        },
+        {
+          "tick": 300,
+          "t": 23.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1297,
+            1.0848,
+            -1.1963
+          ],
+          "footL": [
+            0.4138,
+            0.0567,
+            -1.0378
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0133,
+          "envGap": -0.0095,
+          "selfGap": null
+        },
+        {
+          "tick": 315,
+          "t": 24.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1594,
+            1.0973,
+            -1.2451
+          ],
+          "footL": [
+            0.489,
+            0.0655,
+            -0.9691
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0045,
+          "envGap": -0.0045,
+          "selfGap": null
+        },
+        {
+          "tick": 330,
+          "t": 24.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.165,
+            1.1255,
+            -1.2276
+          ],
+          "footL": [
+            0.4781,
+            0.0687,
+            -0.9803
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0013,
+          "envGap": -0.0185,
+          "selfGap": null
+        },
+        {
+          "tick": 345,
+          "t": 25.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0668,
+            1.1356,
+            -1.198
+          ],
+          "footL": [
+            0.3741,
+            0.0697,
+            -1.0055
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0046,
+          "selfGap": null
+        },
+        {
+          "tick": 360,
+          "t": 25.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.2109,
+            1.0839,
+            -1.2376
+          ],
+          "footL": [
+            0.3886,
+            0.056,
+            -0.9848
+          ],
+          "instability": 0,
+          "shapeMinY": -0.014,
+          "envGap": -0.014,
+          "selfGap": null
+        },
+        {
+          "tick": 375,
+          "t": 26.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1185,
+            1.0964,
+            -1.1956
+          ],
+          "footL": [
+            0.468,
+            0.071,
+            -1.0502
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0105,
+          "selfGap": null
+        },
+        {
+          "tick": 390,
+          "t": 26.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0064,
+            1.1356,
+            -1.1873
+          ],
+          "footL": [
+            0.4787,
+            0.0655,
+            -0.9482
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0045,
+          "envGap": -0.0045,
+          "selfGap": null
+        },
+        {
+          "tick": 405,
+          "t": 27.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0709,
+            1.1529,
+            -1.2986
+          ],
+          "footL": [
+            0.4325,
+            0.0687,
+            -1.0008
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0013,
+          "envGap": -0.0032,
+          "selfGap": null
+        },
+        {
+          "tick": 420,
+          "t": 27.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0712,
+            1.1204,
+            -1.2271
+          ],
+          "footL": [
+            0.5613,
+            0.0747,
+            -0.947
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0002,
+          "envGap": -0.0023,
+          "selfGap": null
+        },
+        {
+          "tick": 435,
+          "t": 28.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0809,
+            1.0958,
+            -1.1916
+          ],
+          "footL": [
+            0.4934,
+            0.1065,
+            -1.0614
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0026,
+          "selfGap": null
+        },
+        {
+          "tick": 450,
+          "t": 28.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1391,
+            1.1076,
+            -1.2797
+          ],
+          "footL": [
+            0.5055,
+            0.0741,
+            -0.999
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0035,
+          "selfGap": null
+        },
+        {
+          "tick": 465,
+          "t": 29.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0567,
+            1.1082,
+            -1.2475
+          ],
+          "footL": [
+            0.4879,
+            0.0754,
+            -0.9595
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0021,
+          "selfGap": null
+        },
+        {
+          "tick": 480,
+          "t": 29.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1464,
+            1.1019,
+            -1.2294
+          ],
+          "footL": [
+            0.4565,
+            0.0712,
+            -1.0005
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0044,
+          "selfGap": null
+        },
+        {
+          "tick": 495,
+          "t": 30.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1535,
+            1.0642,
+            -1.1925
+          ],
+          "footL": [
+            0.4115,
+            0.0687,
+            -0.9338
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0013,
+          "envGap": -0.0018,
+          "selfGap": null
+        },
+        {
+          "tick": 510,
+          "t": 30.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.2081,
+            1.0742,
+            -1.2254
+          ],
+          "footL": [
+            0.3496,
+            0.0649,
+            -1.0139
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0051,
+          "envGap": -0.0082,
+          "selfGap": null
+        },
+        {
+          "tick": 525,
+          "t": 31.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.2687,
+            1.0159,
+            -1.152
+          ],
+          "footL": [
+            0.3408,
+            0.0593,
+            -0.9705
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0107,
+          "envGap": -0.0028,
+          "selfGap": null
+        },
+        {
+          "tick": 540,
+          "t": 31.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.62,
+            -1.322
+          ],
+          "head": [
+            -0.1438,
+            1.1207,
+            -1.1415
+          ],
+          "footL": [
+            0.3543,
+            0.0701,
+            -1.0125
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0021,
+          "envGap": -0.0029,
+          "selfGap": null
+        },
+        {
+          "tick": 555,
+          "t": 32.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0251,
+            1.13,
+            -1.2975
+          ],
+          "footL": [
+            0.3758,
+            0.0829,
+            -0.984
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0034,
+          "selfGap": null
+        },
+        {
+          "tick": 570,
+          "t": 32.8333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.0549,
+            1.1513,
+            -1.2545
+          ],
+          "footL": [
+            0.2271,
+            0.0651,
+            -1.037
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0049,
+          "envGap": -0.0049,
+          "selfGap": null
+        },
+        {
+          "tick": 585,
+          "t": 33.3333,
+          "state": "active",
+          "pelvis": [
+            -0.0137,
+            0.6199,
+            -1.322
+          ],
+          "head": [
+            -0.1122,
+            1.0969,
+            -1.1999
+          ],
+          "footL": [
+            0.294,
+            0.0757,
+            -0.9601
+          ],
+          "instability": 0,
+          "shapeMinY": -0.0003,
+          "envGap": -0.0041,
+          "selfGap": null
+        }
+      ],
+      "breakTick": null,
+      "maxPelvisDisplacement": 0.0001,
+      "maxHeadDisplacement": 0.2494,
+      "maxChestDisplacement": 0.1928,
+      "maxComOffset": 0.1689,
+      "maxInstability": 0,
+      "maxAngular": 26,
+      "maxFastest": 3.12,
+      "minShapeY": -0.0283,
+      "minShapeKey": "footL",
+      "minEnvGap": -0.0231,
+      "minEnvPair": "upperArmR/static:wood",
+      "minSelfGap": null,
+      "minSelfPair": null,
+      "deepEnv": 2,
+      "deepSelf": 0,
+      "durationTicks": 600
+    },
+    "wallMs": 1824,
+    "simSeconds": 20,
+    "evidence": [
+      "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/idle/000-start.png",
+      "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/idle/020-end.png"
+    ]
+  },
+  "hits": {
+    "tap": {
+      "label": "tap",
+      "speed": 1.5,
+      "loadedMs": 16287,
+      "info": {
+        "phase": "dialogue",
+        "worldTime": 13.767,
+        "rigs": 1,
+        "state": "active",
+        "seated": true,
+        "sensors": 7,
+        "viewer": [
+          0,
+          1.43,
+          0.7
+        ],
+        "actor": [
+          0.4243341063765031,
+          -0.24080233397656237,
+          -1.4747138868286258
+        ],
+        "debug": true
+      },
+      "before": {
+        "t": 13.7667,
+        "state": "active",
+        "stateTime": 6.3667,
+        "seated": true,
+        "muscles": true,
+        "muscle": 1,
+        "instability": 0,
+        "fastest": 1.5716,
+        "comOffset": 0.1333,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          -0.0137,
+          0.6199,
+          -1.322
+        ],
+        "chest": [
+          -0.1622,
+          0.915,
+          -1.2749
+        ],
+        "head": [
+          -0.1747,
+          1.0833,
+          -1.2164
+        ],
+        "footL": [
+          0.3474,
+          0.0715,
+          -0.989
+        ],
+        "refErr": {
+          "footL": 0.2992,
+          "pelvis": 0.07,
+          "chest": 0.182,
+          "head": 0.2538,
+          "handL": 0.1233
+        },
+        "shapeMinY": -0.0002,
+        "shapeMinKey": "footR",
+        "aabbMinY": -0.0002,
+        "aabbMinKey": "footR",
+        "maxAngular": 15.0911,
+        "maxAngularKey": "upperArmR",
+        "envGap": -0.0014,
+        "envPair": "shinL/static:wood",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 4,
+        "penetratingContacts": 3,
+        "seatAttached": true
+      },
+      "swipe": {
+        "requestedSpeed": 1.5,
+        "steps": 8,
+        "start": {
+          "x": -0.12458137197249111,
+          "y": 0.9649700864553853,
+          "z": -0.8164615582751629
+        },
+        "end": {
+          "x": -0.15733210902956707,
+          "y": 0.9649700864553853,
+          "z": -1.215118540180934
+        },
+        "rows": [
+          {
+            "i": 1,
+            "kind": "tap",
+            "handSpeed": 1.5,
+            "handPos": [
+              -0.1262,
+              0.9613,
+              -0.836
+            ],
+            "target": [
+              -0.1287,
+              0.965,
+              -0.8663
+            ],
+            "state": "active",
+            "t": 13.8,
+            "chest": [
+              -0.1633,
+              0.9092,
+              -1.26
+            ],
+            "head": [
+              -0.1756,
+              1.09,
+              -1.2125
+            ],
+            "pelvis": [
+              -0.0137,
+              0.6199,
+              -1.322
+            ]
+          },
+          {
+            "i": 2,
+            "kind": "tap",
+            "handSpeed": 1.5,
+            "handPos": [
+              -0.1295,
+              0.9559,
+              -0.8762
+            ],
+            "target": [
+              -0.1328,
+              0.965,
+              -0.9161
+            ],
+            "state": "active",
+            "t": 13.8333,
+            "chest": [
+              -0.1692,
+              0.9051,
+              -1.2541
+            ],
+            "head": [
+              -0.1724,
+              1.0851,
+              -1.2005
+            ],
+            "pelvis": [
+              -0.0137,
+              0.6199,
+              -1.322
+            ]
+          },
+          {
+            "i": 3,
+            "kind": "tap",
+            "handSpeed": 1.5,
+            "handPos": [
+              -0.1338,
+              0.9518,
+              -0.9293
+            ],
+            "target": [
+              -0.1369,
+              0.965,
+              -0.966
+            ],
+            "state": "active",
+            "t": 13.8667,
+            "chest": [
+              -0.1736,
+              0.9019,
+              -1.2534
+            ],
+            "head": [
+              -0.1686,
+              1.0755,
+              -1.1885
+            ],
+            "pelvis": [
+              -0.0137,
+              0.6199,
+              -1.322
+            ]
+          },
+          {
+            "i": 4,
+            "kind": "tap",
+            "handSpeed": 1.5,
+            "handPos": [
+              -0.1386,
+              0.9499,
+              -0.9868
+            ],
+            "target": [
+              -0.141,
+              0.965,
+              -1.0158
+            ],
+            "state": "active",
+            "t": 13.9,
+            "chest": [
+              -0.1618,
+              0.9128,
+              -1.2606
+            ],
+            "head": [
+              -0.1715,
+              1.0823,
+              -1.1914
+            ],
+            "pelvis": [
+              -0.0137,
+              0.6199,
+              -1.322
+            ]
+          },
+          {
+            "i": 5,
+            "kind": "tap",
+            "handSpeed": 1.5,
+            "handPos": [
+              -0.1432,
+              0.9497,
+              -1.0433
+            ],
+            "target": [
+              -0.1451,
+              0.965,
+              -1.0656
+            ],
+            "state": "active",
+            "t": 13.9333,
+            "chest": [
+              -0.1571,
+              0.9125,
+              -1.2512
+            ],
+            "head": [
+              -0.1699,
+              1.0873,
+              -1.1889
+            ],
+            "pelvis": [
+              -0.0137,
+              0.6199,
+              -1.322
+            ]
+          },
+          {
+            "i": 6,
+            "kind": "tap",
+            "handSpeed": 1.5,
+            "handPos": [
+              -0.1472,
+              0.9537,
+              -1.0588
+            ],
+            "target": [
+              -0.1491,
+              0.965,
+              -1.1155
+            ],
+            "state": "ragdoll",
+            "t": 13.9667,
+            "chest": [
+              -0.1661,
+              0.9229,
+              -1.2543
+            ],
+            "head": [
+              -0.1732,
+              1.1102,
+              -1.1698
+            ],
+            "pelvis": [
+              -0.0222,
+              0.6251,
+              -1.312
+            ]
+          },
+          {
+            "i": 7,
+            "kind": "tap",
+            "handSpeed": 1.5,
+            "handPos": [
+              -0.1451,
+              0.948,
+              -1.0776
+            ],
+            "target": [
+              -0.1532,
+              0.965,
+              -1.1653
+            ],
+            "state": "ragdoll",
+            "t": 14,
+            "chest": [
+              -0.1769,
+              0.9286,
+              -1.2574
+            ],
+            "head": [
+              -0.2116,
+              1.1337,
+              -1.1467
+            ],
+            "pelvis": [
+              -0.0265,
+              0.627,
+              -1.2862
+            ]
+          },
+          {
+            "i": 8,
+            "kind": "tap",
+            "handSpeed": 1.5,
+            "handPos": [
+              -0.1409,
+              0.9357,
+              -1.0885
+            ],
+            "target": [
+              -0.1573,
+              0.965,
+              -1.2151
+            ],
+            "state": "ragdoll",
+            "t": 14.0333,
+            "chest": [
+              -0.1938,
+              0.9249,
+              -1.2511
+            ],
+            "head": [
+              -0.261,
+              1.1439,
+              -1.1601
+            ],
+            "pelvis": [
+              -0.0152,
+              0.6346,
+              -1.2603
+            ]
+          },
+          {
+            "i": 9,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.1374,
+              0.9272,
+              -1.0942
+            ],
+            "target": [
+              -0.1573,
+              0.965,
+              -1.2151
+            ],
+            "state": "ragdoll",
+            "t": 14.0667,
+            "chest": [
+              -0.2158,
+              0.9169,
+              -1.2425
+            ],
+            "head": [
+              -0.3136,
+              1.1405,
+              -1.1893
+            ],
+            "pelvis": [
+              -0.0098,
+              0.6402,
+              -1.2542
+            ]
+          },
+          {
+            "i": 10,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.1358,
+              0.9258,
+              -1.1001
+            ],
+            "target": [
+              -0.1573,
+              0.965,
+              -1.2151
+            ],
+            "state": "ragdoll",
+            "t": 14.1,
+            "chest": [
+              -0.2386,
+              0.9014,
+              -1.237
+            ],
+            "head": [
+              -0.3727,
+              1.1122,
+              -1.2089
+            ],
+            "pelvis": [
+              -0.001,
+              0.6452,
+              -1.2515
+            ]
+          },
+          {
+            "i": 11,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.1363,
+              0.9311,
+              -1.1068
+            ],
+            "target": [
+              -0.1573,
+              0.965,
+              -1.2151
+            ],
+            "state": "ragdoll",
+            "t": 14.1333,
+            "chest": [
+              -0.2581,
+              0.8804,
+              -1.2351
+            ],
+            "head": [
+              -0.4353,
+              1.0588,
+              -1.2131
+            ],
+            "pelvis": [
+              0.008,
+              0.6508,
+              -1.2509
+            ]
+          },
+          {
+            "i": 12,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.1383,
+              0.9411,
+              -1.1132
+            ],
+            "target": [
+              -0.1573,
+              0.965,
+              -1.2151
+            ],
+            "state": "ragdoll",
+            "t": 14.1667,
+            "chest": [
+              -0.2713,
+              0.8569,
+              -1.2349
+            ],
+            "head": [
+              -0.4863,
+              0.9883,
+              -1.2119
+            ],
+            "pelvis": [
+              0.0151,
+              0.6546,
+              -1.2494
+            ]
+          }
+        ],
+        "firstEvent": {
+          "tick": 6,
+          "t": 13.9667,
+          "part": "chest",
+          "impulse": 4.8421,
+          "severity": 5.5519,
+          "kind": "punch",
+          "source": "hand",
+          "latencyMs": 200.0333
+        },
+        "events": [
+          {
+            "part": "chest",
+            "impulse": 4.8421,
+            "severity": 5.5519,
+            "kind": "punch",
+            "source": "hand"
+          }
+        ],
+        "startTime": 13.7667,
+        "endTime": 14.1667
+      },
+      "afterHit": {
+        "t": 14.1667,
+        "state": "ragdoll",
+        "stateTime": 0.2,
+        "seated": false,
+        "muscles": true,
+        "muscle": 0.025,
+        "instability": 1,
+        "fastest": 2.5714,
+        "comOffset": 0.3763,
+        "supportRadius": 0.388551936504292,
+        "overSupport": null,
+        "pelvis": [
+          0.0151,
+          0.6546,
+          -1.2494
+        ],
+        "chest": [
+          -0.2713,
+          0.8569,
+          -1.2349
+        ],
+        "head": [
+          -0.4863,
+          0.9883,
+          -1.2119
+        ],
+        "footL": [
+          0.4782,
+          0.0648,
+          -0.899
+        ],
+        "refErr": {
+          "footL": 0.4487,
+          "pelvis": 0.0899,
+          "chest": 0.3047,
+          "head": 0.5349,
+          "handL": 0.2338
+        },
+        "shapeMinY": -0.0052,
+        "shapeMinKey": "footL",
+        "aabbMinY": -0.0052,
+        "aabbMinKey": "footL",
+        "maxAngular": 10,
+        "maxAngularKey": "handR",
+        "envGap": -10.4628,
+        "envPair": "chest/hand:qa",
+        "selfGap": -0.0573,
+        "selfPair": "handL/pelvis",
+        "deepEnv": 1,
+        "deepSelf": 10,
+        "ragContacts": 22,
+        "penetratingContacts": 19,
+        "seatAttached": false
+      },
+      "recovery": {
+        "start": {
+          "t": 14.1667,
+          "state": "ragdoll",
+          "stateTime": 0.2,
+          "seated": false,
+          "muscles": true,
+          "muscle": 0.025,
+          "instability": 1,
+          "fastest": 2.5714,
+          "comOffset": 0.3763,
+          "supportRadius": 0.388551936504292,
+          "overSupport": null,
+          "pelvis": [
+            0.0151,
+            0.6546,
+            -1.2494
+          ],
+          "chest": [
+            -0.2713,
+            0.8569,
+            -1.2349
+          ],
+          "head": [
+            -0.4863,
+            0.9883,
+            -1.2119
+          ],
+          "footL": [
+            0.4782,
+            0.0648,
+            -0.899
+          ],
+          "refErr": {
+            "footL": 0.4487,
+            "pelvis": 0.0899,
+            "chest": 0.3047,
+            "head": 0.5349,
+            "handL": 0.2338
+          },
+          "shapeMinY": -0.0052,
+          "shapeMinKey": "footL",
+          "aabbMinY": -0.0052,
+          "aabbMinKey": "footL",
+          "maxAngular": 10,
+          "maxAngularKey": "handR",
+          "envGap": -10.4628,
+          "envPair": "chest/hand:qa",
+          "selfGap": -0.0573,
+          "selfPair": "handL/pelvis",
+          "deepEnv": 1,
+          "deepSelf": 10,
+          "ragContacts": 22,
+          "penetratingContacts": 19,
+          "seatAttached": false
+        },
+        "end": {
+          "t": 19.7667,
+          "state": "seated",
+          "stateTime": 1.4667,
+          "seated": true,
+          "muscles": true,
+          "muscle": 0.92,
+          "instability": 0,
+          "fastest": 0.9458,
+          "comOffset": 0.0847,
+          "supportRadius": 0.31,
+          "overSupport": null,
+          "pelvis": [
+            0.0122,
+            0.5274,
+            -1.2868
+          ],
+          "chest": [
+            -0.0339,
+            0.8627,
+            -1.2308
+          ],
+          "head": [
+            -0.0511,
+            1.0465,
+            -1.1825
+          ],
+          "footL": [
+            0.3353,
+            0.0685,
+            -1.0099
+          ],
+          "refErr": {
+            "footL": 0.2835,
+            "pelvis": 0.169,
+            "chest": 0.169,
+            "head": 0.2231,
+            "handL": 0.1341
+          },
+          "shapeMinY": -0.0015,
+          "shapeMinKey": "footL",
+          "aabbMinY": -0.0015,
+          "aabbMinKey": "footL",
+          "maxAngular": 10,
+          "maxAngularKey": "handL",
+          "envGap": -0.0024,
+          "envPair": "thighR/static:wood",
+          "selfGap": null,
+          "selfPair": null,
+          "deepEnv": 0,
+          "deepSelf": 0,
+          "ragContacts": 4,
+          "penetratingContacts": 4,
+          "seatAttached": true
+        },
+        "transitions": [
+          {
+            "tick": 51,
+            "t": 15.9,
+            "from": "ragdoll",
+            "to": "recovery",
+            "pelvis": [
+              -0.0846,
+              0.5761,
+              -1.2859
+            ],
+            "head": [
+              -0.6656,
+              0.517,
+              -1.2359
+            ],
+            "stateTime": 0
+          },
+          {
+            "tick": 123,
+            "t": 18.3,
+            "from": "recovery",
+            "to": "seated",
+            "pelvis": [
+              0.0122,
+              0.5273,
+              -1.2868
+            ],
+            "head": [
+              -0.0149,
+              1.1067,
+              -1.2194
+            ],
+            "stateTime": 0
+          }
+        ],
+        "series": [
+          {
+            "tick": 0,
+            "t": 14.2,
+            "state": "ragdoll",
+            "pelvis": [
+              0.0198,
+              0.6499,
+              -1.2475
+            ],
+            "head": [
+              -0.5128,
+              0.9187,
+              -1.213
+            ],
+            "footL": [
+              0.4726,
+              0.0997,
+              -0.9498
+            ],
+            "instability": 1,
+            "shapeMinY": -0.0009,
+            "envGap": -0.0037,
+            "selfGap": -0.0623
+          },
+          {
+            "tick": 15,
+            "t": 14.7,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.1093,
+              0.5791,
+              -1.2975
+            ],
+            "head": [
+              -0.6741,
+              0.4499,
+              -1.2204
+            ],
+            "footL": [
+              0.5321,
+              0.5091,
+              -0.9813
+            ],
+            "instability": 1,
+            "shapeMinY": -0.0037,
+            "envGap": -0.0037,
+            "selfGap": -0.008
+          },
+          {
+            "tick": 30,
+            "t": 15.2,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.111,
+              0.5741,
+              -1.2956
+            ],
+            "head": [
+              -0.6745,
+              0.4345,
+              -1.2053
+            ],
+            "footL": [
+              0.1255,
+              0.6766,
+              -1.3628
+            ],
+            "instability": 1,
+            "shapeMinY": -0.0005,
+            "envGap": -0.0024,
+            "selfGap": -0.0085
+          },
+          {
+            "tick": 45,
+            "t": 15.7,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.0822,
+              0.576,
+              -1.287
+            ],
+            "head": [
+              -0.6638,
+              0.5325,
+              -1.2308
+            ],
+            "footL": [
+              0.2546,
+              0.6541,
+              -1.3314
+            ],
+            "instability": 1,
+            "shapeMinY": -0.0002,
+            "envGap": -0.002,
+            "selfGap": -0.0097
+          },
+          {
+            "tick": 60,
+            "t": 16.2,
+            "state": "recovery",
+            "pelvis": [
+              -0.0497,
+              0.5726,
+              -1.3062
+            ],
+            "head": [
+              -0.6092,
+              0.7074,
+              -1.1949
+            ],
+            "footL": [
+              0.4814,
+              0.5037,
+              -1.2048
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0001,
+            "envGap": -0.0101,
+            "selfGap": -0.0082
+          },
+          {
+            "tick": 75,
+            "t": 16.7,
+            "state": "recovery",
+            "pelvis": [
+              0.0287,
+              0.583,
+              -1.3088
+            ],
+            "head": [
+              -0.3426,
+              1.0025,
+              -1.1317
+            ],
+            "footL": [
+              0.3488,
+              0.3473,
+              -1.3342
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0002,
+            "envGap": -0.0002,
+            "selfGap": -0.0075
+          },
+          {
+            "tick": 90,
+            "t": 17.2,
+            "state": "recovery",
+            "pelvis": [
+              0.0496,
+              0.5877,
+              -1.289
+            ],
+            "head": [
+              -0.1551,
+              1.057,
+              -1.0045
+            ],
+            "footL": [
+              0.4783,
+              0.0713,
+              -1.166
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0002,
+            "envGap": -0.0008,
+            "selfGap": -0.0077
+          },
+          {
+            "tick": 105,
+            "t": 17.7,
+            "state": "recovery",
+            "pelvis": [
+              0.0492,
+              0.5835,
+              -1.2751
+            ],
+            "head": [
+              -0.0066,
+              1.1386,
+              -1.0933
+            ],
+            "footL": [
+              0.6562,
+              0.147,
+              -1.0637
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0002,
+            "envGap": -0.0002,
+            "selfGap": -0.0093
+          },
+          {
+            "tick": 120,
+            "t": 18.2,
+            "state": "recovery",
+            "pelvis": [
+              0.0109,
+              0.5295,
+              -1.2913
+            ],
+            "head": [
+              -0.0339,
+              1.1065,
+              -1.2209
+            ],
+            "footL": [
+              0.3626,
+              0.0684,
+              -1.0236
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0016,
+            "envGap": -0.0024,
+            "selfGap": -0.0108
+          },
+          {
+            "tick": 135,
+            "t": 18.7,
+            "state": "seated",
+            "pelvis": [
+              0.0122,
+              0.5273,
+              -1.2867
+            ],
+            "head": [
+              0.0299,
+              1.055,
+              -1.275
+            ],
+            "footL": [
+              0.4075,
+              0.0984,
+              -1.0125
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0006,
+            "envGap": -0.0006,
+            "selfGap": null
+          },
+          {
+            "tick": 150,
+            "t": 19.2,
+            "state": "seated",
+            "pelvis": [
+              0.0122,
+              0.5273,
+              -1.2867
+            ],
+            "head": [
+              -0.0179,
+              1.0428,
+              -1.2229
+            ],
+            "footL": [
+              0.4547,
+              0.0692,
+              -0.97
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0008,
+            "envGap": -0.0008,
+            "selfGap": null
+          },
+          {
+            "tick": 165,
+            "t": 19.7,
+            "state": "seated",
+            "pelvis": [
+              0.0122,
+              0.5274,
+              -1.2867
+            ],
+            "head": [
+              -0.0432,
+              1.0409,
+              -1.1975
+            ],
+            "footL": [
+              0.3785,
+              0.0771,
+              -0.9717
+            ],
+            "instability": 0,
+            "shapeMinY": 0.004,
+            "envGap": -0.0054,
+            "selfGap": null
+          }
+        ],
+        "breakTick": 167,
+        "maxPelvisDisplacement": 0.1578,
+        "maxHeadDisplacement": 0.6022,
+        "maxChestDisplacement": 0.3949,
+        "maxComOffset": 0.5918,
+        "maxInstability": 1,
+        "maxAngular": 24.8875,
+        "maxFastest": 2.9865,
+        "minShapeY": -0.0081,
+        "minShapeKey": "footL",
+        "minEnvGap": -0.0161,
+        "minEnvPair": "chest/static:wood",
+        "minSelfGap": -0.0623,
+        "minSelfPair": "handL/pelvis",
+        "deepEnv": 0,
+        "deepSelf": 8,
+        "durationTicks": 167
+      },
+      "after": {
+        "t": 19.7667,
+        "state": "seated",
+        "stateTime": 1.4667,
+        "seated": true,
+        "muscles": true,
+        "muscle": 0.92,
+        "instability": 0,
+        "fastest": 0.9458,
+        "comOffset": 0.0847,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          0.0122,
+          0.5274,
+          -1.2868
+        ],
+        "chest": [
+          -0.0339,
+          0.8627,
+          -1.2308
+        ],
+        "head": [
+          -0.0511,
+          1.0465,
+          -1.1825
+        ],
+        "footL": [
+          0.3353,
+          0.0685,
+          -1.0099
+        ],
+        "refErr": {
+          "footL": 0.2835,
+          "pelvis": 0.169,
+          "chest": 0.169,
+          "head": 0.2231,
+          "handL": 0.1341
+        },
+        "shapeMinY": -0.0015,
+        "shapeMinKey": "footL",
+        "aabbMinY": -0.0015,
+        "aabbMinKey": "footL",
+        "maxAngular": 10,
+        "maxAngularKey": "handL",
+        "envGap": -0.0024,
+        "envPair": "thighR/static:wood",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 4,
+        "penetratingContacts": 4,
+        "seatAttached": true
+      },
+      "wallSwipeMs": 4365,
+      "wallRecoveryMs": 681,
+      "simHitSeconds": 0.4,
+      "simRecoverySeconds": 5.6,
+      "evidence": [
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-tap/000-idle.png",
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-tap/010-contact.png",
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-tap/020-recovered.png"
+      ]
+    },
+    "push": {
+      "label": "push",
+      "speed": 3,
+      "loadedMs": 15018,
+      "info": {
+        "phase": "dialogue",
+        "worldTime": 13.767,
+        "rigs": 1,
+        "state": "active",
+        "seated": true,
+        "sensors": 7,
+        "viewer": [
+          0,
+          1.43,
+          0.7
+        ],
+        "actor": [
+          0.05219732744553971,
+          -0.3097596091606597,
+          -1.6175226501459434
+        ],
+        "debug": true
+      },
+      "before": {
+        "t": 13.7667,
+        "state": "active",
+        "stateTime": 6.3667,
+        "seated": true,
+        "muscles": true,
+        "muscle": 1,
+        "instability": 0,
+        "fastest": 2.2767,
+        "comOffset": 0.0632,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          -0.0137,
+          0.62,
+          -1.322
+        ],
+        "chest": [
+          -0.0666,
+          0.9477,
+          -1.2359
+        ],
+        "head": [
+          -0.0774,
+          1.1377,
+          -1.2165
+        ],
+        "footL": [
+          0.1019,
+          0.0781,
+          -0.9279
+        ],
+        "refErr": {
+          "footL": 0.1359,
+          "pelvis": 0.07,
+          "chest": 0.1262,
+          "head": 0.139,
+          "handL": 0.44
+        },
+        "shapeMinY": -0.0003,
+        "shapeMinKey": "footR",
+        "aabbMinY": -0.0003,
+        "aabbMinKey": "footR",
+        "maxAngular": 26,
+        "maxAngularKey": "neck",
+        "envGap": -0.0038,
+        "envPair": "pelvis/static:wood",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 2,
+        "penetratingContacts": 2,
+        "seatAttached": true
+      },
+      "swipe": {
+        "requestedSpeed": 3,
+        "steps": 4,
+        "start": {
+          "x": -0.050794439701695976,
+          "y": 0.997658181839329,
+          "z": -0.7761795428103494
+        },
+        "end": {
+          "x": -0.06455005531338955,
+          "y": 0.997658181839329,
+          "z": -1.1759429516400512
+        },
+        "rows": [
+          {
+            "i": 1,
+            "kind": "push",
+            "handSpeed": 3,
+            "handPos": [
+              -0.0521,
+              0.994,
+              -0.8154
+            ],
+            "target": [
+              -0.0542,
+              0.9977,
+              -0.8761
+            ],
+            "state": "active",
+            "t": 13.8,
+            "chest": [
+              -0.0805,
+              0.9489,
+              -1.2563
+            ],
+            "head": [
+              -0.0647,
+              1.1364,
+              -1.2188
+            ],
+            "pelvis": [
+              -0.0137,
+              0.62,
+              -1.322
+            ]
+          },
+          {
+            "i": 2,
+            "kind": "push",
+            "handSpeed": 3,
+            "handPos": [
+              -0.0549,
+              0.9886,
+              -0.8959
+            ],
+            "target": [
+              -0.0577,
+              0.9977,
+              -0.9761
+            ],
+            "state": "active",
+            "t": 13.8333,
+            "chest": [
+              -0.0677,
+              0.9513,
+              -1.2508
+            ],
+            "head": [
+              -0.0625,
+              1.1378,
+              -1.2234
+            ],
+            "pelvis": [
+              -0.0138,
+              0.62,
+              -1.322
+            ]
+          },
+          {
+            "i": 3,
+            "kind": "push",
+            "handSpeed": 3,
+            "handPos": [
+              -0.0586,
+              0.9845,
+              -1.0024
+            ],
+            "target": [
+              -0.0611,
+              0.9977,
+              -1.076
+            ],
+            "state": "active",
+            "t": 13.8667,
+            "chest": [
+              -0.0595,
+              0.9499,
+              -1.238
+            ],
+            "head": [
+              -0.0513,
+              1.1438,
+              -1.2166
+            ],
+            "pelvis": [
+              -0.0137,
+              0.6199,
+              -1.322
+            ]
+          },
+          {
+            "i": 4,
+            "kind": "push",
+            "handSpeed": 3,
+            "handPos": [
+              -0.073,
+              0.9882,
+              -1.0824
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.9,
+            "chest": [
+              -0.0514,
+              0.9533,
+              -1.2358
+            ],
+            "head": [
+              -0.033,
+              1.1474,
+              -1.214
+            ],
+            "pelvis": [
+              -0.0131,
+              0.6229,
+              -1.3223
+            ]
+          },
+          {
+            "i": 5,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0808,
+              0.9859,
+              -1.0796
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.9333,
+            "chest": [
+              -0.0487,
+              0.9577,
+              -1.2398
+            ],
+            "head": [
+              -0.0375,
+              1.1676,
+              -1.2294
+            ],
+            "pelvis": [
+              -0.0147,
+              0.6273,
+              -1.3246
+            ]
+          },
+          {
+            "i": 6,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0875,
+              0.9804,
+              -1.0795
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.9667,
+            "chest": [
+              -0.0387,
+              0.9711,
+              -1.2547
+            ],
+            "head": [
+              -0.0481,
+              1.1986,
+              -1.2756
+            ],
+            "pelvis": [
+              -0.0137,
+              0.638,
+              -1.3258
+            ]
+          },
+          {
+            "i": 7,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0825,
+              0.9796,
+              -1.117
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 14,
+            "chest": [
+              -0.0216,
+              0.9911,
+              -1.2787
+            ],
+            "head": [
+              -0.0547,
+              1.2255,
+              -1.3321
+            ],
+            "pelvis": [
+              0.0043,
+              0.6542,
+              -1.3191
+            ]
+          },
+          {
+            "i": 8,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0817,
+              0.984,
+              -1.1278
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 14.0333,
+            "chest": [
+              -0.0145,
+              1.003,
+              -1.2842
+            ],
+            "head": [
+              -0.0566,
+              1.2393,
+              -1.3433
+            ],
+            "pelvis": [
+              0.0255,
+              0.667,
+              -1.3033
+            ]
+          }
+        ],
+        "firstEvent": {
+          "tick": 4,
+          "t": 13.9,
+          "part": "handL",
+          "impulse": 1.3999,
+          "severity": 4.1724,
+          "kind": "slap",
+          "source": "hand",
+          "latencyMs": 133.3333
+        },
+        "events": [
+          {
+            "part": "chest",
+            "impulse": 10.4115,
+            "severity": 11.5405,
+            "kind": "punch",
+            "source": "hand"
+          },
+          {
+            "part": "handL",
+            "impulse": 1.3999,
+            "severity": 4.1724,
+            "kind": "slap",
+            "source": "hand"
+          },
+          {
+            "part": "chest",
+            "impulse": 3.7953,
+            "severity": 3.8258,
+            "kind": "slap",
+            "source": "hand"
+          }
+        ],
+        "startTime": 13.7667,
+        "endTime": 14.0333
+      },
+      "afterHit": {
+        "t": 14.0333,
+        "state": "ragdoll",
+        "stateTime": 0.1333,
+        "seated": false,
+        "muscles": true,
+        "muscle": 0.025,
+        "instability": 1.4399,
+        "fastest": 0.8877,
+        "comOffset": 0.2682,
+        "supportRadius": 0.2912433506454043,
+        "overSupport": null,
+        "pelvis": [
+          0.0255,
+          0.667,
+          -1.3033
+        ],
+        "chest": [
+          -0.0145,
+          1.003,
+          -1.2842
+        ],
+        "head": [
+          -0.0566,
+          1.2393,
+          -1.3433
+        ],
+        "footL": [
+          0.2368,
+          0.1677,
+          -0.8924
+        ],
+        "refErr": {
+          "footL": 0.2722,
+          "pelvis": 0.0534,
+          "chest": 0.0628,
+          "head": 0.0302,
+          "handL": 0.5304
+        },
+        "shapeMinY": -0.0018,
+        "shapeMinKey": "footR",
+        "aabbMinY": -0.0018,
+        "aabbMinKey": "footR",
+        "maxAngular": 11.5663,
+        "maxAngularKey": "neck",
+        "envGap": -3.1254,
+        "envPair": "chest/hand:qa",
+        "selfGap": -0.0793,
+        "selfPair": "handL/chest",
+        "deepEnv": 1,
+        "deepSelf": 9,
+        "ragContacts": 23,
+        "penetratingContacts": 20,
+        "seatAttached": false
+      },
+      "recovery": {
+        "start": {
+          "t": 14.0333,
+          "state": "ragdoll",
+          "stateTime": 0.1333,
+          "seated": false,
+          "muscles": true,
+          "muscle": 0.025,
+          "instability": 1.4399,
+          "fastest": 0.8877,
+          "comOffset": 0.2682,
+          "supportRadius": 0.2912433506454043,
+          "overSupport": null,
+          "pelvis": [
+            0.0255,
+            0.667,
+            -1.3033
+          ],
+          "chest": [
+            -0.0145,
+            1.003,
+            -1.2842
+          ],
+          "head": [
+            -0.0566,
+            1.2393,
+            -1.3433
+          ],
+          "footL": [
+            0.2368,
+            0.1677,
+            -0.8924
+          ],
+          "refErr": {
+            "footL": 0.2722,
+            "pelvis": 0.0534,
+            "chest": 0.0628,
+            "head": 0.0302,
+            "handL": 0.5304
+          },
+          "shapeMinY": -0.0018,
+          "shapeMinKey": "footR",
+          "aabbMinY": -0.0018,
+          "aabbMinKey": "footR",
+          "maxAngular": 11.5663,
+          "maxAngularKey": "neck",
+          "envGap": -3.1254,
+          "envPair": "chest/hand:qa",
+          "selfGap": -0.0793,
+          "selfPair": "handL/chest",
+          "deepEnv": 1,
+          "deepSelf": 9,
+          "ragContacts": 23,
+          "penetratingContacts": 20,
+          "seatAttached": false
+        },
+        "end": {
+          "t": 20.3,
+          "state": "seated",
+          "stateTime": 1.4667,
+          "seated": true,
+          "muscles": true,
+          "muscle": 0.92,
+          "instability": 0,
+          "fastest": 0.8201,
+          "comOffset": 0.1068,
+          "supportRadius": 0.31,
+          "overSupport": null,
+          "pelvis": [
+            -0.0304,
+            0.5241,
+            -1.296
+          ],
+          "chest": [
+            -0.0379,
+            0.8663,
+            -1.2747
+          ],
+          "head": [
+            -0.05,
+            1.0604,
+            -1.2682
+          ],
+          "footL": [
+            0.5835,
+            0.1131,
+            -0.8552
+          ],
+          "refErr": {
+            "footL": 0.5669,
+            "pelvis": 0.1694,
+            "chest": 0.1553,
+            "head": 0.1548,
+            "handL": 0.1386
+          },
+          "shapeMinY": 0.0025,
+          "shapeMinKey": "footR",
+          "aabbMinY": 0.0025,
+          "aabbMinKey": "footR",
+          "maxAngular": 14.7892,
+          "maxAngularKey": "lowerArmR",
+          "envGap": -0.0191,
+          "envPair": "upperArmL/static:wood",
+          "selfGap": null,
+          "selfPair": null,
+          "deepEnv": 0,
+          "deepSelf": 0,
+          "ragContacts": 5,
+          "penetratingContacts": 3,
+          "seatAttached": true
+        },
+        "transitions": [
+          {
+            "tick": 71,
+            "t": 16.4333,
+            "from": "ragdoll",
+            "to": "recovery",
+            "pelvis": [
+              -0.0702,
+              0.5848,
+              -1.2331
+            ],
+            "head": [
+              -0.346,
+              0.8933,
+              -0.819
+            ],
+            "stateTime": 0
+          },
+          {
+            "tick": 143,
+            "t": 18.8333,
+            "from": "recovery",
+            "to": "seated",
+            "pelvis": [
+              -0.0304,
+              0.5241,
+              -1.2961
+            ],
+            "head": [
+              -0.0233,
+              1.1054,
+              -1.2047
+            ],
+            "stateTime": 0
+          }
+        ],
+        "series": [
+          {
+            "tick": 0,
+            "t": 14.0667,
+            "state": "ragdoll",
+            "pelvis": [
+              0.0407,
+              0.6775,
+              -1.2769
+            ],
+            "head": [
+              -0.0633,
+              1.2504,
+              -1.33
+            ],
+            "footL": [
+              0.2582,
+              0.2121,
+              -0.8636
+            ],
+            "instability": 1.4399,
+            "shapeMinY": -0.0007,
+            "envGap": -0.0047,
+            "selfGap": -0.0822
+          },
+          {
+            "tick": 15,
+            "t": 14.5667,
+            "state": "ragdoll",
+            "pelvis": [
+              0.0513,
+              0.5832,
+              -1.1387
+            ],
+            "head": [
+              -0.3534,
+              0.9345,
+              -0.9344
+            ],
+            "footL": [
+              0.3183,
+              0.0804,
+              -0.8451
+            ],
+            "instability": 1.4399,
+            "shapeMinY": 0,
+            "envGap": -0.0003,
+            "selfGap": -0.0069
+          },
+          {
+            "tick": 30,
+            "t": 15.0667,
+            "state": "ragdoll",
+            "pelvis": [
+              0.0148,
+              0.6332,
+              -1.0842
+            ],
+            "head": [
+              -0.4914,
+              0.8312,
+              -0.8853
+            ],
+            "footL": [
+              0.3394,
+              0.0694,
+              -0.9311
+            ],
+            "instability": 1.4399,
+            "shapeMinY": -0.0006,
+            "envGap": -0.0007,
+            "selfGap": -0.0088
+          },
+          {
+            "tick": 45,
+            "t": 15.5667,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.0257,
+              0.602,
+              -1.2152
+            ],
+            "head": [
+              -0.4029,
+              0.8761,
+              -0.8686
+            ],
+            "footL": [
+              0.3527,
+              0.0815,
+              -0.8772
+            ],
+            "instability": 1.4399,
+            "shapeMinY": -0.0001,
+            "envGap": -0.0007,
+            "selfGap": -0.0068
+          },
+          {
+            "tick": 60,
+            "t": 16.0667,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.023,
+              0.5931,
+              -1.215
+            ],
+            "head": [
+              -0.3498,
+              0.8879,
+              -0.8311
+            ],
+            "footL": [
+              0.2045,
+              0.0667,
+              -1.0779
+            ],
+            "instability": 1.4399,
+            "shapeMinY": -0.0033,
+            "envGap": -0.0033,
+            "selfGap": -0.0066
+          },
+          {
+            "tick": 75,
+            "t": 16.5667,
+            "state": "recovery",
+            "pelvis": [
+              -0.0746,
+              0.587,
+              -1.2329
+            ],
+            "head": [
+              -0.3705,
+              0.8997,
+              -0.8352
+            ],
+            "footL": [
+              0.0914,
+              0.0738,
+              -1.2086
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0009,
+            "envGap": -0.0009,
+            "selfGap": -0.0067
+          },
+          {
+            "tick": 90,
+            "t": 17.0667,
+            "state": "recovery",
+            "pelvis": [
+              -0.068,
+              0.581,
+              -1.267
+            ],
+            "head": [
+              -0.3057,
+              1.0233,
+              -0.9627
+            ],
+            "footL": [
+              0.1008,
+              0.0666,
+              -1.164
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0034,
+            "envGap": -0.0034,
+            "selfGap": -0.0071
+          },
+          {
+            "tick": 105,
+            "t": 17.5667,
+            "state": "recovery",
+            "pelvis": [
+              -0.0267,
+              0.5302,
+              -1.2904
+            ],
+            "head": [
+              -0.1399,
+              1.0915,
+              -1.1679
+            ],
+            "footL": [
+              0.1713,
+              0.0678,
+              -1.1198
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0022,
+            "envGap": -0.0048,
+            "selfGap": -0.0095
+          },
+          {
+            "tick": 120,
+            "t": 18.0667,
+            "state": "recovery",
+            "pelvis": [
+              -0.0143,
+              0.5193,
+              -1.2972
+            ],
+            "head": [
+              -0.0477,
+              1.0992,
+              -1.2119
+            ],
+            "footL": [
+              0.1713,
+              0.1038,
+              -0.9849
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0001,
+            "envGap": -0.0011,
+            "selfGap": -0.0097
+          },
+          {
+            "tick": 135,
+            "t": 18.5667,
+            "state": "recovery",
+            "pelvis": [
+              -0.0181,
+              0.5207,
+              -1.3089
+            ],
+            "head": [
+              -0.0129,
+              1.0955,
+              -1.1909
+            ],
+            "footL": [
+              0.4534,
+              0.0715,
+              -0.9304
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0011,
+            "envGap": -0.0014,
+            "selfGap": -0.0099
+          },
+          {
+            "tick": 150,
+            "t": 19.0667,
+            "state": "seated",
+            "pelvis": [
+              -0.0304,
+              0.5241,
+              -1.2961
+            ],
+            "head": [
+              -0.0436,
+              1.0489,
+              -1.268
+            ],
+            "footL": [
+              0.5151,
+              0.0747,
+              -1.1306
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0001,
+            "envGap": -0.0035,
+            "selfGap": null
+          },
+          {
+            "tick": 165,
+            "t": 19.5667,
+            "state": "seated",
+            "pelvis": [
+              -0.0304,
+              0.5241,
+              -1.2961
+            ],
+            "head": [
+              -0.0271,
+              1.0471,
+              -1.2395
+            ],
+            "footL": [
+              0.4464,
+              0.0705,
+              -1.0563
+            ],
+            "instability": 0,
+            "shapeMinY": -0.001,
+            "envGap": -0.0017,
+            "selfGap": null
+          },
+          {
+            "tick": 180,
+            "t": 20.0667,
+            "state": "seated",
+            "pelvis": [
+              -0.0304,
+              0.5241,
+              -1.2961
+            ],
+            "head": [
+              -0.0586,
+              1.0396,
+              -1.2229
+            ],
+            "footL": [
+              0.4215,
+              0.0634,
+              -1.0388
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0066,
+            "envGap": -0.002,
+            "selfGap": null
+          }
+        ],
+        "breakTick": 187,
+        "maxPelvisDisplacement": 0.2219,
+        "maxHeadDisplacement": 0.7519,
+        "maxChestDisplacement": 0.4597,
+        "maxComOffset": 0.2837,
+        "maxInstability": 1.4399,
+        "maxAngular": 25.5136,
+        "maxFastest": 2.4288,
+        "minShapeY": -0.0117,
+        "minShapeKey": "footL",
+        "minEnvGap": -0.0191,
+        "minEnvPair": "upperArmL/static:wood",
+        "minSelfGap": -0.0902,
+        "minSelfPair": "handL/chest",
+        "deepEnv": 0,
+        "deepSelf": 10,
+        "durationTicks": 187
+      },
+      "after": {
+        "t": 20.3,
+        "state": "seated",
+        "stateTime": 1.4667,
+        "seated": true,
+        "muscles": true,
+        "muscle": 0.92,
+        "instability": 0,
+        "fastest": 0.8201,
+        "comOffset": 0.1068,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          -0.0304,
+          0.5241,
+          -1.296
+        ],
+        "chest": [
+          -0.0379,
+          0.8663,
+          -1.2747
+        ],
+        "head": [
+          -0.05,
+          1.0604,
+          -1.2682
+        ],
+        "footL": [
+          0.5835,
+          0.1131,
+          -0.8552
+        ],
+        "refErr": {
+          "footL": 0.5669,
+          "pelvis": 0.1694,
+          "chest": 0.1553,
+          "head": 0.1548,
+          "handL": 0.1386
+        },
+        "shapeMinY": 0.0025,
+        "shapeMinKey": "footR",
+        "aabbMinY": 0.0025,
+        "aabbMinKey": "footR",
+        "maxAngular": 14.7892,
+        "maxAngularKey": "lowerArmR",
+        "envGap": -0.0191,
+        "envPair": "upperArmL/static:wood",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 5,
+        "penetratingContacts": 3,
+        "seatAttached": true
+      },
+      "wallSwipeMs": 4569,
+      "wallRecoveryMs": 915,
+      "simHitSeconds": 0.267,
+      "simRecoverySeconds": 6.267,
+      "evidence": [
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-push/000-idle.png",
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-push/010-contact.png",
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-push/020-recovered.png"
+      ]
+    },
+    "slap": {
+      "label": "slap",
+      "speed": 5,
+      "loadedMs": 14149,
+      "info": {
+        "phase": "dialogue",
+        "worldTime": 13.767,
+        "rigs": 1,
+        "state": "active",
+        "seated": true,
+        "sensors": 7,
+        "viewer": [
+          0,
+          1.43,
+          0.7
+        ],
+        "actor": [
+          0.05219732744553971,
+          -0.3097596091606597,
+          -1.6175226501459434
+        ],
+        "debug": true
+      },
+      "before": {
+        "t": 13.7667,
+        "state": "active",
+        "stateTime": 6.3667,
+        "seated": true,
+        "muscles": true,
+        "muscle": 1,
+        "instability": 0,
+        "fastest": 2.2767,
+        "comOffset": 0.0632,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          -0.0137,
+          0.62,
+          -1.322
+        ],
+        "chest": [
+          -0.0666,
+          0.9477,
+          -1.2359
+        ],
+        "head": [
+          -0.0774,
+          1.1377,
+          -1.2165
+        ],
+        "footL": [
+          0.1019,
+          0.0781,
+          -0.9279
+        ],
+        "refErr": {
+          "footL": 0.1359,
+          "pelvis": 0.07,
+          "chest": 0.1262,
+          "head": 0.139,
+          "handL": 0.44
+        },
+        "shapeMinY": -0.0003,
+        "shapeMinKey": "footR",
+        "aabbMinY": -0.0003,
+        "aabbMinKey": "footR",
+        "maxAngular": 26,
+        "maxAngularKey": "neck",
+        "envGap": -0.0038,
+        "envPair": "pelvis/static:wood",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 2,
+        "penetratingContacts": 2,
+        "seatAttached": true
+      },
+      "swipe": {
+        "requestedSpeed": 5,
+        "steps": 2,
+        "start": {
+          "x": -0.0530870423036449,
+          "y": 0.997658181839329,
+          "z": -0.8428067776152998
+        },
+        "end": {
+          "x": -0.06455005531338955,
+          "y": 0.997658181839329,
+          "z": -1.1759429516400512
+        },
+        "rows": [
+          {
+            "i": 1,
+            "kind": "slap",
+            "handSpeed": 5,
+            "handPos": [
+              -0.0553,
+              0.994,
+              -0.9082
+            ],
+            "target": [
+              -0.0588,
+              0.9977,
+              -1.0094
+            ],
+            "state": "active",
+            "t": 13.8,
+            "chest": [
+              -0.0805,
+              0.9489,
+              -1.2563
+            ],
+            "head": [
+              -0.0647,
+              1.1364,
+              -1.2188
+            ],
+            "pelvis": [
+              -0.0137,
+              0.62,
+              -1.322
+            ]
+          },
+          {
+            "i": 2,
+            "kind": "slap",
+            "handSpeed": 5,
+            "handPos": [
+              -0.06,
+              0.9886,
+              -1.0424
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "active",
+            "t": 13.8333,
+            "chest": [
+              -0.0677,
+              0.9513,
+              -1.2508
+            ],
+            "head": [
+              -0.0625,
+              1.1378,
+              -1.2234
+            ],
+            "pelvis": [
+              -0.0138,
+              0.62,
+              -1.322
+            ]
+          },
+          {
+            "i": 3,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0303,
+              0.9625,
+              -1.0983
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.8667,
+            "chest": [
+              -0.0928,
+              0.9496,
+              -1.2532
+            ],
+            "head": [
+              -0.0489,
+              1.1648,
+              -1.2422
+            ],
+            "pelvis": [
+              -0.0297,
+              0.6164,
+              -1.3069
+            ]
+          },
+          {
+            "i": 4,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0486,
+              0.964,
+              -1.07
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.9,
+            "chest": [
+              -0.0932,
+              0.9514,
+              -1.2304
+            ],
+            "head": [
+              -0.0275,
+              1.1797,
+              -1.2625
+            ],
+            "pelvis": [
+              -0.0546,
+              0.6171,
+              -1.2892
+            ]
+          },
+          {
+            "i": 5,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0577,
+              0.9715,
+              -1.0643
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.9333,
+            "chest": [
+              -0.0903,
+              0.9495,
+              -1.2258
+            ],
+            "head": [
+              -0.0058,
+              1.1807,
+              -1.242
+            ],
+            "pelvis": [
+              -0.0802,
+              0.6119,
+              -1.2708
+            ]
+          },
+          {
+            "i": 6,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0608,
+              0.9741,
+              -1.0676
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.9667,
+            "chest": [
+              -0.0865,
+              0.9373,
+              -1.2287
+            ],
+            "head": [
+              -0.003,
+              1.1731,
+              -1.2199
+            ],
+            "pelvis": [
+              -0.1138,
+              0.5996,
+              -1.2669
+            ]
+          }
+        ],
+        "firstEvent": {
+          "tick": 3,
+          "t": 13.8667,
+          "part": "handL",
+          "impulse": 1.0988,
+          "severity": 3.299,
+          "kind": "slap",
+          "source": "hand",
+          "latencyMs": 100.0333
+        },
+        "events": [
+          {
+            "part": "chest",
+            "impulse": 10.2834,
+            "severity": 11.8083,
+            "kind": "punch",
+            "source": "hand"
+          },
+          {
+            "part": "handL",
+            "impulse": 1.0988,
+            "severity": 3.299,
+            "kind": "slap",
+            "source": "hand"
+          },
+          {
+            "part": "chest",
+            "impulse": 4.3527,
+            "severity": 4.862,
+            "kind": "slap",
+            "source": "hand"
+          }
+        ],
+        "startTime": 13.7667,
+        "endTime": 13.9667
+      },
+      "afterHit": {
+        "t": 13.9667,
+        "state": "ragdoll",
+        "stateTime": 0.1,
+        "seated": false,
+        "muscles": true,
+        "muscle": 0.025,
+        "instability": 1.4489,
+        "fastest": 1.1015,
+        "comOffset": 0.2336,
+        "supportRadius": 0.2388728134195289,
+        "overSupport": null,
+        "pelvis": [
+          -0.1138,
+          0.5996,
+          -1.2669
+        ],
+        "chest": [
+          -0.0865,
+          0.9373,
+          -1.2287
+        ],
+        "head": [
+          -0.003,
+          1.1731,
+          -1.2199
+        ],
+        "footL": [
+          0.1714,
+          0.0927,
+          -0.9275
+        ],
+        "refErr": {
+          "footL": 0.1764,
+          "pelvis": 0.1448,
+          "chest": 0.1546,
+          "head": 0.1147,
+          "handL": 0.2866
+        },
+        "shapeMinY": -0.0005,
+        "shapeMinKey": "footR",
+        "aabbMinY": -0.0005,
+        "aabbMinKey": "footR",
+        "maxAngular": 10,
+        "maxAngularKey": "handR",
+        "envGap": -2.3678,
+        "envPair": "chest/hand:qa",
+        "selfGap": -0.0115,
+        "selfPair": "head/chest",
+        "deepEnv": 1,
+        "deepSelf": 0,
+        "ragContacts": 8,
+        "penetratingContacts": 6,
+        "seatAttached": false
+      },
+      "recovery": {
+        "start": {
+          "t": 13.9667,
+          "state": "ragdoll",
+          "stateTime": 0.1,
+          "seated": false,
+          "muscles": true,
+          "muscle": 0.025,
+          "instability": 1.4489,
+          "fastest": 1.1015,
+          "comOffset": 0.2336,
+          "supportRadius": 0.2388728134195289,
+          "overSupport": null,
+          "pelvis": [
+            -0.1138,
+            0.5996,
+            -1.2669
+          ],
+          "chest": [
+            -0.0865,
+            0.9373,
+            -1.2287
+          ],
+          "head": [
+            -0.003,
+            1.1731,
+            -1.2199
+          ],
+          "footL": [
+            0.1714,
+            0.0927,
+            -0.9275
+          ],
+          "refErr": {
+            "footL": 0.1764,
+            "pelvis": 0.1448,
+            "chest": 0.1546,
+            "head": 0.1147,
+            "handL": 0.2866
+          },
+          "shapeMinY": -0.0005,
+          "shapeMinKey": "footR",
+          "aabbMinY": -0.0005,
+          "aabbMinKey": "footR",
+          "maxAngular": 10,
+          "maxAngularKey": "handR",
+          "envGap": -2.3678,
+          "envPair": "chest/hand:qa",
+          "selfGap": -0.0115,
+          "selfPair": "head/chest",
+          "deepEnv": 1,
+          "deepSelf": 0,
+          "ragContacts": 8,
+          "penetratingContacts": 6,
+          "seatAttached": false
+        },
+        "end": {
+          "t": 19.9667,
+          "state": "seated",
+          "stateTime": 1.4667,
+          "seated": true,
+          "muscles": true,
+          "muscle": 0.92,
+          "instability": 0,
+          "fastest": 1.2346,
+          "comOffset": 0.1244,
+          "supportRadius": 0.31,
+          "overSupport": null,
+          "pelvis": [
+            -0.1807,
+            0.511,
+            -1.2798
+          ],
+          "chest": [
+            -0.1956,
+            0.8522,
+            -1.2667
+          ],
+          "head": [
+            -0.1836,
+            1.0454,
+            -1.2444
+          ],
+          "footL": [
+            0.4167,
+            0.0668,
+            -0.9279
+          ],
+          "refErr": {
+            "footL": 0.3815,
+            "pelvis": 0.2465,
+            "chest": 0.2454,
+            "head": 0.2385,
+            "handL": 0.3
+          },
+          "shapeMinY": -0.0032,
+          "shapeMinKey": "footL",
+          "aabbMinY": -0.0032,
+          "aabbMinKey": "footL",
+          "maxAngular": 15.4591,
+          "maxAngularKey": "upperArmL",
+          "envGap": -0.0032,
+          "envPair": "footL/static:tile",
+          "selfGap": null,
+          "selfPair": null,
+          "deepEnv": 0,
+          "deepSelf": 0,
+          "ragContacts": 3,
+          "penetratingContacts": 3,
+          "seatAttached": true
+        },
+        "transitions": [
+          {
+            "tick": 63,
+            "t": 16.1,
+            "from": "ragdoll",
+            "to": "recovery",
+            "pelvis": [
+              -0.1815,
+              0.547,
+              -1.2359
+            ],
+            "head": [
+              0.0229,
+              0.9075,
+              -0.833
+            ],
+            "stateTime": 0
+          },
+          {
+            "tick": 135,
+            "t": 18.5,
+            "from": "recovery",
+            "to": "seated",
+            "pelvis": [
+              -0.1807,
+              0.511,
+              -1.2798
+            ],
+            "head": [
+              -0.2414,
+              1.0815,
+              -1.1669
+            ],
+            "stateTime": 0
+          }
+        ],
+        "series": [
+          {
+            "tick": 0,
+            "t": 14,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.1427,
+              0.5834,
+              -1.2704
+            ],
+            "head": [
+              -0.0059,
+              1.1512,
+              -1.2154
+            ],
+            "footL": [
+              0.1933,
+              0.078,
+              -0.9239
+            ],
+            "instability": 1.4489,
+            "shapeMinY": -0.0002,
+            "envGap": -0.0033,
+            "selfGap": -0.01
+          },
+          {
+            "tick": 15,
+            "t": 14.5,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.1925,
+              0.5226,
+              -1.2608
+            ],
+            "head": [
+              -0.0205,
+              1.0057,
+              -1.0039
+            ],
+            "footL": [
+              0.1881,
+              0.0695,
+              -1.0544
+            ],
+            "instability": 1.4489,
+            "shapeMinY": -0.0005,
+            "envGap": -0.0006,
+            "selfGap": -0.0067
+          },
+          {
+            "tick": 30,
+            "t": 15,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.1756,
+              0.5384,
+              -1.2357
+            ],
+            "head": [
+              0.0223,
+              0.9458,
+              -0.8788
+            ],
+            "footL": [
+              0.1152,
+              0.0698,
+              -1.0646
+            ],
+            "instability": 1.4489,
+            "shapeMinY": -0.0007,
+            "envGap": -0.001,
+            "selfGap": -0.0065
+          },
+          {
+            "tick": 45,
+            "t": 15.5,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.1705,
+              0.5422,
+              -1.2283
+            ],
+            "head": [
+              0.0157,
+              0.9229,
+              -0.8343
+            ],
+            "footL": [
+              0.0886,
+              0.0963,
+              -0.9645
+            ],
+            "instability": 1.4489,
+            "shapeMinY": -0.0004,
+            "envGap": -0.0004,
+            "selfGap": -0.0066
+          },
+          {
+            "tick": 60,
+            "t": 16,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.1799,
+              0.5461,
+              -1.2351
+            ],
+            "head": [
+              0.0162,
+              0.9132,
+              -0.8333
+            ],
+            "footL": [
+              0.0923,
+              0.0712,
+              -0.86
+            ],
+            "instability": 1.4489,
+            "shapeMinY": -0.0003,
+            "envGap": -0.0038,
+            "selfGap": -0.0066
+          },
+          {
+            "tick": 75,
+            "t": 16.5,
+            "state": "recovery",
+            "pelvis": [
+              -0.1828,
+              0.5402,
+              -1.2558
+            ],
+            "head": [
+              -0.066,
+              1.0088,
+              -0.922
+            ],
+            "footL": [
+              0.316,
+              0.1913,
+              -0.9155
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0003,
+            "envGap": -0.0018,
+            "selfGap": -0.0073
+          },
+          {
+            "tick": 90,
+            "t": 17,
+            "state": "recovery",
+            "pelvis": [
+              -0.1823,
+              0.5166,
+              -1.284
+            ],
+            "head": [
+              -0.0937,
+              1.0808,
+              -1.1599
+            ],
+            "footL": [
+              -0.0732,
+              0.0697,
+              -1.034
+            ],
+            "instability": 0,
+            "shapeMinY": -0.001,
+            "envGap": -0.0042,
+            "selfGap": -0.0091
+          },
+          {
+            "tick": 105,
+            "t": 17.5,
+            "state": "recovery",
+            "pelvis": [
+              -0.179,
+              0.5141,
+              -1.2744
+            ],
+            "head": [
+              -0.1658,
+              1.0918,
+              -1.1916
+            ],
+            "footL": [
+              -0.06,
+              0.0727,
+              -1.0724
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0015,
+            "envGap": -0.0027,
+            "selfGap": -0.0096
+          },
+          {
+            "tick": 120,
+            "t": 18,
+            "state": "recovery",
+            "pelvis": [
+              -0.177,
+              0.5135,
+              -1.2715
+            ],
+            "head": [
+              -0.1639,
+              1.0927,
+              -1.1834
+            ],
+            "footL": [
+              0.0393,
+              0.0685,
+              -1.0565
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0016,
+            "envGap": -0.0017,
+            "selfGap": -0.0096
+          },
+          {
+            "tick": 135,
+            "t": 18.5,
+            "state": "seated",
+            "pelvis": [
+              -0.1807,
+              0.511,
+              -1.2798
+            ],
+            "head": [
+              -0.2414,
+              1.0815,
+              -1.1669
+            ],
+            "footL": [
+              0.2242,
+              0.072,
+              -0.9442
+            ],
+            "instability": 0,
+            "shapeMinY": 0,
+            "envGap": -0.0007,
+            "selfGap": -0.0123
+          },
+          {
+            "tick": 150,
+            "t": 19,
+            "state": "seated",
+            "pelvis": [
+              -0.1807,
+              0.511,
+              -1.2798
+            ],
+            "head": [
+              -0.184,
+              1.0456,
+              -1.2417
+            ],
+            "footL": [
+              0.4049,
+              0.081,
+              -0.9235
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0004,
+            "envGap": -0.0027,
+            "selfGap": null
+          },
+          {
+            "tick": 165,
+            "t": 19.5,
+            "state": "seated",
+            "pelvis": [
+              -0.1807,
+              0.511,
+              -1.2797
+            ],
+            "head": [
+              -0.2518,
+              1.0275,
+              -1.2315
+            ],
+            "footL": [
+              0.4467,
+              0.113,
+              -0.8576
+            ],
+            "instability": 0,
+            "shapeMinY": 0,
+            "envGap": -0.006,
+            "selfGap": null
+          }
+        ],
+        "breakTick": 179,
+        "maxPelvisDisplacement": 0.1202,
+        "maxHeadDisplacement": 0.47,
+        "maxChestDisplacement": 0.294,
+        "maxComOffset": 0.2715,
+        "maxInstability": 1.4489,
+        "maxAngular": 23.6878,
+        "maxFastest": 1.9675,
+        "minShapeY": -0.0153,
+        "minShapeKey": "footL",
+        "minEnvGap": -0.0151,
+        "minEnvPair": "footL/static:wood",
+        "minSelfGap": -0.0233,
+        "minSelfPair": "chest/lowerArmL",
+        "deepEnv": 0,
+        "deepSelf": 2,
+        "durationTicks": 179
+      },
+      "after": {
+        "t": 19.9667,
+        "state": "seated",
+        "stateTime": 1.4667,
+        "seated": true,
+        "muscles": true,
+        "muscle": 0.92,
+        "instability": 0,
+        "fastest": 1.2346,
+        "comOffset": 0.1244,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          -0.1807,
+          0.511,
+          -1.2798
+        ],
+        "chest": [
+          -0.1956,
+          0.8522,
+          -1.2667
+        ],
+        "head": [
+          -0.1836,
+          1.0454,
+          -1.2444
+        ],
+        "footL": [
+          0.4167,
+          0.0668,
+          -0.9279
+        ],
+        "refErr": {
+          "footL": 0.3815,
+          "pelvis": 0.2465,
+          "chest": 0.2454,
+          "head": 0.2385,
+          "handL": 0.3
+        },
+        "shapeMinY": -0.0032,
+        "shapeMinKey": "footL",
+        "aabbMinY": -0.0032,
+        "aabbMinKey": "footL",
+        "maxAngular": 15.4591,
+        "maxAngularKey": "upperArmL",
+        "envGap": -0.0032,
+        "envPair": "footL/static:tile",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 3,
+        "penetratingContacts": 3,
+        "seatAttached": true
+      },
+      "wallSwipeMs": 4579,
+      "wallRecoveryMs": 671,
+      "simHitSeconds": 0.2,
+      "simRecoverySeconds": 6,
+      "evidence": [
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-slap/000-idle.png",
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-slap/010-contact.png",
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-slap/020-recovered.png"
+      ]
+    },
+    "punch": {
+      "label": "punch",
+      "speed": 8,
+      "loadedMs": 13562,
+      "info": {
+        "phase": "dialogue",
+        "worldTime": 13.767,
+        "rigs": 1,
+        "state": "active",
+        "seated": true,
+        "sensors": 7,
+        "viewer": [
+          0,
+          1.43,
+          0.7
+        ],
+        "actor": [
+          0.05219732744553971,
+          -0.3097596091606597,
+          -1.6175226501459434
+        ],
+        "debug": true
+      },
+      "before": {
+        "t": 13.7667,
+        "state": "active",
+        "stateTime": 6.3667,
+        "seated": true,
+        "muscles": true,
+        "muscle": 1,
+        "instability": 0,
+        "fastest": 2.2767,
+        "comOffset": 0.0632,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          -0.0137,
+          0.62,
+          -1.322
+        ],
+        "chest": [
+          -0.0666,
+          0.9477,
+          -1.2359
+        ],
+        "head": [
+          -0.0774,
+          1.1377,
+          -1.2165
+        ],
+        "footL": [
+          0.1019,
+          0.0781,
+          -0.9279
+        ],
+        "refErr": {
+          "footL": 0.1359,
+          "pelvis": 0.07,
+          "chest": 0.1262,
+          "head": 0.139,
+          "handL": 0.44
+        },
+        "shapeMinY": -0.0003,
+        "shapeMinKey": "footR",
+        "aabbMinY": -0.0003,
+        "aabbMinKey": "footR",
+        "maxAngular": 26,
+        "maxAngularKey": "neck",
+        "envGap": -0.0038,
+        "envPair": "pelvis/static:wood",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 2,
+        "penetratingContacts": 2,
+        "seatAttached": true
+      },
+      "swipe": {
+        "requestedSpeed": 8,
+        "steps": 2,
+        "start": {
+          "x": -0.04620923449779812,
+          "y": 0.997658181839329,
+          "z": -0.6429250732004489
+        },
+        "end": {
+          "x": -0.06455005531338955,
+          "y": 0.997658181839329,
+          "z": -1.1759429516400512
+        },
+        "rows": [
+          {
+            "i": 1,
+            "kind": "punch",
+            "handSpeed": 8,
+            "handPos": [
+              -0.0498,
+              0.994,
+              -0.7476
+            ],
+            "target": [
+              -0.0554,
+              0.9977,
+              -0.9094
+            ],
+            "state": "active",
+            "t": 13.8,
+            "chest": [
+              -0.0805,
+              0.9489,
+              -1.2563
+            ],
+            "head": [
+              -0.0647,
+              1.1364,
+              -1.2188
+            ],
+            "pelvis": [
+              -0.0137,
+              0.62,
+              -1.322
+            ]
+          },
+          {
+            "i": 2,
+            "kind": "punch",
+            "handSpeed": 8,
+            "handPos": [
+              -0.057,
+              0.9885,
+              -0.9575
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "active",
+            "t": 13.8333,
+            "chest": [
+              -0.0677,
+              0.9513,
+              -1.2508
+            ],
+            "head": [
+              -0.0625,
+              1.1378,
+              -1.2234
+            ],
+            "pelvis": [
+              -0.0138,
+              0.62,
+              -1.322
+            ]
+          },
+          {
+            "i": 3,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0632,
+              0.9844,
+              -1.1366
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "active",
+            "t": 13.8667,
+            "chest": [
+              -0.0595,
+              0.9499,
+              -1.238
+            ],
+            "head": [
+              -0.0513,
+              1.1438,
+              -1.2166
+            ],
+            "pelvis": [
+              -0.0137,
+              0.6199,
+              -1.322
+            ]
+          },
+          {
+            "i": 4,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0746,
+              0.9943,
+              -1.1252
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.9,
+            "chest": [
+              -0.0572,
+              0.9618,
+              -1.2476
+            ],
+            "head": [
+              -0.0352,
+              1.1698,
+              -1.2211
+            ],
+            "pelvis": [
+              -0.0097,
+              0.6275,
+              -1.3139
+            ]
+          },
+          {
+            "i": 5,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.0782,
+              1.0019,
+              -1.112
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.9333,
+            "chest": [
+              -0.0324,
+              0.9882,
+              -1.2665
+            ],
+            "head": [
+              0.0022,
+              1.2185,
+              -1.2817
+            ],
+            "pelvis": [
+              -0.023,
+              0.6462,
+              -1.3166
+            ]
+          },
+          {
+            "i": 6,
+            "kind": null,
+            "handSpeed": 0,
+            "handPos": [
+              -0.071,
+              1.0016,
+              -1.1225
+            ],
+            "target": [
+              -0.0646,
+              0.9977,
+              -1.1759
+            ],
+            "state": "ragdoll",
+            "t": 13.9667,
+            "chest": [
+              -0.0075,
+              1.0001,
+              -1.284
+            ],
+            "head": [
+              0.0058,
+              1.241,
+              -1.3161
+            ],
+            "pelvis": [
+              -0.0207,
+              0.6585,
+              -1.3188
+            ]
+          }
+        ],
+        "firstEvent": {
+          "tick": 4,
+          "t": 13.9,
+          "part": "handL",
+          "impulse": 0.783,
+          "severity": 2.3271,
+          "kind": "slap",
+          "source": "hand",
+          "latencyMs": 133.3333
+        },
+        "events": [
+          {
+            "part": "chest",
+            "impulse": 8.3044,
+            "severity": 8.9229,
+            "kind": "punch",
+            "source": "hand"
+          },
+          {
+            "part": "head",
+            "impulse": 2.2708,
+            "severity": 4.4693,
+            "kind": "slap",
+            "source": "hand"
+          },
+          {
+            "part": "neck",
+            "impulse": 1.1584,
+            "severity": 3.5412,
+            "kind": "slap",
+            "source": "hand"
+          },
+          {
+            "part": "handL",
+            "impulse": 0.783,
+            "severity": 2.3271,
+            "kind": "slap",
+            "source": "hand"
+          }
+        ],
+        "startTime": 13.7667,
+        "endTime": 13.9667
+      },
+      "afterHit": {
+        "t": 13.9667,
+        "state": "ragdoll",
+        "stateTime": 0.0667,
+        "seated": false,
+        "muscles": true,
+        "muscle": 0.025,
+        "instability": 1.5686,
+        "fastest": 1.2111,
+        "comOffset": 0.2608,
+        "supportRadius": 0.25327229729248457,
+        "overSupport": null,
+        "pelvis": [
+          -0.0207,
+          0.6585,
+          -1.3188
+        ],
+        "chest": [
+          -0.0075,
+          1.0001,
+          -1.284
+        ],
+        "head": [
+          0.0058,
+          1.241,
+          -1.3161
+        ],
+        "footL": [
+          0.2038,
+          0.1129,
+          -0.8689
+        ],
+        "refErr": {
+          "footL": 0.2449,
+          "pelvis": 0.0326,
+          "chest": 0.0609,
+          "head": 0.0237,
+          "handL": 0.4692
+        },
+        "shapeMinY": -0.0023,
+        "shapeMinKey": "footR",
+        "aabbMinY": -0.0023,
+        "aabbMinKey": "footR",
+        "maxAngular": 14.138,
+        "maxAngularKey": "neck",
+        "envGap": -0.0025,
+        "envPair": "thighL/static:wood",
+        "selfGap": -0.0149,
+        "selfPair": "head/chest",
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 10,
+        "penetratingContacts": 10,
+        "seatAttached": false
+      },
+      "recovery": {
+        "start": {
+          "t": 13.9667,
+          "state": "ragdoll",
+          "stateTime": 0.0667,
+          "seated": false,
+          "muscles": true,
+          "muscle": 0.025,
+          "instability": 1.5686,
+          "fastest": 1.2111,
+          "comOffset": 0.2608,
+          "supportRadius": 0.25327229729248457,
+          "overSupport": null,
+          "pelvis": [
+            -0.0207,
+            0.6585,
+            -1.3188
+          ],
+          "chest": [
+            -0.0075,
+            1.0001,
+            -1.284
+          ],
+          "head": [
+            0.0058,
+            1.241,
+            -1.3161
+          ],
+          "footL": [
+            0.2038,
+            0.1129,
+            -0.8689
+          ],
+          "refErr": {
+            "footL": 0.2449,
+            "pelvis": 0.0326,
+            "chest": 0.0609,
+            "head": 0.0237,
+            "handL": 0.4692
+          },
+          "shapeMinY": -0.0023,
+          "shapeMinKey": "footR",
+          "aabbMinY": -0.0023,
+          "aabbMinKey": "footR",
+          "maxAngular": 14.138,
+          "maxAngularKey": "neck",
+          "envGap": -0.0025,
+          "envPair": "thighL/static:wood",
+          "selfGap": -0.0149,
+          "selfPair": "head/chest",
+          "deepEnv": 0,
+          "deepSelf": 0,
+          "ragContacts": 10,
+          "penetratingContacts": 10,
+          "seatAttached": false
+        },
+        "end": {
+          "t": 20.0667,
+          "state": "seated",
+          "stateTime": 1.4667,
+          "seated": true,
+          "muscles": true,
+          "muscle": 0.92,
+          "instability": 0,
+          "fastest": 1.6063,
+          "comOffset": 0.0562,
+          "supportRadius": 0.31,
+          "overSupport": null,
+          "pelvis": [
+            -0.0099,
+            0.5304,
+            -1.2834
+          ],
+          "chest": [
+            -0.0138,
+            0.8705,
+            -1.2866
+          ],
+          "head": [
+            -0.013,
+            1.0543,
+            -1.2506
+          ],
+          "footL": [
+            0.3542,
+            0.068,
+            -1.1635
+          ],
+          "refErr": {
+            "footL": 0.3204,
+            "pelvis": 0.1651,
+            "chest": 0.1481,
+            "head": 0.1376,
+            "handL": 0.2355
+          },
+          "shapeMinY": -0.002,
+          "shapeMinKey": "footL",
+          "aabbMinY": -0.002,
+          "aabbMinKey": "footL",
+          "maxAngular": 13.3862,
+          "maxAngularKey": "chest",
+          "envGap": -0.0101,
+          "envPair": "shinL/static:wood",
+          "selfGap": null,
+          "selfPair": null,
+          "deepEnv": 0,
+          "deepSelf": 0,
+          "ragContacts": 5,
+          "penetratingContacts": 5,
+          "seatAttached": true
+        },
+        "transitions": [
+          {
+            "tick": 66,
+            "t": 16.2,
+            "from": "ragdoll",
+            "to": "recovery",
+            "pelvis": [
+              0.1097,
+              0.5554,
+              -1.2145
+            ],
+            "head": [
+              -0.0342,
+              0.9241,
+              -0.7874
+            ],
+            "stateTime": 0
+          },
+          {
+            "tick": 138,
+            "t": 18.6,
+            "from": "recovery",
+            "to": "seated",
+            "pelvis": [
+              -0.0099,
+              0.5304,
+              -1.2834
+            ],
+            "head": [
+              -0.0027,
+              1.114,
+              -1.236
+            ],
+            "stateTime": 0
+          }
+        ],
+        "series": [
+          {
+            "tick": 0,
+            "t": 14,
+            "state": "ragdoll",
+            "pelvis": [
+              -0.0067,
+              0.6633,
+              -1.3181
+            ],
+            "head": [
+              0.0088,
+              1.2492,
+              -1.3227
+            ],
+            "footL": [
+              0.2242,
+              0.1509,
+              -0.8458
+            ],
+            "instability": 1.5686,
+            "shapeMinY": -0.0004,
+            "envGap": -0.0116,
+            "selfGap": -0.0112
+          },
+          {
+            "tick": 15,
+            "t": 14.5,
+            "state": "ragdoll",
+            "pelvis": [
+              0.1076,
+              0.5192,
+              -1.2765
+            ],
+            "head": [
+              -0.0111,
+              1.0316,
+              -1.0414
+            ],
+            "footL": [
+              0.538,
+              0.1336,
+              -1.0009
+            ],
+            "instability": 1.5686,
+            "shapeMinY": 0.0013,
+            "envGap": -0.0026,
+            "selfGap": -0.007
+          },
+          {
+            "tick": 30,
+            "t": 15,
+            "state": "ragdoll",
+            "pelvis": [
+              0.1022,
+              0.5462,
+              -1.2449
+            ],
+            "head": [
+              0.0091,
+              0.9791,
+              -0.8707
+            ],
+            "footL": [
+              0.7098,
+              0.2765,
+              -0.8183
+            ],
+            "instability": 1.5686,
+            "shapeMinY": -0.0007,
+            "envGap": -0.0007,
+            "selfGap": -0.0068
+          },
+          {
+            "tick": 45,
+            "t": 15.5,
+            "state": "ragdoll",
+            "pelvis": [
+              0.0988,
+              0.5626,
+              -1.2118
+            ],
+            "head": [
+              -0.0338,
+              0.941,
+              -0.789
+            ],
+            "footL": [
+              0.6888,
+              0.0617,
+              -1.0239
+            ],
+            "instability": 1.5686,
+            "shapeMinY": -0.0083,
+            "envGap": -0.0083,
+            "selfGap": -0.0068
+          },
+          {
+            "tick": 60,
+            "t": 16,
+            "state": "ragdoll",
+            "pelvis": [
+              0.1001,
+              0.5625,
+              -1.2077
+            ],
+            "head": [
+              -0.067,
+              0.9268,
+              -0.7869
+            ],
+            "footL": [
+              0.5056,
+              0.0879,
+              -1.2334
+            ],
+            "instability": 1.5686,
+            "shapeMinY": -0.0009,
+            "envGap": -0.0009,
+            "selfGap": -0.0067
+          },
+          {
+            "tick": 75,
+            "t": 16.5,
+            "state": "recovery",
+            "pelvis": [
+              0.121,
+              0.5419,
+              -1.2282
+            ],
+            "head": [
+              0.0689,
+              0.9874,
+              -0.8575
+            ],
+            "footL": [
+              0.1025,
+              0.0692,
+              -1.0525
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0008,
+            "envGap": -0.0009,
+            "selfGap": -0.007
+          },
+          {
+            "tick": 90,
+            "t": 17,
+            "state": "recovery",
+            "pelvis": [
+              0.107,
+              0.5194,
+              -1.2535
+            ],
+            "head": [
+              0.0965,
+              1.0975,
+              -1.154
+            ],
+            "footL": [
+              0.2295,
+              0.0701,
+              -0.8708
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0002,
+            "envGap": -0.0008,
+            "selfGap": -0.0097
+          },
+          {
+            "tick": 105,
+            "t": 17.5,
+            "state": "recovery",
+            "pelvis": [
+              0.0789,
+              0.518,
+              -1.2685
+            ],
+            "head": [
+              0.0637,
+              1.0992,
+              -1.1985
+            ],
+            "footL": [
+              0.2377,
+              0.0721,
+              -0.8693
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0001,
+            "envGap": -0.0015,
+            "selfGap": -0.0097
+          },
+          {
+            "tick": 120,
+            "t": 18,
+            "state": "recovery",
+            "pelvis": [
+              0.0419,
+              0.5258,
+              -1.2731
+            ],
+            "head": [
+              0.008,
+              1.1095,
+              -1.2068
+            ],
+            "footL": [
+              0.306,
+              0.0704,
+              -0.9102
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0003,
+            "envGap": -0.0014,
+            "selfGap": -0.0109
+          },
+          {
+            "tick": 135,
+            "t": 18.5,
+            "state": "recovery",
+            "pelvis": [
+              -0.0145,
+              0.5243,
+              -1.2783
+            ],
+            "head": [
+              -0.0229,
+              1.1121,
+              -1.2195
+            ],
+            "footL": [
+              0.4632,
+              0.0722,
+              -1.0555
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0001,
+            "envGap": -0.0047,
+            "selfGap": -0.0215
+          },
+          {
+            "tick": 150,
+            "t": 19,
+            "state": "seated",
+            "pelvis": [
+              -0.0099,
+              0.5304,
+              -1.2834
+            ],
+            "head": [
+              -0.0405,
+              1.0531,
+              -1.2357
+            ],
+            "footL": [
+              0.5841,
+              0.0697,
+              -1.0365
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0006,
+            "envGap": -0.002,
+            "selfGap": null
+          },
+          {
+            "tick": 165,
+            "t": 19.5,
+            "state": "seated",
+            "pelvis": [
+              -0.0099,
+              0.5304,
+              -1.2834
+            ],
+            "head": [
+              -0.013,
+              1.0526,
+              -1.2169
+            ],
+            "footL": [
+              0.5199,
+              0.0879,
+              -1.1573
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0004,
+            "envGap": -0.0004,
+            "selfGap": null
+          },
+          {
+            "tick": 180,
+            "t": 20,
+            "state": "seated",
+            "pelvis": [
+              -0.0099,
+              0.5304,
+              -1.2834
+            ],
+            "head": [
+              -0.0223,
+              1.048,
+              -1.2233
+            ],
+            "footL": [
+              0.4387,
+              0.0668,
+              -1.1456
+            ],
+            "instability": 0,
+            "shapeMinY": -0.0032,
+            "envGap": -0.0066,
+            "selfGap": null
+          }
+        ],
+        "breakTick": 182,
+        "maxPelvisDisplacement": 0.2067,
+        "maxHeadDisplacement": 0.6216,
+        "maxChestDisplacement": 0.416,
+        "maxComOffset": 0.3034,
+        "maxInstability": 1.5686,
+        "maxAngular": 24.3111,
+        "maxFastest": 1.7083,
+        "minShapeY": -0.0148,
+        "minShapeKey": "footL",
+        "minEnvGap": -0.0155,
+        "minEnvPair": "upperArmR/static:wood",
+        "minSelfGap": -0.0215,
+        "minSelfPair": "chest/lowerArmL",
+        "deepEnv": 0,
+        "deepSelf": 1,
+        "durationTicks": 182
+      },
+      "after": {
+        "t": 20.0667,
+        "state": "seated",
+        "stateTime": 1.4667,
+        "seated": true,
+        "muscles": true,
+        "muscle": 0.92,
+        "instability": 0,
+        "fastest": 1.6063,
+        "comOffset": 0.0562,
+        "supportRadius": 0.31,
+        "overSupport": null,
+        "pelvis": [
+          -0.0099,
+          0.5304,
+          -1.2834
+        ],
+        "chest": [
+          -0.0138,
+          0.8705,
+          -1.2866
+        ],
+        "head": [
+          -0.013,
+          1.0543,
+          -1.2506
+        ],
+        "footL": [
+          0.3542,
+          0.068,
+          -1.1635
+        ],
+        "refErr": {
+          "footL": 0.3204,
+          "pelvis": 0.1651,
+          "chest": 0.1481,
+          "head": 0.1376,
+          "handL": 0.2355
+        },
+        "shapeMinY": -0.002,
+        "shapeMinKey": "footL",
+        "aabbMinY": -0.002,
+        "aabbMinKey": "footL",
+        "maxAngular": 13.3862,
+        "maxAngularKey": "chest",
+        "envGap": -0.0101,
+        "envPair": "shinL/static:wood",
+        "selfGap": null,
+        "selfPair": null,
+        "deepEnv": 0,
+        "deepSelf": 0,
+        "ragContacts": 5,
+        "penetratingContacts": 5,
+        "seatAttached": true
+      },
+      "wallSwipeMs": 5170,
+      "wallRecoveryMs": 1080,
+      "simHitSeconds": 0.2,
+      "simRecoverySeconds": 6.1,
+      "evidence": [
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-punch/000-idle.png",
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-punch/010-contact.png",
+        "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/hit-punch/020-recovered.png"
+      ]
+    }
+  }
+}

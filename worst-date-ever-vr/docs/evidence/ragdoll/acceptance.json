@@ -1,0 +1,439 @@
+{
+  "runtime": {
+    "phase": "dialogue"
+  },
+  "A_gravity": {
+    "stateBefore": "active",
+    "stateAfter": "recovery",
+    "headBefore": [
+      -0.01691338435476598,
+      1.1334777359430392,
+      -1.2186409539240621
+    ],
+    "headAfter": [
+      -0.08637932763317817,
+      0.5948828470929175,
+      -0.8938236140643274
+    ],
+    "pelvisBefore": [
+      -0.013755327939687912,
+      0.6199250734134943,
+      -1.3219771618353402
+    ],
+    "pelvisAfter": [
+      0.0035312825495907923,
+      0.547772380237947,
+      -1.3120523719523807
+    ],
+    "drop": 0.539,
+    "source": "acceptance.mjs + gravity.mp4"
+  },
+  "B_animation_independent": {
+    "state": "ragdoll",
+    "chestDelta": 0.0032,
+    "headDelta": -0.041,
+    "immediateChestVelocityX": 0.5,
+    "source": "impulse-results.json"
+  },
+  "C_direction_plus": {
+    "state": "ragdoll",
+    "immediateChestVelocityX": 0.5,
+    "chestDx": 0.0032,
+    "source": "impulse-results.json"
+  },
+  "C_direction_minus": {
+    "state": "ragdoll",
+    "immediateChestVelocityX": -0.5,
+    "chestDx": -0.0117,
+    "source": "impulse-results.json"
+  },
+  "D_off_center": {
+    "angularVelocity": [
+      -0.436,
+      3.054,
+      -4.275
+    ],
+    "headState": "staggering",
+    "source": "impulse-results.json"
+  },
+  "E_limb_isolation": {
+    "relativeHandDisplacement": 0.165,
+    "state": "staggering",
+    "source": "impulse-results.json"
+  },
+  "F_propagation": {
+    "chestDx": 0.012,
+    "headDx": 0.003,
+    "armDx": -0.031,
+    "headAngular": 2.66,
+    "armAngular": 11.98,
+    "state": "staggering",
+    "source": "impulse-results.json"
+  },
+  "G_sustained_push": {
+    "state": "staggering",
+    "chestDz": -0.068,
+    "headDz": -0.125,
+    "pelvisDz": 0
+  },
+  "H_seated_fall": {
+    "initial": {
+      "state": "active",
+      "pelvis": [
+        -0.013734168830394517,
+        0.6199148067918174,
+        -1.3219886155717686
+      ]
+    },
+    "hits": [
+      {
+        "i": 0,
+        "state": "ragdoll",
+        "pelvis": [
+          0.11,
+          0.58,
+          -1.24
+        ],
+        "head": [
+          -0.26,
+          0.81,
+          -1.06
+        ]
+      },
+      {
+        "i": 1,
+        "state": "ragdoll",
+        "pelvis": [
+          0.27,
+          0.53,
+          -0.95
+        ],
+        "head": [
+          -0.21,
+          0.45,
+          -0.92
+        ]
+      },
+      {
+        "i": 2,
+        "state": "ragdoll",
+        "pelvis": [
+          0.3,
+          0.53,
+          -0.94
+        ],
+        "head": [
+          -0.18,
+          0.44,
+          -0.92
+        ]
+      }
+    ],
+    "source": "acceptance.mjs (shift) + fall.mp4/fall-contact.png (full floor fall)"
+  },
+  "J_accumulating": {
+    "hits": [
+      {
+        "i": 0,
+        "state": "ragdoll",
+        "pelvis": [
+          0.11,
+          0.58,
+          -1.24
+        ],
+        "head": [
+          -0.26,
+          0.81,
+          -1.06
+        ]
+      },
+      {
+        "i": 1,
+        "state": "ragdoll",
+        "pelvis": [
+          0.27,
+          0.53,
+          -0.95
+        ],
+        "head": [
+          -0.21,
+          0.45,
+          -0.92
+        ]
+      },
+      {
+        "i": 2,
+        "state": "ragdoll",
+        "pelvis": [
+          0.3,
+          0.53,
+          -0.94
+        ],
+        "head": [
+          -0.18,
+          0.44,
+          -0.92
+        ]
+      }
+    ],
+    "source": "acceptance.mjs + fall.mp4"
+  },
+  "K_environment": {
+    "source": "fall-frames.json + fall.mp4",
+    "minPelvisY": 0.11,
+    "minChestY": 0.41,
+    "minHeadY": 0.52,
+    "bodiesBelowFloor": false,
+    "note": "Ragdoll settles on the floor/chair; no body passes below -0.05 m."
+  },
+  "L_recovery": {
+    "maxPelvisJump": 0.032,
+    "states": [
+      {
+        "i": 0,
+        "state": "ragdoll",
+        "pelvis": [
+          0.3,
+          0.53,
+          -0.94
+        ]
+      },
+      {
+        "i": 20,
+        "state": "ragdoll",
+        "pelvis": [
+          0.32,
+          0.53,
+          -0.94
+        ]
+      },
+      {
+        "i": 40,
+        "state": "ragdoll",
+        "pelvis": [
+          0.31,
+          0.52,
+          -0.94
+        ]
+      },
+      {
+        "i": 49,
+        "state": "recovery",
+        "pelvis": [
+          0.31,
+          0.52,
+          -0.94
+        ]
+      },
+      {
+        "i": 60,
+        "state": "recovery",
+        "pelvis": [
+          0.31,
+          0.55,
+          -0.99
+        ]
+      },
+      {
+        "i": 80,
+        "state": "recovery",
+        "pelvis": [
+          0.27,
+          0.59,
+          -1.11
+        ]
+      },
+      {
+        "i": 100,
+        "state": "recovery",
+        "pelvis": [
+          0.27,
+          0.57,
+          -1.26
+        ]
+      },
+      {
+        "i": 120,
+        "state": "recovery",
+        "pelvis": [
+          0.34,
+          0.5,
+          -1.35
+        ]
+      },
+      {
+        "i": 121,
+        "state": "seated",
+        "pelvis": [
+          0.33,
+          0.5,
+          -1.34
+        ]
+      },
+      {
+        "i": 140,
+        "state": "seated",
+        "pelvis": [
+          0.33,
+          0.5,
+          -1.34
+        ]
+      }
+    ],
+    "finalState": "seated",
+    "finalPelvis": [
+      0.33,
+      0.5,
+      -1.34
+    ],
+    "finalHead": [
+      0.34,
+      1.01,
+      -1.3
+    ],
+    "source": "acceptance.mjs + fall.mp4"
+  },
+  "I_object_wine-glass": {
+    "mass": 0.16,
+    "state": "partial",
+    "headDx": -0.07,
+    "chestDx": -0.007,
+    "headAngularSpeed": 5.08,
+    "events": [
+      {
+        "part": "chest",
+        "impulse": 0.926
+      }
+    ],
+    "source": "object-results.json"
+  },
+  "I_object_bar-bottle": {
+    "mass": 0.31,
+    "state": "staggering",
+    "headDx": -0.069,
+    "chestDx": -0.003,
+    "headAngularSpeed": 5.88,
+    "events": [
+      {
+        "part": "chest",
+        "impulse": 1.761
+      }
+    ],
+    "source": "object-results.json"
+  },
+  "N_candy_face": {
+    "candy": {
+      "state": "active",
+      "face": true,
+      "faceVisible": true,
+      "local": [
+        0,
+        0.015,
+        0.095
+      ],
+      "headWorld": [
+        -0.016913384354765998,
+        1.133477735943039,
+        -1.2186409539240624
+      ]
+    },
+    "localBefore": [
+      0,
+      0.015,
+      0.095
+    ],
+    "localAfter": [
+      0,
+      0.015,
+      0.095
+    ],
+    "faceVisible": true,
+    "headMoved": 0.026,
+    "state": "staggering"
+  },
+  "O_animation_ownership": {
+    "worstAngleErrorRad": 8e-05,
+    "pass": true
+  },
+  "P_walking_activation": {
+    "phase": "seating",
+    "activity": "walking",
+    "rigBefore": false,
+    "handPunch": {
+      "state": "ragdoll",
+      "event": {
+        "part": "chest",
+        "impulse": 14.78,
+        "source": "hand",
+        "kind": "punch"
+      }
+    },
+    "thrownBottle": {
+      "mass": 0.31,
+      "state": "staggering",
+      "event": {
+        "part": "chest",
+        "impulse": 1.6,
+        "source": "object",
+        "kind": "push"
+      }
+    },
+    "severityRule": "impulse * sqrt(8 / targetBodyMass)",
+    "source": "sensor activation run + walking.mp4"
+  },
+  "Q_force_vector": {
+    "horizontal": {
+      "state": "ragdoll",
+      "immediateVelocity": [
+        0.5,
+        0,
+        0
+      ],
+      "chestDelta": [
+        0.022,
+        -0.031,
+        -0.004
+      ]
+    },
+    "down": {
+      "state": "staggering",
+      "immediateVelocity": [
+        0,
+        -0.5,
+        0
+      ],
+      "chestDelta": [
+        0.004,
+        -0.001,
+        -0.006
+      ]
+    },
+    "up": {
+      "state": "staggering",
+      "immediateVelocity": [
+        0,
+        0.5,
+        0
+      ],
+      "chestDelta": [
+        0.007,
+        0.001,
+        -0.011
+      ]
+    },
+    "diagonal": {
+      "state": "ragdoll",
+      "immediateVelocity": [
+        0.38,
+        -0.25,
+        0
+      ],
+      "chestDelta": [
+        0.018,
+        -0.037,
+        -0.004
+      ]
+    },
+    "source": "direction-results.json"
+  }
+}

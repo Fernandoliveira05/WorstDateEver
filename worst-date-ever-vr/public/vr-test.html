@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WDE — VR test</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #10151d; color: #fff; font: 16px system-ui, sans-serif; }
+    #hint { position: fixed; z-index: 3; left: 12px; bottom: 12px; max-width: 380px; padding: 10px 12px; border-radius: 8px; background: #10151de8; }
+    #status { position: fixed; z-index: 3; right: 12px; top: 12px; padding: 8px 10px; border-radius: 8px; background: #10151de8; }
+  </style>
+  <script src="/aframe-v1.8.0.min.js"></script>
+</head>
+<body>
+  <a-scene id="scene"
+    renderer="colorManagement: true; antialias: true; toneMapping: ACESFilmic"
+    background="color: #223344"
+    webxr="referenceSpaceType: local-floor; optionalFeatures: local-floor"
+    xr-mode-ui="enabled: true">
+    <a-entity light="type: ambient; intensity: 1"></a-entity>
+    <a-entity light="type: directional; intensity: 2" position="2 4 3"></a-entity>
+    <a-plane position="0 0 -2" rotation="-90 0 0" width="8" height="8" color="#31d158"></a-plane>
+    <a-box position="0 1.4 -2" width="1" height="1" depth="1" color="#ff2d55"></a-box>
+    <a-text value="VR OK" position="0 2.5 -2" align="center" width="4" color="#ffffff"></a-text>
+    <a-entity camera position="0 1.6 2" look-controls wasd-controls></a-entity>
+  </a-scene>
+  <div id="hint">Se o cubo vermelho aparece no desktop, WebGL funciona. Entre em VR: se ainda ficar preto, o problema está na sessão WebXR; se aparecer o cubo, o problema está na cena pesada do jogo.</div>
+  <div id="status">teste</div>
+  <script>
+    const status = document.getElementById('status');
+    navigator.xr?.isSessionSupported?.('immersive-vr').then(ok => {
+      status.textContent = ok ? 'WebXR VR: disponível' : 'WebXR VR: indisponível';
+    }).catch(() => status.textContent = 'WebXR: erro');
+  </script>
+</body>
+</html>

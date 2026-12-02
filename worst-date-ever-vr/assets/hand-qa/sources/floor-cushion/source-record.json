@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "floor-cushion",
+  "reference": "assets/tripo/references/wde-02-picnic-core/03-floor-cushion.png",
+  "provider": "3dassets.dev",
+  "title": "Pouffe Round (Bedroom and Living Room Furniture)",
+  "page": "https://3dassets.dev/assets/bedroom-and-living-room-furniture-pouffe-round-fa2b1e24",
+  "download": "https://cdn.3dassets.dev/assets/38781/v1/model.glb",
+  "pack": "bedroom-and-living-room-furniture",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 15656,
+    "triangles": 368,
+    "vertices": 716,
+    "meshes": 2,
+    "materials": 2,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.3449999988079071,
+        7.48005821979425e-06,
+        -0.3449999988079071
+      ],
+      "max": [
+        0.3449999988079071,
+        0.37798837238109434,
+        0.3449999988079071
+      ]
+    },
+    "sizeMeters": [
+      0.69,
+      0.378,
+      0.69
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/floor-cushion/bedroom-and-living-room-furniture-pouffe-round-fa2b1e24.glb",
+    "sha256": "d95eb5dbe77d7b86cb3d5db631b8bccac947086a306b51d665e7c798d845a9f1",
+    "bytes": 15656
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/floor-cushion.glb",
+    "sha256": "d95eb5dbe77d7b86cb3d5db631b8bccac947086a306b51d665e7c798d845a9f1",
+    "bytes": 15656
+  }
+}

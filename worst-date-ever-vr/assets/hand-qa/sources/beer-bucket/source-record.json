@@ -1,0 +1,58 @@
+{
+  "schema_version": "wde-source/1",
+  "asset_id": "beer-bucket",
+  "reference": "assets/tripo/references/wde-05-barzinho-candidates/02-beer-bucket.png",
+  "provider": "3dassets.dev",
+  "title": "Ice bucket and tongs (Bar, Pub and Brewery Taproom)",
+  "page": "https://3dassets.dev/assets/bar-pub-and-brewery-taproom-ice-bucket-0122721e",
+  "download": "https://cdn.3dassets.dev/assets/18441/v1/model.glb",
+  "pack": "bar-pub-and-brewery-taproom",
+  "license": {
+    "slug": "cc0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attributionRequired": false
+  },
+  "stats": {
+    "fileSize": 31012,
+    "triangles": 624,
+    "vertices": 1872,
+    "meshes": 1,
+    "materials": 1,
+    "textures": 0,
+    "animations": [],
+    "boundingBox": {
+      "min": [
+        -0.09979959219925157,
+        0,
+        -0.0931559177605849
+      ],
+      "max": [
+        0.09674853474132768,
+        0.309421181678772,
+        0.0931559177605849
+      ]
+    },
+    "sizeMeters": [
+      0.197,
+      0.309,
+      0.186
+    ],
+    "hasDraco": false,
+    "hasMeshopt": false,
+    "hasKTX2": false,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "source_glb": {
+    "path": "assets/hand-qa/sources/beer-bucket/bar-pub-and-brewery-taproom-ice-bucket-0122721e.glb",
+    "sha256": "ede9b541f05753feec0910497323916f44533ccf9164b26dbb1913c3eedb2038",
+    "bytes": 31012
+  },
+  "candidate": {
+    "path": "assets/hand-qa/candidates/beer-bucket.glb",
+    "sha256": "ede9b541f05753feec0910497323916f44533ccf9164b26dbb1913c3eedb2038",
+    "bytes": 31012
+  }
+}

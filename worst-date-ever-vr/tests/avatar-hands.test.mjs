@@ -1,0 +1,138 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { createAvatarHand } from '../src/avatar-hands.js';
+
+function makeHandModel(side = 'L') {
+  const root = new THREE.Group();
+  const bones = [];
+  const named = new Map();
+
+  function bone(name, parent, position) {
+    const item = new THREE.Bone();
+    item.name = name;
+    item.position.copy(position);
+    if (parent) parent.add(item);
+    else root.add(item);
+    bones.push(item);
+    named.set(name, item);
+    return item;
+  }
+
+  const wrist = bone('Wrist' + side, null, new THREE.Vector3(0, 1.5, 0));
+  const digits = [
+    ['Index', new THREE.Vector3(0, 1.5, -.08), -.08],
+    ['Middle', new THREE.Vector3(.02, 1.5, -.085), -.085],
+    ['Ring', new THREE.Vector3(.04, 1.5, -.075), -.075],
+    ['Pinky', new THREE.Vector3(.06, 1.5, -.06), -.06],
+    ['Thumb', new THREE.Vector3(-.04, 1.5, -.02), -.02]
+  ];
+  for (const [name, world, z] of digits) {
+    const count = name === 'Thumb' ? 3 : 4;
+    let parent = wrist;
+    for (let i = 1; i <= count; i++) {
+      const at = i === 1 ? world.clone().sub(wrist.getWorldPosition(new THREE.Vector3()))
+        : new THREE.Vector3(0, 0, i === 2 ? z * .5 : -.03);
+      parent = bone(name + i + side, parent, at);
+    }
+    const end = new THREE.Bone();
+    end.name = name + count + side + '_end';
+    end.position.set(0, 0, -.02);
+    parent.add(end);
+    bones.push(end);
+  }
+
+  const skeleton = new THREE.Skeleton(bones);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, 1.5, 0, .01, 1.5, 0, 0, 1.5, -.01
+  ], 3));
+  const wristIndex = bones.indexOf(wrist);
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute([
+    wristIndex, 0, 0, 0, wristIndex, 0, 0, 0, wristIndex, 0, 0, 0
+  ], 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute([
+    1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0
+  ], 4));
+  geometry.setIndex([0, 1, 2]);
+  const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial());
+  mesh.bind(skeleton);
+  root.add(mesh);
+  root.updateMatrixWorld(true);
+
+  const lookup = (name, side) => named.get(name + side) ?? named.get(name + '.' + side);
+  return { root, wrist, bones, lookup, mesh, named };
+}
+
+const fingerRanges = {
+  thumb: [1, 2, 3, 4],
+  index: [5, 6, 7, 8, 9],
+  middle: [10, 11, 12, 13, 14],
+  ring: [15, 16, 17, 18, 19],
+  pinky: [20, 21, 22, 23, 24]
+};
+
+function jointMatrices({ curl = false, finger = 'index' } = {}) {
+  const values = [];
+  const chain = fingerRanges[finger];
+  for (let i = 0; i < 25; i++) {
+    let x = 0, y = 1.5, z = -.08;
+    if (i >= 5 && i <= 9) { x = 0; z = -.08 - (i - 5) * .03; }
+    if (i >= 10 && i <= 14) { x = .02; z = -.085 - (i - 10) * .03; }
+    if (i >= 15 && i <= 19) { x = .04; z = -.075 - (i - 15) * .03; }
+    if (i >= 20 && i <= 24) { x = .06; z = -.06 - (i - 20) * .03; }
+    if (i >= 1 && i <= 4) { x = -.04; z = -.02 - (i - 1) * .025; }
+    if (curl && chain.slice(1).includes(i)) {
+      const amount = chain.indexOf(i);
+      y = 1.5 - amount * .035;
+      z += .015;
+    }
+    const matrix = new THREE.Matrix4().makeTranslation(x, y, z);
+    values.push(matrix);
+  }
+  return values;
+}
+
+test('every tracked finger joint rotates its matching avatar finger bone on both hands', () => {
+  for (const side of ['L', 'R']) {
+    const model = makeHandModel(side);
+    const hand = createAvatarHand(THREE, model.root, model.lookup, side, model.wrist);
+    assert.ok(hand, `${side} avatar hand was created`);
+
+    const pose = (curl, finger, extra = {}) => ({
+      position: new THREE.Vector3(0, 1.5, 0),
+      orientation: new THREE.Quaternion(),
+      handBasis: new THREE.Quaternion(),
+      tracked: { worldMatrices: jointMatrices({ curl, finger }), name: side === 'L' ? 'left' : 'right' },
+      ...extra
+    });
+
+    const bones = { thumb: 'Thumb2', index: 'Index2', middle: 'Middle2', ring: 'Ring2', pinky: 'Pinky2' };
+    for (const [finger, base] of Object.entries(bones)) {
+      hand.update(pose(false, finger), true);
+      const open = model.named.get(base + side).quaternion.clone();
+      hand.update(pose(true, finger), true);
+      const curled = model.named.get(base + side).quaternion.clone();
+      const delta = open.angleTo(curled);
+      assert.ok(delta > .05, `${side} ${finger} bone rotated by ${delta}`);
+    }
+    assert.equal(model.mesh.isSkinnedMesh, true);
+    assert.equal(model.mesh.skeleton.bones.length, model.bones.length);
+  }
+});
+
+test('native finger joints keep driving the hand while a prop grip profile is active', () => {
+  const model = makeHandModel('L');
+  const hand = createAvatarHand(THREE, model.root, model.lookup, 'L', model.wrist);
+  const pose = (curl) => ({
+    position: new THREE.Vector3(0, 1.5, 0),
+    orientation: new THREE.Quaternion(),
+    handBasis: new THREE.Quaternion(),
+    preset: 'handle',
+    tracked: { worldMatrices: jointMatrices({ curl, finger: 'index' }), name: 'left' }
+  });
+  hand.update(pose(false), true);
+  const open = model.named.get('Index2L').quaternion.clone();
+  hand.update(pose(true), true);
+  assert.ok(open.angleTo(model.named.get('Index2L').quaternion) > .05);
+});
