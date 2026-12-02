@@ -7,6 +7,7 @@ import { createPullCord } from './bedroom-cord.js';
 import { buildKeyboard } from './bedroom-keyboard.js';
 import { extractFurniture } from './bedroom-furniture.js';
 import { createGarment } from './bedroom-garment.js';
+import { bedroomGripZones } from './bedroom-grips.mjs';
 
 const fixedStep = 1 / 120;
 const v = a => new CANNON.Vec3(...a);
@@ -100,6 +101,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   ];
   for (const { def, object } of [...data.props.map(def => ({ def, object: node(def.id) })), ...movable]) {
     if (!object || !def.shapes.length) continue;
+    if (!def.gripZones) {
+      const zones = bedroomGripZones(def);
+      if (zones) def.gripZones = zones;
+    }
     const pose = poseOf(object);
     const prop = { def, object, pose,
       body: bodyAt(def, pose, def.isKinematic ? types.STATIC : types.DYNAMIC),
