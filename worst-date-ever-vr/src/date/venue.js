@@ -1963,7 +1963,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return state;
   }
 
-  function pickup(id, prop, point, rotation, distance, from = point) {
+  function pickup(id, prop, point, rotation, distance, from = point, wrist = null) {
     if (!prop || prop.broken || prop.owner || holds.has(id) || prop === menuProp && menuReturning) return false;
     prop.owner = id;
     prop.releasedAt = null;
@@ -1974,7 +1974,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       Math.min(...prop.size) < .05 ? 'pinch' : 'wrap';
     const grip = (prop.grip_zones && authoredGrip(THREE, prop.body, prop.grip_zones, point, from, rotation, side)) ||
       (!prop.cloth && objectGrip(THREE, prop.body, shape, point, rotation, side));
-    holds.set(id, { prop, offset, q, distance, grip, start: point.clone() });
+    const hold = { prop, offset, q, distance, grip, start: point.clone() };
+    // A tracked hand seats the prop in its grip, as in the bedroom: it turns
+    // fully into the grip and slides at most a few centimetres toward the
+    // real wrist, and the drawn hand snaps the rest.
+    if (wrist && grip && !distance && !prop.cloth && prop.id !== 'menu') {
+      const seatQ = grip.orientation.clone().invert();
+      const seatOffset = wrist.clone().sub(point).applyQuaternion(rotation.clone().invert())
+        .sub(grip.position.clone().applyQuaternion(seatQ));
+      hold.seat = { offset: offset.clone().add(seatOffset.sub(offset).clampLength(0, .045)), q: seatQ };
+    }
+    holds.set(id, hold);
     if (prop.cloth) {
       prop.pull = 0;
       prop.edge = grip?.zone;
@@ -2132,12 +2142,41 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return false;
   }
 
+  // Props a closed hand can take at `point`: the toast cup during the toast
+  // minigame, otherwise any free, unbroken table prop.
+  function grabbable() {
+    if (failureScreen.visible) return [];
+    const skill = physicalScene.state();
+    if (skill) return skill.action.id === 'toast' && propsById.cup && !propsById.cup.broken ? [propsById.cup] : [];
+    return props.filter(prop => !prop.broken && !prop.owner);
+  }
+
+  function nearestGrabbable(point, radius = .10) {
+    let nearest = null, best = radius;
+    for (const prop of grabbable()) {
+      const distance = gripSurface(THREE, prop.body)(point);
+      if (distance < best) { best = distance; nearest = prop; }
+    }
+    return nearest;
+  }
+
+  // Closed-hand grab: pick up the prop nearest the palm and seat it in its
+  // grip. `from` is where the hand reached from (behind the back of the hand).
+  function grabNear(id, point, rotation, from, wrist, radius = .10) {
+    if (holds.has(id)) return false;
+    return pickup(id, nearestGrabbable(point, radius), point, rotation, 0, from, wrist);
+  }
+
   function move(id, ray, rotation, directPoint) {
     const held = holds.get(id);
     if (!held) {
       const swipe = swipes.get(id);
       if (swipe) handContact(id, ray.ray.at(swipe, new THREE.Vector3()));
       return;
+    }
+    if (held.seat) {
+      held.offset.lerp(held.seat.offset, .25);
+      held.q.slerp(held.seat.q, .25);
     }
     const { prop, offset, q, distance } = held;
     if (prop === menuProp) {
@@ -2249,6 +2288,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     skillConfirm: () => physicalScene.confirm(), skillHelp: () => physicalScene.showTutorial(),
     skillPlaying: () => physicalScene.state()?.stage === 'playing',
     cancelInteraction: () => physicalScene.cancel(), isInteracting: () => Boolean(physicalScene.state()),
+    nearestGrabbable, grabNear,
+    holding: id => Boolean(holds.get(id) && !holds.get(id).distance),
     heldPose(id, pose) {
       const hold = holds.get(id);
       if (!hold || hold.distance) return pose;

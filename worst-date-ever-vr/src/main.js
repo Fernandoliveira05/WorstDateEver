@@ -1394,15 +1394,22 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     for (const side of ['left', 'right']) {
       const hand = handPose.getHand(side);
       const seenHand = trackedHands.get(side);
-      updateHandVisual(side, hand, hand.active ||
-        (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE));
+      // While the hand holds a prop the grip-posed avatar hand is drawn
+      // instead of the raw tracked mesh, as in the bedroom.
+      updateHandVisual(side, hand, !stage.holding?.(side) && (hand.active ||
+        (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE)));
       controllerInput(side, stage, !hand.active);
       const control = controls[side];
       control.marker.visible = false;
+      const grabState = handGrabs.get(side) ?? createHandGrabState();
+      handGrabs.set(side, grabState);
       if (!hand.active) {
+        // Short tracking dropouts keep the prop; a longer gap drops it.
+        if (grabState.holding && updateHandGrab(grabState, { active: false }).release) stage.release(side, false);
         const seen = trackedHands.get(side);
         if (seen !== undefined && elapsed - seen > HAND_TRACKING_GRACE) {
           stage.release(side, false);
+          resetHandGrab(grabState);
           trackedHands.delete(side);
           handPose.resetPinch(side);
           dateKeys.delete(side);
@@ -1411,9 +1418,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         continue;
       }
       trackedHands.set(side, elapsed);
-      const rotation = new THREE.Quaternion().setFromRotationMatrix(hand.wristWorld);
+      // Grips use the hand basis (+X thumb, +Z toward the wrist), the same
+      // convention as controllers and the bedroom.
+      const rotation = trackedHandBasis(THREE, hand) ?? new THREE.Quaternion().setFromRotationMatrix(hand.wristWorld);
       control.avatarPose = { position: hand.wristPosition, orientation: rotation, tracked: hand };
-      const aim = sampleSpace(THREE, scene, rig.object3D, hand.source.targetRaySpace);
+      const aim = hand.source?.targetRaySpace && sampleSpace(THREE, scene, rig.object3D, hand.source.targetRaySpace);
       if (aim) pointRay(THREE, ray, aim);
       else ray.set(hand.pinchPosition, new THREE.Vector3(0,0,-1).applyQuaternion(rotation));
       ray.far = 4.7;
@@ -1421,12 +1430,39 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (menuHit) menuHover ??= menuHit;
       control.menuPoint = menuHit?.point;
       displayRay(control, aim, menuHit?.distance ?? 1.4);
+      const actions = hand.actions ?? {};
+      const palm = palmCenter(hand.wristPosition, new THREE.Vector3().setFromMatrixPosition(hand.worldMatrices[11]));
+      // Thumb and index meet inside a closing fist; that is part of the grab,
+      // not a pinch.
+      const grabbing = Boolean(actions.grab) || grabState.holding;
+      const pinchStart = hand.justPinched && !grabbing;
       const nativeSelect = controllerButtons?.read(hand.source)[0] ?? false;
-      const menuSelected = (hand.justPinched || (nativeSelect && !control.handSelect)) && activateXrMenu(menuHit);
+      const menuSelected = (pinchStart || (nativeSelect && !control.handSelect)) && activateXrMenu(menuHit);
       control.handSelect = nativeSelect;
-      if (!menuSelected && hand.justPinched && !dateKeys.has(side))
+      // Pinch: buttons, cards, lids, doors and far props along the ray.
+      if (!menuSelected && pinchStart && !dateKeys.has(side) && !stage.holding?.(side))
         stage.press(side, ray, rotation, hand.pinchPosition, false, hand.wristPosition);
-      if (hand.pinched) stage.move(side, ray, rotation, hand.pinchPosition);
+      // Closed hand: take the prop under the palm.
+      const grabStep = updateHandGrab(grabState, {
+        active: true, closed: Boolean(actions.grab), open: Boolean(actions.open), palm, now: elapsed,
+        findTarget: menuSelected || dateKeys.has(side) || stage.holding?.(side) ? null :
+          () => stage.nearestGrabbable?.(palm, HAND_GRAB.palmRadius)
+      });
+      if (grabStep.grab && !stage.grabNear(side, palm, rotation, approachPoint(palm, rotation, side), hand.wristPosition))
+        resetHandGrab(grabState);
+      if (grabStep.release) stage.release(side);
+      // A prop picked up by a pinch that then closes into a fist stays held
+      // while the hand is closed, and drops when it opens.
+      else if (!grabState.holding && actions.grab && stage.holding?.(side)) {
+        grabState.holding = true;
+        grabState.closed = true;
+        grabState.adopted = true;
+      }
+      if (!grabState.holding) grabState.adopted = false;
+      // An adopted pinch hold keeps following the pinch point it was taken
+      // with, so the prop does not jump to the palm.
+      if (grabState.holding) stage.move(side, ray, rotation, grabState.adopted ? hand.pinchPosition : palm);
+      else if (hand.pinched) stage.move(side, ray, rotation, hand.pinchPosition);
       else {
         stage.release(side);
         if (!dateKeys.has(side) && stage.poke(hand.indexTipWorld)) dateKeys.add(side);
@@ -1634,7 +1670,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (!pose) continue;
       const id = pose.tracked ? side : 'controller-' + side;
       const gesture = side === 'right' && elapsed < middleFingerUntil ? 'middle_finger' : null;
-      poses[side] = venue ? venue.heldPose(id, { ...pose, gesture }) :
+      // A tracked hand holding a date prop is drawn like a controller hand,
+      // snapped to the prop's grip.
+      poses[side] = venue ? venue.heldPose(id, pose.tracked && venue.holding?.(id) ?
+        { ...pose, tracked: null, squeeze: 1, gesture } : { ...pose, gesture }) :
         scenePhysics.handOnObject(id, pose);
       // A tracked hand holding a prop is drawn like a controller hand: the
       // grip preset curls the fingers around the prop's edge or handle.

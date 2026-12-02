@@ -1,0 +1,22 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Heavy sources that are not part of the runtime build.
+unity
+downloads
+docs
+tests
+assets/tripo
+assets/sourcing
+assets/evidence
+assets/hand-qa/*
+!assets/hand-qa/candidates
+!assets/hand-qa/candidates/**
+
+*.log
+.DS_Store

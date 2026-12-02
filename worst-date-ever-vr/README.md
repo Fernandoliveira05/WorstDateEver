@@ -54,6 +54,27 @@ npm run date:voice
 
 Keep that terminal open, then run `npm run dev` in a second terminal. Vite proxies `/v1` and its WebSocket upgrade to the date service on port `8787`. Check `http://localhost:5173/health`: `{"ok":true}` means the provider is configured. The first press of **Falar livremente** records consent; press it again to start and once more to send. The key must stay server-side and must never use a `VITE_` prefix.
 
+### Docker Compose (game + voice + ngrok)
+
+One command runs the production build, the date voice service, and the public tunnel:
+
+```sh
+docker compose up -d --build
+docker compose ps
+```
+
+Set `NGROK_AUTHTOKEN` and `NGROK_DOMAIN` in `.env` first; Compose reads that file for the tunnel and injects it into the voice container at runtime, so the key is never baked into the image. The stack serves:
+
+| URL | What |
+| --- | --- |
+| `http://localhost:5173` | Game (Vite preview of `dist/`) |
+| `http://localhost:4188` | Same game, kept for existing bookmarks/cloudflared |
+| `http://localhost:8787/health` | Voice service directly |
+| `http://localhost:4040` | ngrok dashboard |
+| `https://<NGROK_DOMAIN>` | Public HTTPS URL for Quest Browser |
+
+`/v1` and `/health` are proxied from the game container to the `voice` service. Stop the stack with `docker compose down`; rebuild after source changes with `docker compose up -d --build`.
+
 ## Browser scene assets
 
 - `public/assets/bedroom/scene.glb.gz` and `scene.json` contain the exported models, materials, colliders, and motion paths. Artwork and character models are included locally beside them.

@@ -1,0 +1,69 @@
+name: worst-date-ever-vr
+
+# Both Node services share one image; only the command differs.
+x-game-image: &game-image
+  build:
+    context: .
+  image: worst-date-ever-vr:local
+
+services:
+  # Date voice service: Gemini dialogue + speech, plus the WebSocket rail.
+  voice:
+    <<: *game-image
+    command: ["node", "server/start.mjs"]
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      # The server runs inside the container, not on the host loopback.
+      DATE_HOST: 0.0.0.0
+      DATE_PORT: "8787"
+      # Local ports plus the public tunnels. Keep this in sync with the ngrok
+      # domain below so browser calls and the WebSocket upgrade are accepted.
+      DATE_ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4188,http://127.0.0.1:4188,https://canon-neuter-venture.ngrok-free.dev,https://${NGROK_DOMAIN:-giving-thankfully-bear.ngrok-free.app}"
+    ports:
+      - "8787:8787"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  # Static build served by Vite preview, proxying /v1 and /health to voice.
+  app:
+    <<: *game-image
+    command: ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "5173", "--strictPort"]
+    environment:
+      NODE_ENV: production
+      DATE_SERVER_URL: http://voice:8787
+      APP_ALLOWED_HOSTS: "localhost,127.0.0.1,.ngrok-free.app,.ngrok-free.dev,.trycloudflare.com"
+    ports:
+      # 5173 is the canonical local URL; 4188 is kept so existing bookmarks and
+      # the already-running cloudflared tunnel keep working.
+      - "5173:5173"
+      - "4188:5173"
+    depends_on:
+      voice:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  # Public HTTPS URL for the Quest browser. Requires NGROK_AUTHTOKEN in .env.
+  ngrok:
+    image: ngrok/ngrok:latest
+    command: ["http", "app:5173", "--url=https://${NGROK_DOMAIN:-giving-thankfully-bear.ngrok-free.app}", "--log=stdout"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?add NGROK_AUTHTOKEN to .env}
+    ports:
+      - "4040:4040"
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
