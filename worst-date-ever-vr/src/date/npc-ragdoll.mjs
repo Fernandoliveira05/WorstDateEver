@@ -417,7 +417,7 @@ export function createRagdollRig(THREE, {
     hTorque: new CANNON.Vec3()
   };
 
-  function handleCollision(rig, entry, { body: other }) {
+  function handleCollision(rig, entry, { body: other, contact }) {
     if (!other || other.userData?.ragdollRig === rig) return;
     const prop = other.userData?.prop;
     const hand = other.userData?.hand;
@@ -425,9 +425,7 @@ export function createRagdollRig(THREE, {
     if (prop && (prop.owner || prop.broken || prop.cloth || prop.releasedAt == null ||
         !(world.time <= prop.npcImpactUntil))) return;
     const now = world.time;
-    const speed = Math.abs(other.velocity.dot(
-      vec3(entry.body.position.x - other.position.x, entry.body.position.y - other.position.y,
-        entry.body.position.z - other.position.z).unit())) || other.velocity.length();
+    const speed = contact.getImpactVelocityAlongNormal();
     if (speed < .7) return;
     const otherMass = other.mass || 1;
     const reduced = (entry.body.mass * otherMass) / (entry.body.mass + otherMass);
@@ -436,10 +434,9 @@ export function createRagdollRig(THREE, {
     const key = entry.key + '|' + (prop?.id ?? hand) + '|' + Math.floor(now / .18);
     if (rig.lastCollisionKey === key) return;
     rig.lastCollisionKey = key;
-    const point = other.position.clone();
-    const relative = other.velocity.vsub(entry.body.velocity);
-    const direction = relative.length() > .01 ? relative.unit() :
-      entry.body.position.vsub(other.position).unit();
+    const onFirstBody = contact.bi === entry.body;
+    const point = entry.body.position.vadd(onFirstBody ? contact.ri : contact.rj);
+    const direction = onFirstBody ? contact.ni.negate() : contact.ni.clone();
     applyPhysicalImpact(rig, entry, impulse, point, prop ? 'object' : 'hand',
       prop?.body?.mass ?? otherMass, other, direction);
   }
@@ -650,7 +647,7 @@ export function createRagdollRig(THREE, {
       state.instability += (excess * 3.2 + pelvisSpeed * .22 +
         (state.state === 'staggering' ? .18 : 0)) * dt;
       state.instability = Math.max(0, state.instability - dt * (excess > 0 ? .05 : .32));
-      if (state.instability > RAGDOLL_LIMITS.instabilityRagdoll) enterState('ragdoll');
+      // Balance error alone cannot turn sustained pressure into a knockdown.
     }
     state.smoothFastest = state.smoothFastest == null ? fastest :
       state.smoothFastest * .93 + fastest * .07;

@@ -175,6 +175,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   document.addEventListener('pointerdown', sound.unlock, { once: true, capture: true });
   let lastImpact = -Infinity;
   let lastLampTouch = -Infinity;
+  let lastBuzzLevel = -1;
   const look = camera.components['look-controls'];
   let narrationUntil = 0;
   let elapsed = 0;
@@ -376,10 +377,12 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   let lastCorridorLatch = -Infinity;
-  function tryCorridorLatch(handle) {
-    if (elapsed - lastCorridorLatch < .35) return;
+  function tryCorridorLatch(handle, side) {
+    if (elapsed - lastCorridorLatch < .5) return;
     lastCorridorLatch = elapsed;
-    propEvent('latch', handle.getWorldPosition(new THREE.Vector3()));
+    handle.userData.corridorDoor?.rattle();
+    propEvent('locked-rattle', handle.getWorldPosition(new THREE.Vector3()));
+    haptic(side, .16);
     show('Está trancada.', 2);
   }
 
@@ -394,7 +397,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       sound.play(false, Math.min(.22, value * .027));
       show('Quebrou bem no meio.');
     }
-    if (kind === 'phone-impact' && elapsed - lastImpact > .3) {
+    if (kind === 'prop-impact' && elapsed - lastImpact > .3) {
       lastImpact = elapsed;
       sound.play(false, Math.min(.22, value * .039));
     }
@@ -413,6 +416,12 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const offset = value.sub(eye.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
       sound.latch(offset);
+    }
+    if (kind === 'locked-rattle') {
+      const eye = viewer();
+      const offset = value.sub(eye.getWorldPosition(new THREE.Vector3()));
+      offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
+      sound.lockedRattle(offset);
     }
     if (kind === 'door-locked') show('A porta só abre à noite.');
     if (kind === 'door') {
@@ -712,7 +721,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (lockedDoorSide) {
       const head = viewer().getWorldPosition(new THREE.Vector3());
       if (!upgrade.corridorContains(head) || !scenePhysics.canReachPoint(ray.ray.origin, hit.point)) return false;
-      tryCorridorLatch(hit.object);
+      tryCorridorLatch(hit.object, id);
       return true;
     }
     if (roomAction) { roomAction(); return true; }
@@ -1007,7 +1016,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const current = grip.contact;
       let doorContact;
       if (control.contactPoint && !scenePhysics.hand.has(id)) {
-        const touched = contactBedroom(control.contactPoint, current, control.contactTime, .035);
+        const touched = contactBedroom(control.contactPoint, current, control.contactTime, .035, false, 0, id);
         doorContact = scenePhysics.pushDoor(current, control.doorPoint ?? control.contactPoint, .042, Boolean(control.doorPoint));
         if (touched && !doorContact && !control.avatarPose.anchored)
           control.avatarPose.position = grip.position.clone().add(touched.sub(current));
@@ -1154,7 +1163,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return false;
   }
 
-  function contactBedroom(from, to, previousTime, radius, fingertip = false, minPropSpeed = 0) {
+  function contactBedroom(from, to, previousTime, radius, fingertip = false, minPropSpeed = 0, side = 'right') {
     if (from.distanceToSquared(to) > .12 * .12) return null;
     const seconds = elapsed - previousTime;
     scenePhysics.hitCord(from, to, seconds);
@@ -1165,7 +1174,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const action = upgrade.shop.touch(from, to, elapsed);
       if (action) shopAction(action);
       const handle = upgrade.touchLockedDoor(from, to);
-      if (handle) tryCorridorLatch(handle);
+      if (handle) tryCorridorLatch(handle, side);
     }
     if (upgrade.bedside.touchesSwitch(from, to)) toggleBedsideLamp();
     const curtainForce = THREE.MathUtils.clamp((to.z - from.z) * 3.2, -.11, .11);
@@ -1323,6 +1332,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         !scenePhysics.hand.has(side);
       // Closing the hand around an object grabs it. The pinch is reserved for
       // menus, the phone screen and teleport, so it no longer picks up props.
+      const closingGrab = Boolean(actions.grab) && !grabState.closed;
       const grabStep = updateHandGrab(grabState, {
         active: true,
         closed: Boolean(actions.grab),
@@ -1336,6 +1346,12 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           { contact: grabPalm, from: approachPoint(grabPalm, orientation, side), wrist: wristPosition })) resetHandGrab(grabState);
       } else if (grabStep.hold && scenePhysics.hand.has(side)) {
         scenePhysics.updateGrab(side, grabStep.hold, orientation);
+      }
+      if (!grabStep.grab && !grabStep.hold && closingGrab) {
+        // A closed hand around a corridor knob rattles it even though the knob
+        // is part of the animated door rather than a loose physics prop.
+        const knob = upgrade.nearestLockedKnob?.(grabPalm, .115);
+        if (knob) tryCorridorLatch(knob, side);
       }
       if (grabStep.release) finish(side, false);
       if (actions.justOpen && !webHand.pinched && scenePhysics.hand.has(side))
@@ -1376,7 +1392,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (!webHand.pinched && !scenePhysics.hand.has(side)) {
         samplePhoneTip(side, indexTipWorld);
         if (was) {
-          fingertipContact = contactBedroom(was.point, indexTipWorld, was.time, .014, true, HAND_GRAB.reachSpeed);
+          fingertipContact = contactBedroom(was.point, indexTipWorld, was.time, .014, true, HAND_GRAB.reachSpeed, side);
           const monitorDepth = monitorContact(indexTipWorld);
           if (monitorDepth !== null && monitorDepth < .018 && monitorDepth > -.025) {
             const previousDepth = monitorContact(was.point);
@@ -1391,7 +1407,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const palm = wristPosition.clone().lerp(middle, .72);
       let doorPalm, doorTip;
       if (was && !scenePhysics.hand.has(side)) {
-        const palmContact = contactBedroom(was.palm, palm, was.time, .039, false, HAND_GRAB.reachSpeed);
+        const palmContact = contactBedroom(was.palm, palm, was.time, .039, false, HAND_GRAB.reachSpeed, side);
         doorPalm = scenePhysics.pushDoor(palm, was.doorPalm ?? was.palm, .046, Boolean(was.doorPalm));
         if (!doorPalm && !webHand.pinched)
           doorTip = scenePhysics.pushDoor(indexTipWorld, was.doorTip ?? was.point, .028, Boolean(was.doorTip));
@@ -1730,6 +1746,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (scenery.time !== requestedTime && !upgrade.corridorContains(position)) applyRoomTime(position);
     if (upgrade.tick(delta, elapsed, phase === 'intro' && !scenePhysics.props.get(data.phone.id)?.held, position, scenePhysics.doorBlocks))
       sound.creatureSting(scenery.reduced);
+    const lampLevel = upgrade.lampLevel;
+    if (Math.abs(lampLevel - lastBuzzLevel) > .02) {
+      lastBuzzLevel = lampLevel;
+      sound.buzz(lampLevel);
+    }
     wardrobe.tick(delta);
     if (mirror) {
       mirrorTilt = THREE.MathUtils.damp(mirrorTilt, 0, 6, delta);
@@ -2140,7 +2161,7 @@ function echoRoomSound(context, source, amount) {
 }
 
 function makeBedroomSound() {
-  let context, roomGain, hallGain, noise;
+  let context, roomGain, hallGain, noise, buzzGain;
   let roomActive = true, inCorridor = false, echo = 0;
 
   function noiseSource() {
@@ -2196,6 +2217,17 @@ function makeBedroomSound() {
     drone.connect(droneLevel);
     overtones.connect(droneLevel);
     droneLevel.connect(hallGain);
+    // Faint electrical hum under the corridor lamps.
+    buzzGain = context.createGain();
+    buzzGain.gain.value = 0;
+    const buzz = context.createOscillator();
+    buzz.type = 'sawtooth';
+    buzz.frequency.value = 120;
+    const buzzFilter = context.createBiquadFilter();
+    buzzFilter.type = 'lowpass';
+    buzzFilter.frequency.value = 360;
+    buzz.connect(buzzFilter).connect(buzzGain).connect(hallGain);
+    buzz.start();
     air.connect(low).connect(hallGain).connect(context.destination);
     drone.start();
     overtones.start();
@@ -2214,6 +2246,11 @@ function makeBedroomSound() {
       if (context.state === 'suspended') context.resume().catch(() => {});
     },
     setRoomActive, setCorridor, setEcho(value) { echo = value; },
+    buzz(level) {
+      if (!buzzGain || context?.state !== 'running') return;
+      buzzGain.gain.setTargetAtTime(.018 * THREE.MathUtils.clamp(level ?? 0, 0, 1),
+        context.currentTime, .06);
+    },
     latch(offset) {
       if (context?.state !== 'running') return;
       const now = context.currentTime;
@@ -2244,6 +2281,56 @@ function makeBedroomSound() {
       lever.start(now + .018);
       lever.stop(now + .11);
       lever.onended = () => { noise.disconnect(); filter.disconnect(); snap.disconnect(); lever.disconnect(); tail.disconnect(); pan.disconnect(); };
+    },
+    lockedRattle(offset) {
+      if (context?.state !== 'running') return;
+      const now = context.currentTime;
+      const distance = offset.length();
+      const pan = context.createStereoPanner();
+      pan.pan.value = THREE.MathUtils.clamp(offset.x / Math.max(.1, distance), -.8, .8);
+      const volume = .38 / (1 + distance * .6);
+      pan.connect(context.destination);
+      const thud = context.createOscillator();
+      const thudGain = context.createGain();
+      thud.type = 'triangle';
+      thud.frequency.setValueAtTime(118, now);
+      thud.frequency.exponentialRampToValueAtTime(58, now + .13);
+      thudGain.gain.setValueAtTime(volume * .5, now);
+      thudGain.gain.exponentialRampToValueAtTime(.001, now + .15);
+      thud.connect(thudGain).connect(pan);
+      thud.start(now);
+      thud.stop(now + .16);
+      const sources = [];
+      [0, .055, .115, .17].forEach((delay, index) => {
+        const source = noiseSource();
+        const filter = context.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1850 + index * 260;
+        filter.Q.value = 1.35;
+        const gain = context.createGain();
+        const start = now + delay;
+        gain.gain.setValueAtTime(volume * (.44 - index * .07), start);
+        gain.gain.exponentialRampToValueAtTime(.001, start + .07);
+        source.connect(filter).connect(gain).connect(pan);
+        source.start(start);
+        source.stop(start + .075);
+        sources.push(source, filter, gain);
+      });
+      const ring = context.createOscillator();
+      const ringGain = context.createGain();
+      ring.type = 'sine';
+      ring.frequency.setValueAtTime(420, now + .02);
+      ring.frequency.exponentialRampToValueAtTime(355, now + .19);
+      ringGain.gain.setValueAtTime(volume * .07, now + .02);
+      ringGain.gain.exponentialRampToValueAtTime(.001, now + .2);
+      ring.connect(ringGain).connect(pan);
+      ring.start(now + .02);
+      ring.stop(now + .21);
+      setTimeout(() => {
+        thud.disconnect(); thudGain.disconnect(); ring.disconnect(); ringGain.disconnect();
+        for (const node of sources) node.disconnect();
+        pan.disconnect();
+      }, 420);
     },
     eat(reduced) {
       playEatSound(context, new THREE.Vector3(0, -.09, -.08), { reduced });

@@ -1,5 +1,5 @@
 import * as CANNON from 'cannon-es';
-import { createPhysicsWorld, makeKinematic, releaseDynamic } from './physics-world.mjs';
+import { createPhysicsWorld, driveHeldBody, releaseDynamic } from './physics-world.mjs';
 import { softMaterial } from './bedroom-soft-materials.js';
 import { createSolidContact } from './bedroom-solid-contact.js';
 import { authoredGrip, objectGrip, gripSurface, twoHandPose } from './grip-pose.mjs';
@@ -192,9 +192,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     prop.body.sleepSpeedLimit = .14;
     prop.body.sleepTimeLimit = .45;
     props.set(def.id, prop);
-    if (def.id === data.phone.id) prop.body.addEventListener('collide', ({ contact }) => {
+    prop.body.addEventListener('collide', ({ contact }) => {
       const speed = Math.abs(contact.getImpactVelocityAlongNormal());
-      if (speed > .85) event('phone-impact', speed);
+      if (speed > .85 && (prop.held || def.id === data.phone.id)) event('prop-impact', speed);
     });
     object.traverse(child => { if (child.isMesh) child.userData.prop = prop; });
     if (def.name === 'Teclado') {
@@ -537,7 +537,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         member.body.wakeUp();
       }
     }
-    if (!prop.pull) makeKinematic(prop.body);
+    if (!prop.pull) releaseDynamic(prop.body);
     return true;
   }
 
@@ -946,15 +946,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         const current = new THREE.Quaternion().copy(prop.body.quaternion);
         ideal.copy(current.rotateTowards(ideal, fixedStep * 12 / Math.sqrt(prop.def.mass)));
       }
-      const excluded = new Set([prop.body, ...(prop.soft?.parts.map(part => part.body) ?? [])]);
-      const { next, rotation: desired } = contacts.motion(prop.body, target, ideal, excluded);
-      const to = (current, next) => (next - current) / fixedStep;
-      prop.body.velocity.set(to(prop.body.position.x, next.x), to(prop.body.position.y, next.y), to(prop.body.position.z, next.z));
-      const maxSpeed = prop.def.heavy ? 9 / prop.def.mass : 5.5;
-      if (prop.body.velocity.length() > maxSpeed)
-        prop.body.velocity.scale(maxSpeed / prop.body.velocity.length(), prop.body.velocity);
-      prop.body.angularVelocity.setZero();
-      prop.body.quaternion.set(desired.x, desired.y, desired.z, desired.w);
+      driveHeldBody(prop.body, target, ideal, world.contacts, prop.def.heavy ? 9 / prop.def.mass : 5.5);
       prop.throw.scale(.69, prop.throw);
       prop.throw.vadd(prop.body.velocity.scale(.31), prop.throw);
     }
@@ -1029,6 +1021,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     world.step(fixedStep);
     for (const prop of props.values()) {
       if (!prop.active) continue;
+      if (prop.keyboardImpact || prop.willBreak) {
+        while (prop.held) release(prop.held, false);
+      }
       if (prop.keyboardImpact) {
         splitKeyboard(prop);
         continue;

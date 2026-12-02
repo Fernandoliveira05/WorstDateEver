@@ -211,3 +211,24 @@ test('only a recent player release can wake an animated NPC with a prop', () => 
   assert.equal(system.rigs.size, 1, 'swept incoming throw');
   system.dispose();
 });
+
+test('only an incoming strike along the contact normal crosses the fall threshold', () => {
+  for (const sign of [-1, 1]) {
+    const { rig } = makeRig();
+    const torso = rig.byKey.get('chest').body;
+    const hand = new CANNON.Body({ mass: 5 });
+    hand.userData = { hand: 'right' };
+    const contact = new CANNON.ContactEquation(hand, torso);
+    contact.ni.set(sign, 0, 0);
+    const strike = (x, y) => {
+      hand.velocity.set(x * sign, y, 0);
+      torso.dispatchEvent({ type: 'collide', body: hand, contact });
+    };
+    strike(-8, 0);
+    strike(0, 8);
+    strike(.15, 0);
+    assert.equal(rig.lastImpact, null);
+    strike(8, 0);
+    assert.equal(rig.state, 'ragdoll');
+  }
+});

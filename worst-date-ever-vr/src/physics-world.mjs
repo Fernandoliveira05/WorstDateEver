@@ -137,6 +137,28 @@ export function moveKinematic(body, position, quaternion, deltaSeconds) {
   }
 }
 
+// Drive velocity before the solver step. Contact normals remove motion into
+// an existing obstacle while allowing the grip to slide along or withdraw.
+export function driveHeldBody(body, position, rotation, contacts, maxSpeed = 5.5) {
+  body.velocity.set((position.x - body.position.x) * 32,
+    (position.y - body.position.y) * 32, (position.z - body.position.z) * 32);
+  const speed = body.velocity.length();
+  if (speed > maxSpeed) body.velocity.scale(maxSpeed / speed, body.velocity);
+  for (const hit of contacts) {
+    const sign = hit.bi === body ? 1 : hit.bj === body ? -1 : 0;
+    if (!sign || !hit.enabled) continue;
+    const inward = body.velocity.dot(hit.ni);
+    if (inward * sign > 0) body.velocity.addScaledVector(-inward, hit.ni, body.velocity);
+  }
+  body.quaternion.conjugate(inversePrevious);
+  targetQuaternion.copy(rotation).mult(inversePrevious, deltaQuaternion);
+  const q = deltaQuaternion;
+  const sin = Math.hypot(q.x, q.y, q.z);
+  const gain = sin ? Math.sign(q.w || 1) * Math.min(14, 64 * Math.atan2(sin, Math.abs(q.w))) / sin : 0;
+  body.angularVelocity.set(q.x * gain, q.y * gain, q.z * gain);
+  body.wakeUp();
+}
+
 export function stepPhysics(world, deltaSeconds) {
   if (!(deltaSeconds > 0)) { return; }
   world.step(PHYSICS_STEP, Math.min(deltaSeconds, 0.05), MAX_SUB_STEPS);

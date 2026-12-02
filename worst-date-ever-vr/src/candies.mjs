@@ -53,13 +53,23 @@ export function candyMoment(id, playerSaid, npcSaid) {
   return null;
 }
 
+// Per-candy darkness applied to the venue.  Paçoca is the nightmare extreme;
+// the other effects are dark too but keep a little more of their colour.
+export const CANDY_DARKNESS = Object.freeze({
+  pacoca: 1,
+  tamarindo: .85,
+  morango: .80,
+  hortela: .82
+});
+
 export function candyAtmosphere(id, reduced = false) {
   const strength = reduced ? .32 : 1;
   return {
     amber: id === 'pacoca' ? strength : 0,
     rose: id === 'morango' ? strength : 0,
     clarity: id === 'hortela' ? strength : 0,
-    echo: id === 'tamarindo' ? .24 * strength : 0
+    echo: id === 'tamarindo' ? .24 * strength : 0,
+    darkness: (CANDY_DARKNESS[id] ?? 0) * strength
   };
 }
 

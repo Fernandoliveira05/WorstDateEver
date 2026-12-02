@@ -10,7 +10,7 @@ import { createNpcAnimation } from './npc-animation.js';
 import { createSeatPose } from './seat-ik.js';
 import * as CANNON from 'cannon-es';
 import { fitCharacter } from '../bedroom-scenery.js';
-import { createPhysicsWorld, makeKinematic, releaseDynamic } from '../physics-world.mjs';
+import { createPhysicsWorld, driveHeldBody, makeKinematic, releaseDynamic } from '../physics-world.mjs';
 import layout from '../../content/shared/venue-layout.json';
 import { objectGroup } from '../scene-objects.js';
 import { INTERACTION_STYLE, arcSlots, cardWidth, cardCorners, gazeShowsMenu } from './interaction-arc.mjs';
@@ -844,8 +844,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     debug: typeof location !== 'undefined' && /ragdoll/i.test(
       new URLSearchParams(location.search).get('debug') ?? '')
   });
+  let candyGlimpseAllowed = true;
   const candyEffects = createCandyEffects(THREE, { group, camera, actors, date, candy,
-    reduced: reducedEffects() });
+    reduced: reducedEffects(), canGlimpse: () => candyGlimpseAllowed });
   let interactionMenu = 'root';
   let interactionCategory = null;
   // Animated every tick, so they live outside the frozen/batched architecture.
@@ -1104,6 +1105,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   const impacts = createVenueImpacts(THREE, { world, parent: tableProps, sound: audioCue, defaultSurface: floorSurface,
     broken(prop) {
+      holds.delete(prop.owner);
+      prop.owner = null;
       physicalScene.removeTableware(prop.id);
       if (prop.restock) prop.restockAt = world.time + 8;
     }
@@ -1648,6 +1651,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // The headset presents at 72 Hz, so simulate at that cadence instead of
     // oversampling at 90 Hz. Three substeps cover a slow frame; the director's
     // clock is already clamped by the caller.
+    for (const held of holds.values()) {
+      if (!held.target) continue;
+      driveHeldBody(held.prop.body, held.target, held.rotation, world.contacts);
+      held.speed = new THREE.Vector3().copy(held.prop.body.velocity);
+    }
     world.step(1 / 72, worldDt, 3);
     impacts.update(worldDt);
     for (const prop of props) {
@@ -1667,6 +1675,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     crumbs.tick(dt);
     physicalScene.tick(dt, view);
     npcPhysics.commit(worldDt);
+    candyGlimpseAllowed = !qteActive && !physicalScene.state() &&
+      !(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
     candyEffects.tick(dt);
     animateMenu(dt);
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
@@ -2101,7 +2111,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       prop.pull = 0;
       prop.edge = grip?.zone;
       prop.clothAnchor = grip?.anchor;
-    } else makeKinematic(prop.body);
+    } else if (prop === menuProp) makeKinematic(prop.body);
+    else releaseDynamic(prop.body);
     if (prop.id === 'menu') {
       menuState.held = true;
       prop.body.velocity.setZero();
@@ -2312,19 +2323,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       return;
     }
     const target = point.add(offset.clone().applyQuaternion(rotation));
-    const old = new THREE.Vector3().copy(prop.body.position);
-    // Keep the plate and mug above the solid table while they are held.
-    for (const { position: [x, y, z], size: [w, h, depth] } of solids) {
-      if (Math.abs(target.x - x) < w / 2 + prop.size[0] / 2 &&
-        Math.abs(target.z - z) < depth / 2 + prop.size[2] / 2 &&
-        old.y >= y + h / 2 && target.y < y + h / 2 - (prop.bottom ?? -prop.size[1] / 2))
-        target.y = y + h / 2 - (prop.bottom ?? -prop.size[1] / 2) + .001;
-    }
-    prop.body.position.copy(target);
-    const velocity = target.clone().sub(old).multiplyScalar(1 / Math.max(.008, tickSeconds)).clampLength(0, 7);
-    held.speed = held.speed ? held.speed.lerp(velocity, .65) : velocity;
-    prop.body.quaternion.copy(rotation.clone().multiply(q));
-    prop.body.aabbNeedsUpdate = true;
+    held.target = target;
+    held.rotation = rotation.clone().multiply(q);
   }
 
   function release(id, throwIt = true) {

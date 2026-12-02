@@ -1,17 +1,16 @@
-import { fitSourced } from './date/sourced.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { applySurfaceTexture } from './bedroom-style.js';
 import { addBedroomProps } from './bedroom-props.js';
 import { createFrameArt } from './bedroom-frame-art.js';
 import { buildCandyShop } from './corridor-candy-shop.js';
-import { buildCorridorCreature } from './corridor-creature-model.js';
+import { buildCorridorShell } from './corridor-shell.js';
+import { CORRIDOR, corridorContains, atCandyMachine } from './corridor-layout.js';
+import { buildCorridorCreature, loadCorridorMonster } from './corridor-creature-model.js';
 import { buildNightstandAccessories } from './bedroom-nightstand.js';
 import { creatureMotion } from './corridor-creature.mjs';
 import { crossesButtonFace } from './scene-objects.js';
 
 const corridorX = -1.55;
-const corridorEnd = -11.68;
-const hallZ = 5.04;
 const phonePosition = [.20, .944, -1.70];
 const oldLamp = /^room_(Paint-(AB824A|F0E3CC|9C544A|24262B)|Surface-Weave-F7F2E7|clay|sage)/;
 const oldStand = /^room_Paint-(3B404A|80A694|24262B)/;
@@ -192,88 +191,21 @@ export function upgradeBedroom(THREE, root, original, node, imported = {}) {
     return material;
   }
 
-  const walls = interior(0x655c50), ceiling = interior(0x393631);
-  const floor = interior(0x50443a), trim = interior(0x3c3027);
-  const darkDoor = interior(0x3b332c), inset = interior(0x2d2826), iron = interior(0x78664e, .83);
-  const coldGlass = interior(0x435452, .54);
-  function solid(size, position, material) {
-    box(corridor, size, position, material);
-    data.colliders.push({
-      position, rotation: [0, 0, 0, 1],
-      shape: { size, position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .57, bounce: .035 }
-    });
-  }
-
-  // The original room boards end at z=3.40. Join the corridor floor there
-  // after removing the exported corridor slab above.
-  solid([1.49, .15, 2.34], [corridorX, -.075, 4.57], floor);
-  solid([1.49, .13, 2.40], [corridorX, 2.48, 4.54], ceiling);
-  solid([.14, 2.47, 2.40], [-.81, 1.20, 4.54], walls);
-  solid([.14, 2.47, .96], [-2.29, 1.20, 3.82], walls);
-  solid([1.54, 2.47, .12], [corridorX, 1.20, 5.76], walls);
-  // The short jamb in the old export still provides doorway collision.
-  box(corridor, [.176, 2.725, 1.09], [-2.08, 1.36, 3.89], walls);
-
-  // Light leaking around the bend gives the player a visual cue from the bedroom.
-  const cornerLight = interior(0x8b6945, .17);
-  box(corridor, [.29, .008, .018], [-2.07, .006, 5.62], cornerLight);
-  box(corridor, [.021, .88, .011], [-2.23, .56, 5.67], interior(0x69533d, .29));
-
-  const length = -2.29 - corridorEnd, center = (corridorEnd - 2.29) / 2;
-  const lockedHandles = [];
-  solid([length, .15, 1.47], [center, -.075, hallZ], floor);
-  solid([length, .13, 1.47], [center, 2.48, hallZ], ceiling);
-  for (const side of [-1, 1]) {
-    const wallZ = hallZ + .735 * side;
-    const doorZ = hallZ + .657 * side;
-    solid([length, 2.47, .14], [center, 1.2, wallZ], walls);
-    box(corridor, [length, .105, .10], [center, .055, doorZ], trim);
-    const doors = [-3.82, -5.80, -7.85, -9.62];
-    for (const [index, x] of doors.entries()) {
-      const xOffset = x - (side < 0 ? .35 : 0);
-      box(corridor, [.93, 2.18, .057], [xOffset, 1.091, doorZ - side * .014], trim);
-      const leaf = new THREE.Group();
-      leaf.position.set(xOffset, 1.028, doorZ - side * .044);
-      if (index === 2 && side === 1) leaf.rotation.y = -.14;
-      corridor.add(leaf);
-      const door = fitSourced(THREE, imported['wood-panel-door'], [.81, 2.03, .105], [0, 0, 0],
-        [0, -side * Math.PI / 2, 0]);
-      if (door) {
-        const finish = interior(0x473b36, .96);
-        door.traverse(mesh => {
-          if (!mesh.isMesh) return;
-          mesh.layers.enable(27);
-          if (/^handle(?:_|$)/i.test(mesh.name)) mesh.visible = false;
-          finish.map ??= mesh.material.map;
-          mesh.material = finish;
-        });
-        leaf.add(door);
-      } else {
-        box(leaf, [.81, 2.03, .063], [0, 0, 0], darkDoor);
-        for (const y of [.57, 1.46])
-          box(leaf, [.60, .63, .025], [0, y - 1.028, -side * .035], inset);
-      }
-      const handle = shape(leaf, new THREE.SphereGeometry(.025, 10, 8), iron, [.29, -.041, -side * .066]);
-      handle.name = 'Maçaneta do corredor';
-      handle.userData.lockedDoorSide = -side;
-      lockedHandles.push(handle);
-    }
-  }
-  for (const x of [-3.08, -5.54, -8.01, -10.09]) {
-    box(corridor, [.24, .16, 1.38], [x, 2.30, hallZ], trim);
-    box(corridor, [.045, .019, .33], [x, 2.211, hallZ], x === -3.08 ? coldGlass : inset);
-  }
-  for (let i = 0; i < 25; i++) {
-    const x = -2.54 - i * .34;
-    box(corridor, [.009, .003, 1.39], [x, .002, hallZ], trim);
-  }
-  const farWall = interior(0x70513b);
-  solid([.15, 2.50, 1.50], [corridorEnd, 1.21, hallZ], farWall);
-  const shop = buildCandyShop(THREE, corridor, data, [corridorEnd + .40, 0, hallZ], { box, shape, interior });
+  // Brick shell, doors, lamps and wall dressing live in their own module so the
+  // corridor layout can also be validated headlessly.
+  const shell = buildCorridorShell(THREE, corridor, data, { box, shape });
+  const shop = buildCandyShop(THREE, corridor, data, CORRIDOR.shopAt,
+    { box, shape, interior, materials: shell.materials });
+  const lockedHandles = shell.lockedHandles;
+  // Cover the exported bedroom door jamb (room_Paint-825942, east face at
+  // x -1.99) with corridor brick so no lit beige slab shows at the corner. The
+  // box sits 1 cm proud of that face so the two never share a plane.
+  box(corridor, [.20, 2.73, 1.11], [-2.075, 1.365, 3.885], shell.materials.brick);
 
   const creature = new THREE.Group();
   creature.name = 'Figura na curva';
-  creature.position.set(corridorX, .032, 4.67);
+  // Feet on the corridor floor top (y .002); the GLB is already grounded.
+  creature.position.set(corridorX, .002, 4.67);
   creature.rotation.y = Math.PI + .045;
   creature.visible = false;
   corridor.add(creature);
@@ -308,10 +240,26 @@ export function upgradeBedroom(THREE, root, original, node, imported = {}) {
     };
     return material;
   }
-  buildCorridorCreature(THREE, creature, creatureSkin);
+  // A tiny procedural fallback keeps the scare API alive while the GLB and
+  // its face texture stream in.  It is hidden as soon as the new monster is
+  // ready and never appears alongside it.
+  const fallback = new THREE.Group();
+  fallback.name = 'Fallback da figura';
+  creature.add(fallback);
+  buildCorridorCreature(THREE, fallback, creatureSkin);
+  let monster = null;
+  let flicker = 0;
+  loadCorridorMonster(THREE).then(asset => {
+    if (!asset) return;
+    monster = asset;
+    fallback.visible = false;
+    creature.add(asset.model);
+    asset.model.visible = false;
+    asset.face.visible = false;
+  });
   let scareAt = null;
   let queuedUntil = null;
-  const creatureSight = new THREE.Vector3(creature.position.x, 1.63, creature.position.z);
+  const creatureSight = new THREE.Vector3(creature.position.x, 2.05, creature.position.z);
   let cuePlayed = false;
 
   function scare(elapsed, always = false) {
@@ -390,24 +338,42 @@ export function upgradeBedroom(THREE, root, original, node, imported = {}) {
     },
     setReducedEffects(reduced) {
       shop.setReduced(reduced);
+      shell.setReduced(reduced);
       shopLightStrength.value = reduced ? .50 : 1;
+    },
+    // Flicker hook for the corridor lighting agent: 0 = darkness, 1 = full
+    // light.  The monster's body fades out in the light and is fully present
+    // between flickers, while the face (eyes + grin) stays readable.
+    setFlicker(level) {
+      flicker = THREE.MathUtils.clamp(Number(level) || 0, 0, 1);
     },
     data, strike, scare, bedside, additions, shop, lockedHandles,
     touchLockedDoor(from, to) {
       if (!corridor.visible) return null;
       return lockedHandles.find(handle => crossesButtonFace(handle, from, to, handle.userData.lockedDoorSide));
     },
+    nearestLockedKnob(point, radius = .115) {
+      if (!corridor.visible) return null;
+      let best = null, bestDistance = radius * radius;
+      for (const handle of lockedHandles) {
+        const distance = handle.getWorldPosition(new THREE.Vector3()).distanceToSquared(point);
+        if (distance < bestDistance) { bestDistance = distance; best = handle; }
+      }
+      return best;
+    },
     objects: [[bedside.clock.name, bedside.clock], ...additions.objects, ...shop.objects],
     frames: pictures.map(item => item.pane),
     toggleFan() { running = !running; return running; },
-    corridorContains({ x, z }) {
-      return (Math.abs(x - corridorX) < .74 && z > 3.34 && z < 5.76) ||
-        (x > corridorEnd && x < -2.23 && Math.abs(z - hallZ) < .72);
-    },
-    atCandyMachine({ x, z }) { return Math.abs(z - hallZ) < .52 && x > corridorEnd && x < corridorEnd + 1.48; },
+    corridorContains,
+    atCandyMachine,
+    get lampLevel() { return shell.lampLevel; },
     tick(delta, elapsed, phoneIdle, player, doorBlocks) {
       bedside.tick(elapsed);
       additions.tick(delta, elapsed);
+      shell.tick(delta, elapsed);
+      // The monster's body shows when the corridor lamps dip; its face always reads.
+      flicker = THREE.MathUtils.clamp(shell.lampLevel ?? 1, 0, 1);
+      shop.tick(elapsed);
       let cue = false;
       if (queuedUntil !== null) {
         if (player) creatureSight.y = player.y;
@@ -424,7 +390,8 @@ export function upgradeBedroom(THREE, root, original, node, imported = {}) {
         creature.visible = motion.presence > .007;
         if (player && !motion.finished) {
           const toward = player.clone().sub(creature.position);
-          creature.scale.setScalar(THREE.MathUtils.clamp(toward.y / 1.92, .28, 1.28));
+          if (!monster) creature.scale.setScalar(THREE.MathUtils.clamp(toward.y / 1.92, .28, 1.28));
+          else creature.scale.setScalar(1);
           if (Math.hypot(toward.x, toward.z) > .07)
             creature.rotation.y = Math.atan2(toward.x, toward.z);
         }
@@ -432,6 +399,21 @@ export function upgradeBedroom(THREE, root, original, node, imported = {}) {
         lean.value = motion.lean;
         turn.value = motion.turn;
         breathing.value = motion.breathing;
+        if (monster) {
+          const dark = 1 - THREE.MathUtils.clamp(flicker, 0, 1);
+          const body = motion.presence * (.08 + .92 * dark);
+          for (const material of monster.materials) material.opacity = body;
+          monster.face.material.opacity = motion.presence * (.55 + .45 * dark);
+          monster.model.visible = true;
+          monster.face.visible = true;
+          monster.update(delta);
+          monster.model.rotation.x = -motion.lean * .22;
+          monster.model.rotation.y = motion.turn * .10;
+          monster.model.position.y = monster.baseY + motion.breathing * .012;
+          fallback.visible = false;
+        } else {
+          fallback.visible = true;
+        }
         if (motion.striking && !cuePlayed) {
           cuePlayed = true;
           cue = true;

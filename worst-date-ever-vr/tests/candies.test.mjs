@@ -49,7 +49,11 @@ test('each candy opens a conversational choice, survives the ending and supports
     assert.equal(restored.view().caption, ending.caption);
     const full = candyAtmosphere(id), reduced = candyAtmosphere(id, true);
     assert.ok(Object.keys(full).every(key => reduced[key] <= full[key]));
-    if (id) assert.equal(Object.values(full).filter(Number).length, 1);
+    if (id) {
+      assert.ok(full.darkness > 0);
+      assert.ok(Math.abs(reduced.darkness - full.darkness * .32) < 1e-9);
+      assert.equal(['amber', 'rose', 'clarity', 'echo'].filter(key => full[key] > 0).length, 1);
+    }
   }
 });
 

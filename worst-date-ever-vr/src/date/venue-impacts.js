@@ -38,7 +38,7 @@ export function createVenueImpacts(THREE, { world, parent, sound, broken, defaul
   function watch(prop) {
     prop.body.userData.soundMaterial = prop.material;
     prop.body.addEventListener('collide', ({ body, contact }) => {
-      if (!prop.material || prop.broken || prop.owner || prop.body.mass <= 0) return;
+      if (!prop.material || prop.broken || prop.body.mass <= 0) return;
       const speed = Math.abs(contact.getImpactVelocityAlongNormal());
       if (speed < (minimumSpeed[prop.material] ?? .72) || speed <= (contacts.get(prop)?.speed ?? 0)) return;
       const first = contact.bi === prop.body;

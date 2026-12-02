@@ -310,7 +310,7 @@ export function createNpcPhysicalSystem(THREE, {
           const hit = fastSweep ?
             segmentSphere(hand.sweepStart, hand.target, collider.centre,
               collider.radius + .068, sensorTemp) != null :
-            hand.speed > .25 &&
+            hand.sweepPending && hand.speed > .015 &&
               hand.body.position.distanceTo(collider.centre) < collider.radius + .055;
           if (hit) { activate = true; break; }
         }
@@ -381,6 +381,14 @@ export function createNpcPhysicalSystem(THREE, {
   }
 
   function commit(dt) {
+    // Cannon emits collide on first contact only. Keep the pose compliant
+    // while a tracked hand continues pressing against the same limb.
+    for (const contact of world.contacts) {
+      const hand = contact.bi.userData?.hand ? contact.bi : contact.bj;
+      if (!hands.get(hand.userData?.hand)?.active) continue;
+      const limb = hand === contact.bi ? contact.bj : contact.bi;
+      if (limb.userData?.ragdollRig) limb.userData.ragdollRig.lastContactAt = world.time;
+    }
     for (const [character, handoff] of returns) {
       samplePose(handoff.pose);
       handoff.elapsed += dt;

@@ -1,31 +1,113 @@
-import { buildCorridorCreature } from '../corridor-creature-model.js';
+/**
+ * Session-scoped perception effects. Every visual override is captured before
+ * it is applied and restored by dispose(); no candy state survives the date.
+ *
+ * The candies now darken the venue much more aggressively and, instead of
+ * pasting a full creature over the date's head, occasionally reveal only the
+ * monster's eyes and grin in a dark corner behind the date.
+ */
+
+export const GLIMPSE_TIMING = Object.freeze({
+  minGap: 10,
+  maxGap: 25,
+  minDuration: .6,
+  maxDuration: 1.5
+});
+
+// Fraction of the original light intensity that survives at full darkness.
+// The old nightmare kept 7%; the new one keeps only 4%.
+export const DARKNESS_LIGHT_FLOOR = .04;
+
+const clamp01 = value => Math.max(0, Math.min(1, value));
+const smooth = value => value * value * (3 - 2 * value);
+
+/** Random delay before the next glimpse. */
+export function glimpseGap(random = Math.random) {
+  return GLIMPSE_TIMING.minGap + random() * (GLIMPSE_TIMING.maxGap - GLIMPSE_TIMING.minGap);
+}
+
+/** How long a single glimpse stays on screen. */
+export function glimpseDuration(random = Math.random) {
+  return GLIMPSE_TIMING.minDuration +
+    random() * (GLIMPSE_TIMING.maxDuration - GLIMPSE_TIMING.minDuration);
+}
+
+/** A glimpse may never interrupt a QTE/minigame and is suppressed in reduced mode. */
+export function glimpseAllowed({ active = true, reduced = false, minigame = false } = {}) {
+  return Boolean(active) && !reduced && !minigame;
+}
 
 /**
- * Session-scoped perception effects. Every visual override is captured before it
- * is applied and restored by dispose(); no candy state survives the date.
+ * Pure glimpse scheduler used by the date effect.  The countdown pauses while
+ * `allowed` is false, so leaving a QTE never fires a pent-up scare instantly.
  */
+export function createGlimpseScheduler({ random = Math.random } = {}) {
+  let gap = glimpseGap(random);
+  let life = 0;
+  let duration = 0;
+  let shown = 0;
+  return {
+    get gap() { return gap; },
+    get life() { return life; },
+    get duration() { return duration; },
+    get shown() { return shown; },
+    tick(dt, { allowed = true } = {}) {
+      if (!allowed) {
+        // A running glimpse is cut immediately when a minigame begins.
+        const wasVisible = life > 0;
+        life = 0;
+        duration = 0;
+        void wasVisible;
+        return { visible: false, started: false, life: 0, duration: 0 };
+      }
+      if (life > 0) {
+        life = Math.max(0, life - dt);
+        if (life === 0) gap = glimpseGap(random);
+        return { visible: life > 0, started: false, life, duration };
+      }
+      gap -= dt;
+      if (gap > 0) return { visible: false, started: false, life: 0, duration: 0 };
+      duration = glimpseDuration(random);
+      life = duration;
+      shown += 1;
+      gap = glimpseGap(random);
+      return { visible: true, started: true, life, duration };
+    },
+    reset() {
+      gap = glimpseGap(random);
+      life = 0;
+      duration = 0;
+    }
+  };
+}
+
 export const CANDY_EFFECT_PROFILES = Object.freeze({
   pacoca: Object.freeze({ effect: 'nightmare', priority: 100, onset: 2.4, reducedOnset: .8,
-    face: true, darkness: true, spotlight: true, fog: 0x07040a, particles: 'none' }),
+    darkness: 1, glimpse: true, fog: 0x050308, particles: 'none', spotlight: true }),
   tamarindo: Object.freeze({ effect: 'psychedelic', priority: 40, onset: 2.0, reducedOnset: .7,
-    face: false, darkness: false, spotlight: false, fog: 0x1a1430, particles: 'rainbow',
-    hallucinations: true, hue: .075, saturation: 1.35, lift: .02 }),
+    darkness: .85, glimpse: true, fog: 0x0a0812, particles: 'rainbow',
+    hue: .075, saturation: 1.35, lift: .02, spotlight: true }),
   morango: Object.freeze({ effect: 'dreamlike', priority: 30, onset: 2.2, reducedOnset: .8,
-    face: false, darkness: false, spotlight: false, fog: 0x3a2638, particles: 'hearts',
-    hue: .005, saturation: .78, lift: .16, light: 0xff9fc5 }),
+    darkness: .80, glimpse: true, fog: 0x140a12, particles: 'hearts',
+    hue: .005, saturation: .78, lift: .16, light: 0xff9fc5, spotlight: true }),
   hortela: Object.freeze({ effect: 'potion', priority: 35, onset: 1.8, reducedOnset: .7,
-    face: false, darkness: false, spotlight: false, fog: 0x102a25, particles: 'mint',
-    hue: .38, saturation: 1.25, lift: .04, light: 0x7de0c0 })
+    darkness: .82, glimpse: true, fog: 0x07140f, particles: 'mint',
+    hue: .38, saturation: 1.25, lift: .04, light: 0x7de0c0, spotlight: true })
 });
 
 export function candyEffectProfile(id) {
   return CANDY_EFFECT_PROFILES[id] ?? null;
 }
 
-const clamp01 = value => Math.max(0, Math.min(1, value));
-const smooth = value => value * value * (3 - 2 * value);
+const assetBase = () => {
+  const base = typeof import.meta !== 'undefined' ? import.meta.env?.BASE_URL : null;
+  return (base || '/').replace(/\/?$/, '/');
+};
 
-export function createCandyEffects(THREE, { group, camera, actors = [], date, candy, reduced = false }) {
+export function createCandyEffects(THREE, {
+  group, camera, actors = [], date, candy, reduced = false,
+  canGlimpse = () => true
+}) {
   const profile = candyEffectProfile(candy);
   if (!profile) return { active: false, candy: null, tick() {}, dispose() {}, state: 'inactive' };
   const characterGroup = group.getObjectByName('Venue characters');
@@ -40,17 +122,18 @@ export function createCandyEffects(THREE, { group, camera, actors = [], date, ca
   const originalFog = scene?.fog ?? null;
   const originalBackground = scene?.background ?? null;
   const particles = [];
-  const faces = [];
-  const hallucinations = [];
   let spotlight = null;
+  let readability = null;
+  let vignette = null;
+  let glimpse = null;
+  let glimpseTexture = null;
   let progress = 0;
   let elapsed = 0;
   let active = false;
   let finished = false;
-  let nextHallucination = 2.2;
   let seed = 0x51ed270b;
-  let face = null;
   let particleState = [];
+  let lastGlimpseOpacity = 0;
 
   const rand = () => {
     seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
@@ -61,6 +144,12 @@ export function createCandyEffects(THREE, { group, camera, actors = [], date, ca
     for (let node = object; node; node = node.parent) if (node === characterGroup) return true;
     return false;
   };
+  // Real randomness: a fixed seed made every date glimpse at the same moments.
+  const scheduler = createGlimpseScheduler({ random: Math.random });
+  const darkColor = new THREE.Color(0x030205);
+  const warmLight = new THREE.Color(0xffe1b8);
+  let candyFog = null;
+  const up = new THREE.Vector3(0, 1, 0);
 
   // Snapshot materials and lights. Clone only geometry-facing materials so the
   // effect never mutates shared/global assets.
@@ -121,90 +210,137 @@ export function createCandyEffects(THREE, { group, camera, actors = [], date, ca
     particles.push({ kind, points, geometry, material, positions, origin: positions.slice(), count });
   }
 
-  function createFace() {
-    if (!profile.face || face) return;
-    const head = date?.bones?.Head;
-    if (!head) return;
-    const faceGroup = new THREE.Group();
-    faceGroup.name = 'Candy monster face';
-    const skin = (color, roughness = .8) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 });
-    const add = (geometry, material, x, y, z, sx = 1, sy = 1, sz = 1) => {
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(x, y, z);
-      mesh.scale.set(sx, sy, sz);
-      mesh.renderOrder = 8;
-      faceGroup.add(mesh);
-      return mesh;
-    };
-    add(new THREE.SphereGeometry(1, 24, 16), skin(0x09060c, .92), 0, 0, .095, .165, .205, .055);
-    for (const side of [-1, 1]) {
-      add(new THREE.SphereGeometry(1, 16, 12), skin(0x120810, .3), side * .061, .035, .145, .064, .061, .026);
-      add(new THREE.SphereGeometry(1, 16, 12), skin(0xd39a35, .2), side * .061, .035, .154, .043, .041, .017);
-      add(new THREE.SphereGeometry(1, 12, 8), skin(0x120810, .12), side * .061, .035, .168, .014, .016, .008);
-    }
-    add(new THREE.BoxGeometry(.018, .055, .012), skin(0x0d0810, .5), 0, -.022, .151, 1, 1, 1);
-    const grin = new THREE.Mesh(new THREE.BoxGeometry(.15, .035, .018), skin(0x0b060a, .45));
-    grin.position.set(0, -.093, .151); grin.renderOrder = 9; faceGroup.add(grin);
-    for (let i = 0; i < 8; i++)
-      add(new THREE.BoxGeometry(.016, .022, .012), skin(0xe0c48a, .5), -.064 + i * .018, -.092, .163);
-    faceGroup.position.set(0, .015, .095);
-    head.add(faceGroup);
-    face = faceGroup; faces.push(faceGroup);
+  function createVignette() {
+    if (vignette || !camera) return;
+    const material = new THREE.ShaderMaterial({
+      uniforms: { uOpacity: { value: 0 } },
+      vertexShader: `varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uOpacity; varying vec2 vUv;
+        void main() {
+          vec2 p = vUv * 2.0 - 1.0;
+          float d = length(p * vec2(1.08, 1.0));
+          float v = smoothstep(0.30, 0.94, d);
+          gl_FragColor = vec4(0.0, 0.0, 0.0, v * uOpacity);
+        }`,
+      transparent: true, depthTest: false, depthWrite: false, fog: false,
+      toneMapped: false, side: THREE.DoubleSide
+    });
+    vignette = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), material);
+    vignette.name = 'Candy darkness vignette';
+    vignette.position.set(0, 0, -1);
+    vignette.renderOrder = 1000;
+    vignette.frustumCulled = false;
+    camera.add(vignette);
   }
 
-  function createHallucinations() {
-    if (!profile.hallucinations) return;
-    const positions = [
-      [-4.6, 0, -7.4], [4.7, 0, -6.6], [-2.2, 0, 2.2], [3.8, 0, -1.0]
-    ];
-    for (let i = 0; i < 2; i++) {
-      const monster = new THREE.Group();
-      monster.name = 'Candy hallucination ' + i;
-      monster.visible = false;
-      const material = new THREE.MeshBasicMaterial({ color: 0x120a16, transparent: true,
-        opacity: 0, depthWrite: false, fog: false });
-      buildCorridorCreature(THREE, monster, () => material);
-      monster.traverse(mesh => { if (mesh.isMesh) mesh.renderOrder = 1; });
-      group.add(monster);
-      hallucinations.push({ group: monster, material, position: positions[i], life: 0 });
+  function createGlimpses() {
+    if (!profile.glimpse || glimpse) return;
+    const material = new THREE.MeshBasicMaterial({
+      map: null, transparent: true, opacity: 0, depthWrite: false, depthTest: true,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      toneMapped: false, fog: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+    });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
+    plane.name = 'Candy monster eyes';
+    plane.scale.set(.72, .72, .72);
+    plane.visible = false;
+    plane.renderOrder = 9;
+    plane.frustumCulled = false;
+    group.add(plane);
+    glimpseTexture = new THREE.TextureLoader().load(assetBase() + 'assets/bedroom/monster/face-mask.png',
+      texture => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 2;
+        material.map = texture;
+        material.needsUpdate = true;
+      });
+    glimpse = { plane, material };
+  }
+
+  function placeGlimpse() {
+    if (!glimpse) return;
+    const cameraWorld = camera.getWorldPosition(new THREE.Vector3());
+    const dateWorld = date?.actor?.getWorldPosition
+      ? date.actor.getWorldPosition(new THREE.Vector3())
+      : new THREE.Vector3(0, 0, 0);
+    const forward = dateWorld.clone().sub(cameraWorld);
+    forward.y = 0;
+    if (forward.lengthSq() < .04) camera.getWorldDirection(forward);
+    forward.normalize();
+    const right = new THREE.Vector3().crossVectors(forward, up).normalize();
+    const side = rand() < .5 ? -1 : 1;
+    const anchor = dateWorld.clone()
+      .addScaledVector(forward, 1.55 + rand() * 1.45)
+      .addScaledVector(right, side * (.55 + rand() * .85));
+    anchor.y = 1.35 + rand() * .35;
+
+    // Never let the glimpse land within arm's reach of the player.
+    const fromCamera = anchor.clone().sub(cameraWorld);
+    if (fromCamera.length() < 2.5) {
+      anchor.copy(cameraWorld).addScaledVector(fromCamera.normalize(), 2.5);
+      anchor.y = 1.35 + rand() * .35;
     }
+    glimpse.plane.position.copy(anchor);
+    glimpse.plane.lookAt(cameraWorld.x, anchor.y, cameraWorld.z);
+    glimpse.plane.rotateZ((rand() - .5) * .10);
+    glimpse.plane.scale.setScalar(.68 + rand() * .10);
   }
 
   function createSpotlight() {
     if (!profile.spotlight) return;
-    spotlight = new THREE.SpotLight(0xffd3aa, 0, 7.5, Math.PI * .28, .68, 1.2);
-    spotlight.position.set(0, 3.4, date?.actor?.position?.z ?? -1.2);
-    spotlight.target.position.set(0, .8, date?.actor?.position?.z ?? -1.2);
-    spotlight.castShadow = !reduced;
+    const target = date?.actor?.position ?? new THREE.Vector3(0, 0, -1.2);
+    const color = profile.light ?? 0xffd3aa;
+    spotlight = new THREE.SpotLight(color, 0, 7.5, Math.PI * .28, .68, 1.2);
+    spotlight.position.set(target.x ?? 0, 3.4, (target.z ?? -1.2) + .4);
+    spotlight.target.position.set(target.x ?? 0, .8, target.z ?? -1.2);
+    spotlight.castShadow = !reduced && profile.darkness >= .9;
     spotlight.shadow.mapSize.set(512, 512);
-    group.add(spotlight, spotlight.target);
+    // A soft local fill keeps the date's face and the table edge playable
+    // while the rest of the venue falls into the vignette.
+    readability = new THREE.PointLight(color, 0, 3.2, 2);
+    readability.position.set((target.x ?? 0) + .25, 1.55, (target.z ?? -1.2) + .65);
+    group.add(spotlight, spotlight.target, readability);
   }
 
-  function applyNightmare(amount) {
+  function applyAtmosphere(amount) {
+    const dark = (profile.darkness ?? 0) * amount;
     for (const item of lights) {
       if (item.light === spotlight) continue;
-      item.light.intensity = item.intensity * (1 - .93 * amount);
+      item.light.intensity = item.intensity * (1 - (1 - DARKNESS_LIGHT_FLOOR) * dark);
     }
+    const hsl = {};
     for (const item of environment) {
-      item.material.color.copy(item.color).lerp(new THREE.Color(0x050308), .86 * amount);
-      if (item.material.emissive) item.material.emissive.copy(item.emissive).multiplyScalar(1 - .9 * amount);
+      item.material.color.copy(item.color).lerp(darkColor, .92 * dark);
+      if (profile.hue !== undefined) {
+        item.material.color.getHSL(hsl);
+        item.material.color.setHSL((hsl.h + profile.hue * amount) % 1,
+          clamp01(hsl.s * (1 + (profile.saturation - 1) * amount)),
+          clamp01(hsl.l + (profile.lift ?? 0) * amount));
+      }
+      if (item.material.emissive) item.material.emissive.copy(item.emissive)
+        .multiplyScalar(1 - .94 * dark);
     }
-    if (spotlight) spotlight.intensity = 4.6 * amount * strength();
-    for (const sky of skies) sky.object.visible = amount < .12;
+    for (const sky of skies) sky.object.visible = amount < .10 && dark < .45;
     if (scene) {
-      scene.fog = new THREE.FogExp2(profile.fog, .058 * amount * strength());
+      // Reuse one fog object instead of allocating a new one every frame.
+      if (!(scene.fog instanceof THREE.FogExp2) || scene.fog !== candyFog) {
+        candyFog ??= new THREE.FogExp2(profile.fog, .012);
+        scene.fog = candyFog;
+      }
+      candyFog.color.setHex(profile.fog);
+      candyFog.density = .012 + .085 * dark * strength();
     }
-  }
-
-  function applyColour(amount) {
-    const h = profile.hue, s = profile.saturation, lift = profile.lift;
-    for (const item of environment) {
-      const hsl = item.hsl;
-      item.material.color.setHSL((hsl.h + h * amount) % 1,
-        clamp01(hsl.s * (1 + (s - 1) * amount)), clamp01(hsl.l + lift * amount));
-      if (item.material.emissive) item.material.emissive.copy(item.emissive).multiplyScalar(1 + .15 * amount);
+    if (spotlight) {
+      spotlight.intensity = 3.1 * amount * strength();
+      spotlight.color.setHex(profile.light ?? 0xffd3aa).lerp(warmLight, .35);
     }
-    if (scene) scene.fog = new THREE.FogExp2(profile.fog, .012 * amount * strength());
+    if (readability) {
+      readability.intensity = 1.45 * amount * strength();
+      readability.color.setHex(profile.light ?? 0xffd3aa);
+    }
+    if (vignette) vignette.material.uniforms.uOpacity.value = .90 * dark * strength();
   }
 
   function updateParticles(dt) {
@@ -221,32 +357,31 @@ export function createCandyEffects(THREE, { group, camera, actors = [], date, ca
     }
   }
 
-  function updateHallucinations(dt) {
-    if (!hallucinations.length) return;
-    nextHallucination -= dt;
-    if (nextHallucination <= 0) {
-      nextHallucination = (reduced ? 9 : 4.2) + rand() * 3.5;
-      const free = hallucinations.filter(item => item.life <= 0);
-      if (free.length) {
-        const item = free[Math.floor(rand() * free.length)];
-        item.life = 2.8 + rand() * 1.8;
-        item.group.position.set(...item.position);
-        item.group.rotation.y = Math.atan2(-item.position[0], -item.position[2]);
-        item.group.visible = true;
-      }
+  function updateGlimpses(dt, amount) {
+    if (!glimpse || !glimpse.material.map?.image) return;
+    const allowed = glimpseAllowed({
+      active: progress > .42,
+      reduced,
+      minigame: !canGlimpse()
+    });
+    const state = scheduler.tick(dt, { allowed });
+    if (state.started) placeGlimpse();
+    if (!state.visible) {
+      glimpse.plane.visible = false;
+      glimpse.material.opacity = 0;
+      lastGlimpseOpacity = 0;
+      return;
     }
-    for (const item of hallucinations) {
-      if (item.life <= 0) { item.group.visible = false; continue; }
-      item.life -= dt;
-      item.material.opacity = clamp01(item.life / .6) * .42 * strength();
-      item.group.position.y = .02 + Math.sin(elapsed * 1.7 + item.position[0]) * .015;
-      if (item.life <= 0) { item.group.visible = false; item.material.opacity = 0; }
-    }
+    const fade = Math.min(1, state.life / .18, (state.duration - state.life) / .14);
+    lastGlimpseOpacity = smooth(clamp01(fade)) * .96 * strength() * clamp01(amount * 1.4);
+    glimpse.plane.visible = lastGlimpseOpacity > .004;
+    glimpse.material.opacity = lastGlimpseOpacity;
+    glimpse.plane.scale.setScalar((.68 + (1 - lastGlimpseOpacity) * .06) * (1 + Math.sin(elapsed * 9) * .02));
   }
 
   addParticles(profile.particles);
-  createFace();
-  createHallucinations();
+  createVignette();
+  createGlimpses();
   createSpotlight();
 
   return {
@@ -256,10 +391,10 @@ export function createCandyEffects(THREE, { group, camera, actors = [], date, ca
     get state() { return finished ? 'inactive' : active ? (progress >= 1 ? 'active' : 'activating') : 'pending'; },
     get intensity() { return progress; },
     get debug() {
-      return { particles: particles.length, hallucinations: hallucinations.length,
-        visibleHallucinations: hallucinations.filter(item => item.group.visible).length,
-        face: Boolean(face), faceVisible: Boolean(face?.visible), materials: environment.length,
-        lights: lights.length, skies: skies.length };
+      return { particles: particles.length, glimpse: Boolean(glimpse),
+        glimpseVisible: Boolean(glimpse?.plane.visible), glimpseOpacity: lastGlimpseOpacity,
+        glimpseShown: scheduler.shown, materials: environment.length,
+        lights: lights.length, skies: skies.length, vignette: Boolean(vignette) };
     },
     tick(dt) {
       if (finished) return;
@@ -268,27 +403,13 @@ export function createCandyEffects(THREE, { group, camera, actors = [], date, ca
       progress = Math.min(1, progress + dt / Math.max(.1, onset));
       active = progress > 0;
       const amount = smooth(progress) * strength();
-      if (profile.face) {
-        if (progress > .38) createFace();
-        if (face) {
-          face.visible = progress > .38;
-          face.scale.setScalar(THREE.MathUtils.lerp(.2, 1, clamp01((progress - .38) / .62)));
-        }
-      }
-      if (profile.darkness) applyNightmare(amount);
-      else applyColour(amount);
-      if (profile.spotlight && spotlight) spotlight.intensity = 4.6 * amount * strength();
+      applyAtmosphere(amount);
       updateParticles(dt);
-      updateHallucinations(dt);
+      updateGlimpses(dt, amount);
     },
     dispose() {
-      for (const faceGroup of faces) faceGroup.removeFromParent();
-      faces.length = 0;
-      face = null;
       for (const sky of skies) sky.object.visible = sky.visible;
       skies.length = 0;
-      for (const monster of hallucinations) monster.group.removeFromParent();
-      hallucinations.length = 0;
       for (const item of particles) {
         item.points.removeFromParent();
         item.geometry.dispose();
@@ -296,6 +417,20 @@ export function createCandyEffects(THREE, { group, camera, actors = [], date, ca
       }
       particles.length = 0;
       if (spotlight) { spotlight.removeFromParent(); spotlight.target?.removeFromParent(); spotlight.dispose?.(); }
+      if (readability) { readability.removeFromParent(); readability.dispose?.(); readability = null; }
+      if (vignette) {
+        vignette.removeFromParent();
+        vignette.geometry.dispose();
+        vignette.material.dispose();
+        vignette = null;
+      }
+      if (glimpse) {
+        glimpse.plane.removeFromParent();
+        glimpse.plane.geometry.dispose();
+        glimpse.material.dispose();
+        glimpseTexture?.dispose();
+        glimpse = null;
+      }
       for (const item of lights) {
         item.light.intensity = item.intensity;
         item.light.color.copy(item.color);
