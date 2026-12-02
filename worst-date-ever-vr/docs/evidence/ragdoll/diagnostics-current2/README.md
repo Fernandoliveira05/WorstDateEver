@@ -30,8 +30,8 @@ penetration allowance, not whole-limb merging.
 `tools/npc-qa/interaction.mjs` starts every seated actor with `rigs: 0`.
 All enter `ragdoll` on the strong sweep. In the current run:
 
-- **bar and picnic** recover through `recovery` to animation;
-- **bistro and sushi** settle `downed` on the floor with `fastest: 0`.
+- **bistro, bar and picnic** recover through `recovery` to animation;
+- **sushi** settles `downed` on the floor with `fastest: 0`.
   This is the deliberate policy: a body that cannot physically get up within
   the recovery budget is not yanked into the chair or teleported into
   animation. A new hit wakes it and resets the settle timer.
