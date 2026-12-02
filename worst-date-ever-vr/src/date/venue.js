@@ -3,7 +3,7 @@ import { createNpcSpeech } from './npc-speech.js';
 import { createVenueMusic } from './venue-music.js';
 import { createNpcPhysicalSystem } from './npc-physical.mjs';
 import { createCandyEffects } from './candy-effects.mjs';
-import { impactClass, sweptContact } from './impact.js';
+import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
 import { npcStep, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
@@ -461,7 +461,30 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (tableModel) {
       const visual = fitSourced(THREE, tableModel, [1.28, .785, 1.02], [x, .3925, z]);
       if (visual) furnishings.add(visual);
-      physicsBox([1.28, .785, 1.02], [x, .3925, z]);
+      // Leave knee space beneath the tabletop. A floor-to-top box pushed
+      // seated legs sideways the instant physics took over.
+      const top = physicsBox([1.28, .045, 1.02], [x, .7625, z]);
+      if (tableId === 'bistro-table' || tableId === 'round-table') {
+        // The sourced round tops are fitted to an ellipse in this scene.
+        top.removeShape(top.shapes[0]);
+        const rim = new CANNON.Cylinder(1, 1, .045, 16);
+        const ellipticalRim = rim.vertices.map(v => new CANNON.Vec3(v.x * .64, v.y, v.z * .51));
+        top.addShape(new CANNON.ConvexPolyhedron({ vertices: ellipticalRim, faces: rim.faces }));
+      }
+      if (tableId === 'bistro-table') {
+        for (const dx of [-1, 1]) for (const dz of [-1, 1]) {
+          const foot = new CANNON.Vec3(dx * .43, -.74, dz * .34);
+          const shoulder = new CANNON.Vec3(dx * .075, -.035, dz * .06);
+          const axis = shoulder.vsub(foot);
+          const orientation = new CANNON.Quaternion();
+          orientation.setFromVectors(new CANNON.Vec3(0, 1, 0), axis.unit());
+          top.addShape(new CANNON.Box(new CANNON.Vec3(.022, axis.length() / 2, .022)),
+            foot.vadd(shoulder).scale(.5), orientation);
+        }
+      } else {
+        top.addShape(new CANNON.Cylinder(.08, .09, .72, 12), new CANNON.Vec3(0, -.39, 0));
+        top.addShape(new CANNON.Cylinder(.26, .29, .04, 12), new CANNON.Vec3(0, -.7425, 0));
+      }
     } else {
       solidBox([1.28, .07, 1.02], [x, .75, z], wood);
       cylinder([.11, .72, .11], [x, .36, z], metal);
@@ -493,12 +516,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // seat pad and back so a falling ragdoll can collide with, slide off and be
   // supported by the actual furniture.
   if (!picnic) for (const { position: [x, , z], yaw, id } of Object.values(seats)) {
-    if (id === 'player_seat') continue;
+    if (id === 'spare_3') continue;
+    const padTop = !chairModel || id === 'player_seat' ? .5075 :
+      chairId === 'bar-stool' ? .595 : .435;
     const rotation = new CANNON.Quaternion();
     rotation.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), yaw);
     const pad = new CANNON.Body({
       mass: 0, type: CANNON.Body.STATIC, quaternion: rotation,
-      position: new CANNON.Vec3(x, .395, z),
+      position: new CANNON.Vec3(x, padTop - .025, z),
       shape: new CANNON.Box(new CANNON.Vec3(.245, .025, .235))
     });
     pad.userData = { soundMaterial: 'wood' };
@@ -1052,7 +1077,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   });
   for (const prop of props) impacts.watch(prop);
-  const handSteps = new Map();
   const swipes = new Map();
   let tickSeconds = 1 / 60;
   let npcClock;
@@ -1174,6 +1198,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     updateCandyLighting();
     current = view;
+    npcPhysics.restoreAnimation();
     tickSeconds = dt;
     const worldDt = view.worldDelta ?? dt;
     npcClock ??= createNpcClocks(view.session.eventSeed);
@@ -2151,8 +2176,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function release(id, throwIt = true) {
-    swipes.delete(id);
-    handSteps.delete(id);
+    if (swipes.delete(id)) npcPhysics.handContact(id, null);
     const held = holds.get(id);
     if (!held) return;
     holds.delete(id);
@@ -2166,6 +2190,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     held.prop.owner = null;
     if (held.prop.cloth) return;
     held.prop.releasedAt = throwIt ? current?.time : null;
+    held.prop.npcImpactUntil = throwIt ? world.time + 2 : 0;
     releaseDynamic(held.prop.body);
     if (throwIt && held.speed) held.prop.body.velocity.set(held.speed.x, held.speed.y, held.speed.z);
   }
@@ -2176,24 +2201,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const depth = facePoint.clone().sub(ray.ray.origin).dot(ray.ray.direction);
     if (depth <= 0 || depth > 3.25) return false;
     swipes.set(id, depth);
-    handSteps.set(id, ray.ray.at(depth, new THREE.Vector3()));
+    npcPhysics.handContact(id, ray.ray.at(depth, new THREE.Vector3()), tickSeconds);
     return true;
   }
 
   function handContact(id, point) {
-    if (point) npcPhysics.handContact(id, point, tickSeconds);
-    if (physicalScene.state()) { handSteps.delete(id); return; }
-    const previous = handSteps.get(id);
-    if (!point || holds.has(id)) { handSteps.delete(id); return; }
-    handSteps.set(id, point.clone());
-    if (!previous || !current || current.session.phase !== 'dialogue' ||
-      !sweptContact(THREE, previous, point, facePoint, .16) ||
-      previous.distanceTo(facePoint) < .14 || point.distanceTo(facePoint) > previous.distanceTo(facePoint) + .16) return;
-    const movement = point.clone().sub(previous);
-    const speed = movement.length() / Math.max(.008, tickSeconds);
-    if (speed > 10 && id !== 'mouse') return;
-    const action = impactClass(Math.min(speed, 9));
-    if (action && react(action, speed, Math.sign(movement.x) || 1)) audioCue('impact', facePoint);
+    npcPhysics.handContact(id, point, tickSeconds);
   }
 
   function observe() {

@@ -3,6 +3,71 @@
 This document supersedes `npc-physical-2026-11-30.md` and
 `npc-physical-qa-2026-11-30.md`.
 
+
+## 2026-12-01 fix pass (current)
+
+The first implementation still activated a rig for every seated actor and let
+the active pose drift/jitter. This pass changes the policy and stability:
+
+### Activation
+
+- **No rig at rest.** A seated or walking NPC starts animation-only. The date
+  at the table has `rigs: 0`; there is no idle physics body to tremble, clip or
+  be mistaken for a ragdoll.
+- A rig is created only when a player hand or thrown prop reaches the NPC:
+  - fast hand sweep (the same `handImpactKind` gate as before);
+  - slow/sustained hand contact with speed > 0.25 m/s inside the sensor shell;
+  - a recently released prop moving into the sensor.
+- The route reference is frozen on activation, so the pathfinder cannot drag
+  the new body.
+
+### Hand scale and force response
+
+- The hand proxy is now **1.0 kg**, not the old 5 kg. A 1.5 m/s tap is a
+  `staggering` push, not a ragdoll; a 3 m/s push is near the ragdoll boundary;
+  a 5–8 m/s slap/punch enters ragdoll.
+- Target-mass severity is floored at 1.5 kg so a light hand/forearm hit does
+  not translate a small contact into a full-body ragdoll.
+- Sustained slow pushes activate through proximity and keep the rig alive while
+  contact continues (`lastContactAt`), then release back to animation.
+
+### Ragdoll stability
+
+- In full ragdoll the muscle target is **0** (not 2.5 %) and the custom hinge
+  limit torques are disabled, so the solver is not woken every frame.
+- Settled bodies sleep. A downed body reports `fastest: 0`.
+- Self-collision is enabled for non-adjacent parts in
+  partial/staggering/ragdoll/recovery; active/seated skips it to avoid fighting
+  the authored reference.
+- NPC contact stiffness was raised to reduce floor/furniture penetration.
+
+### Recovery policy
+
+- A settled body close to its support and with its head off the floor runs the
+  recovery ramp and returns to animation.
+- A body that cannot get up after the recovery budget becomes **downed**:
+  it stays a settled physical body, sleeping, instead of being yanked into the
+  chair or teleported into animation.
+- A new player hit wakes a downed rig and resets the settle timer.
+- The bistro/bar/picnic interaction runs recovered; the sushi run settled
+  downed with `fastest: 0` in the current test. This is the intended
+  difference: recovery is attempted only when physically plausible.
+
+### Current verification
+
+- `npm test`: **184/184 passing**.
+- Browser interaction harness, all venues: initial `rigs: 0`; all enter
+  ragdoll; bistro/bar/picnic recovery→animation; sushi settles downed and still.
+- Bistro speed presets: tap 1.5 → `staggering`; push 3.0 → `ragdoll`;
+  slap 5.0 → `ragdoll`; punch 8.0 → `ragdoll`.
+- Slow sustained push: activated, chest moved 0.060 m, returned to animation.
+- Thrown bottle: activated a real rig and produced object impacts on the arm.
+- No deep self/environment contacts in the current diagnostics (`deepSelf` and
+  `deepEnv` are 0); worst transient floor/self gap is about 1–2 cm.
+
+[Current diagnostics](evidence/ragdoll/diagnostics-current2/README.md) ·
+[interaction results](evidence/ragdoll/interaction-current.jsonl)
+
 ## What was wrong before
 
 The previous system looked animation-driven because it was:
@@ -320,7 +385,7 @@ velocity arrows, state, muscle strength, instability and root displacement.
 
 ## Verification
 
-- `npm test`: **152/152 passing** (six new ragdoll tests).
+- `npm test`: **184/184 passing** (ragdoll, solver, interaction and existing suites).
 - `npm run build`: succeeds.
 - Headless Chromium: no console exceptions during the acceptance/video runs.
 - The live build is served from `dist/`; the same Cannon world is used in-game
@@ -339,7 +404,7 @@ velocity arrows, state, muscle strength, instability and root displacement.
 - `src/date/candy-effects.mjs` — excludes the debug overlay from perception
   material snapshots.
 - `tests/npc-ragdoll.test.mjs` — synthetic skeleton physics tests.
-- `tools/npc-qa/` — acceptance, impulse, object and video harnesses.
+- `tools/npc-qa/` — acceptance, impulse, object, interaction, diagnostics and video harnesses.
 - `docs/evidence/ragdoll/` — videos, contact sheets, JSON results and overlay.
 
 ## Limitations
@@ -370,9 +435,18 @@ velocity arrows, state, muscle strength, instability and root displacement.
 - **Hand proxies are simplified.** They are 0.068 m spheres, not full hand
   collision meshes. Index-finger pinches still drive the existing prop system;
   the ragdoll sees the wrist-space proxy.
-- **Walking activation is range/impact gated.** A walking actor remains
-  animation/navigation driven until a fast hand or object reaches it within
-  about 7 m. A slow walk-by does not instantiate a rig. Once activated, the
-  route freezes and the actor is fully physical; this avoids the pathfinder
-  dragging the ragdoll, but it also means a walking NPC is not physical before
-  the impact.
+- **Activation is impact/proximity gated.** A seated or walking actor remains
+  animation/navigation driven until a hand or released prop reaches it. A slow
+  walk-by or resting pose does not instantiate a rig. Once activated, the route
+  freezes and the actor is fully physical.
+- **Downed is a valid terminal state.** A body that cannot physically get back
+  up within the recovery budget remains downed and sleeping. It is not
+  teleported into the chair or animation. A new interaction can wake it.
+- **Residual primitive-collider penetration is about 1–2 cm.** The current
+  diagnostics report zero deep self/environment contacts (< −2 cm), but the
+  simplified boxes/cylinders can still show a small transient socket or floor
+  overlap. Eradicating that requires finer collider geometry or a different
+  solver.
+- **Hand proxy mass is 1.0 kg.** It is deliberately not the player’s full arm
+  mass; the servo represents a bounded hand contact. This keeps a tap from
+  ragdolling while a punch still transfers enough momentum.

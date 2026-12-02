@@ -1,0 +1,80 @@
+TAP version 13
+# Subtest: the seat solver moves the hips onto the cushion with feet down and knees forward
+ok 1 - the seat solver moves the hips onto the cushion with feet down and knees forward
+  ---
+  duration_ms: 8.974956
+  ...
+# Subtest: a floor seat spreads the knees outside the cushion and rests the feet ahead of it
+ok 2 - a floor seat spreads the knees outside the cushion and rests the feet ahead of it
+  ---
+  duration_ms: 2.624198
+  ...
+# Subtest: NPC approach routes end at their actual chair anchors in both clients
+ok 3 - NPC approach routes end at their actual chair anchors in both clients
+  ---
+  duration_ms: 2.509033
+  ...
+# Subtest: the unweighted ankle endpoint drives a separately rooted shoe
+ok 4 - the unweighted ankle endpoint drives a separately rooted shoe
+  ---
+  duration_ms: 1.204667
+  ...
+# Subtest: hand impacts distinguish touch, push, slap and punch
+ok 5 - hand impacts distinguish touch, push, slap and punch
+  ---
+  duration_ms: 1.062062
+  ...
+# Subtest: object impact scales by mass as well as speed
+ok 6 - object impact scales by mass as well as speed
+  ---
+  duration_ms: 0.138084
+  ...
+# Subtest: ragdoll has the full 16-body anatomy with distributed mass
+ok 7 - ragdoll has the full 16-body anatomy with distributed mass
+  ---
+  duration_ms: 19.071433
+  ...
+# Subtest: quaternion muscle error is zero at the target and positive when rotated
+ok 8 - quaternion muscle error is zero at the target and positive when rotated
+  ---
+  duration_ms: 0.323373
+  ...
+# Subtest: articulated rig stays finite and preserves anatomical joint limits
+ok 9 - articulated rig stays finite and preserves anatomical joint limits
+  ---
+  duration_ms: 153.294445
+  ...
+# Subtest: an off-centre impulse produces angular motion and a strong impulse ragdolls
+ok 10 - an off-centre impulse produces angular motion and a strong impulse ragdolls
+  ---
+  duration_ms: 6.917628
+  ...
+# Subtest: disabling muscles makes the articulated body collapse under gravity
+ok 11 - disabling muscles makes the articulated body collapse under gravity
+  ---
+  duration_ms: 128.95743
+  ...
+# Subtest: ragdoll thresholds are ordered and recovery is bounded
+ok 12 - ragdoll thresholds are ordered and recovery is bounded
+  ---
+  duration_ms: 0.215859
+  ...
+# Subtest: crockery fragments use the bedroom geometry and its relative transforms
+ok 13 - crockery fragments use the bedroom geometry and its relative transforms
+  ---
+  duration_ms: 4.301509
+  ...
+# Subtest: a thrown plate fractures on tile and a steel bucket keeps its body and sound profile
+ok 14 - a thrown plate fractures on tile and a steel bucket keeps its body and sound profile
+  ---
+  duration_ms: 26.302296
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 489.756908

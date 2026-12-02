@@ -1,0 +1,54 @@
+{
+  "horizontal": {
+    "state": "ragdoll",
+    "immediateVelocity": [
+      0.5,
+      0,
+      0
+    ],
+    "chestDelta": [
+      0.001,
+      -0.01,
+      0.018
+    ]
+  },
+  "down": {
+    "state": "staggering",
+    "immediateVelocity": [
+      0,
+      -0.5,
+      0
+    ],
+    "chestDelta": [
+      0,
+      0.005,
+      0.012
+    ]
+  },
+  "up": {
+    "state": "staggering",
+    "immediateVelocity": [
+      0,
+      0.5,
+      0
+    ],
+    "chestDelta": [
+      0.007,
+      0.001,
+      -0.011
+    ]
+  },
+  "diagonal": {
+    "state": "ragdoll",
+    "immediateVelocity": [
+      0.38,
+      -0.25,
+      0
+    ],
+    "chestDelta": [
+      -0.001,
+      -0.019,
+      0.031
+    ]
+  }
+}

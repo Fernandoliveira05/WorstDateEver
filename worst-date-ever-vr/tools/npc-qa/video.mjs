@@ -1,10 +1,11 @@
-import WebSocket from 'ws';import fs from 'node:fs';const cdp='http://127.0.0.1:9222';
+import WebSocket from 'ws';import fs from 'node:fs';const cdp=process.env.WDE_CDP_URL ?? 'http://127.0.0.1:9222';
+const gameBase=process.env.WDE_QA_GAME_URL ?? 'http://127.0.0.1:5173';
 const scenario=process.argv[2]||'fall';
 async function open(url){const r=await fetch(`${cdp}/json/new?${encodeURIComponent(url)}`,{method:'PUT'});const t=await r.json();const ws=new WebSocket(t.webSocketDebuggerUrl);let n=0;const p=new Map();const logs=[];ws.on('message',raw=>{const m=JSON.parse(raw.toString());if(m.id&&p.has(m.id)){const q=p.get(m.id);p.delete(m.id);m.error?q.reject(new Error(JSON.stringify(m.error))):q.resolve(m.result);return}if(m.method==='Runtime.consoleAPICalled')logs.push(m.params.args.map(a=>a.value??a.description??'').join(' '));if(m.method==='Runtime.exceptionThrown')logs.push('EXCEPTION '+JSON.stringify(m.params.exceptionDetails).slice(0,1000))});await new Promise((res,rej)=>{ws.once('open',res);ws.once('error',rej)});const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++n;p.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))});await send('Runtime.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});return{ws,send,logs}}
 const ev=async(send,e)=>{const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)return{__error:r.exceptionDetails.text,detail:r.exceptionDetails};return r.result?.value};const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const dir='docs/evidence/ragdoll/'+scenario;
 fs.mkdirSync(dir,{recursive:true});
-const {ws,send,logs}=await open('http://127.0.0.1:5173/?venue=bistro');
+const {ws,send,logs}=await open(`${gameBase}/?venue=bistro`);
 for(let i=0;i<120;i++){if(await ev(send,'!!window.__wde'))break;await wait(250)}
 await ev(send,`(()=>{window.__wde.menu?.close?.();const g=window.__wde.scene.object3D.getObjectByName('Menu 3D');if(g)g.visible=false;return true})()`);
 await send('Input.dispatchMouseEvent',{type:'mousePressed',x:640,y:420,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:640,y:420,button:'left',clickCount:1});
@@ -38,7 +39,7 @@ if(scenario==='walking'){
   for(let i=1;i<=20;i++){await tick(4);await frame(String(i).padStart(3,'0'));rows.push({f:i,s:await state()})}
 }else if(scenario==='push'){
   await frame('000-idle');rows.push({f:0,s:await state()});
-  await ev(send,`(()=>{const r=[...window.__wde.date.active().npcPhysics.rigs.values()][0];const c=r.byKey.get('pelvis').body.position;window.__qaTarget={x:c.x,y:c.y,z:c.z+.34};return true})()`);
+  await ev(send,`(()=>{const r=window.__wde.date.active().npcPhysics.diagnosticRig(0);const c=r.byKey.get('pelvis').body.position;window.__qaTarget={x:c.x,y:c.y,z:c.z+.34};return true})()`);
   for(let i=1;i<=30;i++){
     await ev(send,`(()=>{const np=window.__wde.date.active().npcPhysics;const t=window.__qaTarget;np.handContact('qa',new AFRAME.THREE.Vector3(t.x,t.y-.02*${i}/30,t.z-.7*${i}/30),1/30);return true})()`);
     await tick(1);if(i%2===0){await frame(String(i).padStart(3,'0'));rows.push({f:i,s:await state()})}
@@ -48,7 +49,7 @@ if(scenario==='walking'){
 }else{
   await frame('000-idle');rows.push({f:0,s:await state()});
   for(let hit=0;hit<3;hit++){
-    await ev(send,`(()=>{const r=[...window.__wde.date.active().npcPhysics.rigs.values()][0];const p=r.byKey.get('pelvis').body.position;r.applyImpulse('pelvis',{x:55,y:6,z:0},{x:p.x,y:p.y,z:p.z});return true})()`);
+    await ev(send,`(()=>{const r=window.__wde.date.active().npcPhysics.diagnosticRig(0);const p=r.byKey.get('pelvis').body.position;r.applyImpulse('pelvis',{x:55,y:6,z:0},{x:p.x,y:p.y,z:p.z});return true})()`);
     for(let i=0;i<4;i++){await tick(4);await frame(String(hit*4+i+1).padStart(3,'0'));rows.push({f:hit*4+i+1,s:await state()})}
   }
   for(let i=13;i<=40;i++){await tick(5);await frame(String(i).padStart(3,'0'));rows.push({f:i,s:await state()})}

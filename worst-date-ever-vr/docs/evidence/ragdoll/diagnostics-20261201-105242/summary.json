@@ -1,0 +1,1074 @@
+{
+  "meta": {
+    "commit": "c1bbedf6020921216e6d71f937dd7a0ab9314a85",
+    "runAt": "2026-12-01T14:34:42.261Z",
+    "base": "http://127.0.0.1:5391/",
+    "cdp": "http://127.0.0.1:9391",
+    "browser": "Chromium 156.0.8078.79 headless (ANGLE/SwiftShader)",
+    "viewport": "1280x720",
+    "scenario": "?venue=bistro&debug=ragdoll",
+    "tick": "1/30 s (world.step 1/90, max 5 substeps)",
+    "pinnedNote": "Diagnostics ran from a detached worktree at the commit above; concurrent trigger/solver edits in the root checkout are not included."
+  },
+  "headlessTests": {
+    "command": "node --test tests/npc-ragdoll.test.mjs tests/date-seating.test.mjs tests/npc-physical.test.mjs tests/venue-impacts.test.mjs",
+    "result": "14 pass, 0 fail",
+    "durationMs": 490,
+    "log": "headless-tests.log"
+  },
+  "idle": {
+    "durationSimSeconds": 20,
+    "state": "active",
+    "seated": true,
+    "transitions": 0,
+    "pelvisDrift": 0.0001,
+    "maxHeadTravel": 0.2494,
+    "maxChestTravel": 0.1928,
+    "maxComOffset": 0.1689,
+    "supportRadius": 0.31,
+    "maxInstability": 0,
+    "maxAngularVelocity": 26,
+    "maxFastest": 3.12,
+    "refError": {
+      "footL": 0.3806,
+      "pelvis": 0.0735,
+      "chest": 0.117,
+      "head": 0.1806,
+      "handL": 0.322
+    },
+    "minShapeY": -0.0283,
+    "minShapeKey": "footL",
+    "minEnvGap": -0.0231,
+    "minEnvPair": "upperArmR/static:wood",
+    "deepEnvContacts": 2,
+    "minSelfGap": null,
+    "wallMs": 1824,
+    "evidence": [
+      "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/idle/000-start.png",
+      "/tmp/opencode/ragdoll-qa-20261201-105242/evidence/idle/020-end.png"
+    ]
+  },
+  "hits": {
+    "tap": {
+      "requestedSpeed": 1.5,
+      "firstContact": {
+        "tick": 6,
+        "t": 13.9667,
+        "part": "chest",
+        "impulse": 4.8421,
+        "severity": 5.5519,
+        "kind": "punch",
+        "source": "hand",
+        "latencyMs": 200.0333
+      },
+      "contacts": [
+        {
+          "part": "chest",
+          "impulse": 4.8421,
+          "severity": 5.5519,
+          "kind": "punch",
+          "source": "hand"
+        }
+      ],
+      "stateAfterHit": "ragdoll",
+      "transitions": [
+        {
+          "state": "recovery",
+          "t": 15.9,
+          "afterImpact": 1.933
+        },
+        {
+          "state": "seated",
+          "t": 18.3,
+          "afterImpact": 4.333
+        }
+      ],
+      "ragdollToRecoveryS": 1.933,
+      "recoveryToSeatedS": 2.4,
+      "totalImpactToSeatedS": 4.333,
+      "maxPelvisDisplacement": 0.1578,
+      "maxHeadDisplacement": 0.6022,
+      "maxComOffset": 0.5918,
+      "minShapeY": -0.0081,
+      "minShapeKey": "footL",
+      "minEnvGap": -0.0161,
+      "minEnvPair": "chest/static:wood",
+      "minSelfGap": -0.0623,
+      "minSelfPair": "handL/pelvis",
+      "deepEnv": 0,
+      "deepSelf": 8,
+      "finalState": "seated",
+      "seatAttached": true,
+      "finalDelta": {
+        "pelvis": 0.102,
+        "head": 0.133,
+        "dx": 0.026,
+        "dy": -0.093,
+        "dz": 0.035
+      },
+      "finalRefErr": {
+        "footL": 0.2835,
+        "pelvis": 0.169,
+        "chest": 0.169,
+        "head": 0.2231,
+        "handL": 0.1341
+      },
+      "wallSwipeMs": 4365,
+      "wallRecoveryMs": 681,
+      "simHitSeconds": 0.4,
+      "simRecoverySeconds": 5.6
+    },
+    "push": {
+      "requestedSpeed": 3,
+      "firstContact": {
+        "tick": 4,
+        "t": 13.9,
+        "part": "handL",
+        "impulse": 1.3999,
+        "severity": 4.1724,
+        "kind": "slap",
+        "source": "hand",
+        "latencyMs": 133.3333
+      },
+      "contacts": [
+        {
+          "part": "chest",
+          "impulse": 10.4115,
+          "severity": 11.5405,
+          "kind": "punch",
+          "source": "hand"
+        },
+        {
+          "part": "handL",
+          "impulse": 1.3999,
+          "severity": 4.1724,
+          "kind": "slap",
+          "source": "hand"
+        },
+        {
+          "part": "chest",
+          "impulse": 3.7953,
+          "severity": 3.8258,
+          "kind": "slap",
+          "source": "hand"
+        }
+      ],
+      "stateAfterHit": "ragdoll",
+      "transitions": [
+        {
+          "state": "recovery",
+          "t": 16.4333,
+          "afterImpact": 2.533
+        },
+        {
+          "state": "seated",
+          "t": 18.8333,
+          "afterImpact": 4.933
+        }
+      ],
+      "ragdollToRecoveryS": 2.533,
+      "recoveryToSeatedS": 2.4,
+      "totalImpactToSeatedS": 4.933,
+      "maxPelvisDisplacement": 0.2219,
+      "maxHeadDisplacement": 0.7519,
+      "maxComOffset": 0.2837,
+      "minShapeY": -0.0117,
+      "minShapeKey": "footL",
+      "minEnvGap": -0.0191,
+      "minEnvPair": "upperArmL/static:wood",
+      "minSelfGap": -0.0902,
+      "minSelfPair": "handL/chest",
+      "deepEnv": 0,
+      "deepSelf": 10,
+      "finalState": "seated",
+      "seatAttached": true,
+      "finalDelta": {
+        "pelvis": 0.101,
+        "head": 0.097,
+        "dx": -0.017,
+        "dy": -0.096,
+        "dz": 0.026
+      },
+      "finalRefErr": {
+        "footL": 0.5669,
+        "pelvis": 0.1694,
+        "chest": 0.1553,
+        "head": 0.1548,
+        "handL": 0.1386
+      },
+      "wallSwipeMs": 4569,
+      "wallRecoveryMs": 915,
+      "simHitSeconds": 0.267,
+      "simRecoverySeconds": 6.267
+    },
+    "slap": {
+      "requestedSpeed": 5,
+      "firstContact": {
+        "tick": 3,
+        "t": 13.8667,
+        "part": "handL",
+        "impulse": 1.0988,
+        "severity": 3.299,
+        "kind": "slap",
+        "source": "hand",
+        "latencyMs": 100.0333
+      },
+      "contacts": [
+        {
+          "part": "chest",
+          "impulse": 10.2834,
+          "severity": 11.8083,
+          "kind": "punch",
+          "source": "hand"
+        },
+        {
+          "part": "handL",
+          "impulse": 1.0988,
+          "severity": 3.299,
+          "kind": "slap",
+          "source": "hand"
+        },
+        {
+          "part": "chest",
+          "impulse": 4.3527,
+          "severity": 4.862,
+          "kind": "slap",
+          "source": "hand"
+        }
+      ],
+      "stateAfterHit": "ragdoll",
+      "transitions": [
+        {
+          "state": "recovery",
+          "t": 16.1,
+          "afterImpact": 2.233
+        },
+        {
+          "state": "seated",
+          "t": 18.5,
+          "afterImpact": 4.633
+        }
+      ],
+      "ragdollToRecoveryS": 2.233,
+      "recoveryToSeatedS": 2.4,
+      "totalImpactToSeatedS": 4.633,
+      "maxPelvisDisplacement": 0.1202,
+      "maxHeadDisplacement": 0.47,
+      "maxComOffset": 0.2715,
+      "minShapeY": -0.0153,
+      "minShapeKey": "footL",
+      "minEnvGap": -0.0151,
+      "minEnvPair": "footL/static:wood",
+      "minSelfGap": -0.0233,
+      "minSelfPair": "chest/lowerArmL",
+      "deepEnv": 0,
+      "deepSelf": 2,
+      "finalState": "seated",
+      "seatAttached": true,
+      "finalDelta": {
+        "pelvis": 0.204,
+        "head": 0.143,
+        "dx": -0.167,
+        "dy": -0.109,
+        "dz": 0.042
+      },
+      "finalRefErr": {
+        "footL": 0.3815,
+        "pelvis": 0.2465,
+        "chest": 0.2454,
+        "head": 0.2385,
+        "handL": 0.3
+      },
+      "wallSwipeMs": 4579,
+      "wallRecoveryMs": 671,
+      "simHitSeconds": 0.2,
+      "simRecoverySeconds": 6
+    },
+    "punch": {
+      "requestedSpeed": 8,
+      "firstContact": {
+        "tick": 4,
+        "t": 13.9,
+        "part": "handL",
+        "impulse": 0.783,
+        "severity": 2.3271,
+        "kind": "slap",
+        "source": "hand",
+        "latencyMs": 133.3333
+      },
+      "contacts": [
+        {
+          "part": "chest",
+          "impulse": 8.3044,
+          "severity": 8.9229,
+          "kind": "punch",
+          "source": "hand"
+        },
+        {
+          "part": "head",
+          "impulse": 2.2708,
+          "severity": 4.4693,
+          "kind": "slap",
+          "source": "hand"
+        },
+        {
+          "part": "neck",
+          "impulse": 1.1584,
+          "severity": 3.5412,
+          "kind": "slap",
+          "source": "hand"
+        },
+        {
+          "part": "handL",
+          "impulse": 0.783,
+          "severity": 2.3271,
+          "kind": "slap",
+          "source": "hand"
+        }
+      ],
+      "stateAfterHit": "ragdoll",
+      "transitions": [
+        {
+          "state": "recovery",
+          "t": 16.2,
+          "afterImpact": 2.3
+        },
+        {
+          "state": "seated",
+          "t": 18.6,
+          "afterImpact": 4.7
+        }
+      ],
+      "ragdollToRecoveryS": 2.3,
+      "recoveryToSeatedS": 2.4,
+      "totalImpactToSeatedS": 4.7,
+      "maxPelvisDisplacement": 0.2067,
+      "maxHeadDisplacement": 0.6216,
+      "maxComOffset": 0.3034,
+      "minShapeY": -0.0148,
+      "minShapeKey": "footL",
+      "minEnvGap": -0.0155,
+      "minEnvPair": "upperArmR/static:wood",
+      "minSelfGap": -0.0215,
+      "minSelfPair": "chest/lowerArmL",
+      "deepEnv": 0,
+      "deepSelf": 1,
+      "finalState": "seated",
+      "seatAttached": true,
+      "finalDelta": {
+        "pelvis": 0.098,
+        "head": 0.111,
+        "dx": 0.004,
+        "dy": -0.09,
+        "dz": 0.039
+      },
+      "finalRefErr": {
+        "footL": 0.3204,
+        "pelvis": 0.1651,
+        "chest": 0.1481,
+        "head": 0.1376,
+        "handL": 0.2355
+      },
+      "wallSwipeMs": 5170,
+      "wallRecoveryMs": 1080,
+      "simHitSeconds": 0.2,
+      "simRecoverySeconds": 6.1
+    }
+  },
+  "acceptance": {
+    "runtime": {
+      "phase": "dialogue"
+    },
+    "A_gravity": {
+      "stateBefore": "active",
+      "stateAfter": "ragdoll",
+      "headBefore": [
+        -0.17467843646366937,
+        1.0832670811459189,
+        -1.2163559870173082
+      ],
+      "headAfter": [
+        -0.8210099380527629,
+        0.1146489988199806,
+        -1.5463575009533839
+      ],
+      "pelvisBefore": [
+        -0.013725885676396498,
+        0.6199241062000442,
+        -1.3219991720117756
+      ],
+      "pelvisAfter": [
+        -0.3683201326590668,
+        0.42553190378896033,
+        -1.4080030233136929
+      ],
+      "drop": 0.969
+    },
+    "B": {
+      "state": "ragdoll",
+      "immediateChestVelocityX": 0.5,
+      "chestDelta": 0.037,
+      "headDelta": -0.067
+    },
+    "C_plus": {
+      "state": "ragdoll",
+      "immediateChestVelocityX": 0.5,
+      "chestDx": 0.015,
+      "headDx": -0.035
+    },
+    "C_minus": {
+      "state": "ragdoll",
+      "immediateChestVelocityX": -0.5,
+      "chestDx": -0.005,
+      "headDx": 0.011
+    },
+    "D": {
+      "angularVelocity": [
+        -0.327,
+        2.872,
+        -4.967
+      ],
+      "headState": "staggering"
+    },
+    "E": {
+      "state": "ragdoll",
+      "armDelta": -0.005,
+      "handDelta": 0.073
+    },
+    "F": {
+      "state": "ragdoll",
+      "chestDx": -0.022,
+      "headDx": -0.057,
+      "handDx": 0.106
+    },
+    "G": {
+      "state": "ragdoll",
+      "chestDz": -0.098,
+      "headDz": -0.096,
+      "pelvisDz": 0.003
+    },
+    "H": {
+      "initial": {
+        "state": "active",
+        "pelvis": [
+          -0.013727081998675186,
+          0.619927779433214,
+          -1.3220004651010622
+        ]
+      },
+      "hits": [
+        {
+          "i": 0,
+          "state": "ragdoll",
+          "pelvis": [
+            0.03,
+            0.59,
+            -1.24
+          ],
+          "head": [
+            -0.43,
+            0.8,
+            -0.96
+          ]
+        },
+        {
+          "i": 1,
+          "state": "ragdoll",
+          "pelvis": [
+            0.11,
+            0.59,
+            -1.22
+          ],
+          "head": [
+            -0.45,
+            0.73,
+            -1.24
+          ]
+        },
+        {
+          "i": 2,
+          "state": "ragdoll",
+          "pelvis": [
+            0.13,
+            0.58,
+            -1.23
+          ],
+          "head": [
+            -0.42,
+            0.76,
+            -1.21
+          ]
+        },
+        {
+          "i": 3,
+          "state": "ragdoll",
+          "pelvis": [
+            0.14,
+            0.58,
+            -1.23
+          ],
+          "head": [
+            -0.4,
+            0.79,
+            -1.15
+          ]
+        },
+        {
+          "i": 4,
+          "state": "ragdoll",
+          "pelvis": [
+            0.15,
+            0.59,
+            -1.21
+          ],
+          "head": [
+            -0.41,
+            0.76,
+            -1.17
+          ]
+        }
+      ]
+    },
+    "K": {
+      "minBodyY": 0.51,
+      "bodiesBelowFloor": false
+    },
+    "L": {
+      "maxPelvisJump": 0.009,
+      "states": [
+        {
+          "i": 0,
+          "state": "ragdoll",
+          "pelvis": [
+            0.14,
+            0.59,
+            -1.21
+          ]
+        },
+        {
+          "i": 5,
+          "state": "recovery",
+          "pelvis": [
+            0.12,
+            0.59,
+            -1.21
+          ]
+        },
+        {
+          "i": 20,
+          "state": "recovery",
+          "pelvis": [
+            0.13,
+            0.59,
+            -1.22
+          ]
+        },
+        {
+          "i": 40,
+          "state": "recovery",
+          "pelvis": [
+            0.21,
+            0.53,
+            -1.27
+          ]
+        },
+        {
+          "i": 60,
+          "state": "recovery",
+          "pelvis": [
+            0.18,
+            0.52,
+            -1.28
+          ]
+        },
+        {
+          "i": 77,
+          "state": "seated",
+          "pelvis": [
+            0.16,
+            0.53,
+            -1.29
+          ]
+        },
+        {
+          "i": 80,
+          "state": "seated",
+          "pelvis": [
+            0.16,
+            0.53,
+            -1.29
+          ]
+        },
+        {
+          "i": 100,
+          "state": "seated",
+          "pelvis": [
+            0.16,
+            0.53,
+            -1.29
+          ]
+        },
+        {
+          "i": 120,
+          "state": "seated",
+          "pelvis": [
+            0.16,
+            0.53,
+            -1.29
+          ]
+        },
+        {
+          "i": 140,
+          "state": "seated",
+          "pelvis": [
+            0.16,
+            0.53,
+            -1.29
+          ]
+        }
+      ],
+      "finalState": "seated",
+      "finalPelvis": [
+        0.16,
+        0.53,
+        -1.29
+      ],
+      "finalHead": [
+        0.17,
+        1.04,
+        -1.22
+      ]
+    },
+    "O": {
+      "worstAngleErrorRad": 0.00022,
+      "pass": true
+    }
+  },
+  "impulse": {
+    "direction_plus": {
+      "immediateVelocity": [
+        0.5,
+        0,
+        0
+      ],
+      "chestDx": 0.0028,
+      "state": "ragdoll"
+    },
+    "direction_minus": {
+      "immediateVelocity": [
+        -0.5,
+        0,
+        0
+      ],
+      "chestDx": -0.0109,
+      "state": "ragdoll"
+    },
+    "offCenter": {
+      "immediateAngular": [
+        -0.436,
+        3.054,
+        -4.275
+      ],
+      "state": "staggering"
+    },
+    "limb": {
+      "relativeHandDisplacement": 0.066,
+      "sign": 1,
+      "state": "ragdoll"
+    },
+    "propagation": {
+      "chestDx": -0.008,
+      "headDx": -0.011,
+      "armDx": -0.006,
+      "headAngular": 3.16,
+      "armAngular": 3.01,
+      "state": "ragdoll"
+    }
+  },
+  "object": {
+    "wine-glass": {
+      "mass": 0.16,
+      "before": {
+        "head": [
+          -0.1361021088799373,
+          1.0884363028573925,
+          -1.2306414786761763
+        ],
+        "chest": [
+          -0.15742034768755273,
+          0.9127486646498498,
+          -1.2662601277646919
+        ]
+      },
+      "after7": {
+        "i": 7,
+        "state": "partial",
+        "head": [
+          -0.189,
+          1.148,
+          -1.139
+        ],
+        "chest": [
+          -0.137,
+          0.92,
+          -1.227
+        ],
+        "headW": [
+          1.82,
+          1.18
+        ]
+      },
+      "events": [
+        {
+          "part": "chest",
+          "impulse": 0.971
+        }
+      ],
+      "obj": {
+        "v": [
+          -1.2030819096635712,
+          2.0328946318852696,
+          -1.876677216577996
+        ],
+        "pos": [
+          0.012412199563251047,
+          1.0929542019353666,
+          -1.2514934477492652
+        ]
+      }
+    },
+    "bar-bottle": {
+      "mass": 0.31,
+      "before": {
+        "head": [
+          -0.17467843646366937,
+          1.0832670811459189,
+          -1.2163559870173082
+        ],
+        "chest": [
+          -0.16224471958812847,
+          0.9149700864553852,
+          -1.2749170874667997
+        ]
+      },
+      "after7": {
+        "i": 7,
+        "state": "ragdoll",
+        "head": [
+          -0.39,
+          1.16,
+          -1.265
+        ],
+        "chest": [
+          -0.237,
+          0.962,
+          -1.273
+        ],
+        "headW": [
+          5.6,
+          2.61
+        ]
+      },
+      "events": [
+        {
+          "part": "chest",
+          "impulse": 1.679
+        },
+        {
+          "part": "head",
+          "impulse": 2.102
+        }
+      ],
+      "obj": {
+        "v": [
+          -0.23377894665160795,
+          1.3802255705339037,
+          0.14876037164216813
+        ],
+        "pos": [
+          -0.015394095098125917,
+          1.0805331017644333,
+          -1.214703093999062
+        ]
+      }
+    }
+  },
+  "direction": {
+    "horizontal": {
+      "state": "ragdoll",
+      "immediateVelocity": [
+        0.5,
+        0,
+        0
+      ],
+      "chestDelta": [
+        0.001,
+        -0.01,
+        0.018
+      ]
+    },
+    "down": {
+      "state": "staggering",
+      "immediateVelocity": [
+        0,
+        -0.5,
+        0
+      ],
+      "chestDelta": [
+        0,
+        0.005,
+        0.012
+      ]
+    },
+    "up": {
+      "state": "staggering",
+      "immediateVelocity": [
+        0,
+        0.5,
+        0
+      ],
+      "chestDelta": [
+        0.007,
+        0.001,
+        -0.011
+      ]
+    },
+    "diagonal": {
+      "state": "ragdoll",
+      "immediateVelocity": [
+        0.38,
+        -0.25,
+        0
+      ],
+      "chestDelta": [
+        -0.001,
+        -0.019,
+        0.031
+      ]
+    }
+  },
+  "video": {
+    "fall": {
+      "frames": 41,
+      "transitions": [
+        {
+          "frame": 0,
+          "state": "active",
+          "pelvis": [
+            -0.01,
+            0.62,
+            -1.32
+          ],
+          "head": [
+            0.01,
+            1.12,
+            -1.22
+          ]
+        },
+        {
+          "frame": 1,
+          "state": "ragdoll",
+          "pelvis": [
+            0.23,
+            0.56,
+            -1.25
+          ],
+          "head": [
+            0.12,
+            1.13,
+            -1.16
+          ]
+        },
+        {
+          "frame": 36,
+          "state": "recovery",
+          "pelvis": [
+            0.62,
+            0.22,
+            -1
+          ],
+          "head": [
+            1.2,
+            0.12,
+            -1
+          ]
+        }
+      ],
+      "last": {
+        "f": 40,
+        "s": {
+          "state": "recovery",
+          "pelvis": [
+            0.55,
+            0.23,
+            -1.08
+          ],
+          "chest": [
+            0.86,
+            0.36,
+            -1.06
+          ],
+          "head": [
+            1.07,
+            0.49,
+            -1.01
+          ]
+        }
+      }
+    },
+    "push": {
+      "frames": 26,
+      "transitions": [
+        {
+          "frame": 0,
+          "state": "active",
+          "pelvis": [
+            -0.01,
+            0.62,
+            -1.32
+          ],
+          "head": [
+            -0.08,
+            1.14,
+            -1.22
+          ]
+        },
+        {
+          "frame": 6,
+          "state": "ragdoll",
+          "pelvis": [
+            -0.01,
+            0.61,
+            -1.3
+          ],
+          "head": [
+            -0.04,
+            1.18,
+            -1.18
+          ]
+        }
+      ],
+      "last": {
+        "f": 49,
+        "s": {
+          "state": "ragdoll",
+          "pelvis": [
+            -0.04,
+            0.54,
+            -1.27
+          ],
+          "chest": [
+            -0.04,
+            0.81,
+            -1.07
+          ],
+          "head": [
+            0.03,
+            1.01,
+            -0.93
+          ]
+        }
+      }
+    },
+    "gravity": {
+      "frames": 21,
+      "transitions": [
+        {
+          "frame": "000-idle",
+          "state": "active",
+          "pelvis": [
+            -0.01,
+            0.62,
+            -1.32
+          ],
+          "head": [
+            -0.12,
+            1.09,
+            -1.16
+          ]
+        },
+        {
+          "frame": 1,
+          "state": "ragdoll",
+          "pelvis": [
+            0,
+            0.57,
+            -1.28
+          ],
+          "head": [
+            -0.17,
+            1.06,
+            -1.03
+          ]
+        }
+      ],
+      "last": {
+        "f": 20,
+        "s": {
+          "state": "ragdoll",
+          "pelvis": [
+            0.03,
+            0.57,
+            -1.22
+          ],
+          "chest": [
+            -0.08,
+            0.75,
+            -0.96
+          ],
+          "head": [
+            -0.22,
+            0.9,
+            -0.81
+          ]
+        }
+      }
+    },
+    "walking": {
+      "frames": 23,
+      "transitions": [
+        {
+          "frame": 1,
+          "state": "ragdoll",
+          "pelvis": [
+            0,
+            0.96,
+            -1.2
+          ],
+          "head": [
+            -0.06,
+            1.49,
+            -1.32
+          ]
+        }
+      ],
+      "last": {
+        "f": 22,
+        "s": {
+          "state": "ragdoll",
+          "pelvis": [
+            -0.18,
+            0.97,
+            -1.14
+          ],
+          "chest": [
+            -0.44,
+            0.91,
+            -1.35
+          ],
+          "head": [
+            -0.63,
+            0.83,
+            -1.49
+          ]
+        }
+      }
+    }
+  },
+  "caveats": [
+    "Idle/hit clipping gaps are signed contact gaps read from world.contacts after each tick; values below -0.02 m are counted as deep penetration and include transient solver slop.",
+    "Self-gap only covers non-adjacent ragdoll bodies because directly jointed bodies have connected collision disabled by design.",
+    "Hit sweep speeds are target/controller speeds; event impulse/severity are the solver contact values and can differ from the preset because the 5 kg hand proxy collides with several parts.",
+    "Recovery drift is measured from the pre-hit seated pose; the rig re-attaches its seat anchor at the recovered pelvis position, so part of the offset is expected to persist."
+  ]
+}

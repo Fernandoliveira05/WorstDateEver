@@ -1,0 +1,9 @@
+setup {
+  phase: 'dialogue',
+  actor: [ -0.15456237405854714, -0.34613672697375497, -1.3766392931298224 ]
+}
+frames 41 logs [
+  'A-Frame Version: 1.8.0 (Date 2026-06-23, Commit #47a08f1c)',
+  'THREE Version (https://github.com/supermedium/three.js): 184',
+  'shadow type "pcfsoft" is not supported, falling back to "pcf". To remove this warning set <a-scene shadow="type: pcf">.'
+]

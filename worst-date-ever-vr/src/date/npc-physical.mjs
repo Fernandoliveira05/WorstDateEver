@@ -101,8 +101,8 @@ export function createNpcPhysicalSystem(THREE, {
   const musclesEnabledDefault = !(typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('ragdollMuscles') === '0');
   const hands = new Map();
-  const bodyToProp = new WeakMap();
   const sensors = new Map();
+  const returns = new Map();
   const sensorTemp = new THREE.Vector3();
   const sensorPrevious = new THREE.Vector3();
   const sensorCurrent = new THREE.Vector3();
@@ -127,7 +127,6 @@ export function createNpcPhysicalSystem(THREE, {
   for (const prop of props) {
     if (!prop?.body) continue;
     prop.body.userData = { ...(prop.body.userData ?? {}), prop };
-    bodyToProp.set(prop.body, prop);
   }
 
   const profileFor = (character, index) => {
@@ -141,22 +140,9 @@ export function createNpcPhysicalSystem(THREE, {
     return viewer.distanceTo(character.actor.position);
   }
 
-  function eligible(character, index) {
-    if (!character?.actor?.visible) return false;
-    const activity = character.actor.userData.activity ?? '';
-    // Locomotion stays animation/navigation driven. The articulated rig is
-    // created once the NPC stops and becomes an interaction target, so the
-    // physics bodies never have to fight the pathfinder for the root.
-    if (index === 0) return activity.startsWith('seated') || activity === 'recoiling';
-    if (activity === 'walking' || activity === 'leaving' || activity === 'away') return false;
-    return distanceToViewer(character) < 3.8;
-  }
-
-  function ensureRig(character, index, { force = false } = {}) {
+  function ensureRig(character, index) {
     if (rigs.has(character)) return rigs.get(character);
-    if (force) {
-      if (!character?.actor?.visible || distanceToViewer(character) > 7.0) return null;
-    } else if (!eligible(character, index)) return null;
+    if (!character?.actor?.visible || distanceToViewer(character) > 7) return null;
     const rig = createRagdollRig(THREE, {
       character, world, profile: profileFor(character, index), rigIndex: index,
       musclesEnabled: musclesEnabledDefault, debug: debuggerView,
@@ -194,7 +180,7 @@ export function createNpcPhysicalSystem(THREE, {
   function handProxy(id) {
     if (hands.has(id)) return hands.get(id);
     const body = new CANNON.Body({
-      mass: 5.0,
+      mass: 1.0,
       type: CANNON.Body.DYNAMIC,
       shape: new CANNON.Sphere(.068),
       linearDamping: .32,
@@ -204,7 +190,7 @@ export function createNpcPhysicalSystem(THREE, {
     body.collisionFilterGroup = 8;
     body.collisionFilterMask = 2;
     body.position.set(0, -60, 0);
-    body.userData = { hand: id, dynamicMass: 5.0 };
+    body.userData = { hand: id, dynamicMass: 1.0 };
     world.addBody(body);
     const hand = { id, body, target: null, previous: null, speed: 0, active: false };
     hands.set(id, hand);
@@ -212,11 +198,14 @@ export function createNpcPhysicalSystem(THREE, {
   }
 
   function handContact(id, point, dt = 1 / 60) {
-    const hand = handProxy(id);
+    const hand = point ? handProxy(id) : hands.get(id);
+    if (!hand) return null;
     if (!point) {
       hand.target = null;
       hand.previous = null;
       hand.active = false;
+      hand.speed = 0;
+      hand.sweepPending = false;
       hand.body.position.set(0, -60, 0);
       hand.body.velocity.setZero();
       return null;
@@ -225,22 +214,22 @@ export function createNpcPhysicalSystem(THREE, {
     if (hand.previous) {
       const travel = next.distanceTo(hand.previous);
       const speed = travel / Math.max(.008, Math.min(.12, dt || 1 / 60));
-      if (speed > 12) {
+      if (speed > 12 || travel > .55) {
         hand.previous = next;
+        hand.target = next;
         hand.speed = 0;
+        hand.sweepPending = false;
         hand.body.position.set(next.x, next.y, next.z);
         hand.body.velocity.setZero();
         return null;
       }
       hand.speed = speed;
-      if (travel > .55) {
-        hand.body.position.set(next.x, next.y, next.z);
-        hand.body.velocity.setZero();
-      }
     } else {
       hand.body.position.set(next.x, next.y, next.z);
       hand.body.velocity.setZero();
     }
+    hand.sweepStart = hand.previous;
+    hand.sweepPending = Boolean(hand.previous);
     hand.previous = next;
     hand.target = next;
     hand.active = true;
@@ -252,8 +241,6 @@ export function createNpcPhysicalSystem(THREE, {
     for (const hand of hands.values()) {
       const body = hand.body;
       if (!hand.target) continue;
-      hand.previousPosition ??= body.position.clone();
-      hand.previousPosition.copy(body.position);
       body.force.y += body.mass * 9.82;
       const dx = hand.target.x - body.position.x;
       const dy = hand.target.y - body.position.y;
@@ -280,12 +267,17 @@ export function createNpcPhysicalSystem(THREE, {
     debuggerView?.tickArrows(dt);
   }
 
-  function activateWalkingRig(character) {
+  function activateRig(character) {
     if (rigs.has(character) || !character?.actor?.visible) return null;
     const index = actors.indexOf(character);
     if (index < 0) return null;
-    const rig = ensureRig(character, index, { force: true });
+    const rig = ensureRig(character, index);
     if (!rig) return null;
+    returns.delete(character);
+    rig.pose = [character.actor, ...rig.entries.map(entry => entry.bone)].map(node => ({
+      node, position: node.position.clone(), rotation: node.quaternion.clone()
+    }));
+    rig.startedAt = world.time;
     character.referenceFrozen = true;
     character.referenceX ??= character.actor.position.x;
     character.referenceZ ??= character.actor.position.z;
@@ -295,6 +287,11 @@ export function createNpcPhysicalSystem(THREE, {
   }
 
   function activateSensors(dt) {
+    const activeHands = [...hands.values()].filter(hand => hand.active);
+    const thrown = props.filter(prop => prop.body && !prop.owner && !prop.broken && !prop.cloth &&
+      prop.releasedAt != null && world.time <= prop.npcImpactUntil &&
+      prop.body.velocity.length() >= .9 && objectImpactKind(prop.body.velocity.length(), prop.body.mass));
+    if (!activeHands.length && !thrown.length && !debuggerView) return;
     for (const [character, sensor] of sensors) {
       if (rigs.has(character) || !character.actor.visible) continue;
       if (distanceToViewer(character) > 7.0) continue;
@@ -306,64 +303,108 @@ export function createNpcPhysicalSystem(THREE, {
       // The sensor never applies the impulse itself: once the rig exists, the
       // real hand proxy/prop collides with it in the same world step.
       let activate = false;
-      for (const hand of hands.values()) {
-        if (!hand.target || hand.speed < 1.05) continue;
-        const previous = hand.previousPosition ?? hand.body.position;
+      for (const hand of activeHands) {
+        const fastSweep = hand.sweepPending && hand.sweepStart &&
+          handImpactKind(hand.speed);
         for (const collider of sensor.colliders) {
-          if (segmentSphere(previous, hand.body.position, collider.centre,
-            collider.radius + .16, sensorTemp) != null) { activate = true; break; }
+          const hit = fastSweep ?
+            segmentSphere(hand.sweepStart, hand.target, collider.centre,
+              collider.radius + .068, sensorTemp) != null :
+            hand.speed > .25 &&
+              hand.body.position.distanceTo(collider.centre) < collider.radius + .055;
+          if (hit) { activate = true; break; }
         }
         if (activate) break;
       }
       if (!activate) {
         const previous = sensorPrevious;
         const current = sensorCurrent;
-        for (const body of world.bodies) {
-          const prop = body.userData?.prop;
-          if (!prop || prop.owner || prop.broken || prop.cloth) continue;
-          if (body.mass < .02 || body.velocity.length() < .9) continue;
-          previous.set(body.position.x - body.velocity.x * Math.max(dt, 1 / 120),
-            body.position.y - body.velocity.y * Math.max(dt, 1 / 120),
-            body.position.z - body.velocity.z * Math.max(dt, 1 / 120));
-          current.set(body.position.x, body.position.y, body.position.z);
+        for (const { body } of thrown) {
+          previous.copy(body.position);
+          current.copy(previous).addScaledVector(body.velocity, dt);
           for (const collider of sensor.colliders) {
             if (segmentSphere(previous, current, collider.centre,
-              collider.radius + .20, sensorTemp) != null) { activate = true; break; }
+              collider.radius + body.boundingRadius, sensorTemp) != null) { activate = true; break; }
           }
           if (activate) break;
         }
       }
-      if (activate) activateWalkingRig(character);
+      if (activate) activateRig(character);
     }
   }
 
   function prepare(dt) {
-    for (const [index, character] of actors.entries()) ensureRig(character, index);
-    detachLeavingRigs();
+    for (const [character, rig] of rigs) {
+      if (!character.actor.visible ||
+        (character === date && character.actor.userData.activity === 'leaving')) {
+        detach(character, rig);
+      }
+    }
     updateHands(dt);
     activateSensors(dt);
+    for (const hand of hands.values()) hand.sweepPending = false;
     for (const rig of rigs.values()) rig.prepare(dt);
   }
 
-  function detachLeavingRigs() {
-    for (const [character, rig] of [...rigs]) {
-      if (character !== date) continue;
-      if (character.actor.userData.activity !== 'leaving') continue;
-      if (rig.state === 'ragdoll' || rig.state === 'recovery') continue;
-      for (const { constraint } of rig.constraints) world.removeConstraint(constraint);
-      if (rig.seatAnchor) {
-        if (rig.seatAnchor.attached) world.removeConstraint(rig.seatAnchor.constraint);
-        world.removeBody(rig.seatAnchor.anchor);
+  function detach(character, rig) {
+    for (const { constraint } of rig.constraints) world.removeConstraint(constraint);
+    if (rig.seatAnchor) {
+      if (rig.seatAnchor.attached) world.removeConstraint(rig.seatAnchor.constraint);
+      world.removeBody(rig.seatAnchor.anchor);
+    }
+    for (const entry of rig.entries) world.removeBody(entry.body);
+    rig.detached = true;
+    rigs.delete(character);
+    debuggerView?.removeRig?.(rig);
+    character.referenceFrozen = false;
+    character.physicsOwned = false;
+  }
+
+  // Animation clips often key rotation only. Restore the sampled local translations
+  // too, before the mixer samples another frame, or solver offsets accumulate.
+  function restoreAnimation() {
+    for (const collection of [rigs, returns]) {
+      for (const { pose } of collection.values()) {
+        for (const { node, position, rotation } of pose) {
+          node.position.copy(position);
+          node.quaternion.copy(rotation);
+        }
       }
-      for (const entry of rig.entries) world.removeBody(entry.body);
-      rig.detached = true;
-      rigs.delete(character);
-      debuggerView?.removeRig?.(rig);
+    }
+  }
+
+  function samplePose(pose) {
+    for (const part of pose) {
+      part.position.copy(part.node.position);
+      part.rotation.copy(part.node.quaternion);
     }
   }
 
   function commit(dt) {
-    for (const rig of rigs.values()) rig.commit(dt);
+    for (const [character, handoff] of returns) {
+      samplePose(handoff.pose);
+      handoff.elapsed += dt;
+      const t = Math.min(1, handoff.elapsed / .4);
+      const weight = 1 - t * t * (3 - 2 * t);
+      for (const part of handoff.pose) {
+        part.node.position.lerp(part.fromPosition, weight);
+        part.node.quaternion.slerp(part.fromRotation, weight);
+      }
+      if (t === 1) returns.delete(character);
+    }
+    for (const [character, rig] of rigs) {
+      samplePose(rig.pose);
+      rig.commit(dt);
+      if (rig.diagnostic || !['active', 'seated'].includes(rig.state) ||
+          world.time - Math.max(rig.startedAt, rig.lastImpact?.at ?? 0,
+            rig.lastContactAt ?? 0) < .35) continue;
+      for (const part of rig.pose) {
+        part.fromPosition = part.node.position.clone();
+        part.fromRotation = part.node.quaternion.clone();
+      }
+      returns.set(character, { pose: rig.pose, elapsed: 0 });
+      detach(character, rig);
+    }
   }
 
   function tick(dt) {
@@ -405,19 +446,26 @@ export function createNpcPhysicalSystem(THREE, {
     return null;
   }
 
+  function diagnosticRig(target = 0) {
+    const character = typeof target === 'number' ? actors[target] : target;
+    const rig = rigFor(character) ?? activateRig(character);
+    if (rig) rig.diagnostic = true;
+    return rig;
+  }
+
   function applyImpulse(target, key, impulse, worldPoint = null) {
-    const rig = rigFor(target);
+    const rig = diagnosticRig(target);
     if (!rig) return false;
     return rig.applyImpulse(key, impulse, worldPoint);
   }
 
   function setMusclesEnabled(enabled, target = date) {
-    const rig = rigFor(target);
+    const rig = diagnosticRig(target);
     return rig ? rig.setMusclesEnabled(enabled) : false;
   }
 
   function setState(target, next) {
-    const rig = rigFor(target);
+    const rig = diagnosticRig(target);
     return rig ? rig.setState(next) : false;
   }
 
@@ -426,7 +474,7 @@ export function createNpcPhysicalSystem(THREE, {
       name: character.actor?.name, rigged: rigs.has(character),
       colliders: sensor.colliders.map(collider => ({
         key: collider.key,
-        centre: collider.centre.toArray(),
+        centre: collider.bone.getWorldPosition(collider.centre).toArray(),
         radius: collider.radius
       }))
     }));
@@ -470,7 +518,7 @@ export function createNpcPhysicalSystem(THREE, {
   if (debug) debuggerView?.setEnabled(true);
 
   return {
-    prepare, commit, tick, objectImpact, handContact, applyImpulse,
+    restoreAnimation, prepare, commit, tick, diagnosticRig, objectImpact, handContact, applyImpulse,
     setMusclesEnabled, setState, rigFor, debugState, debugSensors, setDebug, dispose,
     get world() { return world; },
     get events() { return events; },

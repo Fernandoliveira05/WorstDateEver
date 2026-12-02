@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { createNpcPhysicalSystem } from '../src/date/npc-physical.mjs';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
@@ -143,4 +144,70 @@ test('ragdoll thresholds are ordered and recovery is bounded', () => {
   assert.ok(RAGDOLL_LIMITS.partialImpulse < RAGDOLL_LIMITS.staggerImpulse);
   assert.ok(RAGDOLL_LIMITS.staggerImpulse < RAGDOLL_LIMITS.ragdollImpulse);
   assert.ok(RAGDOLL_LIMITS.recoverySeconds > 0);
+});
+
+
+test('sitting stays animated until a player sweep and a recovered actor releases physics', () => {
+  const character = makeSkeleton();
+  const prop = { body: new CANNON.Body({ mass: 1, shape: new CANNON.Sphere(.05) }) };
+  const world = new CANNON.World();
+  world.addBody(prop.body);
+  const system = createNpcPhysicalSystem(THREE, { world, actors: [character], date: character,
+    props: [prop] });
+  const frame = () => {
+    system.restoreAnimation();
+    reset(character);
+    system.prepare(1 / 60);
+    world.step(1 / 60);
+    system.commit(1 / 60);
+  };
+  const head = character.bones.Head.getWorldPosition(new THREE.Vector3());
+  prop.body.position.copy(head);
+  prop.body.velocity.set(2, 0, 0);
+  system.handContact('left', head);
+  for (let i = 0; i < 180; i++) frame();
+  assert.equal(system.rigs.size, 0, 'a settling prop or stationary hand cannot activate a seated NPC');
+  system.handContact('left', null);
+  const handAt = x => system.handContact('left', head.clone().add(new THREE.Vector3(x, 0, 0)));
+  handAt(.32);
+  frame();
+  handAt(.17);
+  frame();
+  assert.equal(system.rigs.size, 1);
+  assert.equal(character.referenceFrozen, true);
+  system.handContact('left', null);
+  // Isolate the animation handoff from solver-specific get-up timing.
+  system.rigFor(0).setState('active');
+  world.time += 1;
+  frame();
+  assert.equal(system.rigs.size, 0);
+  assert.equal(character.referenceFrozen, false);
+  for (let i = 0; i < 30; i++) frame();
+  assert.ok(character.bones.Head.position.distanceTo(character.bind.find(([b]) =>
+    b === character.bones.Head)[2]) < 1e-6);
+  system.dispose();
+});
+
+test('only a recent player release can wake an animated NPC with a prop', () => {
+  const character = makeSkeleton();
+  const prop = { body: new CANNON.Body({ mass: .35, shape: new CANNON.Sphere(.06) }) };
+  const world = new CANNON.World();
+  world.addBody(prop.body);
+  const system = createNpcPhysicalSystem(THREE, { world, actors: [character], date: character,
+    props: [prop] });
+  const head = character.bones.Head.getWorldPosition(new THREE.Vector3());
+  prop.body.position.set(head.x + .28, head.y, head.z);
+  prop.body.velocity.set(-8, 0, 0);
+  prop.releasedAt = 0;
+  prop.npcImpactUntil = world.time - .01;
+  system.prepare(1 / 60);
+  assert.equal(system.rigs.size, 0, 'expired throw');
+  prop.npcImpactUntil = world.time + 2;
+  prop.owner = 'right';
+  system.prepare(1 / 60);
+  assert.equal(system.rigs.size, 0, 'held prop');
+  prop.owner = null;
+  system.prepare(1 / 60);
+  assert.equal(system.rigs.size, 1, 'swept incoming throw');
+  system.dispose();
 });
