@@ -16,6 +16,8 @@ import { addBedAndShelf, styleBedroom } from './bedroom-style.js';
 import { createWardrobe } from './bedroom-wardrobe.js';
 import { upgradeBedroom } from './bedroom-upgrade.js';
 import { createBedroomPhysics } from './bedroom-physics.js';
+import { createCandyHints } from './bedroom-candy-hints.js';
+import { storyTime } from './game-machine.mjs';
 import { createPhone, stylePhoneCase } from './bedroom-phone.js';
 import { loadBrandArt } from './brand-art.js';
 import { createGameMenu } from './game-menu.js';
@@ -283,7 +285,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const crockery = snapshotCrockery(THREE, data.props, node);
   const scenePhysics = createBedroomPhysics(THREE, root, data, node, propEvent,
     () => viewer().getWorldPosition(new THREE.Vector3()));
+  // Style first: styleBedroom re-tints the door pull, so the hints must clone
+  // the final material or their glow lands on a material nobody renders.
   styleBedroom(THREE, root, data, node);
+  const candyHints = createCandyHints(THREE, root, { handle: node(data.door.handle), shop: upgrade.shop });
   for (const prop of scenePhysics.props.values()) pickable.push(prop.object);
   pickable.push(...wardrobe.pickables);
   pickable.push(scenePhysics.doorObject, upgrade.bedside.switchMesh, ...upgrade.frames,
@@ -426,7 +431,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (kind === 'door-locked') show('A porta só abre à noite.');
     if (kind === 'door') {
       upgrade.scare(elapsed, forceHaunt);
-      show(phase === 'exit' ? 'Posso buscar um doce ou iniciar o encontro pelo celular.' :
+      show(['wait', 'prep', 'exit'].includes(phase) ?
+        'O corredor está aberto. A máquina de doces fica no fim dele.' :
         'Tem alguma coisa estranha nesse corredor.');
     }
     if (kind === 'outfit') {
@@ -442,23 +448,35 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
   }
 
+  let appliedTime = null, appliedNight = null, appliedReduced = null;
   function applyRoomTime(position) {
+    // The corridor is always night. Every other room follows the story, so a
+    // saved windowTime can only change the look before the night hub begins.
     const next = requestedTime !== 2 && upgrade.corridorContains(position) ? 2 : requestedTime;
     if (scenery.time !== next || scenery.reduced !== requestedReduced) {
       scenery.setTime(next, requestedReduced);
       setDefaultFill(next !== 2 || Boolean(date?.active()));
     }
-    upgrade.bedside.setClockTime(next);
-    scenePhysics.setDoorAvailable(next === 2);
-    upgrade.setCorridorAvailable(next === 2);
-    upgrade.setReducedEffects(requestedReduced);
+    if (appliedTime !== next) {
+      upgrade.bedside.setClockTime(next);
+      appliedTime = next;
+    }
+    const night = next === 2;
+    if (appliedNight !== night) {
+      appliedNight = night;
+      scenePhysics.setDoorAvailable(night);
+      upgrade.setCorridorAvailable(night);
+    }
+    if (appliedReduced !== requestedReduced) {
+      appliedReduced = requestedReduced;
+      upgrade.setReducedEffects(requestedReduced);
+    }
   }
 
   function updateStory(state, reply) {
     if (state.phase !== 'exit') date?.cancelStart();
     menu.settings({ windowTime: phone.windowTime(), reducedIntensity: state.reducedIntensity });
-    const byStory = ['wait', 'prep', 'exit', 'aftermath'].includes(state.phase) ? 2 : 0;
-    requestedTime = forceHaunt ? 2 : state.windowTime ?? byStory;
+    requestedTime = forceHaunt ? 2 : storyTime(state.phase, state.windowTime);
     requestedReduced = Boolean(state.reducedIntensity);
     applyRoomTime(viewer().getWorldPosition(new THREE.Vector3()));
     scenery.setCandy(state.candy);
@@ -469,11 +487,13 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (state.phase !== phase) {
       if (phase && state.phase === 'intro') clearCandy();
       if (state.phase === 'match') {
-        show('Deu match! Agora começa a parte difícil.');
+        show('Deu match! Toque em "Combinar para hoje à noite" no celular.');
         sound.play(true, .19);
       }
-      if (state.phase === 'wait') show('Já escureceu. Tá quase na hora.');
-      if (state.phase === 'exit') show('Inicie o encontro pelo celular. Se quiser um doce, vá até a máquina no corredor.', 6);
+      if (state.phase === 'wait' || state.phase === 'prep') {
+        show('Já é noite. No celular: troque de roupa e, se quiser, pegue um doce. A máquina fica no fim do corredor — solte o celular e vá até ela.', 10);
+      }
+      if (state.phase === 'exit') show('Tudo pronto. Inicie o encontro pelo celular.', 6);
       if (state.phase === 'aftermath') show('A noite saiu do plano.');
       phase = state.phase;
     }
@@ -1743,7 +1763,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     benchmark?.tick?.(scenePhysics, delta);
     scenery.tick(delta);
     const position = viewer().getWorldPosition(new THREE.Vector3());
-    if (scenery.time !== requestedTime && !upgrade.corridorContains(position)) applyRoomTime(position);
+    // Always reconcile: crossing the corridor boundary and the story reaching
+    // night must both open the door immediately, wherever the player stands.
+    applyRoomTime(position);
+    candyHints.setActive(phone.isHubOpen() && !phone.getState().candy && !date?.active() && !date?.starting?.());
+    candyHints.update(elapsed);
     if (upgrade.tick(delta, elapsed, phase === 'intro' && !scenePhysics.props.get(data.phone.id)?.held, position, scenePhysics.doorBlocks))
       sound.creatureSting(scenery.reduced);
     const lampLevel = upgrade.lampLevel;

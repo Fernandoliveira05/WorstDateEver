@@ -97,14 +97,17 @@ test('nearest pinch target respects radius and returns the closest one', () => {
   assert.equal(nearestPinchTarget(point, candidates).id, 'near');
 });
 
-test('the phone starts a date only after prep and accepts either candy choice', async t => {
+test('the phone arranges the night, then starts the date only from the hub with the candy', async t => {
   const { Group, Vector3, CanvasTexture, Mesh, PlaneGeometry, MeshBasicMaterial, SRGBColorSpace } = await import('three');
   const { createPhone } = await import('../src/bedroom-phone.js');
   const { PHASES, initialState } = await import('../src/game-machine.mjs');
+  const { candyById } = await import('../src/candies.mjs');
   const noop = () => {};
+  const drawn = [];
   const context = new Proxy({
     createLinearGradient: () => ({ addColorStop: noop }),
-    measureText: text => ({ width: text.length * 10 })
+    measureText: text => ({ width: text.length * 10 }),
+    fillText: value => drawn.push(value)
   }, { get: (target, key) => target[key] ?? noop });
   const globals = ['document', 'localStorage', 'Image'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]);
   t.after(() => {
@@ -113,7 +116,7 @@ test('the phone starts a date only after prep and accepts either candy choice', 
       else delete globalThis[key];
     }
   });
-  const ready = { ...initialState(), phase: PHASES.PREP, avatarGender: 'male', preference: 'all', matchId: 'caio' };
+  const ready = { ...initialState(), phase: PHASES.MATCH, avatarGender: 'male', preference: 'all', matchId: 'caio' };
   Object.defineProperties(globalThis, {
     document: { configurable: true, value: { createElement: () => ({ getContext: () => context }) } },
     localStorage: { configurable: true, value: { getItem: () => JSON.stringify(ready), setItem: noop } },
@@ -122,18 +125,44 @@ test('the phone starts a date only after prep and accepts either candy choice', 
   const THREE = { Group, Vector3, CanvasTexture, Mesh, PlaneGeometry, MeshBasicMaterial, SRGBColorSpace };
   for (const candy of [null, 'pacoca']) {
     const departures = [];
+    drawn.length = 0;
     const phone = createPhone(THREE, new Group(), { size: [.1, .2], screen: [0, 0, 0] }, path => path,
       noop, Promise.resolve({}), state => departures.push(state));
     const tap = y => phone.touch('test', { x: 210, y, inside: true });
+    phone.cycleWindow();
+    assert.equal(phone.getState().windowTime, 1, 'the look preset still changes before night');
     tap(477);
-    tap(563);
+    assert.equal(phone.getState().phase, PHASES.MATCH, 'the launcher only opens the app');
+    tap(420);
+    assert.equal(phone.getState().phase, PHASES.MATCH, 'the photo is not a button');
+    tap(549);
+    assert.equal(phone.getState().phase, PHASES.PREP, 'the match button goes straight to the hub');
+    phone.cycleWindow();
+    assert.equal(phone.getState().windowTime, 1, 'night cannot be overridden once the hub starts');
     assert.deepEqual(departures, []);
-    tap(648);
-    assert.equal(phone.getState().phase, PHASES.EXIT);
-    if (candy) assert.equal(phone.eatCandy(candy), true);
+    // The hub only offers the outfit and the candy errand; the desk tray stays
+    // silent and is not advertised anywhere.
+    assert.ok(drawn.includes('DOCE (OPCIONAL)'));
+    assert.ok(!drawn.includes('ALGO PRA CORAGEM (OPCIONAL)'));
+    const hubCopy = drawn.join(' ');
+    if (candy) {
+      assert.match(hubCopy, /Nenhum ainda/);
+    } else {
+      assert.match(hubCopy, /Solte o celular/);
+      assert.match(hubCopy, /máquina no fim do corredor/);
+      assert.match(hubCopy, /leve-o à boca/);
+    }
+    if (candy) {
+      const before = drawn.length;
+      assert.equal(phone.eatCandy(candy), true);
+      const eaten = drawn.slice(before).join(' ');
+      assert.ok(eaten.includes(candyById(candy).name), 'the candy name appears as soon as it is eaten');
+      assert.doesNotMatch(eaten, /máquina no fim do corredor/, 'the errand disappears once eaten');
+    }
     assert.deepEqual(departures, []);
-    tap(563);
+    tap(551);
     assert.equal(departures.length, 1);
+    assert.equal(phone.getState().phase, PHASES.EXIT);
     assert.equal(departures[0].matchId, 'caio');
     assert.equal(departures[0].candy, candy);
   }

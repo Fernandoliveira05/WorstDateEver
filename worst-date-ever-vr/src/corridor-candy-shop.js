@@ -149,6 +149,7 @@ export function buildCandyShop(THREE, corridor, data, at, { box, shape, interior
 
   let lastTouch = -Infinity;
   let reduced = false;
+  let hint = false;
   return {
     objects, buttons, group: machine,
     touch(from, to, time) {
@@ -169,8 +170,21 @@ export function buildCandyShop(THREE, corridor, data, at, { box, shape, interior
       const flicker = .82 + Math.sin(elapsed * 6.7) * .06 * rate + Math.sin(elapsed * 17.3 + 1.2) * .04 * rate;
       const dip = !reduced && Math.sin(elapsed * 0.73 + 2.1) > .975 ? .45 : 1;
       const level = flicker * dip;
-      backlightMaterial.color.setRGB(.10 * level, .075 * level, .052 * level);
-      light.intensity = (reduced ? .36 : .8) * (.55 + .45 * level);
+      // While the hub is asking for a candy, warm the backlit panel so the
+      // machine reads from the bedroom doorway. Same per-frame math as before.
+      const glow = hint ? .5 + .5 * Math.sin(elapsed * 2.2) : 0;
+      const warm = hint ? .30 + .38 * glow : 0;
+      const red = .10 * level, green = .075 * level, blue = .052 * level;
+      backlightMaterial.color.setRGB(
+        red + (.36 - red) * warm,
+        green + (.23 - green) * warm,
+        blue + (.10 - blue) * warm);
+      light.intensity = (reduced ? .36 : .8) * (.55 + .45 * level) + (hint ? .25 + .35 * glow : 0);
+    },
+    setHint(value) {
+      hint = Boolean(value);
+      // shop.tick recolours every frame; this just hides the cue immediately.
+      if (!hint) light.intensity = reduced ? .36 : .8;
     },
     setReduced(value) {
       reduced = value;

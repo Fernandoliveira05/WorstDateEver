@@ -1,5 +1,5 @@
 import { candyById } from './candies.mjs';
-import { PHASES, STORAGE_KEY, initialState, transition, validateSave } from './game-machine.mjs';
+import { PHASES, STORAGE_KEY, SUBSTANCES, NIGHT_PHASES, HUB_PHASES, storyTime, initialState, transition, validateSave } from './game-machine.mjs';
 import { eligibleProfiles, profiles } from './profiles.mjs';
 import { guidedPhoneButton } from './phone-interaction.mjs';
 
@@ -50,9 +50,7 @@ export function stylePhoneCase(THREE, model, data) {
   model.add(camera);
 }
 
-const items = [
-  ['none', 'Sem item'], ['weed', 'Maconha'], ['lsd', 'LSD'], ['alcohol', 'Álcool'], ['dmt', 'DMT']
-];
+const outfits = ['Camiseta', 'Jaqueta', 'Traje social'];
 const portrait = { caio: 'Caio', rafa: 'Rafa', bia: 'Bia', luiza: 'Luiza' };
 const replies = {
   caio: 'Uma coisa antes: você prefere café ou debater o conceito de café?',
@@ -64,7 +62,16 @@ const replies = {
 export function loadBedroomStory() {
   try {
     const save = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (validateSave(save)) return { ...initialState(), ...save };
+    if (validateSave(save)) {
+      const merged = { ...initialState(), ...save };
+      // Saves written before the hub existed kept the item in `substance`
+      // only. Preserve it as the hidden tray choice instead of resetting to none.
+      if (save.prep == null) {
+        const index = SUBSTANCES.indexOf(save.substance ?? 'none');
+        merged.prep = index > 0 ? index : 0;
+      }
+      return merged;
+    }
   } catch { /* Hosting may disable storage. */ }
   return initialState();
 }
@@ -141,9 +148,9 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
   }
 
   function selectItem(index) {
-    if (state.phase !== PHASES.PREP || !items[index]) return;
-    state.prep = index;
-    save();
+    // The 3D tray sends PreparationItem 1-4. The hub no longer advertises the
+    // desk, so this stays a silent alternate path to the same substance value.
+    return dispatch('SET_SUBSTANCE', Number(index));
   }
 
   function reset() { cancelSpeech(); home = true; dispatch('RESET'); }
@@ -151,13 +158,23 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
   function eatCandy(id) { return dispatch('EAT_CANDY', id); }
 
   function windowTime() {
-    return state.windowTime ?? (['wait', 'prep', 'exit', 'aftermath'].includes(state.phase) ? 2 : 0);
+    return storyTime(state.phase, state.windowTime);
   }
 
   function cycleWindow() {
-    const current = windowTime();
-    state.windowTime = (current + 1) % 3;
+    // Night is owned by the story once the date is set; the look preset can
+    // only be changed before that, so an old saved windowTime cannot block it.
+    if (NIGHT_PHASES.includes(state.phase)) { draw(); return; }
+    state.windowTime = (windowTime() + 1) % 3;
     save();
+  }
+
+  function startDate() {
+    const item = SUBSTANCES[state.prep ?? 0] ?? 'none';
+    if (!dispatch('CHOOSE_SUBSTANCE', item)) return;
+    // DMT keeps its bedroom-only aftermath ending; every other choice hands
+    // off to the date immediately.
+    if (state.phase === PHASES.EXIT) onStartDate(state);
   }
 
   function answer(heard) {
@@ -416,6 +433,29 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     datingAction('like', () => dispatch('LIKE_PROFILE'), 290, 659, 'Curtir');
   }
 
+  function hub() {
+    const candy = candyById(state.candy);
+    text('Preparar para hoje à noite', 210, 132, 27, pearl, 790, 'center');
+
+    box(23, 150, 374, 104, '#39243e', 16);
+    text('ROUPA', 41, 174, 16, '#e9bfae', 760);
+    text(outfits[state.appearance || 0] ?? outfits[0], 41, 204, 25, pearl, 700);
+    button('TROCAR ROUPA', appearance, 231, 164, 148, 76, rose, dark, 17);
+
+    // The candy is the only optional choice. Make the errand explicit: the
+    // machine lives at the far end of the corridor, not on the desk.
+    box(23, 272, 374, 212, '#39243e', 16);
+    text('DOCE (OPCIONAL)', 41, 298, 16, '#e9bfae', 760);
+    text(candy ? candy.name : 'Nenhum ainda', 41, 331, 28, pearl, 720);
+    copy(candy
+      ? 'Já comido. A coragem está garantida.'
+      : 'Quer um doce? Solte o celular, saia pela porta do quarto e vá até a máquina no fim do corredor. Escolha o doce na máquina e leve-o à boca.',
+      41, 364, 330, 17, pearl, 1.2);
+
+    button('IR AO ENCONTRO', startDate, 23, 510, 374, 82, teal, pearl, 25);
+    button('RECOMEÇAR', reset, 116, 622, 188, 58, dark, pearl, 18);
+  }
+
   function app() {
     const goHome = () => { cancelSpeech(); home = true; focus = -1; focusOwner = undefined; draw(); };
     if (state.phase !== PHASES.INTRO) {
@@ -452,34 +492,23 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
         image(person.id, 127, 169, 166, 151);
         box(25, 341, 370, 126, pearl);
         copy(reply || replies[person.id], 41, 375, 337, 22);
-        button(speech ? 'CANCELAR FALA' : 'FALAR', talk, 24, 481, 372, 52);
-        button('ONDE?', () => answer('onde'), 24, 548, 179, 51, rose, dark, 19);
-        button('QUE HORAS?', () => answer('que horas'), 217, 548, 179, 51, pearl, dark, 19);
-        button('MAIS TARDE', () => dispatch('ADVANCE_TIME'), 24, 621, 372, 58);
+        button('COMBINAR PARA HOJE À NOITE', () => dispatch('ADVANCE_TIME'),
+          24, 512, 372, 74, rose, dark, 20);
         break;
       }
       case PHASES.WAIT:
-        text('Já anoiteceu.', 210, 208, 35, pearl, 790, 'center');
-        copy('Faltam minutos para sair. Ainda dá tempo de fazer uma má escolha.', 30, 295, 360, 26, pearl);
-        button('ME PREPARAR', () => dispatch('FEEL_ANXIOUS'), 23, 622, 374, 66);
-        break;
       case PHASES.PREP:
-        text('Hora de sair', 210, 180, 34, pearl, 790, 'center');
-        copy('Leve algo até a bandeja ou siga com a escolha atual.', 30, 242, 355, 24, pearl);
-        text(items[state.prep || 0][1], 210, 387, 29, pearl, 700, 'center');
-        button('TROCAR ROUPA', appearance, 23, 516, 374, 62, rose, dark);
-        button('PRONTO', () => dispatch('CHOOSE_SUBSTANCE', items[state.prep || 0][0]), 23, 616, 374, 64);
-        break;
       case PHASES.EXIT:
-        text('O encontro espera.', 210, 247, 32, pearl, 790, 'center');
-        const candy = candyById(state.candy);
-        text(candy ? candy.name : 'Sem doce · opcional', 210, 310, 21, pearl, 650, 'center');
-        button('IR AO ENCONTRO', () => onStartDate(state), 23, 531, 374, 65);
+        // WAIT and EXIT are legacy phases: old saves land on the same night hub.
+        hub();
+        break;
+      case PHASES.AFTERMATH:
+        text('A noite saiu do plano.', 210, 247, 30, pearl, 790, 'center');
+        copy('O DMT levou o encontro para outro lugar. Não teve jantar, nem chegada.', 30, 310, 360, 22, pearl);
         button('RECOMEÇAR', reset, 23, 620, 374, 65);
         break;
       default:
-        text(state.phase === PHASES.EXIT ? 'O encontro espera.' : 'A noite saiu do plano.',
-          210, 247, 32, pearl, 790, 'center');
+        text('A noite saiu do plano.', 210, 247, 32, pearl, 790, 'center');
         button('RECOMEÇAR', reset, 23, 620, 374, 65);
     }
   }
@@ -583,5 +612,6 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
   for (const [id, name] of Object.entries(portrait)) load(id, `Characters/${name}-Portrait.png`);
   draw();
   return { screen, position, guide, clearGuide, pokeTarget, press, touch, drag, release, getState: () => state, windowTime, cycleWindow, toggleEffects, selectItem,
+    isHubOpen: () => !home && HUB_PHASES.includes(state.phase),
     appearance, eatCandy, reset, cancelSpeech, draw };
 }

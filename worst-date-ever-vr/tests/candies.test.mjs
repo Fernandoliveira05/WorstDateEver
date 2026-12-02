@@ -13,6 +13,11 @@ const options = { sessionId: 'candy-test', seed: 2, catalog: load('events').even
   persona: load('personas').personas.find(p => p.id === 'rafa'),
   eventConfig: { firstEventMinSeconds: 0, firstEventMaxSeconds: 0, checkMinSeconds: 1, checkMaxSeconds: 1,
     opportunityChance: 1, minimumGapSeconds: 0 } };
+const sceneHandoff = state => {
+  const { schemaVersion, phase, avatarGender, preference, matchId, substance, profileIndex, candy } = state;
+  return { schemaVersion, phase, avatarGender, preference, matchId, substance, profileIndex,
+    ...(candy ? { candy } : {}) };
+};
 
 test('each eaten candy locks without starting the date and resets with a new game', () => {
   for (const id of Object.keys(candies)) {
@@ -20,13 +25,13 @@ test('each eaten candy locks without starting the date and resets with a new gam
     assert.equal(eaten.phase, 'exit');
     assert.equal(eaten.candy, id);
     assert.ok(validateSave(eaten));
-    assert.ok(contract('scene-handoff')(eaten));
+    assert.ok(contract('scene-handoff')(sceneHandoff(eaten)));
     assert.equal(transition(eaten, { type: 'EAT_CANDY', value: 'morango' }), eaten);
     assert.equal(transition(eaten, { type: 'RESET' }).candy, null);
   }
   const { candy, ...legacy } = entry;
   assert.ok(validateSave(legacy));
-  assert.ok(contract('scene-handoff')(legacy));
+  assert.ok(contract('scene-handoff')(sceneHandoff(legacy)));
 });
 
 test('each candy opens a conversational choice, survives the ending and supports reduced effects', () => {
