@@ -1,6 +1,7 @@
 import { candyAtmosphere, candyById } from './candies.mjs';
 import { currentXrFrame, controllerSpaces, nativeControllerButtons, pointRay, sampleSpace, sampleViewerPose } from './xr-input.js';
 import { wireVrEntry } from './vr-entry.js';
+import { wireMicPermission } from './mic-permission.js';
 import { createVrLoadingScreen } from './vr-loading.js';
 import { createVrCompatibilityMaterials } from './vr-compat.js';
 import { createVrTrace } from './vr-trace.js';
@@ -44,6 +45,7 @@ const vrEntry = wireVrEntry(document.getElementById('scene'), {
   trace: vrTrace,
   createLoadingScreen: scene => createVrLoadingScreen(THREE, scene, compatibilityMode, vrTrace)
 });
+wireMicPermission(document.getElementById('mic-permission'), document.getElementById('vr-status'));
 const assets = name => `${import.meta.env.BASE_URL}assets/bedroom/${name}`;
 const brandArt = loadBrandArt(assets('BrandBoard.png'));
 async function loadScene(signal, report) {
@@ -1418,6 +1420,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         continue;
       }
       trackedHands.set(side, elapsed);
+      // The venue may drop the hold on its own (exit, restart, a new venue).
+      if (grabState.holding && !stage.holding?.(side)) resetHandGrab(grabState);
       // Grips use the hand basis (+X thumb, +Z toward the wrist), the same
       // convention as controllers and the bedroom.
       const rotation = trackedHandBasis(THREE, hand) ?? new THREE.Quaternion().setFromRotationMatrix(hand.wristWorld);
@@ -1445,7 +1449,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // Closed hand: take the prop under the palm.
       const grabStep = updateHandGrab(grabState, {
         active: true, closed: Boolean(actions.grab), open: Boolean(actions.open), palm, now: elapsed,
-        findTarget: menuSelected || dateKeys.has(side) || stage.holding?.(side) ? null :
+        // dateKeys is only about keyboard pokes; during a skill pokeNear latches
+        // it for the whole minigame, so it must not block a closed-hand grab
+        // (the toast cup).
+        findTarget: menuSelected || stage.holding?.(side) ? null :
           () => stage.nearestGrabbable?.(palm, HAND_GRAB.palmRadius)
       });
       if (grabStep.grab && !stage.grabNear(side, palm, rotation, approachPoint(palm, rotation, side), hand.wristPosition))
@@ -1673,7 +1680,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // A tracked hand holding a date prop is drawn like a controller hand,
       // snapped to the prop's grip.
       poses[side] = venue ? venue.heldPose(id, pose.tracked && venue.holding?.(id) ?
-        { ...pose, tracked: null, squeeze: 1, gesture } : { ...pose, gesture }) :
+        { ...pose, tracked: null, squeeze: 1, gesture, handHeld: true } : { ...pose, gesture }) :
         scenePhysics.handOnObject(id, pose);
       // A tracked hand holding a prop is drawn like a controller hand: the
       // grip preset curls the fingers around the prop's edge or handle.
@@ -1759,6 +1766,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     controllerButtons?.dispose();
     controllerButtons = null;
     trackedHands.clear();
+    handGrabs.clear();
     handVisibility.clear();
     for (const side of ['left','right']) {
       const control = controls[side];

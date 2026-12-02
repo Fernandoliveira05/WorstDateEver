@@ -2065,7 +2065,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         best = distance;
         nearest = prop;
       }
-      if (pickup(id, nearest, directPoint, rotation, 0, wrist)) return true;
+      if (pickup(id, nearest, directPoint, rotation, 0, wrist, id.startsWith('controller') ? null : wrist)) return true;
     }
     if (!grab) {
       const far = ray.far;
@@ -2147,24 +2147,25 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   function grabbable() {
     if (failureScreen.visible) return [];
     const skill = physicalScene.state();
-    if (skill) return skill.action.id === 'toast' && propsById.cup && !propsById.cup.broken ? [propsById.cup] : [];
-    return props.filter(prop => !prop.broken && !prop.owner);
+    const cup = propsById.cup;
+    if (skill) return skill.action.id === 'toast' && cup && !cup.broken && !cup.owner ? [cup] : [];
+    return props.filter(prop => !prop.broken && !prop.owner && !(prop === menuProp && menuReturning));
+  }
+
+  function grabCandidates(point, radius = .10) {
+    return grabbable().map(prop => ({ prop, distance: gripSurface(THREE, prop.body)(point) }))
+      .filter(item => item.distance < radius).sort((a, b) => a.distance - b.distance).map(item => item.prop);
   }
 
   function nearestGrabbable(point, radius = .10) {
-    let nearest = null, best = radius;
-    for (const prop of grabbable()) {
-      const distance = gripSurface(THREE, prop.body)(point);
-      if (distance < best) { best = distance; nearest = prop; }
-    }
-    return nearest;
+    return grabCandidates(point, radius)[0] ?? null;
   }
 
   // Closed-hand grab: pick up the prop nearest the palm and seat it in its
   // grip. `from` is where the hand reached from (behind the back of the hand).
   function grabNear(id, point, rotation, from, wrist, radius = .10) {
     if (holds.has(id)) return false;
-    return pickup(id, nearestGrabbable(point, radius), point, rotation, 0, from, wrist);
+    return grabCandidates(point, radius).some(prop => pickup(id, prop, point, rotation, 0, from, wrist));
   }
 
   function move(id, ray, rotation, directPoint) {
@@ -2294,7 +2295,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const hold = holds.get(id);
       if (!hold || hold.distance) return pose;
       const { prop, grip } = hold;
-      return heldGripPose(THREE, prop.body, prop.cloth ? prop.displaceGrip(grip) : grip, pose);
+      const held = heldGripPose(THREE, prop.body, prop.cloth ? prop.displaceGrip(grip) : grip, pose);
+      // A bare hand drawn as holding keeps the grip shape at its own wrist
+      // when the prop is beyond the snap reach.
+      return pose.handHeld && !held.heldBody ? { ...pose, heldBody: prop.body, preset: grip?.profile } : held;
     },
     seatHeight: picnic ? .96 : 1.43,
     player: new THREE.Vector3(...seats.player_seat.position),
