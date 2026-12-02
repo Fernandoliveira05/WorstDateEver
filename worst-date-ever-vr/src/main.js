@@ -8,6 +8,8 @@ import AFRAME from 'aframe';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createHandVisibility, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
 import { HAND_ACTION_THRESHOLDS } from './hand-actions.mjs';
+import { HAND_GRAB, createHandGrabState, palmCenter, resetHandGrab, updateHandGrab } from './hand-grab.mjs';
+import { HAND_AIM_LIMITS, createAimFilter, createTeleportGesture, resolveTeleportLanding, shoulderAim } from './hand-aim.mjs';
 import { addBedAndShelf, styleBedroom } from './bedroom-style.js';
 import { createWardrobe } from './bedroom-wardrobe.js';
 import { upgradeBedroom } from './bedroom-upgrade.js';
@@ -147,6 +149,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const phoneRays = new Map();
   const phoneTips = new Map();
   const trackedHands = new Map();
+  const handGrabs = new Map();
   const handVisibility = createHandVisibility();
   const controls = {};
   const inputs = new Map();
@@ -649,7 +652,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return prop && !prop.held && (prop.def.id === data.phone.id || prop.def.candy);
   }
 
-  function pressAt(id, isGrab, orientation) {
+  function pressAt(id, isGrab, orientation, { allowPropGrab = true } = {}) {
     sound.unlock();
     const venue = date?.active();
     if (venue) return venue.press(id, ray, orientation, null, isGrab);
@@ -692,7 +695,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (monitor && !isGrab) { toggleMonitor(); return true; }
     if (prop?.pull && !isGrab) return scenePhysics.canReach(prop, ray.ray.origin, hit.point) &&
       scenePhysics.click(prop, ray.ray.origin);
-    if (prop && scenePhysics.canReach(prop, ray.ray.origin, hit.point)) {
+    if (allowPropGrab && prop && scenePhysics.canReach(prop, ray.ray.origin, hit.point)) {
       const distance = hit.distance;
       const selected = scenePhysics.gripAt(prop, hit.point);
       const pullToHand = (prop.def.id === data.phone.id || prop.def.candy) && id !== 'mouse' && immersive;
@@ -796,7 +799,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     });
   }
 
-  const floor = new THREE.Plane(up, 0);
   const xrVisuals = new THREE.Group();
   scene.object3D.add(xrVisuals);
   const teleport = createTeleportPreview(THREE, scene.object3D);
@@ -812,10 +814,16 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     xrVisuals.add(line, marker);
     line.visible = marker.visible = false;
     line.name = 'XR pointer ' + side;
-    controls[side] = { line, marker, stick: new THREE.Vector2() };
+    controls[side] = { line, marker, stick: new THREE.Vector2(),
+      aim: createAimFilter(), teleport: createTeleportGesture() };
   }
 
   let controllerButtons;
+
+  function holdsWithHand(side) {
+    const held = scenePhysics.hand.get(side);
+    return Boolean(held && !held.remote && !date?.active());
+  }
 
   function updateHandVisual(side, hand, visible) {
     // Use the same guarded WebXR sample for the model and gestures. Three's
@@ -993,23 +1001,25 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return grip.contact;
   }
 
-  function handAim(tip, control, screenHit, ownDirection, menuHit) {
-    const offset = screenHit?.clone().sub(tip);
-    const direction = offset?.lengthSq() > 1e-8 ? offset.normalize() : ownDirection;
+  // `wantLanding` keeps the floor search (path sweeps against the room's
+  // obstacles) off the frame budget unless the hand is pointing, pinching or
+  // already aiming a teleport.
+  function handAim(origin, control, screenHit, direction, menuHit, wantLanding = true) {
     if (direction.lengthSq() < .5) return null;
-    const aim = { position: tip, orientation: new THREE.Quaternion().setFromUnitVectors(
-      new THREE.Vector3(0, 0, -1), direction) };
-    ray.set(tip, direction);
+    const aim = { position: origin.clone(), orientation: new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 0, -1), direction.clone()) };
+    ray.set(origin, direction);
+    ray.far = 4.7;
     const hit = menuHit ?? targets(4.7)[0];
-    const landing = !screenHit && !hit && direction.y < HAND_ACTION_THRESHOLDS.teleport.minDown &&
-      ray.ray.intersectPlane(floor, new THREE.Vector3());
-    const spot = landing && reachableFloor(landing);
-    control.marker.visible = Boolean(spot);
+    const spot = wantLanding && !screenHit && !hit ? resolveTeleportLanding(origin, direction, reachableFloor) : null;
+    const teleporting = Boolean(control.teleport?.aiming);
+    control.marker.visible = Boolean(spot) && !teleporting;
     if (spot) control.marker.position.copy(spot).setY(.013);
-    control.avatarPose.pointDirection = direction;
+    control.avatarPose.pointDirection = direction.clone();
     control.pointerTarget = screenHit && phone.screen.worldToLocal(screenHit.clone());
-    displayRay(control, aim, screenHit ? tip.distanceTo(screenHit) :
-      hit?.distance ?? (spot ? tip.distanceTo(spot) : .72));
+    const length = screenHit ? origin.distanceTo(screenHit) :
+      hit?.distance ?? (teleporting ? .24 : spot ? origin.distanceTo(spot) : .72);
+    displayRay(control, aim, length);
     return { aim, spot };
   }
 
@@ -1033,34 +1043,68 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return safe;
   }
 
-  // While a tracked hand is pinching open floor, keep the preview attached to
-  // the aimed spot. The landing is committed only when the pinch is released.
+  // A pinch starts a teleport-aim gesture before a floor spot is necessarily
+  // valid. While pinched the preview follows the best landing; releasing the
+  // pinch commits the last valid spot after a short debounce.
   function updateHandTeleport(side, hand, control, aiming) {
+    const gesture = control.teleport;
     const hide = () => {
       if (teleportSide === side) {
         teleport.hide();
         teleportSide = null;
       }
     };
-    if (!hand.pinched || !control.landing) {
+    if (!gesture.aiming) {
       hide();
       return false;
     }
-    const blocked = !aiming?.spot || scenePhysics.hand.has(side) || inputs.has(side) ||
+    const blocked = scenePhysics.hand.has(side) || inputs.has(side) ||
       phoneRays.has(side) || handPokes.has(side);
     if (blocked) {
+      gesture.cancel();
       control.landing = null;
       hide();
       return false;
     }
-    control.landing.copy(aiming.spot);
-    teleport.show(aiming.spot, hand.pinchPosition);
-    teleportSide = side;
+    if (hand.pinched) {
+      gesture.press(elapsed);
+      if (aiming?.spot) {
+        gesture.target(aiming.spot);
+        control.landing = aiming.spot;
+      }
+      if (gesture.spot) {
+        teleport.show(gesture.spot, hand.pinchPosition, Boolean(aiming?.spot));
+        teleportSide = side;
+      } else hide();
+      control.marker.visible = false;
+      return false;
+    }
+
+    gesture.release(elapsed);
+    const result = gesture.update(elapsed);
+    if (result) {
+      hide();
+      control.landing = null;
+      if (!result.fire || !result.spot) return false;
+      const landed = stepToFloor(result.spot);
+      if (landed) {
+        haptic(side, .32);
+        sound.teleport();
+      }
+      return Boolean(landed);
+    }
+
+    // Release debounce is still pending: keep the last valid landing visible
+    // but red, so a tracking flicker does not make the target disappear.
+    if (gesture.spot) {
+      teleport.show(gesture.spot, hand.pinchPosition, true);
+      teleportSide = side;
+    } else hide();
     control.marker.visible = false;
-    return true;
+    return false;
   }
 
-  function contactBedroom(from, to, previousTime, radius, fingertip = false) {
+  function contactBedroom(from, to, previousTime, radius, fingertip = false, minPropSpeed = 0) {
     if (from.distanceToSquared(to) > .12 * .12) return null;
     const seconds = elapsed - previousTime;
     scenePhysics.hitCord(from, to, seconds);
@@ -1076,7 +1120,14 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (upgrade.bedside.touchesSwitch(from, to)) toggleBedsideLamp();
     const curtainForce = THREE.MathUtils.clamp((to.z - from.z) * 3.2, -.11, .11);
     if (Math.abs(curtainForce) > .006) disturb(to, curtainForce);
-    return scenePhysics.bumpProp(from, to, seconds, radius, elapsed);
+    return scenePhysics.bumpProp(from, to, seconds, radius, elapsed, minPropSpeed);
+  }
+
+  function handGrabTarget(side, palm, fingertip) {
+    // The palm is the primary contact probe. A fingertip can rescue a small
+    // object that sits just outside the palm radius.
+    return scenePhysics.nearest(palm, HAND_GRAB.palmRadius, palm, side, { palmProbe: true }) ??
+      scenePhysics.nearest(fingertip, HAND_GRAB.fingertipRadius, fingertip, side, { palmProbe: true });
   }
 
   function handInteractions() {
@@ -1091,18 +1142,34 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     for (const side of ['left', 'right']) {
       const webHand = handPose.getHand(side);
       const seenHand = trackedHands.get(side);
-      updateHandVisual(side, webHand, webHand.active ||
-        (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE));
+      // While the hand holds a prop, the controller-style avatar hand shows
+      // the prop's grip instead of the raw tracked mesh (see poseAvatar).
+      updateHandVisual(side, webHand, !holdsWithHand(side) && (webHand.active ||
+        (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE)));
       const control = controls[side];
       control.marker.visible = false;
       controllerInput(side, null, !webHand.active);
       if (!webHand.active) {
         phone.clearGuide(side);
+        const grabState = handGrabs.get(side);
+        if (grabState) {
+          // Brief tracking dropouts keep the object in hand; a longer gap
+          // releases it through the normal throw path.
+          const step = updateHandGrab(grabState, { active: false });
+          if (step.release) {
+            // Lost tracking drops the object; it must not fling it with the
+            // last palm velocity.
+            finish(side, false, false);
+            handGrabs.delete(side);
+          }
+        }
         const seen = trackedHands.get(side);
         if (seen !== undefined && elapsed - seen > HAND_TRACKING_GRACE) {
           if (inputs.has(side) || phoneRays.has(side)) finish(side, false, false);
           scenePhysics.release(side, false);
           control.landing = null;
+          control.teleport.cancel();
+          control.aim.reset();
           if (teleportSide === side) {
             teleport.hide();
             teleportSide = null;
@@ -1111,6 +1178,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           handPokes.delete(side);
           phoneTips.delete(side);
           trackedHands.delete(side);
+          handGrabs.delete(side);
           handPose.resetPinch(side);
           previous.delete(side);
         }
@@ -1123,58 +1191,103 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const basis = trackedHandBasis(THREE, webHand);
       const orientation = basis ?? new THREE.Quaternion().setFromRotationMatrix(wristWorld);
       control.avatarPose = { position: wristPosition, orientation, tracked: webHand };
+      const grabPalm = palmCenter(wristPosition,
+        new THREE.Vector3().setFromMatrixPosition(webHand.worldMatrices[11]));
+      const grabState = handGrabs.get(side) ?? createHandGrabState();
+      handGrabs.set(side, grabState);
+      if (grabState.holding && !scenePhysics.hand.has(side)) resetHandGrab(grabState);
       const at = phone.position(indexTipWorld);
-      const distal = new THREE.Vector3().setFromMatrixPosition(webHand.worldMatrices[8]);
-      let origin = indexTipWorld;
-      let direction = indexTipWorld.clone().sub(distal).normalize();
+      // Aim from the headset's native hand target ray whenever possible; the
+      // index-finger joint ray swings badly while the fingers curl for a pinch.
+      const nativeAim = webHand.source?.targetRaySpace &&
+        sampleSpace(THREE, scene, rig.object3D, webHand.source.targetRaySpace);
+      const palmPoint = wristPosition.clone().lerp(pinchPosition, .6);
+      let rawOrigin;
+      let rawDirection;
+      if (nativeAim) {
+        rawOrigin = nativeAim.position;
+        rawDirection = new THREE.Vector3(0, 0, -1).applyQuaternion(nativeAim.orientation);
+      } else {
+        const head = viewer();
+        const fallback = shoulderAim(
+          head.getWorldPosition(new THREE.Vector3()),
+          palmPoint,
+          side,
+          head.getWorldQuaternion(new THREE.Quaternion())
+        );
+        rawOrigin = fallback.position;
+        rawDirection = fallback.direction;
+      }
+      const aimDelta = Math.min(.1, Math.max(.001, elapsed - (control.aimAt ?? elapsed)));
+      control.aimAt = elapsed;
+      if (webHand.justPinched || webHand.justReleased) control.aim.freeze(elapsed);
+      const smoothed = control.aim.update(rawOrigin, rawDirection, aimDelta, elapsed);
+      const origin = smoothed.position;
+      const direction = smoothed.direction;
       ray.set(origin, direction);
       ray.far = 4.7;
-      const fingerHit = menu.hit(ray);
-      const nativeAim = (menu.visible || canTouchPhone(side)) &&
-        sampleSpace(THREE, scene, rig.object3D, webHand.source.targetRaySpace);
-      if (nativeAim) pointRay(THREE, ray, nativeAim);
-      const nativeHit = nativeAim && menu.hit(ray);
-      const menuHit = nativeHit || fingerHit;
-      if (nativeHit) {
-        origin = nativeAim.position;
-        direction = ray.ray.direction.clone();
-      } else ray.set(origin, direction);
-      const nativeSelect = controllerButtons?.read(webHand.source)[0] ?? false;
-      const selectEdge = nativeSelect && !control.handSelect;
-      control.handSelect = nativeSelect;
+      const menuHit = menu.hit(ray);
       if (menuHit) menuHover ??= menuHit;
       if (menuHit) phone.clearGuide(side);
       control.menuPoint = menuHit?.point;
-      if (!menuHit && nativeAim) pointRay(THREE, ray, nativeAim);
-      const nativeScreen = !menuHit && nativeAim && phoneTarget(side, indexTipWorld);
-      if (!nativeScreen) ray.set(origin, direction);
-      const screenHit = menuHit ? null : (nativeScreen || phoneTarget(side, indexTipWorld));
-      const aiming = handAim(origin, control, screenHit, direction, menuHit);
+      const screenHit = menuHit ? null : phoneTarget(side, indexTipWorld);
+      const wantLanding = Boolean(actions.point || webHand.pinched || webHand.justPinched || control.teleport.aiming);
+      const aiming = handAim(origin, control, screenHit, direction, menuHit, wantLanding);
       // Floor targeting is a point/pinch action, not a side effect of letting
       // the hand hang downward while making a fist.
-      if (!actions.point && !webHand.pinched) control.marker.visible = false;
-      const menuSelected = (selectEdge || webHand.justPinched) && activateXrMenu(menuHit);
+      if (!actions.point && !webHand.pinched && !control.teleport.aiming) control.marker.visible = false;
+      const nativeSelect = controllerButtons?.read(webHand.source)[0] ?? false;
+      const selectEdge = nativeSelect && !control.handSelect;
+      control.handSelect = nativeSelect;
+      // Wrapping the fingers around an object also brings thumb and index
+      // together. That contact is part of the grab, not a pinch, so it must not
+      // select, start a teleport or release what the hand is holding.
+      const grabbing = Boolean(actions.grab) || grabState.holding;
+      const pinchStart = webHand.justPinched && !grabbing;
+      const menuSelected = (selectEdge || pinchStart) && activateXrMenu(menuHit);
       if (handPokes.has(side) && !canTouchPhone(side)) {
         phone.release(side, at, false);
         handPokes.delete(side);
       }
-      if (!menuSelected && (selectEdge || webHand.justPinched) && !handPokes.has(side) && !scenePhysics.hand.has(side) &&
+      if (!menuSelected && (selectEdge || pinchStart) && !handPokes.has(side) && !scenePhysics.hand.has(side) &&
         !phoneRays.has(side) && !inputs.has(side)) {
-        const palm = wristPosition.clone().lerp(pinchPosition, .55);
         if (screenHit) pressPhoneRay(side, screenHit);
-        else if (webHand.justPinched && !scenePhysics.grab(side, pinchPosition, orientation,
-          scenePhysics.nearest(pinchPosition, .073, palm, side), { from: palm }) && aiming) {
-          if (!pressAt(side, true, orientation) && aiming.spot) control.landing = aiming.spot;
+        // Teleport aiming belongs to one hand at a time, never starts while the
+        // menu or the phone screen owns the pinch, and needs the ray to point
+        // at least a little toward the floor.
+        else if (pinchStart && aiming &&
+          !pressAt(side, true, orientation, { allowPropGrab: false }) &&
+          !menu.visible && !canTouchPhone(side) && (teleportSide === null || teleportSide === side) &&
+          !controls[side === 'left' ? 'right' : 'left'].teleport.aiming &&
+          direction.y < HAND_AIM_LIMITS.beginMinDown) {
+          // Enter teleport aim even when this frame has no landing yet; the
+          // last valid spot is kept while the pinch is held.
+          control.teleport.begin(elapsed);
+          if (aiming.spot) {
+            control.teleport.target(aiming.spot);
+            control.landing = aiming.spot;
+          }
         }
       }
-      // A deliberate grab pose is a second grab path for players whose pinch
-      // is unreliable, using the same per-finger threshold profile as the pose.
-      if (!menuSelected && actions.justGrab && !handPokes.has(side) && !scenePhysics.hand.has(side) &&
-        !phoneRays.has(side) && !inputs.has(side)) {
-        const palm = wristPosition.clone().lerp(pinchPosition, .55);
-        scenePhysics.grab(side, pinchPosition, orientation,
-          scenePhysics.nearest(pinchPosition, .073, palm, side), { from: palm });
+      const canStartGrab = !menuSelected && !handPokes.has(side) && !phoneRays.has(side) && !inputs.has(side) &&
+        !scenePhysics.hand.has(side);
+      // Closing the hand around an object grabs it. The pinch is reserved for
+      // menus, the phone screen and teleport, so it no longer picks up props.
+      const grabStep = updateHandGrab(grabState, {
+        active: true,
+        closed: Boolean(actions.grab),
+        open: Boolean(actions.open),
+        palm: grabPalm,
+        now: elapsed,
+        findTarget: canStartGrab ? () => handGrabTarget(side, grabPalm, indexTipWorld) : null
+      });
+      if (grabStep.grab) {
+        if (!scenePhysics.grab(side, grabPalm, orientation, grabStep.grab,
+          { contact: grabPalm, from: grabPalm, wrist: wristPosition })) resetHandGrab(grabState);
+      } else if (grabStep.hold && scenePhysics.hand.has(side)) {
+        scenePhysics.updateGrab(side, grabStep.hold, orientation);
       }
+      if (grabStep.release) finish(side, false);
       if (actions.justOpen && !webHand.pinched && scenePhysics.hand.has(side))
         finish(side, false);
       if (phoneRays.has(side)) {
@@ -1189,27 +1302,23 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           phone.drag(side, at);
           handPokes.set(side, at);
         }
+        // Hand-held props are driven by the closed-hand palm pose above. Only
+        // a ray/controller hold still follows the pinch point.
         const hold = inputs.get(side);
-        const goal = hold?.distance && aiming ? ray.ray.at(hold.distance, new THREE.Vector3()) : pinchPosition;
-        scenePhysics.updateGrab(side, goal, orientation);
+        if (hold) {
+          const goal = hold.distance && aiming ? ray.ray.at(hold.distance, new THREE.Vector3()) : pinchPosition;
+          scenePhysics.updateGrab(side, goal, orientation);
+        }
       } else if (webHand.justReleased) {
         if (handPokes.has(side)) {
           phone.release(side, handPokes.get(side), true);
           handPokes.delete(side);
         }
-        finish(side, false);
-        if (control.landing) {
-          const landed = stepToFloor(control.landing);
-          control.landing = null;
-          if (teleportSide === side) {
-            teleport.hide();
-            teleportSide = null;
-          }
-          if (landed) {
-            haptic(side, .32);
-            sound.teleport();
-          }
-        }
+        // A closed-hand hold ends when the hand opens, not when a pinch that
+        // happened inside the fist lets go.
+        if (!grabState.holding) finish(side, false);
+        // The teleport is committed by updateHandTeleport after the release
+        // debounce, using the last valid landing spot.
       }
       updateHandTeleport(side, webHand, control, aiming);
       const was = previous.get(side);
@@ -1217,7 +1326,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (!webHand.pinched && !scenePhysics.hand.has(side)) {
         samplePhoneTip(side, indexTipWorld);
         if (was) {
-          fingertipContact = contactBedroom(was.point, indexTipWorld, was.time, .014, true);
+          fingertipContact = contactBedroom(was.point, indexTipWorld, was.time, .014, true, HAND_GRAB.reachSpeed);
           const monitorDepth = monitorContact(indexTipWorld);
           if (monitorDepth !== null && monitorDepth < .018 && monitorDepth > -.025) {
             const previousDepth = monitorContact(was.point);
@@ -1232,7 +1341,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const palm = wristPosition.clone().lerp(middle, .72);
       let doorPalm, doorTip;
       if (was && !scenePhysics.hand.has(side)) {
-        const palmContact = contactBedroom(was.palm, palm, was.time, .039);
+        const palmContact = contactBedroom(was.palm, palm, was.time, .039, false, HAND_GRAB.reachSpeed);
         doorPalm = scenePhysics.pushDoor(palm, was.doorPalm ?? was.palm, .046, Boolean(was.doorPalm));
         if (!doorPalm && !webHand.pinched)
           doorTip = scenePhysics.pushDoor(indexTipWorld, was.doorTip ?? was.point, .028, Boolean(was.doorTip));
@@ -1413,6 +1522,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (date.active()) {
       teleport.hide();
       teleportSide = null;
+      controls.left.teleport.cancel();
+      controls.right.teleport.cancel();
       if (!immersive) date.active().skillAxis(Number(skillKeys.right) - Number(skillKeys.left),
         Number(skillKeys.down) - Number(skillKeys.up), delta, false);
       venueMetrics?.collect(performance.now());
@@ -1525,6 +1636,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const gesture = side === 'right' && elapsed < middleFingerUntil ? 'middle_finger' : null;
       poses[side] = venue ? venue.heldPose(id, { ...pose, gesture }) :
         scenePhysics.handOnObject(id, pose);
+      // A tracked hand holding a prop is drawn like a controller hand: the
+      // grip preset curls the fingers around the prop's edge or handle.
+      if (!venue && poses[side].heldBody && pose.tracked && poses[side].preset)
+        poses[side] = { ...poses[side], tracked: null, squeeze: 1 };
       if (!venue && !poses[side].heldBody) {
         const phoneHit = controls[side].pointerTarget;
         const phonePoint = Boolean(canTouchPhone(id) && pose.pointDirection?.lengthSq() > .5);
@@ -1581,8 +1696,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     handStatusShown = false;
     teleportSide = null;
     teleport.hide();
+    for (const side of ['left', 'right']) { controls[side].teleport.cancel(); controls[side].aim.reset(); }
     if (phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
-    else show('Perto: segure com a pinça ou o botão lateral. Longe: aponte e use a pinça ou o gatilho. Sem controle: faça a pinça apontando para o chão e solte.', 9);
+    else show('Perto: feche a mão no objeto ou use o botão lateral. Longe: aponte e use a pinça ou o gatilho. Sem controle: feche a mão no objeto para segurar; para andar, faça a pinça apontando para o chão, mova até o anel e solte.', 9);
     // The room keeps its authored lighting, including the window and lamp.
     // Skip the extra full-scene shadow pass in immersive bedroom frames.
     scene.renderer.shadowMap.enabled = Boolean(date.active());
@@ -1596,6 +1712,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     scene.renderer.shadowMap.autoUpdate = true;
     teleport.hide();
     teleportSide = null;
+    for (const side of ['left', 'right']) { controls[side].teleport.cancel(); controls[side].aim.reset(); }
     xrHands.hide();
     scenery.setImmersive(false);
     avatar.setImmersive(false);

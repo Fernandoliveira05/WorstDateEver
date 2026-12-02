@@ -31,6 +31,14 @@ test('hand teleport preview shows a floor ring and a live arc', () => {
   preview.tick(.9);
   assert.ok(preview.ring.scale.x > .9 && preview.ring.scale.x < 1.1);
 
+  preview.show(spot, new THREE.Vector3(0, 1.3, -.3), false);
+  assert.equal(preview.valid, false);
+  assert.equal(preview.ring.material.color.getHex(), 0xff5a5a);
+  assert.equal(preview.arc.material.color.getHex(), 0xff5a5a);
+  preview.show(spot, new THREE.Vector3(0, 1.3, -.3), true);
+  assert.equal(preview.valid, true);
+  assert.equal(preview.ring.material.color.getHex(), 0x56b8ff);
+
   preview.hide();
   assert.equal(preview.visible, false);
   preview.dispose();

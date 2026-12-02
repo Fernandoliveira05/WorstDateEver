@@ -387,6 +387,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     if (prop.def.fractures) return prop.def.shapes[0].size[1] < .045 ? 'plate' : 'mug';
     if (prop.def.heavy) return 'power';
     if (prop.pull?.tray) return 'drawer';
+    // The door lever is held with a closed hand wrapped around the handle,
+    // even though it is technically a pull prop.
+    if (prop.def.id === data.door.handle) return 'handle';
     const size = prop.def.shapes[0].size;
     if (prop.pull || Math.min(...size) < .038 || Math.max(...size) <= .075) return 'pinch';
     return 'wrap';
@@ -408,11 +411,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     hold.offset.copy(position).sub(hold.point).applyQuaternion(inverse);
     hold.rotation.copy(inverse).multiply(new THREE.Quaternion().copy(quaternion));
     hold.gripOffset = null;
+    hold.seat = null;
     hold.anchorOffset = hold.grip.anchor.clone().applyQuaternion(quaternion).add(position)
       .sub(hold.point).applyQuaternion(inverse);
   }
 
-  function grab(id, location, orientation, prop, { contact = location, from = location, remote = false } = {}) {
+  function grab(id, location, orientation, prop, { contact = location, from = location, remote = false, wrist = null } = {}) {
     if (!prop?.active || hand.has(id) || prop.soft?.held || !outsideDrawer(prop, from)) return false;
     const kind = gripKind(prop);
     const other = prop.held && !remote && otherHand(prop, id);
@@ -444,9 +448,20 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       return true;
     }
     if (!prop.pull && prop.def.id !== data.phone.id) {
-      const anchor = grip.anchor.clone().applyQuaternion(rot).add(pos);
-      const correction = contact.clone().sub(anchor).clampLength(0, .055);
-      held.gripOffset = held.offset.clone().add(correction.applyQuaternion(orient));
+      if (wrist && !remote && !prop.soft) {
+        // A tracked hand seats the prop in its authored grip: the prop turns
+        // and slides until the grip's wrist pose lands on the real wrist, so
+        // the hand closes around the right edge, handle or rim, exactly as
+        // the controller hand shows it.
+        const rotation = grip.orientation.clone().invert();
+        const offset = wrist.clone().sub(location).applyQuaternion(orient)
+          .sub(grip.position.clone().applyQuaternion(rotation));
+        held.seat = { offset, rotation };
+      } else {
+        const anchor = grip.anchor.clone().applyQuaternion(rot).add(pos);
+        const correction = contact.clone().sub(anchor).clampLength(0, .055);
+        held.gripOffset = held.offset.clone().add(correction.applyQuaternion(orient));
+      }
     }
     prop.lastHeld.copy(pos);
     prop.throw.setZero();
@@ -476,12 +491,18 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const wrist = pose.position.clone().sub(held.fixedPosition).applyQuaternion(correction).add(position);
       const reached = wrist.distanceToSquared(pose.position) <= .27 ** 2;
       return reached ? { ...pose, heldBody: prop.body, preset: 'phone',
-        position: pose.anchored ? pose.position : wrist, orientation: correction.multiply(held.phoneBasis) } : pose;
+        position: pose.anchored ? pose.position : wrist, orientation: correction.multiply(held.phoneBasis) } :
+        pose.tracked ? { ...pose, heldBody: prop.body, preset: 'phone' } : pose;
     }
-    if (pose.anchored || (pose.tracked && grip.zone)) return { ...pose, heldBody: prop.body, preset: grip.profile };
+    // Tracked hands snap to the grip like controller hands; their props are
+    // seated so the snapped wrist sits on the real one.
+    if (pose.anchored) return { ...pose, heldBody: prop.body, preset: grip.profile };
     const wrist = grip.position.clone().applyQuaternion(rotation).add(position);
-    return wrist.distanceToSquared(pose.position) <= .19 ** 2 ? { ...pose, heldBody: prop.body, preset: grip.profile,
-      position: wrist, orientation: rotation.multiply(grip.orientation) } : pose;
+    if (wrist.distanceToSquared(pose.position) <= .19 ** 2) return { ...pose, heldBody: prop.body, preset: grip.profile,
+      position: wrist, orientation: rotation.multiply(grip.orientation) };
+    // A tracked hand that has moved away from the grip (a swinging door) is
+    // still drawn holding, at its own wrist, because its raw mesh is hidden.
+    return pose.tracked ? { ...pose, heldBody: prop.body, preset: grip.profile } : pose;
   }
 
   function rayTarget(id) {
@@ -564,10 +585,14 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     setPose(prop.object, body.position, body.quaternion);
   }
 
-  function bumpProp(from, to, seconds, radius, now) {
+  // `minSpeed` lets a slowly reaching bare hand pass into a prop instead of
+  // shoving it away before the fingers can close around it. Fast slaps
+  // still knock props over.
+  function bumpProp(from, to, seconds, radius, now, minSpeed = 0) {
     const motion = to.clone().sub(from);
     const travel = motion.length();
     if (travel < .003 || travel > .12) return null;
+    if (minSpeed > 0 && travel / Math.max(.008, seconds) < minSpeed) return null;
     const samples = Math.max(1, Math.ceil(travel / (.65 * radius)));
     let firstHit;
     for (const prop of props.values()) {
@@ -832,7 +857,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
           pull.tray.target = THREE.MathUtils.clamp(held.openAt + along, 0, pull.def.Travel);
         } else {
           pull.motion = THREE.MathUtils.clamp(along, 0, pull.def.Travel);
-          if (pull.motion > pull.def.Travel * .62 && !held.fired) {
+          // The door lever latches after a short, natural wrist turn; other
+          // pulls keep the longer travel.
+          const latchAt = pull.def.id === data.door.handle ? .38 : .62;
+          if (pull.motion > pull.def.Travel * latchAt && !held.fired) {
             held.fired = true;
             triggerPull(prop);
           }
@@ -840,6 +868,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         continue;
       }
       if (held.gripOffset) held.offset.lerp(held.gripOffset, .19);
+      if (held.seat) {
+        held.offset.lerp(held.seat.offset, .19);
+        held.rotation.slerp(held.seat.rotation, .19);
+      }
       let target = held.fixedPosition ?? held.offset.clone().applyQuaternion(held.orientation).add(held.point);
       let ideal = held.fixedOrientation ?? held.orientation.clone().multiply(held.rotation);
       if (held.partner) {
@@ -1018,15 +1050,25 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     return nearest;
   }
 
-  function nearest(point, radius = .12, palm = point, id) {
+  function nearest(point, radius = .12, palm = point, id, { palmProbe = false } = {}) {
     let best, distance = radius;
     for (const prop of props.values()) {
       if (!prop.active || (prop.held && !otherHand(prop, id)) || prop.soft?.held || !prop.object.visible) continue;
       const surface = gripSurface(THREE, prop.body);
-      const gap = Math.min(surface(point), surface(palm) + .015);
+      // A palm probe measures the gap at the palm itself. The old pinch probe
+      // combined the fingertip and palm gaps, which would let a fingertip pick
+      // a prop that the palm is not actually covering.
+      const gap = palmProbe ? surface(point) : Math.min(surface(point), surface(palm) + .015);
       if (gap >= distance || !outsideDrawer(prop, point)) continue;
       const anchor = new THREE.Vector3().copy(prop.body.position);
-      if (!canReach(prop, palm, point.clone().lerp(anchor, .28))) continue;
+      if (palmProbe) {
+        // Keep a line of sight from the palm to the body centre so a wall or
+        // another prop between the hand and the target cannot be grabbed
+        // through.
+        const ignored = new Set(prop.soft?.parts.map(part => part.body) ?? [prop.body]);
+        const stop = contacts.particle(point, anchor, ignored);
+        if (stop.distanceToSquared(anchor) > (prop.body.boundingRadius + .045) ** 2) continue;
+      } else if (!canReach(prop, palm, point.clone().lerp(anchor, .28))) continue;
       best = prop;
       distance = gap;
     }

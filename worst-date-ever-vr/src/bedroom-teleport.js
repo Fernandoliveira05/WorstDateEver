@@ -1,14 +1,18 @@
 const CYAN = 0x56b8ff;
+const INVALID = 0xff5a5a;
 
 /**
  * Quadratic arc used by the hand-teleport ray. Keeping the math here makes
  * the visual independent of the renderer and easy to verify in tests.
  */
 export function teleportArcPoint(out, from, to, t) {
-  const lift = Math.max(.18, Math.min(.62, from.distanceTo(to) * .22));
-  const cx = (from.x + to.x) * .5;
-  const cy = Math.max(from.y, to.y) + lift;
-  const cz = (from.z + to.z) * .5;
+  // The control point sits at hand height a little past the hand, so the
+  // curve leaves the hand nearly level and only falls toward the target, like
+  // the aim ray it follows. It never draws a hump above the hand.
+  const lift = Math.max(.04, Math.min(.16, from.distanceTo(to) * .05));
+  const cx = from.x + (to.x - from.x) * .45;
+  const cy = Math.max(from.y, to.y) + lift * (from.y >= to.y ? 0 : 1);
+  const cz = from.z + (to.z - from.z) * .45;
   const a = (1 - t) * (1 - t);
   const b = 2 * (1 - t) * t;
   const c = t * t;
@@ -94,6 +98,14 @@ export function createTeleportPreview(THREE, parent) {
   const to = new THREE.Vector3();
   const point = new THREE.Vector3();
   let time = 0;
+  let valid = true;
+
+  function tint(color) {
+    ringMaterial.color.setHex(color);
+    innerMaterial.color.setHex(color);
+    discMaterial.color.setHex(color);
+    arcMaterial.color.setHex(color);
+  }
 
   function updateArc(nextFrom, nextTo) {
     from.copy(nextFrom);
@@ -108,7 +120,9 @@ export function createTeleportPreview(THREE, parent) {
     arcGeometry.computeBoundingSphere();
   }
 
-  function show(spot, hand) {
+  function show(spot, hand, isValid = true) {
+    valid = Boolean(isValid);
+    tint(valid ? CYAN : INVALID);
     target.position.copy(spot);
     target.position.y = 0;
     updateArc(hand, target.position);
@@ -144,5 +158,6 @@ export function createTeleportPreview(THREE, parent) {
 
   return { root, target, ring, inner, disc, arc, show, hide, tick, dispose,
     get visible() { return root.visible; },
+    get valid() { return valid; },
     get arcPositions() { return arcPositions; } };
 }

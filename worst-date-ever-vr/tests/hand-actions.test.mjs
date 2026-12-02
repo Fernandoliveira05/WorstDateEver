@@ -66,6 +66,10 @@ test('open, point, fist and grab use independent per-finger thresholds', () => {
   const point = classifyHandActions(handPose({ others: 'curled' }), emptyHandActions());
   assert.equal(point.point, true);
   assert.equal(point.open, false);
+  // Pointing at the floor before a teleport pinch must not count as a grab.
+  assert.equal(point.grab, false, 'point is not a grab');
+  const pointThumbIn = classifyHandActions(handPose({ others: 'curled', thumb: 'curled' }), emptyHandActions());
+  assert.equal(pointThumbIn.grab, false, 'point with the thumb tucked is not a grab');
 
   const fist = classifyHandActions(handPose({ index: 'curled', others: 'curled', thumb: 'curled' }), emptyHandActions());
   assert.equal(fist.fist, true);
@@ -81,4 +85,51 @@ test('action thresholds expose enter and exit hysteresis', () => {
   assert.ok(HAND_ACTION_THRESHOLDS.fist.exit < HAND_ACTION_THRESHOLDS.fist.enter);
   assert.ok(HAND_ACTION_THRESHOLDS.grab.exit < HAND_ACTION_THRESHOLDS.grab.enter);
   assert.ok(HAND_ACTION_THRESHOLDS.open.exit > HAND_ACTION_THRESHOLDS.open.enter);
+});
+
+// A hand wrapped around a mug bends mostly at the knuckle and middle joint
+// while the thumb stays out. That must read as a grab, not as an open hand;
+// a relaxed, half-open hand must not.
+test('a wrap around an object counts as a grab without a curled thumb', async () => {
+  const { wrapClosure, HAND_WRAP } = await import('../src/hand-actions.mjs');
+  const matrices = makeMatrices();
+  setPoint(matrices, 0, 0, 0, 0);
+  const knuckleY = .095;
+  const metacarpals = { index: [5, -.024], middle: [10, 0], ring: [15, .02], pinky: [20, .036] };
+  const lengths = [.045, .028, .022];
+  function pose([mcp, pip, dip]) {
+    for (const [metacarpal, x] of Object.values(metacarpals)) {
+      setPoint(matrices, metacarpal, x, .02, 0);
+      let y = knuckleY, z = 0, angle = 0;
+      setPoint(matrices, metacarpal + 1, x, y, z);
+      [mcp, pip, dip].forEach((bend, i) => {
+        angle += bend;
+        y += Math.cos(angle) * lengths[i];
+        z += Math.sin(angle) * lengths[i];
+        setPoint(matrices, metacarpal + 2 + i, x, y, z);
+      });
+    }
+    for (let joint = 1; joint <= 4; joint++) setPoint(matrices, joint, -.03 - .02 * joint, .03, 0);
+  }
+  const deg = Math.PI / 180;
+
+  pose([0, 0, 0]);
+  const flat = classifyHandActions({ worldMatrices: matrices }, emptyHandActions());
+  assert.equal(flat.grab, false, 'flat hand does not grab');
+  assert.ok(wrapClosure(matrices).middle > 1.2, `flat ${wrapClosure(matrices).middle}`);
+
+  pose([20 * deg, 30 * deg, 10 * deg]);
+  const relaxed = classifyHandActions({ worldMatrices: matrices }, flat);
+  assert.equal(relaxed.grab, false, 'relaxed hand does not grab');
+
+  pose([60 * deg, 70 * deg, 30 * deg]);
+  const wrapped = classifyHandActions({ worldMatrices: matrices }, relaxed);
+  assert.ok(wrapClosure(matrices).middle < HAND_WRAP.enter, `wrap ${wrapClosure(matrices).middle}`);
+  assert.equal(wrapped.grab, true, 'mug wrap grabs');
+  assert.equal(wrapped.open, false, 'a wrapped hand is not open');
+  assert.equal(wrapped.curls.thumb, 0, 'thumb was not curled');
+
+  // Easing slightly open while holding stays a grab (hysteresis).
+  pose([52 * deg, 62 * deg, 26 * deg]);
+  assert.equal(classifyHandActions({ worldMatrices: matrices }, wrapped).grab, true, 'loosened hold keeps the grab');
 });
