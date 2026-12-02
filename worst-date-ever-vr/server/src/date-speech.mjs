@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { authoredSpeech } from '../../src/date/authored-speech.mjs';
 
 const PERSONAS = ['caio', 'rafa', 'bia', 'luiza'];
 
@@ -82,12 +83,13 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
   const cache = new Map();
   const budget = new Map();
 
-  function register(persona, text) {
+  function register(persona, text, emotion) {
+    if (!base && !voices.has(persona)) return undefined;
     const now = Date.now();
     for (const [id, value] of replies) if (value.expires < now) replies.delete(id);
     if (replies.size >= 64) replies.delete(replies.keys().next().value);
     const id = randomUUID();
-    replies.set(id, { persona, text, expires: now + 90000 });
+    replies.set(id, { persona, text, emotion, expires: now + 90000 });
     return '/v1/date/speech/clip/' + id;
   }
 

@@ -122,8 +122,7 @@ export function createDateCoordinator(THREE, io) {
       const view = director.view();
       if (!view.canSpeak && voice.state().busy) voice.cancel();
       stage.tick(dt, view);
-      if (view.qteReactionPending && view.canSpeak && voice.state().ready && !voice.state().busy &&
-        voice.initiate(true)) director.markQteReacted();
+      if (view.qteReactionPending) director.markQteReacted();
       else if (view.wantsInitiative && voice.state().ready && !voice.state().busy && !stage.isInteracting()) {
         director.deferInitiative(10);
         voice.initiate();

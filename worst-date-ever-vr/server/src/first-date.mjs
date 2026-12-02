@@ -6,10 +6,11 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { WebSocketServer } from 'ws';
 import { contract } from './contracts.mjs';
 import { orderFromSpeech, spokenMenuItem } from './menu-order.mjs';
+import { recoveryLines, orderRecoveryLine } from '../../src/date/authored-speech.mjs';
 import { createDateSpeech } from './date-speech.mjs';
 import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createOpenAIProviders } from './providers.mjs';
 import { resolveEvent } from '../../src/date/event-core.mjs';
-import { applyApprovedDelta, createDateSession, speechRelationshipDelta } from '../../src/date/session-core.mjs';
+import { applyApprovedDelta, createDateSession, choiceRelationshipDelta, exchangeKind, speechRelationshipDelta } from '../../src/date/session-core.mjs';
 import { actionById, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
@@ -33,13 +34,7 @@ const contextPacket = contract('date-context');
 const replyPacket = contract('npc-reply');
 
 function voiceRecovery(personaId) {
-  const lines = {
-    caio: 'Desculpa, eu estava montando uma resposta bonita e perdi a última parte. Repete pra mim? Quero entender, não improvisar uma tese.',
-    rafa: 'Foi mal, viajei aqui tentando pensar numa resposta boa. Repete a última parte? Prometo não fingir que ouvi.',
-    bia: 'Pera, me distraí por um segundo. Repete essa última parte? Não vou fingir que ouvi só pra parecer plena.',
-    luiza: 'Desculpa, me distraí no meio. Repete pra mim? Quero ouvir direito, uai.'
-  };
-  return { text: lines[personaId] ?? 'Desculpa, perdi a última parte. Repete pra mim?',
+  return { text: recoveryLines[personaId] ?? 'Desculpa, perdi a última parte. Repete pra mim?',
     emotion: 'neutral', gesture: 'shrug', intent: 'smalltalk',
     relationshipDelta: { interest: 0, awkwardness: 0, patience: 0, safety: 0 },
     memory: { facts: [], contradictions: [], topics: [] },
@@ -123,7 +118,7 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
       const session = createDateSession(handoff, id);
       const openingLine = personas.find(person => person.id === session.matchId)?.openingLine;
       sessions.set(id, { token, session: { ...session, phase: 'dialogue', arrivalState: 'seated' }, actions: [],
-        history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
+        personalTurns: 0, lastExchange: null, history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
         memory: { facts: [], contradictions: [], topics: [] }, until: now + idle, next: 1 });
       respond(res, 201, { sessionId: id, token, socketPath: '/v1/voice/session/' + id });
     } catch { respond(res, 400, { error: 'bad_request' }); }
@@ -199,7 +194,8 @@ function syncContext(owner, actions) {
       } else {
         const choice = [...choices, ...physicalActions].find(item => item.id === entry.choiceId);
         if (!choice) return false;
-        snapshot = applyApprovedDelta(snapshot, Object.fromEntries(keys.map((key, i) => [key, choice.delta[i]])));
+        snapshot = applyApprovedDelta(snapshot, choices.includes(choice) ? choiceRelationshipDelta(choice, actions.slice(0, i)) :
+          Object.fromEntries(keys.map((key, i) => [key, choice.delta[i]])));
         if (choice.context) summary = choice.context;
       }
     } catch { return false; }
@@ -247,12 +243,16 @@ function bindTurn(client, owner, providers, speech) {
       orderFromSpeech(text, venueItems, { allowBareName: Boolean(heldMenu || menu?.waiterNearby) }) : null;
     const confirmOrder = item => send('order.accepted', { itemId: item.id, name: item.name });
     if (ordered) confirmOrder(ordered);
-    const world = { ...owner.world, menu: { ...menu,
+    const world = { ...owner.world, conversation: {
+      personalTurns: owner.personalTurns + owner.actions.filter(a => !a.eventId && choices.some(c => c.id === a.choiceId)).length,
+      previousExchange: owner.lastExchange
+    }, menu: { ...menu,
       items: venueItems.map(({ id, name, aliases }) => ({ id, name, aliases })),
       confirmedOrder: ordered?.name ?? null } };
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
     let fields;
     let recovered = false;
+    const dialogueStarted = performance.now();
     try {
       fields = await replyWithRetry(providers, { persona, venue, text, initiative, candyContext, history: owner.history,
         eventDecisions: owner.eventDecisions ?? [],
@@ -264,6 +264,8 @@ function bindTurn(client, owner, providers, speech) {
       console.warn('Date dialogue provider failed; using persona recovery line:', error.message);
       fields = voiceRecovery(persona.id);
       recovered = true;
+    } finally {
+      console.info('Date voice dialogue ms', Math.round(performance.now() - dialogueStarted), 'turn', turnId);
     }
     if (signal.aborted) return;
     if (!usableReply(fields, persona)) {
@@ -276,7 +278,7 @@ function bindTurn(client, owner, providers, speech) {
       if (ordered) confirmOrder(ordered);
     }
     const orderItemId = ordered?.id ?? null;
-    if (recovered && ordered) fields.text = `Fechado, ${ordered.name}. Já anotei seu pedido.`;
+    if (recovered && ordered) fields.text = orderRecoveryLine(ordered.name);
     const suggestedEventId = validEventSuggestions.includes(fields.suggestedEventId) ? fields.suggestedEventId : null;
     let eventActionId = owner.world?.event?.phase === 'choice_window' && owner.actions.length < 64 &&
       activeEvent?.choices.some(choice => choice.id === fields.eventActionId) ? fields.eventActionId : null;
@@ -286,12 +288,15 @@ function bindTurn(client, owner, providers, speech) {
       catch { eventActionId = null; }
     }
     const relationshipForImpact = (resolvedEvent?.session ?? owner.session).relationship;
+    const repeatedLine = owner.history.some(turn => turn.player && turn.player.trim().toLowerCase() === text.trim().toLowerCase());
+    const exchange = initiative || recovered ? 'routine' : exchangeKind(text, repeatedLine ? 'routine' : fields.exchange);
     const relationshipDelta = speechRelationshipDelta(relationshipForImpact, fields.relationshipDelta,
-      { text: fields.text, intent: fields.intent, emotion: fields.emotion, initiative: initiative || recovered });
+      { text: fields.text, intent: fields.intent, emotion: fields.emotion, initiative: initiative || recovered, exchange,
+        repeated: owner.lastExchange === 'compliment' });
     const intent = orderItemId ? 'order_food' : fields.intent;
     const reply = { sessionId: id, turnId, personaId: persona.id,
       text: fields.text.trim().slice(0, 500), emotion: fields.emotion, gesture: fields.gesture, intent,
-      relationshipDelta, suggestedEventId, eventActionId, orderItemId };
+      relationshipDelta, exchange, suggestedEventId, eventActionId, orderItemId };
     if (!replyPacket(reply) || !persona.allowedGestures.includes(reply.gesture)) { fail('reply'); return; }
     owner.session = applyApprovedDelta(resolvedEvent?.session ?? owner.session, relationshipDelta);
     if (resolvedEvent) {
@@ -307,9 +312,13 @@ function bindTurn(client, owner, providers, speech) {
       contradictions: merge(owner.memory.contradictions, memory.contradictions, 6),
       topics: merge(owner.memory.topics, memory.topics, 8) };
     if (!initiative) owner.memorable = candyMoment(owner.session.candy, text, reply.text) ?? owner.memorable;
+    if (!initiative && !recovered) {
+      owner.lastExchange = exchange;
+      if (exchange === 'personal') owner.personalTurns++;
+    }
     owner.history = [...owner.history, { player: initiative ? '' : text, npc: reply.text }].slice(-8);
     if (speech) {
-      try { reply.ttsRef = speech.register(persona.id, reply.text); }
+      try { reply.ttsRef = speech.register(persona.id, reply.text, reply.emotion); }
       catch { /* The browser can still read the validated caption. */ }
     }
     owner.until = Date.now() + idle;
@@ -383,8 +392,10 @@ function bindTurn(client, owner, providers, speech) {
       for (let i = 0; i < pcm.length; i += 2) power += (pcm.readInt16LE(i) / 32768) ** 2;
       if (pcm.length < turn.rate * .4 || power / (pcm.length / 2) < .000012) { fail('silence'); return; }
       phaseSignal = AbortSignal.any([turn.abort.signal, AbortSignal.timeout(25000)]);
+      const transcriptionStarted = performance.now();
       const text = (await providers.transcribe({ pcm, sampleRate: turn.rate, signal: phaseSignal }))?.trim().slice(0, 1000);
       if (turn.abort.signal.aborted) return;
+      console.info('Date voice transcription ms', Math.round(performance.now() - transcriptionStarted), 'turn', turnId);
       if (!text) { fail('silence'); return; }
       send('transcript.final', { text, language: 'pt-BR' });
       phase = 'reply';

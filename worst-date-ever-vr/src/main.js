@@ -1,3 +1,4 @@
+import { outputContext, unlockGameAudio } from './game-audio.js';
 import { candyAtmosphere, candyById } from './candies.mjs';
 import { currentXrFrame, controllerSpaces, nativeControllerButtons, pointRay, sampleSpace, sampleViewerPose } from './xr-input.js';
 import { wireVrEntry } from './vr-entry.js';
@@ -1836,7 +1837,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   function venueSound(kind, from, effect = {}) {
     if (date?.voice()?.state().recording) return;
     try {
-      dateAmbience ??= new AudioContext();
+      dateAmbience ??= outputContext();
+      if (!dateAmbience) return;
       if (dateAmbience.state === 'suspended') void dateAmbience.resume().catch(() => {});
       const context = dateAmbience;
       if (context.state !== 'running') return;
@@ -2493,7 +2495,7 @@ function makeBedroomSound() {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) return;
       if (!context) {
-        context = new Audio();
+        context = outputContext();
         startRoom();
       }
       if (context.state === 'suspended') context.resume().catch(() => {});

@@ -380,7 +380,8 @@ export function createDateVoice({ handoff, director, observe }) {
         const said = event.results[0][0].transcript;
         const reply = localSpokenReply(handoff.candy, handoff.matchId, view.session.relationship, said, view.memorable);
         if (reply) director.remote(view.session.turnSequence, reply, said);
-        endTurn('Você: ' + said.slice(0,145));
+        transcript = said;
+        endTurn();
       };
       recognition.onerror = event => {
         if (active === turn) endTurn(event.error === 'not-allowed' ? messages.permission : messages.device);
@@ -451,7 +452,10 @@ export function createDateVoice({ handoff, director, observe }) {
       return director.physical(actionId, mechanical);
     },
     choose(id) {
-      if (director.choose(id)) endTurn();
+      if (director.choose(id)) {
+        transcript = '';
+        endTurn();
+      }
     }
   };
 }

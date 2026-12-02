@@ -273,7 +273,7 @@ export function createNpcSpeech(persona, {
       void synthesize(key, view.caption);
       return;
     }
-    const url = new URL(ref, base).href;
+    const url = file ? new URL(file, assetBase).href : new URL(ref, base).href;
     if (!repeat && source === url) return;
     stop();
     source = url;

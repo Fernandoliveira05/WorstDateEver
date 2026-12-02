@@ -67,7 +67,7 @@ test('four routes can end offline and the contextual event catalog remains reach
   const expected = ['cafe', 'sushi', 'bistro', 'bar'];
   const hands = personas.map((persona, i) => play(persona, 19234 * i, 'honest'));
   assert.deepEqual(hands.map(view => view.session.venueId), expected);
-  assert.ok(hands.every(view => view.result === 'good'));
+  assert.ok(hands.every(view => view.result === 'awkward'));
   for (const event of catalog) assert.ok(personas.some(persona => eligibleEvents({ catalog,
     venueId: { caio:'cafe', rafa:'sushi', bia:'bistro', luiza:'bar' }[persona.id], personaId: persona.id,
     time: 200, talkTurns: 4, relationship: { interest:50, awkwardness:20, patience:70, safety:100 }
@@ -78,10 +78,10 @@ test('four routes can end offline and the contextual event catalog remains reach
 
 test('WebXR preserves the shared scenario routes with the current date balance', () => {
   const expected = {
-    caio: ['good', { interest: 75, awkwardness: 3, patience: 73, safety: 71 }],
+    caio: ['awkward', { interest: 63, awkwardness: 12, patience: 67, safety: 68 }],
     rafa: ['disaster', { interest: 22, awkwardness: 54, patience: 33, safety: 53 }],
-    bia: ['good', { interest: 66, awkwardness: 15, patience: 67, safety: 68 }],
-    luiza: ['good', { interest: 74, awkwardness: 3, patience: 73, safety: 71 }]
+    bia: ['awkward', { interest: 57, awkwardness: 18, patience: 64, safety: 68 }],
+    luiza: ['awkward', { interest: 62, awkwardness: 12, patience: 67, safety: 68 }]
   };
   for (const fixture of content('first-date-fixtures').fixtures) {
     const view = play(personas.find(person => person.id === fixture.matchId), fixture.seed, fixture.choice);
@@ -191,9 +191,9 @@ test('voice transport enforces session and turn order, derives context, and retu
     assert.deepEqual(packets.map(packet => packet.type), ['transcript.final', 'npc.reply']);
     assert.equal(packets[0].language, 'pt-BR');
     assert.ok(contract('npc-reply')(packets[1].reply));
-    assert.ok(Object.values(packets[1].reply.relationshipDelta).some(value => value !== 0));
+    assert.ok(Object.values(packets[1].reply.relationshipDelta).every(value => value === 0));
   }
-  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,57],[2,63]]);
+  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,53],[2,53]]);
   assert.match(contexts[1].eventSummary, /segurou o copo/);
   assert.equal(contexts[0].candyContext.name, 'Paçoca');
   assert.equal(contexts[0].candyContext.rememberedMoment, null);
@@ -206,7 +206,7 @@ test('voice transport enforces session and turn order, derives context, and retu
   assert.equal((await run(4, [], [...actions,
     { eventId: 'physical', choiceId: 'toast:complete:refuse' }]))[0].reason, 'context');
   const proactive = await initiate(4, [...actions,
-    { eventId: 'physical', choiceId: 'toast:complete:enthusiastic' }]);
+    { eventId: 'physical', choiceId: 'toast:complete:accept' }]);
   assert.equal(proactive[0].type, 'npc.reply');
   assert.equal(proactive[0].reply.intent, 'ask_question');
   assert.ok(Object.values(proactive[0].reply.relationshipDelta).every(value => value === 0));

@@ -1,3 +1,4 @@
+import { mediaPlayer } from '../game-audio.js';
 import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
 import { createVenueMusic } from './venue-music.js';
@@ -1181,7 +1182,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const captionRig = new THREE.Group();
   captionRig.name = 'venue-cinematic-caption';
   camera?.add(captionRig);
-  captionRig.position.set(0, -.74, -1.48);
+  captionRig.position.set(0, -.44, -1.55);
+  captionRig.rotation.x = -.24;
   const panelSurface = textPlane(THREE, 1.30, .27, '', 1300, 270, { kind: 'surface', hud: true });
   panelSurface.position.z = -.01;
   captionRig.add(panelSurface);
@@ -1262,6 +1264,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     label.userData.draw(card.userData.text ?? '');
     card.userData.width = width;
   }
+  const playerCaption = textPlane(THREE, 1.23, .15, '', 1476, 180, { kind: 'player-caption', hud: true });
+  playerCaption.position.set(0, -.216, .012);
+  playerCaption.visible = false;
+  captionRig.add(playerCaption);
+  let lastTranscript = '', transcriptLines = [], transcriptStart = 0, transcriptPage = -1;
   const status = textPlane(THREE, .76, .046, '', 1140, 69, { kind: 'status', hud: true });
   status.position.set(0, -.186, .02);
   captionRig.add(status);
@@ -1307,7 +1314,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   eventFlash.renderOrder = 10004;
   camera?.add(eventFlash);
   const eventNotice = textPlane(THREE, .8, .12, '', 1024, 154, { kind: 'event-notice', hud: true });
-  eventNotice.position.set(0, -.455, -1.46);
+  eventNotice.position.set(0, -.14, -1.46);
   eventNotice.renderOrder = 10017;
   eventNotice.visible = false;
   camera?.add(eventNotice);
@@ -1442,6 +1449,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const mouthTimers = new Map();
   let current;
   let lastView = '';
+  const guestLaugh = mediaPlayer('laugh');
+  guestLaugh.src = new URL(import.meta.env.BASE_URL + 'assets/date/effects/guest-laugh.mp3', document.baseURI).href;
+  guestLaugh.preload = 'auto';
+  let lastLaughAt;
   let lastBeat;
   let lastResolvedMenu;
   let lastEventCue = '';
@@ -1722,10 +1733,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       qteCup.rotation.z = qteActive ? -.58 * THREE.MathUtils.smoothstep(progress, 0, 1) :
         THREE.MathUtils.lerp(qteCup.rotation.z, targetTip, Math.min(1, dt * 8));
     }
-    eventNotice.visible = Boolean(eventState && eventState.opacity > .01 && beat.phase !== 'resolve' && !qteActive);
+    eventNotice.visible = Boolean(eventState && eventVisual !== 'loud_guest' && eventState.opacity > .01 && beat.phase !== 'resolve' && !qteActive);
     if (eventNotice.visible) {
       eventNotice.material.opacity = eventState.opacity;
-      eventNotice.position.y = -.455 - eventState.lift * .28;
+      eventNotice.position.y = -.14 - eventState.lift * .28;
       if (lastEventNotice !== eventState.title) {
         lastEventNotice = eventState.title;
         eventNotice.userData.draw(eventState.title);
@@ -1738,6 +1749,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       else eventCue.position.fromArray(eventState.anchor);
       eventCue.position.y += eventState.lift;
       if (viewerPosition) playerPosition.copy(viewerPosition());
+      if (eventVisual === 'loud_guest') {
+        const forward = viewerDirection?.() ?? camera.getWorldDirection(new THREE.Vector3());
+        eventCue.position.copy(playerPosition).addScaledVector(forward, 1.55).addScaledVector(worldUp, .22);
+        interfaces.worldToLocal(eventCue.position);
+      }
       const distance = playerPosition.distanceTo(eventCue.position);
       eventCue.scale.setScalar(THREE.MathUtils.clamp(distance / 2.3, .8, 1.8));
       eventCue.lookAt(playerPosition);
@@ -1957,9 +1973,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (eventTray && eventVisual === 'water_spill') server.animation.gesture('startle',
         qteActive ? qte.duration - qte.remaining - 1.4 : eventAge - 2.05);
       if (eventTray && eventVisual === 'wrong_order') server.animation.gesture('shrug', eventAge - 2.0);
-      if (eventVisual === 'loud_guest' && actors[2].bones.Head && !actors[2].walking) {
-        actors[2].animation.gesture('laugh', Math.min(1.42, Math.max(0, t - beat.at - .55)));
+    }
+    if (eventVisual === 'loud_guest' && eventAge < 2.5) {
+      if (lastLaughAt !== beat.at) {
+        lastLaughAt = beat.at;
+        guestLaugh.volume = reducedEffects() ? .5 : .9;
+        guestLaugh.currentTime = Math.max(0, eventAge);
+        void guestLaugh.play().catch(() => {});
       }
+      const pulse = Math.sin(Math.PI * eventAge / 2.5) * (.5 + .5 * Math.sin(eventAge * 13));
+      const guest = actors[2];
+      guest.animation.lean(-.12 * pulse);
+      guest.animation.gesture('laugh', eventAge % 1.25);
+      guest.bones.Jaw?.rotateX(.17 * pulse);
     }
     if (trayRig.visible) {
       trayRig.rotation.z = eventTray && eventVisual === 'water_spill' ?
@@ -1974,7 +2000,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         eventVisual === 'loud_guest' ? actors[2].actor.position :
         eventVisual === 'bathroom_mishap' ? restroom.position :
           eventVisual === 'awkward_friend' ? eventVisitor.actor.position : actors[5].actor.position;
-      audioCue(eventVisual, emitter);
+      if (eventVisual !== 'loud_guest') audioCue(eventVisual, emitter);
       if (beat.presentation.prop) {
         const prop = propsById[beat.presentation.prop];
         if (prop) {
@@ -2069,6 +2095,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
     voice.tick(voiceBlocked);
     const voiceState = voice.state();
+    if (voiceState.transcript !== lastTranscript) {
+      lastTranscript = voiceState.transcript;
+      transcriptLines = lastTranscript ? playerCaption.userData.wrap('Você: ' + lastTranscript) : [];
+      transcriptStart = t;
+      transcriptPage = -1;
+    }
+    const page = Math.floor((t - transcriptStart) / 6);
+    playerCaption.visible = page * 2 < transcriptLines.length;
+    if (playerCaption.visible && page !== transcriptPage) {
+      transcriptPage = page;
+      playerCaption.userData.draw(transcriptLines.slice(page * 2, page * 2 + 2));
+    }
+    status.position.y = playerCaption.visible ? -.33 : -.186;
     music.tick(dt, { duck: voiceState.busy || voiceState.recording });
     const duckLevel = voiceState.busy || voiceState.recording ? 1 : 0;
     if (duckLevel !== lastDuck) { lastDuck = duckLevel; duckAudio(duckLevel); }
@@ -2108,6 +2147,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       lastSpoken = spoken;
       speech.say(view);
     }
+    if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const skill = physicalScene.state();
     if (!skill) {
       skillMenuLocked = false;
@@ -2533,8 +2573,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     const interactiveButtons = [...cards.values()].filter(card => card.visible && card.userData.action);
     const minigameButtons = [tutorialButton, skillHelp, skillCancel].filter(item => item.visible && item.parent?.visible);
-    const replay = current?.caption && (current.speechRef ||
-      current.gesture !== 'none' && current.caption !== current.beat?.presentation.line);
+    const replay = speech.canSay(current);
     const buttonHits = ray.intersectObjects([...(replay ? [heading] : []), ...minigameButtons,
       ...interactiveButtons.flatMap(card => card.children)]);
     const button = buttonHits[0];
@@ -2996,6 +3035,21 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
     canvas.height = h;
     map.needsUpdate = true;
   };
+  if (kind === 'player-caption') {
+    mesh.userData.wrap = text => {
+      context.font = `650 48px ${hudFont}`;
+      const lines = [];
+      let line = '';
+      for (const word of text.trim().split(/\s+/)) {
+        const candidate = line ? line + ' ' + word : word;
+        if (line && context.measureText(candidate).width > w - 100) {
+          lines.push(line);
+          line = word;
+        } else line = candidate;
+      }
+      return [...lines, line];
+    };
+  }
   mesh.userData.draw = (text = '', eyebrow, tone = 'default') => {
     context.clearRect(0, 0, w, h);
     const round = (x, y, width, height, radius, fill, stroke) => {
@@ -3397,6 +3451,16 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
       context.font = `700 37px ${font}`;
       context.fillStyle = live ? '#fff5fa' : '#efd9e7';
       context.fillText(text, w / 2, h / 2, w - 60);
+      map.needsUpdate = true;
+      return;
+    }
+    if (kind === 'player-caption') {
+      round(3, 3, w - 6, h - 6, 26, '#281b32f5', '#e3b6d0');
+      context.textAlign = 'left';
+      context.fillStyle = '#fff5fa';
+      context.font = `650 48px ${font}`;
+      const lines = Array.isArray(text) ? text : [];
+      lines.forEach((line, i) => context.fillText(line, 50, h / 2 + (i - (lines.length - 1) / 2) * 58, w - 100));
       map.needsUpdate = true;
       return;
     }

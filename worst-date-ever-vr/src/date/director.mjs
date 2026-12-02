@@ -1,5 +1,5 @@
 import { candyById, candyChoiceId, candyMoment, candyReply } from '../candies.mjs';
-import { advanceDatePhase, applyApprovedDelta, createDateSession } from './session-core.mjs';
+import { advanceDatePhase, applyApprovedDelta, createDateSession, choiceRelationshipDelta, exchangeKind, speechRelationshipDelta } from './session-core.mjs';
 import { DEFAULT_EVENT_CONFIG, evaluateEventOpportunity, nextEventCheck, resolveEvent, seededRandom } from './event-core.mjs';
 import { eventFeedback } from './event-feedback.mjs';
 import { qteConfig, qteWorldDelta, qteWorldSpeed } from './qte.mjs';
@@ -82,6 +82,8 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   let departureAt = null;
   let finalFeedback = '';
   let talkTurns = 0;
+  let personalTurns = 0;
+  const authoredTurns = new Set();
   let memorable = null;
   let candyConversation = false;
   let boundaryStreak = 0;
@@ -127,6 +129,8 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       caption = typeof checkpoint.caption === 'string' ? checkpoint.caption.slice(0,500) : caption;
       gesture = persona.allowedGestures.includes(checkpoint.gesture) ? checkpoint.gesture : gesture;
       talkTurns = checkpoint.talkTurns;
+      personalTurns = Number.isInteger(checkpoint.personalTurns) ? Math.max(0, checkpoint.personalTurns) : 0;
+      for (const key of (Array.isArray(checkpoint.authoredTurns) ? checkpoint.authoredTurns : [])) authoredTurns.add(key);
       boundaryStreak = Number.isInteger(checkpoint.boundaryStreak) ? Math.max(0, Math.min(3, checkpoint.boundaryStreak)) : 0;
       lastIntent = typeof checkpoint.lastIntent === 'string' ? checkpoint.lastIntent : lastIntent;
       lastEmotion = typeof checkpoint.lastEmotion === 'string' ? checkpoint.lastEmotion : lastEmotion;
@@ -243,6 +247,14 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     if (definition.id === 'awkward_friend' && presentation?.line) caption = presentation.line;
   }
 
+  function hasConnection() {
+    return personalTurns >= 4 && time >= 120;
+  }
+
+  function canAskForBill() {
+    return hasConnection() || (talkTurns >= 3 && session.completedEventIds.length > 0);
+  }
+
   function choose(id) {
     if (session.phase !== 'dialogue') return false;
     if (id === 'middle_finger') return react(id);
@@ -273,8 +285,12 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       return true;
     }
     if (beat && beat.phase !== 'cooldown') return false;
-    if (id === 'finish' && time >= conversationReadyAt && talkTurns >= 3 && session.completedEventIds.length) {
-      finishDate(dateOutcome(session.relationship));
+    if (id === 'finish' && time >= conversationReadyAt && canAskForBill()) {
+      const outcome = dateOutcome(session.relationship);
+      if (outcome === 'good' && !hasConnection()) {
+        finishDate('awkward');
+        finalFeedback = 'A conversa foi agradável. Vocês ainda estavam se conhecendo quando pediram a conta.';
+      } else finishDate(outcome);
       return true;
     }
     if (time < conversationReadyAt) return false;
@@ -283,13 +299,18 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     const turn = conversation?.turns[Math.min(talkTurns, conversation.turns.length - 1)];
     const option = turn?.options.find(item => item.id === id);
     if (!extra && (!choice || !option)) return false;
-    const delta = extra?.delta ?? Object.fromEntries(dimensions.map((key, i) => [key, choice.delta[i]]));
+    const captionKey = extra?.line ?? option.reply;
+    const delta = extra?.delta ?? choiceRelationshipDelta(choice, actions);
     session = { ...applyApprovedDelta(session, delta), turnSequence: session.turnSequence + 1 };
     if (extra) {
       candyConversation = true;
       const name = candyById(session.candy).name;
       if (session.candy !== 'tamarindo' || extra.gesture === 'laugh')
         memorable = candyMoment(session.candy, candyById(session.candy).choice, extra.line) ?? ('um assunto que ' + name + ' trouxe à mesa');
+    }
+    if (!authoredTurns.has(captionKey)) {
+      authoredTurns.add(captionKey);
+      if (id !== 'brag' && !(extra && session.candy === 'pacoca')) personalTurns++;
     }
     talkTurns++;
     if (session.relationship.interest <= 0 || session.relationship.awkwardness >= 100 ||
@@ -385,20 +406,23 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       lastEventAt = time;
       nextBeat = Math.max(nextBeat, time + beat.definition.cooldownSeconds);
     }
-    if (reply.relationshipDelta) session = applyApprovedDelta(session, reply.relationshipDelta);
+    const exchange = exchangeKind(playerSaid, reply.exchange);
+    if (reply.relationshipDelta) {
+      // Local recognition bypasses the server's scoring pass.
+      const delta = reply.sessionId || !playerSaid ? reply.relationshipDelta :
+        speechRelationshipDelta(session.relationship, reply.relationshipDelta, { ...reply, exchange });
+      session = applyApprovedDelta(session, delta);
+    }
+    if (playerSaid && exchange === 'personal') personalTurns++;
     memorable = candyMoment(session.candy, playerSaid, line) ?? memorable;
     caption = line;
     speechRef = reply.ttsRef ?? null;
     gesture = reply.gesture;
     session = { ...session, turnSequence: turn + 1 };
-    talkTurns++;
+    if (playerSaid || !reply.sessionId) talkTurns++;
     if (session.relationship.interest <= 0 || session.relationship.awkwardness >= 100 ||
       session.relationship.patience <= 0 || session.relationship.safety <= 0) {
       leaveDate('Eu perdi a vontade de continuar este encontro. Vou embora.', 1.35);
-      return true;
-    }
-    if (session.relationship.interest >= 100) {
-      finishDate('good');
       return true;
     }
     lastIntent = reply.intent ?? 'smalltalk';
@@ -426,7 +450,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
         choices = beat.definition.choices;
       else if ((!beat || beat.phase === 'cooldown') && time >= conversationReadyAt) {
         const turn = conversation?.turns[Math.min(talkTurns, conversation.turns.length - 1)];
-        if (talkTurns >= 3 && session.completedEventIds.length)
+        if (canAskForBill())
           choices = [{ id: 'finish', label: 'Pedir a conta' }];
         fallbackChoices = turn?.options.map(option => ({ ...option,
           gesture: dialogue.choices.find(choice => choice.id === option.id)?.gesture })) ?? dialogue.choices;
@@ -461,7 +485,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   function snapshot() {
     return { session, time, nextBeat, lastEventAt, suggestedEventId, eventRolls, conversationReadyAt, nextInitiativeAt,
       endingAt, departureAt, finalFeedback, result, caption, gesture, talkTurns,
-      boundaryStreak, lastIntent, lastEmotion,
+      personalTurns, authoredTurns: [...authoredTurns], boundaryStreak, lastIntent, lastEmotion,
       summary, memorable, candyConversation, actions: actions.slice(), orders: orders.slice(),
       beatId: beat?.definition.id, beatPhase: beat?.phase, beatAt: beat?.at, beatChoiceId: beat?.choiceId,
       qteRemaining, qteRecovery, lastQteReacted, resolvedAt: beat?.resolvedAt,

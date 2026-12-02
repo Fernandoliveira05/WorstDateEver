@@ -6,7 +6,6 @@ import { eligibleProfiles } from '../profiles.mjs';
 const VENUES = Object.freeze({caio:'cafe', rafa:'sushi', bia:'bistro', luiza:'bar'});
 const SUPPORTED_SUBSTANCES = new Set(['none', 'weed', 'lsd', 'alcohol']);
 export const INITIAL_RELATIONSHIP = Object.freeze({ interest: 42, awkwardness: 24, patience: 58, safety: 65 });
-export const SPEECH_IMPACT = Object.freeze({ min: 5, multiplier: 3, bonus: 2, max: 10 });
 
 export function validateSceneHandoff(state) {
   return Boolean(state && state.schemaVersion === 1 && state.phase === 'exit' &&
@@ -56,6 +55,15 @@ export function applyApprovedDelta(session, delta = {}) {
   return {...session,relationship:result};
 }
 
+export function choiceRelationshipDelta(choice, priorActions) {
+  const repeats = priorActions.filter(action => !action.eventId && action.choiceId === choice.id).length;
+  return Object.fromEntries(Object.keys(INITIAL_RELATIONSHIP).map((key, i) => {
+    const amount = choice.delta[i];
+    const favorable = key === 'awkwardness' ? amount < 0 : amount > 0;
+    return [key, favorable ? (repeats >= 4 ? 0 : Math.sign(amount) * Math.ceil(Math.abs(amount) / 2)) : amount];
+  }));
+}
+
 export function evaluateReplyTone({ text = '', intent = 'smalltalk', emotion = 'neutral' } = {}) {
   const line = String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (intent === 'end_date' || intent === 'boundary' ||
@@ -70,45 +78,39 @@ export function evaluateReplyTone({ text = '', intent = 'smalltalk', emotion = '
   return 'neutral';
 }
 
-export function speechRelationshipDelta(relationship, proposed = {}, context = {}) {
-  const { initiative = false } = context;
-  const keys = ['interest', 'awkwardness', 'patience', 'safety'];
-  if (initiative) return { interest: 0, awkwardness: 0, patience: 0, safety: 0 };
-  const tone = evaluateReplyTone(context);
-  const delta = Object.fromEntries(keys.map(key => [key,
-    Math.max(-SPEECH_IMPACT.max, Math.min(SPEECH_IMPACT.max,
-      Number.isInteger(proposed?.[key]) && proposed[key] !== 0 ?
-        Math.sign(proposed[key]) * Math.max(SPEECH_IMPACT.min,
-          Math.min(SPEECH_IMPACT.max, Math.abs(proposed[key]) * SPEECH_IMPACT.multiplier + SPEECH_IMPACT.bonus)) : 0))]));
-  if (tone === 'positive') {
-    delta.interest = Math.max(6, delta.interest);
-    delta.awkwardness = Math.min(-4, delta.awkwardness);
-    delta.patience = Math.max(4, delta.patience);
-    delta.safety = Math.max(4, delta.safety);
-  } else if (tone === 'negative') {
-    delta.interest = Math.min(-7, delta.interest);
-    delta.awkwardness = Math.max(6, delta.awkwardness);
-    delta.patience = Math.min(-7, delta.patience);
-    delta.safety = Math.min(context.intent === 'boundary' ? -9 : -5, delta.safety);
-  } else if (tone === 'uneasy') {
-    delta.interest = Math.min(-4, delta.interest);
-    delta.awkwardness = Math.max(6, delta.awkwardness);
-    delta.patience = Math.min(-4, delta.patience);
-    delta.safety = Math.min(-4, delta.safety);
-  }
-  if (keys.some(key => Math.max(0, Math.min(100, relationship[key] + delta[key])) !== relationship[key]))
-    return delta;
+// Catch standalone compliments even if a provider interprets a polite reply as chemistry.
+export function exchangeKind(text, assessment) {
+  const line = String(text ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  const praise = /^(?:(?:nossa|uau|que|como|voce|vc|ce|tu|e|eh|ta|esta|tao|super|muito|bem|uma?|pessoa|eu|te|acho|seu|seus|sua|sorriso|olhos)\s+)*(?:gat[ao]|lind[ao]s?|bonit[ao]s?|maravilhos[ao]|perfeit[ao]|incrivel|especial|charmos[ao]|fof[ao]|legal|atraente|inteligente|interessante|simpatic[ao])(?:\s+(?:demais|mesmo))?$/;
+  if (praise.test(line.replace(/[,.!?]+/g, ' ').replace(/\s+/g, ' ').trim()) ||
+    /^(?:gostei de voce|amei seu sorriso)[.! ]*$/.test(line)) return 'compliment';
+  return ['compliment', 'personal'].includes(assessment) ? assessment : 'routine';
+}
 
-  const preferences = tone === 'negative' ?
-    [['patience', -4], ['safety', -3], ['interest', -4], ['awkwardness', 3]] :
-    tone === 'uneasy' ?
-      [['awkwardness', 4], ['patience', -2], ['interest', -2]] :
-      [['interest', 3], ['awkwardness', -2], ['patience', 2]];
-  for (const [key, amount] of [...preferences,
-    ['interest', 2], ['interest', -2], ['awkwardness', 2], ['awkwardness', -2],
-    ['patience', 2], ['patience', -2], ['safety', 2], ['safety', -2]]) {
-    if (relationship[key] + amount < 0 || relationship[key] + amount > 100) continue;
-    return { interest: 0, awkwardness: 0, patience: 0, safety: 0, [key]: amount };
+export function speechRelationshipDelta(relationship, proposed = {}, context = {}) {
+  const delta = { interest: 0, awkwardness: 0, patience: 0, safety: 0 };
+  if (context.initiative) return delta;
+  for (const key of Object.keys(delta)) {
+    if (Number.isInteger(proposed?.[key])) delta[key] = Math.max(-3, Math.min(3, proposed[key]));
+  }
+  const tone = evaluateReplyTone(context);
+  if (context.intent === 'end_date' || context.intent === 'boundary') {
+    delta.interest = Math.min(0, delta.interest);
+    delta.patience = Math.min(-2, delta.patience);
+    delta.safety = Math.min(-2, delta.safety);
+  } else if (tone === 'negative') {
+    delta.interest = Math.min(0, delta.interest);
+    delta.patience = Math.min(-1, delta.patience);
+  }
+  if (context.exchange === 'compliment') {
+    // One small opening, even across paraphrases or a reconnected voice session.
+    const room = Math.max(0, INITIAL_RELATIONSHIP.interest + 2 - relationship.interest);
+    delta.interest = Math.min(delta.interest, context.repeated ? 0 : Math.min(1, room));
+    delta.patience = Math.min(0, delta.patience);
+    delta.safety = Math.min(0, delta.safety);
+    delta.awkwardness = Math.max(0, delta.awkwardness);
+  } else if (context.exchange !== 'personal') {
+    delta.interest = Math.min(0, delta.interest);
   }
   return delta;
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createDateDirector } from '../src/date/director.mjs';
-import { evaluateReplyTone, speechRelationshipDelta } from '../src/date/session-core.mjs';
+import { exchangeKind, speechRelationshipDelta } from '../src/date/session-core.mjs';
 import { createNpcClocks } from '../src/date/npc-clock.js';
 import { createNpcAnimation } from '../src/date/npc-animation.js';
 import { impactClass, sweptContact } from '../src/date/impact.js';
@@ -280,33 +280,43 @@ test('guarded body language stays stable across animation frames', () => {
   assert.deepEqual(head.quaternion.toArray(), guarded.toArray());
 });
 
-test('every player utterance changes a bounded metric, including zero or saturated model deltas', () => {
+test('an affectionate reply can leave status unchanged and flattering paraphrases plateau', () => {
   const relationship = { interest: 42, awkwardness: 24, patience: 58, safety: 65 };
-  assert.deepEqual(speechRelationshipDelta(relationship, {}, { emotion: 'warm' }),
-    { interest: 6, awkwardness: -4, patience: 4, safety: 4 });
-  assert.deepEqual(speechRelationshipDelta(relationship, {}, { intent: 'boundary' }),
-    { interest: -7, awkwardness: 6, patience: -7, safety: -9 });
-  const saturated = { interest: 100, awkwardness: 20, patience: 70, safety: 100 };
-  const impact = speechRelationshipDelta(saturated, { interest: 3 }, { emotion: 'warm' });
-  assert.ok(Object.keys(impact).some(key => saturated[key] + impact[key] !== saturated[key]));
-  assert.ok(Object.values(speechRelationshipDelta(relationship, { interest: 3 },
-    { initiative: true })).every(value => value === 0));
+  const stable = { interest: 0, awkwardness: 0, patience: 0, safety: 0 };
+  assert.deepEqual(speechRelationshipDelta(relationship, {}, { emotion: 'warm' }), stable);
+  for (const [i, text] of ['Você é linda!', 'Que pessoa maravilhosa!', 'Você é incrível.'].entries()) {
+    const exchange = exchangeKind(text, 'personal');
+    assert.equal(exchange, 'compliment');
+    const delta = speechRelationshipDelta(relationship, { interest: 3, patience: 3, safety: 3, awkwardness: -3 },
+      { exchange, emotion: 'warm', repeated: i > 0 });
+    assert.deepEqual(delta, { ...stable, interest: i === 0 ? 1 : 0 });
+    relationship.interest += delta.interest;
+  }
+  const context = { exchange: exchangeKind('Você é linda. Como foi largar o emprego?', 'personal') };
+  assert.equal(context.exchange, 'personal');
+  assert.deepEqual(speechRelationshipDelta(relationship, { interest: 2 }, context), { ...stable, interest: 2 });
+  assert.deepEqual(speechRelationshipDelta(relationship, { interest: 3 }, { ...context, initiative: true }), stable);
+  assert.ok(speechRelationshipDelta(relationship, { interest: 3 }, { intent: 'boundary' }).patience < 0);
 });
 
-test('the reply tone corrects status changes that contradict what the character says', () => {
-  const relationship = { interest: 50, awkwardness: 20, patience: 70, safety: 100 };
-  assert.equal(evaluateReplyTone({ text: 'Não gostei do que você disse.', emotion: 'warm' }), 'negative');
-  assert.deepEqual(speechRelationshipDelta(relationship, { interest: 3 },
-    { text: 'Não gostei do que você disse.', emotion: 'warm' }),
-    { interest: -7, awkwardness: 6, patience: -7, safety: -5 });
-  assert.equal(evaluateReplyTone({ text: 'Que bom, quero saber mais.', emotion: 'neutral' }), 'positive');
-  assert.deepEqual(speechRelationshipDelta(relationship, { patience: -2 },
-    { text: 'Que bom, quero saber mais.', emotion: 'neutral' }),
-    { interest: 6, awkwardness: -4, patience: 4, safety: 4 });
-  assert.deepEqual(speechRelationshipDelta(relationship, { interest: 2 },
-    { text: 'Isso foi estranho.', emotion: 'awkward' }),
-    { interest: -4, awkwardness: 6, patience: -4, safety: -4 });
-  assert.equal(evaluateReplyTone({ text: 'Isso foi estranho.', emotion: 'warm' }), 'uneasy');
+test('high attraction gives the player time to finish a mutual conversation and still respects a boundary', () => {
+  const start = setup();
+  start.tick(7.5);
+  const saved = start.snapshot();
+  saved.time = 130;
+  saved.session.relationship.interest = 99;
+  const date = setup(saved);
+  for (let i = 0; i < 4; i++) {
+    assert.ok(date.remote(i, { sessionId: 'test', text: 'Também pensei nisso.', gesture: 'nod',
+      exchange: 'personal', relationshipDelta: { interest: 2 } }, 'Uma história minha ' + i));
+    assert.equal(date.view().session.phase, 'dialogue');
+    date.tick(6, false);
+  }
+  const resumed = setup(date.snapshot());
+  assert.ok(resumed.choose('finish'));
+  assert.equal(resumed.view().result, 'good');
+  assert.ok(date.remote(4, { text: 'Vou embora.', gesture: 'look_away', intent: 'end_date' }, 'Sério?'));
+  assert.equal(date.view().result, 'disaster');
 });
 
 test('event opportunities respect context, rarity gates and repetition prevention', () => {

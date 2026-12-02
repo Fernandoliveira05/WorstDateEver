@@ -67,6 +67,7 @@
         "end_date"
       ]
     },
+    "exchange": { "enum": ["routine", "compliment", "personal"] },
     "relationshipDelta": {
       "type": "object",
       "additionalProperties": false,

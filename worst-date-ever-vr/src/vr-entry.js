@@ -109,6 +109,7 @@ export function wireVrEntry(scene, controls, browser = window) {
     };
     try {
       // Keep the request in this click so the browser can use its user activation.
+      controls.unlockAudio?.();
       const { optionalFeatures = [] } = scene.systems.webxr.sessionConfiguration;
       const params = new URLSearchParams(browser.location.search);
       const requested = [...new Set(optionalFeatures.filter(feature => feature !== 'hand-tracking'))];
