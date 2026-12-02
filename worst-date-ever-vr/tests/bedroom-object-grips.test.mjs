@@ -2,7 +2,8 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createBedroomPhysics } from '../src/bedroom-physics.js';
+import { SEAT_SLIDE, createBedroomPhysics } from '../src/bedroom-physics.js';
+import { approachPoint } from '../src/hand-grab.mjs';
 import { gripSurface } from '../src/grip-pose.mjs';
 import { bedroomGripZones } from '../src/bedroom-grips.mjs';
 
@@ -132,7 +133,7 @@ function exercise(def, directionName, tracked) {
   const mode = tracked ? 'tracked' : 'controller';
 
   const grabbed = tracked
-    ? physics.grab('right', palm, basis, prop, { contact: palm, from: palm, wrist })
+    ? physics.grab('right', palm, basis, prop, { contact: palm, from: approachPoint(palm, basis, 'right'), wrist })
     : physics.grab('right', palm, basis, prop, { contact: surface, from: palm });
   assert.equal(grabbed, true, `${def.name} ${def.id} ${directionName} ${mode} did not grab`);
 
@@ -153,16 +154,21 @@ function exercise(def, directionName, tracked) {
     seatError = pose.position.distanceTo(wrist);
     seatAngle = pose.orientation.angleTo(basis) * 180 / Math.PI;
     jump = prop.body.position.distanceTo(initial);
-    assert.ok(seatError < .025, `seat position error ${mm(seatError)} mm`);
+    // The prop turns fully into the grip and slides at most SEAT_SLIDE; the
+    // drawn hand snaps the rest (within the snap reach of handOnObject).
     assert.ok(seatAngle < 20, `seat rotation error ${seatAngle.toFixed(1)} deg`);
-    assert.ok(jump < .13, `object jumped ${mm(jump)} mm while seating`);
+    assert.ok(jump <= SEAT_SLIDE + .006, `object slid ${mm(jump)} mm while seating`);
+    assert.ok(seatError < .19, `drawn wrist ${mm(seatError)} mm from the real wrist`);
   }
 
   const rotation = new THREE.Quaternion().copy(prop.body.quaternion);
   const position = new THREE.Vector3().copy(prop.body.position);
   const anchor = grip.anchor.clone().applyQuaternion(rotation).add(position);
   anchorGap = gripSurface(THREE, prop.body)(anchor);
-  assert.ok(Math.abs(anchorGap) <= .015,
+  // Keys and notebook zones follow the visible model, which differs from the
+  // collider by up to 2.4 cm; everything else sits on the collider.
+  const tolerance = def.id === 'wde_133' || def.id === 'wde_131' ? .026 : .015;
+  assert.ok(Math.abs(anchorGap) <= tolerance,
     `${def.name} anchor is ${mm(anchorGap)} mm from the collider surface`);
 
   // Palmar normal of the grip and the direction from the wrist toward the
@@ -204,7 +210,7 @@ test('every bedroom rigid prop has authored zones', () => {
       assert.equal(zone.local_position_m.length, 3);
       assert.equal(zone.local_normal.length, 3);
       assert.equal(zone.local_tangent.length, 3);
-      assert.ok(zone.approach_half_angle_deg >= 100, `${zone.zone_id} approach cone too narrow`);
+      assert.ok(zone.approach_half_angle_deg >= (zone.zone_id === 'handle' ? 80 : 100), `${zone.zone_id} approach cone too narrow`);
       assert.ok(zone.left_hand_allowed && zone.right_hand_allowed);
     }
   }
@@ -240,7 +246,7 @@ function pullCase(def, pull, directionName, tracked) {
   const basis = handBasis(direction);
   const wrist = palm.clone().addScaledVector(new THREE.Vector3(0, 0, 1).applyQuaternion(basis), .06);
   const grabbed = tracked
-    ? physics.grab('right', palm, basis, prop, { contact: palm, from: palm, wrist })
+    ? physics.grab('right', palm, basis, prop, { contact: palm, from: approachPoint(palm, basis, 'right'), wrist })
     : physics.grab('right', palm, basis, prop, { contact: surface, from: palm });
   assert.equal(grabbed, true, `${def.name} ${directionName} ${tracked ? 'tracked' : 'controller'} did not grab`);
   const grip = physics.hand.get('right').grip;

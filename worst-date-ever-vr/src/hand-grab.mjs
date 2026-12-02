@@ -26,6 +26,17 @@ export const HAND_GRAB = Object.freeze({
   reachSpeed: .75
 });
 
+/**
+ * Where a tracked hand reaches from: 10 cm behind the back of the hand. Grip
+ * zones are ranked by approach direction, and a closing palm approaches the
+ * object it faces, so the approach comes from the dorsal side. Basis: +Y is
+ * palmar on the right hand and dorsal on the left.
+ */
+export function approachPoint(palm, basis, side, distance = .10) {
+  const palmar = new Vector3(0, side === 'left' ? -1 : 1, 0).applyQuaternion(basis);
+  return new Vector3().copy(palm).addScaledVector(palmar, -distance);
+}
+
 export function palmCenter(wrist, middleMcp, blend = HAND_GRAB.palmBlend) {
   return new Vector3().copy(wrist).lerp(middleMcp, blend);
 }

@@ -10,6 +10,8 @@ import { createGarment } from './bedroom-garment.js';
 import { bedroomGripZones } from './bedroom-grips.mjs';
 
 const fixedStep = 1 / 120;
+// Largest distance (m) a tracked grab slides a prop to seat it in the grip.
+export const SEAT_SLIDE = .045;
 const v = a => new CANNON.Vec3(...a);
 const q = a => new CANNON.Quaternion(...a);
 const types = CANNON.Body;
@@ -99,10 +101,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     ...obstacleBoxes([doorBody, ...[...trays.values()].map(tray => tray.body),
       ...movable.map(({ def }) => props.get(def.id)).filter(prop => !prop.held).map(prop => prop.body)])
   ];
+  const pullIds = new Set((data.pulls ?? []).map(pull => pull.id));
+  const softIds = new Set((data.soft ?? []).flatMap(soft => [soft.core, ...(soft.ends ?? [])]));
   for (const { def, object } of [...data.props.map(def => ({ def, object: node(def.id) })), ...movable]) {
     if (!object || !def.shapes.length) continue;
     if (!def.gripZones) {
-      const zones = bedroomGripZones(def);
+      const zones = bedroomGripZones(def, { generic: !def.isKinematic && !pullIds.has(def.id) &&
+        !softIds.has(def.id) && def.id !== data.phone?.id });
       if (zones) def.gripZones = zones;
     }
     const pose = poseOf(object);
@@ -461,7 +466,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         const rotation = grip.orientation.clone().invert();
         const offset = wrist.clone().sub(location).applyQuaternion(orient)
           .sub(grip.position.clone().applyQuaternion(rotation));
-        held.seat = { offset, rotation };
+        // The prop turns fully into the grip but slides at most a few
+        // centimetres, so it settles into the hand instead of jumping to it.
+        // The drawn hand covers the rest by snapping to the grip.
+        const slide = offset.sub(held.offset).clampLength(0, SEAT_SLIDE);
+        held.seat = { offset: held.offset.clone().add(slide), rotation };
       } else {
         const anchor = grip.anchor.clone().applyQuaternion(rot).add(pos);
         const correction = contact.clone().sub(anchor).clampLength(0, .055);

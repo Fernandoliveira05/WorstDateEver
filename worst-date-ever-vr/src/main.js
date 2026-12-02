@@ -8,7 +8,7 @@ import AFRAME from 'aframe';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createHandVisibility, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
 import { HAND_ACTION_THRESHOLDS } from './hand-actions.mjs';
-import { HAND_GRAB, createHandGrabState, palmCenter, resetHandGrab, updateHandGrab } from './hand-grab.mjs';
+import { HAND_GRAB, approachPoint, createHandGrabState, palmCenter, resetHandGrab, updateHandGrab } from './hand-grab.mjs';
 import { HAND_AIM_LIMITS, createAimFilter, createTeleportGesture, resolveTeleportLanding, shoulderAim } from './hand-aim.mjs';
 import { addBedAndShelf, styleBedroom } from './bedroom-style.js';
 import { createWardrobe } from './bedroom-wardrobe.js';
@@ -1283,7 +1283,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       });
       if (grabStep.grab) {
         if (!scenePhysics.grab(side, grabPalm, orientation, grabStep.grab,
-          { contact: grabPalm, from: grabPalm, wrist: wristPosition })) resetHandGrab(grabState);
+          { contact: grabPalm, from: approachPoint(grabPalm, orientation, side), wrist: wristPosition })) resetHandGrab(grabState);
       } else if (grabStep.hold && scenePhysics.hand.has(side)) {
         scenePhysics.updateGrab(side, grabStep.hold, orientation);
       }
