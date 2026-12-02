@@ -49,17 +49,20 @@ the active pose drift/jitter. This pass changes the policy and stability:
   it stays a settled physical body, sleeping, instead of being yanked into the
   chair or teleported into animation.
 - A new player hit wakes a downed rig and resets the settle timer.
-- The bistro/bar/picnic interaction runs recovered; the sushi run settled
-  downed with `fastest: 0` in the current test. This is the intended
-  difference: recovery is attempted only when physically plausible.
+- The current strong-sweep run has bistro/sushi settling downed and
+  bar/picnic recovering. This is the intended difference: recovery is
+  attempted only when physically plausible.
 
 ### Current verification
 
 - `npm test`: **184/184 passing**.
 - Browser interaction harness, all venues: initial `rigs: 0`; all enter
-  ragdoll; bistro/bar/picnic recovery→animation; sushi settles downed and still.
-- Bistro speed presets: tap 1.5 → `staggering`; push 3.0 → `ragdoll`;
-  slap 5.0 → `ragdoll`; punch 8.0 → `ragdoll`.
+  ragdoll. In the current strong-sweep run bar/picnic recover→animation and
+  bistro/sushi settle downed with `fastest: 0`. Downed is the deliberate
+  terminal policy when the body cannot get up; a new hit wakes it.
+- Bistro speed presets (threshold 3.9): tap 1.5, push 3.0 and slap 5.0 →
+  `staggering`; punch 8.0 → `ragdoll`. A horizontal 4 N·s chest impulse still
+  crosses the ragdoll threshold.
 - Slow sustained push: activated, chest moved 0.060 m, returned to animation.
 - Thrown bottle: activated a real rig and produced object impacts on the arm.
 - No deep self/environment contacts in the current diagnostics (`deepSelf` and

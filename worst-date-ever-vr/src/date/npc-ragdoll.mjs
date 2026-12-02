@@ -18,7 +18,7 @@ export const RAGDOLL_STATES = Object.freeze([
 export const RAGDOLL_LIMITS = Object.freeze({
   partialImpulse: 0.32,
   staggerImpulse: 1.25,
-  ragdollImpulse: 3.2,
+  ragdollImpulse: 3.9,
   instabilityRagdoll: 1.35,
   settleSpeed: 0.55,
   settleTime: 0.75,
