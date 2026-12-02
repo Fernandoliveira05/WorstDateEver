@@ -9,6 +9,8 @@ import { extractFurniture } from './bedroom-furniture.js';
 import { createGarment } from './bedroom-garment.js';
 import { bedroomGripZones } from './bedroom-grips.mjs';
 
+// Soft garments are tuned at 120 Hz; the accumulator caps a slow frame at
+// three substeps, which is 1.7 substeps on a 72 Hz headset frame.
 const fixedStep = 1 / 120;
 // Largest distance (m) a tracked grab slides a prop to seat it in the grip.
 export const SEAT_SLIDE = .045;
@@ -1049,8 +1051,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   }
 
   function tick(delta) {
-    accumulated += Math.min(delta, .05);
-    while (accumulated >= fixedStep) { step(); accumulated -= fixedStep; }
+    // Cap the backlog at three substeps; a long frame drops simulated time
+    // instead of spending the next frames catching up.
+    accumulated = Math.min(accumulated + Math.min(delta, .05), fixedStep * 3);
+    let steps = 0;
+    while (accumulated >= fixedStep && steps < 3) { step(); accumulated -= fixedStep; steps++; }
     setPose(doorObject, doorBody.position, doorBody.quaternion);
     for (const tray of trays.values()) {
       setPose(tray.object, tray.body.position, tray.body.quaternion);

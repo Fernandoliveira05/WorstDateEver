@@ -31,6 +31,9 @@ import { createPhysicalScene } from './physical-scene.js';
 import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { seededRandom } from './event-core.mjs';
+import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mjs';
+import { selectNearestLights } from '../render-budget.mjs';
+import { EAT, EDIBLE_PROPS, createCrumbBurst, createMouthTimer, medianColor, mouthPoint } from '../food-eating.js';
 
 const hudFont = '"WDE DM Sans", "Avenir Next", Arial, sans-serif';
 let hudFontReady;
@@ -112,7 +115,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const g = (geometry, sizes, position, material, parent = architecture) => {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = material.isMeshStandardMaterial;
-    mesh.castShadow = material.isMeshStandardMaterial && position[1] < 2;
+    // Architecture and furniture only receive shadows. Casters are limited to
+    // characters and tableware below, so the shadow map renders a tiny subset
+    // of the venue instead of every wall and chair.
+    mesh.castShadow = false;
     mesh.scale.fromArray(sizes);
     mesh.position.fromArray(position);
     parent.add(mesh);
@@ -125,6 +131,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const body = new CANNON.Body({ mass, position: new CANNON.Vec3(...position),
       shape: new CANNON.Box(new CANNON.Vec3(...size.map(value => value / 2))),
       linearDamping: .35, angularDamping: .4 });
+    if (mass > 0) {
+      // Idle tableware stops costing solver work. Grabbing switches the body
+      // to kinematic (which disables sleep and wakes it) and releasing wakes
+      // it again in releaseDynamic, so grabbed props always simulate.
+      body.allowSleep = true;
+      body.sleepSpeedLimit = .15;
+      body.sleepTimeLimit = .55;
+    }
     body.userData = { dynamicMass: mass, soundMaterial: !mass && position[1] < 0 ? floorSurface : 'wood' };
     world.addBody(body);
     if (!mass) solids.push({ size, position });
@@ -145,11 +159,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   lights.add(new THREE.HemisphereLight(atmosphere.sky, atmosphere.ground, atmosphere.hemi));
   const light = new THREE.DirectionalLight(atmosphere.key, atmosphere.keyIntensity);
   light.position.set(-4, 5, 2);
-  light.target.position.set(0, 0, -3);
+  light.target.position.set(0, 0, -1);
   lights.add(light.target);
   light.castShadow = true;
-  Object.assign(light.shadow.camera, { left: -5.8, right: 5.8, top: 6, bottom: -5, far: 18 });
-  light.shadow.mapSize.set(1024, 1024);
+  // One shadow map covers the table and the seated characters only. A tight
+  // frustum keeps the 512px map dense enough for soft contact shadows.
+  Object.assign(light.shadow.camera, { left: -3.2, right: 3.2, top: 3.4, bottom: -2.6, near: .5, far: 14 });
+  light.shadow.mapSize.set(512, 512);
   light.shadow.normalBias = .026;
   light.shadow.bias = -.00014;
   lights.add(light);
@@ -187,9 +203,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const spotlight = new THREE.SpotLight(0xffb067, 1.7, 6.5, Math.PI * .27, .72, 1.5);
     spotlight.position.set(0, 3.15, -1.9);
     spotlight.target.position.set(0, .8, -.8);
-    spotlight.castShadow = true;
-    spotlight.shadow.mapSize.set(512, 512);
-    spotlight.shadow.bias = -.0002;
+    // The directional light owns the only shadow pass in a date.
+    spotlight.castShadow = false;
     lights.add(spotlight, spotlight.target);
   }
   const lampFill = [];
@@ -625,6 +640,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       bottom: Math.min(...model.shapes.map(shape => shape.position[1] - shape.size[1] / 2)),
       size: new THREE.Box3().setFromObject(model.model).getSize(new THREE.Vector3()).toArray() });
   }
+  // Only tableware and the meal cast a shadow inside a date. The props are a
+  // few dozen small meshes; the room itself merely receives.
+  tableProps.traverse(node => {
+    if (!node.isMesh) return;
+    const material = node.material;
+    if (Array.isArray(material) || !material || material.transparent) return;
+    node.castShadow = true;
+  });
   const propsById = Object.fromEntries(props.map(prop => [prop.id, prop]));
   const menuState = { page: 0, held: false };
   const menuProp = propsById.menu;
@@ -825,10 +848,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     reduced: reducedEffects() });
   let interactionMenu = 'root';
   let interactionCategory = null;
-  const dateDrink = cylinder([.035,.072,.035], [0,-4,0], ceramic);
+  // Animated every tick, so they live outside the frozen/batched architecture.
+  const dateDrink = cylinder([.035,.072,.035], [0,-4,0], ceramic, tableProps);
   dateDrink.visible = false;
   const glass = new THREE.MeshBasicMaterial({ color: 0x9cc4d0, transparent: true, opacity: .68 });
-  const splash = Array.from({ length: 7 }, () => sphere([.03,.009,.021], [0,0,0], glass));
+  const splash = Array.from({ length: 7 }, () => sphere([.03,.009,.021], [0,0,0], glass, tableProps));
   const trayRig = objectGroup(THREE, actors[5].actor, 'Service tray on left hand');
   cylinder([.176, .022, .176], [0, 0, 0], brass, trayRig);
   const trayMount = objectGroup(THREE, trayRig, 'Pedido na bandeja');
@@ -941,6 +965,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   orderHud.position.set(0, .37, .035);
   orderHud.visible = false;
   captionRig.add(orderHud);
+  const micMeter = textPlane(THREE, .38, .062, '', 512, 84, { kind: 'mic-meter', hud: true });
+  micMeter.position.set(.43, .148, .028);
+  captionRig.add(micMeter);
+  let lastMicKey = '';
+  let micClock = 0;
   let lastOrderHint;
   const optionCenter = new THREE.Vector3();
   const qteFocusPoint = new THREE.Vector3();
@@ -1047,6 +1076,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   qteHalo.visible = false;
   interfaces.add(qteHalo);
   const qteFocusLight = new THREE.PointLight(0xf472b6, 0, 2.2, 2);
+  // A zero-intensity light still occupies a slot in every standard material's
+  // light loop, so the QTE accent is enabled only while the QTE runs.
+  qteFocusLight.visible = false;
   interfaces.add(qteFocusLight);
   const failureScreen = createFailureScreen(THREE, camera);
   const facePoint = new THREE.Vector3(0,-2,0);
@@ -1100,6 +1132,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     prop.releasedAt = null;
   });
   const holds = new Map();
+  const crumbs = createCrumbBurst(THREE, tableProps, { reduced: reducedEffects });
+  const mouthTimers = new Map();
   let current;
   let lastView = '';
   let lastBeat;
@@ -1148,6 +1182,29 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   }
   updateCandyLighting();
+
+  // Venue flavour lights are mostly decoration. Every visible PointLight is
+  // evaluated by every lit fragment, so keep only the few nearest the table;
+  // the unlit bulb meshes still read as glowing fixtures.
+  const pointLights = [];
+  lights.traverse(node => { if (node.isPointLight) pointLights.push(node); });
+  const lightAnchor = picnic ? new THREE.Vector3(0, .7, -.2)
+    : new THREE.Vector3(layout.tables[0][0], .95, layout.tables[0][2]);
+  const keptLights = new Set(selectNearestLights(pointLights, lightAnchor, 3));
+  for (const point of pointLights) if (!keptLights.has(point)) point.visible = false;
+
+  // The room shell and furniture never animate, so collapse their small
+  // per-material draw calls and stop recomputing their matrices every frame.
+  // `?nobatch` keeps the original meshes for A/B profiling.
+  const batchStaticScenery = typeof location === 'undefined' ||
+    !new URLSearchParams(location.search).has('nobatch');
+  if (batchStaticScenery) {
+    batchStaticMeshes(THREE, architecture, { min: 4 });
+    batchStaticMeshes(THREE, furnishings, { min: 4 });
+  }
+  freezeStaticTransforms(architecture);
+  freezeStaticTransforms(furnishings);
+
   function tintWorld(amount, settings) {
     if (Math.abs(amount - lastWorldTint) < .005) return;
     lastWorldTint = amount;
@@ -1175,6 +1232,32 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     prop.body.quaternion.set(0, 0, 0, 1);
     prop.body.aabbNeedsUpdate = true;
     prop.body.wakeUp();
+  }
+
+  // Held food that stays at the player's mouth is eaten: it vanishes with a
+  // chewing sound and a spray of crumbs in the food's median colour.
+  function eatHeldFood(dt) {
+    if (!holds.size) return;
+    const eye = viewerPosition?.() ?? camera.getWorldPosition(new THREE.Vector3());
+    const forward = viewerDirection?.() ?? camera.getWorldDirection(new THREE.Vector3());
+    const mouth = mouthPoint(THREE, eye, forward);
+    for (const [id, hold] of holds) {
+      const { prop } = hold;
+      if (!EDIBLE_PROPS.has(prop.id)) continue;
+      if (!mouthTimers.has(id)) mouthTimers.set(id, createMouthTimer());
+      const close = gripSurface(THREE, prop.body)(mouth) < EAT.reach;
+      if (!mouthTimers.get(id).update(close, dt)) continue;
+      const color = medianColor(THREE, prop.mesh);
+      holds.delete(id);
+      mouthTimers.get(id).reset();
+      prop.owner = null;
+      prop.broken = prop.eaten = true;
+      prop.mesh.visible = false;
+      world.removeBody(prop.body);
+      crumbs.burst(mouth, color, forward);
+      audioCue('eat', mouth);
+      if (id.endsWith('left') || id.endsWith('right')) haptic(id.endsWith('left') ? 'left' : 'right', .35);
+    }
   }
 
   function replaySpeech() {
@@ -1243,6 +1326,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     qteHalo.visible = qteActive;
     qteFocusLight.intensity = qteShadeAmount * 2.2;
+    qteFocusLight.visible = qteShadeAmount > .01;
     if (qteActive) {
       qteHalo.position.copy(qteSourcePoint);
       qteFocusLight.position.copy(qteSourcePoint);
@@ -1561,7 +1645,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       body.aabbNeedsUpdate = true;
     }
     npcPhysics.prepare(worldDt);
-    world.step(1 / 90, worldDt, 5);
+    // The headset presents at 72 Hz, so simulate at that cadence instead of
+    // oversampling at 90 Hz. Three substeps cover a slow frame; the director's
+    // clock is already clamped by the caller.
+    world.step(1 / 72, worldDt, 3);
     impacts.update(worldDt);
     for (const prop of props) {
       if (prop.broken) {
@@ -1576,22 +1663,49 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       prop.mesh.position.copy(prop.body.position);
       prop.mesh.quaternion.copy(prop.body.quaternion);
     }
+    eatHeldFood(dt);
+    crumbs.tick(dt);
     physicalScene.tick(dt, view);
     npcPhysics.commit(worldDt);
     candyEffects.tick(dt);
     animateMenu(dt);
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
+    const voiceSkill = physicalScene.state();
+    const voiceBlocked = !view.canSpeak || Boolean(speech.playing()) || Boolean(voiceSkill) || qteActive ||
+      Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
+    voice.tick(voiceBlocked);
     const voiceState = voice.state();
     music.tick(dt, { duck: voiceState.busy || voiceState.recording });
-    const orderHint = menuState.held ? (voiceState.menuRecording ? '● Microfone aberto · diga o nome do item' :
-      voiceState.message || (!voiceState.ready ? 'Microfone indisponível neste navegador' :
-        voiceState.menuPaused ? 'Solte e pegue o cardápio para reabrir o microfone' :
-          'O microfone abre quando a personagem terminar de falar')) : '';
+    const orderHint = menuState.held ? (
+      voiceState.muted ? 'Microfone mudo · ative para ditar o pedido' :
+        voiceState.unavailable ? 'Microfone indisponível neste navegador' :
+          voiceState.menuRecording ? '● Microfone aberto · diga o nome do item' :
+            speech.playing() ? 'O microfone abre quando a personagem terminar de falar' :
+              voiceState.menuPaused ? 'Solte e pegue o cardápio para reabrir o microfone' :
+                'Diga o nome do item para pedir') : '';
     if (orderHint !== lastOrderHint) {
       lastOrderHint = orderHint;
       orderHud.visible = Boolean(orderHint);
       if (orderHint) orderHud.userData.draw(orderHint, null, voiceState.menuRecording ? 'recording' : 'default');
     }
+    micClock += dt;
+    if (micClock >= 1 / 15) {
+      micClock = 0;
+      const meterLabel = voiceState.muted ? 'Mudo' :
+        voiceState.unavailable ? 'Microfone indisponível' :
+          voiceState.busy || voiceBlocked ? 'Aguardando resposta' :
+            voiceState.speaking ? 'Você está falando' : 'Ouvindo';
+      const meterTone = voiceState.muted ? 'muted' :
+        voiceState.unavailable ? 'off' :
+          voiceState.busy || voiceBlocked ? 'waiting' :
+            voiceState.speaking ? 'speaking' : 'listening';
+      const meterKey = meterLabel + '|' + meterTone + '|' + Math.round(voiceState.level * 8);
+      if (meterKey !== lastMicKey) {
+        lastMicKey = meterKey;
+        micMeter.userData.draw(meterLabel, voiceState.level, meterTone);
+      }
+    }
+    micMeter.visible = view.session.phase === 'dialogue';
     const spoken = view.caption + '|' + (view.speechRef ?? '');
     if (voiceState.busy) speech.stop();
     else if (spoken !== lastSpoken) {
@@ -1674,10 +1788,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (interactionMenu === 'root') {
         if (availablePhysical.length) utilities.push({ key: 'interact', label: 'Interagir',
           action: () => { interactionMenu = 'categories'; } });
-        if (!menuState.held && voiceState.ready && view.canSpeak) utilities.push({ key: 'speak',
-          label: voiceState.recording ? 'Enviar' : 'Falar livremente', action: voice.toggle,
-          tone: voiceState.recording ? 'recording' : 'voice' });
-        if (voiceState.consented || voiceState.menuRecording) utilities.push({ key: 'cancel-voice', label: 'Desligar voz', action: voice.cancel });
+        if (!menuState.held && voiceState.ready && !voiceState.unavailable && view.canSpeak) utilities.push({ key: 'mute',
+          label: voiceState.muted ? 'Ativar microfone' : 'Silenciar microfone',
+          action: voice.toggleMute, tone: voiceState.muted ? 'recording' : 'voice' });
         utilities.push({ key: 'recenter', label: 'Centralizar', action: recenter });
       } else if (interactionMenu === 'categories') {
         for (const category of actionCategories.filter(item => availablePhysical.some(action => action.category === item)))
@@ -1696,9 +1809,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     const remaining = beat?.phase === 'choice_window' && Number.isFinite(beat.closesAt) ?
       Math.max(0, Math.ceil(beat.closesAt - t)) : null;
-    const mic = voiceState.recording ? '  ' + '▰'.repeat(voiceState.level) + '▱'.repeat(5 - voiceState.level) : '';
     const statusLine = [view.reflecting ? 'Ouça a resposta antes de continuar' : '',
-      !menuState.held && voiceState.message ? voiceState.message + mic : '',
+      !menuState.held && voiceState.message ? voiceState.message : '',
       remaining == null ? '' : remaining + ' s para decidir'
     ].filter(Boolean).join('  ·  ');
     const label = [view.caption, view.result, statusLine, ...actions.map(action => action.label),
@@ -2315,6 +2427,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       orderHud.geometry.dispose();
       orderHud.material.map.dispose();
       orderHud.material.dispose();
+      micMeter.geometry.dispose();
+      micMeter.material.map.dispose();
+      micMeter.material.dispose();
       camera?.remove(feelingBars);
       camera?.remove(eventFlash);
       camera?.remove(eventNotice);
@@ -2748,6 +2863,40 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
       context.fillStyle = '#fff2e8';
       context.font = `680 20px ${font}`;
       context.fillText(text, tone === 'recording' ? w / 2 + 8 : w / 2, h * .52, w - 34);
+      map.needsUpdate = true;
+      return;
+    }
+    if (kind === 'mic-meter') {
+      const level = typeof eyebrow === 'number' ? Math.max(0, Math.min(1, eyebrow)) : 0;
+      const palette = { listening: '#7bc2ae', speaking: '#f9a8d4', waiting: '#e7c27a',
+        muted: '#f29eaa', off: '#b9a6b0' };
+      const accent = palette[tone] ?? palette.listening;
+      const isMuted = tone === 'muted';
+      round(2, 2, w - 4, h - 4, 20, isMuted ? '#4a1d2fdd' : '#241c2bdd',
+        isMuted ? '#f29eaa88' : '#ffffff22');
+      context.textAlign = 'left';
+      context.fillStyle = isMuted ? '#ffd3da' : '#f2e6ef';
+      let size = 26;
+      context.font = `650 ${size}px ${font}`;
+      while (size > 17 && context.measureText(text).width > w * .58) {
+        size -= 1;
+        context.font = `650 ${size}px ${font}`;
+      }
+      context.fillText(text, 18, h * .53, w * .58);
+      const bars = 5;
+      const barWidth = Math.max(5, w * .028);
+      const gap = barWidth * .55;
+      const total = bars * barWidth + (bars - 1) * gap;
+      const startX = w - 16 - total;
+      const lit = Math.round(level * bars);
+      for (let i = 0; i < bars; i++) {
+        const barHeight = (h - 26) * (.28 + .18 * i);
+        context.beginPath();
+        context.roundRect(startX + i * (barWidth + gap), h / 2 - barHeight / 2,
+          barWidth, barHeight, barWidth / 2);
+        context.fillStyle = i < lit ? accent : isMuted ? '#7b4a5a66' : '#ffffff22';
+        context.fill();
+      }
       map.needsUpdate = true;
       return;
     }

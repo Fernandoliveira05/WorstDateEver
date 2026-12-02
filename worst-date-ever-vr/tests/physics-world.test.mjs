@@ -20,7 +20,7 @@ test('gravity drops a prop onto a static room surface', () => {
     mass: 0.2,
     position: [0, 1, 0]
   });
-  for (let i = 0; i < 360; i++) { stepPhysics(world, 1 / 90); }
+  for (let i = 0; i < 288; i++) { stepPhysics(world, 1 / 72); }
   assert.ok(body.position.y > 0.09);
   assert.ok(body.position.y < 0.16);
   assert.ok(isSleeping(body));
@@ -34,7 +34,7 @@ test('static desk blocks a falling phone-sized body', () => {
     mass: 0.17,
     position: [0, 1.4, 0]
   });
-  for (let i = 0; i < 360; i++) { stepPhysics(world, 1 / 90); }
+  for (let i = 0; i < 288; i++) { stepPhysics(world, 1 / 72); }
   // The thin phone tips over and rests flat on the desk instead of falling
   // through it; its center settles near half the phone thickness above the top.
   assert.ok(body.position.y > 0.78);
@@ -48,7 +48,7 @@ test('two dynamic props collide and transfer motion', () => {
   const first = addDynamicBox(world, { size: [0.2, 0.2, 0.2], mass: 0.2, position: [0, 0.2, 0] });
   const second = addDynamicBox(world, { size: [0.2, 0.2, 0.2], mass: 0.2, position: [0.55, 0.2, 0] });
   first.velocity.set(2, 0, 0);
-  for (let i = 0; i < 180; i++) { stepPhysics(world, 1 / 90); }
+  for (let i = 0; i < 144; i++) { stepPhysics(world, 1 / 72); }
   assert.ok(second.position.x > 0.55);
   assert.ok(second.velocity.length() > 0.05);
 });

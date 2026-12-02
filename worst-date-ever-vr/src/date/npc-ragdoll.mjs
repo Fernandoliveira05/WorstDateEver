@@ -164,7 +164,7 @@ export function createRagdollRig(THREE, {
 }) {
   if (!world.userData) world.userData = {};
   // Articulated joints need more than the Cannon default of 10 iterations to
-  // keep pivot gaps sub-centimetre at the 1/90 s substep (4 iterations leaves
+  // keep pivot gaps sub-centimetre at the 1/72 s substep (4 iterations leaves
   // ~5 cm of floor penetration on a hard fall). The floor is idempotent, so
   // creating a rig only ever raises the shared world once.
   if (world.solver && world.solver.iterations < 16) world.solver.iterations = 16;
@@ -284,7 +284,7 @@ export function createRagdollRig(THREE, {
       (body.inertia.x + body.inertia.y + body.inertia.z) / 3);
     // Target a ~40 rad/s natural frequency at most. The authored trunk gains
     // are 8x the limb gains, which is far beyond what an explicit torque PD
-    // can integrate at a 1/90 s substep (kd·dt/I > 2 flips the sign of the
+    // can integrate at a 1/72 s substep (kd·dt/I > 2 flips the sign of the
     // angular velocity every step and diverges into the velocity clamp).
     const omega = Math.min(Math.sqrt(520 * gainScale), 40);
     const entry = {
@@ -477,7 +477,7 @@ export function createRagdollRig(THREE, {
     // needs kd·dt/I < 2 and kp·dt²/I < 2. The authored gains already sit
     // inside that envelope; this is the guard for slower timesteps and for
     // future tuning.
-    const step = world.dt > 0 ? world.dt : 1 / 90;
+    const step = world.dt > 0 ? world.dt : 1 / 72;
     const kp = Math.min(entry.torqueGain, entry.inertia * 1.6 / (step * step)) * strength;
     const kd = Math.min(entry.dampingGain, entry.inertia * 1.2 / step) * strength;
     const maxTorque = entry.maxTorque * strength;

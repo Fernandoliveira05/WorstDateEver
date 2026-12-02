@@ -7,6 +7,7 @@ import { createVrCompatibilityMaterials } from './vr-compat.js';
 import { createVrTrace } from './vr-trace.js';
 import AFRAME from 'aframe';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createHandVisibility, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
 import { HAND_ACTION_THRESHOLDS } from './hand-actions.mjs';
 import { HAND_GRAB, approachPoint, createHandGrabState, palmCenter, resetHandGrab, updateHandGrab } from './hand-grab.mjs';
@@ -32,8 +33,13 @@ import { createVenueMetrics } from './date/metrics.js';
 import { snapshotCrockery } from './date/crockery.js';
 import { playPropSound } from './date/prop-audio.js';
 import { createDateCoordinator } from './date/coordinator.js';
+import { createShhGesture } from './date/mute-gesture.mjs';
 import { walkBedroom } from './bedroom-locomotion.js';
 import { createTeleportPreview } from './bedroom-teleport.js';
+import { createHeightCheck } from './vr-height.mjs';
+import { createCrumbBurst, medianColor, mouthPoint, playEatSound } from './food-eating.js';
+import { freezeStaticTransforms } from './static-matrices.mjs';
+import { runtimeCounts } from './render-budget.mjs';
 
 const THREE = AFRAME.THREE;
 const startupOptions = new URLSearchParams(location.search);
@@ -46,12 +52,15 @@ const vrEntry = wireVrEntry(document.getElementById('scene'), {
   createLoadingScreen: scene => createVrLoadingScreen(THREE, scene, compatibilityMode, vrTrace)
 });
 wireMicPermission(document.getElementById('mic-permission'), document.getElementById('vr-status'));
-const assets = name => `${import.meta.env.BASE_URL}assets/bedroom/${name}`;
+// Bump with the scene's ?v when `npm run assets:optimize` rewrites the GLBs,
+// so the Quest does not reuse a cached pre-optimisation model.
+const ASSET_VERSION = 4;
+const assets = name => `${import.meta.env.BASE_URL}assets/bedroom/${name}` + (name.endsWith('.glb') ? '?v=' + ASSET_VERSION : '');
 const brandArt = loadBrandArt(assets('BrandBoard.png'));
 async function loadScene(signal, report) {
   // Bump this when the scene bytes or transport encoding changes so a cached
   // old payload is never reused by the browser.
-  const response = await fetch(assets('scene.glb.gz') + '?v=2', { signal });
+  const response = await fetch(assets('scene.glb.gz') + '?v=' + ASSET_VERSION, { signal });
   if (!response.ok) throw new Error('Bedroom geometry ' + response.status);
   // Caddy/Cloudflare may or may not expose Content-Encoding after transport
   // decompression, so detect the gzip magic bytes from the actual payload.
@@ -67,6 +76,7 @@ async function loadScene(signal, report) {
     new URL(assets(''), window.location.href).href);
 }
 const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
 const clone = vector => vector.clone();
 const up = new THREE.Vector3(0, 1, 0);
 AFRAME.registerComponent('wde-bedroom', {
@@ -152,6 +162,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const phoneTips = new Map();
   const trackedHands = new Map();
   const handGrabs = new Map();
+  const shhGestures = new Map();
   const handVisibility = createHandVisibility();
   const controls = {};
   const inputs = new Map();
@@ -178,6 +189,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let phase;
   let dispensed;
   let mouthTime = 0;
+  let candyCrumbs;
   let lastCandyOwner;
   let requestedTime = 0, requestedReduced = false;
   const forceHaunt = new URLSearchParams(location.search).get('haunt') === '1';
@@ -198,6 +210,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const dateKeys = new Set();
   let dateAmbience;
   let pendingSeat = false;
+  const heightCheck = createHeightCheck();
   let venueMetrics;
   let middleFingerUntil = 0;
   const roomControls = document.getElementById('controls');
@@ -239,6 +252,25 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   });
   function node(id) { return named.get(id); }
   root.updateMatrixWorld(true);
+  // Freeze the authored bedroom geometry. The listed ids are the nodes whose
+  // local transform is animated later (physics props, drawers, garments,
+  // phones, curtains, mirror, street traffic, clouds and birds). Everything
+  // else can keep its matrix cached for the life of the session.
+  const dynamicBedroomIds = new Set([
+    ...data.props.map(prop => prop.id),
+    ...data.props.flatMap(prop => (prop.fractures ?? []).flat().map(fragment => fragment.id)),
+    data.door.id, data.door.handle,
+    ...data.drawers.map(drawer => drawer.id),
+    ...data.pulls.map(pull => pull.id),
+    ...(data.soft ?? []).flatMap(soft => [soft.core, ...soft.ends]),
+    ...(data.garments ?? []).flatMap(garment => [garment.core, ...garment.bones]),
+    ...data.curtains, data.mirror,
+    ...data.window.clouds,
+    ...data.window.birds.flatMap(bird => [bird.body, bird.left, bird.right]),
+    ...data.cars.flatMap(car => [car.id, ...(car.wheels ?? [])])
+  ]);
+  const dynamicBedroomObjects = [...dynamicBedroomIds].map(node).filter(Boolean);
+  freezeStaticTransforms(root, { dynamic: dynamicBedroomObjects, skipSubtrees: false });
   const streetLights = dressBedroomStreet(THREE, root, imported);
   const upgrade = upgradeBedroom(THREE, root, data, node, imported);
   data = upgrade.data;
@@ -468,8 +500,14 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (!dispensed?.held || !phone.eatCandy(dispensed.def.candy)) return false;
     const id = dispensed.def.candy;
     const candy = candyById(id);
+    const color = medianColor(THREE, dispensed.object);
+    const head = viewer();
+    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
+    candyCrumbs ??= createCrumbBurst(THREE, root, { reduced: () => requestedReduced });
+    candyCrumbs.burst(mouthPoint(THREE, head.getWorldPosition(new THREE.Vector3()), forward), color, forward);
     clearCandy();
-    sound.play(id === 'hortela', requestedReduced ? .038 : .075);
+    sound.eat(requestedReduced);
+    if (id === 'hortela') sound.play(true, requestedReduced ? .038 : .075);
     show(candy.name + ' escolhida. O encontro ainda não começou.', 4);
     return true;
   }
@@ -894,8 +932,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       control.doorPoint = null;
       if (!source) control.buttons = [false, false];
       control.stick.set(0,0);
-      if (!source && control.voiceHeld) date?.voice()?.cancel();
-      control.voiceHeld = false;
+      control.voiceHeld = control.muteHeld = false;
       return null;
     }
 
@@ -991,7 +1028,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     if (side === 'right' && venue) {
       const held = Boolean(gamepad?.buttons[4]?.pressed);
-      if (held && !control.voiceHeld && !venue.isInteracting()) date.voice().toggle();
+      if (held && !control.voiceHeld && !venue.isInteracting()) {
+        date.voice().toggleMute();
+        haptic('right', .38);
+      }
       control.voiceHeld = held;
       const gestureHeld = Boolean(gamepad?.buttons[5]?.pressed);
       if (gestureHeld && !control.gestureHeld && !venue.isInteracting()) {
@@ -999,6 +1039,14 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         date.voice().choose('middle_finger');
       }
       control.gestureHeld = gestureHeld;
+    }
+    if (side === 'left' && venue) {
+      const held = Boolean(gamepad?.buttons[4]?.pressed);
+      if (held && !control.muteHeld && !venue.isInteracting()) {
+        date.voice().toggleMute();
+        haptic('left', .38);
+      }
+      control.muteHeld = held;
     }
     return grip.contact;
   }
@@ -1390,6 +1438,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let seatedSkillTime;
   function seatedInput(stage) {
     handPose.update();
+    const head = viewer();
+    const mouth = mouthPoint(THREE, head.getWorldPosition(new THREE.Vector3()),
+      new THREE.Vector3(0, 0, -1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion())));
     stage.skillAxis(controls.left.stick.x, controls.left.stick.y,
       Math.min(.05, Math.max(.001, elapsed - (seatedSkillTime ?? elapsed))));
     seatedSkillTime = elapsed;
@@ -1416,10 +1467,20 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           handPose.resetPinch(side);
           dateKeys.delete(side);
         }
+        shhGestures.get(side)?.reset();
         stage.handContact(side, null);
         continue;
       }
       trackedHands.set(side, elapsed);
+      // Index fingertip held to the lips ("shh") toggles the microphone. It
+      // re-arms only after the hand leaves the mouth, so it cannot flutter.
+      const shh = shhGestures.get(side) ?? createShhGesture();
+      shhGestures.set(side, shh);
+      if (stage.holding?.(side)) shh.reset();
+      else if (shh.update(hand.indexTipWorld, mouth, elapsed).toggle) {
+        const nowMuted = date.voice().toggleMute();
+        haptic(side, nowMuted ? .5 : .35);
+      }
       // The venue may drop the hold on its own (exit, restart, a new venue).
       if (grabState.holding && !stage.holding?.(side)) resetHandGrab(grabState);
       // Grips use the hand basis (+X thumb, +Z toward the wrist), the same
@@ -1499,6 +1560,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const ear = viewer();
       const offset = from.clone().sub(ear.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(ear.getWorldQuaternion(new THREE.Quaternion()).invert());
+      if (kind === 'eat') {
+        playEatSound(context, offset, { reduced: requestedReduced });
+        return;
+      }
       if (kind === 'prop_impact' || kind === 'prop_break') {
         playPropSound(context, offset, { ...effect, reduced: requestedReduced }, kind === 'prop_break');
         return;
@@ -1558,8 +1623,45 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return controls.left.line.visible || controls.right.line.visible;
   }
 
+  let shadowRefreshDue = 0;
+  function updateShadowBudget() {
+    const maps = scene.renderer?.shadowMap;
+    if (!maps) return;
+    if (date?.active()) {
+      if (maps.autoUpdate) {
+        // One shadow map, refreshed at a low cadence. Characters and tableware
+        // keep moving, so a 8 Hz refresh reads as normal soft shadows while
+        // removing ~90% of the shadow pass work.
+        maps.autoUpdate = false;
+        maps.needsUpdate = true;
+        shadowRefreshDue = elapsed;
+      } else if (elapsed >= shadowRefreshDue) {
+        maps.needsUpdate = true;
+        shadowRefreshDue = elapsed + (immersive ? .12 : .05);
+      }
+    } else if (!maps.autoUpdate) {
+      maps.autoUpdate = true;
+    }
+  }
+
+  let perfNext = 5;
+  function logRuntimeBudget(label) {
+    if (!scene.renderer) return;
+    console.info('[wde perf]', label, runtimeCounts(scene.object3D), {
+      drawCalls: scene.renderer.info.render.calls,
+      triangles: scene.renderer.info.render.triangles,
+      shadowMap: scene.renderer.shadowMap.enabled,
+      shadowAutoUpdate: scene.renderer.shadowMap.autoUpdate
+    });
+  }
+
   function tick(delta) {
     elapsed += delta;
+    updateShadowBudget();
+    if (startupOptions.has('perf') && elapsed >= perfNext) {
+      perfNext = elapsed + 5;
+      logRuntimeBudget(date?.active() ? 'date' : 'bedroom');
+    }
     menuHover = null;
     date.tick(delta);
     if (date.active()) {
@@ -1591,6 +1693,16 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     menu.follow(viewer(), immersive);
     if (immersive) {
+      // Headsets with a broken floor put the eyes near the ground; lift the rig
+      // once so the player stands at a normal height.
+      if (!heightCheck.done) {
+        const headPose = sampleViewerPose(currentXrFrame(scene), scene.renderer?.xr.getReferenceSpace(), scene.time);
+        const lift = headPose ? heightCheck.update(elapsed, headPose.transform.position.y) : null;
+        if (lift) {
+          rig.object3D.position.y += lift;
+          console.info('VR floor corrected by', lift.toFixed(2), 'm');
+        }
+      }
       handInteractions();
       teleport.tick(delta);
       if (!handStatusShown && elapsed - vrEnteredAt > 2.2) {
@@ -1627,6 +1739,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     scenery.setCorridor(inCorridor);
     sound.setCorridor(inCorridor);
     tickCandy(delta, viewer());
+    candyCrumbs?.tick(delta);
     for (const prop of scenePhysics.props.values()) {
       const { position, velocity } = prop.body;
       if (prop.active && position.z > 3.04 && velocity.lengthSquared() > .45) {
@@ -1748,7 +1861,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     // The room keeps its authored lighting, including the window and lamp.
     // Skip the extra full-scene shadow pass in immersive bedroom frames.
     scene.renderer.shadowMap.enabled = Boolean(date.active());
+    scene.renderer.shadowMap.autoUpdate = !scene.renderer.shadowMap.enabled;
+    scene.renderer.shadowMap.needsUpdate = scene.renderer.shadowMap.enabled;
     rig.object3D.position.set(0, 0, .15);
+    heightCheck.reset();
     if (date.active()) pendingSeat = true;
   });
   scene.addEventListener('exit-vr', () => {
@@ -1775,10 +1891,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       control.line.visible = control.marker.visible = false;
       control.landing = control.action = null;
       control.buttons = [false, false];
-      control.voiceHeld = control.gestureHeld = control.menuHeld = control.handSelect = false;
+      control.voiceHeld = control.muteHeld = control.gestureHeld = control.menuHeld = control.handSelect = false;
       control.stick.set(0,0);
     }
-    date.voice()?.cancel();
+    date.voice()?.release();
     if (date.active()) for (const id of ['left', 'right', 'controller-left', 'controller-right']) date.active().release(id);
     document.body.classList.remove('immersive');
     captions.draw('', false);
@@ -1831,7 +1947,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         if (side && cut) date.active().skillInput(side, cut);
       }
       if (event.code === 'KeyR') date.recenter();
-      if (event.code === 'KeyV' && !date.active().isInteracting()) date.voice().toggle();
+      if (event.code === 'KeyV' || event.code === 'KeyM') date.voice().toggleMute();
       if (event.code === 'KeyG' && !date.active().isInteracting()) date.voice().choose('middle_finger');
       if (event.code === 'KeyT') date.active().replaySpeech();
       return;
@@ -1970,6 +2086,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     scene.object3D.add(floor, cube);
   }
   if (phone.getState().phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
+  if (startupOptions.has('perf')) logRuntimeBudget('bedroom');
   return { tick, phone, scenery, scenePhysics, root, node, date, avatar, menu, benchmark, wardrobe };
 }
 
@@ -2127,6 +2244,9 @@ function makeBedroomSound() {
       lever.start(now + .018);
       lever.stop(now + .11);
       lever.onended = () => { noise.disconnect(); filter.disconnect(); snap.disconnect(); lever.disconnect(); tail.disconnect(); pan.disconnect(); };
+    },
+    eat(reduced) {
+      playEatSound(context, new THREE.Vector3(0, -.09, -.08), { reduced });
     },
     creatureSting(reduced) {
       if (context?.state !== 'running') return;

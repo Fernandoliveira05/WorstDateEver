@@ -160,7 +160,11 @@ export function wireVrEntry(scene, controls, browser = window) {
         const local = manager.getReferenceSpace();
         manager.setReferenceSpace(local.getOffsetReferenceSpace(new browser.XRRigidTransform({ y: -1.65 })));
       }
-      manager.setFoveation(scene.getAttribute('renderer').foveationLevel);
+      // Foveation is nearly free at the periphery and is the cheapest way to
+      // recover fill rate on Quest. Compat pushes it one step further.
+      const requestedFoveation = params.get('vr') === 'compat'
+        ? 3 : Number(scene.getAttribute('renderer').foveationLevel) || 0;
+      manager.setFoveation(Math.max(0, Math.min(3, requestedFoveation)));
       scene.systems.renderer.setWebXRFrameRate(session);
       startup = createLoadingScreen(scene);
       stopTrace = trace?.start(scene.renderer);

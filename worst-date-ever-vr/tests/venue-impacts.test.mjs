@@ -65,9 +65,9 @@ test('a thrown plate fractures on tile and a steel bucket keeps its body and sou
   };
   const plate = dropped(-.65, 'ceramic', 3.1);
   const bucket = dropped(.65, 'metal');
-  for (let i = 0; i < 90; i++) {
-    world.step(1 / 90);
-    impacts.update(1 / 90);
+  for (let i = 0; i < 72; i++) {
+    world.step(1 / 72);
+    impacts.update(1 / 72);
   }
   assert.equal(plate.broken, true);
   assert.equal(plate.mesh.visible, false);

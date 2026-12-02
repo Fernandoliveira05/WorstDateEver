@@ -1,5 +1,6 @@
 import { candyAtmosphere } from './candies.mjs';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { selectNearestLights } from './render-budget.mjs';
 import skyPalette from '../content/shared/sky.json' with { type: 'json' };
 
 function meshOf(object) {
@@ -37,7 +38,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
       light.target.position.fromArray(def.direction).multiplyScalar(3).add(light.position);
       root.add(light.target);
     }
-    if (def.shadow && light.shadow) {
+    if (def.shadow && light.shadow && !def.night) {
       light.castShadow = true;
       const size = def.night ? 384 : 1024;
       light.shadow.mapSize.set(size, size);
@@ -45,11 +46,23 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
       light.shadow.bias = -.00017;
       light.shadow.radius = 2;
     }
+    // The two night street lamps only light the road outside the window.
+    // Their shadow maps cost more than the faint pool they add, so they stay
+    // as unshadowed spot lights.
     root.add(light);
     light.layers.enable(27);
     lightByName.set(def.name, light);
     return { def, light };
   });
+
+  // Keep the authored room points (corridor, cold fill and bedside lamp).
+  // The two shop-ceiling points sit 14 m outside the window and only repeat
+  // the emissive shopfront; dropping them removes two per-fragment lights.
+  const pointAnchor = new THREE.Vector3(0, 1.4, 0);
+  const sceneryPoints = lights.map(entry => entry.light).filter(light => light.isPointLight);
+  const nearbyPoints = sceneryPoints.filter(light => light.position.distanceToSquared(pointAnchor) < 8 * 8);
+  const roomPoints = new Set(selectNearestLights(nearbyPoints, pointAnchor, 3));
+  for (const light of sceneryPoints) if (!roomPoints.has(light)) light.visible = false;
 
   function shader(source, options = {}) {
     return new THREE.ShaderMaterial({

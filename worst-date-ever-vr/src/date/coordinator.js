@@ -27,6 +27,7 @@ export function createDateCoordinator(THREE, io) {
   let saved = false;
   let attempt;
   let previousCheckpoint;
+  let released = false;
 
   function handoff(state) {
     const { schemaVersion, phase, avatarGender, preference, matchId, substance, profileIndex } = state;
@@ -58,6 +59,7 @@ export function createDateCoordinator(THREE, io) {
         seed: checkpoint?.session.eventSeed ?? Math.floor(Math.random() * 0x7fffffff),
         catalog: events.events, persona, dialogue, reactions, checkpoint });
       voice = createDateVoice({ handoff: payload, director, observe: () => stage?.observe() });
+      released = false;
       const ready = await createVenue(THREE, { ...io, venue, persona, voice, candy: payload.candy, restart, recenter, react: (...args) => director.react(...args) });
       if (pending !== operation) { ready.dispose(); return; }
       saved = false;
@@ -96,7 +98,8 @@ export function createDateCoordinator(THREE, io) {
 
   function restart() {
     if (!stage || cut) return;
-    voice.cancel();
+    voice.release();
+    released = true;
     cut = { time: 0, swap: () => {
       stage.dispose();
       stage = null;
@@ -140,6 +143,10 @@ export function createDateCoordinator(THREE, io) {
             schemaVersion: 1, outcome: view.result, session: view.session
           }));
         } catch { /* Storage can be unavailable in a private session. */ }
+      }
+      if (view.session.phase === 'completed' && !released) {
+        released = true;
+        voice.release();
       }
     }
   }

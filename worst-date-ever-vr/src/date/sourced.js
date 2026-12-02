@@ -4,7 +4,8 @@ const base = `${import.meta.env?.BASE_URL ?? '/'}assets/sourced/`;
 const loader = new GLTFLoader();
 const cache = new Map();
 
-export function sourcedUrl(id) { return base + id + '.glb'; }
+// ?v busts the Quest cache after `npm run assets:optimize:sourced`.
+export function sourcedUrl(id) { return base + id + '.glb?v=4'; }
 
 export function loadSourced(id) {
   if (!cache.has(id)) {

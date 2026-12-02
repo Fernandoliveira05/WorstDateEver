@@ -1,5 +1,6 @@
 import { localSpokenReply } from '../candies.mjs';
 import workletURL from './pcm-worklet.js?url';
+import { VOICE_ACTIVITY_DEFAULTS, createVoiceActivity } from './voice-activity.mjs';
 
 const messages = {
   silence: 'A gravação chegou sem fala clara. Fale mais perto do microfone.',
@@ -9,57 +10,70 @@ const messages = {
   device: 'Nenhum microfone encontrado. Confira a entrada de áudio do navegador.',
   network: 'A conexão com o serviço de voz caiu. Tente outra vez.',
   transcription: 'O serviço não conseguiu transcrever a fala.',
-  dialogue: 'A resposta da personagem falhou. Sua fala foi captada; tente enviar novamente.',
+  dialogue: 'A resposta da personagem falhou. Sua fala foi captada; tente falar novamente.',
   context: 'A sessão de conversa ficou dessincronizada. Tente falar novamente.',
   sequence: 'A sessão de voz expirou. A próxima tentativa abrirá uma sessão nova.',
   limit: 'O serviço de voz está ocupado. Aguarde um instante e tente novamente.',
   reply: 'A personagem não conseguiu formar uma resposta válida. Tente novamente.'
 };
 
+/**
+ * Always-on date microphone.
+ *
+ * One MediaStream/AudioWorklet stays open for the whole date. The energy VAD
+ * in voice-activity.mjs opens a turn after the player starts speaking and
+ * sends it when they stop (or at the 10 s cap). Turns are never opened while
+ * the character is speaking, while a reply is pending, while muted, or during
+ * QTE/minigame states. The same stream feeds menu ordering when the menu is
+ * held, and is released when the date ends or VR exits.
+ */
 export function createDateVoice({ handoff, director, observe }) {
-  let active, ticket, consented = false, message = '', recording = false, level = 0;
+  let active, ticket, consented = false, message = '', recording = false;
+  let level = 0, muted = false, blocked = false, stopped = false;
   let menuHeld = false, menuPaused = false;
+  let capture = null, captureStarting = false, captureFailed = false;
+  let captureAttempt = -Infinity, captureToken = 0;
+  let ring = [], ringMs = 0;
+  const vad = createVoiceActivity();
+  let activity = { speaking: false, end: null, start: false };
   const base = new URL(import.meta.env.VITE_DATE_VOICE_URL || '/', location.href);
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const remoteReady = window.isSecureContext && Boolean(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
   const ready = remoteReady || Boolean(Recognition && window.isSecureContext);
   let browserVoice = !remoteReady && Boolean(Recognition);
 
-  function closeCapture(turn) {
-    clearTimeout(turn.recordTimer);
-    turn.stream?.getTracks().forEach(track => track.stop());
-    turn.processor?.disconnect();
-    if (turn.context && turn.context.state !== 'closed') void turn.context.close().catch(() => {});
-    recording = false;
-    level = 0;
-  }
-
   function endTurn(status = '', keepTicket = false) {
     const turn = active;
     active = null;
+    recording = false;
     if (turn) {
       if (turn.menu && !keepTicket && status) menuPaused = true;
       if (!keepTicket) ticket = null;
       clearTimeout(turn.timeout);
       clearTimeout(turn.replyTimer);
-      closeCapture(turn);
+      clearTimeout(turn.recordTimer);
       turn.recognition?.abort();
       turn.abort.abort();
       if (turn.ws?.readyState === WebSocket.OPEN && turn.started && !turn.sentEnd)
         turn.ws.send(JSON.stringify({ type: 'audio.cancel', sessionId: turn.sessionId, turnId: turn.wire }));
       if (turn.ws && turn.ws.readyState < WebSocket.CLOSING) turn.ws.close();
     }
+    vad.reset();
     message = status;
   }
 
-  function cancel() { consented = false; menuPaused = menuHeld; endTurn(); }
+  function cancel() {
+    consented = false;
+    menuPaused = menuHeld;
+    endTurn();
+  }
 
   function packet(turn, type, fields = {}) {
     turn.ws.send(JSON.stringify({ type, sessionId: turn.sessionId, turnId: turn.wire, ...fields }));
   }
 
   function flush(turn) {
-    if (!turn.started || active !== turn) return;
+    if (!turn.started || active !== turn || !turn.ws) return;
     if (turn.ws.readyState !== WebSocket.OPEN || turn.ws.bufferedAmount > 384 * 1024) {
       endTurn(messages.network);
       return;
@@ -77,110 +91,290 @@ export function createDateVoice({ handoff, director, observe }) {
     const turn = active;
     if (!turn || turn.ended) return;
     if (turn.recognition) { turn.recognition.stop(); return; }
-    if (!recording) { endTurn('Microfone desligado.'); return; }
+    if (turn.mode !== 'audio') return;
     turn.ended = true;
-    closeCapture(turn);
-    if (turn.samples < 3200) { endTurn('Fale por um instante antes de enviar.'); return; }
-    message = 'Transcrevendo…';
-    if (turn.menu) {
+    recording = false;
+    if (turn.samples < 3200) {
+      endTurn('Fale por um instante antes de enviar.');
+      return;
+    }
+    message = turn.menu ? 'Anotando o pedido…' : 'Transcrevendo…';
+    if (turn.started) flush(turn);
+    else {
       turn.world = observe?.();
-      turn.timeout = setTimeout(() => {
-        if (active === turn && !turn.started) endTurn(messages.network);
-      }, 20000);
       void connect(turn).catch(error => { if (active === turn) endTurn(error.message || messages.network); });
-    } else flush(turn);
+    }
   }
 
   async function connect(turn) {
-    if (!ticket) {
-      const response = await fetch(new URL('v1/date/session', base), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(handoff), signal: turn.abort.signal
-      });
-      if (!response.ok) {
-        if (Recognition && (response.status === 404 || response.status >= 500)) {
-          browserVoice = true;
-          if (active === turn) endTurn('Pressione Falar novamente para usar a transcrição do navegador.');
-          return;
+    if (turn.connecting) return;
+    turn.connecting = true;
+    try {
+      if (!ticket) {
+        const response = await fetch(new URL('v1/date/session', base), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(handoff), signal: turn.abort.signal
+        });
+        if (!response.ok) {
+          if (Recognition && (response.status === 404 || response.status >= 500)) {
+            browserVoice = true;
+            if (active === turn) endTurn('O serviço de voz não está disponível neste endereço.');
+            return;
+          }
+          throw new Error(response.status === 429 ? messages.limit :
+          response.status === 403 ? 'Este endereço não está autorizado no backend de voz.' :
+            response.status === 503 ? 'Backend de voz indisponível ou sem provedor configurado.' : messages.network);
         }
-        throw new Error(response.status === 429 ? messages.limit :
-        response.status === 403 ? 'Este endereço não está autorizado no backend de voz.' :
-          response.status === 503 ? 'Backend de voz indisponível ou sem provedor configurado.' : messages.network);
+        const credentials = await response.json();
+        if (active !== turn) return;
+        ticket = { ...credentials, next: 1 };
       }
-      const credentials = await response.json();
+      turn.sessionId = ticket.sessionId;
+      turn.wire = ticket.next;
+      const wsUrl = new URL(ticket.socketPath, base);
+      wsUrl.protocol = wsUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+      wsUrl.searchParams.set('token', ticket.token);
+      const ws = new WebSocket(wsUrl);
+      turn.ws = ws;
+      ws.onclose = () => { if (active === turn) endTurn(messages.network); };
+      ws.onmessage = event => {
+        if (active !== turn) return;
+        try {
+          const reply = JSON.parse(event.data);
+          if (reply.sessionId !== turn.sessionId || reply.turnId !== turn.wire) return;
+          if (reply.type === 'voice.error') {
+            const canRetry = ['silence', 'transcription', 'timeout', 'reply'].includes(reply.reason) &&
+              reply.nextTurnId === turn.wire + 1;
+            if (canRetry) ticket.next = reply.nextTurnId;
+            if (turn.menu) menuPaused = true;
+            endTurn(messages[reply.reason] ?? messages.provider, canRetry);
+            return;
+          }
+          if (reply.type === 'transcript.final') { turn.transcript = reply.text; message = 'Você: ' + reply.text.slice(0,145); return; }
+          if (reply.type === 'order.accepted') {
+            if (director.acceptOrder(turn.sequence, reply.itemId, `${turn.sessionId}:${turn.wire}`))
+              message = 'Pedido anotado · ' + reply.name;
+            return;
+          }
+          if (reply.type === 'npc.reply' && reply.reply?.sessionId === turn.sessionId &&
+            reply.reply?.personaId === handoff.matchId && reply.reply.turnId === turn.wire &&
+            director.remote(turn.sequence, reply.reply, turn.transcript)) {
+            ticket.next++;
+            endTurn(message, true);
+          } else endTurn(messages.reply);
+        } catch { endTurn(messages.reply); }
+      };
+      await new Promise((resolve, reject) => {
+        ws.addEventListener('open', resolve, { once: true });
+        ws.addEventListener('close', () => reject(new Error(messages.network)), { once: true });
+        ws.addEventListener('error', () => reject(new Error(messages.network)), { once: true });
+      });
       if (active !== turn) return;
-      ticket = { ...credentials, next: 1 };
-    }
-    turn.sessionId = ticket.sessionId;
-    turn.wire = ticket.next;
-    const wsUrl = new URL(ticket.socketPath, base);
-    wsUrl.protocol = wsUrl.protocol === 'https:' ? 'wss:' : 'ws:';
-    wsUrl.searchParams.set('token', ticket.token);
-    const ws = new WebSocket(wsUrl);
-    turn.ws = ws;
-    ws.onclose = () => { if (active === turn) endTurn(messages.network); };
-    ws.onmessage = event => {
-      if (active !== turn) return;
-      try {
-        const reply = JSON.parse(event.data);
-        if (reply.sessionId !== turn.sessionId || reply.turnId !== turn.wire) return;
-        if (reply.type === 'voice.error') {
-          const canRetry = ['silence', 'transcription', 'timeout', 'reply'].includes(reply.reason) &&
-            reply.nextTurnId === turn.wire + 1;
-          if (canRetry) ticket.next = reply.nextTurnId;
-          if (turn.menu) menuPaused = true;
-          endTurn(messages[reply.reason] ?? messages.provider, canRetry);
-          return;
-        }
-        if (reply.type === 'transcript.final') { turn.transcript = reply.text; message = 'Você: ' + reply.text.slice(0,145); return; }
-        if (reply.type === 'order.accepted') {
-          if (director.acceptOrder(turn.sequence, reply.itemId, `${turn.sessionId}:${turn.wire}`))
-            message = 'Pedido anotado · ' + reply.name;
-          return;
-        }
-        if (reply.type === 'npc.reply' && reply.reply?.sessionId === turn.sessionId &&
-          reply.reply?.personaId === handoff.matchId && reply.reply.turnId === turn.wire &&
-          director.remote(turn.sequence, reply.reply, turn.transcript)) {
-          ticket.next++;
-          endTurn(message, true);
-        } else endTurn(messages.reply);
-      } catch { endTurn(messages.reply); }
-    };
-    await new Promise((resolve, reject) => {
-      ws.addEventListener('open', resolve, { once: true });
-      ws.addEventListener('close', () => reject(new Error(messages.network)), { once: true });
-      ws.addEventListener('error', () => reject(new Error(messages.network)), { once: true });
-    });
-    if (active !== turn) return;
-    packet(turn, 'date.context', { actions: turn.actions, ...(turn.world ? { world: turn.world } : {}) });
-    if (turn.mode === 'initiative') {
-      packet(turn, 'npc.initiate');
+      packet(turn, 'date.context', { actions: turn.actions, ...(turn.world ? { world: turn.world } : {}) });
+      if (turn.mode === 'initiative') {
+        packet(turn, 'npc.initiate');
+        turn.started = true;
+        turn.sentEnd = true;
+        clearTimeout(turn.timeout);
+        turn.replyTimer = setTimeout(() => endTurn(messages.timeout), 45000);
+        return;
+      }
+      packet(turn, 'audio.start', { format: { encoding: 'pcm_s16le', sampleRateHz: 16000, channels: 1 } });
       turn.started = true;
-      turn.sentEnd = true;
       clearTimeout(turn.timeout);
-      turn.replyTimer = setTimeout(() => endTurn(messages.timeout), 45000);
-      return;
+      flush(turn);
+    } finally {
+      turn.connecting = false;
     }
-    packet(turn, 'audio.start', { format: { encoding: 'pcm_s16le', sampleRateHz: 16000, channels: 1 } });
-    turn.started = true;
-    clearTimeout(turn.timeout);
-    flush(turn);
   }
 
-  async function begin(menu = false) {
-    if (!ready || active || !director.view().canSpeak) return;
-    if (!menu && !consented) {
-      consented = true;
-      message = 'O áudio vai à transcrição. Pressione A, V ou Falar para gravar.';
+  function keepRing(data, samples, dt) {
+    ring.push({ data, samples });
+    ringMs += dt * 1000;
+    while (ringMs > VOICE_ACTIVITY_DEFAULTS.preRollMs + 60 && ring.length > 1) {
+      const dropped = ring.shift();
+      ringMs -= dropped.samples / 16;
+    }
+  }
+
+  function canAutoStart() {
+    if (!ready || muted || blocked || active || stopped) return false;
+    const view = director.view();
+    if (!view?.canSpeak) return false;
+    if (view.beat && ['qte', 'animate', 'choice_window'].includes(view.beat.phase)) return false;
+    return true;
+  }
+
+  function beginAuto() {
+    const view = director.view();
+    const turn = { mode: 'audio', menu: menuHeld, sequence: view.session.turnSequence, actions: view.actions,
+      world: observe?.(), abort: new AbortController(), frames: [], samples: 0,
+      connecting: false, started: false, ended: false, sentEnd: false };
+    active = turn;
+    recording = !turn.ended;
+    message = menuHeld ? 'Ouvindo o pedido…' : 'Ouvindo você…';
+    turn.timeout = setTimeout(() => {
+      if (active === turn && !turn.started) endTurn(messages.network);
+    }, 20000);
+    void connect(turn).catch(error => { if (active === turn) endTurn(error.message || messages.network); });
+    return turn;
+  }
+
+  function onFrame(data) {
+    if (!data || stopped) return;
+    const samples = data.byteLength / 2;
+    if (!samples) return;
+    const frame = new Int16Array(data);
+    let power = 0;
+    for (const sample of frame) power += (sample / 32768) ** 2;
+    const rms = Math.sqrt(power / frame.length);
+    const dt = samples / 16000;
+    const shown = Math.max(0, Math.min(1, (Math.log10(rms + .00001) + 3.2) / 2.2));
+    level = Math.max(shown, level * Math.exp(-dt / .22));
+
+    // While an initiative or browser turn owns the session, the player's
+    // audio is not captured or measured as speech; the reply is pending.
+    const turnBusy = Boolean(active && !(active.mode === 'audio' && !active.ended));
+    const vadBlocked = blocked || turnBusy;
+    if (muted || blocked || turnBusy) {
+      ring = [];
+      ringMs = 0;
+    } else if (!active) keepRing(data, samples, dt);
+    activity = vad.push(rms, dt, { muted, blocked: vadBlocked });
+
+    if (activity.end === 'silence' || activity.end === 'max') {
+      if (active?.mode === 'audio' && !active.ended) stop();
       return;
     }
-    const view = director.view();
-    if (!menu && browserVoice && Recognition) {
+    if (activity.start && !active && canAutoStart()) {
+      const turn = beginAuto();
+      for (const entry of ring) {
+        turn.frames.push(entry.data);
+        turn.samples += entry.samples;
+      }
+      ring = [];
+      ringMs = 0;
+      flush(turn);
+      return;
+    }
+    if (active?.mode === 'audio' && !active.ended) {
+      active.frames.push(data);
+      active.samples += samples;
+      flush(active);
+    }
+  }
+
+  async function closeCapture() {
+    const old = capture;
+    capture = null;
+    recording = false;
+    level = 0;
+    activity = { speaking: false, end: null, start: false };
+    vad.reset();
+    ring = [];
+    ringMs = 0;
+    if (!old) return;
+    try {
+      old.processor.port.onmessage = null;
+      old.processor.disconnect();
+      old.source?.disconnect();
+      await old.context.close();
+    } catch { /* already closed */ }
+    old.stream.getTracks().forEach(track => track.stop());
+  }
+
+  function ensureCapture() {
+    if (stopped || capture || captureStarting || !remoteReady) return;
+    if (Date.now() - captureAttempt < 8000) return;
+    captureAttempt = Date.now();
+    captureStarting = true;
+    const token = ++captureToken;
+    void (async () => {
+      let context, stream;
+      try {
+        context = new AudioContext();
+        await context.resume().catch(() => {});
+        stream = await navigator.mediaDevices.getUserMedia({ audio: {
+          channelCount: 1, echoCancellation: true, noiseSuppression: true,
+          autoGainControl: true
+        } });
+        if (token !== captureToken) {
+          stream.getTracks().forEach(track => track.stop());
+          if (context.state !== 'closed') void context.close().catch(() => {});
+          return;
+        }
+        await context.audioWorklet.addModule(workletURL);
+        if (token !== captureToken) {
+          stream.getTracks().forEach(track => track.stop());
+          if (context.state !== 'closed') void context.close().catch(() => {});
+          return;
+        }
+        const processor = new AudioWorkletNode(context, 'date-pcm', { channelCount: 1 });
+        processor.port.onmessage = ({ data }) => onFrame(data);
+        const mute = context.createGain();
+        mute.gain.value = 0;
+        const source = context.createMediaStreamSource(stream);
+        source.connect(processor).connect(mute).connect(context.destination);
+        capture = { context, stream, processor, source, mute };
+        captureFailed = false;
+        consented = true;
+        message = muted ? 'Microfone mudo · faça o sinal de silêncio ou aperte o botão para ativar' :
+          'Microfone ativo · fale quando quiser';
+        stream.getTracks().forEach(track => track.addEventListener('ended', () => {
+          if (capture?.stream === stream) {
+            message = messages.device;
+            void closeCapture();
+          }
+        }));
+      } catch (error) {
+        stream?.getTracks().forEach(track => track.stop());
+        if (context && context.state !== 'closed') void context.close().catch(() => {});
+        captureFailed = true;
+        message = error?.name === 'NotAllowedError' ? messages.permission : messages.device;
+      } finally {
+        if (token === captureToken) captureStarting = false;
+      }
+    })();
+  }
+
+  function setMuted(value) {
+    const next = Boolean(value);
+    if (next === muted) return muted;
+    muted = next;
+    if (muted) {
+      if (active?.mode === 'audio' && !active.ended) endTurn('Microfone mudo.');
+      vad.reset();
+      ring = [];
+      ringMs = 0;
+      message = 'Microfone mudo · faça o sinal de silêncio ou aperte o botão para ativar';
+    } else {
+      vad.reset();
+      ring = [];
+      ringMs = 0;
+      menuPaused = false;
+      message = 'Microfone ativo · fale quando quiser';
+    }
+    return muted;
+  }
+
+  function toggleMute() { return setMuted(!muted); }
+
+  async function release() {
+    stopped = true;
+    captureToken++;
+    endTurn('Microfone desligado.');
+    await closeCapture();
+  }
+
+  function begin(menu = false) {
+    if (!ready || active || muted || !director.view().canSpeak) return;
+    if (browserVoice && Recognition) {
       const recognition = new Recognition();
       recognition.lang = 'pt-BR';
       recognition.continuous = false;
       const turn = { mode: 'browser', recognition, abort: new AbortController() };
       active = turn;
+      const view = director.view();
       recognition.onresult = event => {
         if (active !== turn) return;
         const said = event.results[0][0].transcript;
@@ -199,95 +393,34 @@ export function createDateVoice({ handoff, director, observe }) {
       } catch { endTurn(messages.device); }
       return;
     }
-    const turn = { mode: 'audio', menu, sequence: view.session.turnSequence, actions: view.actions,
-      world: observe?.(), abort: new AbortController(), frames: [], samples: 0, voiced: 0, quiet: 0 };
-    active = turn;
-    message = 'Abrindo o microfone…';
-    turn.timeout = setTimeout(() => {
-      if (active === turn && !turn.started)
-        endTurn(recording || turn.ended ? messages.network : messages.device);
-    }, 20000);
-    try {
-      turn.context = new AudioContext();
-      const resume = turn.context.resume().catch(() => {});
-      // Ask for the device while this is still the user action.
-      const getStream = navigator.mediaDevices.getUserMedia({ audio: {
-        channelCount: 1, echoCancellation: true, noiseSuppression: true,
-        autoGainControl: true
-      } });
-      const stream = await getStream;
-      if (active !== turn) { stream.getTracks().forEach(track => track.stop()); return; }
-      turn.stream = stream;
-      await resume;
-      await turn.context.audioWorklet.addModule(workletURL);
-      if (active !== turn) return;
-      stream.getTracks().forEach(track => track.addEventListener('ended', () => {
-        if (active === turn && recording && !turn.ended) endTurn(messages.device);
-      }));
-      turn.processor = new AudioWorkletNode(turn.context, 'date-pcm', { channelCount: 1 });
-      turn.processor.port.onmessage = ({ data }) => {
-        if (active !== turn || turn.ended) return;
-        const frame = new Int16Array(data);
-        let power = 0;
-        for (const sample of frame) power += (sample / 32768) ** 2;
-        const rms = Math.sqrt(power / frame.length);
-        level = Math.max(level * .94, Math.min(5, Math.ceil(Math.max(0, Math.log10(rms + .00001) + 3) * 1.75)));
-        if (turn.menu) {
-          turn.frames.push(data);
-          if (rms >= .012) {
-            turn.voiced += frame.length;
-            turn.quiet = 0;
-          } else turn.quiet += frame.length;
-          if (turn.voiced < 1280 && turn.frames.length > 15) {
-            turn.frames.shift();
-            if (turn.quiet >= 4800) turn.voiced = 0;
-          }
-          turn.samples = turn.frames.length * frame.length;
-          if (turn.voiced >= 1280 && (turn.quiet >= 25600 || turn.samples >= 256000)) stop();
-          return;
-        }
-        turn.samples += frame.length;
-        turn.frames.push(data);
-        flush(turn);
-      };
-      const mute = turn.context.createGain();
-      mute.gain.value = 0;
-      turn.context.createMediaStreamSource(stream).connect(turn.processor).connect(mute).connect(turn.context.destination);
-      recording = true;
-      if (menu) {
-        clearTimeout(turn.timeout);
-        message = 'Microfone aberto · diga o nome do item';
-      } else {
-        turn.recordTimer = setTimeout(stop, 10000);
-        message = 'Gravando · A, V ou Parar para enviar';
-        void connect(turn).catch(error => { if (active === turn) endTurn(error.message || messages.network); });
-      }
-    } catch (error) {
-      if (active === turn) endTurn(error.name === 'NotAllowedError' ? messages.permission : messages.device);
-    }
+    if (!remoteReady) return;
+    beginAuto();
   }
 
   function setMenuHeld(held, canOpen = true) {
-    menuHeld = held;
+    menuHeld = Boolean(held);
     menuPaused = false;
-    if (held) {
+    if (menuHeld) {
       if (active?.mode === 'initiative') endTurn();
       if (canOpen) resumeMenu();
     } else if (active?.menu && !active.ended) {
-      if (recording && active.voiced >= 1280 && active.samples >= 6400) stop();
+      if (active.mode === 'audio' && active.samples >= 3200) stop();
       else endTurn();
     }
   }
 
   function resumeMenu() {
-    if (menuHeld && !menuPaused && !active) void begin(true);
+    if (menuHeld && !menuPaused && !active && !muted && ready && !captureFailed)
+      message = 'Diga o nome do item para pedir.';
   }
 
   function initiate(force = false) {
-    if (browserVoice || !ready || active || menuHeld || !(force ? director.view().canSpeak : director.view().wantsInitiative)) return false;
+    if (browserVoice || !ready || active || menuHeld || stopped ||
+      !(force ? director.view().canSpeak : director.view().wantsInitiative)) return false;
     const view = director.view();
     const turn = { mode: 'initiative', sequence: view.session.turnSequence, actions: view.actions,
-      world: observe?.(), abort: new AbortController(), frames: [], samples: 0 };
+      world: observe?.(), abort: new AbortController(), frames: [], samples: 0,
+      connecting: false, started: false, ended: false, sentEnd: false };
     active = turn;
     message = '';
     turn.timeout = setTimeout(() => { if (active === turn) endTurn(messages.network); }, 20000);
@@ -296,11 +429,23 @@ export function createDateVoice({ handoff, director, observe }) {
   }
 
   return {
-    state: () => ({ ready, recording, consented, message, level: Math.ceil(level), busy: Boolean(active),
-      menuRecording: recording && active?.menu, menuPaused }),
-    setMenuHeld, resumeMenu,
-    toggle: () => active ? stop() : void begin(),
-    begin, stop, cancel, initiate,
+    state: () => {
+      const audioTurn = Boolean(active?.mode === 'audio' && !active.ended);
+      return {
+        ready, recording: audioTurn, consented, message, level: muted ? 0 : Math.min(1, level),
+        busy: Boolean(active), speaking: Boolean(activity.speaking) || audioTurn,
+        muted, listening: Boolean(capture), menuRecording: audioTurn && Boolean(active?.menu),
+        menuPaused, unavailable: !remoteReady || captureFailed
+      };
+    },
+    tick(venueBlocked = false) {
+      blocked = Boolean(venueBlocked);
+      if (capture?.context.state === 'suspended') void capture.context.resume().catch(() => {});
+      if (!stopped) ensureCapture();
+    },
+    setMenuHeld, resumeMenu, setMuted, toggleMute,
+    toggle: () => remoteReady ? toggleMute() : active ? stop() : void begin(),
+    begin, stop, cancel, release, initiate,
     physical(actionId, mechanical) {
       if (active) return null;
       return director.physical(actionId, mechanical);

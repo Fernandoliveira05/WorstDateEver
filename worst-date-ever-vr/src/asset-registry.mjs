@@ -23,7 +23,7 @@ export const assetRegistry = {
   picnic_basket: {
     scene: 'picnic', position: [-.50, .035, .20],
     hinges: ['picnic-basket_lid_back', 'picnic-basket_lid_front'],
-    modelUrl: new URL('../assets/hand-qa/candidates/picnic_basket.glb', import.meta.url).href,
+    modelUrl: `${import.meta.env?.BASE_URL ?? './'}assets/sourced/picnic_basket.glb?v=4`,
     name: 'Cesto de piquenique', source: 'food/picnic-basket', file: 'picnic-basket.glb', mass: .72,
     states: ['rest', 'held', 'open_0', 'open_50', 'open_100', 'released', 'regrip'],
     shapes: [
@@ -43,7 +43,7 @@ export const assetRegistry = {
   picnic_blanket: {
     scene: 'picnic', position: [0, .008, -.30],
     clothMesh: 'picnic-blanket_body',
-    modelUrl: new URL('../assets/hand-qa/candidates/picnic_blanket.glb', import.meta.url).href,
+    modelUrl: `${import.meta.env?.BASE_URL ?? './'}assets/sourced/picnic_blanket.glb?v=4`,
     name: 'Toalha de piquenique', source: 'props/picnic-blanket', file: 'picnic-blanket.glb', mass: .32,
     states: ['rest', 'held', 'pull_50', 'pull_100', 'released', 'regrip'],
     shapes: [box([1.50,.018,1.50],[0,.009,0])],
@@ -54,7 +54,7 @@ export const assetRegistry = {
   },
   picnic_sandwich: {
     scene: 'picnic', position: [-.09, .034, .27],
-    modelUrl: new URL('../assets/hand-qa/candidates/picnic_sandwich.glb', import.meta.url).href,
+    modelUrl: `${import.meta.env?.BASE_URL ?? './'}assets/sourced/picnic_sandwich.glb?v=4`,
     name: 'Sanduíche vegano', source: 'food/sandwich', file: 'sandwich.glb', mass: .16,
     states: ['rest', 'held', 'rotated', 'released', 'regrip'],
     shapes: [box([.132,.050,.091],[0,.025,0])],
@@ -63,7 +63,7 @@ export const assetRegistry = {
   },
   picnic_kombucha: {
     scene: 'picnic', position: [.25, .034, .27],
-    modelUrl: new URL('../assets/hand-qa/candidates/picnic_kombucha.glb', import.meta.url).href,
+    modelUrl: `${import.meta.env?.BASE_URL ?? './'}assets/sourced/picnic_kombucha.glb?v=4`,
     name: 'Kombucha', source: 'food/juice-bottle', file: 'juice-bottle.glb', mass: .38,
     states: ['rest', 'held', 'tilted', 'released', 'regrip'],
     shapes: [box([.080,.207,.080],[0,.104,0]),box([.040,.061,.040],[0,.239,0])],

@@ -1,7 +1,10 @@
 import * as CANNON from 'cannon-es';
 
-export const PHYSICS_STEP = 1 / 90;
-export const MAX_SUB_STEPS = 4;
+// The headset presents at 72 Hz. Simulating at the display cadence avoids the
+// extra solver work of a 90 Hz fixed step while still giving the props and the
+// ragdoll muscles a stable substep. Three substeps cover a dropped frame.
+export const PHYSICS_STEP = 1 / 72;
+export const MAX_SUB_STEPS = 3;
 
 function toVec3(value, fallback = new CANNON.Vec3()) {
   if (value instanceof CANNON.Vec3) { return value.clone(); }
