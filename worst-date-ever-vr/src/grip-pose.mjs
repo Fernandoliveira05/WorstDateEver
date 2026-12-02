@@ -337,7 +337,9 @@ export function authoredGrip(THREE, body, zones, contact, from, basis, side, sec
     }
     const priority = Number(entry.priority) || 0;
     const rank = anchor.distanceToSquared(local) + (1 - alignment) * (entry.approach_weight ?? .008) - priority;
-    if (rank >= score) continue;
+    // Mirrored zones (phone rails) tie exactly; rounding noise must not
+    // flip the choice between hands or input paths, so the first one wins.
+    if (rank >= score - 1e-9) continue;
     const wristBack = new THREE.Vector3(0, 0, 1).applyQuaternion(basis).applyQuaternion(inverse);
     const soft = entry.finger_pose === 'soft_pinch';
     const precision = entry.finger_pose === 'precision';

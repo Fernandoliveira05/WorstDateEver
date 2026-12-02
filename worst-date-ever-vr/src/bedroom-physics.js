@@ -12,6 +12,49 @@ import { bedroomGripZones } from './bedroom-grips.mjs';
 const fixedStep = 1 / 120;
 // Largest distance (m) a tracked grab slides a prop to seat it in the grip.
 export const SEAT_SLIDE = .045;
+
+/**
+ * Three boxes outlining a mug handle's bounds (local to the mug): the outer
+ * bar away from the wall and the top and bottom arms joining it to the cup.
+ * The middle stays open so a finger fits through. Returns [center, half].
+ */
+/**
+ * Bounds of a prop's rendered meshes in its body frame, or null when it has
+ * no geometry (tests, placeholders). Grip zones use it where the collider is
+ * shorter than the model, such as bottle necks and caps.
+ */
+function visualBounds(THREE, object, pose) {
+  const bounds = new THREE.Box3();
+  const point = new THREE.Vector3();
+  const inverse = new THREE.Quaternion(...pose.rotation).invert();
+  const origin = new THREE.Vector3(...pose.position);
+  object.updateWorldMatrix(true, true);
+  object.traverse(child => {
+    const vertices = child.isMesh && child.geometry?.attributes?.position;
+    if (!vertices) return;
+    for (let i = 0; i < vertices.count; i++) {
+      point.fromBufferAttribute(vertices, i).applyMatrix4(child.matrixWorld);
+      bounds.expandByPoint(point.sub(origin).applyQuaternion(inverse));
+    }
+  });
+  return bounds.isEmpty() ? null : { min: bounds.min.toArray(), max: bounds.max.toArray() };
+}
+
+export function handleLoop(bounds) {
+  const min = bounds.min, max = bounds.max;
+  const size = [max.x - min.x, max.y - min.y, max.z - min.z];
+  const outerLeft = Math.abs(min.x) > Math.abs(max.x);
+  const bar = Math.min(.012, size[0] * .3);
+  const arm = Math.min(.012, size[1] * .2);
+  const cz = (min.z + max.z) / 2, hz = size[2] / 2;
+  const cx = (min.x + max.x) / 2, hx = size[0] / 2;
+  const outerX = outerLeft ? min.x + bar / 2 : max.x - bar / 2;
+  return [
+    [[outerX, (min.y + max.y) / 2, cz], [bar / 2, size[1] / 2, hz]],
+    [[cx, max.y - arm / 2, cz], [hx, arm / 2, hz]],
+    [[cx, min.y + arm / 2, cz], [hx, arm / 2, hz]]
+  ];
+}
 const v = a => new CANNON.Vec3(...a);
 const q = a => new CANNON.Quaternion(...a);
 const types = CANNON.Body;
@@ -105,18 +148,20 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const softIds = new Set((data.soft ?? []).flatMap(soft => [soft.core, ...(soft.ends ?? [])]));
   for (const { def, object } of [...data.props.map(def => ({ def, object: node(def.id) })), ...movable]) {
     if (!object || !def.shapes.length) continue;
+    const pose = poseOf(object);
     if (!def.gripZones) {
       const zones = bedroomGripZones(def, { generic: !def.isKinematic && !pullIds.has(def.id) &&
-        !softIds.has(def.id) && def.id !== data.phone?.id });
+        !softIds.has(def.id) && def.id !== data.phone?.id, visual: visualBounds(THREE, object, pose) });
       if (zones) def.gripZones = zones;
     }
-    const pose = poseOf(object);
     const prop = { def, object, pose,
       body: bodyAt(def, pose, def.isKinematic ? types.STATIC : types.DYNAMIC),
       lastHeld: new THREE.Vector3(), throw: new CANNON.Vec3(), active: !def.startsHidden
     };
     // The ceramic export has a collider for the mug body, plus a separate
-    // rendered handle. Include the handle so side grabs and fingers can find it.
+    // rendered handle. Model the handle as an open loop (outer bar plus top
+    // and bottom arms) so fingers can hook through the opening instead of
+    // closing on a solid slab.
     const handle = def.fractures && object.children.find(child => /^Alça[ _]curva/.test(child.name));
     if (handle?.isMesh) {
       handle.updateWorldMatrix(true, false);
@@ -129,12 +174,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         point.fromBufferAttribute(vertices, i).applyMatrix4(handle.matrixWorld);
         bounds.expandByPoint(point.sub(origin).applyQuaternion(inverse));
       }
-      const center = bounds.getCenter(new THREE.Vector3());
-      const half = bounds.getSize(new THREE.Vector3()).multiplyScalar(.5);
       if (!bounds.isEmpty()) {
-        const shape = new CANNON.Box(v(half.toArray()));
-        shape.material = prop.body.material;
-        prop.body.addShape(shape, v(center.toArray()));
+        for (const [center, half] of handleLoop(bounds)) {
+          const shape = new CANNON.Box(v(half));
+          shape.material = prop.body.material;
+          prop.body.addShape(shape, v(center));
+        }
         prop.body.updateMassProperties();
       }
     }

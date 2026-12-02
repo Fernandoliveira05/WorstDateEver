@@ -202,11 +202,14 @@ function cardZones(def) {
   ];
 }
 
-function bottleZones(def, { reach_m = .09, clearance_m = .033 } = {}) {
+function bottleZones(def, { reach_m = .09, clearance_m = .033, visual = null } = {}) {
   const half = boxHalf(def);
+  // The collider stops short of the neck and cap; a top grab closes on the
+  // visible top of the bottle.
+  const top = Math.max(half[1], visual?.max?.[1] ?? -Infinity);
   return [
     ...boxSides(def, { round: true, finger_pose: 'power', reach_m, clearance_m }),
-    cap(def, { position: [0, half[1], 0], normal: [0, 1, 0], tangent: [1, 0, 0],
+    cap(def, { position: [0, top, 0], normal: [0, 1, 0], tangent: [1, 0, 0],
       finger_pose: 'power', reach_m, clearance_m })
   ];
 }
@@ -262,10 +265,10 @@ const grips = {
   wde_136: cardZones,
 
   // Álcool: small bottle, power wrap around the body.
-  wde_137: bottleZones,
+  wde_137: (def, options) => bottleZones(def, options),
 
   // DMT: smaller bottle, power wrap around the body.
-  wde_138: def => bottleZones(def, { reach_m: .08, clearance_m: .03 }),
+  wde_138: (def, options) => bottleZones(def, { ...options, reach_m: .08, clearance_m: .03 }),
 
   // Sapo de mola: chunky spring toy, power wrap.
   wde_150: def => blockZones(def, { reach_m: .10, clearance_m: .04, offset_y: def.shapes[0].position[1] })
@@ -283,7 +286,7 @@ function genericZones(def) {
   return blockZones(def, { reach_m: .095, clearance_m: .034, offset_y: def.shapes[0].position[1] });
 }
 
-export function bedroomGripZones(def, { generic = false } = {}) {
+export function bedroomGripZones(def, { generic = false, visual = null } = {}) {
   if (!def || !def.id || !def.shapes?.length) return null;
-  return grips[def.id]?.(def) ?? (generic ? genericZones(def) : null);
+  return grips[def.id]?.(def, { visual }) ?? (generic ? genericZones(def) : null);
 }
