@@ -488,28 +488,91 @@ def make_floor(material):
 # static room
 
 
+def rack_cells():
+    """Centres of the wine rack's diamond cells that can hold a bottle.
+
+    The lattice slats are not at 45 degrees (they run corner to corner of each
+    section), so the cells are measured, not derived: cast rays through the
+    rack on a 1 cm grid, flood-fill the open samples into cells and keep the
+    ones with room for an 8 cm bottle.
+    """
+    from mathutils.bvhtree import BVHTree
+    rack = bpy.data.objects.get("Bar_Balcao_e_Adega")
+    if not rack:
+        return []
+    bvh = BVHTree.FromObject(rack, bpy.context.evaluated_depsgraph_get())
+    inverse = rack.matrix_world.inverted()
+    step = 0.01
+    cells = []
+    for x0, x1 in RACK_SECTIONS:
+        xs = [x0 + i * step for i in range(int((x1 - x0) / step))]
+        zs = [RACK_Z[0] + j * step for j in range(int((RACK_Z[1] - RACK_Z[0]) / step))]
+        free = {}
+        for i, x in enumerate(xs):
+            for j, z in enumerate(zs):
+                a = inverse @ Vector((x, RACK_Y[0] - .1, z))
+                b = inverse @ Vector((x, RACK_Y[1] - .04, z))
+                free[(i, j)] = bvh.ray_cast(a, (b - a).normalized(), (b - a).length)[0] is None
+        blocked = [(xs[i], zs[j]) for (i, j), ok in free.items() if not ok]
+        seen = set()
+        for key, ok in free.items():
+            if not ok or key in seen:
+                continue
+            component, stack = [], [key]
+            seen.add(key)
+            while stack:
+                cell = stack.pop()
+                component.append(cell)
+                for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    near = (cell[0] + di, cell[1] + dj)
+                    if free.get(near) and near not in seen:
+                        seen.add(near)
+                        stack.append(near)
+            cx = sum(xs[c[0]] for c in component) / len(component)
+            cz = sum(zs[c[1]] for c in component) / len(component)
+            clearance = min(((bx - cx) ** 2 + (bz - cz) ** 2) ** .5 for bx, bz in blocked)
+            if clearance >= .06:
+                cells.append((cx, cz))
+    return sorted(cells, key=lambda c: (round(-c[1], 2), c[0]))
+
+
+RACK_SECTIONS = ((0.72, 1.88), (1.92, 3.08))
+RACK_Z = (1.33, 2.72)
+RACK_Y = (6.70, 6.99)
+
+
 def fix_rack_bottles():
-    """Isa's wine-rack bottles carry random yaw, so several lie sideways along
-    the wall and one pokes out of the rack. Point each one straight into the
-    wall (bottom facing the room), keeping its authored centre."""
+    """Isa's rack bottles sit at random spots and angles across the lattice.
+    Seat each one in a measured cell, bottom flush with the rack front and
+    neck into the wall; spare cells are skipped evenly so the rack reads as
+    stocked by hand."""
     from mathutils import Euler
-    fixed = 0
-    for obj in bpy.data.objects:
-        if obj.type != "MESH" or not obj.name.startswith("Garrafa_Vinho_"):
-            continue
-        if obj.matrix_world.translation.y < 6.8:
-            continue
-        before = obj.matrix_world @ (sum((Vector(c) for c in obj.bound_box), Vector()) / 8)
+    bottles = sorted((obj for obj in bpy.data.objects
+                      if obj.type == "MESH" and obj.name.startswith("Garrafa_Vinho_")
+                      and obj.matrix_world.translation.y >= 6.8), key=lambda o: o.name)
+    cells = rack_cells()
+    if not bottles or not cells:
+        print("[cantina] rack cells", len(cells), "bottles", len(bottles))
+        return
+    count = min(len(bottles), len(cells))
+    # Evenly spread the occupied cells (Bresenham-style) across the rack.
+    chosen = [cells[(k * len(cells)) // count] for k in range(count)]
+    for obj in bottles[count:]:
+        obj.hide_render = True
+        obj.hide_viewport = True
+    for obj, (cx, cz) in zip(bottles, chosen):
         scale = obj.matrix_world.to_scale()
         obj.rotation_mode = "XYZ"
         obj.rotation_euler = Euler((math.radians(-90), 0, 0))
         obj.scale = scale
         bpy.context.view_layer.update()
-        after = obj.matrix_world @ (sum((Vector(c) for c in obj.bound_box), Vector()) / 8)
-        obj.location += before - after
+        corners = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+        centre = sum(corners, Vector()) / 8
+        length = max(c.y for c in corners) - min(c.y for c in corners)
+        target = Vector((cx, RACK_Y[0] - .01 + length / 2, cz))
+        obj.location += target - centre
         bpy.context.view_layer.update()
-        fixed += 1
-    print("[cantina] rack bottles aligned", fixed)
+    print("[cantina] rack cells", len(cells), "bottles seated", count)
 
 
 def build_static():
