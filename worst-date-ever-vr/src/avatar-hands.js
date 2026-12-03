@@ -173,7 +173,10 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
     const flexionAxis = new THREE.Vector3(palmSign(side), 0, 0).applyQuaternion(basis);
     // A cloth sheet folds up to the grip instead of acting like the flat collider;
     // conforming finger segments to the collider drags them down through the fold.
-    const surface = pose.heldBody?.userData?.cloth ? null : gripSurface(THREE, pose.heldBody);
+    // Adaptive holds conform each finger to the real visual box that was used
+    // for the grab; other holds keep the collider surface.
+    const surface = pose.heldBody?.userData?.cloth ? null :
+      (pose.heldProxy?.surface ?? gripSurface(THREE, pose.heldBody));
     let railDirections;
     for (const segment of fingers) {
       const { bone, next, restRotation, finger, i } = segment;

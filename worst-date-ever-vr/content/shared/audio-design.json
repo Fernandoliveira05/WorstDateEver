@@ -1,0 +1,2419 @@
+{
+  "schemaVersion": 1,
+  "notes": "Catálogo único de áudio do Worst Date Ever. Fonte de verdade para camadas, materiais, objetos, ambiências, músicas e eventos. Edite este arquivo e rode `node tools/audio-design-report.mjs` para ver o resumo.",
+  "layers": {
+    "diegetic": {
+      "spatial": true,
+      "reverbFromRoom": true,
+      "headLocked": false,
+      "candyFilter": false,
+      "duckDuringSpeech": false,
+      "notes": "Existe no mundo: o personagem percebe de onde vem. Tocamos com pan pelo lado da fonte; o volume cai com a distância."
+    },
+    "metadiegetic": {
+      "spatial": false,
+      "reverbFromRoom": false,
+      "headLocked": true,
+      "candyFilter": true,
+      "duckDuringSpeech": false,
+      "notes": "Existe só na percepção do personagem: batimento, zumbido, eco interno, música distorcida pelo doce, sussurro do monstro. Sempre na cabeça, sem pan."
+    },
+    "nondiegetic": {
+      "spatial": false,
+      "reverbFromRoom": false,
+      "headLocked": false,
+      "candyFilter": false,
+      "duckDuringSpeech": true,
+      "notes": "Fora do mundo da história: cliques de menu/UI, trilha de fundo sem fonte na cena, stingers de transição e dicas."
+    }
+  },
+  "surfaces": {
+    "wood": {
+      "damp": 0.08,
+      "lowpass": 10500,
+      "notes": "Mesa de madeira, piso de tábua, balcão."
+    },
+    "tile": {
+      "damp": 0.02,
+      "lowpass": 12000,
+      "notes": "Ladrilho do bistro, banheiro; resposta mais brilhante."
+    },
+    "grass": {
+      "damp": 0.49,
+      "lowpass": 1700,
+      "notes": "Grama do parque; abafa e escurece o impacto."
+    },
+    "cloth": {
+      "damp": 0.49,
+      "lowpass": 1700,
+      "notes": "Toalha de piquenique, roupa, cortina; quase sem brilho."
+    },
+    "metal": {
+      "damp": 0.0,
+      "lowpass": 12000,
+      "notes": "Balde de gelo, bandeja, corrimão; mantém o metal."
+    },
+    "carpet": {
+      "damp": 0.72,
+      "lowpass": 1100,
+      "notes": "Carpete do corredor e do quarto; impacto surdo."
+    },
+    "stone": {
+      "damp": 0.18,
+      "lowpass": 9000,
+      "notes": "Calçada, meio-fio, pedra do parque."
+    }
+  },
+  "materials": {
+    "ceramic": {
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Cerâmica: estalo curto e brilhante, com cauda de xícara. Impacto/queda usa a mesma voz procedural."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.8,
+        "notes": "Cerâmica: estalo curto e brilhante, com cauda de xícara. Queda usa a mesma voz procedural com volume menor."
+      },
+      "break": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Cerâmica: estalo curto e brilhante, com cauda de xícara. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "use": {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Ainda não existe som de uso específico para este material."
+      }
+    },
+    "glass": {
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Vidro: estalo fino, longo, com estilhaços no break. Impacto/queda usa a mesma voz procedural."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.8,
+        "notes": "Vidro: estalo fino, longo, com estilhaços no break. Queda usa a mesma voz procedural com volume menor."
+      },
+      "break": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Vidro: estalo fino, longo, com estilhaços no break. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "use": {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Ainda não existe som de uso específico para este material."
+      }
+    },
+    "wood": {
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Madeira: baque seco e curto. Impacto/queda usa a mesma voz procedural."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.8,
+        "notes": "Madeira: baque seco e curto. Queda usa a mesma voz procedural com volume menor."
+      },
+      "break": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Madeira: baque seco e curto. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "use": {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Ainda não existe som de uso específico para este material."
+      }
+    },
+    "metal": {
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Metal: tinido com parciais longas. Impacto/queda usa a mesma voz procedural."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.8,
+        "notes": "Metal: tinido com parciais longas. Queda usa a mesma voz procedural com volume menor."
+      },
+      "break": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Metal: tinido com parciais longas. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "use": {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Ainda não existe som de uso específico para este material."
+      }
+    },
+    "plastic": {
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Plástico: estalo oco e barato. Impacto/queda usa a mesma voz procedural."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.8,
+        "notes": "Plástico: estalo oco e barato. Queda usa a mesma voz procedural com volume menor."
+      },
+      "break": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Plástico: estalo oco e barato. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "use": {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Ainda não existe som de uso específico para este material."
+      }
+    },
+    "paper": {
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Papel: farfalhar seco, sem cauda. Impacto/queda usa a mesma voz procedural."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.8,
+        "notes": "Papel: farfalhar seco, sem cauda. Queda usa a mesma voz procedural com volume menor."
+      },
+      "break": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Papel: farfalhar seco, sem cauda. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "use": {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Ainda não existe som de uso específico para este material."
+      }
+    },
+    "cloth": {
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Tecido: abafado, sem brilho. Impacto/queda usa a mesma voz procedural."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.8,
+        "notes": "Tecido: abafado, sem brilho. Queda usa a mesma voz procedural com volume menor."
+      },
+      "break": null,
+      "use": {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Ainda não existe som de uso específico para este material."
+      }
+    },
+    "tile": {
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Ladrilho: clique duro e curto. Impacto/queda usa a mesma voz procedural."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.8,
+        "notes": "Ladrilho: clique duro e curto. Queda usa a mesma voz procedural com volume menor."
+      },
+      "break": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 1.0,
+        "notes": "Ladrilho: clique duro e curto. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "use": {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Ainda não existe som de uso específico para este material."
+      }
+    }
+  },
+  "defaults": {
+    "hit": {
+      "layer": "diegetic",
+      "source": "synth:prop",
+      "volume": 0.8,
+      "notes": "Fallback: impacto genérico de objeto."
+    },
+    "drop": {
+      "layer": "diegetic",
+      "source": "synth:prop",
+      "volume": 0.7,
+      "notes": "Fallback: objeto caiu."
+    },
+    "break": {
+      "layer": "diegetic",
+      "source": "synth:prop",
+      "volume": 1.0,
+      "notes": "Fallback: objeto quebrou."
+    },
+    "use": {
+      "layer": "diegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Fallback de uso: ainda não existe som específico."
+    },
+    "default": {
+      "layer": "diegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Fallback final: som ainda não desenhado."
+    }
+  },
+  "objects": {
+    "PROP-013": {
+      "name": "iClona (celular do quarto)",
+      "material": "plastic",
+      "break": null,
+      "notes": "Também conhecido como wde_51 no scene.json.",
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Toque na tela do celular: clique curto de vidro/plástico."
+        },
+        "unlock": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Desbloquear o celular: clique duplo e pequeno bipe."
+        },
+        "message": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Notificação chegando: vibração curta e bipe abafado."
+        }
+      }
+    },
+    "picnic_basket": {
+      "name": "Cesto de piquenique",
+      "material": "wood",
+      "break": null,
+      "notes": "As tampas back/front abrem juntas no call site do piquenique.",
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Tampa do cesto abrindo: rangido de vime/madeira e tecido."
+        },
+        "close": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Tampa do cesto fechando: encaixe seco de vime."
+        },
+        "carry": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Alça do cesto rangendo ao ser levantado."
+        }
+      }
+    },
+    "picnic_blanket": {
+      "name": "Toalha de piquenique",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "pull": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Tecido sendo esticado/puxado sobre a grama: farfalhar grave."
+        },
+        "shake": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Sacudir a toalha: farfalhar amplo de tecido."
+        }
+      }
+    },
+    "picnic_sandwich": {
+      "name": "Sanduíche vegano",
+      "material": "paper",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.55,
+          "notes": "Mordida no sanduíche: som de mastigação procedural já existente."
+        },
+        "unwrap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir o papel-manteiga: farfalhar curto."
+        }
+      }
+    },
+    "picnic_kombucha": {
+      "name": "Kombucha",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gole na garrafa de kombucha: gorgolejo e vidro na mesa."
+        },
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir a tampa de rosca: estalo de vedação."
+        }
+      }
+    },
+    "picnic-produce": {
+      "name": "Produção do parque",
+      "material": "cloth",
+      "notes": "Também existe como park-produce-0/1.",
+      "use": {
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Fruta/legume sendo apoiado na barraca: baque macio."
+        }
+      }
+    },
+    "sushi-platter": {
+      "name": "Travessa de sushi",
+      "material": "ceramic"
+    },
+    "sake-flask": {
+      "name": "Jarra de saquê",
+      "material": "ceramic",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Servir saquê: líquido saindo da jarra e enchimento da taça."
+        }
+      }
+    },
+    "shoyu-dish": {
+      "name": "Molheira de shoyu",
+      "material": "ceramic"
+    },
+    "sushi-nigiri": {
+      "name": "Nigiri",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.45,
+          "notes": "Mordida no nigiri: mastigação procedural existente."
+        }
+      }
+    },
+    "sushi-onigiri": {
+      "name": "Onigiri",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.45,
+          "notes": "Mordida no onigiri: mastigação procedural existente."
+        }
+      }
+    },
+    "sushi-ramen": {
+      "name": "Tigela de ramen",
+      "material": "ceramic",
+      "use": {
+        "slurp": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Sorver o caldo: slurp curto e vapor."
+        }
+      }
+    },
+    "sake-cup": {
+      "name": "Taça de saquê",
+      "material": "ceramic",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gole de saquê: sucção curta, gorgolejo e o vidro/cerâmica voltando à mesa."
+        },
+        "clink": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.65,
+          "kind": "interaction_clink",
+          "notes": "Brinde de taças de saquê: tinido já existente."
+        }
+      }
+    },
+    "chopsticks": {
+      "name": "Hashi (palitos)",
+      "material": "wood",
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bater os palitos: clique seco de madeira."
+        },
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Pegar comida com os palitos: atrito curto."
+        }
+      }
+    },
+    "cake-slice": {
+      "name": "Fatia de bolo",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.5,
+          "notes": "Mordida no bolo: mastigação procedural existente."
+        }
+      }
+    },
+    "coffee-cup": {
+      "name": "Xícara de café",
+      "material": "ceramic",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gole de café: sucção curta, gorgolejo e o vidro/cerâmica voltando à mesa."
+        },
+        "stir": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Mexer o café: tilintar da colher na cerâmica."
+        }
+      }
+    },
+    "bistro-towel": {
+      "name": "Guardanapo de pano",
+      "material": "cloth",
+      "use": {
+        "unfold": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir o guardanapo: farfalhar curto de tecido."
+        }
+      }
+    },
+    "bistro-sauce": {
+      "name": "Molho do bistro",
+      "material": "plastic",
+      "use": {
+        "squeeze": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Apertar o frasco: flatulência curta de plástico."
+        }
+      }
+    },
+    "wine-glass": {
+      "name": "Taça de vinho",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gole de vinho: sucção curta, gorgolejo e o vidro/cerâmica voltando à mesa."
+        },
+        "toast": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.7,
+          "kind": "interaction_clink",
+          "notes": "Brinde: tinido de cristal já existente."
+        }
+      }
+    },
+    "water-glass": {
+      "name": "Copo de água",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gole de água: sucção curta, gorgolejo e o vidro/cerâmica voltando à mesa."
+        },
+        "sip": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gole curto de água: sucção leve."
+        }
+      }
+    },
+    "bar-bottle": {
+      "name": "Garrafa do bar",
+      "material": "glass",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Servir bebida: líquido e gargalo tilintando."
+        },
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir a garrafa: estalo de tampa/rolha."
+        }
+      }
+    },
+    "beer-mug": {
+      "name": "Caneca de chope",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gole de chope: sucção curta, gorgolejo e o vidro/cerâmica voltando à mesa."
+        },
+        "clink": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.7,
+          "kind": "interaction_clink",
+          "notes": "Canecas se tocando: tinido já existente."
+        }
+      }
+    },
+    "petiscos-bowl": {
+      "name": "Tigela de petiscos",
+      "material": "ceramic",
+      "use": {
+        "shake": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Chacoalhar petiscos secos na tigela."
+        }
+      }
+    },
+    "hot-sauce": {
+      "name": "Molho picante",
+      "material": "glass",
+      "use": {
+        "squeeze": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Apertar o molho: som curto de plástico/vidro."
+        }
+      }
+    },
+    "bistro-mustard": {
+      "name": "Mostarda",
+      "material": "plastic",
+      "use": {
+        "squeeze": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Apertar a mostarda: flatulência curta."
+        }
+      }
+    },
+    "beer-bucket": {
+      "name": "Balde de gelo",
+      "material": "metal",
+      "use": {
+        "lift": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Levantar o balde: gelo escorregando e metal."
+        }
+      }
+    },
+    "cup": {
+      "name": "Xícara",
+      "material": "ceramic"
+    },
+    "plate": {
+      "name": "Prato",
+      "material": "ceramic"
+    },
+    "side-plate": {
+      "name": "Prato lateral",
+      "material": "ceramic"
+    },
+    "side-mug": {
+      "name": "Caneca lateral",
+      "material": "ceramic"
+    },
+    "menu": {
+      "name": "Cardápio",
+      "material": "paper",
+      "break": null,
+      "use": {
+        "page_turn": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.7,
+          "kind": "menu_page",
+          "notes": "Virar a página do cardápio: som procedural existente."
+        },
+        "open": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.6,
+          "kind": "menu_page",
+          "notes": "Abrir o cardápio: mesmo som de página."
+        },
+        "close": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.55,
+          "kind": "menu_page",
+          "notes": "Fechar o cardápio: mesmo som de página."
+        }
+      }
+    },
+    "door": {
+      "name": "Porta",
+      "material": "wood",
+      "break": null,
+      "notes": "No quarto, a maçaneta é wde_36; a porta é wde_187.",
+      "use": {
+        "rattle": {
+          "layer": "diegetic",
+          "source": "synth:bedroom-locked-rattle",
+          "volume": 1.0,
+          "notes": "Maçaneta trancada balançando: som procedural existente."
+        },
+        "open": {
+          "layer": "diegetic",
+          "source": "synth:bedroom-latch",
+          "volume": 0.9,
+          "notes": "Trinco abrindo: som procedural existente."
+        },
+        "close": {
+          "layer": "diegetic",
+          "source": "synth:bedroom-latch",
+          "volume": 0.8,
+          "notes": "Porta fechando: batida abafada."
+        }
+      }
+    },
+    "drawer": {
+      "name": "Gaveta",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta abrindo: madeira roçando e batente."
+        },
+        "close": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta fechando: baque seco."
+        }
+      }
+    },
+    "lamp": {
+      "name": "Abajur",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "toggle": {
+          "layer": "diegetic",
+          "source": "synth:bedroom-tone",
+          "volume": 0.6,
+          "notes": "Clique do interruptor do abajur: tom procedural existente."
+        }
+      }
+    },
+    "frog": {
+      "name": "Sapo de mola",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "squeak": {
+          "layer": "diegetic",
+          "source": "synth:bedroom-croak",
+          "volume": 0.8,
+          "notes": "Sapo coaxando: som procedural existente."
+        }
+      }
+    },
+    "keyboard": {
+      "name": "Teclado",
+      "material": "plastic",
+      "break": {
+        "layer": "diegetic",
+        "source": "synth:bedroom-shatter",
+        "volume": 1.0,
+        "notes": "Teclado quebrando: estilhaço procedural existente."
+      },
+      "use": {
+        "type": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Teclas sendo digitadas: cliques curtos e irregulares."
+        }
+      }
+    },
+    "mirror": {
+      "name": "Espelho",
+      "material": "glass",
+      "break": null,
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Tocar o espelho: toque curto e abafado no vidro."
+        }
+      }
+    },
+    "monitor": {
+      "name": "Monitor",
+      "material": "plastic",
+      "use": {
+        "toggle": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Botão do monitor: clique curto."
+        }
+      }
+    },
+    "curtain": {
+      "name": "Cortina",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir a cortina: roçar de tecido no trilho."
+        },
+        "close": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Fechar a cortina: roçar de tecido no trilho."
+        }
+      }
+    },
+    "wardrobe": {
+      "name": "Guarda-roupa",
+      "material": "wood",
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir o guarda-roupa: dobradiça grande e madeira."
+        },
+        "close": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Fechar o guarda-roupa: porta batendo."
+        }
+      }
+    },
+    "bed": {
+      "name": "Cama",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "sit": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Sentar na cama: molas e tecido."
+        }
+      }
+    },
+    "park-produce-0": {
+      "name": "Produção do parque",
+      "material": "cloth",
+      "use": {
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Fruta/legume sendo apoiado: baque macio."
+        }
+      }
+    },
+    "park-produce-1": {
+      "name": "Produção do parque",
+      "material": "cloth",
+      "use": {
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Fruta/legume sendo apoiado: baque macio."
+        }
+      }
+    },
+    "park-bottle-0": {
+      "name": "Garrafa do parque",
+      "material": "glass",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Servir bebida: líquido e vidro."
+        },
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir a garrafa: estalo de tampa."
+        }
+      }
+    },
+    "park-bottle-1": {
+      "name": "Garrafa do parque",
+      "material": "glass",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Servir bebida: líquido e vidro."
+        },
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir a garrafa: estalo de tampa."
+        }
+      }
+    },
+    "park-bottle-2": {
+      "name": "Garrafa do parque",
+      "material": "glass",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Servir bebida: líquido e vidro."
+        },
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir a garrafa: estalo de tampa."
+        }
+      }
+    },
+    "park-lantern": {
+      "name": "Lanterna de papel",
+      "material": "paper",
+      "use": {
+        "light": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Acender a lanterna de papel: palito de fósforo e chama."
+        },
+        "swing": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Lanterna balançando: papel e corda."
+        }
+      }
+    },
+    "park-mushroom-0": {
+      "name": "Cogumelo",
+      "material": "cloth",
+      "use": {
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Colher cogumelo: estalo macio de caule."
+        }
+      }
+    },
+    "park-mushroom-1": {
+      "name": "Cogumelo",
+      "material": "cloth",
+      "use": {
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Colher cogumelo: estalo macio de caule."
+        }
+      }
+    },
+    "wde_36": {
+      "name": "Maçaneta",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "rattle": {
+          "layer": "diegetic",
+          "source": "synth:bedroom-locked-rattle",
+          "volume": 1.0,
+          "notes": "Maçaneta batendo."
+        },
+        "turn": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Girar a maçaneta: metal curto."
+        }
+      }
+    },
+    "wde_37": {
+      "name": "Travesseiro de linho",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "punch": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Socar o travesseiro: ar e tecido."
+        }
+      }
+    },
+    "wde_38": {
+      "name": "Borda esquerda do travesseiro",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_39": {
+      "name": "Borda direita do travesseiro",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_40": {
+      "name": "Travesseiro de linho",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "punch": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Socar o travesseiro: ar e tecido."
+        }
+      }
+    },
+    "wde_41": {
+      "name": "Borda esquerda do travesseiro",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_42": {
+      "name": "Borda direita do travesseiro",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_43": {
+      "name": "Moletom dobrado",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "unfold": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Desdobrar o moletom: tecido grosso."
+        }
+      }
+    },
+    "wde_44": {
+      "name": "Borda esquerda do moletom",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_45": {
+      "name": "Borda direita do moletom",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_46": {
+      "name": "Gaveta do criado-mudo",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta abrindo: madeira."
+        },
+        "close": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta fechando: baque."
+        }
+      }
+    },
+    "wde_47": {
+      "name": "Meia sem par",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Pegar a meia: tecido leve."
+        }
+      }
+    },
+    "wde_48": {
+      "name": "Borda esquerda da meia",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_49": {
+      "name": "Borda direita da meia",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_50": {
+      "name": "Ponta do cordão",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "pull": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Puxar o cordão: fibra roçando."
+        }
+      }
+    },
+    "wde_51": {
+      "name": "Telefone iClona",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Tocar a tela: clique curto."
+        },
+        "unlock": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Desbloquear: clique duplo e bipe."
+        },
+        "message": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Mensagem chegando: vibração e bipe."
+        }
+      }
+    },
+    "wde_52": {
+      "name": "Gaveta da escrivaninha",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta abrindo: madeira."
+        },
+        "close": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta fechando: baque."
+        }
+      }
+    },
+    "wde_53": {
+      "name": "Carimbo de emergência",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "stamp": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Carimbar: baque de borracha no papel."
+        }
+      }
+    },
+    "wde_54": {
+      "name": "Gaveta da escrivaninha",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta abrindo: madeira."
+        }
+      }
+    },
+    "wde_55": {
+      "name": "Caixa de dentes de mentira",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir a caixinha: encaixe plástico."
+        }
+      }
+    },
+    "wde_56": {
+      "name": "Gaveta da escrivaninha",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta abrindo: madeira."
+        }
+      }
+    },
+    "wde_57": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_58": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_59": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_60": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_61": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_62": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_63": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_64": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_65": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_66": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_67": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_68": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_69": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_70": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_71": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_72": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_73": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_74": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_75": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_76": {
+      "name": "Bolinha de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "bounce": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Bolinha quicando: baque oco de borracha."
+        }
+      }
+    },
+    "wde_77": {
+      "name": "Mouse",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "click": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Clique do mouse: dois estalos curtos."
+        }
+      }
+    },
+    "wde_78": {
+      "name": "Caneca de cerâmica",
+      "material": "ceramic",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gole de café: sucção curta, gorgolejo e o vidro/cerâmica voltando à mesa."
+        },
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Caneca na mesa: baque de cerâmica."
+        }
+      }
+    },
+    "wde_106": {
+      "name": "Prato de sobremesa",
+      "material": "ceramic",
+      "use": {
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Prato na mesa: baque de cerâmica."
+        }
+      }
+    },
+    "wde_128": {
+      "name": "Lagarta de borracha",
+      "material": "plastic",
+      "break": null,
+      "use": {
+        "squeak": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Lagarta de borracha: guincho curto."
+        }
+      }
+    },
+    "wde_129": {
+      "name": "Borda esquerda da lagarta",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_130": {
+      "name": "Borda direita da lagarta",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_131": {
+      "name": "Caderno de capa dura",
+      "material": "paper",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir o caderno: capa dura e folhas."
+        },
+        "page": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Virar página: papel."
+        }
+      }
+    },
+    "wde_132": {
+      "name": "Teclado",
+      "material": "plastic",
+      "use": {
+        "type": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Teclas sendo digitadas."
+        }
+      }
+    },
+    "wde_133": {
+      "name": "Chaves e chaveiro",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "jingle": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Chacoalhar chaves: metal agudo."
+        }
+      }
+    },
+    "wde_134": {
+      "name": "Lápis com borracha",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "write": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Rabiscar no papel: grafite."
+        }
+      }
+    },
+    "wde_135": {
+      "name": "Maconha",
+      "material": "paper",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir o saquinho: plástico/papel."
+        }
+      }
+    },
+    "wde_136": {
+      "name": "LSD",
+      "material": "paper",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir o papelote: papel fino."
+        }
+      }
+    },
+    "wde_137": {
+      "name": "Álcool",
+      "material": "glass",
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir a garrafa: estalo de tampa."
+        }
+      }
+    },
+    "wde_138": {
+      "name": "DMT",
+      "material": "glass",
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir o frasco: vidro e tampa."
+        }
+      }
+    },
+    "wde_139": {
+      "name": "Gaveta do armário",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta abrindo: madeira."
+        }
+      }
+    },
+    "wde_140": {
+      "name": "Camiseta de algodão",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "unfold": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Desdobrar a camiseta: tecido leve."
+        }
+      }
+    },
+    "wde_141": {
+      "name": "Borda esquerda da camiseta",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_142": {
+      "name": "Borda direita da camiseta",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_143": {
+      "name": "Jaqueta com zíper",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "zip": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Abrir o zíper: dentes metálicos."
+        }
+      }
+    },
+    "wde_144": {
+      "name": "Borda esquerda da jaqueta",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_145": {
+      "name": "Borda direita da jaqueta",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_146": {
+      "name": "Paletó com lapelas",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "shake": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Sacudir o paletó: tecido social."
+        }
+      }
+    },
+    "wde_147": {
+      "name": "Borda esquerda do paletó",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_148": {
+      "name": "Borda direita do paletó",
+      "material": "cloth",
+      "break": null
+    },
+    "wde_149": {
+      "name": "Gaveta do armário",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0,
+          "notes": "Gaveta abrindo: madeira."
+        }
+      }
+    },
+    "wde_150": {
+      "name": "Sapo de mola",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "squeak": {
+          "layer": "diegetic",
+          "source": "synth:bedroom-croak",
+          "volume": 0.8,
+          "notes": "Sapo coaxando."
+        }
+      }
+    }
+  },
+  "ambience": {
+    "bedroom": [
+      {
+        "layer": "diegetic",
+        "source": "synth:bedroom-room-tone",
+        "volume": 1.0,
+        "notes": "Ar-condicionado/ruído de quarto já existente (ruído + drone)."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Pássaros do lado de fora da janela, ao amanhecer."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Cachorro distante latindo no bairro."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Ventilador de teto ligado: zumbido e pás."
+      }
+    ],
+    "corridor": [
+      {
+        "layer": "diegetic",
+        "source": "synth:bedroom-hall-tone",
+        "volume": 1.0,
+        "notes": "Drone grave do corredor já existente."
+      },
+      {
+        "layer": "diegetic",
+        "source": "synth:bedroom-buzz",
+        "volume": 1.0,
+        "notes": "Zumbido elétrico da lâmpada do corredor já existente."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Cidade distante: carros passando na rua molhada."
+      },
+      {
+        "layer": "metadiegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Sussurro do monstro no fundo, quase inaudível, quando o doce bate."
+      }
+    ],
+    "bistro": [
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Murmúrio de clientes no salão do bistrô."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Talheres e louça batendo na cozinha/pass."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Máquina de café e vapor no balcão."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Rua do lado de fora: carros e passos na calçada."
+      }
+    ],
+    "sushi": [
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Conversa baixa no balcão de sushi."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Faca batendo na tábua e louça de cerâmica."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Chamada do chef para a cozinha."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Tráfego distante na avenida."
+      }
+    ],
+    "bar": [
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Pessoas conversando alto no bar."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Copos e garrafas se tocando."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Porta de vaivém balançando."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Fritura/cozinha ao fundo."
+      }
+    ],
+    "picnic": [
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Pássaros no parque durante o dia."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Vento nas folhas das árvores."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Crianças e pessoas ao longe."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Trânsito distante além do parque."
+      }
+    ],
+    "cafe": [
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Pássaros no parque (café ao ar livre)."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Máquina de espresso e vapor."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Murmúrio de mesas vizinhas."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "notes": "Vento nas folhas."
+      }
+    ]
+  },
+  "music": {
+    "bistro": {
+      "layer": "diegetic",
+      "source": "rádio pequeno no balcão do bistrô",
+      "song": "bistro",
+      "notes": "A música sai do rádio no balcão; por isso é diegética."
+    },
+    "sushi": {
+      "layer": "diegetic",
+      "source": "caixa de som pendurada no balcão",
+      "song": "sushi",
+      "notes": "Playlist ambiente do restaurante."
+    },
+    "bar": {
+      "layer": "diegetic",
+      "source": "jukebox encostado na parede",
+      "song": "bar",
+      "notes": "A jukebox é um objeto do cenário; a música vem dela."
+    },
+    "picnic": {
+      "layer": "nondiegetic",
+      "source": "trilha do encontro (sem fonte na cena)",
+      "song": "picnic",
+      "notes": "O parque não tem rádio; é trilha que embala a cena."
+    },
+    "cafe": {
+      "layer": "nondiegetic",
+      "source": "trilha do encontro (sem fonte na cena)",
+      "song": "picnic",
+      "notes": "O café usa a mesma trilha do piquenique."
+    }
+  },
+  "events": {
+    "entrance": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "entrance",
+      "notes": "O date entra no salão: sino/chime já existente."
+    },
+    "step": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "step",
+      "notes": "Passo do date: baque grave curto já existente."
+    },
+    "ambience": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "ambience",
+      "notes": "Pulso de ambiência já existente, a cada 6 s."
+    },
+    "impact": {
+      "layer": "diegetic",
+      "source": "synth:prop",
+      "volume": 1.0,
+      "notes": "Impacto em personagem: baque procedural existente."
+    },
+    "prop_impact": {
+      "layer": "diegetic",
+      "source": "synth:prop",
+      "volume": 1.0,
+      "notes": "Objeto bateu numa superfície: voz procedural por material."
+    },
+    "prop_break": {
+      "layer": "diegetic",
+      "source": "synth:prop",
+      "volume": 1.0,
+      "notes": "Objeto quebrou: voz procedural com estilhaços."
+    },
+    "eat": {
+      "layer": "diegetic",
+      "source": "synth:eat",
+      "volume": 1.0,
+      "notes": "Mastigação procedural existente."
+    },
+    "menu_page": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "menu_page",
+      "notes": "Página do cardápio virando."
+    },
+    "interaction_clink": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_clink",
+      "notes": "Louça/taça se tocando na mesa."
+    },
+    "interaction_hit": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_hit",
+      "notes": "Acerto de minigame/QTE."
+    },
+    "interaction_miss": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_miss",
+      "notes": "Erro de minigame."
+    },
+    "interaction_perfect": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_perfect",
+      "notes": "Acerto perfeito."
+    },
+    "interaction_combo": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_combo",
+      "notes": "Combo de acertos."
+    },
+    "interaction_start": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_start",
+      "notes": "Minigame começou."
+    },
+    "interaction_warning": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_warning",
+      "notes": "Aviso de timing."
+    },
+    "interaction_countdown": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_countdown",
+      "notes": "Contagem regressiva."
+    },
+    "interaction_drop": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_drop",
+      "notes": "Objeto cai no minigame."
+    },
+    "interaction_fail": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_fail",
+      "notes": "Falha no minigame."
+    },
+    "interaction_success": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_success",
+      "notes": "Sucesso no minigame."
+    },
+    "interaction_beat": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_beat",
+      "notes": "Batida do ritmo."
+    },
+    "interaction_pulse": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_pulse",
+      "notes": "Pulso do ritmo."
+    },
+    "interaction_downbeat": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_downbeat",
+      "notes": "Downbeat do ritmo."
+    },
+    "interaction_toss": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_toss",
+      "notes": "Arremesso no minigame."
+    },
+    "interaction_bite": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "interaction_bite",
+      "notes": "Mordida/garfada durante o minigame."
+    },
+    "qte_start": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "qte_start",
+      "notes": "QTE começou."
+    },
+    "qte_end": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "qte_end",
+      "notes": "QTE terminou."
+    },
+    "qte_tick": {
+      "layer": "nondiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "qte_tick",
+      "notes": "Contagem do QTE."
+    },
+    "friend_arrival": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "friend_arrival",
+      "notes": "Amigo chega à mesa."
+    },
+    "water_spill": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "water_spill",
+      "notes": "Copo derrama: água e pânico na mesa."
+    },
+    "wrong_order": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "wrong_order",
+      "notes": "Garçom traz o pedido errado."
+    },
+    "loud_guest": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "loud_guest",
+      "notes": "Cliente fala alto na mesa ao lado."
+    },
+    "bathroom_mishap": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "bathroom_mishap",
+      "notes": "Porta do banheiro emperra."
+    },
+    "dropped_menu": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "dropped_menu",
+      "notes": "Cardápio cai no chão."
+    },
+    "awkward_friend": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "awkward_friend",
+      "notes": "Visita inesperada chega."
+    },
+    "waiter_arrives": {
+      "layer": "diegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Garçom se aproxima: passos e talheres na bandeja; ainda sem som dedicado."
+    },
+    "water_spill_after": {
+      "layer": "diegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Água escorrendo da mesa para o chão depois do acidente."
+    },
+    "basket_open": {
+      "layer": "diegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Tampa do cesto de piquenique abrindo: vime e tecido."
+    },
+    "basket_close": {
+      "layer": "diegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Tampa do cesto de piquenique fechando: encaixe de vime."
+    },
+    "door_latch": {
+      "layer": "diegetic",
+      "source": "synth:bedroom-latch",
+      "volume": 1.0,
+      "notes": "Trinco da porta abrindo: som procedural existente."
+    },
+    "door_locked": {
+      "layer": "diegetic",
+      "source": "synth:bedroom-locked-rattle",
+      "volume": 1.0,
+      "notes": "Porta trancada balançando: som procedural existente."
+    },
+    "door_knob": {
+      "layer": "diegetic",
+      "source": "synth:venue",
+      "volume": 0.8,
+      "kind": "interaction_hit",
+      "notes": "Maçaneta/batente da porta: clique procedural."
+    },
+    "frog_call": {
+      "layer": "diegetic",
+      "source": "synth:bedroom-croak",
+      "volume": 1.0,
+      "notes": "Sapo coaxando no quarto."
+    },
+    "teleport": {
+      "layer": "nondiegetic",
+      "source": "synth:bedroom-teleport",
+      "volume": 1.0,
+      "notes": "Stinger de teleporte: tom procedural existente."
+    },
+    "keyboard_break": {
+      "layer": "diegetic",
+      "source": "synth:bedroom-shatter",
+      "volume": 1.0,
+      "notes": "Teclado quebrando: estilhaço procedural."
+    },
+    "lamp_toggle": {
+      "layer": "diegetic",
+      "source": "synth:bedroom-tone",
+      "volume": 0.6,
+      "notes": "Interruptor do abajur: clique procedural."
+    },
+    "fan_toggle": {
+      "layer": "diegetic",
+      "source": "synth:bedroom-tone",
+      "volume": 0.6,
+      "notes": "Interruptor do ventilador: clique curto procedural."
+    },
+    "key_jingle": {
+      "layer": "diegetic",
+      "source": "synth:bedroom-tone",
+      "volume": 0.7,
+      "notes": "Chaves sendo pegas: clique curto; ainda é o tom genérico."
+    },
+    "shop_dispense": {
+      "layer": "diegetic",
+      "source": "synth:bedroom-tone",
+      "volume": 0.8,
+      "notes": "Doce caindo na bandeja da máquina."
+    },
+    "ui_click": {
+      "layer": "nondiegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Clique de menu/UI: tick curto e seco."
+    },
+    "phone_notification": {
+      "layer": "nondiegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Notificação do celular: vibração, bipe e brilho."
+    },
+    "match": {
+      "layer": "nondiegetic",
+      "source": "synth:bedroom-match",
+      "volume": 1.0,
+      "notes": "Deu match: acorde ascendente procedural existente."
+    },
+    "mint": {
+      "layer": "metadiegetic",
+      "source": "synth:venue",
+      "volume": 1.0,
+      "kind": "mint",
+      "notes": "Onda de hortelã entra na cabeça: tom procedural existente, sem pan."
+    },
+    "candy_kicks_in": {
+      "layer": "metadiegetic",
+      "source": "synth:bedroom-mint",
+      "volume": 1.0,
+      "notes": "O doce bate: zumbido/onda na cabeça; usa o tom de hortelã existente como base."
+    },
+    "monster_glimpse": {
+      "layer": "metadiegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Vislumbre do monstro: sussurro seco e batimento que sobe; ainda sem som."
+    },
+    "monster_sting": {
+      "layer": "metadiegetic",
+      "source": "synth:bedroom-creature-sting",
+      "volume": 1.0,
+      "notes": "Sting do monstro no corredor: cordas procedurais existentes."
+    },
+    "night_falls": {
+      "layer": "nondiegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "A noite cai: sino grave/transição; ainda sem som."
+    },
+    "date_leaves": {
+      "layer": "diegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "O date vai embora: cadeira arrastando, passos e porta."
+    },
+    "heartbeat": {
+      "layer": "metadiegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Batimento cardíaco do personagem, acelerando com o nervosismo."
+    },
+    "tinnitus": {
+      "layer": "metadiegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Zumbido no ouvido após o doce/impacto."
+    },
+    "inner_echo": {
+      "layer": "metadiegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Eco interno das falas do date, como pensamento."
+    },
+    "hint": {
+      "layer": "nondiegetic",
+      "source": "todo",
+      "volume": 0,
+      "notes": "Dica do tutorial: sino suave e curto."
+    }
+  }
+}

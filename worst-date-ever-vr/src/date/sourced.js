@@ -65,4 +65,5 @@ export const VENUE_MODELS = {
 
 export const PARK_MODELS = ['green-canopy-tree', 'pink-flowering-tree', 'park-bench', 'market-stand',
   'street-lamp', 'flower-patch', 'mushrooms', 'trash-bin', 'bike-rack', 'park-sign',
-  'tree-planter', 'hedge', 'bush', 'grass-clump', 'wood-panel-door', 'bar-bottle', 'picnic-produce'];
+  'tree-planter', 'hedge', 'bush', 'grass-clump', 'wood-panel-door', 'bar-bottle', 'picnic-produce',
+  'kiosk', 'curb', 'string-lights', 'paper-lantern'];

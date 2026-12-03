@@ -1,6 +1,11 @@
 // Tiny procedural soundtrack engine. No external audio files: each venue gets
 // a deterministic, low-volume loop plus a room-tone layer. The scheduler is
 // driven by the venue tick so it stops cleanly when the date ends.
+//
+// The output is routed through the catalog's layer bus (diegetic for radios and
+// jukeboxes, nondiegetic for score) so music obeys the same ducking rules as
+// every other cue.
+import { layerBus } from '../audio-design.mjs';
 
 export const VENUE_SONGS = {
   picnic: {
@@ -36,7 +41,7 @@ export function songFor(venueId) {
 const midi = note => 440 * 2 ** ((note - 69) / 12);
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export function createVenueMusic(venueId, { reduced = false } = {}) {
+export function createVenueMusic(venueId, { reduced = false, layer = 'nondiegetic' } = {}) {
   const song = songFor(venueId);
   let context, master, compressor, delay, feedback, ambientGain, noise;
   let running = false, nextStep = 0, nextTime = 0, step = 0, ambientTimer = 0;
@@ -66,7 +71,7 @@ export function createVenueMusic(venueId, { reduced = false } = {}) {
     damp.type = 'lowpass'; damp.frequency.value = 2200;
     delay.connect(damp).connect(feedback).connect(delay);
     master.connect(compressor);
-    compressor.connect(context.destination);
+    compressor.connect(layerBus(context, layer) ?? context.destination);
     master.connect(delay);
     noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
     const data = noise.getChannelData(0);

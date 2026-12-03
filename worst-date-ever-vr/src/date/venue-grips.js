@@ -3,6 +3,9 @@ const tabletopGrips = {
   'sushi-onigiri': { pose: 'precision', side: .84, height: .05, reach: .149, clearance: .038 },
   'sushi-ramen': { pose: 'power', side: .88, height: -.16, reach: .091, clearance: .036 },
   'picnic-produce': { pose: 'power', side: .97, height: .10, reach: .087, clearance: .031, sides: 4, approachWeight: .027 },
+  'bar-bottle': { pose: 'power', side: .94, height: -.12, reach: .088, clearance: .033, sides: 6 },
+  'paper-lantern': { pose: 'power', side: .90, height: .02, reach: .095, clearance: .035, sides: 4 },
+  'mushrooms': { pose: 'power', side: .92, height: .04, reach: .079, clearance: .028, sides: 4 },
   'bistro-towel': { pose: 'power', side: .92, height: .00, reach: .101, clearance: .041 },
   'bistro-sauce': { pose: 'power', side: .92, height: -.07, reach: .092, clearance: .034 },
   'bistro-mustard': { pose: 'power', side: .92, height: -.07, reach: .092, clearance: .034 }

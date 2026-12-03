@@ -1,6 +1,7 @@
 import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
 import { createVenueMusic } from './venue-music.js';
+import { resolveMusic } from '../audio-design.mjs';
 import { createNpcPhysicalSystem } from './npc-physical.mjs';
 import { createCandyEffects } from './candy-effects.mjs';
 import { impactClass } from './impact.js';
@@ -13,17 +14,19 @@ import { neutralFace } from '../face/face-params.mjs';
 import { createSeatPose } from './seat-ik.js';
 import * as CANNON from 'cannon-es';
 import { fitCharacter } from '../bedroom-scenery.js';
-import { createPhysicsWorld, driveHeldBody, makeKinematic, releaseDynamic } from '../physics-world.mjs';
+import { createPhysicsWorld, driveHeldBody, makeKinematic, releaseDynamic, releaseProp } from '../physics-world.mjs';
 import layout from '../../content/shared/venue-layout.json';
 import { objectGroup } from '../scene-objects.js';
 import { INTERACTION_STYLE, arcSlots, cardWidth, cardCorners, gazeShowsMenu } from './interaction-arc.mjs';
 import { authoredGrip, heldGripPose, gripSurface, objectGrip } from '../grip-pose.mjs';
+import { GRASP, GRIP_PROFILE, createGraspHoldState, createGraspProxy, evaluateGrips, updateGraspHold } from '../grasp.mjs';
 import { tabletopGripZones } from './venue-grips.js';
 import { fitCrockery } from './crockery.js';
 import { createVenueImpacts } from './venue-impacts.js';
 import { drawVenueMark, drawVenuePrint, makeVenueSign, venueBrands } from './venue-brand.js';
 import { blanketPull } from '../asset-registry.mjs';
-import { buildPicnicPark, loadPicnicSpread } from './picnic.js';
+import { PARK_RESET_BOUNDS, buildPicnicPark, loadPicnicSpread, updateParkWind } from './picnic.js';
+import { authoredWalkSpeed, walkTimeScale } from '../walk-speed.mjs';
 import { fitSourced, loadSourcedSet, VENUE_MODELS, PARK_MODELS } from './sourced.js';
 import { BISTRO_MODELS, ROOM_MODELS, SUSHI_MODELS, dressVenueShell, placeRoomModel } from './venue-architecture.js';
 import { EVENT_VISUAL_STYLE, eventArcPlacement, eventCueState } from './event-presentation.mjs';
@@ -60,7 +63,7 @@ const themes = {
   bar: { wall: 0x3a281e, seat: 0x64557c, sky: 0x3d4270, ceiling: 0x3a263d }
 };
 
-export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, recenter, restart, voice, react, onGesture, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
+export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, duckAudio = () => {}, recenter, restart, voice, react, onGesture, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
   const picnic = venue.sceneVariant === 'picnic';
   const routes = venueNpcRoutes(picnic);
   const theme = themes[venue.sceneVariant] ?? themes[venue.id];
@@ -78,7 +81,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const tableModel = models[tableId], chairModel = models[chairId];
   const bottleModel = models['bar-bottle'], plantModel = models['bedroom-shelf-plant'], jukeboxModel = models.jukebox;
   const speech = createNpcSpeech(persona.id);
-  const music = createVenueMusic(venue.sceneVariant ?? venue.id, { reduced: reducedEffects() });
+  const musicProfile = resolveMusic(venue.sceneVariant ?? venue.id);
+  const music = createVenueMusic(venue.sceneVariant ?? venue.id,
+    { reduced: reducedEffects(), layer: musicProfile?.layer ?? 'nondiegetic' });
   let musicStarted = false;
   const unlockMusic = () => music.start();
   if (typeof window !== 'undefined') window.addEventListener('pointerdown', unlockMusic, { passive: true });
@@ -153,6 +158,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     physicsBox(size, position);
     return box(size, position, material);
   };
+  // Sourced park scenery is visual-only; give the large pieces real static
+  // bodies so thrown and held props collide instead of passing through.
+  const addParkCollider = collider => {
+    let body;
+    if (collider.shape === 'cylinder') {
+      body = new CANNON.Body({
+        mass: 0, type: CANNON.Body.STATIC,
+        shape: new CANNON.Cylinder(collider.radius, collider.radius, collider.height, 10),
+        position: new CANNON.Vec3(...collider.position)
+      });
+      world.addBody(body);
+      solids.push({ position: collider.position,
+        size: [collider.radius * 2, collider.height, collider.radius * 2] });
+    } else body = physicsBox(collider.size, collider.position);
+    body.userData = { ...body.userData, staticProp: collider.id,
+      soundMaterial: collider.material ?? 'wood' };
+  };
 
   const atmosphere = picnic
     ? { sky: 0xcfe6f2, ground: 0x718052, hemi: 2.55, key: 0xfff0d8, keyIntensity: 2.6, lamp: 0xffe3b4, pendant: 0 }
@@ -213,9 +235,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     lights.add(spotlight, spotlight.target);
   }
   const lampFill = [];
+  let picnicPark = null;
   if (picnic) {
     solidBox([22, .1, 22], [0, -.05, -3.15], floor);
-    buildPicnicPark(THREE, { box, cylinder, sphere, mat, architecture, upholstery, wood, models });
+    picnicPark = buildPicnicPark(THREE, { box, cylinder, sphere, mat, architecture, upholstery, wood, models });
+    for (const collider of picnicPark.colliders) addParkCollider(collider);
   } else {
     dressVenueShell(THREE, { models, variant: venue.id, architecture, box, physicsBox,
       wall, floor, wood, skyline: theme.sky, mat });
@@ -645,6 +669,25 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       bottom: Math.min(...model.shapes.map(shape => shape.position[1] - shape.size[1] / 2)),
       size: new THREE.Box3().setFromObject(model.model).getSize(new THREE.Vector3()).toArray() });
   }
+  // Stand produce, bottles, the loose lantern and the mushrooms use the same
+  // dynamic prop pipeline as tableware: physics body, grip zones, material
+  // and break speed. They are outside the architecture/furnishings roots, so
+  // batching and transform freezing never touch them.
+  for (const def of picnicPark?.props ?? []) {
+    const mesh = new THREE.Group();
+    mesh.name = def.id;
+    mesh.add(def.mesh);
+    mesh.position.fromArray(def.position);
+    tableProps.add(mesh);
+    const body = physicsBox(def.size, def.position, def.mass);
+    // The table places them at their analytic rest height: start them asleep
+    // so the solver never resolves a spawn overlap or nudges a bottle over.
+    body.velocity.setZero();
+    body.angularVelocity.setZero();
+    body.aabbNeedsUpdate = true;
+    body.sleep();
+    props.push({ ...def, mesh, body, grip_zones: tabletopGripZones(def.grip, def.size) });
+  }
   // Only tableware and the meal cast a shadow inside a date. The props are a
   // few dozen small meshes; the room itself merely receives.
   tableProps.traverse(node => {
@@ -653,6 +696,34 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (Array.isArray(material) || !material || material.transparent) return;
     node.castShadow = true;
   });
+  // Cache a visual oriented box for every table prop. It is measured from the
+  // rendered geometry in body-local space once, so tracked fingertips can be
+  // tested against the real object instead of the coarse physics box.
+  function bodyShapes(body) {
+    return body.shapes.map((shape, index) => {
+      const half = shape.halfExtents;
+      if (!half) return null;
+      const offset = body.shapeOffsets[index];
+      const rotation = body.shapeOrientations[index];
+      return {
+        size: [half.x * 2, half.y * 2, half.z * 2],
+        position: [offset.x, offset.y, offset.z],
+        rotation: [rotation.x, rotation.y, rotation.z, rotation.w]
+      };
+    }).filter(Boolean);
+  }
+  for (const prop of props) {
+    if (!prop.mesh || !prop.body) continue;
+    prop.grasp = createGraspProxy(prop.mesh, {
+      position: prop.body.position, quaternion: prop.body.quaternion
+    }, {
+      id: prop.id,
+      category: prop.graspCategory ?? null,
+      shapes: bodyShapes(prop.body),
+      gripZones: prop.grip_zones,
+      hasHandle: Boolean(prop.grip_zones?.some(zone => zone.finger_pose === 'handle_hook'))
+    });
+  }
   const propsById = Object.fromEntries(props.map(prop => [prop.id, prop]));
   const menuState = { page: 0, held: false };
   const menuProp = propsById.menu;
@@ -756,7 +827,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (!menuState.held || menuProgress < .80) return false;
     menuState.page = (menuState.page + direction + menuCatalog.spreads.length) % menuCatalog.spreads.length;
     renderMenuPages();
-    audioCue('menu_page', menuBook.position);
+    audioCue('menu_page', menuBook.position, { objectId: 'menu' });
     return true;
   }
 
@@ -795,11 +866,25 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       resetProp(menuProp);
     }
   }
+  // Each teammate-made character belongs to one venue, like the dates do:
+  // the cowgirl is a bar regular, Topete eats at the bistro, Roxo hangs out
+  // in the park. Slot 1 is a woman, slot 2 a man; slot 5 is the waiter/vendor.
+  const regulars = { bar: [1, 'cowgirl'], bistro: [2, 'topete'], picnic: [2, 'roxo'] };
   const characterNames = [persona.id, 'playerwoman', 'playerman', 'jacketwoman', 'jacketman', 'formalman'];
+  const regular = regulars[venue.sceneVariant ?? venue.id] ?? regulars[venue.id];
+  if (regular) characterNames[regular[0]] = regular[1];
   const visitorModel = persona.id === 'bia' ? 'jacketwoman' : 'jacketman';
+  const modelledFaces = new Set(['cowgirl', 'roxo', 'topete']);
   const names = Object.fromEntries(['Caio', 'Rafa', 'Bia', 'Luiza', 'PlayerWoman', 'PlayerMan',
-    'JacketWoman', 'JacketMan', 'FormalMan'].map(name => [name.toLowerCase(), name]));
+    'JacketWoman', 'JacketMan', 'FormalMan', 'Cowgirl', 'Roxo', 'Topete'].map(name => [name.toLowerCase(), name]));
   const loaded = await Promise.all([...characterNames, visitorModel].map(key => load('Characters/' + names[key] + '.glb')));
+  // The teammate characters have modelled eyes/lips, so they intentionally get
+  // no procedural face overlay. This no-op keeps the shared face contract.
+  const createModelledFace = () => ({
+    group: null, mesh: null, parts: {}, anchors: {}, head: null, visible: false, params: {},
+    set() {}, reset() {}, update() {}, setVisible() {}, setIdleBlink() {},
+    metrics: () => ({ triangles: 0, vertices: 0, drawCalls: 0, headBone: null }), dispose() {}
+  });
   const makeActor = ({ scene, animations }, index) => {
     const actor = new THREE.Group();
     actor.name = 'Venue actor ' + index;
@@ -817,12 +902,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       picnic && index === 5 ? { seatTop: .04 } : undefined;
     // Animatable face: one draw call per character, driven by the shared
     // 18-parameter contract. It follows the Head bone and idles/blinks locally
-    // until the lip-sync engine writes params.
-    const face = createFaceRig(THREE, scene, {
-      persona: (characterNames[index] ?? visitorModel).toLowerCase()
+    // until the lip-sync engine writes params. The three modelled-face
+    // characters skip it so they never get a second face drawn over theirs.
+    const characterKey = characterNames[index] ?? visitorModel;
+    const face = modelledFaces.has(characterKey) ? createModelledFace() : createFaceRig(THREE, scene, {
+      persona: characterKey.toLowerCase()
     });
     face.set(NEUTRAL_FACE_PARAMS);
     return { actor, mixer, clips, bones, face, isWaiter: index === 5, seatPose: createSeatPose(THREE, actor, bones, seat),
+      walkSpeed: authoredWalkSpeed(characterKey),
       animation: createNpcAnimation(THREE, actor, bones) };
   };
   const actors = loaded.slice(0, characterNames.length).map(makeActor);
@@ -843,8 +931,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   } else {
     for (const [x, z, width, depth] of [[4.75,-5.8,2.45,.5],[-3,-4.75,1.65,.72],[2.6,-4.75,1.65,.72],
-      [-1.35,-4.35,.28,.28],[3.25,-2,.4,.4],[-4.7,-5.1,.4,.4],[5.8,-5.2,.4,.4],
-      [-5.30,-6.13,1.55,1.15]]) {
+      [.30,-4.85,1.7,.8],[-1.35,-4.35,.28,.28],[3.25,-2,.4,.4],[-4.7,-5.1,.4,.4],[5.8,-5.2,.4,.4],
+      [-5.55,-6.55,2.2,1.8]]) {
       npcSolids.push({ position: [x,.5,z], size: [width,1,depth] });
     }
   }
@@ -1177,6 +1265,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let lastWorldTint = -1;
   const grayTint = new THREE.Color();
   let lastCaption, lastGesture, lastSpoken;
+  let lastDuck = -1;
   let gestureStart = 0;
   let renderedTime = 0;
   const hitTarget = new THREE.Vector3();
@@ -1217,7 +1306,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // `?nobatch` keeps the original meshes for A/B profiling.
   const batchStaticScenery = typeof location === 'undefined' ||
     !new URLSearchParams(location.search).has('nobatch');
+  const parkWind = picnicPark?.wind ?? null;
   if (batchStaticScenery) {
+    // Park foliage sways in its vertex shader, so it merges like any other
+    // static scenery and costs one batch per wind material instead of 50
+    // per-pivot draw calls.
     batchStaticMeshes(THREE, architecture, { min: 4 });
     batchStaticMeshes(THREE, furnishings, { min: 4 });
   }
@@ -1274,7 +1367,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       prop.mesh.visible = false;
       world.removeBody(prop.body);
       crumbs.burst(mouth, color, forward);
-      audioCue('eat', mouth);
+      audioCue('eat', mouth, { objectId: prop.id });
       if (id.endsWith('left') || id.endsWith('right')) haptic(id.endsWith('left') ? 'left' : 'right', .35);
     }
   }
@@ -1366,6 +1459,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const worldDt = view.worldDelta ?? dt;
     npcClock ??= createNpcClocks(view.session.eventSeed);
     const t = view.time;
+    if (parkWind) updateParkWind(parkWind, t);
     const beat = view.beat;
     const eventVisual = beat?.definition.visual ?? beat?.definition.id;
     const eventState = eventCueState(beat, t);
@@ -1744,7 +1838,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         const target = prop.owner ? prop.pull : 0;
         prop.setPull(prop.edge, target, Math.min(1, dt * 12), prop.clothAnchor);
       }
-      if (prop.body.position.y < -.22 || Math.abs(prop.body.position.x) > 6 || prop.body.position.z > 2.2) resetProp(prop);
+      const at = prop.body.position;
+      const outside = picnic
+        ? at.x < PARK_RESET_BOUNDS.minX || at.x > PARK_RESET_BOUNDS.maxX ||
+          at.z < PARK_RESET_BOUNDS.minZ || at.z > PARK_RESET_BOUNDS.maxZ ||
+          at.y < PARK_RESET_BOUNDS.minY
+        : at.y < -.22 || Math.abs(at.x) > 6 || at.z > 2.2;
+      if (outside) resetProp(prop);
       prop.mesh.position.copy(prop.body.position);
       prop.mesh.quaternion.copy(prop.body.quaternion);
     }
@@ -1764,6 +1864,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     voice.tick(voiceBlocked);
     const voiceState = voice.state();
     music.tick(dt, { duck: voiceState.busy || voiceState.recording });
+    const duckLevel = voiceState.busy || voiceState.recording ? 1 : 0;
+    if (duckLevel !== lastDuck) { lastDuck = duckLevel; duckAudio(duckLevel); }
     const orderHint = menuState.held ? (
       voiceState.muted ? 'Microfone mudo · ative para ditar o pedido' :
         voiceState.unavailable ? 'Microfone indisponível neste navegador' :
@@ -2037,7 +2139,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       clip.reset().fadeIn(.16).play();
       character.active = clip;
     }
-    if (moving && clip) clip.setEffectiveTimeScale(THREE.MathUtils.clamp(displacement / Math.max(.01, dt * 1.28), .45, 1.40));
+    if (moving && clip) clip.setEffectiveTimeScale(
+      walkTimeScale(displacement / Math.max(.01, dt), character.walkSpeed));
     mixer.update(dt);
     if (sitting > 0) seatPose.apply(sitting);
   }
@@ -2163,7 +2266,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return state;
   }
 
-  function pickup(id, prop, point, rotation, distance, from = point, wrist = null) {
+  function pickup(id, prop, point, rotation, distance, from = point, wrist = null, {
+    adaptive = false, gripType = null, gripThickness = 0
+  } = {}) {
     if (!prop || prop.broken || prop.owner || holds.has(id) || prop === menuProp && menuReturning) return false;
     prop.owner = id;
     prop.releasedAt = null;
@@ -2172,13 +2277,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const side = id.endsWith('left') ? 'left' : 'right';
     const shape = prop.kind === 'plate' ? 'plate' : prop.kind === 'cup' || ['coffee-cup', 'beer-mug'].includes(prop.id) ? 'mug' :
       Math.min(...prop.size) < .05 ? 'pinch' : 'wrap';
-    const grip = (prop.grip_zones && authoredGrip(THREE, prop.body, prop.grip_zones, point, from, rotation, side)) ||
+    const grip = adaptive ? {
+      anchor: point.clone().sub(new THREE.Vector3().copy(prop.body.position))
+        .applyQuaternion(new THREE.Quaternion().copy(prop.body.quaternion).invert()),
+      position: point.clone(), orientation: rotation.clone(),
+      profile: GRIP_PROFILE[gripType] ?? 'wrap', zone: 'adaptive', type: gripType
+    } : (prop.grip_zones && authoredGrip(THREE, prop.body, prop.grip_zones, point, from, rotation, side)) ||
       (!prop.cloth && objectGrip(THREE, prop.body, shape, point, rotation, side));
-    const hold = { prop, offset, q, distance, grip, start: point.clone() };
+    const hold = { prop, offset, q, distance, grip, start: point.clone(), adaptive, gripType,
+      ...(adaptive ? createGraspHoldState(gripType, gripThickness) : {}) };
     // A tracked hand seats the prop in its grip, as in the bedroom: it turns
     // fully into the grip and slides at most a few centimetres toward the
     // real wrist, and the drawn hand snaps the rest.
-    if (wrist && grip && !distance && !prop.cloth && prop.id !== 'menu') {
+    if (!adaptive && wrist && grip && !distance && !prop.cloth && prop.id !== 'menu') {
       const seatQ = grip.orientation.clone().invert();
       const seatOffset = wrist.clone().sub(point).applyQuaternion(rotation.clone().invert())
         .sub(grip.position.clone().applyQuaternion(seatQ));
@@ -2255,13 +2366,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (basket?.lids.some(lid => lid === hit.object || lid.children.includes(hit.object))) {
         basket.open = !basket.open;
         basket.setOpen(Number(basket.open));
+        audioCue(basket.open ? 'basket_open' : 'basket_close', basket.mesh.position,
+          { objectId: 'picnic_basket' });
         return true;
       }
     }
     if (directPoint) {
       let nearest, best = Infinity;
       for (const prop of eligible) {
-        const distance = gripSurface(THREE, prop.body)(directPoint);
+        const distance = propDistance(prop, directPoint);
         if (distance >= best || distance >= .07) continue;
         best = distance;
         nearest = prop;
@@ -2353,9 +2466,74 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return props.filter(prop => !prop.broken && !prop.owner && !(prop === menuProp && menuReturning));
   }
 
+  function propDistance(prop, point) {
+    if (prop.grasp) {
+      prop.grasp.setPose(prop.body.position, prop.body.quaternion);
+      return prop.grasp.distance(point);
+    }
+    prop.colliderSurface ??= gripSurface(THREE, prop.body);
+    return prop.colliderSurface(point);
+  }
+
   function grabCandidates(point, radius = .10) {
-    return grabbable().map(prop => ({ prop, distance: gripSurface(THREE, prop.body)(point) }))
+    return grabbable().map(prop => ({ prop, distance: propDistance(prop, point) }))
       .filter(item => item.distance < radius).sort((a, b) => a.distance - b.distance).map(item => item.prop);
+  }
+
+  const adaptiveEval = { point: new THREE.Vector3(), normal: new THREE.Vector3() };
+
+  // Score the tracked hand against every nearby grabbable prop. Used for both
+  // a precision pinch and a closed-hand wrap; the contact scorer decides.
+  function adaptiveTarget(sample, types = null) {
+    let best = null;
+    let bestScore = 0;
+    for (const prop of grabbable()) {
+      if (!prop.grasp || !prop.body) continue;
+      if (prop.body.position.distanceTo(sample.palm) > GRASP.broadPhase + prop.body.boundingRadius) continue;
+      prop.grasp.setPose(prop.body.position, prop.body.quaternion);
+      sample.proxy = prop.grasp;
+      evaluateGrips(sample, adaptiveEval);
+      if (!adaptiveEval.contact || !adaptiveEval.type) continue;
+      if (types && !types.includes(adaptiveEval.type)) continue;
+      if (adaptiveEval.score <= bestScore) continue;
+      bestScore = adaptiveEval.score;
+      best = { prop, type: adaptiveEval.type, profile: adaptiveEval.profile, score: adaptiveEval.score,
+        thickness: adaptiveEval.thickness, gap: adaptiveEval.gap, point: adaptiveEval.point.clone() };
+    }
+    sample.proxy = null;
+    return best;
+  }
+
+  function grabAdaptive(id, sample, from, wrist = null, hit = null) {
+    if (holds.has(id)) return false;
+    hit ??= adaptiveTarget(sample);
+    if (!hit) return false;
+    return pickup(id, hit.prop, hit.point, sample.orientation, 0, from, wrist,
+      { adaptive: true, gripType: hit.type, gripThickness: hit.thickness });
+  }
+
+  function updateGrasp(id, sample) {
+    const hold = holds.get(id);
+    if (!hold?.adaptive || !hold.prop.grasp) return null;
+    hold.prop.grasp.setPose(hold.prop.body.position, hold.prop.body.quaternion);
+    sample.proxy = hold.prop.grasp;
+    const result = updateGraspHold(hold, sample);
+    sample.proxy = null;
+    if (result.switched) {
+      hold.gripType = result.switched;
+      hold.grip.profile = result.profile;
+    }
+    return result;
+  }
+
+  function setGripMode(id, mode) {
+    const hold = holds.get(id);
+    if (!hold?.adaptive || !mode) return;
+    const state = createGraspHoldState(mode, hold.thickness);
+    hold.gripType = mode;
+    hold.mode = state.mode;
+    hold.profile = state.profile;
+    hold.grip.profile = GRIP_PROFILE[mode] ?? hold.grip.profile;
   }
 
   function nearestGrabbable(point, radius = .10) {
@@ -2421,8 +2599,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (held.prop.cloth) return;
     held.prop.releasedAt = throwIt ? current?.time : null;
     held.prop.npcImpactUntil = throwIt ? world.time + 2 : 0;
-    releaseDynamic(held.prop.body);
-    if (throwIt && held.speed) held.prop.body.velocity.set(held.speed.x, held.speed.y, held.speed.z);
+    // Placing an object down must not inherit the kinematic hand-drive
+    // velocity; only a real throw carries it (and is still clamped).
+    releaseProp(held.prop.body, { throwIt, velocity: held.speed });
   }
 
   function beginSwipe(id, ray) {
@@ -2482,12 +2661,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     skillConfirm: () => physicalScene.confirm(), skillHelp: () => physicalScene.showTutorial(),
     skillPlaying: () => physicalScene.state()?.stage === 'playing',
     cancelInteraction: () => physicalScene.cancel(), isInteracting: () => Boolean(physicalScene.state()),
-    nearestGrabbable, grabNear,
+    nearestGrabbable, grabNear, grabAdaptive, adaptiveTarget, updateGrasp, setGripMode,
     holding: id => Boolean(holds.get(id) && !holds.get(id).distance),
     heldPose(id, pose) {
       const hold = holds.get(id);
       if (!hold || hold.distance) return pose;
       const { prop, grip } = hold;
+      // Adaptive tracked holds keep the real wrist and the object's contact
+      // transform; the avatar curls to the visual proxy without snapping.
+      if (hold.adaptive) {
+        prop.grasp?.setPose(prop.body.position, prop.body.quaternion);
+        return { ...pose, heldBody: prop.body, preset: grip?.profile,
+          heldProxy: prop.grasp, gripType: hold.gripType };
+      }
       const held = heldGripPose(THREE, prop.body, prop.cloth ? prop.displaceGrip(grip) : grip, pose);
       // A bare hand drawn as holding keeps the grip shape at its own wrist
       // when the prop is beyond the snap reach.

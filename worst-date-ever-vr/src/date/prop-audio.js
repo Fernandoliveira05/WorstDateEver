@@ -10,19 +10,21 @@ const voices = {
 };
 const noiseBuffers = new WeakMap();
 
-export function playPropSound(context, offset, { speed, material, surface, echo, reduced }, breaking) {
+export function playPropSound(context, offset, { speed, material, surface, echo, reduced,
+  output = context.destination, volume = 1, damp, lowpass }, breaking) {
   const voice = voices[material] ?? voices.wood;
   const base = context.currentTime;
   const distance = offset.length();
   const soft = surface === 'cloth' || surface === 'grass';
-  const volume = voice.level * Math.min(1, .18 + speed * .13) / (1 + distance * .6) *
-    (reduced ? .66 : 1) * (soft && !breaking ? .51 : 1);
+  const surfaceDamp = breaking ? 0 : (damp ?? (soft ? .49 : 0));
+  const level = voice.level * Math.min(1, .18 + speed * .13) / (1 + distance * .6) *
+    (reduced ? .66 : 1) * (1 - surfaceDamp) * volume;
   const pan = context.createStereoPanner();
   pan.pan.value = Math.max(-1, Math.min(1, offset.x / Math.max(distance, .15)));
-  pan.connect(context.destination);
+  pan.connect(output);
   const filter = context.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.value = soft ? 1700 : reduced ? 5200 : 10000;
+  filter.frequency.value = lowpass ?? (soft ? 1700 : reduced ? 5200 : 10000);
   filter.connect(pan);
   let delay, wet;
   if (echo) {

@@ -78,6 +78,26 @@ export function makeKinematic(body) {
   body.aabbNeedsUpdate = true;
 }
 
+/**
+ * Hand-off from a kinematic hand to a dynamic prop.
+ *
+ * A throw keeps the hand's linear velocity (clamped). A non-throw release is a
+ * placement, not an impact: the residual velocity of the hand drive must not
+ * become a 5 m/s collision against the counter. Zero both velocities first so
+ * `releaseDynamic` has nothing to carry over.
+ */
+export function releaseProp(body, {
+  throwIt = false, velocity = null, maxLinearSpeed = 6, maxAngularSpeed = 20
+} = {}) {
+  if (!throwIt) {
+    body.velocity.setZero();
+    body.angularVelocity.setZero();
+  } else if (velocity) {
+    body.velocity.set(velocity.x, velocity.y, velocity.z);
+  }
+  releaseDynamic(body, { maxLinearSpeed, maxAngularSpeed });
+}
+
 export function releaseDynamic(body, { maxLinearSpeed = 6, maxAngularSpeed = 20 } = {}) {
   body.type = CANNON.Body.DYNAMIC;
   body.mass = body.userData?.dynamicMass ?? 0.25;

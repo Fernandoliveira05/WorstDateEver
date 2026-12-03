@@ -1,8 +1,9 @@
 import * as CANNON from 'cannon-es';
-import { createPhysicsWorld, driveHeldBody, releaseDynamic } from './physics-world.mjs';
+import { createPhysicsWorld, driveHeldBody, releaseDynamic, releaseProp } from './physics-world.mjs';
 import { softMaterial } from './bedroom-soft-materials.js';
 import { createSolidContact } from './bedroom-solid-contact.js';
 import { authoredGrip, objectGrip, gripSurface, twoHandPose } from './grip-pose.mjs';
+import { GRIP_PROFILE, createGraspProxy } from './grasp.mjs';
 import { createPullCord } from './bedroom-cord.js';
 import { buildKeyboard } from './bedroom-keyboard.js';
 import { extractFurniture } from './bedroom-furniture.js';
@@ -185,6 +186,17 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         prop.body.updateMassProperties();
       }
     }
+    // The visual grasp proxy is measured from the real model geometry and
+    // cached in body-local space. It is what tracked fingertips are tested
+    // against, while the collider stays responsible for physics.
+    prop.colliderSurface = gripSurface(THREE, prop.body);
+    prop.grasp = createGraspProxy(object, pose, {
+      id: def.id,
+      category: def.graspCategory ?? null,
+      shapes: def.shapes,
+      gripZones: def.gripZones,
+      hasHandle: Boolean(def.gripZones?.some(zone => zone.finger_pose === 'handle_hook'))
+    });
     if (!prop.active) {
       world.removeBody(prop.body);
       object.visible = false;
@@ -473,7 +485,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       .sub(hold.point).applyQuaternion(inverse);
   }
 
-  function grab(id, location, orientation, prop, { contact = location, from = location, remote = false, wrist = null } = {}) {
+  function grab(id, location, orientation, prop, {
+    contact = location, from = location, remote = false, wrist = null,
+    adaptive = false, gripType = null
+  } = {}) {
     if (!prop?.active || hand.has(id) || prop.soft?.held || !outsideDrawer(prop, from)) return false;
     const kind = gripKind(prop);
     const other = prop.held && !remote && otherHand(prop, id);
@@ -489,10 +504,20 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(basis);
       basis.premultiply(new THREE.Quaternion().setFromUnitVectors(forward, facing.clone().negate()));
     }
-    const grip = (prop.def.gripZones && authoredGrip(THREE, prop.body, prop.def.gripZones,
+    // Adaptive tracked grabs keep the object where it was in the hand; the
+    // authored zones are only used for controller/non-adaptive holds.
+    const grip = adaptive ? {
+      anchor: contact.clone().sub(pos).applyQuaternion(rot.clone().invert()),
+      position: location.clone(),
+      orientation: orientation.clone(),
+      profile: GRIP_PROFILE[gripType] ?? 'wrap',
+      zone: 'adaptive',
+      type: gripType
+    } : (prop.def.gripZones && authoredGrip(THREE, prop.body, prop.def.gripZones,
       anchorProbe, from, basis, side, Boolean(other))) ?? objectGrip(THREE, prop.body, kind, anchorProbe, basis, side);
     const held = { id, prop, start: location.clone(), point: location.clone(), orientation: orientation.clone(),
-      offset: pos.clone().sub(location).applyQuaternion(orient), rotation: orient.clone().multiply(rot), grip, remote };
+      offset: pos.clone().sub(location).applyQuaternion(orient), rotation: orient.clone().multiply(rot), grip, remote,
+      adaptive, gripType };
     if (other) {
       if (other.grip.anchor.distanceToSquared(grip.anchor) < .09 ** 2 || other.point.distanceToSquared(location) < .08 ** 2)
         return false;
@@ -504,7 +529,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       hand.set(id, held);
       return true;
     }
-    if (!prop.pull && prop.def.id !== data.phone.id) {
+    if (!adaptive && !prop.pull && prop.def.id !== data.phone.id) {
       if (wrist && !remote && !prop.soft) {
         // A tracked hand seats the prop in its authored grip: the prop turns
         // and slides until the grip's wrist pose lands on the real wrist, so
@@ -545,6 +570,14 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const held = hand.get(id);
     if (!held || held.remote) return pose;
     const { prop, grip } = held;
+    // An adaptive tracked hold keeps the hand at its real wrist and the object
+    // at the relative transform it had at contact; the avatar curls around
+    // the visual proxy instead of snapping to an authored wrist pose.
+    if (held.adaptive) {
+      prop.grasp?.setPose(prop.body.position, prop.body.quaternion);
+      return { ...pose, heldBody: prop.body, preset: grip.profile,
+        heldProxy: prop.grasp, gripType: held.gripType };
+    }
     const rotation = new THREE.Quaternion().copy(prop.body.quaternion);
     const position = new THREE.Vector3().copy(prop.body.position);
     if (prop.def.id === data.phone.id && held.fixedOrientation) {
@@ -573,11 +606,22 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     return held.grip.anchor.clone().applyQuaternion(new THREE.Quaternion().copy(body.quaternion)).add(body.position);
   }
 
-  function updateGrab(id, point, orientation) {
+  function updateGrab(id, point, orientation, mode = null) {
     const held = hand.get(id);
     if (!held) return;
     held.point.copy(point);
     held.orientation.copy(orientation);
+    if (held.adaptive && mode && mode !== held.gripType) {
+      held.gripType = mode;
+      held.grip.profile = GRIP_PROFILE[mode] ?? held.grip.profile;
+    }
+  }
+
+  function setGripMode(id, mode) {
+    const held = hand.get(id);
+    if (!held?.adaptive || !mode) return;
+    held.gripType = mode;
+    held.grip.profile = GRIP_PROFILE[mode] ?? held.grip.profile;
   }
 
   function fixGrip(id, position, orientation, basis) {
@@ -603,9 +647,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     prop.held = false;
     if (prop.pull) return true;
-    const velocity = throwObject ? prop.throw.clone() : new CANNON.Vec3();
-    prop.body.velocity.copy(velocity);
-    releaseDynamic(prop.body, { maxLinearSpeed: 5.5 });
+    // A placement release zeroes the hand-drive velocity and spin; only a real
+    // throw carries prop.throw. Without this, a gently placed glass could
+    // inherit a several-m/s kinematic residual and shatter on the desk.
+    releaseProp(prop.body, { throwIt: throwObject, velocity: prop.throw, maxLinearSpeed: 5.5 });
     if (prop.soft) {
       prop.soft.held = false;
       for (const member of prop.soft.parts) member.body.allowSleep = true;
@@ -1113,7 +1158,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     let best, distance = radius;
     for (const prop of props.values()) {
       if (!prop.active || (prop.held && !otherHand(prop, id)) || prop.soft?.held || !prop.object.visible) continue;
-      const surface = gripSurface(THREE, prop.body);
+      // Probe the real visual surface when it is available; the collider is
+      // only a fallback for objects without geometry.
+      if (prop.grasp) prop.grasp.setPose(prop.body.position, prop.body.quaternion);
+      const surface = prop.grasp ? prop.grasp.distance : (prop.colliderSurface ?? gripSurface(THREE, prop.body));
       // A palm probe measures the gap at the palm itself. The old pinch probe
       // combined the fingertip and palm gaps, which would let a fingertip pick
       // a prop that the palm is not actually covering.
@@ -1134,5 +1182,5 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     return best;
   }
 
-  return { world, props, trays, fragments, hand, tick, grab, updateGrab, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard };
+  return { world, props, trays, fragments, hand, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard };
 }

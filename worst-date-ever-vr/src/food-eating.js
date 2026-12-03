@@ -219,15 +219,15 @@ function noiseBuffer(context) {
  * Bite and chew sound: a loud crunch, then a few softer chews with a low,
  * mouth-closed thump under each.
  */
-export function playEatSound(context, offset, { reduced = false } = {}) {
+export function playEatSound(context, offset, { reduced = false, output = context.destination, volume = 1 } = {}) {
   if (!context || context.state !== 'running') return;
   const base = context.currentTime + .005;
   const distance = offset.length();
   const pan = context.createStereoPanner();
   pan.pan.value = Math.max(-.6, Math.min(.6, offset.x / Math.max(distance, .15)));
   const bus = context.createGain();
-  bus.gain.value = (reduced ? .5 : 1) / (1 + distance * .5);
-  bus.connect(pan).connect(context.destination);
+  bus.gain.value = (reduced ? .5 : 1) / (1 + distance * .5) * volume;
+  bus.connect(pan).connect(output);
   const nodes = [bus, pan];
   const chews = [[0, .30, 2300, 1], [.19, .16, 1500, .8], [.38, .14, 1250, .8], [.58, .11, 1050, .75], [.79, .08, 900, .7]];
   for (const [delay, level, center, length] of chews) {

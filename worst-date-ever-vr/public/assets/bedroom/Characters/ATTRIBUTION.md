@@ -17,6 +17,10 @@ The Unity copies use softened surface normals and matte material settings.
 | FormalWoman.glb | [Suit](https://poly.pizza/m/sOUciDsoVV) |
 | FormalMan.glb | [Business Man](https://poly.pizza/m/JFrLIKqvCH) |
 
+## Teammate-modelled characters
+
+`Cowgirl.glb`, `Roxo.glb` and `Topete.glb` were modelled and rigged by teammate Isadora Gatto for the project. Their source `.blend` files live in `assets/characters-src/`, and `tools/build-new-characters.py` adapts them to the shared character pipeline (Quaternius bone names, `Walk` / `Idle` clips, relaxed idle pose).
+
 ## Corridor creature
 
 `CorridorCreature.glb` is adapted from Grab3D's [Horror Monster](https://grab3d.com/models/creatures/horror-monster/).
