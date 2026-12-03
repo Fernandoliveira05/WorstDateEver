@@ -75,6 +75,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return found;
   })();
   const previousCameraFar = perspectiveCamera?.far;
+  // Park grade: Isa's Eevee render uses AgX Punchy, which sits darker in the
+  // midtones than ACES at exposure 1. Lower exposure while the park is up so
+  // the vertex palette keeps its deep greens; restored on dispose.
+  const parkGrade = (() => {
+    if (!picnic) return null;
+    const renderer = camera?.el?.sceneEl?.renderer;
+    if (!renderer) return null;
+    const exposure = renderer.toneMappingExposure;
+    renderer.toneMappingExposure = .68;
+    return () => { renderer.toneMappingExposure = exposure; };
+  })();
   const theme = themes[venue.sceneVariant] ?? themes[venue.id];
   const brand = venueBrands[venue.id];
   const floorSurface = picnic ? 'grass' : venue.id === 'bistro' ? 'tile' : 'wood';
@@ -199,8 +210,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       soundMaterial: collider.material ?? 'wood' };
   };
 
+  // Park: match Isa's Eevee render (low warm sun, AgX Punchy). A weak cool sky
+  // fill keeps the faceted canopies' shaded sides dark; see parkGrade below.
   const atmosphere = picnic
-    ? { sky: 0xd6d4e8, ground: 0x6d7d51, hemi: 1.45, key: 0xffd9ae, keyIntensity: 1.95, lamp: 0xffe3b4, pendant: 0 }
+    ? { sky: 0xc9cdea, ground: 0x46502c, hemi: .45, key: 0xffa860, keyIntensity: 4.4, lamp: 0xffe3b4, pendant: 0 }
     : venue.id === 'sushi'
       ? { sky: 0xffd9a5, ground: 0x5b3a2d, hemi: 1.55, key: 0xffbe78, keyIntensity: 1.8, lamp: 0xffb45d, pendant: 1.35 }
       : venue.id === 'bistro'
@@ -219,6 +232,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     light.position.set(-6.8, 5.6, 3.2);
     light.target.position.set(-4.0, .8, 1.28);
     Object.assign(light.shadow.camera, { left: -2.9, right: 2.9, top: 2.9, bottom: -2.8, near: .5, far: 16 });
+  }
+  if (picnic) {
+    // Isa's sun (Sol_Luz): ~22 degrees up, from +x and behind the player.
+    light.position.set(6.1, 3.0, 4.0);
+    light.target.position.set(0, 0, -.5);
+    Object.assign(light.shadow.camera, { left: -3.4, right: 3.4, top: 3.0, bottom: -3.0, near: .5, far: 16 });
   }
   light.shadow.mapSize.set(512, 512);
   light.shadow.normalBias = .026;
@@ -2880,6 +2899,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     seatHeight: bistroScene ? 1.24 : picnic ? .96 : 1.43,
     player: new THREE.Vector3(...seats.player_seat.position),
     dispose() {
+      parkGrade?.();
       if (picnic && previousCameraFar != null && perspectiveCamera) {
         perspectiveCamera.far = previousCameraFar;
         perspectiveCamera.updateProjectionMatrix();
