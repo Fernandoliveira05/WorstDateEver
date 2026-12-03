@@ -99,3 +99,32 @@ test('batching keeps groups below the minimum untouched', () => {
   assert.equal(result.merged, 0);
   assert.equal(root.children.length, 2);
 });
+
+// Regression: meshopt/quantized GLBs store positions as normalized Int16.
+// Baking world matrices into those arrays shredded the picnic props.
+test('batching keeps quantized and mirrored geometry intact', () => {
+  const root = new THREE.Group();
+  const material = new THREE.MeshBasicMaterial();
+  for (let i = 0; i < 4; i++) {
+    const geometry = new THREE.BufferGeometry();
+    const position = new THREE.BufferAttribute(new Int16Array([0, 0, 0, 32767, 0, 0, 0, 32767, 0]), 3, true);
+    geometry.setAttribute('position', position);
+    geometry.setIndex([0, 1, 2]);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(i * 2, 0, 0);
+    mesh.scale.set(i === 3 ? -.5 : .5, .5, .5);
+    root.add(mesh);
+  }
+  batchStaticMeshes(THREE, root, { min: 4 });
+  const batched = root.children.find(child => child.name.startsWith('Batched'));
+  assert.ok(batched);
+  const p = batched.geometry.attributes.position;
+  assert.ok(p.array instanceof Float32Array);
+  // second mesh: vertex 1 sits at x = 2 + .5
+  assert.ok(Math.abs(p.getX(4) - 2.5) < 1e-3, 'x ' + p.getX(4));
+  // mirrored mesh keeps a front-facing (counter-clockwise) triangle
+  const index = batched.geometry.index.array;
+  const [a, b, c] = [index[9], index[10], index[11]].map(k => new THREE.Vector3().fromBufferAttribute(p, k));
+  const normal = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
+  assert.ok(normal.z > 0);
+});

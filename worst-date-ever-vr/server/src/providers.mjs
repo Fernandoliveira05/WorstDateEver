@@ -107,19 +107,63 @@ export function createOpenAIProviders(env = process.env) {
   };
 }
 
+/**
+ * ElevenLabs Scribe speech-to-text, used as a fallback transcriber. Returns
+ * null when no ElevenLabs key is configured.
+ */
+export function elevenLabsTranscriber(env = process.env, fetchImpl = fetch) {
+  const key = env.ELEVENLABS_API_KEY?.trim();
+  if (!key) return null;
+  return async ({ pcm, sampleRate, signal }) => {
+    const form = new FormData();
+    form.set('model_id', env.ELEVENLABS_STT_MODEL?.trim() || 'scribe_v2');
+    form.set('language_code', 'por');
+    form.set('tag_audio_events', 'false');
+    form.set('file', new Blob([wav(pcm, sampleRate)], { type: 'audio/wav' }), 'turn.wav');
+    const response = await fetchImpl('https://api.elevenlabs.io/v1/speech-to-text', {
+      method: 'POST', headers: { 'xi-api-key': key }, body: form, signal
+    });
+    if (!response.ok) throw new Error('ElevenLabs transcription failed with HTTP ' + response.status);
+    return (await response.json())?.text ?? '';
+  };
+}
+
+/**
+ * Tries the primary transcriber and falls back when it errors (rate limit,
+ * outage). A single Gemini 429 used to drop the whole
+ * turn, so the date simply never answered.
+ */
+export function withTranscriptionFallback(primary, fallback, log = console.warn) {
+  if (!fallback) return primary;
+  return async args => {
+    try {
+      // An empty transcript is a real answer (noise), not a failure.
+      return await primary(args);
+    } catch (error) {
+      if (args.signal?.aborted) throw error;
+      log('Primary transcription failed, using fallback:', error.message);
+    }
+    return fallback(args);
+  };
+}
+
 export function createGeminiProviders(env = process.env) {
   if (!env.GEMINI_API_KEY || !env.DATE_GEMINI_DIALOGUE_MODEL || !env.DATE_GEMINI_STT_MODEL) return null;
+  const gemini = async ({ pcm, sampleRate, signal }) => {
+    const body = await geminiRequest(env, env.DATE_GEMINI_STT_MODEL, {
+      contents: [{ role: 'user', parts: [
+        { text: 'Transcreva exatamente esta fala em português do Brasil. Retorne somente a transcrição, sem comentários.' },
+        { inlineData: { mimeType: 'audio/wav', data: wav(pcm, sampleRate).toString('base64') } }
+      ] }],
+      generationConfig: { temperature: 0, maxOutputTokens: 300 }
+    }, signal);
+    return geminiText(body);
+  };
+  // ElevenLabs Scribe (~0.3 s, no shared per-minute quota) leads when a key is
+  // configured; Gemini covers it. Gemini alone 429'd and dropped turns.
+  const scribe = elevenLabsTranscriber(env);
   return {
-    async transcribe({ pcm, sampleRate, signal }) {
-      const body = await geminiRequest(env, env.DATE_GEMINI_STT_MODEL, {
-        contents: [{ role: 'user', parts: [
-          { text: 'Transcreva exatamente esta fala em português do Brasil. Retorne somente a transcrição, sem comentários.' },
-          { inlineData: { mimeType: 'audio/wav', data: wav(pcm, sampleRate).toString('base64') } }
-        ] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 300 }
-      }, signal);
-      return geminiText(body);
-    },
+    transcribe: scribe ? withTranscriptionFallback(scribe, gemini) : gemini,
     async reply({ persona, venue, text, initiative, candyContext, history, eventDecisions = [], memory, relationship, eventSummary, event,
       validEventSuggestions, world, signal }) {
       const request = {

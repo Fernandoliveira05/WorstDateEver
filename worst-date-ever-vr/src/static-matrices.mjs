@@ -45,10 +45,55 @@ export function freezeStaticTransforms(root, { dynamic = [], includeRoot = false
   return { frozen, skipped };
 }
 
+/**
+ * A float, non-interleaved copy of `geometry`. GLBs packed with meshopt /
+ * KHR_mesh_quantization store positions, normals and UVs as normalized
+ * integers (often interleaved); applyMatrix4 writes metres back into those
+ * integer arrays, which shredded the picnic props into shards. Reading through
+ * getX/Y/Z/W denormalizes, so the copy holds real values.
+ */
+function floatGeometry(THREE, geometry) {
+  const copy = new THREE.BufferGeometry();
+  for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    const size = attribute.itemSize;
+    const array = new Float32Array(attribute.count * size);
+    const read = ['getX', 'getY', 'getZ', 'getW'];
+    for (let i = 0; i < attribute.count; i++) {
+      for (let k = 0; k < size; k++) array[i * size + k] = attribute[read[k]](i);
+    }
+    copy.setAttribute(name, new THREE.BufferAttribute(array, size));
+  }
+  if (geometry.index) copy.setIndex(Array.from(geometry.index.array.subarray?.(0, geometry.index.count) ?? geometry.index.array));
+  for (const group of geometry.groups) copy.addGroup(group.start, group.count, group.materialIndex);
+  return copy;
+}
+
+/** Mirrored meshes rely on three flipping the front face; baked copies must flip their winding. */
+function flipWinding(geometry) {
+  if (geometry.index) {
+    const index = geometry.index.array;
+    for (let i = 0; i + 2 < index.length; i += 3) {
+      const swap = index[i + 1]; index[i + 1] = index[i + 2]; index[i + 2] = swap;
+    }
+    geometry.index.needsUpdate = true;
+    return;
+  }
+  for (const attribute of Object.values(geometry.attributes)) {
+    const size = attribute.itemSize, array = attribute.array;
+    for (let i = 0; i + 2 < attribute.count; i += 3) {
+      for (let k = 0; k < size; k++) {
+        const a = (i + 1) * size + k, b = (i + 2) * size + k;
+        const swap = array[a]; array[a] = array[b]; array[b] = swap;
+      }
+    }
+    attribute.needsUpdate = true;
+  }
+}
+
 function geometrySignature(geometry) {
   const attributes = Object.keys(geometry.attributes ?? {}).sort().map(name => {
     const attribute = geometry.attributes[name];
-    return `${name}:${attribute.itemSize}:${attribute.normalized ? 1 : 0}`;
+    return `${name}:${attribute.itemSize}`;
   });
   return `${geometry.index ? 'indexed' : 'raw'}|${attributes.join(',')}`;
 }
@@ -100,7 +145,9 @@ export function batchStaticMeshes(THREE, root, { min = 4, exclude = null, merge 
     for (const mesh of list) {
       // World transform relative to the batching root.
       matrix.multiplyMatrices(inverseRoot, mesh.matrixWorld);
-      copies.push(mesh.geometry.clone().applyMatrix4(matrix));
+      const copy = floatGeometry(THREE, mesh.geometry).applyMatrix4(matrix);
+      if (matrix.determinant() < 0) flipWinding(copy);
+      copies.push(copy);
       if (mesh.receiveShadow) receiveShadow = true;
     }
     let geometry;

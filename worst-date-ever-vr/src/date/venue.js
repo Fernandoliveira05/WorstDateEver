@@ -38,6 +38,8 @@ import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mj
 import { selectNearestLights } from '../render-budget.mjs';
 import { EAT, EDIBLE_PROPS, createCrumbBurst, createMouthTimer, medianColor, mouthPoint } from '../food-eating.js';
 
+const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu']);
+
 const hudFont = '"WDE DM Sans", "Avenir Next", Arial, sans-serif';
 let hudFontReady;
 function loadHudFont() {
@@ -2450,7 +2452,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           need: observed.userData.need.need, level: Math.round(observed.userData.need.level * 100),
           remaining: Math.max(0, Math.min(90, Math.ceil(observed.userData.need.remaining))) };
       }),
-      held: props.filter(prop => prop.owner).map(prop => prop.id),
+      // The voice contract only knows these ids; any other held prop (food,
+      // picnic items) made the server reject the whole turn, so the date
+      // simply never answered.
+      held: [...new Set(props.filter(prop => prop.owner && VOICE_HELD_IDS.has(prop.id)).map(prop => prop.id))].slice(0, 3),
       menu: { page: menuState.page, held: menuState.held,
         waiterNearby: Boolean(tableService && ['ready','presenting'].includes(tableService.phase)) }
     };

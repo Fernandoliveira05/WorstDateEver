@@ -104,10 +104,12 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
     const now = Date.now();
     for (const [key, entry] of rate) if (now >= entry.until) rate.delete(key);
     for (const [key, session] of sessions) if (!session.socket && now >= session.until) sessions.delete(key);
-    const address = req.socket.remoteAddress;
+    // Behind ngrok + the Vite proxy every player shares one socket address,
+    // so the per-address budget must use the forwarded client address.
+    const address = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? 'anon').split(',')[0].trim();
     const attempt = rate.get(address) ?? { count: 0, until: now + 60000 };
     rate.set(address, attempt);
-    if (++attempt.count > 18 || sessions.size >= maxConnections) { respond(res, 429, { error: 'limit' }); return; }
+    if (++attempt.count > 30 || sessions.size >= maxConnections) { respond(res, 429, { error: 'limit' }); return; }
     let body = '';
     try {
       for await (const chunk of req) {
