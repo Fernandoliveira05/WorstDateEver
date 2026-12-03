@@ -7,6 +7,9 @@ import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
 import { npcStep, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
+import { createFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
+import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
+import { neutralFace } from '../face/face-params.mjs';
 import { createSeatPose } from './seat-ik.js';
 import * as CANNON from 'cannon-es';
 import { fitCharacter } from '../bedroom-scenery.js';
@@ -810,7 +813,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const bones = Object.fromEntries(collectBones(scene).map(bone => [bone.name.replaceAll(/[^a-zA-Z0-9]/g, ''), bone]));
     const seat = picnic && index === 0 ? { seatTop: .16, floorSeat: true } :
       picnic && index === 5 ? { seatTop: .04 } : undefined;
-    return { actor, mixer, clips, bones, isWaiter: index === 5, seatPose: createSeatPose(THREE, actor, bones, seat),
+    // Animatable face: one draw call per character, driven by the shared
+    // 18-parameter contract. It follows the Head bone and idles/blinks locally
+    // until the lip-sync engine writes params.
+    const face = createFaceRig(THREE, scene, {
+      persona: (characterNames[index] ?? visitorModel).toLowerCase()
+    });
+    face.set(NEUTRAL_FACE_PARAMS);
+    return { actor, mixer, clips, bones, face, isWaiter: index === 5, seatPose: createSeatPose(THREE, actor, bones, seat),
       animation: createNpcAnimation(THREE, actor, bones) };
   };
   const actors = loaded.slice(0, characterNames.length).map(makeActor);
@@ -819,6 +829,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   eventVisitor.actor.name = 'Event visitor for ' + persona.id;
   eventVisitor.actor.visible = false;
   const movingActors = [...actors, eventVisitor];
+  // Hook for the lip-sync engine / orchestration: faces.get('bia') etc.
+  const faces = new Map();
+  for (let index = 0; index < actors.length; index++) faces.set(characterNames[index], actors[index].face);
+  faces.set('visitor', eventVisitor.face);
   const npcSolids = solids.filter(({ size, position }) => position[1] + size[1] / 2 > .30);
   if (!picnic) {
     for (const seat of [seats.spare_1, seats.spare_2]) {
@@ -1277,6 +1291,67 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     world.addBody(prop.body);
   }
 
+  const faceTarget = new THREE.Vector3();
+  const faceHead = new THREE.Vector3();
+  const FACE_RANGE = 6;
+  // Cheap per-frame face pass: idle blink + gaze, hidden beyond 6 m. The
+  // lip-sync engine can keep writing params through faces.get(key).set(...)
+  // without touching this loop.
+  function updateFaces(dt) {
+    if (viewerPosition) faceTarget.copy(viewerPosition());
+    else if (camera) camera.getWorldPosition(faceTarget);
+    else faceTarget.set(0, 0, 0);
+    for (const character of movingActors) {
+      const rig = character.face;
+      if (!rig) continue;
+      if (!character.actor.visible) { rig.setVisible(false); continue; }
+      const head = character.bones.Head;
+      if (!head) { rig.setVisible(false); continue; }
+      head.getWorldPosition(faceHead);
+      const near = faceHead.distanceToSquared(faceTarget) <= FACE_RANGE * FACE_RANGE;
+      rig.setVisible(near);
+      if (!near) continue;
+      if (character === date) rig.set(dateFace());
+      rig.update(dt, { lookAt: faceTarget });
+    }
+  }
+
+  // The date's face: JALI lip sync for the line being spoken (timed by the
+  // ElevenLabs character alignment when present, estimated otherwise, jaw
+  // driven by the live voice level) plus the current gesture's expression.
+  // Blinking stays with the rig's idle blinker.
+  const faceParams = neutralFace();
+  const lipRelease = neutralFace();
+  let lipTrack = null, lipKey = '', releaseAt = 0;
+  function dateFace() {
+    for (const key in faceParams) faceParams[key] = 0;
+    const line = speech.current?.();
+    if (line?.text) {
+      // Duration is part of the key: lines without alignment are estimated
+      // until the audio reports its length, then re-timed once.
+      const duration = Number.isFinite(line.duration) && line.duration > 0 ? line.duration : undefined;
+      const key = line.text + '|' + (line.alignment ? line.alignment.characters.length : 0) +
+        '|' + (duration ? duration.toFixed(1) : '-');
+      if (key !== lipKey) {
+        lipKey = key;
+        lipTrack = createJaliTrack(line.text, line.alignment, { duration });
+      }
+      lipTrack.sample(line.time ?? 0, faceParams, { level: speech.level?.() ?? .6 });
+      Object.assign(lipRelease, faceParams);
+      releaseAt = renderedTime;
+    } else if (lipTrack) {
+      // Let the last pose relax to neutral (~150 ms) instead of snapping shut.
+      const keep = Math.exp(-(renderedTime - releaseAt) / .15);
+      for (const key in faceParams) faceParams[key] = lipRelease[key] * keep;
+      if (keep < .01) { lipTrack = null; lipKey = ''; }
+    }
+    if (lastGesture && lastGesture !== 'none') {
+      const age = renderedTime - gestureStart;
+      emotionLayer(lastGesture, Math.min(1, age / .25) * Math.max(0, 1 - Math.max(0, age - 2.2) / .8), faceParams);
+    }
+    return faceParams;
+  }
+
   function tick(dt, view) {
     if (!musicStarted) {
       musicStarted = true;
@@ -1675,6 +1750,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     crumbs.tick(dt);
     physicalScene.tick(dt, view);
     npcPhysics.commit(worldDt);
+    updateFaces(worldDt);
     candyGlimpseAllowed = !qteActive && !physicalScene.state() &&
       !(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
     candyEffects.tick(dt);
@@ -2392,7 +2468,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
-  return { group, tick, press, focus, music, npcPhysics, candyEffects, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
+  return { group, tick, press, focus, music, npcPhysics, candyEffects, faces, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     turnMenuPage, menuHands,
     skillInput: (direction, cut) => physicalScene.input(direction, cut),
     skillSlash: (side, x, y, z) => physicalScene.slash(side, x, y, z),
@@ -2477,6 +2553,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           }
         });
       }
+      for (const face of faces.values()) face.dispose();
       for (const value of [...geometry, ...materials, ...maps]) value.dispose();
     } };
 }

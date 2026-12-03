@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worst Date Ever · Face rig debug</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #16181c; color: #f4e9dc;
+      font: 13px/1.35 "Inter", system-ui, sans-serif; overflow: hidden; }
+    #stage { position: fixed; inset: 0; }
+    #stage canvas { display: block; }
+    #panel { position: fixed; top: 12px; left: 12px; bottom: 12px; width: 300px;
+      overflow: auto; padding: 14px 16px 22px; border-radius: 14px;
+      background: rgba(22, 20, 25, .86); border: 1px solid #43323f;
+      box-shadow: 0 18px 60px rgba(0,0,0,.45); backdrop-filter: blur(12px); }
+    h1 { margin: 0 0 2px; font-size: 15px; letter-spacing: .04em; }
+    .sub { margin: 0 0 12px; color: #b9a59a; font-size: 11px; }
+    select, button { font: inherit; color: inherit; background: #302530;
+      border: 1px solid #57404f; border-radius: 8px; padding: 5px 8px; cursor: pointer; }
+    select { width: 100%; margin-bottom: 10px; }
+    #readout { white-space: pre-line; font: 11px/1.5 ui-monospace, monospace;
+      color: #cfb7a8; background: #241c22; border-radius: 8px; padding: 8px 10px;
+      margin-bottom: 12px; }
+    .slider { display: grid; grid-template-columns: 86px 1fr 34px; align-items: center;
+      gap: 7px; margin: 3px 0; font-size: 11px; color: #d8c6b9; }
+    .slider input { width: 100%; accent-color: #d98aa8; }
+    .slider b { font-weight: 500; color: #9f8a9a; text-align: right; }
+    #presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    #presets button { font-size: 11px; padding: 3px 8px; }
+    .row { display: flex; gap: 6px; }
+    .row button { flex: 1; padding: 7px; background: #55324a; border-color: #7c4a66; }
+    #demo { background: #2e4a4a; border-color: #3c6666; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <aside id="panel">
+    <h1>FACE RIG</h1>
+    <p class="sub">Quaternius low-poly · one draw call · 18 shared params</p>
+    <select id="character" aria-label="Character"></select>
+    <div id="readout">loading…</div>
+    <div id="presets"></div>
+    <div id="sliders"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="blink">blink</button>
+      <button id="reset">reset</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button id="demo">cycle visemes</button>
+    </div>
+  </aside>
+  <script type="module" src="/src/face/face-debug.js"></script>
+</body>
+</html>

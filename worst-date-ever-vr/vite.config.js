@@ -21,5 +21,8 @@ const proxy = {
 export default defineConfig({
   base: './',
   server: { allowedHosts, proxy },
-  preview: { allowedHosts, proxy }
+  preview: { allowedHosts, proxy },
+  // The face debug harness is a standalone multi-page entry so it can be
+  // opened on a headset or captured headlessly without booting the game.
+  build: { rollupOptions: { input: ['index.html', 'face-debug.html'] } }
 });

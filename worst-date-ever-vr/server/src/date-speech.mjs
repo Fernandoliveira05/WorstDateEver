@@ -16,20 +16,42 @@ export function elevenLabsFromEnv(env = process.env) {
   return { key, voices, model: env.ELEVENLABS_MODEL?.trim() || 'eleven_flash_v2_5' };
 }
 
-/** One synthesizer call: returns { audio: Buffer, type }. */
+/**
+ * Normalizes ElevenLabs' alignment payload into the compact shape the client
+ * uses: { characters, starts, ends }. Returns null when the arrays are
+ * missing or not parallel.
+ */
+function alignmentFrom(value) {
+  const characters = value?.characters;
+  const starts = value?.character_start_times_seconds;
+  const ends = value?.character_end_times_seconds;
+  if (!Array.isArray(characters) || !characters.length ||
+    !Array.isArray(starts) || !Array.isArray(ends) ||
+    starts.length !== characters.length || ends.length !== characters.length) return null;
+  return { characters: characters.map(char => String(char)),
+    starts: starts.map(Number), ends: ends.map(Number) };
+}
+
+/**
+ * One synthesizer call: returns { audio: Buffer, type, alignment }.
+ * `alignment` is null for the local synthesizer, which has no timing data.
+ */
 function synthesizer({ base, elevenLabs, fetchImpl = fetch }) {
   if (elevenLabs) {
     return async ({ persona, text }) => {
       const voice = elevenLabs.voices[persona] ?? Object.values(elevenLabs.voices)[0];
       const response = await fetchImpl('https://api.elevenlabs.io/v1/text-to-speech/' +
-        encodeURIComponent(voice) + '?output_format=mp3_44100_64', {
+        encodeURIComponent(voice) + '/with-timestamps?output_format=mp3_44100_64', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg', 'xi-api-key': elevenLabs.key },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'xi-api-key': elevenLabs.key },
         body: JSON.stringify({ text, model_id: elevenLabs.model, language_code: 'pt' }),
         signal: AbortSignal.timeout(15000)
       });
       if (!response.ok) throw new Error('Voice unavailable (' + response.status + ')');
-      return { audio: Buffer.from(await response.arrayBuffer()), type: 'audio/mpeg' };
+      const payload = await response.json();
+      if (!payload?.audio_base64) throw new Error('Voice response missing audio');
+      return { audio: Buffer.from(payload.audio_base64, 'base64'), type: 'audio/mpeg',
+        alignment: alignmentFrom(payload.alignment) };
     };
   }
   if (base) {
@@ -39,7 +61,7 @@ function synthesizer({ base, elevenLabs, fetchImpl = fetch }) {
         body: JSON.stringify({ persona, text }), signal: AbortSignal.timeout(12000)
       });
       if (!response.ok) throw new Error('Voice unavailable');
-      return { audio: Buffer.from(await response.arrayBuffer()), type: 'audio/wav' };
+      return { audio: Buffer.from(await response.arrayBuffer()), type: 'audio/wav', alignment: null };
     };
   }
   return null;
@@ -79,11 +101,19 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
     return cache.get(key);
   }
 
-  async function send(res, key, line, shareable) {
+  async function send(res, key, line, shareable, format = 'audio') {
     try {
-      const { audio, type } = await cached(key, line);
+      const { audio, type, alignment } = await cached(key, line);
+      const cacheControl = shareable ? 'public, max-age=3600' : 'private, max-age=30';
+      if (format === 'json') {
+        const body = Buffer.from(JSON.stringify({ audio: audio.toString('base64'), type, alignment: alignment ?? null }));
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': body.length,
+          'Cache-Control': cacheControl });
+        res.end(body);
+        return;
+      }
       res.writeHead(200, { 'Content-Type': type, 'Content-Length': audio.length,
-        'Cache-Control': shareable ? 'public, max-age=3600' : 'private, max-age=30' });
+        'Cache-Control': cacheControl });
       res.end(audio);
     } catch (error) {
       console.warn('Speech synthesis failed:', error.message);
@@ -91,7 +121,30 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
     }
   }
 
+  /**
+   * GET /v1/date/speech/clip/:id/alignment: timing for a registered reply.
+   * It never starts a new paid synthesis; the cache is populated by the audio
+   * request, so a clip that was not synthesized yet answers 404.
+   */
+  async function serveAlignment(res, id) {
+    const reply = replies.get(id);
+    if (!reply || reply.expires < Date.now() || !cache.has(id)) { res.writeHead(404).end(); return; }
+    try {
+      const { alignment } = await cached(id, reply);
+      const body = Buffer.from(JSON.stringify({ text: reply.text, persona: reply.persona,
+        provider: elevenLabs ? 'elevenlabs' : 'local', alignment: alignment ?? null }));
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': body.length,
+        'Cache-Control': 'private, max-age=30' });
+      res.end(body);
+    } catch (error) {
+      console.warn('Speech synthesis failed:', error.message);
+      if (!res.headersSent) res.writeHead(502).end();
+    }
+  }
+
   async function serve(req, res, url) {
+    const alignmentId = /^\/v1\/date\/speech\/clip\/([a-z0-9-]+)\/alignment$/.exec(url.pathname)?.[1];
+    if (alignmentId) { await serveAlignment(res, alignmentId); return; }
     const id = /^\/v1\/date\/speech\/clip\/([a-z0-9-]+)$/.exec(url.pathname)?.[1];
     const persona = /^\/v1\/date\/speech\/(caio|rafa|bia|luiza)$/.exec(url.pathname)?.[1];
     const text = url.searchParams.get('line');
@@ -116,6 +169,9 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
     try { ({ persona, text } = JSON.parse(body)); } catch { res.writeHead(400).end(); return; }
     text = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '';
     if (!PERSONAS.includes(persona) || !text || text.length > 400) { res.writeHead(400).end(); return; }
+    // ?format=json returns { audio(base64), type, alignment }; the binary
+    // response stays the default for older clients.
+    const format = new URL(req.url, 'http://localhost').searchParams.get('format') === 'json' ? 'json' : 'audio';
     const key = persona + ':' + text;
     if (!cache.has(key)) {
       const now = Date.now();
@@ -125,7 +181,7 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
       window.count++;
       budget.set(client, window);
     }
-    await send(res, key, { persona, text }, false);
+    await send(res, key, { persona, text }, false, format);
   }
 
   return { register, serve, say, provider: elevenLabs ? 'elevenlabs' : 'local' };

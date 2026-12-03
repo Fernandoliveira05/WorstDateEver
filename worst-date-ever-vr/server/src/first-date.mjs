@@ -81,7 +81,8 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
     }
-    if (speech && req.method === 'POST' && req.url === '/v1/date/speech/say') {
+    if (speech && req.method === 'POST' &&
+      (req.url === '/v1/date/speech/say' || req.url.startsWith('/v1/date/speech/say?'))) {
       const client = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? 'anon').split(',')[0].trim();
       await speech.say(req, res, client);
       return;

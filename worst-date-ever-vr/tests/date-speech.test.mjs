@@ -6,13 +6,22 @@ import { createDateSpeech, elevenLabsFromEnv } from '../server/src/date-speech.m
 const content = { personas: [{ id: 'bia', openingLine: 'Oi!' }],
   dialogue: { beats: [], outcomes: [], conversations: [] }, reactions: [] };
 
+const timing = { characters: ['O', 'i', '!'],
+  character_start_times_seconds: [0, .12, .3],
+  character_end_times_seconds: [.12, .3, .42] };
+const compact = { characters: ['O', 'i', '!'], starts: [0, .12, .3], ends: [.12, .3, .42] };
+
 function response() {
   const res = { status: 0, headers: {}, body: null, headersSent: false,
     writeHead(status, headers = {}) { this.status = status; this.headers = headers; this.headersSent = true; return this; },
     end(body) { this.body = body; return this; } };
   return res;
 }
-const request = body => Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), {});
+const request = (body, path = '/v1/date/speech/say') =>
+  Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), { url: path });
+const elevenLabs = { key: 'secret', voices: { bia: 'v-bia' }, model: 'eleven_flash_v2_5' };
+const synthesis = (audio = 'mp3', alignment = timing) =>
+  JSON.stringify({ audio_base64: Buffer.from(audio).toString('base64'), alignment });
 
 test('ElevenLabs is configured from the environment per persona', () => {
   assert.equal(elevenLabsFromEnv({}), null);
@@ -22,23 +31,27 @@ test('ElevenLabs is configured from the environment per persona', () => {
   assert.equal(createDateSpeech({ ...content, elevenLabs: null }), null, 'no voice configured');
 });
 
-test('any caption is synthesized with the persona voice, cached and rate limited', async () => {
+test('any caption is synthesized with timestamps, cached and rate limited', async () => {
   const calls = [];
   const fetchImpl = async (url, options) => {
     calls.push({ url: String(url), options });
-    return new Response(Buffer.from('mp3'), { status: 200 });
+    return new Response(synthesis(), { status: 200 });
   };
-  const speech = createDateSpeech({ ...content, fetchImpl, lineLimit: 2,
-    elevenLabs: { key: 'secret', voices: { bia: 'v-bia' }, model: 'eleven_flash_v2_5' } });
+  const speech = createDateSpeech({ ...content, fetchImpl, lineLimit: 2, elevenLabs });
   assert.equal(speech.provider, 'elevenlabs');
 
   const first = response();
   await speech.say(request({ persona: 'bia', text: 'Que lugar  bonito!' }), first, 'a');
   assert.equal(first.status, 200);
   assert.equal(first.headers['Content-Type'], 'audio/mpeg');
-  assert.ok(calls[0].url.includes('/text-to-speech/v-bia'));
+  assert.deepEqual(first.body, Buffer.from('mp3'), 'audio stays binary by default');
+  assert.ok(calls[0].url.includes('/text-to-speech/v-bia/with-timestamps'), 'timing endpoint');
+  assert.ok(calls[0].url.includes('output_format=mp3_44100_64'));
   assert.equal(calls[0].options.headers['xi-api-key'], 'secret');
+  assert.equal(calls[0].options.headers.Accept, 'application/json');
   assert.equal(JSON.parse(calls[0].options.body).text, 'Que lugar bonito!', 'whitespace normalized');
+  assert.equal(JSON.parse(calls[0].options.body).language_code, 'pt');
+  assert.equal(JSON.parse(calls[0].options.body).model_id, 'eleven_flash_v2_5');
 
   await speech.say(request({ persona: 'bia', text: 'Que lugar bonito!' }), response(), 'a');
   assert.equal(calls.length, 1, 'repeated line comes from the cache');
@@ -53,10 +66,102 @@ test('any caption is synthesized with the persona voice, cached and rate limited
   assert.equal(bad.status, 400);
 });
 
+test('?format=json returns audio, type and normalized alignment', async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url: String(url), options });
+    return new Response(synthesis(), { status: 200 });
+  };
+  const speech = createDateSpeech({ ...content, fetchImpl, elevenLabs });
+  const res = response();
+  await speech.say(request({ persona: 'bia', text: 'Oi!' }, '/v1/date/speech/say?format=json'), res, 'j');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['Content-Type'], 'application/json');
+  const payload = JSON.parse(res.body);
+  assert.equal(payload.type, 'audio/mpeg');
+  assert.equal(Buffer.from(payload.audio, 'base64').toString(), 'mp3');
+  assert.deepEqual(payload.alignment, compact);
+  assert.equal(calls.length, 1);
+
+  // A repeat in json format reuses the same cached synthesis.
+  const again = response();
+  await speech.say(request({ persona: 'bia', text: 'Oi!' }, '/v1/date/speech/say?format=json'), again, 'j');
+  assert.equal(calls.length, 1);
+  assert.deepEqual(JSON.parse(again.body).alignment, compact);
+});
+
+test('alignment is cached with the audio and served from GET /clip/:id/alignment', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls++;
+    return new Response(synthesis(), { status: 200 });
+  };
+  const speech = createDateSpeech({ ...content, fetchImpl, elevenLabs });
+  const ref = speech.register('bia', 'Oi!');
+  const id = ref.split('/').pop();
+
+  const audioRes = response();
+  await speech.serve({}, audioRes, new URL(ref, 'http://localhost'));
+  assert.equal(audioRes.status, 200);
+  assert.equal(audioRes.headers['Content-Type'], 'audio/mpeg');
+  assert.deepEqual(audioRes.body, Buffer.from('mp3'));
+
+  const alignRes = response();
+  await speech.serve({}, alignRes, new URL(ref + '/alignment', 'http://localhost'));
+  assert.equal(alignRes.status, 200);
+  assert.equal(alignRes.headers['Content-Type'], 'application/json');
+  const payload = JSON.parse(alignRes.body);
+  assert.equal(payload.text, 'Oi!');
+  assert.equal(payload.persona, 'bia');
+  assert.equal(payload.provider, 'elevenlabs');
+  assert.deepEqual(payload.alignment, compact);
+  assert.equal(calls, 1, 'alignment reuses the cached synthesis');
+  assert.equal(id.length > 0, true);
+
+  const missing = response();
+  await speech.serve({}, missing, new URL('/v1/date/speech/clip/nao-existe/alignment', 'http://localhost'));
+  assert.equal(missing.status, 404);
+});
+
+test('alignment answers 404 for a registered clip that was never synthesized', async () => {
+  let calls = 0;
+  const speech = createDateSpeech({ ...content, elevenLabs,
+    fetchImpl: async () => { calls++; return new Response(synthesis(), { status: 200 }); } });
+  const ref = speech.register('bia', 'Ainda não falada.');
+  const res = response();
+  await speech.serve({}, res, new URL(ref + '/alignment', 'http://localhost'));
+  assert.equal(res.status, 404);
+  assert.equal(calls, 0, 'no paid synthesis is started by the alignment lookup');
+});
+
+test('the local synthesizer returns a null alignment', async () => {
+  const calls = [];
+  const fetchImpl = async url => {
+    calls.push(String(url));
+    return new Response(Buffer.from('wav'), { status: 200 });
+  };
+  const speech = createDateSpeech({ ...content, base: 'http://tts.local', fetchImpl, elevenLabs: null });
+  assert.equal(speech.provider, 'local');
+
+  const jsonRes = response();
+  await speech.say(request({ persona: 'bia', text: 'Oi!' }, '/v1/date/speech/say?format=json'), jsonRes, 'l');
+  assert.equal(jsonRes.status, 200);
+  const payload = JSON.parse(jsonRes.body);
+  assert.equal(payload.type, 'audio/wav');
+  assert.equal(payload.alignment, null);
+  assert.equal(Buffer.from(payload.audio, 'base64').toString(), 'wav');
+  assert.ok(calls[0].endsWith('/synthesize'));
+
+  const binary = response();
+  await speech.say(request({ persona: 'bia', text: 'Outra.' }), binary, 'l');
+  assert.equal(binary.headers['Content-Type'], 'audio/wav');
+  assert.deepEqual(binary.body, Buffer.from('wav'));
+});
+
 test('a failed synthesis answers 502 and is retried next time', async () => {
   let ok = false;
-  const speech = createDateSpeech({ ...content, fetchImpl: async () => new Response('', { status: ok ? 200 : 500 }),
-    elevenLabs: { key: 'k', voices: { bia: 'v' }, model: 'm' } });
+  const speech = createDateSpeech({ ...content, elevenLabs,
+    fetchImpl: async () => new Response(ok ? synthesis() : '', { status: ok ? 200 : 500 }) });
   const failed = response();
   const warn = console.warn; console.warn = () => {};
   await speech.say(request({ persona: 'bia', text: 'Oi' }), failed, 'c');

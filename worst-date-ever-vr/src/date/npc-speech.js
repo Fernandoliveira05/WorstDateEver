@@ -1,10 +1,26 @@
 /**
  * Plays the date's lines. Replies from the voice service come with a clip
  * reference; every other caption (beats, local replies, reactions) is
- * synthesized on demand through POST /v1/date/speech/say. The browser's own
- * speechSynthesis is only a last resort: the Quest browser has no voices, so
- * relying on it left the characters silent there.
+ * synthesized on demand through POST /v1/date/speech/say?format=json. The
+ * response carries the audio (base64) and the character alignment used by
+ * lip sync. The browser's own speechSynthesis is only a last resort: the
+ * Quest browser has no voices, so relying on it left the characters silent.
  */
+import { alignmentDuration, decodeBase64, envelopeLevel, estimateSpeechDuration,
+  normalizeAlignment, smoothLevel } from './speech-timeline.js';
+
+// One AudioContext for every NPC player. A MediaElementAudioSourceNode can
+// only exist once per Audio element, so the analyser graph is built lazily and
+// kept for the lifetime of this player.
+let sharedContext = null;
+
+function audioContext() {
+  const Ctor = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (!Ctor) return null;
+  if (!sharedContext || sharedContext.state === 'closed') sharedContext = new Ctor();
+  return sharedContext;
+}
+
 export function createNpcSpeech(persona, { fetchImpl = globalThis.fetch?.bind(globalThis) } = {}) {
   const audio = new Audio();
   audio.volume = .84;
@@ -13,58 +29,170 @@ export function createNpcSpeech(persona, { fetchImpl = globalThis.fetch?.bind(gl
   let request;
   let objectUrl;
   let serverVoice = true;
+  let line = null;
+  let level = 0;
+  let analyser = null;
+  let samples = null;
+  let elementSource = null;
+  let context = null;
 
   function clearObjectUrl() {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = null;
   }
 
+  /**
+   * Builds (once) the MediaElement -> Analyser -> destination graph. The node
+   * reroutes all element audio through the context, so it is only created
+   * when the context is already running; otherwise the element keeps its
+   * native output (nothing goes silent) and level() uses the time envelope.
+   * Never awaited: a suspended context must not delay or mute playback.
+   */
+  function ensureAnalyser() {
+    try {
+      if (analyser) {
+        if (context.state === 'suspended') void context.resume().catch(() => {});
+        return analyser;
+      }
+      context = audioContext();
+      if (!context) return null;
+      if (context.state !== 'running') {
+        void context.resume().catch(() => {});
+        return null;
+      }
+      const node = context.createAnalyser();
+      node.fftSize = 512;
+      node.smoothingTimeConstant = .5;
+      elementSource = context.createMediaElementSource(audio);
+      elementSource.connect(node);
+      node.connect(context.destination);
+      analyser = node;
+      samples = new Float32Array(node.fftSize);
+      return analyser;
+    } catch {
+      // Never leave the element muted: if the graph was half-built, route it
+      // straight to the destination instead.
+      try { elementSource?.disconnect(); } catch { /* ignore */ }
+      try { elementSource?.connect(context.destination); } catch { /* ignore */ }
+      analyser = null;
+      samples = null;
+      return null;
+    }
+  }
+
   function stop() {
     request?.abort();
     request = null;
-    if (!source) return;
     source = null;
-    audio.pause();
+    line = null;
+    level = 0;
+    audio.onplaying = null;
+    if (!audio.paused) audio.pause();
     audio.removeAttribute('src');
     audio.load();
     clearObjectUrl();
     globalThis.speechSynthesis?.cancel();
   }
 
-  function browserSpeech(text) {
+  function browserSpeech(text, rate) {
     if (!globalThis.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'pt-BR';
     const portuguese = globalThis.speechSynthesis.getVoices().find(voice =>
       voice.lang?.toLowerCase() === 'pt-br');
     if (portuguese) utterance.voice = portuguese;
-    utterance.rate = { caio: .92, rafa: 1.04, bia: 1.02, luiza: .98 }[persona] ?? .96;
+    utterance.rate = rate;
     utterance.pitch = { caio: .94, rafa: .96, bia: 1.07, luiza: 1.02 }[persona] ?? 1;
+    line = { text, persona, alignment: null, source: 'browser', startedAt: now(),
+      duration: estimateSpeechDuration(text, rate) };
+    utterance.onboundary = event => {
+      // Boundary events refine the clock when the browser reports words.
+      if (line?.source === 'browser' && Number.isFinite(event?.charIndex)) {
+        line.boundaryChar = event.charIndex;
+        line.boundaryAt = now();
+      }
+    };
+    utterance.onend = () => { if (line?.source === 'browser') level = 0; };
     globalThis.speechSynthesis.speak(utterance);
   }
 
+  function now() {
+    return globalThis.performance?.now?.() ?? Date.now();
+  }
+
+  function rateFor() {
+    return { caio: .92, rafa: 1.04, bia: 1.02, luiza: .98 }[persona] ?? .96;
+  }
+
+  function isAudioPlaying() {
+    return Boolean(source && !audio.paused && !audio.ended);
+  }
+
+  function elapsed() {
+    if (!line) return 0;
+    if (line.source === 'browser') return Math.max(0, (now() - line.startedAt) / 1000);
+    return Number.isFinite(audio.currentTime) ? Math.max(0, audio.currentTime) : 0;
+  }
+
+  function total() {
+    if (!line) return null;
+    if (line.source === 'browser') return line.duration ?? null;
+    if (Number.isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+    return alignmentDuration(line.alignment);
+  }
+
+  async function loadClipAlignment(ref, key) {
+    try {
+      const response = await fetchImpl(new URL(ref + '/alignment', base));
+      if (!response.ok || !line || source !== key) return;
+      const payload = await response.json();
+      if (source === key && line) {
+        line.alignment = normalizeAlignment(payload.alignment);
+        if (payload.provider === 'local' || payload.provider === 'elevenlabs') line.source = payload.provider;
+      }
+    } catch { /* alignment is optional; the line still plays */ }
+  }
+
   async function synthesize(key, text) {
-    if (!serverVoice || !fetchImpl) return browserSpeech(text);
+    if (!serverVoice || !fetchImpl) { browserSpeech(text, rateFor()); return; }
     const controller = new AbortController();
     request = controller;
     try {
-      const response = await fetchImpl(new URL('v1/date/speech/say', base), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+      const response = await fetchImpl(new URL('v1/date/speech/say?format=json', base), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ persona, text }), signal: controller.signal
       });
       if (source !== key) return;
       // No voice configured on the server: stop asking for this date.
       if (response.status === 404) serverVoice = false;
       if (!response.ok) throw new Error('speech ' + response.status);
-      const blob = await response.blob();
+      let blob;
+      let alignment = null;
+      let provider = 'elevenlabs';
+      const type = response.headers.get('content-type') ?? '';
+      if (type.includes('application/json')) {
+        const payload = await response.json();
+        alignment = normalizeAlignment(payload.alignment);
+        provider = payload.type === 'audio/wav' ? 'local' : 'elevenlabs';
+        blob = new Blob([decodeBase64(payload.audio)], { type: payload.type || 'audio/mpeg' });
+      } else {
+        // Older server: binary body, no timing data.
+        provider = type.includes('wav') ? 'local' : 'elevenlabs';
+        blob = await response.blob();
+      }
       if (source !== key) return;
       clearObjectUrl();
       objectUrl = URL.createObjectURL(blob);
       audio.src = objectUrl;
+      line = { text, persona, alignment, source: provider, startedAt: now(), duration: null };
+      level = 0;
+      ensureAnalyser();
+      if (source !== key) return;
       await audio.play();
     } catch (error) {
       if (error?.name === 'AbortError' || source !== key) return;
-      browserSpeech(text);
+      browserSpeech(text, rateFor());
     } finally {
       if (request === controller) request = null;
     }
@@ -86,10 +214,50 @@ export function createNpcSpeech(persona, { fetchImpl = globalThis.fetch?.bind(gl
     if (!repeat && source === url) return;
     stop();
     source = url;
+    line = { text: view.caption, persona, alignment: null, source: 'elevenlabs', startedAt: now(), duration: null };
     audio.src = url;
-    void audio.play().catch(() => {});
+    audio.onplaying = () => {
+      // The audio request populated the server cache; the timing lookup is
+      // free from here on and never starts a second synthesis.
+      if (source === url && line && !line.alignment) void loadClipAlignment(url, url);
+    };
+    void audio.play().then(() => ensureAnalyser()).catch(() => {});
   }
 
-  return { say, stop, playing: () => Boolean(source && (request ||
-    (globalThis.speechSynthesis?.speaking ?? false) || (!audio.paused && !audio.ended))) };
+  /**
+   * Null while silent, otherwise the text, alignment, exact media time and
+   * source for this line. `time` follows audio.currentTime, so it stays in
+   * sync with what the speaker hears.
+   */
+  function current() {
+    if (!line || !playing()) return null;
+    return { text: line.text, persona, alignment: line.alignment ?? null,
+      duration: total(), time: elapsed(), source: line.source };
+  }
+
+  /** Smoothed 0..1 loudness of the playing line; 0 when silent. */
+  function levelOf() {
+    if (!line || !playing()) { level = 0; return 0; }
+    const time = elapsed();
+    let raw = null;
+    if (line.source !== 'browser' && analyser && isAudioPlaying() && context?.state === 'running') {
+      try {
+        analyser.getFloatTimeDomainData(samples);
+        let power = 0;
+        for (let i = 0; i < samples.length; i++) power += samples[i] * samples[i];
+        raw = Math.min(1, Math.sqrt(power / samples.length) * 3.4);
+      } catch { raw = null; }
+    }
+    if (raw === null) raw = envelopeLevel(time, total());
+    level = smoothLevel(level, raw);
+    return level;
+  }
+
+  function playing() {
+    return Boolean(source && (request ||
+      (line?.source === 'browser' && (globalThis.speechSynthesis?.speaking ?? false)) ||
+      isAudioPlaying()));
+  }
+
+  return { say, stop, playing, current, level: levelOf };
 }
