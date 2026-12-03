@@ -1,0 +1,186 @@
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const base = `${import.meta.env?.BASE_URL ?? '/'}assets/park/`;
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+let sceneryPromise;
+let propsPromise;
+
+export const PARK_SCENERY_URL = base + 'park-scenery.glb';
+export const PARK_PROPS_URL = base + 'park-props.glb';
+
+/**
+ * Palette sampled from the authored dusk world in parque.blend. Kept local to
+ * the park so the shared bedroom/window palette stays untouched.
+ */
+export const PARK_SKY = Object.freeze({
+  zenith: '#9a86b8',
+  horizon: '#f0cfbd',
+  ground: '#7e9559',
+  sun: '#ffe0b0',
+  cloud: '#efcfca',
+  star: '#fff5e6'
+});
+
+/** Load the merged static + foliage scenery exactly once. */
+export function loadParkScenery() {
+  sceneryPromise ??= loader.loadAsync(PARK_SCENERY_URL).catch(error => {
+    sceneryPromise = null;
+    throw error;
+  });
+  return sceneryPromise;
+}
+
+/** Load every interactive object (one small node each) exactly once. */
+export function loadParkProps() {
+  propsPromise ??= loader.loadAsync(PARK_PROPS_URL).catch(error => {
+    propsPromise = null;
+    throw error;
+  });
+  return propsPromise;
+}
+
+export function parkPropNode(gltf, name) {
+  const node = gltf?.scene?.getObjectByName(name);
+  if (!node) throw new Error('Park prop node missing: ' + name);
+  const clone = node.clone(true);
+  clone.name = name;
+  // Meshopt/quantization encodes the prop scale in the node transform; keep it.
+  clone.traverse(child => {
+    if (!child.isMesh) return;
+    child.castShadow = true;
+    child.receiveShadow = true;
+  });
+  return clone;
+}
+
+/**
+ * Add the authored park to the venue architecture. The static half is one
+ * vertex-coloured mesh; the foliage half uses the shared wind material and
+ * gets its sway weights baked from world height, so grass, bushes and canopies
+ * all move while trunks stay still.
+ */
+export function dressParkScenery(THREE, scenery, { architecture, wind }) {
+  const staticMesh = scenery?.scene?.getObjectByName('ParkStatic');
+  const foliageMesh = scenery?.scene?.getObjectByName('ParkFoliage');
+  const statics = [];
+  if (staticMesh) {
+    staticMesh.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = true;
+      if (mesh.material) {
+        mesh.material.side = THREE.DoubleSide;
+        mesh.material.roughness = Math.max(.72, mesh.material.roughness ?? .8);
+      }
+    });
+    architecture.add(staticMesh);
+    statics.push(staticMesh);
+  }
+  if (foliageMesh) {
+    const mesh = foliageMesh.isMesh ? foliageMesh : foliageMesh.children.find(child => child.isMesh);
+    if (mesh) {
+      applyParkWindToMesh(THREE, mesh, wind);
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
+      architecture.add(mesh);
+      statics.push(mesh);
+    }
+  }
+  return statics;
+}
+
+/** Per-vertex sway attributes for the single merged foliage mesh. */
+export function applyParkWindToMesh(THREE, mesh, wind, { amplitude = .022 } = {}) {
+  if (!mesh?.geometry?.attributes?.position) return mesh;
+  const geometry = mesh.geometry;
+  const position = geometry.attributes.position;
+  const count = position.count;
+  const weights = new Float32Array(count);
+  const phases = new Float32Array(count);
+  const speeds = new Float32Array(count);
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  // Meshopt quantization stores normalized geometry and puts the metre scale
+  // on the node; convert local positions to metres before baking sway.
+  const scale = mesh.getWorldScale(new THREE.Vector3());
+  const sx = Math.abs(scale.x) || 1, sy = Math.abs(scale.y) || 1, sz = Math.abs(scale.z) || 1;
+  const minY = (geometry.boundingBox?.min.y ?? 0) * sy;
+  const maxY = (geometry.boundingBox?.max.y ?? 1) * sy;
+  const height = Math.max(.4, maxY - minY);
+  for (let i = 0; i < count; i++) {
+    const x = position.getX(i) * sx;
+    const y = position.getY(i) * sy;
+    const z = position.getZ(i) * sz;
+    const above = THREE.MathUtils.clamp((y - minY) / height, 0, 1);
+    // Grass and flowers live in the lower 2 m; they get a small but visible
+    // sway, while the canopies carry the full amplitude.
+    const local = THREE.MathUtils.clamp(y / 8, 0, 1);
+    const worldWeight = amplitude * (.22 + .78 * Math.pow(local, 1.55));
+    weights[i] = worldWeight / sy;
+    phases[i] = x * .13 + z * .09;
+    const noise = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
+    speeds[i] = .52 + (noise - Math.floor(noise)) * .38 + above * .04;
+  }
+  geometry.setAttribute('swayWeight', new THREE.BufferAttribute(weights, 1));
+  geometry.setAttribute('swayPhase', new THREE.BufferAttribute(phases, 1));
+  geometry.setAttribute('swaySpeed', new THREE.BufferAttribute(speeds, 1));
+  mesh.material = wind.foliage;
+  mesh.material.side = THREE.DoubleSide;
+  mesh.name = 'ParkFoliage';
+  return mesh;
+}
+
+const CLOTH_EDGES = {
+  Front: [0, 1],
+  Back: [0, -1],
+  Left: [-1, 0],
+  Right: [1, 0]
+};
+
+/**
+ * The authored blanket is a static gingham cloth. Instead of the old baked
+ * morph targets, one small vertex shader lifts and slides the pulled edge.
+ * `setPull` is called every tick by the venue with the blanket pull amount.
+ */
+export function createParkCloth(THREE, root, { radius = 1.15 } = {}) {
+  const mesh = root.isMesh ? root : root?.children?.find(child => child.isMesh) ??
+    (() => { let found; root?.traverse?.(child => { if (!found && child.isMesh) found = child; }); return found; })();
+  if (!mesh) return null;
+  const material = mesh.material.clone();
+  material.vertexColors = true;
+  material.side = THREE.DoubleSide;
+  const uniform = { value: 0 };
+  const direction = { value: new THREE.Vector2(0, 1) };
+  const radiusUniform = { value: Math.max(.4, radius) };
+  material.onBeforeCompile = shader => {
+    shader.uniforms.uBlanketPull = uniform;
+    shader.uniforms.uBlanketDir = direction;
+    shader.uniforms.uBlanketRadius = radiusUniform;
+    shader.vertexShader = `uniform float uBlanketPull;
+      uniform vec2 uBlanketDir;
+      uniform float uBlanketRadius;
+    ` + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float parkEdge = smoothstep(.35, 1.0, dot(position.xz / uBlanketRadius, uBlanketDir));
+      transformed.y += parkEdge * uBlanketPull * .18;
+      transformed.xz += uBlanketDir * parkEdge * uBlanketPull * .06;
+    `);
+  };
+  material.customProgramCacheKey = () => 'park-blanket-pull-v1';
+  mesh.material = material;
+  const uniforms = { pull: uniform, direction, radius: radiusUniform };
+  mesh.userData.parkCloth = uniforms;
+  return {
+    uniforms,
+    setPull(edge, amount, blend = 1) {
+      const vector = CLOTH_EDGES[edge];
+      if (!vector) return;
+      direction.value.set(vector[0], vector[1]);
+      const target = THREE.MathUtils.clamp(Number(amount) || 0, 0, 1);
+      uniform.value += (target - uniform.value) * Math.min(1, Math.max(0, blend));
+    }
+  };
+}

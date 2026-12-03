@@ -34,7 +34,8 @@ import { organizeBedroomObjects } from './scene-objects.js';
 import { createCurtain } from './bedroom-curtain.js';
 import { createVenueMetrics } from './date/metrics.js';
 import { snapshotCrockery } from './date/crockery.js';
-import { createAudioDesign, layerBus } from './audio-design.mjs';
+import { advanceSpatialVoices, cameraListenerPose, createAudioDesign, createSpatialEmitter,
+  layerBus, setListenerPose } from './audio-design.mjs';
 import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
 import { walkBedroom } from './bedroom-locomotion.js';
@@ -215,6 +216,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let dateAmbience;
   let venueAudio;
   let bedroomAudio;
+  let venueAmbience;
   let pendingSeat = false;
   const heightCheck = createHeightCheck();
   let venueMetrics;
@@ -412,24 +414,26 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (kind === 'prep') phone.selectItem(value);
     if (kind === 'frog') {
       const eye = viewer();
-      const position = value.getWorldPosition(new THREE.Vector3());
-      const relative = position.sub(eye.getWorldPosition(new THREE.Vector3()));
+      const world = value.getWorldPosition(new THREE.Vector3());
+      const relative = world.clone().sub(eye.getWorldPosition(new THREE.Vector3()));
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()));
-      playDesignEvent('frog_call', relative, { pan: relative.normalize().dot(right) });
+      playDesignEvent('frog_call', relative, { pan: relative.normalize().dot(right), position: world });
       show('O sapo está pronto para o encontro. Eu ainda não.');
     }
     if (kind === 'drawer' && elapsed > narrationUntil) show('Pra que eu guardei tudo isso?');
     if (kind === 'latch') {
       const eye = viewer();
+      const world = value.clone();
       const offset = value.sub(eye.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
-      playDesignEvent('door_latch', offset, { objectId: 'door' });
+      playDesignEvent('door_latch', offset, { objectId: 'door', position: world });
     }
     if (kind === 'locked-rattle') {
       const eye = viewer();
+      const world = value.clone();
       const offset = value.sub(eye.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
-      playDesignEvent('door_locked', offset, { objectId: 'door' });
+      playDesignEvent('door_locked', offset, { objectId: 'door', position: world });
     }
     if (kind === 'door-locked') show('A porta só abre à noite.');
     if (kind === 'door') {
@@ -444,9 +448,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     if (kind === 'break') {
       const eye = viewer();
-      const offset = value.position.clone().sub(eye.getWorldPosition(new THREE.Vector3()));
+      const world = value.position.clone();
+      const offset = world.clone().sub(eye.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
-      playDesignEvent('keyboard_break', offset, { impact: value.impact });
+      playDesignEvent('keyboard_break', offset, { impact: value.impact, position: world });
       show('Isso ficou bem pior do que eu esperava.');
     }
   }
@@ -1779,6 +1784,22 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return venueAudio;
   }
 
+  /** Starts the looped ambience for the venue now mounted in the scene. */
+  function beginVenueAmbience(root, venueId) {
+    if (!venueId) return null;
+    try {
+      dateAmbience ??= new AudioContext();
+      if (dateAmbience.state === 'suspended') void dateAmbience.resume().catch(() => {});
+      const resolveAnchor = name => {
+        const node = root?.getObjectByName?.(name);
+        if (!node) return null;
+        node.updateWorldMatrix(true, false);
+        return node.getWorldPosition(new THREE.Vector3());
+      };
+      return ensureVenueAudio(dateAmbience).startAmbience(venueId, { resolveAnchor });
+    } catch { return null; }
+  }
+
   let bedroomSynthsReady = false;
   function ensureBedroomAudio() {
     const context = sound.context;
@@ -1820,10 +1841,12 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const context = dateAmbience;
       if (context.state !== 'running') return;
       const ear = viewer();
-      const offset = from.clone().sub(ear.getWorldPosition(new THREE.Vector3()));
+      const position = from.clone();
+      const offset = position.clone().sub(ear.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(ear.getWorldQuaternion(new THREE.Quaternion()).invert());
       ensureVenueAudio(context).playLegacy(kind, offset, {
         ...effect,
+        position,
         reduced: requestedReduced,
         qteActive: Boolean(date?.getView()?.qte)
       });
@@ -1868,6 +1891,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   function tick(delta) {
     elapsed += delta;
+    // One spatial pass per frame: desktop and XR both read the same camera/head
+    // pose, so panners follow the ears exactly like the renderer follows the eyes.
+    const listenerPose = cameraListenerPose(viewer());
+    if (listenerPose) setListenerPose(listenerPose);
+    advanceSpatialVoices();
     updateShadowBudget();
     if (startupOptions.has('perf') && elapsed >= perfNext) {
       perfNext = elapsed + 5;
@@ -1958,6 +1986,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const inCorridor = upgrade.corridorContains(position);
     scenery.setCorridor(inCorridor);
     sound.setCorridor(inCorridor);
+    if (bedroomAudio) {
+      bedroomAudio.setRoomGain('bedroom', inCorridor ? 0 : 1);
+      bedroomAudio.setRoomGain('corridor', inCorridor ? 1 : 0);
+    }
     tickCandy(delta, viewer());
     candyCrumbs?.tick(delta);
     for (const prop of scenePhysics.props.values()) {
@@ -2217,8 +2249,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     viewerPosition() { return viewer().getWorldPosition(new THREE.Vector3()); },
     viewerDirection() { return new THREE.Vector3(0, 0, -1).applyQuaternion(viewer().getWorldQuaternion(new THREE.Quaternion())); },
     change(stage) {
+      venueAmbience?.stop();
+      venueAmbience = null;
       mountedVenue?.removeFromParent();
       mountedVenue = stage;
+      if (stage) venueAmbience = beginVenueAmbience(stage, date?.getView()?.session?.venueId);
       setDefaultFill(Boolean(stage) || scenery.time !== 2);
       if (stage) {
         leavePhone();
@@ -2279,7 +2314,16 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   });
   if (import.meta.env.DEV) {
     window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose,
-      xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS };
+      xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS,
+      audio: {
+        design: () => venueAudio,
+        bedroom: () => bedroomAudio,
+        ambience: () => venueAmbience,
+        impact: position => venueAudio?.playLegacy('prop_impact',
+          viewer().worldToLocal(position.clone()), {
+            objectId: 'wine-glass', material: 'glass', speed: 2.2, surface: 'wood', position
+          }) ?? false
+      } };
   }
   const debugVenue = new URLSearchParams(location.search).get('venue');
   if (debugVenue) {
@@ -2426,7 +2470,15 @@ function makeBedroomSound() {
     const buzzFilter = context.createBiquadFilter();
     buzzFilter.type = 'lowpass';
     buzzFilter.frequency.value = 360;
-    buzz.connect(buzzFilter).connect(buzzGain).connect(hallGain);
+    // The flickering lamp is a point in the corridor, not a room-wide hum:
+    // route the buzz through a panner parked under the nearest lamp.
+    const buzzEmitter = createSpatialEmitter(context, {
+      position: [-3.25, 2.2, 5.04], mode: 'emitter',
+      cue: { refDistance: 1.3, rolloff: 1.2, maxDistance: 14 }
+    });
+    buzz.connect(buzzFilter);
+    buzzFilter.connect(buzzGain).connect(buzzEmitter?.panner ?? hallGain);
+    if (buzzEmitter) buzzEmitter.panner.connect(hallGain);
     buzz.start();
     air.connect(low).connect(hallGain).connect(layerBus(context, 'diegetic'));
     drone.start();

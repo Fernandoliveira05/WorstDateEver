@@ -1798,6 +1798,703 @@
           "notes": "Sapo coaxando."
         }
       }
+    },
+    "park-strawberry": {
+      "name": "Morango do parque",
+      "material": "cloth",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.55,
+          "notes": "Morango sendo mordido: estalo curto e suculento, sementes minúsculas."
+        }
+      }
+    },
+    "park-banana": {
+      "name": "Banana",
+      "material": "cloth",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.55,
+          "notes": "Banana descascada/mordida: mastigada macia e levemente úmida."
+        }
+      }
+    },
+    "park-grapes": {
+      "name": "Cacho de uva",
+      "material": "cloth",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.55,
+          "notes": "Uva estourando na boca: estalo úmido e curto."
+        }
+      }
+    },
+    "park-orange": {
+      "name": "Laranja",
+      "material": "cloth",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.55,
+          "notes": "Gomo de laranja: estalo cítrico e mastigada."
+        },
+        "peel": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Descascar laranja: rasgo de casca e perfume cítrico (sem som gravado)."
+        }
+      }
+    },
+    "park-mango": {
+      "name": "Manga",
+      "material": "cloth",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.55,
+          "notes": "Manga madura: mordida macia e escorregadia."
+        }
+      }
+    },
+    "park-papaya": {
+      "name": "Metade de mamão",
+      "material": "cloth",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.55,
+          "notes": "Mamão: colherada macia e sementes soltas."
+        }
+      }
+    },
+    "park-bread": {
+      "name": "Pão de queijo",
+      "material": "cloth",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.55,
+          "notes": "Pão de queijo: casquinha crocante e miolo elástico."
+        }
+      }
+    },
+    "park-cup": {
+      "name": "Copo de kombucha",
+      "material": "glass",
+      "notes": "Vidro fino; quebra acima da velocidade de arremesso.",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Gole no copo: líquido e vidro tilintando (sem som gravado)."
+        },
+        "clink": {
+          "layer": "diegetic",
+          "source": "synth:prop",
+          "volume": 0.35,
+          "notes": " Brinde: dois copos se tocando."
+        }
+      }
+    },
+    "park-plate": {
+      "name": "Prato de cerâmica",
+      "material": "ceramic",
+      "notes": "Prato de pão de queijo; lasca acima de ~3,2 m/s.",
+      "use": {
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Prato apoiado na toalha: cerâmica abafada (sem som gravado)."
+        }
+      }
+    },
+    "park-board": {
+      "name": "Tábua de sanduíches",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Tábua apoiada na toalha: madeira oca (sem som gravado)."
+        }
+      }
+    },
+    "park-crate": {
+      "name": "Caixa de morangos",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Caixa de madeira abrindo: estalo de pregos e ripas (sem som gravado)."
+        }
+      }
+    },
+    "park-napkins": {
+      "name": "Guardanapos",
+      "material": "paper",
+      "break": null,
+      "use": {
+        "pull": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Guardanapo sendo puxado: farfalhar curto de papel (sem som gravado)."
+        }
+      }
+    },
+    "park-bowl": {
+      "name": "Tigela de madeira",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Tigela de madeira na toalha: baque oco (sem som gravado)."
+        }
+      }
+    },
+    "park-book": {
+      "name": "Livro de piquenique",
+      "material": "paper",
+      "break": null,
+      "use": {
+        "read": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Abrir/fechar livro: capa rangendo e páginas assentando (sem som gravado)."
+        },
+        "page_turn": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Virar página: folha fina deslizando (sem som gravado)."
+        }
+      }
+    },
+    "cantina-bread-basket": {
+      "name": "Cesta de pão da cantina",
+      "material": "wood",
+      "break": null,
+      "use": {
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Pousar a cesta na mesa: baque oco de vime e pão."
+        }
+      }
+    },
+    "cantina-lemonade-jug": {
+      "name": "Jarra de limonada",
+      "material": "glass",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Servir limonada: líquido saindo da jarra e gelo tilintando."
+        }
+      }
+    },
+    "cantina-lemonade-glass-1": {
+      "name": "Copo de limonada",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Gole de limonada: sucção curta e gelo no copo."
+        },
+        "toast": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.65,
+          "kind": "interaction_clink",
+          "notes": "Brinde: tinido de cristal já existente."
+        }
+      }
+    },
+    "cantina-lemonade-glass-2": {
+      "name": "Copo de limonada",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Gole de limonada: sucção curta e gelo no copo."
+        },
+        "toast": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.65,
+          "kind": "interaction_clink",
+          "notes": "Brinde: tinido de cristal já existente."
+        }
+      }
+    },
+    "cantina-salt": {
+      "name": "Saleiro",
+      "material": "glass",
+      "break": null,
+      "use": {
+        "shake": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Sacudir o saleiro: grãos secos batendo no vidro."
+        }
+      }
+    },
+    "cantina-pepper": {
+      "name": "Pimenteiro",
+      "material": "glass",
+      "break": null,
+      "use": {
+        "shake": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Sacudir o pimenteiro: grãos secos batendo no vidro."
+        }
+      }
+    },
+    "cantina-cheese-shaker": {
+      "name": "Queijeira de parmesão",
+      "material": "glass",
+      "break": null,
+      "use": {
+        "shake": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Sacudir o queijo ralado: chocalho curto de vidro."
+        }
+      }
+    },
+    "cantina-flower-vase": {
+      "name": "Vasinho de flores",
+      "material": "ceramic",
+      "use": {
+        "place": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Pousar o vasinho: cerâmica fina e água."
+        }
+      }
+    },
+    "cantina-spaghetti": {
+      "name": "Prato de espaguete à bolonhesa",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.5,
+          "notes": "Mordida no espaguete: mastigação procedural existente."
+        },
+        "scrape": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Garfo raspando o prato: atrito curto de cerâmica."
+        }
+      }
+    },
+    "cantina-lasagna": {
+      "name": "Prato de lasanha",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.5,
+          "notes": "Mordida na lasanha: mastigação procedural existente."
+        }
+      }
+    },
+    "cantina-napkin-1": {
+      "name": "Guardanapo dobrado",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "unfold": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Abrir o guardanapo: farfalhar curto de tecido."
+        }
+      }
+    },
+    "cantina-napkin-2": {
+      "name": "Guardanapo dobrado",
+      "material": "cloth",
+      "break": null,
+      "use": {
+        "unfold": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Abrir o guardanapo: farfalhar curto de tecido."
+        }
+      }
+    },
+    "cantina-fork-1": {
+      "name": "Garfo",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Bater o talher: clique metálico curto."
+        },
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Talher tocando o prato: atrito metálico leve."
+        }
+      }
+    },
+    "cantina-fork-2": {
+      "name": "Garfo",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Bater o talher: clique metálico curto."
+        },
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Talher tocando o prato: atrito metálico leve."
+        }
+      }
+    },
+    "cantina-knife-1": {
+      "name": "Faca",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Bater o talher: clique metálico curto."
+        },
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Talher tocando o prato: atrito metálico leve."
+        }
+      }
+    },
+    "cantina-knife-2": {
+      "name": "Faca",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Bater o talher: clique metálico curto."
+        },
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Talher tocando o prato: atrito metálico leve."
+        }
+      }
+    },
+    "cantina-spoon-1": {
+      "name": "Colher",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Bater o talher: clique metálico curto."
+        },
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Talher tocando o prato: atrito metálico leve."
+        }
+      }
+    },
+    "cantina-spoon-2": {
+      "name": "Colher",
+      "material": "metal",
+      "break": null,
+      "use": {
+        "tap": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Bater o talher: clique metálico curto."
+        },
+        "pick": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Talher tocando o prato: atrito metálico leve."
+        }
+      }
+    },
+    "cantina-caprese": {
+      "name": "Prato de caprese",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.46,
+          "notes": "Mordida na caprese: mastigação procedural existente."
+        }
+      }
+    },
+    "cantina-gnocchi": {
+      "name": "Prato de nhoque ao sugo",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.5,
+          "notes": "Mordida no nhoque: mastigação procedural existente."
+        }
+      }
+    },
+    "cantina-neighbour-wine-bottle": {
+      "name": "Garrafa de vinho da casa",
+      "material": "glass",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Servir vinho: líquido e gargalo tilintando."
+        },
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Abrir a garrafa: estalo de rolha."
+        }
+      }
+    },
+    "cantina-neighbour-wine-glass-1": {
+      "name": "Taça de vinho",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Gole de vinho: sucção curta, gorgolejo e a taça voltando à mesa."
+        },
+        "toast": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.65,
+          "kind": "interaction_clink",
+          "notes": "Brinde: tinido de cristal já existente."
+        }
+      }
+    },
+    "cantina-neighbour-wine-glass-2": {
+      "name": "Taça de vinho",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Gole de vinho: sucção curta, gorgolejo e a taça voltando à mesa."
+        },
+        "toast": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.65,
+          "kind": "interaction_clink",
+          "notes": "Brinde: tinido de cristal já existente."
+        }
+      }
+    },
+    "cantina-tiramisu": {
+      "name": "Prato de tiramisù",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.5,
+          "notes": "Mordida no tiramisù: mastigação procedural existente."
+        }
+      }
+    },
+    "cantina-bar-glass": {
+      "name": "Taça de vinho do balcão",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Gole de vinho: sucção curta e vidro tilintando."
+        },
+        "toast": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.65,
+          "kind": "interaction_clink",
+          "notes": "Brinde: tinido de cristal já existente."
+        }
+      }
+    },
+    "cantina-wine-bottle": {
+      "name": "Garrafa de vinho tinto",
+      "material": "glass",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Servir vinho: líquido e gargalo tilintando."
+        },
+        "open": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Abrir a garrafa: estalo de rolha."
+        }
+      }
+    },
+    "cantina-wine-glass": {
+      "name": "Taça de vinho tinto",
+      "material": "glass",
+      "use": {
+        "drink": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Gole de vinho: sucção curta, gorgolejo e a taça voltando à mesa."
+        },
+        "toast": {
+          "layer": "diegetic",
+          "source": "synth:venue",
+          "volume": 0.65,
+          "kind": "interaction_clink",
+          "notes": "Brinde: tinido de cristal já existente."
+        }
+      }
+    },
+    "cantina-pizza-slice": {
+      "name": "Fatia de pizza marguerita",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.5,
+          "notes": "Mordida na pizza: mastigação procedural existente."
+        }
+      }
+    },
+    "cantina-bread-slice": {
+      "name": "Fatia de pão italiano",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.42,
+          "notes": "Mordida no pão: casca crocante e miolo macio."
+        }
+      }
+    },
+    "cantina-olive-oil": {
+      "name": "Galheta de azeite",
+      "material": "glass",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Fio de azeite: líquido viscoso e gargalo tilintando."
+        }
+      }
+    },
+    "cantina-vinegar": {
+      "name": "Galheta de vinagre",
+      "material": "glass",
+      "use": {
+        "pour": {
+          "layer": "diegetic",
+          "source": "todo",
+          "volume": 0.0,
+          "notes": "Fio de vinagre: líquido fino e gargalo tilintando."
+        }
+      }
+    },
+    "cantina-bruschetta": {
+      "name": "Bruschetta da casa",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.48,
+          "notes": "Mordida na bruschetta: pão tostado e tomate."
+        }
+      }
+    },
+    "cantina-parmegiana": {
+      "name": "Filé à parmegiana",
+      "material": "ceramic",
+      "use": {
+        "eat": {
+          "layer": "diegetic",
+          "source": "synth:eat",
+          "volume": 0.5,
+          "notes": "Mordida na parmegiana: mastigação procedural existente."
+        }
+      }
     }
   },
   "ambience": {
@@ -1805,51 +2502,124 @@
       {
         "layer": "diegetic",
         "source": "synth:bedroom-room-tone",
-        "volume": 1.0,
-        "notes": "Ar-condicionado/ruído de quarto já existente (ruído + drone)."
+        "volume": 1,
+        "spatial": "room",
+        "notes": "Ar-condicionado/ruído de quarto já existente (ruído + drone). O AC é um leito de sala."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          -1.2,
+          2.15,
+          4.7
+        ],
+        "spatial": "emitter",
+        "refDistance": 2,
+        "maxDistance": 30,
         "notes": "Pássaros do lado de fora da janela, ao amanhecer."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          4.4,
+          0.5,
+          5.4
+        ],
+        "spatial": "emitter",
+        "refDistance": 2.4,
+        "maxDistance": 32,
         "notes": "Cachorro distante latindo no bairro."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          0,
+          2.45,
+          -1.2
+        ],
+        "spatial": "emitter",
+        "refDistance": 1.2,
+        "maxDistance": 12,
         "notes": "Ventilador de teto ligado: zumbido e pás."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "anchor": "wde_196",
+        "position": [
+          0,
+          1.5,
+          4.6
+        ],
+        "spatial": "emitter",
+        "refDistance": 2.8,
+        "maxDistance": 40,
+        "notes": "Rua do lado de fora da janela: carros passando no asfalto molhado."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "position": [
+          2.8,
+          0.9,
+          2.2
+        ],
+        "spatial": "emitter",
+        "refDistance": 1.4,
+        "maxDistance": 16,
+        "notes": "Geladeira elétrica/compressor do quarto, zumbido baixo."
       }
     ],
     "corridor": [
       {
         "layer": "diegetic",
         "source": "synth:bedroom-hall-tone",
-        "volume": 1.0,
+        "volume": 1,
+        "spatial": "room",
         "notes": "Drone grave do corredor já existente."
       },
       {
         "layer": "diegetic",
         "source": "synth:bedroom-buzz",
-        "volume": 1.0,
-        "notes": "Zumbido elétrico da lâmpada do corredor já existente."
+        "volume": 1,
+        "spatial": "emitter",
+        "position": [
+          -3.25,
+          2.2,
+          5.04
+        ],
+        "refDistance": 1.3,
+        "rolloff": 1.2,
+        "maxDistance": 14,
+        "notes": "Zumbido elétrico da lâmpada do corredor: emissor no ponto da lâmpada."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Cidade distante: carros passando na rua molhada."
+        "position": [
+          -11,
+          1.3,
+          5.0
+        ],
+        "spatial": "emitter",
+        "refDistance": 3,
+        "maxDistance": 40,
+        "notes": "Cidade distante: carros passando na rua molhada, no fim do corredor."
       },
       {
         "layer": "metadiegetic",
         "source": "todo",
         "volume": 0,
+        "spatial": "head",
         "notes": "Sussurro do monstro no fundo, quase inaudível, quando o doce bate."
       }
     ],
@@ -1858,25 +2628,171 @@
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Murmúrio de clientes no salão do bistrô."
+        "position": [
+          -0.4,
+          1.15,
+          1.4
+        ],
+        "spatial": "emitter",
+        "refDistance": 2.6,
+        "maxDistance": 22,
+        "notes": "Murmúrio de clientes no salão do bistrô, vindo das mesas."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Talheres e louça batendo na cozinha/pass."
+        "anchor": "Passa_Pratos",
+        "position": [
+          -1.6,
+          1.45,
+          -7.9
+        ],
+        "spatial": "emitter",
+        "refDistance": 2,
+        "maxDistance": 18,
+        "notes": "Talheres e louça batendo na cozinha/pass, atrás do passa-pratos."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Máquina de café e vapor no balcão."
+        "anchor": "Bar_Balcao_e_Adega",
+        "position": [
+          2.65,
+          1.2,
+          -6.9
+        ],
+        "spatial": "emitter",
+        "refDistance": 1.2,
+        "maxDistance": 12,
+        "notes": "Máquina de café e vapor no balcão da cantina."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Rua do lado de fora: carros e passos na calçada."
+        "anchor": "Janela_Oeste_2",
+        "position": [
+          -5.15,
+          1.7,
+          -2.0
+        ],
+        "spatial": "emitter",
+        "refDistance": 2.6,
+        "maxDistance": 30,
+        "notes": "Rua do lado de fora das janelas oeste: carros e passos na calçada."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "spatial": "emitter",
+        "emitters": [
+          {
+            "anchor": "Ventilador_1_Pas",
+            "position": [
+              -1.2,
+              2.8,
+              1.58
+            ],
+            "spatial": "emitter",
+            "refDistance": 1.4,
+            "maxDistance": 9,
+            "cue": {
+              "layer": "diegetic",
+              "source": "todo",
+              "volume": 0,
+              "notes": "Ventilador de teto sobre a mesa do jogador: zumbido de motor e pás cortando o ar."
+            }
+          },
+          {
+            "anchor": "Ventilador_2_Pas",
+            "position": [
+              1.2,
+              2.8,
+              -3.02
+            ],
+            "spatial": "emitter",
+            "refDistance": 1.4,
+            "maxDistance": 9,
+            "cue": {
+              "layer": "diegetic",
+              "source": "todo",
+              "volume": 0,
+              "notes": "Ventilador de teto sobre o salão: zumbido de motor e pás."
+            }
+          },
+          {
+            "anchor": "Caixa_Registradora",
+            "position": [
+              4.25,
+              1.07,
+              -6.62
+            ],
+            "spatial": "emitter",
+            "refDistance": 1.2,
+            "maxDistance": 10,
+            "cue": {
+              "layer": "diegetic",
+              "source": "todo",
+              "volume": 0,
+              "notes": "Caixa registradora no balcão: teclas, gaveta e troco."
+            }
+          },
+          {
+            "anchor": "Porta_Vaivem_Cozinha",
+            "position": [
+              -3.8,
+              1.2,
+              -7.75
+            ],
+            "spatial": "emitter",
+            "refDistance": 1.4,
+            "maxDistance": 11,
+            "cue": {
+              "layer": "diegetic",
+              "source": "todo",
+              "volume": 0,
+              "notes": "Porta vaivém da cozinha: mola, rangido e batida leve."
+            }
+          },
+          {
+            "anchor": "Relogio_Parede",
+            "position": [
+              0,
+              2.55,
+              6.94
+            ],
+            "spatial": "emitter",
+            "refDistance": 1,
+            "maxDistance": 8,
+            "cue": {
+              "layer": "diegetic",
+              "source": "todo",
+              "volume": 0,
+              "notes": "Relógio de parede da cantina: tique-taque baixo."
+            }
+          },
+          {
+            "anchor": "Radio_Cantina",
+            "position": [
+              0.8,
+              1.45,
+              -6.6
+            ],
+            "spatial": "emitter",
+            "refDistance": 1.4,
+            "maxDistance": 12,
+            "cue": {
+              "layer": "diegetic",
+              "source": "todo",
+              "volume": 0,
+              "notes": "Rádio da cantina (fonte sugerida no balcão): música italiana baixa entre as conversas."
+            }
+          }
+        ],
+        "notes": "Fontes pontuais da cantina: ventiladores de teto, caixa, porta da cozinha, relógio e rádio sugerido no balcão."
       }
     ],
     "sushi": [
@@ -1884,24 +2800,56 @@
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          0,
+          1.2,
+          -6.6
+        ],
+        "spatial": "emitter",
+        "refDistance": 2,
+        "maxDistance": 18,
         "notes": "Conversa baixa no balcão de sushi."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          -2.05,
+          1.0,
+          -6.6
+        ],
+        "spatial": "emitter",
+        "refDistance": 1.1,
+        "maxDistance": 10,
         "notes": "Faca batendo na tábua e louça de cerâmica."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          0,
+          1.5,
+          -7.2
+        ],
+        "spatial": "emitter",
+        "refDistance": 1.5,
+        "maxDistance": 14,
         "notes": "Chamada do chef para a cozinha."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          -5,
+          2.0,
+          2.0
+        ],
+        "spatial": "emitter",
+        "refDistance": 3,
+        "maxDistance": 36,
         "notes": "Tráfego distante na avenida."
       }
     ],
@@ -1910,110 +2858,347 @@
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Pessoas conversando alto no bar."
+        "position": [
+          0,
+          1.2,
+          0
+        ],
+        "spatial": "emitter",
+        "refDistance": 2.6,
+        "maxDistance": 22,
+        "notes": "Pessoas conversando alto no bar, nas mesas."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Copos e garrafas se tocando."
+        "position": [
+          3.6,
+          1.05,
+          -3.6
+        ],
+        "spatial": "emitter",
+        "refDistance": 1.2,
+        "maxDistance": 12,
+        "notes": "Copos e garrafas se tocando no balcão."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          4.5,
+          1.15,
+          -4.9
+        ],
+        "spatial": "emitter",
+        "refDistance": 1.4,
+        "maxDistance": 14,
         "notes": "Porta de vaivém balançando."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          5,
+          1.3,
+          1.5
+        ],
+        "spatial": "emitter",
+        "refDistance": 2.2,
+        "maxDistance": 20,
         "notes": "Fritura/cozinha ao fundo."
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "spatial": "emitter",
+        "emitters": [
+          {
+            "anchor": "jukebox",
+            "cue": {
+              "layer": "diegetic",
+              "source": "todo",
+              "volume": 0,
+              "notes": "Zumbido mecânico da jukebox entre músicas."
+            }
+          },
+          {
+            "position": [
+              4.9,
+              0.7,
+              -2.6
+            ],
+            "cue": {
+              "layer": "diegetic",
+              "source": "todo",
+              "volume": 0,
+              "notes": "Máquina de gelo caindo no balcão."
+            }
+          }
+        ],
+        "notes": "Jukebox e máquina de gelo."
       }
     ],
     "picnic": [
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "notes": "Pássaros no parque durante o dia."
+        "source": "file:assets/audio/ambience/park-spring-newlocknew.ogg",
+        "volume": 0.28,
+        "spatial": "room",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Leito do parque: pássaros, pessoas caminhando, vozes e trânsito distantes. Loop com crossfade curto; volume moderado sob as vozes. Crédito em public/assets/audio/ATTRIBUTION.md."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Vento nas folhas das árvores."
+        "spatial": "emitter",
+        "emitters": [
+          {
+            "anchor": "park-anchor-birds-canopy",
+            "position": [
+              -2.43,
+              4.1,
+              -7.66
+            ],
+            "refDistance": 3,
+            "maxDistance": 30
+          },
+          {
+            "anchor": "park-anchor-birds-lawn",
+            "position": [
+              7.87,
+              2.2,
+              -9.47
+            ],
+            "refDistance": 3,
+            "maxDistance": 30
+          },
+          {
+            "anchor": "park-anchor-birds-far",
+            "position": [
+              -16.13,
+              2.4,
+              7.42
+            ],
+            "refDistance": 3,
+            "maxDistance": 30
+          }
+        ],
+        "notes": "Pássaros nas três árvores autorais do parque; cada emissor fica na copa (âncoras park-anchor-birds-*)."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Crianças e pessoas ao longe."
+        "spatial": "room",
+        "notes": "Vento nas folhas das árvores, leito de ambiente."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Trânsito distante além do parque."
+        "position": [
+          7.0,
+          1.2,
+          -12.0
+        ],
+        "spatial": "emitter",
+        "refDistance": 3.5,
+        "maxDistance": 34,
+        "notes": "Crianças e pessoas perto da pista, à direita do gramado (âncora park-anchor-visitors).",
+        "anchor": "park-anchor-visitors"
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "position": [
+          6.0,
+          5.0,
+          -60.0
+        ],
+        "spatial": "emitter",
+        "refDistance": 8,
+        "maxDistance": 120,
+        "notes": "Trânsito distante na direção dos prédios do fundo (âncora park-anchor-city).",
+        "anchor": "park-anchor-city",
+        "rolloff": 0.45
+      },
+      {
+        "layer": "diegetic",
+        "source": "todo",
+        "volume": 0,
+        "spatial": "emitter",
+        "emitters": [
+          {
+            "anchor": "park-anchor-track-north",
+            "position": [
+              2.0,
+              0.5,
+              -17.0
+            ],
+            "refDistance": 4,
+            "maxDistance": 42
+          },
+          {
+            "anchor": "park-anchor-track-south",
+            "position": [
+              2.0,
+              0.5,
+              8.5
+            ],
+            "refDistance": 4,
+            "maxDistance": 42
+          }
+        ],
+        "notes": "Passos de corredores na pista de corrida, nas duas retas (âncoras park-anchor-track-north/south)."
       }
     ],
     "cafe": [
       {
         "layer": "diegetic",
+        "source": "file:assets/audio/ambience/park-spring-newlocknew.ogg",
+        "volume": 0.28,
+        "spatial": "room",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Leito do parque: pássaros, pessoas caminhando, vozes e trânsito distantes. Loop com crossfade curto; volume moderado sob as vozes. Crédito em public/assets/audio/ATTRIBUTION.md."
+      },
+      {
+        "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "spatial": "emitter",
+        "emitters": [
+          {
+            "position": [
+              -7,
+              3.2,
+              -5
+            ]
+          },
+          {
+            "position": [
+              6,
+              2.8,
+              -9
+            ]
+          }
+        ],
         "notes": "Pássaros no parque (café ao ar livre)."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          2.5,
+          1.1,
+          1.5
+        ],
+        "spatial": "emitter",
+        "refDistance": 1.2,
+        "maxDistance": 12,
         "notes": "Máquina de espresso e vapor."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
+        "position": [
+          -0.4,
+          1.1,
+          1.0
+        ],
+        "spatial": "emitter",
+        "refDistance": 2,
+        "maxDistance": 18,
         "notes": "Murmúrio de mesas vizinhas."
       },
       {
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "notes": "Vento nas folhas."
+        "spatial": "room",
+        "notes": "Vento nas folhas, leito de ambiente."
       }
     ]
   },
   "music": {
     "bistro": {
       "layer": "diegetic",
-      "source": "rádio pequeno no balcão do bistrô",
+      "source": "file:assets/audio/music/bistro-bugumi-todays-diary.ogg",
+      "files": [
+        "file:assets/audio/music/bistro-bugumi-todays-diary.ogg",
+        "file:assets/audio/music/bistro-freesound-locked-in-my-room.ogg"
+      ],
+      "label": "rádio pequeno no balcão do bistrô",
       "song": "bistro",
-      "notes": "A música sai do rádio no balcão; por isso é diegética."
+      "spatial": "emitter",
+      "position": [
+        4.76,
+        1.15,
+        -3.57
+      ],
+      "refDistance": 1.3,
+      "rolloff": 0.8,
+      "maxDistance": 26,
+      "notes": "A música sai do rádio no balcão; por isso é diegética e posicionada. Duas faixas licenciadas em loop."
     },
     "sushi": {
       "layer": "diegetic",
-      "source": "caixa de som pendurada no balcão",
+      "source": "file:assets/audio/music/sushi-mogomogo-jazz-06.ogg",
+      "files": [
+        "file:assets/audio/music/sushi-mogomogo-jazz-06.ogg",
+        "file:assets/audio/music/sushi-mogomogo-jazz-12.ogg"
+      ],
+      "label": "caixa de som pendurada no balcão",
       "song": "sushi",
-      "notes": "Playlist ambiente do restaurante."
+      "spatial": "emitter",
+      "position": [
+        0,
+        2.0,
+        -6.6
+      ],
+      "refDistance": 1.6,
+      "rolloff": 0.8,
+      "maxDistance": 28,
+      "notes": "Playlist ambiente do restaurante, saindo da caixa do balcão. Duas faixas licenciadas em loop."
     },
     "bar": {
       "layer": "diegetic",
       "source": "jukebox encostado na parede",
       "song": "bar",
+      "spatial": "emitter",
+      "anchor": "jukebox",
+      "position": [
+        4.55,
+        1.0,
+        -4.75
+      ],
+      "refDistance": 1.4,
+      "rolloff": 0.75,
+      "maxDistance": 30,
       "notes": "A jukebox é um objeto do cenário; a música vem dela."
     },
     "picnic": {
       "layer": "nondiegetic",
       "source": "trilha do encontro (sem fonte na cena)",
       "song": "picnic",
-      "notes": "O parque não tem rádio; é trilha que embala a cena."
+      "spatial": "head",
+      "notes": "O parque não tem rádio; é trilha que acompanha a cena, sempre na cabeça."
     },
     "cafe": {
       "layer": "nondiegetic",
       "source": "trilha do encontro (sem fonte na cena)",
       "song": "picnic",
-      "notes": "O café usa a mesma trilha do piquenique."
+      "spatial": "head",
+      "notes": "O café usa a mesma trilha do piquenique, sempre na cabeça."
     }
   },
   "events": {

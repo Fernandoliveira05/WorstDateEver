@@ -1,4 +1,4 @@
-export function buildParkSky(THREE, parent, day) {
+export function buildParkSky(THREE, parent, day, { meadow = true, skyline = true } = {}) {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(76, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -52,12 +52,15 @@ export function buildParkSky(THREE, parent, day) {
   sky.renderOrder = -10;
   parent.add(sky);
 
-  const meadow = new THREE.Mesh(new THREE.CircleGeometry(51, 64),
-    new THREE.MeshBasicMaterial({ color: day.ground }));
-  meadow.rotation.x = -Math.PI / 2;
-  meadow.position.y = -.022;
-  parent.add(meadow);
+  if (meadow) {
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(51, 64),
+      new THREE.MeshBasicMaterial({ color: day.ground }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -.022;
+    parent.add(ground);
+  }
 
+  if (!skyline) return;
   // An instanced perimeter gives every direction a layered skyline at low draw cost.
   const dummy = new THREE.Object3D();
   for (const [layer, count, color] of [[0, 48, 0x91bfaa], [1, 38, 0x739c77], [2, 31, 0x5c895b]]) {

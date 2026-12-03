@@ -8,6 +8,7 @@
  */
 import { alignmentDuration, decodeBase64, envelopeLevel, estimateSpeechDuration,
   normalizeAlignment, smoothLevel } from './speech-timeline.js';
+import { createFollowingEmitter, layerBus } from '../audio-design.mjs';
 
 // One AudioContext for every NPC player. A MediaElementAudioSourceNode can
 // only exist once per Audio element, so the analyser graph is built lazily and
@@ -21,8 +22,49 @@ function audioContext() {
   return sharedContext;
 }
 
-export function createNpcSpeech(persona, { fetchImpl = globalThis.fetch?.bind(globalThis) } = {}) {
-  const audio = new Audio();
+/**
+ * Routes an already-built analyser to its output. When `spatial` is set the
+ * date's voice goes through a PannerNode positioned at her head (updated every
+ * frame by the caller's provider) and then into the diegetic bus. A suspended
+ * or graph-less context returns `suspended: true` and connects nothing, which
+ * leaves the <audio> element on its native output (never silent).
+ */
+export function connectSpeechGraph(context, analyser, { spatial = null, bus = null } = {}) {
+  if (!context || !analyser) return { output: null, panner: null, voice: null, suspended: true };
+  if (context.state !== 'running') return { output: null, panner: null, voice: null, suspended: true };
+  let voice = null;
+  if (spatial?.enabled !== false) {
+    try {
+      voice = createFollowingEmitter(context, {
+        position: typeof spatial?.position === 'function' ? spatial.position() : spatial?.position,
+        cue: { refDistance: .9, rolloff: 1.15, maxDistance: 24, ...(spatial?.cue ?? {}) },
+        mode: 'object',
+        provider: typeof spatial?.position === 'function' ? spatial.position : null
+      });
+    } catch { voice = null; }
+  }
+  const target = voice?.panner ?? bus ?? context.destination;
+  if (voice) {
+    try { voice.panner.connect(bus ?? context.destination); }
+    catch {
+      try { voice.panner.connect(context.destination); } catch { /* noop */ }
+    }
+  }
+  try { analyser.connect(target); }
+  catch {
+    try { analyser.connect(context.destination); } catch { /* nothing left to route */ }
+    return { output: context.destination, panner: null, voice: null, suspended: false };
+  }
+  return { output: target, panner: voice?.panner ?? null, voice, suspended: false };
+}
+
+export function createNpcSpeech(persona, {
+  fetchImpl = globalThis.fetch?.bind(globalThis),
+  spatial = null,
+  audio: audioElement = null,
+  contextFactory = null
+} = {}) {
+  const audio = audioElement ?? new Audio();
   audio.volume = .84;
   const base = new URL(import.meta.env?.VITE_DATE_VOICE_URL || '/', location.href);
   let source;
@@ -35,6 +77,7 @@ export function createNpcSpeech(persona, { fetchImpl = globalThis.fetch?.bind(gl
   let samples = null;
   let elementSource = null;
   let context = null;
+  let speechVoice = null;
 
   function clearObjectUrl() {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -54,7 +97,7 @@ export function createNpcSpeech(persona, { fetchImpl = globalThis.fetch?.bind(gl
         if (context.state === 'suspended') void context.resume().catch(() => {});
         return analyser;
       }
-      context = audioContext();
+      context = contextFactory ? contextFactory() : audioContext();
       if (!context) return null;
       if (context.state !== 'running') {
         void context.resume().catch(() => {});
@@ -65,7 +108,12 @@ export function createNpcSpeech(persona, { fetchImpl = globalThis.fetch?.bind(gl
       node.smoothingTimeConstant = .5;
       elementSource = context.createMediaElementSource(audio);
       elementSource.connect(node);
-      node.connect(context.destination);
+      const routed = connectSpeechGraph(context, node, {
+        spatial: spatial ? { ...spatial, enabled: true } : null,
+        bus: layerBus(context, 'diegetic')
+      });
+      if (routed.suspended) throw new Error('contexto suspenso');
+      speechVoice = routed.voice;
       analyser = node;
       samples = new Float32Array(node.fftSize);
       return analyser;
@@ -92,6 +140,21 @@ export function createNpcSpeech(persona, { fetchImpl = globalThis.fetch?.bind(gl
     audio.load();
     clearObjectUrl();
     globalThis.speechSynthesis?.cancel();
+  }
+
+  /**
+   * Releases the sustained follow-emitter when the venue closes. `stop()` is
+   * also used between lines, so it must keep the analyser graph connected;
+   * only disposal tears the panner out of the spatial runtime.
+   */
+  function dispose() {
+    stop();
+    speechVoice?.release?.();
+    speechVoice = null;
+    try { elementSource?.disconnect(); } catch { /* already gone */ }
+    elementSource = null;
+    analyser = null;
+    samples = null;
   }
 
   function browserSpeech(text, rate) {
@@ -259,5 +322,5 @@ export function createNpcSpeech(persona, { fetchImpl = globalThis.fetch?.bind(gl
       isAudioPlaying()));
   }
 
-  return { say, stop, playing, current, level: levelOf };
+  return { say, stop, dispose, playing, current, level: levelOf };
 }

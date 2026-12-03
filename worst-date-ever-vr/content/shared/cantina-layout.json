@@ -1,0 +1,3011 @@
+{
+  "schemaVersion": 1,
+  "source": "assets/source/scenarios/restaurante.blend",
+  "transform": {
+    "x": 0,
+    "z": -0.72,
+    "rotationY": 0,
+    "note": "x_game=x_blend, z_game=-y_blend-0.72"
+  },
+  "tableTop": 0.767,
+  "playerSeat": {
+    "id": "player_seat",
+    "position": [
+      -4.01,
+      0,
+      2.08
+    ],
+    "yaw": 3.076,
+    "chair": "Cadeira_Mesa_Jogador_1",
+    "role": "player"
+  },
+  "dateSeat": {
+    "id": "date_seat",
+    "position": [
+      -4.04,
+      0,
+      0.66
+    ],
+    "yaw": 6.1935,
+    "chair": "Cadeira_Mesa_Jogador_2",
+    "role": "date"
+  },
+  "tables": [
+    {
+      "id": "Mesa_Jogador",
+      "position": [
+        -4.0198,
+        0,
+        1.2802
+      ],
+      "size": [
+        1.367,
+        0.767,
+        0.917
+      ],
+      "top": 0.767,
+      "kind": "main"
+    },
+    {
+      "id": "Mesa_Centro_1",
+      "position": [
+        -1.3998,
+        0,
+        3.2802
+      ],
+      "size": [
+        1.367,
+        0.767,
+        0.917
+      ],
+      "top": 0.767,
+      "kind": "guest"
+    },
+    {
+      "id": "Mesa_Centro_2",
+      "position": [
+        -1.3998,
+        0,
+        -0.3198
+      ],
+      "size": [
+        1.367,
+        0.767,
+        0.917
+      ],
+      "top": 0.767,
+      "kind": "guest"
+    },
+    {
+      "id": "Mesa_Familia",
+      "position": [
+        0.9002,
+        0,
+        -3.3198
+      ],
+      "size": [
+        1.966,
+        0.767,
+        1.017
+      ],
+      "top": 0.767,
+      "kind": "guest"
+    },
+    {
+      "id": "Mesa_Banco_1",
+      "position": [
+        4.2501,
+        0,
+        3.8801
+      ],
+      "size": [
+        0.867,
+        0.767,
+        0.867
+      ],
+      "top": 0.767,
+      "kind": "guest"
+    },
+    {
+      "id": "Mesa_Banco_2",
+      "position": [
+        4.2501,
+        0,
+        1.6801
+      ],
+      "size": [
+        0.867,
+        0.767,
+        0.867
+      ],
+      "top": 0.767,
+      "kind": "guest"
+    },
+    {
+      "id": "Mesa_Banco_3",
+      "position": [
+        4.2002,
+        0,
+        -0.6202
+      ],
+      "size": [
+        0.917,
+        0.767,
+        1.367
+      ],
+      "top": 0.767,
+      "kind": "guest"
+    },
+    {
+      "id": "Mesa_Janela_2",
+      "position": [
+        -4.0499,
+        0,
+        -2.0199
+      ],
+      "size": [
+        0.867,
+        0.767,
+        0.867
+      ],
+      "top": 0.767,
+      "kind": "guest"
+    },
+    {
+      "id": "Mesa_Janela_3",
+      "position": [
+        -4.0499,
+        0,
+        -5.2199
+      ],
+      "size": [
+        0.867,
+        0.767,
+        0.867
+      ],
+      "top": 0.767,
+      "kind": "guest"
+    }
+  ],
+  "chairs": [
+    {
+      "id": "Cadeira_Mesa_Banco_1_1",
+      "position": [
+        3.6637,
+        0,
+        3.88
+      ],
+      "yaw": 1.5897,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Banco_2_1",
+      "position": [
+        3.6371,
+        0,
+        1.68
+      ],
+      "yaw": 1.6622,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Banco_3_1",
+      "position": [
+        3.6027,
+        0,
+        -0.3
+      ],
+      "yaw": 1.5364,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Banco_3_2",
+      "position": [
+        3.5959,
+        0,
+        -0.94
+      ],
+      "yaw": 1.4832,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Centro_1_1",
+      "position": [
+        -1.7002,
+        0,
+        3.9
+      ],
+      "yaw": 3.0677,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Centro_1_2",
+      "position": [
+        -1.0959,
+        0,
+        3.9
+      ],
+      "yaw": 3.0431,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Centro_1_3",
+      "position": [
+        -1.734,
+        0,
+        2.66
+      ],
+      "yaw": 6.168,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Centro_1_4",
+      "position": [
+        -1.0559,
+        0,
+        2.66
+      ],
+      "yaw": 6.261,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Centro_2_1",
+      "position": [
+        -1.7432,
+        0,
+        0.3
+      ],
+      "yaw": 3.1126,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Centro_2_2",
+      "position": [
+        -1.0505,
+        0,
+        0.3
+      ],
+      "yaw": 3.0836,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Centro_2_3",
+      "position": [
+        -1.7128,
+        0,
+        -0.94
+      ],
+      "yaw": 6.1783,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Centro_2_4",
+      "position": [
+        -1.0703,
+        0,
+        -0.94
+      ],
+      "yaw": 6.2537,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Familia_1",
+      "position": [
+        0.3115,
+        0,
+        -2.64
+      ],
+      "yaw": 3.1028,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Familia_2",
+      "position": [
+        0.909,
+        0,
+        -2.64
+      ],
+      "yaw": 3.141,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Familia_3",
+      "position": [
+        1.5049,
+        0,
+        -2.64
+      ],
+      "yaw": 3.2379,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Familia_4",
+      "position": [
+        0.2739,
+        0,
+        -4.0
+      ],
+      "yaw": 6.1973,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Familia_5",
+      "position": [
+        0.8993,
+        0,
+        -4.0
+      ],
+      "yaw": 0.1071,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Familia_6",
+      "position": [
+        1.5268,
+        0,
+        -4.0
+      ],
+      "yaw": 6.2097,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Janela_2_1",
+      "position": [
+        -4.0652,
+        0,
+        -1.44
+      ],
+      "yaw": 3.042,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Janela_2_2",
+      "position": [
+        -4.0674,
+        0,
+        -2.6
+      ],
+      "yaw": 0.1198,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Janela_3_1",
+      "position": [
+        -4.0525,
+        0,
+        -4.64
+      ],
+      "yaw": 3.1756,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Janela_3_2",
+      "position": [
+        -4.0503,
+        0,
+        -5.8
+      ],
+      "yaw": 6.2719,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Jogador_1",
+      "position": [
+        -4.01,
+        0,
+        2.08
+      ],
+      "yaw": 3.076,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    },
+    {
+      "id": "Cadeira_Mesa_Jogador_2",
+      "position": [
+        -4.04,
+        0,
+        0.66
+      ],
+      "yaw": 6.1935,
+      "size": [
+        0.49,
+        0.98,
+        0.51
+      ]
+    }
+  ],
+  "seats": [
+    {
+      "id": "player_seat",
+      "position": [
+        -4.01,
+        0,
+        2.08
+      ],
+      "yaw": 3.076,
+      "chair": "Cadeira_Mesa_Jogador_1",
+      "role": "player"
+    },
+    {
+      "id": "date_seat",
+      "position": [
+        -4.04,
+        0,
+        0.66
+      ],
+      "yaw": 6.1935,
+      "chair": "Cadeira_Mesa_Jogador_2",
+      "role": "date"
+    },
+    {
+      "id": "chat_near",
+      "position": [
+        -1.7002,
+        0,
+        3.9
+      ],
+      "yaw": 3.0677,
+      "chair": "Cadeira_Mesa_Centro_1_1",
+      "role": "patron"
+    },
+    {
+      "id": "chat_far",
+      "position": [
+        -1.734,
+        0,
+        2.66
+      ],
+      "yaw": 6.168,
+      "chair": "Cadeira_Mesa_Centro_1_3",
+      "role": "patron"
+    },
+    {
+      "id": "entry_guest",
+      "position": [
+        -1.7432,
+        0,
+        0.3
+      ],
+      "yaw": 3.1126,
+      "chair": "Cadeira_Mesa_Centro_2_1",
+      "role": "patron"
+    },
+    {
+      "id": "spare_1",
+      "position": [
+        -4.0652,
+        0,
+        -1.44
+      ],
+      "yaw": 3.042,
+      "chair": "Cadeira_Mesa_Janela_2_1",
+      "role": "spare"
+    },
+    {
+      "id": "spare_2",
+      "position": [
+        -4.0525,
+        0,
+        -4.64
+      ],
+      "yaw": 3.1756,
+      "chair": "Cadeira_Mesa_Janela_3_1",
+      "role": "spare"
+    },
+    {
+      "id": "restroom_guest",
+      "position": [
+        0.31,
+        0,
+        -2.64
+      ],
+      "yaw": 0.0,
+      "chair": null,
+      "role": "restroom"
+    },
+    {
+      "id": "spare_3",
+      "position": [
+        2.35,
+        0,
+        -5.9
+      ],
+      "yaw": 0.0,
+      "chair": null,
+      "role": "spare"
+    }
+  ],
+  "routes": {
+    "serviceHome": [
+      2.9,
+      0,
+      -5.9
+    ],
+    "serviceEnd": [
+      -3.05,
+      0,
+      1.28
+    ],
+    "service": [
+      [
+        2.9,
+        0,
+        -5.9
+      ],
+      [
+        2.9,
+        0,
+        1.0
+      ],
+      [
+        -2.9,
+        0,
+        1.0
+      ],
+      [
+        -3.05,
+        0,
+        1.28
+      ]
+    ],
+    "arrival": [
+      [
+        2.6,
+        0,
+        7.45
+      ],
+      [
+        2.6,
+        0,
+        6.1
+      ],
+      [
+        2.6,
+        0,
+        4.8
+      ],
+      [
+        -3.0,
+        0,
+        4.8
+      ],
+      [
+        -3.0,
+        0,
+        0.2
+      ],
+      [
+        -4.04,
+        0,
+        0.2
+      ],
+      [
+        -4.04,
+        0,
+        0.66
+      ]
+    ],
+    "guest": [
+      [
+        2.6,
+        0,
+        7.45
+      ],
+      [
+        2.6,
+        0,
+        6.1
+      ],
+      [
+        2.6,
+        0,
+        4.8
+      ],
+      [
+        -3.0,
+        0,
+        4.8
+      ],
+      [
+        -3.0,
+        0,
+        0.85
+      ],
+      [
+        -1.743,
+        0,
+        0.85
+      ],
+      [
+        -1.743,
+        0,
+        0.3
+      ]
+    ],
+    "visitor": [
+      [
+        2.6,
+        0,
+        7.45
+      ],
+      [
+        2.6,
+        0,
+        6.1
+      ],
+      [
+        2.6,
+        0,
+        4.8
+      ],
+      [
+        -3.0,
+        0,
+        4.8
+      ],
+      [
+        -3.0,
+        0,
+        0.2
+      ],
+      [
+        -3.42,
+        0,
+        0.45
+      ]
+    ],
+    "restroom": [
+      [
+        0.31,
+        0,
+        -2.64
+      ],
+      [
+        1.8,
+        0,
+        -1.6
+      ],
+      [
+        2.9,
+        0,
+        -1.0
+      ],
+      [
+        2.9,
+        0,
+        4.0
+      ],
+      [
+        2.9,
+        0,
+        4.9
+      ],
+      [
+        4.4,
+        0,
+        4.9
+      ],
+      [
+        4.8,
+        0,
+        5.65
+      ]
+    ],
+    "entrance": [
+      [
+        2.6,
+        0,
+        7.45
+      ],
+      [
+        2.6,
+        0,
+        6.1
+      ],
+      [
+        2.6,
+        0,
+        4.8
+      ],
+      [
+        -3.0,
+        0,
+        4.8
+      ],
+      [
+        -3.0,
+        0,
+        0.85
+      ],
+      [
+        -1.743,
+        0,
+        0.85
+      ],
+      [
+        -1.743,
+        0,
+        0.3
+      ]
+    ]
+  },
+  "props": [
+    {
+      "id": "cantina-bread-basket",
+      "node": "cantina-bread-basket",
+      "position": [
+        -4.44,
+        0.7663,
+        1.28
+      ],
+      "size": [
+        0.264,
+        0.0786,
+        0.264
+      ],
+      "grip": "power",
+      "kind": "wrap",
+      "material": "wood",
+      "breakSpeed": null,
+      "edible": false,
+      "mass": 0.3
+    },
+    {
+      "id": "cantina-lemonade-jug",
+      "node": "cantina-lemonade-jug",
+      "position": [
+        -3.6,
+        0.7675,
+        1.3059
+      ],
+      "size": [
+        0.1436,
+        0.234,
+        0.2021
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 3.05,
+      "edible": false,
+      "mass": 0.48
+    },
+    {
+      "id": "cantina-lemonade-glass-1",
+      "node": "cantina-lemonade-glass-1",
+      "position": [
+        -3.7521,
+        0.7675,
+        1.48
+      ],
+      "size": [
+        0.0794,
+        0.1654,
+        0.0735
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 2.95,
+      "edible": false,
+      "mass": 0.18
+    },
+    {
+      "id": "cantina-lemonade-glass-2",
+      "node": "cantina-lemonade-glass-2",
+      "position": [
+        -4.2959,
+        0.7675,
+        1.08
+      ],
+      "size": [
+        0.0755,
+        0.1654,
+        0.0737
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 2.95,
+      "edible": false,
+      "mass": 0.18
+    },
+    {
+      "id": "cantina-salt",
+      "node": "cantina-salt",
+      "position": [
+        -4.095,
+        0.7675,
+        1.28
+      ],
+      "size": [
+        0.046,
+        0.0864,
+        0.046
+      ],
+      "grip": "pinch",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 3.0,
+      "edible": false,
+      "mass": 0.12
+    },
+    {
+      "id": "cantina-pepper",
+      "node": "cantina-pepper",
+      "position": [
+        -3.945,
+        0.7675,
+        1.28
+      ],
+      "size": [
+        0.046,
+        0.0864,
+        0.046
+      ],
+      "grip": "pinch",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 3.0,
+      "edible": false,
+      "mass": 0.12
+    },
+    {
+      "id": "cantina-cheese-shaker",
+      "node": "cantina-cheese-shaker",
+      "position": [
+        -4.02,
+        0.7675,
+        1.28
+      ],
+      "size": [
+        0.072,
+        0.1307,
+        0.072
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 3.0,
+      "edible": false,
+      "mass": 0.16
+    },
+    {
+      "id": "cantina-flower-vase",
+      "node": "cantina-flower-vase",
+      "position": [
+        -4.1906,
+        0.7675,
+        1.2815
+      ],
+      "size": [
+        0.0911,
+        0.2158,
+        0.1094
+      ],
+      "grip": "power",
+      "kind": "wrap",
+      "material": "ceramic",
+      "breakSpeed": 3.4,
+      "edible": false,
+      "mass": 0.26
+    },
+    {
+      "id": "cantina-spaghetti",
+      "node": "cantina-spaghetti",
+      "position": [
+        -4.01,
+        0.7512,
+        1.51
+      ],
+      "size": [
+        0.26,
+        0.1099,
+        0.26
+      ],
+      "grip": "lateral",
+      "kind": "plate",
+      "material": "ceramic",
+      "breakSpeed": 3.4,
+      "edible": true,
+      "mass": 0.36
+    },
+    {
+      "id": "cantina-lasagna",
+      "node": "cantina-lasagna",
+      "position": [
+        -4.04,
+        0.7675,
+        1.05
+      ],
+      "size": [
+        0.26,
+        0.0833,
+        0.26
+      ],
+      "grip": "lateral",
+      "kind": "plate",
+      "material": "ceramic",
+      "breakSpeed": 3.4,
+      "edible": true,
+      "mass": 0.32
+    },
+    {
+      "id": "cantina-napkin-1",
+      "node": "cantina-napkin-1",
+      "position": [
+        -4.2093,
+        0.7673,
+        1.51
+      ],
+      "size": [
+        0.1314,
+        0.0134,
+        0.21
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "cloth",
+      "breakSpeed": null,
+      "edible": false,
+      "mass": 0.04
+    },
+    {
+      "id": "cantina-napkin-2",
+      "node": "cantina-napkin-2",
+      "position": [
+        -3.8407,
+        0.7673,
+        1.05
+      ],
+      "size": [
+        0.1314,
+        0.0134,
+        0.21
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "cloth",
+      "breakSpeed": null,
+      "edible": false,
+      "mass": 0.04
+    },
+    {
+      "id": "cantina-fork-1",
+      "node": "cantina-fork-1",
+      "position": [
+        -4.2117,
+        0.782,
+        1.5375
+      ],
+      "size": [
+        0.0238,
+        0.0166,
+        0.1755
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "metal",
+      "breakSpeed": null,
+      "edible": false,
+      "mass": 0.05
+    },
+    {
+      "id": "cantina-fork-2",
+      "node": "cantina-fork-2",
+      "position": [
+        -3.8392,
+        0.782,
+        1.0225
+      ],
+      "size": [
+        0.02,
+        0.0166,
+        0.1751
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "metal",
+      "breakSpeed": null,
+      "edible": false,
+      "mass": 0.05
+    },
+    {
+      "id": "cantina-knife-1",
+      "node": "cantina-knife-1",
+      "position": [
+        -3.8489,
+        0.7675,
+        1.512
+      ],
+      "size": [
+        0.0182,
+        0.0095,
+        0.226
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "metal",
+      "breakSpeed": null,
+      "edible": false,
+      "mass": 0.05
+    },
+    {
+      "id": "cantina-knife-2",
+      "node": "cantina-knife-2",
+      "position": [
+        -4.2011,
+        0.7675,
+        1.048
+      ],
+      "size": [
+        0.0182,
+        0.0095,
+        0.226
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "metal",
+      "breakSpeed": null,
+      "edible": false,
+      "mass": 0.05
+    },
+    {
+      "id": "cantina-spoon-1",
+      "node": "cantina-spoon-1",
+      "position": [
+        -3.815,
+        0.768,
+        1.5341
+      ],
+      "size": [
+        0.044,
+        0.0097,
+        0.1719
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "metal",
+      "breakSpeed": null,
+      "edible": false,
+      "mass": 0.05
+    },
+    {
+      "id": "cantina-spoon-2",
+      "node": "cantina-spoon-2",
+      "position": [
+        -4.235,
+        0.768,
+        1.0259
+      ],
+      "size": [
+        0.044,
+        0.0097,
+        0.1719
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "metal",
+      "breakSpeed": null,
+      "edible": false,
+      "mass": 0.05
+    },
+    {
+      "id": "cantina-caprese",
+      "node": "cantina-caprese",
+      "position": [
+        -1.4,
+        0.7675,
+        -0.32
+      ],
+      "size": [
+        0.238,
+        0.043,
+        0.238
+      ],
+      "grip": "lateral",
+      "kind": "plate",
+      "material": "ceramic",
+      "breakSpeed": 3.4,
+      "edible": true,
+      "mass": 0.32
+    },
+    {
+      "id": "cantina-gnocchi",
+      "node": "cantina-gnocchi",
+      "position": [
+        -1.7432,
+        0.7675,
+        -0.09
+      ],
+      "size": [
+        0.26,
+        0.0546,
+        0.26
+      ],
+      "grip": "lateral",
+      "kind": "plate",
+      "material": "ceramic",
+      "breakSpeed": 3.4,
+      "edible": true,
+      "mass": 0.32
+    },
+    {
+      "id": "cantina-neighbour-wine-bottle",
+      "node": "cantina-neighbour-wine-bottle",
+      "position": [
+        -1.5875,
+        0.7675,
+        -0.32
+      ],
+      "size": [
+        0.077,
+        0.3275,
+        0.077
+      ],
+      "grip": "power",
+      "kind": "wrap",
+      "material": "glass",
+      "breakSpeed": 3.0,
+      "edible": false,
+      "mass": 0.32
+    },
+    {
+      "id": "cantina-neighbour-wine-glass-1",
+      "node": "cantina-neighbour-wine-glass-1",
+      "position": [
+        -1.4882,
+        0.7675,
+        -0.12
+      ],
+      "size": [
+        0.08,
+        0.205,
+        0.08
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 2.85,
+      "edible": false,
+      "mass": 0.16
+    },
+    {
+      "id": "cantina-neighbour-wine-glass-2",
+      "node": "cantina-neighbour-wine-glass-2",
+      "position": [
+        -0.7955,
+        0.7675,
+        -0.12
+      ],
+      "size": [
+        0.0798,
+        0.205,
+        0.0798
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 2.85,
+      "edible": false,
+      "mass": 0.16
+    },
+    {
+      "id": "cantina-tiramisu",
+      "node": "cantina-tiramisu",
+      "position": [
+        1.75,
+        1.0705,
+        -6.52
+      ],
+      "size": [
+        0.18,
+        0.0836,
+        0.18
+      ],
+      "grip": "lateral",
+      "kind": "plate",
+      "material": "ceramic",
+      "breakSpeed": 3.35,
+      "edible": true,
+      "mass": 0.28
+    },
+    {
+      "id": "cantina-bar-glass",
+      "node": "cantina-bar-glass",
+      "position": [
+        2.6,
+        1.0705,
+        -6.58
+      ],
+      "size": [
+        0.08,
+        0.205,
+        0.08
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 2.85,
+      "edible": false,
+      "mass": 0.16
+    },
+    {
+      "id": "cantina-bruschetta",
+      "node": "cantina-bruschetta",
+      "position": [
+        0.8193,
+        0.784,
+        -3.32
+      ],
+      "size": [
+        0.0484,
+        0.0292,
+        0.0762
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "ceramic",
+      "breakSpeed": null,
+      "edible": true,
+      "mass": 0.08
+    },
+    {
+      "id": "cantina-parmegiana",
+      "node": "cantina-parmegiana",
+      "position": [
+        0.4345,
+        0.772,
+        -3.3427
+      ],
+      "size": [
+        0.1212,
+        0.0255,
+        0.0861
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "ceramic",
+      "breakSpeed": null,
+      "edible": true,
+      "mass": 0.2
+    },
+    {
+      "id": "cantina-wine-bottle",
+      "node": "cantina-wine-bottle",
+      "position": [
+        -4.5,
+        0.767,
+        0.95
+      ],
+      "size": [
+        0.077,
+        0.3275,
+        0.077
+      ],
+      "grip": "power",
+      "kind": "wrap",
+      "material": "glass",
+      "breakSpeed": 3.0,
+      "edible": false,
+      "mass": 0.34
+    },
+    {
+      "id": "cantina-wine-glass",
+      "node": "cantina-wine-glass",
+      "position": [
+        -4.3,
+        0.767,
+        0.95
+      ],
+      "size": [
+        0.08,
+        0.205,
+        0.08
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 2.85,
+      "edible": false,
+      "mass": 0.16
+    },
+    {
+      "id": "cantina-pizza-slice",
+      "node": "cantina-pizza-slice",
+      "position": [
+        -3.4393,
+        0.7652,
+        0.9337
+      ],
+      "size": [
+        0.1613,
+        0.0236,
+        0.1326
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "ceramic",
+      "breakSpeed": null,
+      "edible": true,
+      "mass": 0.1
+    },
+    {
+      "id": "cantina-bread-slice",
+      "node": "cantina-bread-slice",
+      "position": [
+        -4.5503,
+        0.7678,
+        1.5997
+      ],
+      "size": [
+        0.1029,
+        0.0179,
+        0.1066
+      ],
+      "grip": "pinch",
+      "kind": "pinch",
+      "material": "ceramic",
+      "breakSpeed": null,
+      "edible": true,
+      "mass": 0.07
+    },
+    {
+      "id": "cantina-olive-oil",
+      "node": "cantina-olive-oil",
+      "position": [
+        -3.735,
+        0.775,
+        0.88
+      ],
+      "size": [
+        0.059,
+        0.192,
+        0.059
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 3.0,
+      "edible": false,
+      "mass": 0.2
+    },
+    {
+      "id": "cantina-vinegar",
+      "node": "cantina-vinegar",
+      "position": [
+        -3.825,
+        0.775,
+        0.88
+      ],
+      "size": [
+        0.059,
+        0.192,
+        0.059
+      ],
+      "grip": "power",
+      "kind": "mug",
+      "material": "glass",
+      "breakSpeed": 3.0,
+      "edible": false,
+      "mass": 0.2
+    }
+  ],
+  "propAnchor": {
+    "table": "Mesa_Jogador",
+    "center": [
+      -4.0198,
+      0,
+      1.2802
+    ],
+    "top": 0.767,
+    "menu": [
+      -3.55,
+      0.771,
+      1.55
+    ],
+    "menuSize": [
+      0.21,
+      0.022,
+      0.3
+    ]
+  },
+  "colliders": [
+    {
+      "type": "table-top",
+      "id": "Mesa_Jogador",
+      "position": [
+        -4.0198,
+        0.742,
+        1.2802
+      ],
+      "size": [
+        1.367,
+        0.05,
+        0.917
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Jogador",
+      "position": [
+        -4.6133,
+        0.36,
+        0.9117
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Jogador",
+      "position": [
+        -4.6133,
+        0.36,
+        1.6487
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Jogador",
+      "position": [
+        -3.4263,
+        0.36,
+        0.9117
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Jogador",
+      "position": [
+        -3.4263,
+        0.36,
+        1.6487
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-top",
+      "id": "Mesa_Centro_1",
+      "position": [
+        -1.3998,
+        0.742,
+        3.2802
+      ],
+      "size": [
+        1.367,
+        0.05,
+        0.917
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Centro_1",
+      "position": [
+        -1.9933,
+        0.36,
+        2.9116999999999997
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Centro_1",
+      "position": [
+        -1.9933,
+        0.36,
+        3.6487
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Centro_1",
+      "position": [
+        -0.8062999999999999,
+        0.36,
+        2.9116999999999997
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Centro_1",
+      "position": [
+        -0.8062999999999999,
+        0.36,
+        3.6487
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-top",
+      "id": "Mesa_Centro_2",
+      "position": [
+        -1.3998,
+        0.742,
+        -0.3198
+      ],
+      "size": [
+        1.367,
+        0.05,
+        0.917
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Centro_2",
+      "position": [
+        -1.9933,
+        0.36,
+        -0.6883
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Centro_2",
+      "position": [
+        -1.9933,
+        0.36,
+        0.04870000000000008
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Centro_2",
+      "position": [
+        -0.8062999999999999,
+        0.36,
+        -0.6883
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Centro_2",
+      "position": [
+        -0.8062999999999999,
+        0.36,
+        0.04870000000000008
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-top",
+      "id": "Mesa_Familia",
+      "position": [
+        0.9002,
+        0.742,
+        -3.3198
+      ],
+      "size": [
+        1.966,
+        0.05,
+        1.017
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Familia",
+      "position": [
+        0.007199999999999984,
+        0.36,
+        -3.7382999999999997
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Familia",
+      "position": [
+        0.007199999999999984,
+        0.36,
+        -2.9013
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Familia",
+      "position": [
+        1.7932000000000001,
+        0.36,
+        -3.7382999999999997
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Familia",
+      "position": [
+        1.7932000000000001,
+        0.36,
+        -2.9013
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-top",
+      "id": "Mesa_Banco_1",
+      "position": [
+        4.2501,
+        0.742,
+        3.8801
+      ],
+      "size": [
+        0.867,
+        0.05,
+        0.867
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_1",
+      "position": [
+        3.9065999999999996,
+        0.36,
+        3.5366
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_1",
+      "position": [
+        3.9065999999999996,
+        0.36,
+        4.2236
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_1",
+      "position": [
+        4.5935999999999995,
+        0.36,
+        3.5366
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_1",
+      "position": [
+        4.5935999999999995,
+        0.36,
+        4.2236
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-top",
+      "id": "Mesa_Banco_2",
+      "position": [
+        4.2501,
+        0.742,
+        1.6801
+      ],
+      "size": [
+        0.867,
+        0.05,
+        0.867
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_2",
+      "position": [
+        3.9065999999999996,
+        0.36,
+        1.3365999999999998
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_2",
+      "position": [
+        3.9065999999999996,
+        0.36,
+        2.0236
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_2",
+      "position": [
+        4.5935999999999995,
+        0.36,
+        1.3365999999999998
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_2",
+      "position": [
+        4.5935999999999995,
+        0.36,
+        2.0236
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-top",
+      "id": "Mesa_Banco_3",
+      "position": [
+        4.2002,
+        0.742,
+        -0.6202
+      ],
+      "size": [
+        0.917,
+        0.05,
+        1.367
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_3",
+      "position": [
+        3.8316999999999997,
+        0.36,
+        -1.2137
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_3",
+      "position": [
+        3.8316999999999997,
+        0.36,
+        -0.026699999999999946
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_3",
+      "position": [
+        4.5687,
+        0.36,
+        -1.2137
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Banco_3",
+      "position": [
+        4.5687,
+        0.36,
+        -0.026699999999999946
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-top",
+      "id": "Mesa_Janela_2",
+      "position": [
+        -4.0499,
+        0.742,
+        -2.0199
+      ],
+      "size": [
+        0.867,
+        0.05,
+        0.867
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Janela_2",
+      "position": [
+        -4.3934,
+        0.36,
+        -2.3634
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Janela_2",
+      "position": [
+        -4.3934,
+        0.36,
+        -1.6763999999999997
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Janela_2",
+      "position": [
+        -3.7064,
+        0.36,
+        -2.3634
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Janela_2",
+      "position": [
+        -3.7064,
+        0.36,
+        -1.6763999999999997
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-top",
+      "id": "Mesa_Janela_3",
+      "position": [
+        -4.0499,
+        0.742,
+        -5.2199
+      ],
+      "size": [
+        0.867,
+        0.05,
+        0.867
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Janela_3",
+      "position": [
+        -4.3934,
+        0.36,
+        -5.5634
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Janela_3",
+      "position": [
+        -4.3934,
+        0.36,
+        -4.8764
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Janela_3",
+      "position": [
+        -3.7064,
+        0.36,
+        -5.5634
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "table-leg",
+      "id": "Mesa_Janela_3",
+      "position": [
+        -3.7064,
+        0.36,
+        -4.8764
+      ],
+      "size": [
+        0.055,
+        0.72,
+        0.055
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Banco_1_1",
+      "position": [
+        3.6637,
+        0.44,
+        3.88
+      ],
+      "yaw": 1.5897,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Banco_1_1",
+      "position": [
+        3.4487384138585697,
+        0.76,
+        3.884064047681871
+      ],
+      "yaw": 1.5897,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Banco_2_1",
+      "position": [
+        3.6371,
+        0.44,
+        1.68
+      ],
+      "yaw": 1.6622,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Banco_2_1",
+      "position": [
+        3.4229974977672377,
+        0.76,
+        1.6996244372574092
+      ],
+      "yaw": 1.6622,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Banco_3_1",
+      "position": [
+        3.6027,
+        0.44,
+        -0.3
+      ],
+      "yaw": 1.5364,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Banco_3_1",
+      "position": [
+        3.3878271714955566,
+        0.76,
+        -0.3073937521259582
+      ],
+      "yaw": 1.5364,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Banco_3_2",
+      "position": [
+        3.5959,
+        0.44,
+        -0.94
+      ],
+      "yaw": 1.4832,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Banco_3_2",
+      "position": [
+        3.381724332717939,
+        0.76,
+        -0.958809134596895
+      ],
+      "yaw": 1.4832,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Centro_1_1",
+      "position": [
+        -1.7002,
+        0.44,
+        3.9
+      ],
+      "yaw": 3.0677,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Centro_1_1",
+      "position": [
+        -1.7160724670415812,
+        0.76,
+        4.114413303668438
+      ],
+      "yaw": 3.0677,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Centro_1_2",
+      "position": [
+        -1.0959,
+        0.44,
+        3.9
+      ],
+      "yaw": 3.0431,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Centro_1_2",
+      "position": [
+        -1.1170416998861843,
+        0.76,
+        4.113958006454356
+      ],
+      "yaw": 3.0431,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Centro_1_3",
+      "position": [
+        -1.734,
+        0.44,
+        2.66
+      ],
+      "yaw": 6.168,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Centro_1_3",
+      "position": [
+        -1.7092898845342417,
+        0.76,
+        2.4464246966672674
+      ],
+      "yaw": 6.168,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Centro_1_4",
+      "position": [
+        -1.0559,
+        0.44,
+        2.66
+      ],
+      "yaw": 6.261,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Centro_1_4",
+      "position": [
+        -1.051130550223065,
+        0.76,
+        2.4450529080242647
+      ],
+      "yaw": 6.261,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Centro_2_1",
+      "position": [
+        -1.7432,
+        0.44,
+        0.3
+      ],
+      "yaw": 3.1126,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Centro_2_1",
+      "position": [
+        -1.7494325472833432,
+        0.76,
+        0.5149096446285296
+      ],
+      "yaw": 3.1126,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Centro_2_2",
+      "position": [
+        -1.0505,
+        0.44,
+        0.3
+      ],
+      "yaw": 3.0836,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Centro_2_2",
+      "position": [
+        -1.062961432839952,
+        0.76,
+        0.5146385629181657
+      ],
+      "yaw": 3.0836,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Centro_2_3",
+      "position": [
+        -1.7128,
+        0.44,
+        -0.94
+      ],
+      "yaw": 6.1783,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Centro_2_3",
+      "position": [
+        -1.6902909819986787,
+        0.76,
+        -1.153818484020012
+      ],
+      "yaw": 6.1783,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Centro_2_4",
+      "position": [
+        -1.0703,
+        0.44,
+        -0.94
+      ],
+      "yaw": 6.2537,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Centro_2_4",
+      "position": [
+        -1.0639615774693756,
+        0.76,
+        -1.154906548061764
+      ],
+      "yaw": 6.2537,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Familia_1",
+      "position": [
+        0.3115,
+        0.44,
+        -2.64
+      ],
+      "yaw": 3.1028,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Familia_1",
+      "position": [
+        0.30316167119553367,
+        0.76,
+        -2.425161753235723
+      ],
+      "yaw": 3.1028,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Familia_2",
+      "position": [
+        0.909,
+        0.44,
+        -2.64
+      ],
+      "yaw": 3.141,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Familia_2",
+      "position": [
+        0.9088725794856537,
+        0.76,
+        -2.425000037758114
+      ],
+      "yaw": 3.141,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Familia_3",
+      "position": [
+        1.5049,
+        0.44,
+        -2.64
+      ],
+      "yaw": 3.2379,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Familia_3",
+      "position": [
+        1.5255740858089093,
+        0.76,
+        -2.4259963033591108
+      ],
+      "yaw": 3.2379,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Familia_4",
+      "position": [
+        0.2739,
+        0.44,
+        -4.0
+      ],
+      "yaw": 6.1973,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Familia_4",
+      "position": [
+        0.2923426484751671,
+        0.76,
+        -4.214207536555606
+      ],
+      "yaw": 6.1973,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Familia_5",
+      "position": [
+        0.8993,
+        0.44,
+        -4.0
+      ],
+      "yaw": 0.1071,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Familia_5",
+      "position": [
+        0.8763174953261744,
+        0.76,
+        -4.213768109125093
+      ],
+      "yaw": 0.1071,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Familia_6",
+      "position": [
+        1.5268,
+        0.44,
+        -4.0
+      ],
+      "yaw": 6.2097,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Familia_6",
+      "position": [
+        1.5425851252375788,
+        0.76,
+        -4.214419751471813
+      ],
+      "yaw": 6.2097,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Janela_2_1",
+      "position": [
+        -4.0652,
+        0.44,
+        -1.44
+      ],
+      "yaw": 3.042,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Janela_2_1",
+      "position": [
+        -4.086577040855094,
+        0.76,
+        -1.226065378855409
+      ],
+      "yaw": 3.042,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Janela_2_2",
+      "position": [
+        -4.0674,
+        0.44,
+        -2.6
+      ],
+      "yaw": 0.1198,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Janela_2_2",
+      "position": [
+        -4.093095433281298,
+        0.76,
+        -2.813459000064383
+      ],
+      "yaw": 0.1198,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Janela_3_1",
+      "position": [
+        -4.0525,
+        0.44,
+        -4.64
+      ],
+      "yaw": 3.1756,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Janela_3_1",
+      "position": [
+        -4.045189829746784,
+        0.76,
+        -4.425124311726829
+      ],
+      "yaw": 3.1756,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Janela_3_2",
+      "position": [
+        -4.0503,
+        0.44,
+        -5.8
+      ],
+      "yaw": 6.2719,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Janela_3_2",
+      "position": [
+        -4.047873710458449,
+        0.76,
+        -6.014986309143304
+      ],
+      "yaw": 6.2719,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Jogador_1",
+      "position": [
+        -4.01,
+        0.44,
+        2.08
+      ],
+      "yaw": 3.076,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Jogador_1",
+      "position": [
+        -4.0240923103301975,
+        0.76,
+        2.294537658208431
+      ],
+      "yaw": 3.076,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "chair-pad",
+      "id": "Cadeira_Mesa_Jogador_2",
+      "position": [
+        -4.04,
+        0.44,
+        0.66
+      ],
+      "yaw": 6.1935,
+      "size": [
+        0.44,
+        0.05,
+        0.46
+      ]
+    },
+    {
+      "type": "chair-back",
+      "id": "Cadeira_Mesa_Jogador_2",
+      "position": [
+        -4.020743498000681,
+        0.76,
+        0.4458640919164882
+      ],
+      "yaw": 6.1935,
+      "size": [
+        0.44,
+        0.4,
+        0.06
+      ]
+    },
+    {
+      "type": "wall",
+      "id": "north",
+      "position": [
+        0,
+        1.7,
+        -7.86
+      ],
+      "size": [
+        10.4,
+        3.4,
+        0.3
+      ]
+    },
+    {
+      "type": "wall",
+      "id": "south-left",
+      "position": [
+        -1.85,
+        1.7,
+        6.48
+      ],
+      "size": [
+        6.7,
+        3.4,
+        0.3
+      ]
+    },
+    {
+      "type": "wall",
+      "id": "south-right",
+      "position": [
+        4.45,
+        1.7,
+        6.48
+      ],
+      "size": [
+        1.5,
+        3.4,
+        0.3
+      ]
+    },
+    {
+      "type": "wall",
+      "id": "west",
+      "position": [
+        -5.14,
+        1.7,
+        -0.72
+      ],
+      "size": [
+        0.3,
+        3.4,
+        14.4
+      ]
+    },
+    {
+      "type": "wall",
+      "id": "east",
+      "position": [
+        5.14,
+        1.7,
+        -0.72
+      ],
+      "size": [
+        0.3,
+        3.4,
+        14.4
+      ]
+    },
+    {
+      "type": "bar",
+      "id": "bar",
+      "position": [
+        2.65,
+        0.55,
+        -6.95
+      ],
+      "size": [
+        4.2,
+        1.1,
+        1.5
+      ]
+    },
+    {
+      "type": "banquette",
+      "id": "banquette",
+      "position": [
+        4.68,
+        0.49,
+        1.63
+      ],
+      "size": [
+        0.62,
+        0.98,
+        6.22
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "id": "player-pendant",
+      "position": [
+        -4.05,
+        2.3,
+        1.28
+      ],
+      "color": 16758390,
+      "intensity": 0.72,
+      "distance": 3.0
+    },
+    {
+      "id": "family-pendant",
+      "position": [
+        0.9,
+        2.3,
+        -3.32
+      ],
+      "color": 16758390,
+      "intensity": 0.62,
+      "distance": 3.2
+    },
+    {
+      "id": "bar",
+      "position": [
+        2.65,
+        2.25,
+        -6.5
+      ],
+      "color": 16760954,
+      "intensity": 0.55,
+      "distance": 3.4
+    },
+    {
+      "id": "window-fill",
+      "position": [
+        -4.9,
+        2.1,
+        -3.0
+      ],
+      "color": 10270684,
+      "intensity": 0.9,
+      "distance": 5.5
+    }
+  ],
+  "bounds": {
+    "minX": -5.2,
+    "maxX": 5.2,
+    "minZ": -8.0,
+    "maxZ": 6.5,
+    "floorY": 0
+  },
+  "stats": {
+    "staticTriangles": 55983,
+    "liveTriangles": 33752
+  }
+}

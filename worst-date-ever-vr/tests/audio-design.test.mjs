@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_AUDIO_CATALOG, SYNTH_PRESETS, busesFor,
@@ -82,7 +82,7 @@ test('every interactive prop has a catalog object and valid material', () => {
   const ids = new Set([
     ...Object.keys(assetRegistry),
     ...FOOD_STATION_PROPS,
-    ...PARK_PROP_TABLE.map(prop => prop.id),
+    ...PARK_PROP_TABLE.map(prop => prop.audioId ?? prop.id),
     ...bedroom.props.map(prop => prop.id)
   ]);
   const missing = [...ids].filter(id => !objects[id]);
@@ -225,4 +225,241 @@ test('runtime creates three buses per context and plays a synth cue', () => {
   assert.ok(Math.abs(buses.duckGain.gain.value - .05) < 1e-9);
   design.setEcho(.5);
   assert.ok(Math.abs(buses.metaWet.gain.value - .19) < 1e-9);
+});
+
+// --- spatial schema / runtime ---------------------------------------------
+
+import {
+  MAX_SPATIAL_VOICES, acquireSpatialVoice, activeSpatialVoices,
+  cameraListenerPose, cueSpatial, defaultSpatial, getListenerPose,
+  offsetToWorld, registerSpatialContext, releaseSpatialVoice,
+  resolveEmitterPosition, setListenerPose, updateListener
+} from '../src/audio-design.mjs';
+import { connectSpeechGraph } from '../src/date/npc-speech.js';
+
+class Param {
+  constructor(value = 0) { this.value = value; }
+  setTargetAtTime(value) { this.value = value; }
+  setValueAtTime(value) { this.value = value; }
+  linearRampToValueAtTime(value) { this.value = value; }
+  exponentialRampToValueAtTime(value) { this.value = value; }
+  cancelScheduledValues() {}
+}
+
+class Panner {
+  constructor() {
+    this.positionX = new Param(); this.positionY = new Param(); this.positionZ = new Param();
+    this.panningModel = ''; this.distanceModel = ''; this.refDistance = 1;
+    this.rolloffFactor = 1; this.maxDistance = 10000; this.disconnects = 0;
+    this.connected = null;
+  }
+  connect(next) { this.connected = next; return next; }
+  disconnect() { this.disconnects++; }
+  setPosition(x, y, z) { this.positionX.value = x; this.positionY.value = y; this.positionZ.value = z; }
+}
+
+class SpatialContext {
+  constructor() {
+    this.destination = { connect() { return this; }, disconnect() {} };
+    this.created = [];
+    this.state = 'running';
+    this.currentTime = 0;
+    this.sampleRate = 48000;
+    this.listener = {
+      positionX: new Param(), positionY: new Param(), positionZ: new Param(),
+      forwardX: new Param(), forwardY: new Param(), forwardZ: new Param(),
+      upX: new Param(), upY: new Param(), upZ: new Param()
+    };
+  }
+  createPanner() { const panner = new Panner(); this.created.push(panner); return panner; }
+  createGain() {
+    return { gain: new Param(1), connect(next) { this.connected = next; return next; }, disconnect() {} };
+  }
+  createStereoPanner() { return { pan: new Param(0), connect(next) { return next; }, disconnect() {} }; }
+  createBiquadFilter() { return { frequency: new Param(), Q: new Param(), type: '', connect(next) { return next; }, disconnect() {} }; }
+  createDelay() { return { delayTime: new Param(), connect(next) { return next; }, disconnect() {} }; }
+  createOscillator() { return { frequency: new Param(), type: '', connect(next) { return next; }, start() {}, stop() {}, disconnect() {} }; }
+  createBufferSource() { return { playbackRate: new Param(1), connect(next) { return next; }, start() {}, stop() {}, disconnect() {} }; }
+  createBuffer() { return { getChannelData: () => new Float32Array(8) }; }
+}
+
+test('spatial defaults derive from the catalog section and narrative layer', () => {
+  assert.equal(cueSpatial(DEFAULT_AUDIO_CATALOG.objects['wine-glass'],
+    { section: 'objects', layer: 'diegetic' }), 'object');
+  assert.equal(cueSpatial(DEFAULT_AUDIO_CATALOG.materials.glass,
+    { section: 'materials', layer: 'diegetic' }), 'object');
+  // Room bed: no position/anchor. Emitter: the runtime sent a point.
+  assert.equal(cueSpatial({ layer: 'diegetic' }, { section: 'ambience', layer: 'diegetic' }), 'room');
+  assert.equal(cueSpatial({ layer: 'diegetic' },
+    { section: 'ambience', layer: 'diegetic', hasPosition: true }), 'emitter');
+  assert.equal(cueSpatial({ layer: 'diegetic', anchor: 'jukebox' },
+    { section: 'ambience', layer: 'diegetic' }), 'emitter');
+  // Diegetic music with an anchor is an emitter; score is head-locked.
+  assert.equal(defaultSpatial({ layer: 'diegetic' },
+    { section: 'music', layer: 'diegetic', hasAnchor: true }), 'emitter');
+  assert.equal(defaultSpatial({ layer: 'diegetic' }, { section: 'music', layer: 'diegetic' }), 'head');
+  // Events: diegetic + source point = object; without = room; other layers = head.
+  assert.equal(defaultSpatial({ layer: 'diegetic' },
+    { section: 'events', layer: 'diegetic', hasPosition: true }), 'object');
+  assert.equal(defaultSpatial({ layer: 'diegetic' }, { section: 'events', layer: 'diegetic' }), 'room');
+  assert.equal(defaultSpatial({ layer: 'metadiegetic' },
+    { section: 'events', layer: 'metadiegetic', hasPosition: true }), 'head');
+  assert.equal(defaultSpatial({ layer: 'nondiegetic' },
+    { section: 'events', layer: 'nondiegetic', hasPosition: true }), 'head');
+  // An explicit field always wins.
+  assert.equal(cueSpatial({ layer: 'diegetic', spatial: 'head' },
+    { section: 'objects', layer: 'diegetic' }), 'head');
+});
+
+test('emitter anchors resolve to scene nodes and fall back to JSON positions', () => {
+  const entry = { anchor: 'CantinaFan_1', position: [1, 2, 3] };
+  const anchor = name => name === 'CantinaFan_1' ? [4, 5, 6] : null;
+  assert.deepEqual(resolveEmitterPosition(entry, anchor), [4, 5, 6]);
+  assert.deepEqual(resolveEmitterPosition(entry, () => null), [1, 2, 3]);
+  assert.deepEqual(resolveEmitterPosition({ position: [-1, .5, 2] }), [-1, .5, 2]);
+  assert.equal(resolveEmitterPosition({ position: 'not a point' }), null);
+  // A resolver that throws must not break the whole ambience.
+  assert.deepEqual(resolveEmitterPosition(entry, () => { throw new Error('missing'); }), [1, 2, 3]);
+});
+
+test('listener pose and the legacy offset API agree with the camera orientation', () => {
+  const identity = { matrixWorld: { elements: [1,0,0,0, 0,1,0,0, 0,0,1,0, 4,5,6,1] } };
+  assert.deepEqual(cameraListenerPose(identity), {
+    position: [4, 5, 6], forward: [0, 0, -1], up: [0, 1, 0]
+  });
+  // Yaw +90°: the camera looks towards -X.
+  const yawed = { matrixWorld: { elements: [0,0,-1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1] } };
+  const pose = cameraListenerPose(yawed);
+  assert.deepEqual(pose.position, [0, 0, 0]);
+  assert.ok(Math.abs(pose.forward[0] + 1) < 1e-9);
+  assert.ok(Math.abs(pose.forward[2]) < 1e-9);
+
+  setListenerPose({ position: [1, 2, 3], forward: [-1, 0, 0], up: [0, 1, 0] });
+  // Local offset x=1 is "right"; with forward -X, right is -Z.
+  assert.deepEqual(offsetToWorld({ x: 1, y: 0, z: 0 }), [1, 2, 2]);
+  assert.deepEqual(offsetToWorld({ x: 0, y: .5, z: -2 }), [-1, 2.5, 3]);
+
+  const context = new SpatialContext();
+  assert.equal(updateListener(context, {
+    position: [7, 8, 9], forward: [0, 0, 1], up: [0, 1, 0]
+  }), true);
+  assert.deepEqual([context.listener.positionX.value, context.listener.positionY.value,
+    context.listener.positionZ.value], [7, 8, 9]);
+  assert.deepEqual([context.listener.forwardX.value, context.listener.forwardY.value,
+    context.listener.forwardZ.value], [0, 0, 1]);
+});
+
+test('the panner pool caps simultaneous voices and reuses nodes', () => {
+  const context = new SpatialContext();
+  registerSpatialContext(context);
+  const voices = [];
+  for (let i = 0; i < MAX_SPATIAL_VOICES + 5; i++)
+    voices.push(acquireSpatialVoice(context, {
+      position: [i, 0, 0], cue: { refDistance: .6 }, mode: 'object'
+    }));
+  assert.equal(activeSpatialVoices(context), MAX_SPATIAL_VOICES);
+  const reused = context.created[0];
+  assert.ok(reused.disconnects >= 1, 'the oldest panner was disconnected');
+  // Freeing a slot and acquiring again must return a pooled node, not a new one.
+  const count = context.created.length;
+  releaseSpatialVoice(voices.at(-1));
+  acquireSpatialVoice(context, { position: [0, 0, 0] });
+  assert.equal(context.created.length, count, 'panner count stays flat');
+  assert.ok(activeSpatialVoices(context) <= MAX_SPATIAL_VOICES);
+});
+
+test('offset-only call sites and object positions produce real panners', () => {
+  const context = new SpatialContext();
+  setListenerPose({ position: [0, 0, 0], forward: [0, 0, -1], up: [0, 1, 0] });
+  const design = createAudioDesign({ context, debug: null });
+  const offset = { x: 1, y: 0, z: -.5, length: () => Math.hypot(1, 0, .5) };
+  design.playLegacy('prop_impact', offset, {
+    objectId: 'wine-glass', material: 'glass', surface: 'wood', speed: 2
+  });
+  const state = design.spatialState();
+  assert.equal(state.active.length, 1);
+  assert.deepEqual(state.active[0].position, [1, 0, -.5],
+    'offset is converted with the current listener orientation');
+  // World position wins when the caller has it.
+  design.playLegacy('prop_impact', offset, {
+    objectId: 'wine-glass', material: 'glass', surface: 'wood', speed: 2,
+    position: [3, 1, -2]
+  });
+  assert.deepEqual(design.spatialState().active.at(-1).position, [3, 1, -2]);
+  assert.ok(getListenerPose().position.every(Number.isFinite));
+});
+
+test('date TTS routing falls back without a running graph and pans when it can', () => {
+  const connected = [];
+  const analyser = { connect(node) { connected.push(node); return node; } };
+  const suspended = { state: 'suspended', destination: { id: 'destination' } };
+  const forSuspended = connectSpeechGraph(suspended, analyser, {
+    spatial: { position: () => [0, 1.6, 0] }
+  });
+  assert.equal(forSuspended.suspended, true);
+  assert.equal(forSuspended.panner, null);
+  assert.equal(connected.length, 0, 'a suspended context leaves the element native');
+
+  const context = new SpatialContext();
+  const routed = connectSpeechGraph(context, analyser, {
+    spatial: { position: () => [.4, 1.6, -1], cue: { refDistance: .9 } },
+    bus: { id: 'diegetic' }
+  });
+  assert.equal(routed.suspended, false);
+  assert.ok(routed.panner, 'the voice is panned');
+  assert.equal(connected.at(-1), routed.panner);
+  assert.deepEqual([routed.panner.positionX.value, routed.panner.positionY.value,
+    routed.panner.positionZ.value], [.4, 1.6, -1]);
+
+  // Contexts without PannerNode still play, routed to the bus (never silent).
+  const basic = {
+    state: 'running', destination: { id: 'destination' },
+    createPanner: undefined
+  };
+  const fallback = connectSpeechGraph(basic, analyser, { spatial: { position: () => [0, 0, 0] }, bus: { id: 'bus' } });
+  assert.equal(fallback.panner, null);
+  assert.equal(fallback.output.id, 'bus');
+});
+
+test('licensed venue music is wired as spatial file playlists with credits', () => {
+  const bistro = resolveMusic('bistro');
+  const sushi = resolveMusic('sushi');
+  for (const [venue, tracks, credits] of [
+    ['bistro', ['bistro-bugumi-todays-diary.ogg', 'bistro-freesound-locked-in-my-room.ogg'],
+      ["Today's diary", 'Locked In My Room']],
+    ['sushi', ['sushi-mogomogo-jazz-06.ogg', 'sushi-mogomogo-jazz-12.ogg'],
+      ['Mogo Mogo', 'Jazz Music #6']]
+  ]) {
+    const music = venue === 'bistro' ? bistro : sushi;
+    assert.equal(music.spatial, 'emitter', `${venue} music comes from its speaker`);
+    assert.ok(music.position, `${venue} music needs a position`);
+    assert.ok(Array.isArray(music.files) && music.files.length === 2, `${venue} playlist`);
+    assert.equal(music.source, music.files[0]);
+    for (const file of music.files) {
+      assert.equal(cueSourceKind(file), 'file');
+      const disk = root + 'public/' + file.slice('file:'.length);
+      assert.ok(existsSync(disk), `${file} must exist`);
+      assert.ok(tracks.some(name => file.endsWith(name)), `${venue} track ${file}`);
+    }
+    const attribution = readFileSync(root + 'public/assets/audio/ATTRIBUTION.md', 'utf8');
+    for (const credit of credits) assert.ok(attribution.includes(credit), `${venue} credit: ${credit}`);
+  }
+  // No bar or park file music was added.
+  for (const venue of ['bar', 'picnic', 'cafe'])
+    assert.ok(!resolveMusic(venue).files, `${venue} keeps its procedural track`);
+});
+
+test('park ambience is a crossfaded room bed with its credit', () => {
+  const attribution = readFileSync(root + 'public/assets/audio/ATTRIBUTION.md', 'utf8');
+  for (const venue of ['picnic', 'cafe']) {
+    const cue = resolveAmbience(venue).find(item => item.source?.startsWith('file:'));
+    assert.ok(cue, `${venue} needs the licensed park ambience`);
+    assert.equal(cue.source, 'file:assets/audio/ambience/park-spring-newlocknew.ogg');
+    assert.equal(cueSpatial(cue, { section: 'ambience', layer: 'diegetic' }), 'room');
+    assert.equal(cue.loop, true);
+    assert.ok(cue.crossfadeSeconds >= 1 && cue.crossfadeSeconds <= 4, `${venue} short crossfade`);
+    assert.ok(cue.volume > 0 && cue.volume <= .35, `${venue} stays under the voices`);
+    assert.ok(existsSync(root + 'public/' + cue.source.slice('file:'.length)));
+  }
+  assert.ok(attribution.includes('newlocknew — https://freesound.org/people/newlocknew/sounds/850770/ — CC BY 4.0'));
 });

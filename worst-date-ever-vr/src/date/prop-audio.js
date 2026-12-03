@@ -11,28 +11,32 @@ const voices = {
 const noiseBuffers = new WeakMap();
 
 export function playPropSound(context, offset, { speed, material, surface, echo, reduced,
-  output = context.destination, volume = 1, damp, lowpass }, breaking) {
+  output = context.destination, volume = 1, damp, lowpass, spatial = false }, breaking) {
   const voice = voices[material] ?? voices.wood;
   const base = context.currentTime;
-  const distance = offset.length();
+  const distance = spatial ? 0 : offset.length();
   const soft = surface === 'cloth' || surface === 'grass';
   const surfaceDamp = breaking ? 0 : (damp ?? (soft ? .49 : 0));
   const level = voice.level * Math.min(1, .18 + speed * .13) / (1 + distance * .6) *
     (reduced ? .66 : 1) * (1 - surfaceDamp) * volume;
-  const pan = context.createStereoPanner();
-  pan.pan.value = Math.max(-1, Math.min(1, offset.x / Math.max(distance, .15)));
-  pan.connect(output);
+  // Spatial mode: the caller's PannerNode already handles direction and
+  // distance, so this graph must stay mono and must not pan again.
+  const pan = spatial ? null : context.createStereoPanner();
+  if (pan) {
+    pan.pan.value = Math.max(-1, Math.min(1, offset.x / Math.max(distance, .15)));
+    pan.connect(output);
+  }
   const filter = context.createBiquadFilter();
   filter.type = 'lowpass';
   filter.frequency.value = lowpass ?? (soft ? 1700 : reduced ? 5200 : 10000);
-  filter.connect(pan);
+  filter.connect(pan ?? output);
   let delay, wet;
   if (echo) {
     delay = context.createDelay(.23);
     wet = context.createGain();
     delay.delayTime.value = .125;
     wet.gain.value = echo;
-    filter.connect(delay).connect(wet).connect(pan);
+    filter.connect(delay).connect(wet).connect(pan ?? output);
   }
   if (!noiseBuffers.has(context)) {
     const noise = context.createBuffer(1, Math.ceil(context.sampleRate * .4), context.sampleRate);
@@ -71,5 +75,6 @@ export function playPropSound(context, offset, { speed, material, surface, echo,
     tone.stop(at + length + .009);
     tone.onended = () => { tone.disconnect(); ring.disconnect(); };
   }
-  setTimeout(() => { filter.disconnect(); delay?.disconnect(); wet?.disconnect(); pan.disconnect(); }, 650);
+  setTimeout(() => { filter.disconnect(); delay?.disconnect(); wet?.disconnect(); pan?.disconnect(); }, 650);
+  return true;
 }
