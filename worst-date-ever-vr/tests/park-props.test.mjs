@@ -27,7 +27,9 @@ test('the authored park layout has scenery, props, colliders and seats', () => {
   assert.match(layout.generatedFrom, /parque\.blend$/);
   assert.equal(layout.scenery.staticNode, 'ParkStatic');
   assert.equal(layout.scenery.foliageNode, 'ParkFoliage');
-  assert.ok(layout.scenery.triangles > 10000 && layout.scenery.triangles <= 60000,
+  // Isa's trees ship undecimated (decimation detached branches from trunks);
+  // the scenery stays two draw calls, so the budget is triangles, not calls.
+  assert.ok(layout.scenery.triangles > 10000 && layout.scenery.triangles <= 120000,
     `static scenery tri budget ${layout.scenery.triangles}`);
   assert.ok(layout.scenery.materials <= 25, 'static scenery material budget');
   assert.ok(layout.propsFile.triangles <= 40000, 'prop tri budget');

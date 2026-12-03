@@ -303,15 +303,9 @@ def static_ratio(obj):
     if name.startswith(('Banco_Parque', 'Lixeira_Parque', 'Poste_Parque', 'Almofada_')):
         return 1.0
     if name.startswith(('Arvore_', 'Arbusto_')):
-        coords = [obj.matrix_world @ v.co for v in obj.data.vertices]
-        cx = sum(v.x for v in coords) / len(coords)
-        cy = sum(v.y for v in coords) / len(coords)
-        distance = math.hypot(cx, cy)
-        if distance < 18:
-            return 0.60
-        if distance < 34:
-            return 0.40
-        return 0.24
+        # Isa's trees are hand-built low poly: any decimation pulls branches
+        # off the trunk and canopies off the branches. Ship them as authored.
+        return 1.0
     if name.startswith(('Grama_Tufo', 'Flores_Silvestres', 'Trevos_', 'Pedras_')):
         return 0.50
     return 0.55
@@ -752,7 +746,8 @@ def main():
             continue
         temp = path + '.optimized.glb'
         try:
-            subprocess.run(['npx', 'gltf-transform', 'meshopt', path, temp, '--level', 'high'],
+            subprocess.run(['npx', 'gltf-transform', 'meshopt', path, temp, '--level', 'high',
+                            '--quantize-position', '16'],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             os.replace(temp, path)
             log('meshopt', path, os.path.getsize(path))

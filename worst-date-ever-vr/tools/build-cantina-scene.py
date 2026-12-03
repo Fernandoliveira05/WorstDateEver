@@ -344,7 +344,14 @@ def is_prop_object(obj):
     return any(c.name == "06_Pegaveis" for c in obj.users_collection)
 
 
-def decimation_ratio(source_name, category, is_prop):
+def decimation_ratio(source_name, category, is_prop, tris=None):
+    # Isa's room is hand-built low poly: decimating it detached window sills,
+    # collapsed frames and mangled bottles. Only dense prop meshes (the food)
+    # are reduced; the room and small decorative pieces stay as authored.
+    if not is_prop:
+        return 1.0
+    if tris is not None and tris < 400:
+        return 1.0
     if is_prop:
         return .20 if category in ("flat", "metal") else .24 if category == "glass" else .45
     if source_name.startswith(("Cadeira_", "Mesa_", "Banco_", "Banqueta")):
@@ -481,7 +488,32 @@ def make_floor(material):
 # static room
 
 
+def fix_rack_bottles():
+    """Isa's wine-rack bottles carry random yaw, so several lie sideways along
+    the wall and one pokes out of the rack. Point each one straight into the
+    wall (bottom facing the room), keeping its authored centre."""
+    from mathutils import Euler
+    fixed = 0
+    for obj in bpy.data.objects:
+        if obj.type != "MESH" or not obj.name.startswith("Garrafa_Vinho_"):
+            continue
+        if obj.matrix_world.translation.y < 6.8:
+            continue
+        before = obj.matrix_world @ (sum((Vector(c) for c in obj.bound_box), Vector()) / 8)
+        scale = obj.matrix_world.to_scale()
+        obj.rotation_mode = "XYZ"
+        obj.rotation_euler = Euler((math.radians(-90), 0, 0))
+        obj.scale = scale
+        bpy.context.view_layer.update()
+        after = obj.matrix_world @ (sum((Vector(c) for c in obj.bound_box), Vector()) / 8)
+        obj.location += before - after
+        bpy.context.view_layer.update()
+        fixed += 1
+    print("[cantina] rack bottles aligned", fixed)
+
+
 def build_static():
+    fix_rack_bottles()
     flat = new_material("Cantina flat", roughness=.85, vertex_color=True)
     metal = new_material("Cantina metal", roughness=.36, metallic=.78, vertex_color=True)
     glass = new_material("Cantina glass", color=(0.72, 0.82, 0.83, 1), roughness=.09,
@@ -529,11 +561,11 @@ def build_static():
         decimate(result, ratio)
         return result
 
-    curtain_objects = [bake_special(o, curtain, .7) for o in buckets.pop("curtain", [])]
+    curtain_objects = [bake_special(o, curtain, 1.0) for o in buckets.pop("curtain", [])]
     fan_objects = []
     for key in [k for k in list(buckets) if k.startswith("fan:")]:
         for obj in buckets.pop(key):
-            baked = bake_special(obj, fan, .8)
+            baked = bake_special(obj, fan, 1.0)
             baked.name = "CantinaFan_" + obj.name.replace("Ventilador_", "").replace("_Pas", "")
             fan_objects.append(baked)
     for obj in buckets.pop("curtain", []):
@@ -573,7 +605,8 @@ def build_static():
             part = bm_to_object(bm, "cantina_part", mat,
                                uv_scale=GINGHAM_UV_SCALE if category == "cloth" else None,
                                keep_uv=keep_uv)
-            decimate(part, decimation_ratio(source_name, category, is_prop))
+            tris = sum(len(poly.vertices) - 2 for poly in part.data.polygons)
+            decimate(part, decimation_ratio(source_name, category, is_prop, tris))
             parts.append(part)
         if not parts:
             continue

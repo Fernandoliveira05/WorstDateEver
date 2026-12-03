@@ -4,9 +4,9 @@
   "coordinateSystem": "three-y-up-metres",
   "scenery": {
     "file": "assets/park/park-scenery.glb",
-    "triangles": 41021,
+    "triangles": 109284,
     "materials": 1,
-    "bytes": 744588,
+    "bytes": 1754784,
     "staticNode": "ParkStatic",
     "foliageNode": "ParkFoliage",
     "windIds": [
@@ -17,7 +17,7 @@
     "file": "assets/park/park-props.glb",
     "triangles": 24192,
     "materials": 10,
-    "bytes": 613552,
+    "bytes": 613168,
     "nodes": 46,
     "images": 9
   },
