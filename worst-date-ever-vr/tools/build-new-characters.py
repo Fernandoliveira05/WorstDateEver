@@ -3,7 +3,7 @@ Adapt the teammate-authored Blender characters (cowgirl/roxo/topete) to the
 game's Quaternius-style character pipeline.
 
 Usage (per source file):
-  blender -b assets/characters-src/cowgirl.blend \
+  blender -b assets/source/characters/cowgirl.blend \
           --python tools/build-new-characters.py -- cowgirl
 
 What it does:
