@@ -1149,3 +1149,130 @@ máximo vem do tráfego animado).
 - `tools/benchmark-perf.mjs` ganhou uma fase "acordar tudo e reassentar" e o
   modo `--probe <arquivo>`; `?perf`/`?benchmark` expõem `window.__wde` no build
   de produção.
+
+## Quest 2 performance (date, night, stress) — 2026-12-04
+
+Relatos do Quest: "ao entrar no encontro o jogo congela", "ir para a noite
+trava". Medido em Chromium headless sobre o build de produção (GPU real via
+ANGLE/GL, cache de shaders frio) com o novo harness `npm run perf`.
+
+### Causas encontradas (perfil de CPU via CDP)
+
+- **Entrar no encontro:** o primeiro quadro do salão compilava/linkava todos os
+  programas de shader de forma síncrona (`getProgramInfoLog` esperando o
+  driver), incluindo as variantes de profundidade da sombra para cada
+  personagem skinned, e subia todas as texturas no mesmo quadro (três mapas
+  2048² só no jogo de sushi). Resultado: tarefas de 0,9–1,5 s no desktop
+  (minutos de headset congelado no Quest). Além disso `change()` lançava
+  exceção no primeiro encontro (`previous.clear()` com o `Map` sombreado), o
+  que deixava o salão meio montado.
+- **Ir para a noite:** luzes ligadas/desligadas por `visible` mudavam a
+  contagem por tipo (dia: 2 pontuais + 1 spot + 2 direcionais; noite: 5 + 3 +
+  1). O three.js grava essas contagens na chave de cada programa, então ~70
+  programas do quarto recompilavam num único quadro: **5,2–6,9 s**.
+- **Durante o encontro:** sombra em tempo real (passe extra que re-skinava
+  todos os personagens, dobrando draw calls), duas portas do salão sem sono
+  rodando SAT caixa-caixa contra o batente a cada subpasso, e 28 esqueletos
+  para 7 conjuntos de ossos (cada um recalcula matrizes e reenvia a textura de
+  ossos a cada quadro).
+
+### O que mudou
+
+- `src/date/venue-warmup.mjs`: com o fade segurado no preto (rastreamento da
+  cabeça continua), compila a cena montada com `KHR_parallel_shader_compile`
+  em blocos sem luz (mesmas chaves de cache dos quadros reais), sobe texturas
+  em fatias de ~4 ms (limitadas a 1024 px via `createImageBitmap`), pré-calcula
+  esferas de bounding dos skinned e executa o "first use" de cada programa.
+  Só a camada do fade é renderizada enquanto isso. `coordinator.js` segura o
+  corte até a promessa resolver (com timeout de 15 s).
+- `createVenue` cede o event loop entre as fases pesadas (`setTimeout`, porque
+  o rAF da janela não roda em sessão XR); a ambiência do salão começa uma
+  tarefa depois do swap.
+- Encontros sem passe de sombra em tempo real (`?dateShadows` reativa para
+  comparação no desktop). O quarto já é desmontado (`root.removeFromParent()`)
+  e a física do quarto não avança durante o encontro — agora coberto por teste
+  e pelo harness (`bedroomMounted 0`, `bedroomPhysicsSteps 0`).
+- `src/light-budget.mjs`: no quarto/corredor, por quadro, mantém só as
+  `cap` luzes mais influentes por tipo (2 pontuais, nenhum spot sem sombra; os
+  postes da rua ficam só no emissivo), escondendo o resto apenas durante o
+  render e com histerese. As contagens por tipo ficam iguais de dia, de noite,
+  com abajures ligados e andando pelo corredor; o espelho (camada 27) vê o
+  mesmo conjunto. O preenchimento padrão do A-Frame escurece por intensidade,
+  não por visibilidade. Depois do load, o conteúdo ainda escondido (corredor,
+  loja, fragmentos) é pré-compilado em segundo plano.
+- Salão: portas ignoram pares de broadphase com a arquitetura estática (os
+  limites da dobradiça já seguram o giro); peças de cada personagem com os
+  mesmos ossos compartilham um `Skeleton` (28 → 8).
+
+### Harness (`npm run perf`)
+
+`tools/perf/run.mjs` roda, numa página só e na ordem do jogo: quarto parado →
+estresse (93 objetos arremessados/derrubados, frágeis batidos no chão, líquidos
+virados) → troca para noite → noite → entrada no encontro → encontro rodando
+30 s → volta ao quarto, para cada salão (`--venue rafa,bia,luiza,caio`).
+Relata maior long task, TBT, CPU por quadro (média/p95, `tick` + todos os
+passes de render), draw calls, triângulos, programas usados no quadro, luzes
+por fragmento, skinned visíveis e corpos acordados. Falha (exit 1) em
+violação de orçamento; `--no-fail`, `--json`, `--screenshots`, `--gpu`.
+
+Escala assumida (`tools/perf/budgets.mjs`): o Quest 2 tem ~11 ms de main thread
+por quadro a 72 Hz e roda este JavaScript ~5x mais devagar que o desktop de
+referência → CPU de quadro ≤ 2,5 ms (p95 ≤ 4 ms) aqui; long task de 50 ms aqui
+≈ 250 ms no headset (~18 quadros perdidos), então transições não podem passar
+de 50 ms. Contadores são por vista (o headset renderiza duas). Tempo de GPU não
+é medido. Regras estruturais em `tests/quest-perf-rules.test.mjs`.
+
+### Antes → depois (mesma máquina, mesmo harness; antes = HEAD `b9f7776` só com a correção da exceção em `change()`)
+
+| cenário | maxLT ms | TBT ms | CPU avg/p95 ms | draw calls | triângulos | programas | luzes | skinned | awake |
+|---|---|---|---|---|---|---|---|---|---|
+| bedroom-idle | 51 → 58 | 1 → 8 | 24.3/36.5 → 34.4/44.9 | 996 → 996 | 1006k → 1006k | 53 → 62 | 5 → 5 | 120 → 120 | 12 → 12 |
+| bedroom-stress | 145 → 192 | 250 → 666 | 28.5/47.6 → 51.5/84.3 | 1439 → 1437 | 1020k → 1020k | 52 → 59 | 5 → 5 | 120 → 120 | 32 → 55 |
+| night-switch | 6888 → 98 | 6838 → 48 | 3453.1/6888.2 → 34.8/41.3 | 585 → 622 | 915k → 930k | 60 → 64 | 9 → 4 | 120 → 120 | 32 → 42 |
+| night | 69 → 50 | 19 → 0 | 17.2/28 → 31.1/40 | 586 → 604 | 915k → 931k | 60 → 64 | 9 → 4 | 134 → 134 | 22 → 31 |
+| date-entry/rafa | 1165 → 96 | 1399 → 73 | 23.8/27.5 → 10.4/24.1 | 584 → 604 | 913k → 930k | 17 → 15 | 5 → 5 | 58 → 58 | 18 → 27 |
+| date-running/rafa | 179 → 0 | 1717 → 0 | 15.2/34.6 → 7.8/14.4 | 414 → 207 | 223k → 102k | 17 → 15 | 5 → 5 | 58 → 58 | 18 → 27 |
+| return-bedroom/rafa | 78 → 0 | 28 → 0 | 26.6/39.1 → 18.5/33.3 | 534 → 560 | 905k → 923k | 52 → 57 | 5 → 5 | 119 → 105 | 17 → 21 |
+| date-entry/bia | 1228 → 114 | 1400 → 64 | 23.5/34.1 → 9.7/24.3 | 542 → 569 | 905k → 923k | 19 → 20 | 5 → 5 | 63 → 63 | 16 → 19 |
+| date-running/bia | 51 → 59 | 1 → 9 | 7.9/12.1 → 6.2/9.2 | 279 → 155 | 268k → 205k | 19 → 20 | 5 → 5 | 52 → 63 | 16 → 19 |
+| return-bedroom/bia | 0 → 0 | 0 → 0 | 17.4/28.7 → 15.4/22.9 | 534 → 561 | 905k → 923k | 51 → 57 | 5 → 5 | 105 → 105 | 13 → 18 |
+| date-entry/luiza | 1543 → 103 | 1639 → 53 | 31.2/37.1 → 11.9/22.1 | 542 → 532 | 905k → 910k | 18 → 17 | 6 → 6 | 74 → 74 | 12 → 17 |
+| date-running/luiza | 0 → 0 | 0 → 0 | 11.3/21 → 7.8/14.1 | 473 → 262 | 177k → 79k | 18 → 17 | 6 → 6 | 74 → 74 | 12 → 17 |
+| return-bedroom/luiza | 0 → 0 | 0 → 0 | 16.5/26.6 → 14.7/23.8 | 532 → 516 | 903k → 904k | 51 → 57 | 5 → 5 | 105 → 95 | 12 → 12 |
+| date-entry/caio | 912 → 64 | 977 → 14 | 15.8/25.6 → 7.9/18.8 | 497 → 524 | 886k → 904k | 16 → 18 | 2 → 2 | 65 → 65 | 12 → 12 |
+| date-running/caio | 64 → 0 | 19 → 0 | 10.7/20.7 → 5.6/9.1 | 340 → 122 | 262k → 166k | 17 → 18 | 2 → 2 | 65 → 65 | 12 → 12 |
+| return-bedroom/caio | 59 → 0 | 9 → 0 | 25.2/36.8 → 17.4/33.3 | 489 → 516 | 886k → 904k | 50 → 57 | 5 → 5 | 95 → 95 | 12 → 12 |
+
+Rodadas repetidas lado a lado: troca para noite 5309/5217 ms → 54/69 ms; quarto
+parado e estresse ficam dentro do ruído (a máquina estava com load 4–13 por
+causa do outro agente; CPU de quadro do quarto variou 22–34 ms entre rodadas).
+Visual conferido por screenshot: salões e quarto noturno iguais ao antes; o
+piquenique só perde sombras de contato sutis.
+
+### O que ainda estoura o orçamento
+
+- **CPU do encontro rodando:** 5,6–7,8 ms/quadro no desktop (orçamento 2,5).
+  ~58% é submissão de draw calls, ~25% o tick do salão (`updateActor`, física
+  do salão, faces), ~10% matrizes de ossos. Próximo passo: fundir as 10–13
+  peças de cor chapada de cada personagem numa malha só com cor por vértice
+  (≈ −40 draw calls; exige adaptar `face-rig.js` e o tingimento das balas que
+  procuram peças por nome de material) e animar NPCs distantes em taxa menor.
+- **Skinned visíveis:** 58–74 (orçamento 24) pelo mesmo motivo.
+- **Luzes no encontro:** 5–6 (2 direcionais + 3–4 pontuais/spot); não mexi no
+  visual autoral dos salões.
+- **Entrada no encontro:** 64–114 ms de maior tarefa (orçamento 50). O que
+  sobra são quadros do quarto noturno (20–35 ms de CPU por si só) somados a
+  fatias da montagem; o custo do quarto é do outro agente (espelho/Reflector
+  ~20–40 ms/s, física, ~1000 draw calls).
+- **Quarto:** 996 draw calls, ~1M triângulos, 120 skinned (pedestres da rua),
+  corpos que não dormem depois do estresse (36–55) — escopo "bedroom perf".
+- A porta de entrada do salão continua oscilando a 0,136 m/s mesmo sem contato
+  com o batente: vem da trava/drive em `scene-mechanisms.mjs`.
+
+### Validar no Quest 2
+
+Tempo real de link de shader no Adreno 650 durante o fade (o timeout de 15 s
+segura o pior caso), taxa de preenchimento/GPU com 5 luzes por fragmento e
+sombras desligadas, uso de memória de textura após o limite de 1024 px,
+throttling térmico num encontro de vários minutos, e se o fade preto mais
+longo (1–3 s) é confortável.
