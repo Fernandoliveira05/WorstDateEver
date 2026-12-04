@@ -107,7 +107,7 @@ test('a resting drawer tray stays on its rail inside the solver step', () => {
   assert.equal(ball.sleepState, SLEEPING, `ball in the tray still moving at ${ball.velocity.length().toFixed(3)} m/s`);
 });
 
-test('a slow frame runs at most two physics substeps and drops the backlog', () => {
+test('a slow frame runs at most four physics substeps and drops the backlog', () => {
   const object = new THREE.Group();
   object.position.set(0, 1, 0);
   const physics = room([{ id: 'desk-water-bottle', shapes: [shape([.07, .2, .07])] }], new Map([['desk-water-bottle', object]]));
@@ -115,10 +115,16 @@ test('a slow frame runs at most two physics substeps and drops the backlog', () 
   const step = physics.world.step.bind(physics.world);
   physics.world.step = (...args) => { steps++; return step(...args); };
   physics.tick(.1); // a 100 ms hitch
-  assert.equal(steps, 2, `a hitch ran ${steps} substeps`);
+  assert.equal(steps, 4, `a hitch ran ${steps} substeps`);
   steps = 0;
   physics.tick(1 / 72);
   assert.ok(steps <= 2, `the frame after a hitch ran ${steps} catch-up substeps`);
+  steps = 0;
+  // A 30 fps frame (slow headset frame) still simulates its full 33 ms, so
+  // held props and hand proxies stay in real time with the controllers.
+  for (let i = 0; i < 30; i++) physics.tick(1 / 30);
+  assert.ok(steps >= 119 && steps <= 121, `30 fps frames ran ${steps} substeps per second`);
+  steps = 0;
   steps = 0;
   for (let i = 0; i < 72; i++) physics.tick(1 / 72);
   // One second of 72 Hz frames simulates one second at 120 Hz.

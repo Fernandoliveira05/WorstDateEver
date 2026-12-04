@@ -75,14 +75,19 @@ export function holdDriveOptions(profile, mass, gravity, hands = 1, age = 0) {
     damping: kd,
     angularGain: kp * kd,
     angularDamping: kd,
-    maxForce: Math.min((grip?.maxForceN ?? 220) * hands, capacity * 9.81 * 1.4),
+    // Within the one-hand budget the drive gets 2.5 g of headroom, so a 2 kg
+    // prop still accelerates at ~30 m/s² in a fast swing instead of trailing
+    // the hand. Past the budget it keeps 1.4 g so a heavy prop sags and lags.
+    maxForce: Math.min((grip?.maxForceN ?? 220) * hands, capacity * 9.81 * (heavy ? 1.4 : 2.5)),
     maxTorque: (grip?.maxTorqueNm ?? 28) * hands,
     maxSpeed: (container ? 1.7 : 8) / Math.sqrt(weight),
     maxSpin: (container ? 2.2 : 16) / Math.sqrt(weight),
     acceleration: container ? 3.6 : Infinity,
     // The hand velocity feedforward carries the motion; the error-driven part
     // is capped so a prop pushed into a wall rests against it without chatter.
-    maxCorrection: 1,
+    // 1.5 m/s lets a prop that fell behind catch up faster than the old 1 m/s
+    // cap; above ~2 m/s a prop pressed into a wall starts to chatter.
+    maxCorrection: 1.5,
     gravity
   };
 }

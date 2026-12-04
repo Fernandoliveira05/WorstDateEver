@@ -159,9 +159,11 @@ export function moveKinematic(body, position, quaternion, deltaSeconds) {
 
 // Drive velocity before the solver step. Contact normals remove motion into
 // an existing obstacle while allowing the grip to slide along or withdraw.
-export function driveHeldBody(body, position, rotation, contacts, maxSpeed = 5.5) {
-  body.velocity.set((position.x - body.position.x) * 32,
-    (position.y - body.position.y) * 32, (position.z - body.position.z) * 32);
+// Pure position servo: the trailing distance is speed / gain, so 48 keeps a
+// 2 m/s hand swing within ~4 cm (32 trailed ~6 cm) and 8 m/s matches a throw.
+export function driveHeldBody(body, position, rotation, contacts, maxSpeed = 8) {
+  body.velocity.set((position.x - body.position.x) * 48,
+    (position.y - body.position.y) * 48, (position.z - body.position.z) * 48);
   const speed = body.velocity.length();
   if (speed > maxSpeed) body.velocity.scale(maxSpeed / speed, body.velocity);
   for (const hit of contacts) {

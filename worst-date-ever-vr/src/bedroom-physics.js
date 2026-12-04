@@ -22,9 +22,13 @@ import { createBreakables } from './interaction/breakables.mjs';
 import { createLiquidRuntime } from './interaction/liquid-runtime.mjs';
 import { connectBedroomLaptop } from './bedroom-laptop.js';
 
-// Soft garments are tuned at 120 Hz; the accumulator runs at most two
-// substeps per frame (a 72 Hz headset frame averages 1.7).
+// Soft garments are tuned at 120 Hz. A 72 Hz headset frame averages 1.7
+// substeps; the cap of four keeps the world in real time down to 30 fps.
+// With the old cap of two, any frame slower than 60 fps ran the whole world
+// (hand proxies and held props included) in slow motion behind the
+// controllers.
 const fixedStep = 1 / 120;
+export const MAX_SUBSTEPS = 4;
 // Fresh debris keeps a no-damage window (it cannot break other props) while its
 // spawn and depenetration speeds settle.
 const FRAGMENT_NO_DAMAGE_SECONDS = .3;
@@ -965,7 +969,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
    * wrist is blocked so the object only follows the hand that is actually free. */
   function feedforward(held) {
     const proxy = !held.remote && physicalHands.get(held.id);
-    if (!proxy?.sample || proxy.position.distanceToSquared(proxy.body.position) > .12 ** 2) return null;
+    // Keep the hand-velocity feedforward while the proxy is merely trailing a
+    // fast swing; only a proxy blocked far behind a wall loses it.
+    if (!proxy?.sample || proxy.position.distanceToSquared(proxy.body.position) > .3 ** 2) return null;
     return proxy.sample;
   }
 
@@ -1852,11 +1858,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   }
 
   function tick(delta, mouth = null) {
-    // Cap the backlog at two substeps; a long frame drops simulated time
-    // instead of spending the next frames catching up (and making them slower).
+    // Cap the backlog at MAX_SUBSTEPS; only a frame slower than 30 fps drops
+    // simulated time instead of spending the next frames catching up.
     accumulated += Math.min(delta, .05);
     let steps = 0;
-    while (accumulated >= fixedStep && steps < 2) { step(); accumulated -= fixedStep; steps++; }
+    while (accumulated >= fixedStep && steps < MAX_SUBSTEPS) { step(); accumulated -= fixedStep; steps++; }
     // Whatever a spike left beyond one step is dropped outright, so a slow
     // frame never cascades into slower catch-up frames.
     accumulated = Math.min(accumulated, fixedStep);
