@@ -333,6 +333,7 @@ export function createImpactResolver({
 
   function setNow(value) {
     if (Number.isFinite(Number(value))) clock = Number(value);
+    pruneVoices(clock);
     return clock;
   }
 
@@ -397,7 +398,6 @@ export function createImpactResolver({
       return suppress('cooldown', { energy: round(energy), objectId: objectIdA });
     }
 
-    pruneVoices(time);
     if (voices.length >= limits.voiceLimit) {
       let weakestIndex = 0;
       for (let index = 1; index < voices.length; index++) {

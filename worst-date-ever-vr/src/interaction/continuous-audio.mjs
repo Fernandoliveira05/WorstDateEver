@@ -423,7 +423,10 @@ export function createContinuousMixer({
     setNow(at);
     const commands = [];
     for (const voice of [...voices.values()]) {
-      if (voice.target > 0) continue;
+      if (voice.target > 0) {
+        if (clock - voice.lastActiveAt >= .25) commands.push(...end(voice.id, voice.kind, clock));
+        continue;
+      }
       const since = voice.releasingSince ?? clock;
       if (clock - since < finite(releaseS, .2)) continue;
       voices.delete(voice.key);

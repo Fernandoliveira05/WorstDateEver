@@ -66,7 +66,7 @@ export function createDateCoordinator(THREE, io) {
       previousCheckpoint = null;
       cut = { time: 0, preview: ready, swap: () => {
         stage = ready;
-        io.change(stage.group);
+        io.change(stage);
         recenter();
         // Place actors and presence-dependent props before the first visible frame.
         stage.tick(0, director.view());

@@ -118,7 +118,7 @@ export function createVenueImpacts(THREE, { world, parent, sound, broken, defaul
     let sounds = 0;
     for (const [prop, strike] of contacts) {
       const shatters = prop.breakSpeed && strike.speed >= prop.breakSpeed;
-      if (shatters || sounds < 6 && world.time - (prop.lastImpact ?? -1) > .13) {
+      if (!events && (shatters || sounds < 6 && world.time - (prop.lastImpact ?? -1) > .13)) {
         prop.lastImpact = world.time;
         sound(shatters ? 'prop_break' : 'prop_impact', origin.copy(prop.body.position).add(strike.offset),
           { speed: strike.speed, material: prop.material, surface: strike.surface, objectId: prop.audioId ?? prop.id });

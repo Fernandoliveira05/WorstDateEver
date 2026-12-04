@@ -151,3 +151,110 @@ test('bedroom physics events reach the audio subscriber with the documented payl
   subscriber.detach();
   assert.equal(subscriber.subscriptions.length, 0);
 });
+
+const impact = (id, point = { x: -1.55, y: .3, z: 4 }) => ({
+  objectIdA: id, objectIdB: 'floor', materials: ['metal', 'wood'],
+  normalSpeed: 2, impulse: 1, point
+});
+
+test('installed audio uses the live clock for impact cooldown and voice expiry', async () => {
+  const { installInteractionAudio } = await import('../src/interaction/audio-wiring.mjs');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const context = { currentTime: 0 };
+  const events = createInteractionEvents();
+  const played = [];
+  const audio = installInteractionAudio({ context, events, onImpact: plan => played.push(plan) });
+  events.emit('impact', impact('tin'));
+  context.currentTime = .31;
+  events.emit('impact', impact('tin'));
+  assert.equal(played.length, 2);
+  context.currentTime = 3;
+  audio.update();
+  assert.equal(audio.subscriber.resolver.state().voices.length, 0);
+});
+
+test('empty cups, released grips, stale joints and room changes retire loops', async () => {
+  const { installInteractionAudio } = await import('../src/interaction/audio-wiring.mjs');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const context = { currentTime: 0 };
+  const events = createInteractionEvents();
+  const audio = installInteractionAudio({ context, events });
+  const mixer = audio.subscriber.mixer;
+  const commands = [];
+  audio.runtime.playContinuous = batch => commands.push(...batch);
+  events.emit('liquid', { objectId: 'cup', kind: 'empty', fill: 0, rate: 0 });
+  assert.equal(mixer.count, 0);
+  assert.ok(commands.some(command => command.action === 'one-shot'));
+  events.emit('strain', { objectId: 'chair', amount: 1, mass: 8 });
+  assert.ok(mixer.voices.some(voice => voice.id === 'chair' && voice.gain > 0));
+  events.emit('release', { objectId: 'chair', hands: 0 });
+  assert.ok(mixer.voices.every(voice => voice.gain === 0));
+  events.emit('joint', { objectId: 'hinge', kind: 'hinge', velocity: 2 });
+  assert.ok(mixer.voices.some(voice => voice.id === 'hinge' && voice.gain > 0));
+  for (const time of [.26, .6]) {
+    context.currentTime = time;
+    audio.update();
+  }
+  assert.equal(mixer.count, 0);
+  events.emit('joint', { objectId: 'hinge', kind: 'hinge', velocity: 2 });
+  audio.setRoom('corridor');
+  assert.equal(mixer.count, 0);
+});
+
+test('venue impacts, doors and chairs reach the audio graph only while mounted', async () => {
+  const { installInteractionAudio } = await import('../src/interaction/audio-wiring.mjs');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const { createSceneEvents } = await import('../src/date/scene-profile-runtime.js');
+  const { addDynamicBox, addStaticBox, createPhysicsWorld } = await import('../src/physics-world.mjs');
+  const events = createInteractionEvents();
+  const venue = createInteractionEvents();
+  const world = createPhysicsWorld();
+  createSceneEvents(world, venue);
+  const box = addDynamicBox(world, { size: [.2, .2, .2], position: [0, 1, 0], mass: 1 });
+  box.userData.interactionId = 'venue-box';
+  addStaticBox(world, [4, .1, 4], [0, -.05, 0]);
+  const played = [];
+  const levels = [];
+  const commands = [];
+  const audio = installInteractionAudio({ events, context: { currentTime: 1 },
+    onImpact: (_, hit) => played.push(hit.objectIdA ?? hit.objectIdB) });
+  audio.runtime.playContinuous = batch => commands.push(...batch);
+  audio.attachBus(venue);
+  audio.setVenueMusic({ setFeeling: feeling => levels.push(feeling.level) });
+  for (let i = 0; i < 72; i++) world.step(1 / 72);
+  venue.emit('joint', { objectId: 'venue-door-restroom', kind: 'hinge', velocity: 2 });
+  venue.emit('impact', { ...impact('chair'), finish: 'scrape', normalSpeed: .4, massA: 7.5 });
+  audio.update();
+  assert.deepEqual(played, ['venue-box']);
+  assert.ok(commands.some(command => command.kind === 'hinge'));
+  assert.ok(commands.some(command => command.kind === 'scrape'));
+  assert.ok(levels[0] < 1);
+  audio.detachBus(venue);
+  venue.emit('impact', impact('unmounted'));
+  events.emit('impact', impact('bedroom'));
+  assert.deepEqual(played, ['venue-box', 'bedroom']);
+});
+
+test('the bedroom portal attenuates corridor impacts and updates the actual continuous voice', async () => {
+  const { installInteractionAudio } = await import('../src/interaction/audio-wiring.mjs');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const context = { currentTime: 0 };
+  const events = createInteractionEvents();
+  const audio = installInteractionAudio({ context, events, room: 'bedroom' });
+  const played = [];
+  const targets = new Map();
+  audio.runtime.playImpact = (_, { occlusion }) => played.push(occlusion);
+  audio.runtime.setOcclusion = (key, value) => targets.set(key, value);
+  events.emit('impact', impact('corridor-tin'));
+  events.emit('joint', { objectId: 'corridor-door', kind: 'hinge', velocity: 2, point: impact().point });
+  audio.update();
+  const key = audio.subscriber.mixer.voices[0].key;
+  const closed = targets.get(key);
+  audio.setDoorOpen(1);
+  context.currentTime = .1;
+  events.emit('impact', impact('other-corridor-tin'));
+  audio.update();
+  assert.ok(20 * Math.log10(played[1].gain / played[0].gain) >= 6);
+  assert.ok(played[0].lowpassHz < played[1].lowpassHz);
+  assert.ok(closed.gain < targets.get(key).gain);
+});

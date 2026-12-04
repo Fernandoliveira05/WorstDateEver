@@ -156,10 +156,11 @@ export function createInteractionAudioSubscriber({
   onImpact = null, onGesture = null, onContinuous = null, onLiquid = null,
   onDirector = null, now = 0, profileFor
 } = {}) {
-  const resolver = impactResolver ?? createImpactResolver({ catalog, now, profileFor });
-  const voices = mixer ?? createContinuousMixer({ catalog, now });
-  let clock = finite(now, 0);
-  const subscriptions = [];
+  const readTime = typeof now === 'function' ? now : () => clock;
+  let clock = finite(typeof now === 'function' ? now() : now, 0);
+  const resolver = impactResolver ?? createImpactResolver({ catalog, now: clock, profileFor });
+  const voices = mixer ?? createContinuousMixer({ catalog, now: clock });
+  const subscriptions = new Map();
   const jointState = new Map();
 
   function emit(callback, ...args) {
@@ -167,12 +168,17 @@ export function createInteractionAudioSubscriber({
     return undefined;
   }
 
-  function resolveImpact(payload, at) {
-    return resolver.resolve(normalizeImpactPayload(payload), at);
-  }
-
   function handleImpact(payload = {}, at = clock) {
     const normalized = normalizeImpactPayload(payload);
+    if (payload.finish === 'scrape') {
+      const id = normalized.objectIdA ?? normalized.objectIdB;
+      const params = {
+        tangentialSpeed: normalized.normalSpeed, contactForce: (normalized.massA ?? 1) * 9.81,
+        material: normalized.materialA, surface: normalized.materialB
+      };
+      emit(onContinuous, { id, commands: voices.modulate(id, 'scrape', params, at) }, payload);
+      return null;
+    }
     const resolved = resolver.resolve(normalized, at);
     if (resolved.play) emit(onImpact, resolved, normalized);
     return resolved;
@@ -225,7 +231,8 @@ export function createInteractionAudioSubscriber({
   }
 
   function handleJoint(payload = {}, at = clock) {
-    const key = payload.objectId ?? 'joint';
+    const id = payload.objectId ?? 'joint';
+    const key = `${payload.kind ?? 'hinge'}:${id}`;
     const previous = jointState.get(key) ?? {};
     const enriched = {
       ...payload,
@@ -239,9 +246,9 @@ export function createInteractionAudioSubscriber({
     const mapped = continuousFromJoint(enriched);
     if (!mapped) return null;
     const mapping = mapContinuous(mapped.kind, mapped.params, catalog);
-    const commands = voices.modulate(key, mapped.kind, mapped.params, at);
+    const commands = voices.modulate(id, mapped.kind, mapped.params, at);
     emit(onContinuous, {
-      id: key, kind: mapped.kind, mapping, commands, joint: payload
+      id, kind: mapped.kind, mapping, commands, joint: payload
     }, payload);
     // Latch click / end-stop impact are one-shots layered over the loop.
     // A joint held at its limit must not retrigger the end-stop every frame.
@@ -253,6 +260,8 @@ export function createInteractionAudioSubscriber({
       handleImpact({
         objectId: payload.objectId,
         material: extra.material ?? payload.material ?? 'metal',
+        point: payload.point,
+        room: payload.room,
         ...extra
       }, at);
     };
@@ -275,6 +284,7 @@ export function createInteractionAudioSubscriber({
   }
 
   function handleLiquid(payload = {}, at = clock) {
+    if (payload.kind === 'spill') return null;
     const fill = clamp(finite(payload.fill, .5), 0, 1);
     const kind = payload.kind ?? 'slosh';
     const params = {
@@ -283,19 +293,31 @@ export function createInteractionAudioSubscriber({
     };
     const id = payload.objectId ?? 'liquid';
     const mapping = mapContinuous('liquid', params, catalog);
-    const commands = voices.modulate(id, 'liquid', params, at);
+    const commands = kind === 'empty'
+      ? [...voices.end(id, 'liquid', at), { action: 'one-shot', kind: 'liquid', mapping }]
+      : voices.modulate(id, 'liquid', params, at);
     emit(onLiquid, { id, mapping, commands }, payload);
     return mapping;
   }
 
-  function handle(type, payload = {}, at = clock) {
+  function handle(type, payload = {}, at = readTime()) {
     if (Number.isFinite(Number(at))) clock = Number(at);
     switch (type) {
       case 'impact': return handleImpact(payload, clock);
       case 'break': return handleBreak(payload, clock);
-      case 'grab':
       case 'release':
-      case 'drop':
+      case 'drop': {
+        const id = payload.objectId ?? bodyId(payload.body);
+        if (type === 'drop' || !payload.hands) {
+          for (const voice of voices.voices) {
+            if (voice.id === id) emit(onContinuous, {
+              commands: voices.end(id, voice.kind, clock)
+            }, payload);
+          }
+        }
+        return handleGesture(type, payload, clock);
+      }
+      case 'grab':
       case 'throw':
       case 'slap':
       case 'touch':
@@ -323,33 +345,40 @@ export function createInteractionAudioSubscriber({
    * unsubscribe function) and an emitter with `off(type, listener)`.
    */
   function attach(target = bus) {
-    if (!target || typeof target.on !== 'function' || subscriptions.length) return false;
+    if (!target || typeof target.on !== 'function' || subscriptions.has(target)) return false;
+    const listeners = [];
     for (const type of INTERACTION_EVENT_TYPES) {
       const listener = payload => {
         try { handle(type, payload); } catch { /* a bad event must not mute audio */ }
       };
-      let unsubscribe = target.on(type, listener);
-      if (typeof unsubscribe !== 'function') unsubscribe = null;
-      const off = typeof target.off === 'function'
-        ? () => target.off(type, listener)
-        : unsubscribe;
-      subscriptions.push({ type, listener, off });
+      const unsubscribe = target.on(type, listener);
+      listeners.push(typeof unsubscribe === 'function'
+        ? unsubscribe : () => target.off?.(type, listener));
     }
+    subscriptions.set(target, listeners);
     return true;
   }
 
-  function detach(target = bus) {
-    for (const { type, listener, off } of subscriptions) {
-      try {
-        if (typeof off === 'function') off();
-        else target?.off?.(type, listener);
-      } catch { /* bus already gone */ }
+  function detach(target) {
+    const targets = target ? [target] : [...subscriptions.keys()];
+    for (const source of targets) {
+      for (const off of subscriptions.get(source) ?? []) off();
+      subscriptions.delete(source);
     }
-    subscriptions.length = 0;
   }
 
+  function resetContinuous(at = readTime()) {
+    jointState.clear();
+    emit(onContinuous, { commands: voices.stopAll(at) });
+  }
+
+
   return {
-    handle, attach, detach,
+    handle, attach, detach, resetContinuous,
+    update(at = readTime()) {
+      resolver.setNow(at);
+      emit(onContinuous, { commands: voices.update(at) });
+    },
     impact: payload => handle('impact', payload),
     break: payload => handle('break', payload),
     joint: payload => handle('joint', payload),
@@ -357,6 +386,6 @@ export function createInteractionAudioSubscriber({
     setNow(value) { clock = finite(value, clock); resolver.setNow?.(clock); voices.setNow?.(clock); },
     get resolver() { return resolver; },
     get mixer() { return voices; },
-    get subscriptions() { return subscriptions.map(({ type }) => type); }
+    get subscriptions() { return [...subscriptions].flatMap(() => INTERACTION_EVENT_TYPES); }
   };
 }

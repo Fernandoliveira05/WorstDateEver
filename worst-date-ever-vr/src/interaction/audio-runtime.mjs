@@ -163,6 +163,7 @@ export function createPhysicsAudioRuntime({
     send.gain.value = clamp(amount, 0, 1);
     node.connect(send);
     for (const bed of roomBeds) send.connect(bed.input);
+    return send;
   }
 
   function createChain({ position = null, room = null, occlusion = null, wet = .2 } = {}) {
@@ -171,20 +172,20 @@ export function createPhysicsAudioRuntime({
     filter.type = 'lowpass';
     filter.frequency.value = 18000;
     filter.Q.value = .4;
+    const portalFilter = ctx.createBiquadFilter();
+    portalFilter.type = 'lowpass';
+    portalFilter.Q.value = 0;
+    portalFilter.frequency.value = finite(occlusion?.lowpassHz, 20000);
     const occGain = ctx.createGain();
-    occGain.gain.value = 1;
+    occGain.gain.value = clamp(finite(occlusion?.gain, 1), 0, 1);
     const panner = makePanner(position);
-    input.connect(filter).connect(occGain);
+    input.connect(filter).connect(portalFilter).connect(occGain);
     if (panner) {
       occGain.connect(panner);
       panner.connect(voiceOutput);
     } else occGain.connect(voiceOutput);
-    sendToRoom(filter, wet);
-    if (occlusion) {
-      setParam(filter.frequency, finite(occlusion.lowpassHz, 18000), .1);
-      setParam(occGain.gain, clamp(finite(occlusion.gain, 1), 0, 1), .1);
-    }
-    return { input, filter, occGain, panner, wet, position };
+    const send = sendToRoom(occGain, wet);
+    return { input, filter, portalFilter, occGain, panner, send };
   }
 
   function disposeChain(chain, delay = 0) {
@@ -193,6 +194,8 @@ export function createPhysicsAudioRuntime({
       try { chain.panner?.disconnect(); } catch { /* noop */ }
       try { chain.input.disconnect(); } catch { /* noop */ }
       try { chain.filter.disconnect(); } catch { /* noop */ }
+      chain.portalFilter.disconnect();
+      chain.send?.disconnect();
       try { chain.occGain.disconnect(); } catch { /* noop */ }
     };
     if (delay > 0) setTimeout(run, delay * 1000); else run();
@@ -252,12 +255,14 @@ export function createPhysicsAudioRuntime({
     if (!resolved?.play) return false;
     const point = positionArray(position) ?? positionArray(resolved.point);
     const cue = resolved.cue ?? null;
-    if (cue?.source?.startsWith('file:')) {
-      design?.playCue?.(cue, {
-        position: point,
+    if (cue?.source?.startsWith('file:') && design) {
+      const chain = createChain({ position: point, occlusion, wet: .22 });
+      design.playCue?.({ ...cue, spatial: 'headlocked' }, {
+        bus: chain.input,
         volume: clamp(finite(resolved.gain, 1) * volume * (reduced ? .7 : 1), 0, 1),
-        section: 'objects', spatial: 'object'
+        section: 'objects'
       });
+      disposeChain(chain, cue.tailSeconds ?? 2.6);
       return true;
     }
     const chain = createChain({ position: point, room, occlusion, wet: .22 });
@@ -346,8 +351,8 @@ export function createPhysicsAudioRuntime({
     return true;
   }
 
-  function createContinuousVoice(key, kind, position) {
-    const chain = createChain({ position, wet: .18 });
+  function createContinuousVoice(key, kind, position, occlusion) {
+    const chain = createChain({ position, occlusion, wet: .18 });
     const noiseSource = ctx.createBufferSource();
     noiseSource.buffer = noise;
     noiseSource.loop = true;
@@ -417,6 +422,8 @@ export function createPhysicsAudioRuntime({
     const voice = continuous.get(key);
     if (!voice) return false;
     continuous.delete(key);
+    occlusionTargets.delete(key);
+    occlusionStates.delete(key);
     const fade = clamp(finite(fadeS, .15), .02, 1);
     setParam(voice.chain.input.gain, .0001, fade);
     setTimeout(() => {
@@ -431,11 +438,20 @@ export function createPhysicsAudioRuntime({
    * Applies commands from `createContinuousMixer`. Returns the commands that
    * were actually applied (useful in tests and debug overlays).
    */
-  function playContinuous(commands, { position = null, room = null } = {}) {
+  function playContinuous(commands, { position = null, occlusion = null } = {}) {
     const list = Array.isArray(commands) ? commands : [commands];
     const applied = [];
     for (const command of list) {
       if (!command) continue;
+      if (command.action === 'one-shot') {
+        const { mapping } = command;
+        const chain = createChain({ position, occlusion, wet: .18 });
+        playTone(chain.input, { at: now(), frequency: mapping.frequencyHz, gain: mapping.gain,
+          duration: .22, type: 'sine' });
+        disposeChain(chain, .4);
+        applied.push(command);
+        continue;
+      }
       if (command.action === 'stop') {
         if (stopContinuous(command.key, command.fadeS)) applied.push(command);
         continue;
@@ -443,8 +459,16 @@ export function createPhysicsAudioRuntime({
       let voice = continuous.get(command.key);
       if (!voice) {
         if (finite(command.targetGain, 0) <= .001) continue;
-        voice = createContinuousVoice(command.key, command.kind, position);
+        voice = createContinuousVoice(command.key, command.kind, position, occlusion);
+        if (occlusion) occlusionStates.set(command.key, occlusion);
       }
+      const point = positionArray(position);
+      const panner = voice.chain.panner;
+      if (point && panner?.positionX) {
+        setParam(panner.positionX, point[0]);
+        setParam(panner.positionY, point[1]);
+        setParam(panner.positionZ, point[2]);
+      } else if (point) panner?.setPosition?.(...point);
       applyContinuous(voice, command.mapping, command);
       applied.push(command);
     }
@@ -465,7 +489,7 @@ export function createPhysicsAudioRuntime({
 
   function applyOcclusionToVoice(voice, state) {
     if (!voice || !state) return;
-    setParam(voice.chain.filter.frequency, state.lowpassHz, .12);
+    setParam(voice.chain.portalFilter.frequency, state.lowpassHz, .02);
     setParam(voice.chain.occGain.gain, state.gain, .12);
   }
 

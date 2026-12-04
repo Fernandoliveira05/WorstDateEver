@@ -129,6 +129,7 @@ export function applyScenePropProfile(prop, profile, runtime, { CANNON_NS = CANN
   prop.material = physics?.material ?? prop.material;
   runtime.apply(prop.body, profile);
   prop.body.userData.soundMaterial = prop.material;
+  prop.body.userData.interactionId = prop.id;
   const damage = profile.modules.DamageProfile;
   if (damage) prop.breakSpeed = damage.breakSpeed;
   const container = profile.modules.Container;
@@ -192,5 +193,7 @@ export function createSceneLiquids(THREE, root, props, events, options) {
 
 /** Install the shared impact bus for a date scene's cannon world. */
 export function createSceneEvents(world, events, options) {
-  return observeImpacts(world, events, options);
+  const watch = observeImpacts(world, events, options);
+  for (const body of world.bodies) watch(body);
+  world.addEventListener('addBody', ({ body }) => watch(body));
 }

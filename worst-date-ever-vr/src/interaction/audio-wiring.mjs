@@ -32,6 +32,7 @@ import {
   createHorrorScore, createPhysicsAudioRuntime, installAgentCSynths, runtimeOcclusion
 } from './audio-runtime.mjs';
 import { createInteractionAudioSubscriber } from './interaction-audio-bus.mjs';
+import { corridorContains } from '../corridor-layout.js';
 import { createHorrorDirector } from './horror-director.mjs';
 
 const FEELING = Object.freeze({
@@ -55,7 +56,7 @@ export function installInteractionAudio({
   events = null, context = null, design = null, output = null,
   listener = null, catalog = null, room = 'bedroom', doorOpen = null,
   venueMusic = null, bedroomAudio = null, reduced = false, intensity = null,
-  onPlan = null, onImpact = null
+  onPlan = null, onImpact = null, now = () => context?.currentTime ?? 0
 } = {}) {
   if (design) installAgentCSynths(design);
   const runtime = createPhysicsAudioRuntime({
@@ -69,36 +70,53 @@ export function installInteractionAudio({
   let currentDoorOpen = typeof doorOpen === 'function' ? doorOpen : () => doorOpen ?? 0;
   let lastScareAt = null;
 
-  function occlusionFor(sourceRoom) {
-    if (!context || !sourceRoom) return null;
+  const voiceSources = new Map();
+
+  function sourceRoomFor(payload, position) {
+    if (payload?.sourceRoom || payload?.room) return payload.sourceRoom ?? payload.room;
+    if (!position || !['bedroom', 'corridor'].includes(currentRoom)) return currentRoom;
+    const point = Array.isArray(position) ? { x: position[0], z: position[2] } : position;
+    return corridorContains(point) ? 'corridor' : 'bedroom';
+  }
+
+  function occlusionFor(sourceRoom, position) {
+    const head = typeof listener === 'function' ? listener()?.position : listener?.position;
+    const point = Array.isArray(position) ? position : position && [position.x, position.y, position.z];
+    const distanceM = head && point ? Math.hypot(...point.map((value, axis) => value - head[axis])) : 2;
     return runtimeOcclusion({
       sourceRoom, listenerRoom: currentRoom,
       doorOpen: stateNumber(currentDoorOpen(), 0),
-      distanceM: 2, portal: { kind: 'door', material: 'wood' }, catalog: catalog ?? undefined
+      distanceM, portal: { kind: 'door', material: 'wood' }, catalog: catalog ?? undefined
     });
+  }
+
+  function playContinuous(message, payload) {
+    const position = payload?.point ?? payload?.position ?? payload?.body?.position ?? null;
+    const sourceRoom = sourceRoomFor(payload, position);
+    const occlusion = occlusionFor(sourceRoom, position);
+    runtime.playContinuous(message.commands, { position, occlusion });
+    for (const command of message.commands) {
+      if (command.action === 'stop') voiceSources.delete(command.key);
+      else if (command.targetGain > 0 && position) {
+        voiceSources.set(command.key, { sourceRoom, position });
+        runtime.setOcclusion(command.key, occlusion);
+      }
+    }
   }
 
   let currentVenueMusic = venueMusic;
 
   const subscriber = createInteractionAudioSubscriber({
-    bus: events, catalog: catalog ?? undefined, now: context?.currentTime ?? 0,
+    bus: events, catalog: catalog ?? undefined, now,
     onImpact: (resolved, payload) => {
       const position = payload.point ?? payload.position ?? null;
-      const sourceRoom = payload.room ?? payload.sourceRoom ?? currentRoom;
-      const occlusion = sourceRoom === currentRoom ? null : occlusionFor(sourceRoom);
+      const sourceRoom = sourceRoomFor(payload, position);
+      const occlusion = occlusionFor(sourceRoom, position);
       runtime.playImpact(resolved, { position, room: sourceRoom, occlusion });
       onImpact?.(resolved, payload);
     },
-    onContinuous: (message, payload) => {
-      runtime.playContinuous(message.commands, {
-        position: payload?.point ?? payload?.position ?? message.joint?.point ?? null
-      });
-    },
-    onLiquid: (message, payload) => {
-      runtime.playContinuous(message.commands, {
-        position: payload?.point ?? payload?.position ?? null
-      });
-    },
+    onContinuous: playContinuous,
+    onLiquid: playContinuous,
     onGesture: gesture => {
       // Grab/touch/throw one-shots use the catalogue when a design runtime is
       // available; a missing design is silent, never an exception.
@@ -121,6 +139,7 @@ export function installInteractionAudio({
 
   function setRoom(next) {
     if (!next || next === currentRoom) return false;
+    subscriber.resetContinuous();
     currentRoom = next;
     runtime.setRoom(next);
     return true;
@@ -128,10 +147,6 @@ export function installInteractionAudio({
 
   function setDoorOpen(value) {
     currentDoorOpen = () => value;
-    // Cross-room sources are the ones that hear the door; keep the shared
-    // target updated so the next impact/creature event is already occluded.
-    runtime.setOcclusion('cross-room', occlusionFor(
-      currentRoom === 'bedroom' ? 'corridor' : 'bedroom'));
     return stateNumber(value, 0);
   }
 
@@ -141,13 +156,17 @@ export function installInteractionAudio({
    * priorAmbience, narrativePhase, timeSinceLastScare, allowScare.
    */
   function update(dt = 1 / 72, state = {}) {
-    const now = context?.currentTime ?? 0;
+    const at = now();
+    subscriber.update(at);
+    for (const [key, { sourceRoom, position }] of voiceSources) {
+      runtime.setOcclusion(key, occlusionFor(sourceRoom, position));
+    }
     runtime.update(dt);
     const plan = director.update({
       ...state,
       currentRoom,
       allowScare: state.allowScare !== false
-    }, now);
+    }, at);
     score.applyPlan(plan);
     const feeling = FEELING[plan.level] ?? FEELING.calm;
     try { currentVenueMusic?.setFeeling?.(feeling); } catch { /* optional */ }
@@ -166,7 +185,8 @@ export function installInteractionAudio({
   }
 
   function dispose() {
-    subscriber.detach(events ?? undefined);
+    subscriber.detach();
+    subscriber.resetContinuous();
     score.dispose?.();
     runtime.dispose?.();
   }
@@ -174,6 +194,12 @@ export function installInteractionAudio({
   return {
     runtime, score, director, subscriber,
     update, setRoom, setDoorOpen, setVenueMusic, occlusionFor, dispose,
+    attachBus: subscriber.attach,
+    detachBus(bus) {
+      if (!bus) return;
+      subscriber.detach(bus);
+      subscriber.resetContinuous();
+    },
     get room() { return currentRoom; },
     get doorOpen() { return stateNumber(currentDoorOpen(), 0); }
   };

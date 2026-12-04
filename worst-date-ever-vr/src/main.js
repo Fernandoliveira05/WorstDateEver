@@ -1895,6 +1895,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return pose;
   }
 
+  let mountedVenueController = null;
+  const activeVenueRoom = () => VENUE_ROOM[date?.getView()?.session?.venueId] ?? 'bistro';
   const VENUE_ROOM = { cafe: 'picnic', sushi: 'sushi', bistro: 'bistro', bar: 'bar' };
 
   // Installed lazily: the AudioContext only exists after the first unlock, and
@@ -1908,11 +1910,13 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       context,
       design: ensureBedroomAudio(),
       listener: headListenerPose,
-      room: 'bedroom',
+      room: mountedVenueController ? activeVenueRoom() : 'bedroom',
+      venueMusic: mountedVenueController?.music,
       doorOpen: () => scenePhysics.doorOpenFraction(),
       bedroomAudio: sound,
       reduced: requestedReduced
     });
+    if (mountedVenueController) horrorAudio.attachBus(mountedVenueController.events);
     // Recent breakage feeds the director's `unrest` term.
     scenePhysics.events.on('break', () => { unrestLevel = 1; });
     scenePhysics.events.on('damage', () => { unrestLevel = Math.max(unrestLevel, .6); });
@@ -2111,8 +2115,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       bedroomAudio.setRoomGain('bedroom', inCorridor ? 0 : 1);
       bedroomAudio.setRoomGain('corridor', inCorridor ? 1 : 0);
     }
+    ensureHorrorAudio()?.setRoom(inCorridor ? 'corridor' : 'bedroom');
     updateHorrorAudio(delta, inCorridor, scenePhysics.doorOpenFraction(), false);
-    horrorAudio?.setRoom(inCorridor ? 'corridor' : 'bedroom');
     tickCandy(delta, viewer());
     candyCrumbs?.tick(delta);
     for (const prop of scenePhysics.props.values()) {
@@ -2380,7 +2384,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     haptic,
     viewerPosition() { return viewer().getWorldPosition(new THREE.Vector3()); },
     viewerDirection() { return new THREE.Vector3(0, 0, -1).applyQuaternion(viewer().getWorldQuaternion(new THREE.Quaternion())); },
-    change(stage) {
+    change(controller) {
+      const stage = controller?.group;
+      const previous = mountedVenueController;
+      mountedVenueController = controller;
       venueAmbience?.stop();
       venueAmbience = null;
       mountedVenue?.removeFromParent();
@@ -2427,15 +2434,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         lastHead = null;
       }
       sound.setRoomActive(!stage);
-      // Route the horror director's room and venue music to the mounted scene.
-      if (stage) {
-        const room = VENUE_ROOM[date?.getView()?.session?.venueId] ?? 'bistro';
-        horrorAudio?.setRoom(room);
-        horrorAudio?.setVenueMusic(stage.music);
-      } else {
-        horrorAudio?.setRoom('bedroom');
-        horrorAudio?.setVenueMusic(null);
-      }
+      horrorAudio?.detachBus(previous?.events);
+      const audio = ensureHorrorAudio();
+      audio?.setRoom(stage ? activeVenueRoom() : 'bedroom');
+      audio?.setVenueMusic(controller?.music);
+      if (stage) audio?.attachBus(controller.events);
       document.body.classList.toggle('first-date', Boolean(stage));
     },
     seat(position, height) {
