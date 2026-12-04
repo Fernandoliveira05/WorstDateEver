@@ -257,7 +257,7 @@ export function createPhysicsAudioRuntime({
     const cue = resolved.cue ?? null;
     if (cue?.source?.startsWith('file:') && design) {
       const chain = createChain({ position: point, occlusion, wet: .22 });
-      design.playCue?.({ ...cue, spatial: 'headlocked' }, {
+      design.playCue?.({ ...cue, spatial: 'head' }, {
         bus: chain.input,
         volume: clamp(finite(resolved.gain, 1) * volume * (reduced ? .7 : 1), 0, 1),
         section: 'objects'
