@@ -38,7 +38,10 @@ export function createVenueImpacts(THREE, { world, parent, sound, broken, defaul
   function watch(prop) {
     prop.body.userData.soundMaterial = prop.material;
     prop.body.addEventListener('collide', ({ body, contact }) => {
-      if (!prop.material || prop.broken || prop.body.mass <= 0) return;
+      // A body still in a hand is moved by the kinematic hand drive, which can
+      // reach 5 m/s while the grip stays in contact with the counter. That is
+      // a lift, not an impact: only free props can break.
+      if (prop.owner || !prop.material || prop.broken || prop.body.mass <= 0) return;
       const speed = Math.abs(contact.getImpactVelocityAlongNormal());
       if (speed < (minimumSpeed[prop.material] ?? .72) || speed <= (contacts.get(prop)?.speed ?? 0)) return;
       const first = contact.bi === prop.body;
@@ -110,7 +113,7 @@ export function createVenueImpacts(THREE, { world, parent, sound, broken, defaul
       if (shatters || sounds < 6 && world.time - (prop.lastImpact ?? -1) > .13) {
         prop.lastImpact = world.time;
         sound(shatters ? 'prop_break' : 'prop_impact', origin.copy(prop.body.position).add(strike.offset),
-          { speed: strike.speed, material: prop.material, surface: strike.surface });
+          { speed: strike.speed, material: prop.material, surface: strike.surface, objectId: prop.audioId ?? prop.id });
         sounds++;
       }
       if (shatters) shatter(prop, strike);

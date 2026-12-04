@@ -1,10 +1,11 @@
 import { Vector3 } from 'three';
 
 /**
- * Bare-hand grabbing is driven by the palm, not by a thumb/index pinch. The
- * palm centre sits between the wrist and the middle-finger metacarpal, which
- * is the part of the hand that actually makes contact when you close your
- * fingers around an object.
+ * The palm remains the probe for a power/wrap grab; the palm centre sits
+ * between the wrist and the middle-finger metacarpal, the part of the hand
+ * that actually closes around a chunky object. Thin props are picked up by the
+ * separate precision-pinch path (see src/grasp.mjs), which passes its own
+ * target and hold point into this state machine.
  */
 export const HAND_GRAB = Object.freeze({
   // Wrist -> middle-finger MCP. 0.66 keeps the probe inside the palm pad
@@ -47,6 +48,12 @@ export function createHandGrabState() {
     missing: 0,
     closed: false,
     closedAt: -Infinity,
+    pinched: false,
+    wasPinched: false,
+    mode: null,
+    profile: null,
+    thickness: 0,
+    score: 0,
     palm: new Vector3(),
     target: null
   };
@@ -57,23 +64,31 @@ export function resetHandGrab(state) {
   state.holding = false;
   state.missing = 0;
   state.target = null;
+  state.mode = null;
+  state.profile = null;
+  state.thickness = 0;
+  state.score = 0;
 }
 
 /**
  * Per-hand grab state machine.
  *
- * A grab starts on the closing edge (`closed` becoming true) while a target
- * is under the palm, or within `closeGrace` seconds after it. A hand that has
- * been closed for longer (a fist resting on furniture) does not grab. Holding
- * continues for as long as the closed pose stays above the grab exit
- * threshold, and a pinch never starts or keeps a grab.
+ * A power grab starts on the closing edge (`closed` becoming true) while a
+ * target is under the palm, or within `closeGrace` seconds after it. A hand
+ * that has been closed for longer (a fist resting on furniture) does not grab.
+ * Holding continues for as long as the closed pose stays above the grab exit
+ * threshold. A precision grab starts on the pinch edge when the caller offers
+ * a pinch finder, and releases on the pinch release hysteresis instead.
  *
  * `sample`:
  *   active     tracked hand data exists this frame
  *   closed     actions.grab (3+ curled fingers plus thumb, with hysteresis)
  *   open       actions.open
+ *   pinched    thumb/index pinch is closed
+ *   pinchHeld  precision hold survives this frame (hysteresis)
  *   palm       palm-centre position (Vector3)
  *   findTarget optional () => prop|null, called only on the closing edge
+ *   findPinchTarget optional () => prop|null, called only on the pinch edge
  *   target     explicit prop override (used by tests)
  *
  * Returns `{ grab, hold, release }` where `grab` is the prop to start
@@ -84,6 +99,13 @@ export function updateHandGrab(state, {
   active = true,
   closed = false,
   open = false,
+  pinched = false,
+  pinchHeld = null,
+  pinchTarget = null,
+  findPinchTarget = null,
+  pinchThickness = 0,
+  pinchProfile = null,
+  holdPoint = null,
   palm = null,
   findTarget = null,
   target = null,
@@ -103,8 +125,25 @@ export function updateHandGrab(state, {
   const justClosed = closed && !state.closed;
   if (justClosed) state.closedAt = now;
   state.closed = closed;
+  const pinchEdge = pinched && !state.wasPinched;
+  state.wasPinched = pinched;
+  state.pinched = pinched;
 
   if (!state.holding) {
+    // A precision pinch starts on its own closing edge. It is only offered a
+    // target when the caller supplies a pinch finder, so the old power-only
+    // path and its tests keep their behaviour.
+    if (pinchEdge && !open && findPinchTarget) {
+      const candidate = pinchTarget ?? findPinchTarget();
+      if (candidate) {
+        state.holding = true;
+        state.target = candidate;
+        state.mode = 'pinch';
+        state.profile = pinchProfile;
+        state.thickness = pinchThickness;
+        return { grab: candidate, hold: holdPoint ?? palm, release: false, mode: 'pinch' };
+      }
+    }
     // The closing edge grabs, and so does a hand that closed only moments
     // before its palm reached the object.
     const closing = justClosed || (closed && now - state.closedAt <= HAND_GRAB.closeGrace);
@@ -113,10 +152,22 @@ export function updateHandGrab(state, {
       if (candidate) {
         state.holding = true;
         state.target = candidate;
-        return { grab: candidate, hold: palm, release: false };
+        state.mode = 'power';
+        return { grab: candidate, hold: holdPoint ?? palm, release: false, mode: 'power' };
       }
     }
     return { grab: null, hold: null, release: false };
+  }
+
+  // A precision pinch releases from its own gap hysteresis, not from the
+  // closed-hand action (which a pinch never triggers).
+  if (state.mode === 'pinch' || state.mode === 'tripod') {
+    const held = pinchHeld ?? pinched;
+    if (open || !held) {
+      resetHandGrab(state);
+      return { grab: null, hold: null, release: true };
+    }
+    return { grab: null, hold: holdPoint ?? palm, release: false, mode: state.mode };
   }
 
   // Below the grab exit threshold (or an explicit open pose) lets go.
@@ -125,5 +176,5 @@ export function updateHandGrab(state, {
     return { grab: null, hold: null, release: true };
   }
 
-  return { grab: null, hold: palm, release: false };
+  return { grab: null, hold: holdPoint ?? palm, release: false, mode: state.mode };
 }

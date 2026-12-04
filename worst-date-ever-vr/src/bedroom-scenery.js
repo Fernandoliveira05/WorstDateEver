@@ -1,6 +1,7 @@
 import { candyAtmosphere } from './candies.mjs';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { selectNearestLights } from './render-budget.mjs';
+import { authoredWalkSpeed } from './walk-speed.mjs';
 import skyPalette from '../content/shared/sky.json' with { type: 'json' };
 
 function meshOf(object) {
@@ -296,7 +297,10 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
     object.name = def.name;
     streetPeople.add(object);
     object.visible = false;
-    const pedestrian = { ...def, path: route(THREE, def.route, false), object };
+    const pedestrian = { ...def, path: route(THREE, def.route, false), object,
+      // Match clip playback to the model's own stride so the street walkers do
+      // not foot-slide when their authored speed differs from def.Speed.
+      walkScale: def.Speed / authoredWalkSpeed(def.model) };
     loadModel(`Characters/${def.model}`).then(({ scene: model, animations }) => {
       fitCharacter(THREE, object, model, def.height);
       model.traverse(part => {
@@ -390,7 +394,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
       const pathForward = after.sub(before);
       walker.object.position.copy(point);
       walker.object.rotation.y = Math.atan2(pathForward.x, pathForward.z);
-      walker.mixer?.setTime(along * (walker.Postal ? .92 : 1));
+      walker.mixer?.setTime(along * walker.walkScale);
     }
     clouds.forEach(({ object, origin }, i) => {
       object.position.x = origin.x - 12 + wrap(12 + clock * (.24 + i % 3 * .035), 32);

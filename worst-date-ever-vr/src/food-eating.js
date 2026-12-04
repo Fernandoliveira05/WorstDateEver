@@ -4,8 +4,17 @@
  * colour of the food.
  */
 
-// Table foods a player can eat in a date venue.
-export const EDIBLE_PROPS = new Set(['picnic_sandwich', 'sushi-nigiri', 'sushi-onigiri', 'cake-slice']);
+// Table foods a player can eat in a date venue. The authored park fruit is
+// registered per instance so the lunchbox/crate contents are all edible.
+export const EDIBLE_PROPS = new Set([
+  'picnic_sandwich', 'sushi-nigiri', 'sushi-onigiri', 'cake-slice',
+  'cantina-spaghetti', 'cantina-lasagna', 'cantina-caprese', 'cantina-gnocchi',
+  'cantina-tiramisu', 'cantina-pizza-slice', 'cantina-bread-slice',
+  'cantina-bruschetta', 'cantina-parmegiana',
+  'park-cheese-bread', 'park-grapes', 'park-orange', 'park-mango', 'park-papaya',
+  'park-banana-0', 'park-banana-1', 'park-banana-2', 'park-banana-3',
+  ...Array.from({ length: 23 }, (_, i) => 'park-strawberry-' + String(i).padStart(2, '0'))
+]);
 
 export const EAT = Object.freeze({
   // Distance (m) from the mouth to the food's surface that counts as a bite.
@@ -219,16 +228,18 @@ function noiseBuffer(context) {
  * Bite and chew sound: a loud crunch, then a few softer chews with a low,
  * mouth-closed thump under each.
  */
-export function playEatSound(context, offset, { reduced = false } = {}) {
+export function playEatSound(context, offset, { reduced = false, output = context.destination, volume = 1, spatial = false } = {}) {
   if (!context || context.state !== 'running') return;
   const base = context.currentTime + .005;
-  const distance = offset.length();
-  const pan = context.createStereoPanner();
-  pan.pan.value = Math.max(-.6, Math.min(.6, offset.x / Math.max(distance, .15)));
+  const distance = spatial ? 0 : offset.length();
+  const pan = spatial ? null : context.createStereoPanner();
+  if (pan) pan.pan.value = Math.max(-.6, Math.min(.6, offset.x / Math.max(distance, .15)));
   const bus = context.createGain();
-  bus.gain.value = (reduced ? .5 : 1) / (1 + distance * .5);
-  bus.connect(pan).connect(context.destination);
-  const nodes = [bus, pan];
+  bus.gain.value = (reduced ? .5 : 1) / (1 + distance * .5) * volume;
+  if (pan) bus.connect(pan).connect(output);
+  else bus.connect(output);
+  const nodes = [bus];
+  if (pan) nodes.push(pan);
   const chews = [[0, .30, 2300, 1], [.19, .16, 1500, .8], [.38, .14, 1250, .8], [.58, .11, 1050, .75], [.79, .08, 900, .7]];
   for (const [delay, level, center, length] of chews) {
     const at = base + delay + (delay ? (Math.random() - .5) * .04 : 0);
@@ -259,4 +270,5 @@ export function playEatSound(context, offset, { reduced = false } = {}) {
     nodes.push(noise, band, crunch, thump, body);
   }
   setTimeout(() => nodes.forEach(node => node.disconnect()), 1300);
+  return true;
 }

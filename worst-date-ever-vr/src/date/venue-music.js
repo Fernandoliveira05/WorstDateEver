@@ -1,6 +1,11 @@
 // Tiny procedural soundtrack engine. No external audio files: each venue gets
 // a deterministic, low-volume loop plus a room-tone layer. The scheduler is
 // driven by the venue tick so it stops cleanly when the date ends.
+//
+// The output is routed through the catalog's layer bus (diegetic for radios and
+// jukeboxes, nondiegetic for score) so music obeys the same ducking rules as
+// every other cue.
+import { createSpatialEmitter, layerBus, loadAudioBuffer, registerSpatialContext } from '../audio-design.mjs';
 
 export const VENUE_SONGS = {
   picnic: {
@@ -35,12 +40,20 @@ export function songFor(venueId) {
 
 const midi = note => 440 * 2 ** ((note - 69) / 12);
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const isDev = () => { try { return Boolean(import.meta.env?.DEV); } catch { return false; } };
 
-export function createVenueMusic(venueId, { reduced = false } = {}) {
+export function createVenueMusic(venueId, {
+  reduced = false, layer = 'nondiegetic', position = null, anchor = null, spatial = null,
+  files = [], label = null
+} = {}) {
   const song = songFor(venueId);
-  let context, master, compressor, delay, feedback, ambientGain, noise;
+  let context, master, compressor, delay, feedback, ambientGain, noise, fileGain;
+  let emitter = null, emitterPosition = position;
+  const emitterMode = spatial ?? (layer === 'diegetic' && (position || anchor) ? 'emitter' : 'head');
   let running = false, nextStep = 0, nextTime = 0, step = 0, ambientTimer = 0;
   let ducked = false, seed = 0x9e3779b9;
+  let fileNode = null, fileIndex = 0, fileState = files.length ? 'idle' : 'off';
+  const tracks = files.filter(source => typeof source === 'string' && source.startsWith('file:'));
 
   const random = () => {
     seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
@@ -52,12 +65,16 @@ export function createVenueMusic(venueId, { reduced = false } = {}) {
     const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext;
     if (!Audio) return false;
     context = new Audio();
+    registerSpatialContext(context);
     compressor = context.createDynamicsCompressor();
     compressor.threshold.value = -18;
     compressor.knee.value = 18;
     compressor.ratio.value = 5;
     master = context.createGain();
     master.gain.value = 0;
+    fileGain = context.createGain();
+    fileGain.gain.value = 1;
+    fileGain.connect(master);
     delay = context.createDelay(1.2);
     delay.delayTime.value = song.color === 'park' ? .19 : .23;
     feedback = context.createGain();
@@ -66,7 +83,19 @@ export function createVenueMusic(venueId, { reduced = false } = {}) {
     damp.type = 'lowpass'; damp.frequency.value = 2200;
     delay.connect(damp).connect(feedback).connect(delay);
     master.connect(compressor);
-    compressor.connect(context.destination);
+    // Diegetic music (jukebox/radio) comes from a point in the room; score
+    // without a source stays head-locked on the nondiegetic bus.
+    if (emitterMode === 'emitter') {
+      emitter = createSpatialEmitter(context, {
+        position: emitterPosition, mode: 'emitter',
+        cue: { refDistance: 1.4, rolloff: .75, maxDistance: 28 }
+      });
+    }
+    const bus = layerBus(context, layer) ?? context.destination;
+    if (emitter) {
+      compressor.connect(emitter.panner);
+      emitter.panner.connect(bus);
+    } else compressor.connect(bus);
     master.connect(delay);
     noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
     const data = noise.getChannelData(0);
@@ -166,8 +195,66 @@ export function createVenueMusic(venueId, { reduced = false } = {}) {
     if (step % 8 === 2 || step % 8 === 6) hit(time, 'brush');
   }
 
+  function levelTarget(duckedNow = ducked) {
+    if (fileState === 'playing' || fileState === 'loading')
+      return duckedNow ? (reduced ? .07 : .10) : (reduced ? .20 : .40);
+    return duckedNow ? .030 : reduced ? .035 : .085;
+  }
+
+  function applyLevel(immediate = false) {
+    if (!context || !master) return;
+    const target = levelTarget();
+    if (immediate) {
+      master.gain.setTargetAtTime(Math.max(.0001, target), context.currentTime, .16);
+    } else master.gain.setTargetAtTime(target, context.currentTime, .16);
+  }
+
+  /**
+   * Licensed track playback. The file goes through the same compressor and
+   * spatial emitter as the procedural score, so ducking and radio position
+   * keep working. Two files per venue advance when a track ends; if the
+   * network/decode fails the procedural engine takes over.
+   */
+  function startFile() {
+    if (!tracks.length || fileState === 'failed' || !context) return false;
+    const source = tracks[fileIndex % tracks.length];
+    fileState = 'loading';
+    applyLevel();
+    loadAudioBuffer(context, source).then(buffer => {
+      if (!running) return;
+      const node = context.createBufferSource();
+      node.buffer = buffer;
+      node.loop = tracks.length === 1;
+      node.connect(fileGain);
+      node.start();
+      fileNode = node;
+      fileState = 'playing';
+      applyLevel(true);
+      node.onended = () => {
+        if (!running || fileNode !== node) return;
+        fileNode = null;
+        fileIndex = (fileIndex + 1) % tracks.length;
+        startFile();
+      };
+    }).catch(error => {
+      fileState = 'failed';
+      applyLevel(true);
+      if (isDev()) console.debug?.('[venue-music] faixa indisponível, usando síntese', source,
+        error?.message ?? error);
+    });
+    return true;
+  }
+
+  function stopFile() {
+    if (!fileNode) return;
+    try { fileNode.stop(); } catch { /* already stopped */ }
+    try { fileNode.disconnect(); } catch { /* noop */ }
+    fileNode = null;
+  }
+
   function schedule() {
     if (!running || !context || context.state !== 'running') return;
+    if (fileState === 'loading' || fileState === 'playing') return;
     const horizon = context.currentTime + .18;
     if (nextTime < context.currentTime) nextTime = context.currentTime + .02;
     while (nextTime < horizon) {
@@ -196,22 +283,29 @@ export function createVenueMusic(venueId, { reduced = false } = {}) {
       step = 0; ambientTimer = .1;
       master.gain.cancelScheduledValues(context.currentTime);
       master.gain.setValueAtTime(.0001, context.currentTime);
-      master.gain.exponentialRampToValueAtTime(reduced ? .035 : .085, context.currentTime + 1.1);
-      ambient(context.currentTime);
+      if (tracks.length) {
+        fileState = 'loading';
+        master.gain.exponentialRampToValueAtTime(levelTarget(), context.currentTime + 1.1);
+        startFile();
+      } else {
+        master.gain.exponentialRampToValueAtTime(reduced ? .035 : .085, context.currentTime + 1.1);
+        ambient(context.currentTime);
+      }
       return true;
     },
     tick(dt, { duck = false } = {}) {
       if (!running) return;
       if (duck !== ducked) {
         ducked = duck;
-        const target = duck ? .030 : reduced ? .035 : .085;
-        master.gain.setTargetAtTime(target, context.currentTime, .16);
+        master.gain.setTargetAtTime(levelTarget(), context.currentTime, .16);
       }
       schedule();
     },
     stop() {
       if (!running) return;
       running = false;
+      stopFile();
+      fileState = tracks.length ? 'idle' : 'off';
       if (context) master.gain.setTargetAtTime(.0001, context.currentTime, .25);
       for (const node of ambientNodes) {
         try { node.src.stop(); } catch { /* already stopped */ }
@@ -220,10 +314,23 @@ export function createVenueMusic(venueId, { reduced = false } = {}) {
       ambientNodes = [];
     },
     get state() {
-      return { running, ducked, context: context?.state ?? 'absent', song: song.color };
+      return {
+        running, ducked, context: context?.state ?? 'absent', song: song.color,
+        spatial: emitter ? 'emitter' : emitterMode,
+        file: fileState, track: tracks[fileIndex % Math.max(1, tracks.length)] ?? null,
+        label
+      };
+    },
+    setEmitter(position) {
+      emitterPosition = position ?? emitterPosition;
+      if (emitter && position) emitter.setPosition(position);
+      return this;
     },
     dispose() {
       this.stop();
+      emitter?.disconnect();
+      emitter = null;
+      try { fileGain?.disconnect(); } catch { /* noop */ }
       if (context) void context.close().catch(() => {});
       context = undefined;
     }

@@ -81,3 +81,38 @@ test('a thrown plate fractures on tile and a steel bucket keeps its body and sou
   impacts.dispose();
   assert.equal(parent.children.length, 2);
 });
+
+test('a glass prop moving in a hand cannot shatter while it is still held', () => {
+  const world = createPhysicsWorld();
+  const floor = addStaticBox(world, [5, .10, 5], [0, -.05, 0]);
+  floor.userData = { soundMaterial: 'tile' };
+  const parent = new THREE.Group();
+  const impacts = createVenueImpacts(THREE, { world, parent, defaultSurface: 'wood',
+    broken() {}, sound() {} });
+  const size = [.07, .26, .07];
+  const body = addDynamicBox(world, { size, position: [0, .35, 0], mass: .31 });
+  const prop = { id: 'held-bottle', mesh: new THREE.Group(), body, size, material: 'glass',
+    breakSpeed: 3.0, owner: 'right' };
+  parent.add(prop.mesh);
+  impacts.watch(prop);
+  body.velocity.set(0, -5.2, 0); // faster than the break speed, like a hand lift
+  for (let i = 0; i < 40; i++) {
+    world.step(1 / 72);
+    impacts.update(1 / 72);
+  }
+  assert.notEqual(prop.broken, true);
+  assert.ok(world.bodies.includes(body), 'the held prop keeps its body');
+
+  // Once released, the same impact is a real one.
+  prop.owner = null;
+  body.position.set(0, .5, 0);
+  body.velocity.set(0, -5.2, 0);
+  body.wakeUp();
+  body.aabbNeedsUpdate = true;
+  for (let i = 0; i < 40; i++) {
+    world.step(1 / 72);
+    impacts.update(1 / 72);
+  }
+  assert.equal(prop.broken, true);
+  impacts.dispose();
+});

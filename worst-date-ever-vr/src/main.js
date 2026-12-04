@@ -11,6 +11,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createHandVisibility, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
 import { HAND_ACTION_THRESHOLDS } from './hand-actions.mjs';
 import { HAND_GRAB, approachPoint, createHandGrabState, palmCenter, resetHandGrab, updateHandGrab } from './hand-grab.mjs';
+import { GRASP, evaluateGrips, updateGraspHold } from './grasp.mjs';
 import { HAND_AIM_LIMITS, createAimFilter, createTeleportGesture, resolveTeleportLanding, shoulderAim } from './hand-aim.mjs';
 import { addBedAndShelf, styleBedroom } from './bedroom-style.js';
 import { createWardrobe } from './bedroom-wardrobe.js';
@@ -27,13 +28,14 @@ import { loadSourcedSet } from './date/sourced.js';
 import { createAvatar } from './bedroom-avatar.js';
 import { createXrHands } from './xr-hands.mjs';
 import { trackedHandBasis } from './avatar-hands.js';
-import { phoneGrip } from './grip-pose.mjs';
+import { palmSign, phoneGrip } from './grip-pose.mjs';
 import { phonePokeCrossing } from './phone-interaction.mjs';
 import { organizeBedroomObjects } from './scene-objects.js';
 import { createCurtain } from './bedroom-curtain.js';
 import { createVenueMetrics } from './date/metrics.js';
 import { snapshotCrockery } from './date/crockery.js';
-import { playPropSound } from './date/prop-audio.js';
+import { advanceSpatialVoices, cameraListenerPose, createAudioDesign, createSpatialEmitter,
+  layerBus, setListenerPose } from './audio-design.mjs';
 import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
 import { walkBedroom } from './bedroom-locomotion.js';
@@ -212,6 +214,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let date;
   const dateKeys = new Set();
   let dateAmbience;
+  let venueAudio;
+  let bedroomAudio;
+  let venueAmbience;
   let pendingSeat = false;
   const heightCheck = createHeightCheck();
   let venueMetrics;
@@ -409,24 +414,26 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (kind === 'prep') phone.selectItem(value);
     if (kind === 'frog') {
       const eye = viewer();
-      const position = value.getWorldPosition(new THREE.Vector3());
-      const relative = position.sub(eye.getWorldPosition(new THREE.Vector3()));
+      const world = value.getWorldPosition(new THREE.Vector3());
+      const relative = world.clone().sub(eye.getWorldPosition(new THREE.Vector3()));
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()));
-      sound.croak(relative.normalize().dot(right));
+      playDesignEvent('frog_call', relative, { pan: relative.normalize().dot(right), position: world });
       show('O sapo está pronto para o encontro. Eu ainda não.');
     }
     if (kind === 'drawer' && elapsed > narrationUntil) show('Pra que eu guardei tudo isso?');
     if (kind === 'latch') {
       const eye = viewer();
+      const world = value.clone();
       const offset = value.sub(eye.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
-      sound.latch(offset);
+      playDesignEvent('door_latch', offset, { objectId: 'door', position: world });
     }
     if (kind === 'locked-rattle') {
       const eye = viewer();
+      const world = value.clone();
       const offset = value.sub(eye.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
-      sound.lockedRattle(offset);
+      playDesignEvent('door_locked', offset, { objectId: 'door', position: world });
     }
     if (kind === 'door-locked') show('A porta só abre à noite.');
     if (kind === 'door') {
@@ -441,9 +448,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     if (kind === 'break') {
       const eye = viewer();
-      const offset = value.position.clone().sub(eye.getWorldPosition(new THREE.Vector3()));
+      const world = value.position.clone();
+      const offset = world.clone().sub(eye.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
-      sound.shatter(offset, value.impact);
+      playDesignEvent('keyboard_break', offset, { impact: value.impact, position: world });
       show('Isso ficou bem pior do que eu esperava.');
     }
   }
@@ -481,6 +489,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     applyRoomTime(viewer().getWorldPosition(new THREE.Vector3()));
     scenery.setCandy(state.candy);
     sound.setEcho(candyAtmosphere(state.candy, requestedReduced).echo);
+    ensureBedroomAudio()?.setEcho(candyAtmosphere(state.candy, requestedReduced).echo);
     scenery.setAftermath(state.phase === 'aftermath');
     avatar.activate(state.avatarGender, state.appearance || 0);
     if (reply) show(reply);
@@ -488,7 +497,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (phase && state.phase === 'intro') clearCandy();
       if (state.phase === 'match') {
         show('Deu match! Toque em "Combinar para hoje à noite" no celular.');
-        sound.play(true, .19);
+        playDesignEvent('match');
       }
       if (state.phase === 'wait' || state.phase === 'prep') {
         show('Já é noite. No celular: troque de roupa e, se quiser, pegue um doce. A máquina fica no fim do corredor — solte o celular e vá até ela.', 10);
@@ -536,7 +545,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     candyCrumbs.burst(mouthPoint(THREE, head.getWorldPosition(new THREE.Vector3()), forward), color, forward);
     clearCandy();
     sound.eat(requestedReduced);
-    if (id === 'hortela') sound.play(true, requestedReduced ? .038 : .075);
+    if (id === 'hortela') playDesignEvent('candy_kicks_in');
     show(candy.name + ' escolhida. O encontro ainda não começou.', 4);
     return true;
   }
@@ -1168,7 +1177,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const landed = stepToFloor(result.spot);
       if (landed) {
         haptic(side, .32);
-        sound.teleport();
+        playDesignEvent('teleport');
       }
       return Boolean(landed);
     }
@@ -1207,6 +1216,90 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     // object that sits just outside the palm radius.
     return scenePhysics.nearest(palm, HAND_GRAB.palmRadius, palm, side, { palmProbe: true }) ??
       scenePhysics.nearest(fingertip, HAND_GRAB.fingertipRadius, fingertip, side, { palmProbe: true });
+  }
+
+  // Reusable adaptive-grasp sample/evaluation. Only props within the broad
+  // phase around the hand are tested; the proxy boxes were cached at load.
+  const graspSample = {
+    proxy: null,
+    palm: new THREE.Vector3(),
+    palmNormal: new THREE.Vector3(),
+    orientation: new THREE.Quaternion(),
+    tips: {
+      thumb: new THREE.Vector3(), index: new THREE.Vector3(), middle: new THREE.Vector3(),
+      ring: new THREE.Vector3(), pinky: new THREE.Vector3()
+    },
+    curls: null,
+    pinched: false,
+    closing: false,
+    closed: false,
+    holdType: null,
+    side: 'right'
+  };
+  const graspEval = { point: new THREE.Vector3(), normal: new THREE.Vector3() };
+
+  function fillGraspSample(side, webHand, palm, orientation, actions, holdType = null) {
+    const matrices = webHand.worldMatrices;
+    graspSample.tips.thumb.setFromMatrixPosition(matrices[4]);
+    graspSample.tips.index.setFromMatrixPosition(matrices[9]);
+    graspSample.tips.middle.setFromMatrixPosition(matrices[14]);
+    graspSample.tips.ring.setFromMatrixPosition(matrices[19]);
+    graspSample.tips.pinky.setFromMatrixPosition(matrices[24]);
+    graspSample.palm.copy(palm);
+    graspSample.orientation.copy(orientation);
+    graspSample.palmNormal.set(0, palmSign(side), 0).applyQuaternion(orientation);
+    graspSample.curls = actions.curls ?? {};
+    graspSample.pinched = Boolean(webHand.pinched);
+    graspSample.side = side;
+    graspSample.holdType = holdType;
+    return graspSample;
+  }
+
+  function findAdaptiveGrab(side, webHand, palm, orientation, actions, {
+    types = null, closing = false, closed = false, holdType = null
+  } = {}) {
+    const sample = fillGraspSample(side, webHand, palm, orientation, actions, holdType);
+    sample.closing = closing;
+    sample.closed = closed;
+    let best = null;
+    let bestScore = 0;
+    for (const prop of scenePhysics.props.values()) {
+      if (!prop.active || prop.held || !prop.object.visible || !prop.grasp) continue;
+      const body = prop.body;
+      if (body.position.distanceTo(palm) > GRASP.broadPhase + body.boundingRadius) continue;
+      prop.grasp.setPose(body.position, body.quaternion);
+      sample.proxy = prop.grasp;
+      evaluateGrips(sample, graspEval);
+      if (!graspEval.contact || !graspEval.type) continue;
+      if (types && !types.includes(graspEval.type)) continue;
+      if (graspEval.score <= bestScore) continue;
+      bestScore = graspEval.score;
+      best = {
+        prop, type: graspEval.type, profile: graspEval.profile, score: graspEval.score,
+        thickness: graspEval.thickness, gap: graspEval.gap,
+        point: graspEval.point.clone()
+      };
+    }
+    sample.proxy = null;
+    return best;
+  }
+
+  function updateAdaptiveHold(side, webHand, palm, orientation, actions, grabState) {
+    const prop = grabState.target;
+    if (!prop?.grasp) return null;
+    const sample = fillGraspSample(side, webHand, palm, orientation, actions, grabState.mode);
+    prop.grasp.setPose(prop.body.position, prop.body.quaternion);
+    sample.proxy = prop.grasp;
+    sample.closing = true;
+    sample.closed = Boolean(actions.grab);
+    const result = updateGraspHold(grabState, sample);
+    sample.proxy = null;
+    if (result.switched || result.type) {
+      grabState.mode = result.switched ?? grabState.mode;
+      grabState.profile = result.profile ?? grabState.profile;
+      grabState.thickness = result.thickness ?? grabState.thickness;
+    }
+    return result;
   }
 
   function handInteractions() {
@@ -1320,8 +1413,15 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       control.handSelect = nativeSelect;
       // Wrapping the fingers around an object also brings thumb and index
       // together. That contact is part of the grab, not a pinch, so it must not
-      // select, start a teleport or release what the hand is holding.
-      const grabbing = Boolean(actions.grab) || grabState.holding;
+      // select, start a teleport or release what the hand is holding. A pinch
+      // that is actually touching a thin prop is a grab, not a menu/teleport.
+      const propFree = !handPokes.has(side) && !phoneRays.has(side) && !inputs.has(side) &&
+        !scenePhysics.hand.has(side);
+      const pinchCandidate = webHand.justPinched && !actions.grab && !grabState.holding && propFree && !menuHit
+        ? findAdaptiveGrab(side, webHand, grabPalm, orientation, actions,
+          { types: ['pinch', 'tripod', 'lateral'], closing: true })
+        : null;
+      const grabbing = Boolean(actions.grab) || grabState.holding || Boolean(pinchCandidate);
       const pinchStart = webHand.justPinched && !grabbing;
       const menuSelected = (selectEdge || pinchStart) && activateXrMenu(menuHit);
       if (handPokes.has(side) && !canTouchPhone(side)) {
@@ -1348,24 +1448,61 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           }
         }
       }
-      const canStartGrab = !menuSelected && !handPokes.has(side) && !phoneRays.has(side) && !inputs.has(side) &&
-        !scenePhysics.hand.has(side);
-      // Closing the hand around an object grabs it. The pinch is reserved for
-      // menus, the phone screen and teleport, so it no longer picks up props.
+      const canStartGrab = !menuSelected && propFree;
+      // While held, re-score the grip against the same proxy. A pinch can
+      // upgrade to a power wrap (or a wrap open back onto a pinch) without
+      // dropping the object.
+      let adaptiveHold = null;
+      if (grabState.holding && grabState.target?.grasp) {
+        adaptiveHold = updateAdaptiveHold(side, webHand, grabPalm, orientation, actions, grabState);
+        if (adaptiveHold?.switched) scenePhysics.setGripMode(side, adaptiveHold.switched);
+        if (adaptiveHold?.release) {
+          finish(side, false, false);
+          resetHandGrab(grabState);
+          adaptiveHold = null;
+        }
+      }
+      const precisionHold = grabState.mode === 'pinch' || grabState.mode === 'tripod';
+      const holdPoint = precisionHold ? pinchPosition : grabPalm;
       const closingGrab = Boolean(actions.grab) && !grabState.closed;
+      let grabInfo = pinchCandidate;
       const grabStep = updateHandGrab(grabState, {
         active: true,
         closed: Boolean(actions.grab),
         open: Boolean(actions.open),
         palm: grabPalm,
         now: elapsed,
-        findTarget: canStartGrab ? () => handGrabTarget(side, grabPalm, indexTipWorld) : null
+        pinched: Boolean(webHand.pinched),
+        pinchHeld: precisionHold ? Boolean(adaptiveHold ? !adaptiveHold.release : webHand.pinched) : null,
+        pinchTarget: pinchCandidate?.prop ?? null,
+        pinchThickness: pinchCandidate?.thickness ?? 0,
+        pinchProfile: pinchCandidate?.profile ?? null,
+        holdPoint,
+        findTarget: canStartGrab ? () => {
+          const hit = findAdaptiveGrab(side, webHand, grabPalm, orientation, actions,
+            { types: ['power', 'hook', 'lateral'], closed: true });
+          if (hit) grabInfo = hit;
+          return hit?.prop ?? handGrabTarget(side, grabPalm, indexTipWorld);
+        } : null
       });
       if (grabStep.grab) {
-        if (!scenePhysics.grab(side, grabPalm, orientation, grabStep.grab,
-          { contact: grabPalm, from: approachPoint(grabPalm, orientation, side), wrist: wristPosition })) resetHandGrab(grabState);
+        const info = grabInfo && grabInfo.prop === grabStep.grab ? grabInfo : null;
+        const grabbed = scenePhysics.grab(side, info?.point ?? grabPalm, orientation, grabStep.grab, {
+          contact: info?.point ?? grabPalm,
+          from: approachPoint(grabPalm, orientation, side),
+          wrist: wristPosition,
+          adaptive: Boolean(info),
+          gripType: info?.type ?? null
+        });
+        if (!grabbed) resetHandGrab(grabState);
+        else if (info) {
+          grabState.mode = info.type;
+          grabState.profile = info.profile;
+          grabState.thickness = info.thickness;
+          grabState.score = info.score;
+        }
       } else if (grabStep.hold && scenePhysics.hand.has(side)) {
-        scenePhysics.updateGrab(side, grabStep.hold, orientation);
+        scenePhysics.updateGrab(side, grabStep.hold, orientation, adaptiveHold?.type ?? grabState.mode);
       }
       if (!grabStep.grab && !grabStep.hold && closingGrab) {
         // A closed hand around a corridor knob rattles it even though the knob
@@ -1533,9 +1670,18 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       displayRay(control, aim, menuHit?.distance ?? 1.4);
       const actions = hand.actions ?? {};
       const palm = palmCenter(hand.wristPosition, new THREE.Vector3().setFromMatrixPosition(hand.worldMatrices[11]));
+      // A pinch that actually touches a thin prop is a grab, not a button,
+      // menu or teleport press. The contact scorer decides which props fit.
+      const propFree = !dateKeys.has(side) && !stage.holding?.(side) && !stage.isInteracting?.();
+      const pinchSample = fillGraspSample(side, hand, palm, rotation, actions);
+      pinchSample.closing = true;
+      pinchSample.closed = false;
+      const pinchHit = hand.justPinched && !actions.grab && propFree && !menuHit
+        ? stage.adaptiveTarget?.(pinchSample, ['pinch', 'tripod', 'lateral']) ?? null
+        : null;
       // Thumb and index meet inside a closing fist; that is part of the grab,
       // not a pinch.
-      const grabbing = Boolean(actions.grab) || grabState.holding;
+      const grabbing = Boolean(actions.grab) || grabState.holding || Boolean(pinchHit);
       const pinchStart = hand.justPinched && !grabbing;
       const nativeSelect = controllerButtons?.read(hand.source)[0] ?? false;
       const menuSelected = (pinchStart || (nativeSelect && !control.handSelect)) && activateXrMenu(menuHit);
@@ -1543,17 +1689,61 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // Pinch: buttons, cards, lids, doors and far props along the ray.
       if (!menuSelected && pinchStart && !dateKeys.has(side) && !stage.holding?.(side))
         stage.press(side, ray, rotation, hand.pinchPosition, false, hand.wristPosition);
-      // Closed hand: take the prop under the palm.
+      let adaptiveHold = null;
+      if (grabState.holding && stage.updateGrasp) {
+        const sample = fillGraspSample(side, hand, palm, rotation, actions, grabState.mode);
+        sample.closing = true;
+        sample.closed = Boolean(actions.grab);
+        adaptiveHold = stage.updateGrasp(side, sample);
+        if (adaptiveHold?.switched) stage.setGripMode?.(side, adaptiveHold.switched);
+        if (adaptiveHold?.release) {
+          stage.release(side);
+          resetHandGrab(grabState);
+          adaptiveHold = null;
+        }
+      }
+      const precisionHold = grabState.mode === 'pinch' || grabState.mode === 'tripod';
+      const holdPoint = precisionHold ? hand.pinchPosition : palm;
+      let grabInfo = pinchHit;
+      // Closed hand: take the prop under the palm; a pinch can also start a
+      // precision hold on a thin prop.
       const grabStep = updateHandGrab(grabState, {
         active: true, closed: Boolean(actions.grab), open: Boolean(actions.open), palm, now: elapsed,
+        pinched: Boolean(hand.pinched),
+        pinchHeld: precisionHold ? Boolean(adaptiveHold ? !adaptiveHold.release : hand.pinched) : null,
+        pinchTarget: pinchHit?.prop ?? null,
+        pinchThickness: pinchHit?.thickness ?? 0,
+        pinchProfile: pinchHit?.profile ?? null,
+        holdPoint,
         // dateKeys is only about keyboard pokes; during a skill pokeNear latches
         // it for the whole minigame, so it must not block a closed-hand grab
         // (the toast cup).
-        findTarget: menuSelected || stage.holding?.(side) ? null :
-          () => stage.nearestGrabbable?.(palm, HAND_GRAB.palmRadius)
+        findTarget: menuSelected || stage.holding?.(side) ? null : () => {
+          const sample = fillGraspSample(side, hand, palm, rotation, actions);
+          sample.closing = true;
+          sample.closed = true;
+          const hit = stage.adaptiveTarget?.(sample, ['power', 'hook', 'lateral']);
+          if (hit) {
+            grabInfo = hit;
+            return hit.prop;
+          }
+          return stage.nearestGrabbable?.(palm, HAND_GRAB.palmRadius);
+        }
       });
-      if (grabStep.grab && !stage.grabNear(side, palm, rotation, approachPoint(palm, rotation, side), hand.wristPosition))
-        resetHandGrab(grabState);
+      if (grabStep.grab) {
+        const info = grabInfo && grabInfo.prop === grabStep.grab ? grabInfo : null;
+        const grabbed = info
+          ? stage.grabAdaptive(side, pinchSample, approachPoint(palm, rotation, side), hand.wristPosition, info)
+          : stage.grabNear(side, palm, rotation, approachPoint(palm, rotation, side), hand.wristPosition);
+        if (!grabbed) resetHandGrab(grabState);
+        else if (info) {
+          grabState.mode = info.type;
+          grabState.profile = info.profile;
+          grabState.thickness = info.thickness;
+          grabState.score = info.score;
+          stage.setGripMode?.(side, info.type);
+        }
+      }
       if (grabStep.release) stage.release(side);
       // A prop picked up by a pinch that then closes into a fist stays held
       // while the hand is closed, and drops when it opens.
@@ -1563,9 +1753,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         grabState.adopted = true;
       }
       if (!grabState.holding) grabState.adopted = false;
-      // An adopted pinch hold keeps following the pinch point it was taken
-      // with, so the prop does not jump to the palm.
-      if (grabState.holding) stage.move(side, ray, rotation, grabState.adopted ? hand.pinchPosition : palm);
+      // An adopted/precision hold keeps following the pinch point it was
+      // taken with, so the prop does not jump to the palm.
+      const heldPrecision = grabState.mode === 'pinch' || grabState.mode === 'tripod';
+      if (grabState.holding) stage.move(side, ray, rotation,
+        heldPrecision || grabState.adopted ? hand.pinchPosition : palm);
       else if (hand.pinched) stage.move(side, ray, rotation, hand.pinchPosition);
       else {
         stage.release(side);
@@ -1586,6 +1778,61 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
   }
 
+  function ensureVenueAudio(context) {
+    if (!venueAudio) venueAudio = createAudioDesign({ context });
+    else venueAudio.setContext(context);
+    return venueAudio;
+  }
+
+  /** Starts the looped ambience for the venue now mounted in the scene. */
+  function beginVenueAmbience(root, venueId) {
+    if (!venueId) return null;
+    try {
+      dateAmbience ??= new AudioContext();
+      if (dateAmbience.state === 'suspended') void dateAmbience.resume().catch(() => {});
+      const resolveAnchor = name => {
+        const node = root?.getObjectByName?.(name);
+        if (!node) return null;
+        node.updateWorldMatrix(true, false);
+        return node.getWorldPosition(new THREE.Vector3());
+      };
+      return ensureVenueAudio(dateAmbience).startAmbience(venueId, { resolveAnchor });
+    } catch { return null; }
+  }
+
+  let bedroomSynthsReady = false;
+  function ensureBedroomAudio() {
+    const context = sound.context;
+    if (!context) return null;
+    if (!bedroomAudio) bedroomAudio = createAudioDesign({ context });
+    else bedroomAudio.setContext(context);
+    if (bedroomSynthsReady) return bedroomAudio;
+    bedroomSynthsReady = true;
+    bedroomAudio.registerSynth('bedroom-match', () => sound.play(true, .19));
+    bedroomAudio.registerSynth('bedroom-tone', () => sound.play(false, .05));
+    bedroomAudio.registerSynth('bedroom-room-tone', () => true);
+    bedroomAudio.registerSynth('bedroom-hall-tone', () => true);
+    bedroomAudio.registerSynth('bedroom-buzz', () => { sound.buzz(1); return true; });
+    bedroomAudio.registerSynth('bedroom-mint', () => sound.play(true, requestedReduced ? .038 : .075));
+    bedroomAudio.registerSynth('bedroom-latch', (_context, offset) => sound.latch(offset));
+    bedroomAudio.registerSynth('bedroom-locked-rattle', (_context, offset) => sound.lockedRattle(offset));
+    bedroomAudio.registerSynth('bedroom-shatter', (_context, offset, options) =>
+      sound.shatter(offset, options?.impact ?? .6));
+    bedroomAudio.registerSynth('bedroom-creature-sting', () => sound.creatureSting(requestedReduced));
+    bedroomAudio.registerSynth('bedroom-teleport', () => sound.teleport());
+    bedroomAudio.registerSynth('bedroom-croak', (_context, offset, options) => {
+      const distance = offset.length();
+      const pan = options?.pan ?? (distance > .001 ? offset.x / distance : 0);
+      sound.croak(pan);
+    });
+    return bedroomAudio;
+  }
+
+  function playDesignEvent(event, offset, options = {}) {
+    const design = ensureBedroomAudio();
+    return design ? design.playEvent(event, offset, options) : false;
+  }
+
   function venueSound(kind, from, effect = {}) {
     if (date?.voice()?.state().recording) return;
     try {
@@ -1594,64 +1841,15 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const context = dateAmbience;
       if (context.state !== 'running') return;
       const ear = viewer();
-      const offset = from.clone().sub(ear.getWorldPosition(new THREE.Vector3()));
+      const position = from.clone();
+      const offset = position.clone().sub(ear.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(ear.getWorldQuaternion(new THREE.Quaternion()).invert());
-      if (kind === 'eat') {
-        playEatSound(context, offset, { reduced: requestedReduced });
-        return;
-      }
-      if (kind === 'prop_impact' || kind === 'prop_break') {
-        playPropSound(context, offset, { ...effect, reduced: requestedReduced }, kind === 'prop_break');
-        return;
-      }
-      const pan = context.createStereoPanner();
-      const gain = context.createGain();
-      const oscillator = context.createOscillator();
-      const filter = context.createBiquadFilter();
-      const now = context.currentTime;
-      const chime = kind === 'entrance';
-      const qteActive = Boolean(date?.getView()?.qte);
-      const qteCue = kind.startsWith('qte_');
-      const interactionCue = kind.startsWith('interaction_');
-      const mint = kind === 'mint';
-      const level = mint ? (requestedReduced ? .012 : .026) : qteCue ? kind === 'qte_start' ? .12 : .055 :
-        kind === 'interaction_pulse' ? .065 : kind === 'interaction_downbeat' ? .12 : interactionCue ? .075 :
-        (kind === 'ambience' || kind === 'step' ? .028 : .09) * (qteActive ? .36 : 1);
-      const duration = kind === 'qte_start' ? .82 : kind === 'qte_end' ? .42 :
-        kind === 'interaction_perfect' ? .34 : kind === 'interaction_combo' ? .40 :
-          kind === 'interaction_warning' ? .19 : kind === 'interaction_countdown' ? .14 :
-        kind === 'interaction_drop' ? .38 : kind === 'interaction_success' ? .4 : .25;
-      pan.pan.value = THREE.MathUtils.clamp(offset.x / Math.max(offset.length(), .1), -1, 1);
-      oscillator.type = kind === 'ambience' || kind === 'qte_start' || kind === 'interaction_drop' ||
-        kind === 'interaction_warning' ? 'triangle' : 'sine';
-      oscillator.frequency.setValueAtTime(mint ? 580 : kind === 'qte_start' ? 230 : kind === 'qte_end' ? 360 :
-        kind === 'qte_tick' ? 620 : kind === 'interaction_clink' ? 1100 :
-        kind === 'interaction_drop' ? 320 : kind === 'interaction_hit' ? 700 :
-        kind === 'interaction_perfect' ? 960 : kind === 'interaction_combo' ? 740 :
-        kind === 'interaction_warning' ? 160 : kind === 'interaction_countdown' ? 520 :
-        kind === 'interaction_pulse' ? 118 : kind === 'interaction_downbeat' ? 88 :
-        kind === 'interaction_beat' ? 260 : kind === 'interaction_toss' ? 410 :
-        kind === 'interaction_success' ? 760 : kind === 'interaction_fail' ? 180 :
-        kind === 'interaction_bite' ? 420 : chime ? 780 : kind === 'ambience' ? 190 : kind === 'step' ? 96 : 490, now);
-      oscillator.frequency.exponentialRampToValueAtTime(mint ? 463 : kind === 'qte_start' ? 76 :
-        kind === 'qte_end' ? 690 : kind === 'qte_tick' ? 420 :
-        kind === 'interaction_clink' ? 700 : kind === 'interaction_success' ? 1180 :
-        kind === 'interaction_perfect' ? 1480 : kind === 'interaction_combo' ? 1120 :
-        kind === 'interaction_warning' ? 100 : kind === 'interaction_countdown' ? 380 :
-        kind === 'interaction_pulse' ? 72 : kind === 'interaction_downbeat' ? 48 :
-        kind === 'interaction_drop' || kind === 'interaction_fail' ? 85 :
-        kind === 'interaction_beat' ? 180 : kind === 'interaction_toss' ? 300 :
-        chime ? 520 : 135, now + duration);
-      filter.type = 'lowpass';
-      filter.frequency.value = qteActive && !qteCue ? 650 : 12000;
-      gain.gain.setValueAtTime(.001, now);
-      gain.gain.exponentialRampToValueAtTime(level / (1 + .15 * offset.length()), now + .03);
-      gain.gain.exponentialRampToValueAtTime(.001, now + duration);
-      oscillator.connect(gain).connect(filter).connect(pan).connect(context.destination);
-      echoRoomSound(context, pan, effect.echo);
-      oscillator.start(now);
-      oscillator.stop(now + duration + .02);
-      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); filter.disconnect(); pan.disconnect(); };
+      ensureVenueAudio(context).playLegacy(kind, offset, {
+        ...effect,
+        position,
+        reduced: requestedReduced,
+        qteActive: Boolean(date?.getView()?.qte)
+      });
     } catch { /* The room is still playable with audio disabled. */ }
   }
 
@@ -1693,6 +1891,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   function tick(delta) {
     elapsed += delta;
+    // One spatial pass per frame: desktop and XR both read the same camera/head
+    // pose, so panners follow the ears exactly like the renderer follows the eyes.
+    const listenerPose = cameraListenerPose(viewer());
+    if (listenerPose) setListenerPose(listenerPose);
+    advanceSpatialVoices();
     updateShadowBudget();
     if (startupOptions.has('perf') && elapsed >= perfNext) {
       perfNext = elapsed + 5;
@@ -1769,7 +1972,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     candyHints.setActive(phone.isHubOpen() && !phone.getState().candy && !date?.active() && !date?.starting?.());
     candyHints.update(elapsed);
     if (upgrade.tick(delta, elapsed, phase === 'intro' && !scenePhysics.props.get(data.phone.id)?.held, position, scenePhysics.doorBlocks))
-      sound.creatureSting(scenery.reduced);
+      playDesignEvent('monster_sting');
     const lampLevel = upgrade.lampLevel;
     if (Math.abs(lampLevel - lastBuzzLevel) > .02) {
       lastBuzzLevel = lampLevel;
@@ -1783,6 +1986,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const inCorridor = upgrade.corridorContains(position);
     scenery.setCorridor(inCorridor);
     sound.setCorridor(inCorridor);
+    if (bedroomAudio) {
+      bedroomAudio.setRoomGain('bedroom', inCorridor ? 0 : 1);
+      bedroomAudio.setRoomGain('corridor', inCorridor ? 1 : 0);
+    }
     tickCandy(delta, viewer());
     candyCrumbs?.tick(delta);
     for (const prop of scenePhysics.props.values()) {
@@ -2034,6 +2241,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   date = createDateCoordinator(THREE, {
     camera: camera.object3D, load: loaderModels, crockery,
     bedroomMaterial: prefix => [...prepared].find(material => material.name.startsWith(prefix) && material.map), show, announce: venueSound,
+    duckAudio(level) { venueAudio?.duck(level); },
     reset: phone.reset, reducedEffects: () => requestedReduced,
     onGesture() { middleFingerUntil = elapsed + 1.25; },
     isVr() { return immersive; },
@@ -2041,8 +2249,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     viewerPosition() { return viewer().getWorldPosition(new THREE.Vector3()); },
     viewerDirection() { return new THREE.Vector3(0, 0, -1).applyQuaternion(viewer().getWorldQuaternion(new THREE.Quaternion())); },
     change(stage) {
+      venueAmbience?.stop();
+      venueAmbience = null;
       mountedVenue?.removeFromParent();
       mountedVenue = stage;
+      if (stage) venueAmbience = beginVenueAmbience(stage, date?.getView()?.session?.venueId);
       setDefaultFill(Boolean(stage) || scenery.time !== 2);
       if (stage) {
         leavePhone();
@@ -2103,7 +2314,16 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   });
   if (import.meta.env.DEV) {
     window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose,
-      xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS };
+      xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS,
+      audio: {
+        design: () => venueAudio,
+        bedroom: () => bedroomAudio,
+        ambience: () => venueAmbience,
+        impact: position => venueAudio?.playLegacy('prop_impact',
+          viewer().worldToLocal(position.clone()), {
+            objectId: 'wine-glass', material: 'glass', speed: 2.2, surface: 'wood', position
+          }) ?? false
+      } };
   }
   const debugVenue = new URLSearchParams(location.search).get('venue');
   if (debugVenue) {
@@ -2174,13 +2394,13 @@ function makeCaption(THREE, camera) {
   };
 }
 
-function echoRoomSound(context, source, amount) {
+function echoRoomSound(context, source, amount, output = context.destination) {
   if (!amount) return;
   const delay = context.createDelay(.25);
   const echo = context.createGain();
   delay.delayTime.value = .125;
   echo.gain.value = amount;
-  source.connect(delay).connect(echo).connect(context.destination);
+  source.connect(delay).connect(echo).connect(output);
   setTimeout(() => { delay.disconnect(); echo.disconnect(); }, 670);
 }
 
@@ -2250,16 +2470,25 @@ function makeBedroomSound() {
     const buzzFilter = context.createBiquadFilter();
     buzzFilter.type = 'lowpass';
     buzzFilter.frequency.value = 360;
-    buzz.connect(buzzFilter).connect(buzzGain).connect(hallGain);
+    // The flickering lamp is a point in the corridor, not a room-wide hum:
+    // route the buzz through a panner parked under the nearest lamp.
+    const buzzEmitter = createSpatialEmitter(context, {
+      position: [-3.25, 2.2, 5.04], mode: 'emitter',
+      cue: { refDistance: 1.3, rolloff: 1.2, maxDistance: 14 }
+    });
+    buzz.connect(buzzFilter);
+    buzzFilter.connect(buzzGain).connect(buzzEmitter?.panner ?? hallGain);
+    if (buzzEmitter) buzzEmitter.panner.connect(hallGain);
     buzz.start();
-    air.connect(low).connect(hallGain).connect(context.destination);
+    air.connect(low).connect(hallGain).connect(layerBus(context, 'diegetic'));
     drone.start();
     overtones.start();
     mixAmbience();
-    air.connect(filter).connect(roomGain).connect(context.destination);
+    air.connect(filter).connect(roomGain).connect(layerBus(context, 'diegetic'));
     air.start();
   }
   return {
+    get context() { return context; },
     unlock() {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) return;
@@ -2282,7 +2511,7 @@ function makeBedroomSound() {
       const pan = context.createStereoPanner();
       pan.pan.value = THREE.MathUtils.clamp(offset.x / Math.max(.1, distance), -.8, .8);
       const volume = .32 / (1 + distance * .68);
-      pan.connect(context.destination);
+      pan.connect(layerBus(context, 'diegetic'));
       const noise = noiseSource();
       const filter = context.createBiquadFilter();
       filter.type = 'bandpass';
@@ -2313,7 +2542,7 @@ function makeBedroomSound() {
       const pan = context.createStereoPanner();
       pan.pan.value = THREE.MathUtils.clamp(offset.x / Math.max(.1, distance), -.8, .8);
       const volume = .38 / (1 + distance * .6);
-      pan.connect(context.destination);
+      pan.connect(layerBus(context, 'diegetic'));
       const thud = context.createOscillator();
       const thudGain = context.createGain();
       thud.type = 'triangle';
@@ -2357,14 +2586,15 @@ function makeBedroomSound() {
       }, 420);
     },
     eat(reduced) {
-      playEatSound(context, new THREE.Vector3(0, -.09, -.08), { reduced });
+      playEatSound(context, new THREE.Vector3(0, -.09, -.08),
+        { reduced, output: layerBus(context, 'diegetic') });
     },
     creatureSting(reduced) {
       if (context?.state !== 'running') return;
       const now = context.currentTime;
       const bus = context.createGain();
       bus.gain.value = reduced ? .32 : .68;
-      bus.connect(context.destination);
+      bus.connect(layerBus(context, 'metadiegetic'));
       for (const [index, note] of [65.41, 69.30, 138.59].entries()) {
         const start = now + index * .002;
         [1, 2.008, 3.028, 4.09, 6.18].forEach((partial, overtone) => {
@@ -2389,7 +2619,7 @@ function makeBedroomSound() {
       const speaker = context.createStereoPanner();
       speaker.pan.value = THREE.MathUtils.clamp(offset.x / Math.max(.1, distance), -1, 1);
       const volume = Math.min(.32, .09 + impact * .026) / (1 + distance * .45);
-      speaker.connect(context.destination);
+      speaker.connect(layerBus(context, 'diegetic'));
 
       const crack = noiseSource();
       const filter = context.createBiquadFilter();
@@ -2427,7 +2657,7 @@ function makeBedroomSound() {
       throat.type = 'lowpass';
       throat.frequency.value = 690;
       throat.Q.value = .85;
-      throat.connect(speaker).connect(context.destination);
+      throat.connect(speaker).connect(layerBus(context, 'diegetic'));
       for (const [offset, duration, pitch, volume] of [[0, .15, 146, .19], [.13, .22, 113, .24]]) {
         const start = now + offset;
         const voice = context.createOscillator();
@@ -2458,7 +2688,7 @@ function makeBedroomSound() {
       gain.gain.setValueAtTime(.0001, now);
       gain.gain.exponentialRampToValueAtTime(.045, now + .018);
       gain.gain.exponentialRampToValueAtTime(.0001, now + .21);
-      tone.connect(gain).connect(context.destination);
+      tone.connect(gain).connect(layerBus(context, 'nondiegetic'));
       tone.start(now);
       tone.stop(now + .22);
       tone.onended = () => { tone.disconnect(); gain.disconnect(); };
@@ -2475,8 +2705,9 @@ function makeBedroomSound() {
       gain.gain.setValueAtTime(.001, now);
       gain.gain.linearRampToValueAtTime(volume, now + .014);
       gain.gain.exponentialRampToValueAtTime(.001, now + length);
-      tone.connect(gain).connect(context.destination);
-      echoRoomSound(context, gain, echo);
+      const output = layerBus(context, match ? 'nondiegetic' : 'diegetic');
+      tone.connect(gain).connect(output);
+      echoRoomSound(context, gain, echo, output);
       tone.start(now);
       tone.stop(now + length);
     }

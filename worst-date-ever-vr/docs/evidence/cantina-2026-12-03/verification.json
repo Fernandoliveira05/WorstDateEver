@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "venue": "bistro",
+  "source": "assets/source/scenarios/restaurante.blend",
+  "renderBudget": {
+    "before": { "drawCalls": 172, "triangles": 71708, "note": "procedural bistro, 9 s after start" },
+    "after": { "drawCalls": 109, "triangles": 113320, "note": "Cantina da Nonna, seated, 6 actors, 13.7 s" }
+  },
+  "glb": {
+    "room": { "bytes": 1331420, "rawBytes": 6086160, "triangles": 53972, "materials": 16, "textures": 9, "nodes": 17 },
+    "props": { "bytes": 627028, "rawBytes": 2726076, "triangles": 33752, "materials": 3, "nodes": 33 }
+  },
+  "interactions": {
+    "pizzaSlice": { "grabbed": true, "eaten": true },
+    "wineGlass": { "grabbed": true, "droppedFromMeters": 1.5, "broken": true },
+    "spaghettiPlate": { "grabbed": true, "placedGently": true, "stillVisible": true, "restY": 0.89 }
+  },
+  "tests": { "npmTest": { "passed": 429, "failed": 0 }, "cantina": { "passed": 8, "failed": 0 } },
+  "build": { "command": "npm run build", "exit": 0 },
+  "console": "only A-Frame pcfsoft shadow fallback warning; no app errors"
+}
