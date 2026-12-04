@@ -47,6 +47,7 @@ import { createTeleportPreview } from './bedroom-teleport.js';
 import { createHeightCheck } from './vr-height.mjs';
 import { createCrumbBurst, medianColor, mouthPoint, playEatSound } from './food-eating.js';
 import { freezeStaticTransforms } from './static-matrices.mjs';
+import { batchBedroomStatics, shareIdenticalMaterials, STATIC_BEDROOM_GROUPS } from './bedroom-batching.mjs';
 import { runtimeCounts } from './render-budget.mjs';
 
 const THREE = AFRAME.THREE;
@@ -321,6 +322,19 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     ...upgrade.additions.switches, ...upgrade.shop.buttons, ...upgrade.lockedHandles);
 
   const scenery = createScenery(THREE, root, data, node, loaderModels, streetLights);
+  // Quest 2 draw-call budget: share identical scenery materials and merge the
+  // static scenery groups into one mesh per material. Everything that moves,
+  // toggles or is picked keeps its own mesh (see bedroom-batching.mjs).
+  {
+    const keep = new Set([...dynamicBedroomObjects, ...pickable, scenePhysics.doorObject,
+      ...[...scenePhysics.props.values()].map(prop => prop.object),
+      ...[data.window.fixtures, data.window.beams, ...data.window.panes, ...data.signals.flat()].map(node)]
+      .filter(Boolean));
+    const moving = mesh => { for (let o = mesh; o && o !== root; o = o.parent) if (keep.has(o)) return true; return false; };
+    for (const name of STATIC_BEDROOM_GROUPS) shareIdenticalMaterials(root.getObjectByName(name), { skip: moving });
+    const batched = batchBedroomStatics(THREE, root, keep);
+    if (startupOptions.has('perf')) console.info('[wde perf] static batching', batched);
+  }
   const compatibility = compatibilityMode ? createVrCompatibilityMaterials(THREE) : null;
   scene.object3D.onBeforeRender = (renderer, graph, view) => {
     // Three has updated both eye poses here, even on the first full XR frame.
