@@ -193,7 +193,7 @@ test('mechanisms, damage, containers and liquids are described by data', () => {
   assert.equal(plate.modules.GrabProfile.hands, 2);
 
   const bottle = interactableProfile('desk-water-bottle');
-  assert.equal(bottle.modules.LiquidContainer.fillL, .45);
+  assert.equal(bottle.modules.LiquidContainer.fillL, .3);
   assert.equal(bottle.modules.LiquidContainer.capacityL, .5);
   assert.equal(bottle.modules.LiquidContainer.drinkable, true);
   assert.equal(bottle.modules.LiquidContainer.surface, 'gravity');

@@ -2191,9 +2191,10 @@
             0.012
           ]
         ],
-        "color": "#a8c3a6",
+        "color": "#2f7f72",
         "openingCover": "Tampa",
-        "shellOpacity": 0.47,
+        "shellOpacity": 0.3,
+        "shellColor": "#eef7f3",
         "shellMaterials": [
           "Paint-6E4021"
         ],
@@ -2983,7 +2984,7 @@
       "liquid": {
         "enabled": true,
         "capacityL": 0.5,
-        "fillL": 0.45,
+        "fillL": 0.3,
         "interior": [
           [
             0.008,
@@ -3002,14 +3003,15 @@
             0.0185
           ]
         ],
-        "color": "#83bbcb",
+        "color": "#1677c8",
         "flowLps": 0.24,
         "liquid": "water",
         "drinkable": true,
         "pourable": true,
         "surface": "gravity",
         "slosh": true,
-        "shellOpacity": 0.34,
+        "shellOpacity": 0.26,
+        "shellColor": "#eef7fa",
         "shellMaterials": [
           "Bottle_Glass"
         ]
@@ -5508,7 +5510,8 @@
         ],
         "color": "#7a1f33",
         "flowLps": 0.3,
-        "shellOpacity": 0.3,
+        "shellOpacity": 0.24,
+        "shellColor": "#f6fbfc",
         "shellMaterials": [
           "glass"
         ]
@@ -5570,9 +5573,10 @@
             0.0395
           ]
         ],
-        "color": "#9fd6e6",
+        "color": "#4a9fd8",
         "flowLps": 0.35,
-        "shellOpacity": 0.3,
+        "shellOpacity": 0.26,
+        "shellColor": "#f4fafb",
         "shellMaterials": [
           "glass"
         ]
@@ -5642,9 +5646,9 @@
             0.012
           ]
         ],
-        "color": "#b67b2d",
+        "color": "#c9861f",
         "flowLps": 0.2,
-        "shellOpacity": 0.55,
+        "shellOpacity": 0.5,
         "shellMaterials": [
           "DarkGreen"
         ]
@@ -5853,9 +5857,10 @@
             0.0305
           ]
         ],
-        "color": "#9fd6e6",
+        "color": "#4a9fd8",
         "flowLps": 0.35,
-        "shellOpacity": 0.3,
+        "shellOpacity": 0.26,
+        "shellColor": "#f4fafb",
         "shellMaterials": [
           "SushiGlazed"
         ]
@@ -6145,9 +6150,10 @@
             0.045
           ]
         ],
-        "color": "#b67b2d",
+        "color": "#c9861f",
         "flowLps": 0.32,
-        "shellOpacity": 0.3,
+        "shellOpacity": 0.26,
+        "shellColor": "#f4fafb",
         "shellMaterials": [
           "glass"
         ]
@@ -6257,7 +6263,8 @@
         ],
         "color": "#b32712",
         "flowLps": 0.1,
-        "shellOpacity": 0.3,
+        "shellOpacity": 0.26,
+        "shellColor": "#f6faf4",
         "shellMaterials": [
           "cream"
         ]
@@ -6411,9 +6418,10 @@
             0.004
           ]
         ],
-        "color": "#9fd6e6",
+        "color": "#4a9fd8",
         "flowLps": 0.18,
-        "shellOpacity": 0.35,
+        "shellOpacity": 0.28,
+        "shellColor": "#f4fafb",
         "shellMaterials": [
           "SushiRoom",
           "glass"
@@ -8083,9 +8091,10 @@
             0.014
           ]
         ],
-        "color": "#d97a6a",
+        "color": "#b9555f",
         "flowLps": 0.25,
-        "shellOpacity": 0.3,
+        "shellOpacity": 0.26,
+        "shellColor": "#f4fafb",
         "shellMaterials": [
           "ParkPalette"
         ]
@@ -8123,9 +8132,10 @@
             0.036
           ]
         ],
-        "color": "#d97a6a",
+        "color": "#b9555f",
         "flowLps": 0.3,
-        "shellOpacity": 0.3,
+        "shellOpacity": 0.26,
+        "shellColor": "#f4fafb",
         "shellMaterials": [
           "ParkPalette"
         ]
@@ -8163,9 +8173,10 @@
             0.036
           ]
         ],
-        "color": "#d97a6a",
+        "color": "#b9555f",
         "flowLps": 0.3,
-        "shellOpacity": 0.3,
+        "shellOpacity": 0.26,
+        "shellColor": "#f4fafb",
         "shellMaterials": [
           "ParkPalette"
         ]

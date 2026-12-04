@@ -24,6 +24,11 @@ export function createLiquidRuntime(THREE, root, props, events) {
         const copy = material.clone();
         copy.transparent = true;
         copy.opacity = profile.shellOpacity;
+        // A near-colourless clear shell lets the deeper liquid colour and its
+        // meniscus carry the contrast; tinted shells keep their authored colour.
+        if (profile.shellColor) copy.color?.set?.(profile.shellColor);
+        if (Number.isFinite(copy.roughness)) copy.roughness = Math.min(copy.roughness, .12);
+        if (Number.isFinite(copy.metalness)) copy.metalness = Math.min(copy.metalness, .05);
         // The opaque liquid (renderOrder 1) writes depth first; the shell
         // blends afterwards without occluding the fill behind it.
         copy.depthWrite = false;

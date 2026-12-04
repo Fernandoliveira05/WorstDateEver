@@ -6,8 +6,8 @@ export function createLiquidSurface(THREE, profile) {
   const center = { value: new THREE.Vector3() };
   const normal = { value: new THREE.Vector3(0, 1, 0) };
   const offset = { value: 0 };
-  const foam = { value: .0015 };
-  const top = { value: color.clone().lerp(new THREE.Color(0xd7f9ff), .24) };
+  const foam = { value: .0035 };
+  const top = { value: color.clone().lerp(new THREE.Color(0xffffff), .62) };
   // The liquid writes depth: the transparent shell is drawn after it, so the
   // front wall blends over the liquid and the back wall is occluded instead of
   // sorting through the fill.
@@ -25,7 +25,7 @@ export function createLiquidSurface(THREE, profile) {
       if (edge > 0.00006) discard;
       float band = smoothstep(-foamWidth - fwidth(edge), -foamWidth + fwidth(edge), edge);
       diffuseColor.rgb = gl_FrontFacing
-        ? mix(diffuseColor.rgb, mix(liquidTop, vec3(1.0), 0.38), band * 0.73)
+        ? mix(diffuseColor.rgb, mix(liquidTop, vec3(1.0), 0.55), band * 0.9)
         : liquidTop;`);
   };
 
@@ -43,7 +43,10 @@ export function createLiquidSurface(THREE, profile) {
   const positions = new THREE.BufferAttribute(new Float32Array((rings.length - 1) * segments * 18), 3);
   positions.setUsage(THREE.DynamicDrawUsage);
   const capGeometry = new THREE.BufferGeometry().setAttribute('position', positions);
-  const cap = new THREE.Mesh(capGeometry, new THREE.MeshBasicMaterial({ color: top.value, side: THREE.DoubleSide }));
+  const cap = new THREE.Mesh(capGeometry, new THREE.MeshBasicMaterial({
+    color: top.value, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
+  }));
   cap.renderOrder = 1;
   cap.frustumCulled = false;
   group.add(cap);
@@ -68,7 +71,7 @@ export function createLiquidSurface(THREE, profile) {
     center.value.copy(worldCenter);
     normal.value.copy(worldNormal);
     offset.value = height;
-    foam.value = .0008 + agitation * .003;
+    foam.value = .0035 + agitation * .0025;
     if (lastOffset === height && lastNormal.equals(localNormal)) return;
     lastNormal.copy(localNormal);
     lastOffset = height;

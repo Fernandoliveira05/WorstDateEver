@@ -158,7 +158,7 @@ test('a venue vessel hides its baked liquid and only its glass shell turns see-t
   for (const id of ['boteco-tulipa', 'boteco-caipirinha', 'boteco-beer-bottle', 'sushi-sake-bottle',
     'cantina-lemonade-jug', 'cantina-lemonade-glass-1', 'cantina-wine-glass', 'cantina-wine-bottle']) {
     const liquid = interactableProfile(id).modules.LiquidContainer;
-    assert.ok(liquid.shellOpacity >= .25 && liquid.shellOpacity <= .6, id);
+    assert.ok(liquid.shellOpacity >= .22 && liquid.shellOpacity <= .6, id);
     assert.ok(liquid.interior.length >= 2 && liquid.fillL < liquid.capacityL, id);
   }
 });
@@ -169,8 +169,8 @@ test('every glass-material LiquidContainer names a see-through shell', async () 
     const modules = interactableProfile(id).modules;
     const liquid = modules.LiquidContainer;
     if (!liquid || modules.MaterialProfile.material !== 'glass') continue;
-    assert.ok(Number.isFinite(liquid.shellOpacity) && liquid.shellOpacity >= .25 && liquid.shellOpacity <= .6,
-      `${id} needs shellOpacity in .25-.6`);
+    assert.ok(Number.isFinite(liquid.shellOpacity) && liquid.shellOpacity >= .22 && liquid.shellOpacity <= .6,
+      `${id} needs shellOpacity in .22-.6`);
     if (liquid.shellMaterials !== undefined) {
       assert.ok(Array.isArray(liquid.shellMaterials) && liquid.shellMaterials.length > 0,
         `${id} shellMaterials must name at least one material`);
@@ -179,6 +179,6 @@ test('every glass-material LiquidContainer names a see-through shell', async () 
   // Clear plastic/glass bedroom vessels are not material "glass" in the catalog.
   for (const id of ['desk-water-bottle', 'flower-vase', 'Luminária de lava']) {
     const liquid = interactableProfile(id).modules.LiquidContainer;
-    assert.ok(Number.isFinite(liquid.shellOpacity) && liquid.shellOpacity >= .25 && liquid.shellOpacity <= .6, id);
+    assert.ok(Number.isFinite(liquid.shellOpacity) && liquid.shellOpacity >= .22 && liquid.shellOpacity <= .6, id);
   }
 });

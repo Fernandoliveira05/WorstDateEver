@@ -362,6 +362,7 @@ function composeLiquid(entry) {
     flowLps: liquid.flowLps,
     openingCover: Array.isArray(liquid.openingCover) ? clone(liquid.openingCover) : liquid.openingCover,
     shellOpacity: liquid.shellOpacity,
+    shellColor: liquid.shellColor,
     shellMaterials: Array.isArray(liquid.shellMaterials) ? clone(liquid.shellMaterials) : undefined
   };
 }

@@ -128,7 +128,9 @@ await runScenario('1-drinking', async ({ evaluate, screenshot }) => {
     const bottleNormals = [];
     let bottleFailures = 0;
     for (let i = 0; i < 130; i++) {
-      const tilt = deg(60 * Math.min(1, i / 45));
+      // A mid-bottle fill (60% of capacity) only reaches the rim past 60
+      // degrees; keep pouring the same distance from the mouth.
+      const tilt = deg(85 * Math.min(1, i / 45));
       const orientation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), tilt);
       const bodyTarget = openingBodyTarget(bottle, away, orientation);
       q.aimMouse('mouse', bodyTarget, orientation);
