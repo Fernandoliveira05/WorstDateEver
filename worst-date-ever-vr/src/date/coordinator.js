@@ -70,6 +70,7 @@ export function createDateCoordinator(THREE, io) {
         recenter();
         // Place actors and presence-dependent props before the first visible frame.
         stage.tick(0, director.view());
+        holdForWarmup(stage.group);
       } };
     } catch (error) {
       if (pending === operation) {
@@ -105,13 +106,25 @@ export function createDateCoordinator(THREE, io) {
       stage = null;
       io.change(null);
       io.reset();
+      holdForWarmup();
     } };
+  }
+
+  // Keep the fade fully black (head tracking continues) until the newly
+  // mounted scene's shaders and textures are ready; see venue-warmup.mjs.
+  function holdForWarmup(group) {
+    const warming = io.warm?.({ fade, stage: group });
+    if (!warming) return;
+    const entry = cut;
+    entry.hold = true;
+    entry.time = .30;
+    Promise.resolve(warming).catch(() => {}).finally(() => { entry.hold = false; });
   }
 
   function tick(dt) {
     if (cut) {
       const old = cut.time;
-      cut.time += dt;
+      if (!cut.hold) cut.time += dt;
       if (old < .30 && cut.time >= .30) cut.swap();
       fade.visible = cut.time < .61;
       fade.material.opacity = Math.max(0, Math.min(1, 1 - Math.abs(cut.time - .30) / .30));
@@ -151,5 +164,5 @@ export function createDateCoordinator(THREE, io) {
     }
   }
 
-  return { start, cancelStart, tick, recenter, react: (...args) => director?.react(...args), active: () => stage, starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director.view() };
+  return { start, cancelStart, tick, recenter, restart, react: (...args) => director?.react(...args), active: () => stage, starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director.view() };
 }

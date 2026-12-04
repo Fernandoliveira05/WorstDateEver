@@ -49,9 +49,12 @@ import { createCrumbBurst, medianColor, mouthPoint, playEatSound } from './food-
 import { freezeStaticTransforms } from './static-matrices.mjs';
 import { batchBedroomStatics, shareIdenticalMaterials, STATIC_BEDROOM_GROUPS } from './bedroom-batching.mjs';
 import { runtimeCounts } from './render-budget.mjs';
+import { precompileScene, warmVenue } from './date/venue-warmup.mjs';
+import { createLightBudget } from './light-budget.mjs';
 
 const THREE = AFRAME.THREE;
 const startupOptions = new URLSearchParams(location.search);
+const DATE_SHADOWS = startupOptions.has('dateShadows');
 const compatibilityMode = startupOptions.get('vr') === 'compat';
 const vrTrace = createVrTrace(startupOptions);
 const vrEntry = wireVrEntry(document.getElementById('scene'), {
@@ -134,6 +137,9 @@ AFRAME.registerComponent('wde-bedroom', {
       await Promise.race([firstFrame, timeout]);
       loading.hidden = true;
       scene.emit('bedroom-ready');
+      // Link the programs of content that is still hidden (night corridor,
+      // shop, fracture pieces) in the background, before it first shows.
+      void this.bedroom.precompile();
     } catch (error) {
       controller.abort();
       console.error('Não foi possível carregar o quarto.', error);
@@ -336,19 +342,34 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (startupOptions.has('perf')) console.info('[wde perf] static batching', batched);
   }
   const compatibility = compatibilityMode ? createVrCompatibilityMaterials(THREE) : null;
+  // Constant per-kind light counts in the bedroom/corridor: day/night and
+  // lamp switches never recompile programs (see light-budget.mjs). Venues pick
+  // their own few lights, so the budget is off during a date.
+  const lightBudget = createLightBudget({ enabled: () => !date?.active() });
   scene.object3D.onBeforeRender = (renderer, graph, view) => {
     // Three has updated both eye poses here, even on the first full XR frame.
     scenery.updateExterior(renderer.xr.isPresenting ? view : null);
     // Use the same materials in the pre-entry preview to warm their shaders
     // before the headset starts presenting at its full frame rate.
     if (compatibility && !date?.active()) compatibility.apply(graph, view);
+    lightBudget.apply(graph, view);
   };
-  if (compatibility) scene.object3D.onAfterRender = compatibility.restore;
+  scene.object3D.onAfterRender = (...args) => {
+    lightBudget.restore();
+    compatibility?.restore(...args);
+  };
   // A-Frame also injects a daylight fill. Mute it at night so the authored
-  // moonlight and bedside lamp determine the bedroom contrast.
+  // moonlight and bedside lamp determine the bedroom contrast. Intensity, not
+  // visibility: a hidden light changes the light count and with it every
+  // program's cache key.
   const defaultFill = scene.querySelectorAll('[data-aframe-default-light]');
   function setDefaultFill(visible) {
-    for (const light of defaultFill) light.object3D.visible = visible;
+    for (const light of defaultFill) {
+      const source = light.getObject3D?.('light');
+      if (!source) { light.object3D.visible = visible; continue; }
+      source.userData.fillIntensity ??= source.intensity;
+      source.intensity = visible ? source.userData.fillIntensity : 0;
+    }
   }
   const avatar = createAvatar(THREE, scene.object3D, loaderModels);
   const xrHands = createXrHands(THREE, loader, rig.object3D,
@@ -2226,7 +2247,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     else show('Perto: feche a mão no objeto ou use o botão lateral. Longe: aponte e use a pinça ou o gatilho. Sem controle: feche a mão no objeto para segurar; para andar, faça a pinça apontando para o chão, mova até o anel e solte.', 9);
     // The room keeps its authored lighting, including the window and lamp.
     // Skip the extra full-scene shadow pass in immersive bedroom frames.
-    scene.renderer.shadowMap.enabled = Boolean(date.active());
+    scene.renderer.shadowMap.enabled = DATE_SHADOWS && Boolean(date.active());
     scene.renderer.shadowMap.autoUpdate = !scene.renderer.shadowMap.enabled;
     scene.renderer.shadowMap.needsUpdate = scene.renderer.shadowMap.enabled;
     rig.object3D.position.set(0, 0, .15);
@@ -2363,15 +2384,25 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     haptic,
     viewerPosition() { return viewer().getWorldPosition(new THREE.Vector3()); },
     viewerDirection() { return new THREE.Vector3(0, 0, -1).applyQuaternion(viewer().getWorldQuaternion(new THREE.Quaternion())); },
+    warm(options) {
+      lightBudget.invalidate();
+      return warmVenue({ renderer: scene.renderer, scene: scene.object3D, camera: scene.camera,
+        around: fn => lightBudget.around(scene.object3D, scene.camera, fn), ...options });
+    },
     change(controller) {
       const stage = controller?.group;
-      const previous = mountedVenueController;
+      // Not `previous`: that name is the controller-button Map cleared below.
+      const previousController = mountedVenueController;
       mountedVenueController = controller;
       venueAmbience?.stop();
       venueAmbience = null;
       mountedVenue?.removeFromParent();
       mountedVenue = stage;
-      if (stage) venueAmbience = beginVenueAmbience(stage, date?.getView()?.session?.venueId);
+      // Built one task later: its audio graph is ~60 ms that the swap frame
+      // (already mounting the venue) does not need to carry.
+      if (stage) setTimeout(() => {
+        if (mountedVenue === stage && !venueAmbience) venueAmbience = beginVenueAmbience(stage, date?.getView()?.session?.venueId);
+      }, 0);
       setDefaultFill(Boolean(stage) || scenery.time !== 2);
       if (stage) {
         leavePhone();
@@ -2393,7 +2424,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           venueMetrics = createVenueMetrics(scene.renderer);
           window.firstDateMetrics = venueMetrics.report;
         }
-        scene.renderer.shadowMap.enabled = true;
+        // Quest 2 budget: no real-time shadow pass in a date (it re-skinned every
+        // character into the map and compiled a depth program per variant).
+        // `?dateShadows` brings the 512 px map back for desktop comparisons.
+        scene.renderer.shadowMap.enabled = DATE_SHADOWS;
         roomControls.hidden = true;
         roomControls.style.display = 'none';
         show('', 0);
@@ -2413,7 +2447,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         lastHead = null;
       }
       sound.setRoomActive(!stage);
-      horrorAudio?.detachBus(previous?.events);
+      horrorAudio?.detachBus(previousController?.events);
       const audio = ensureHorrorAudio();
       audio?.setRoom(stage ? activeVenueRoom() : 'bedroom');
       audio?.setVenueMusic(controller?.music);
@@ -2478,7 +2512,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
   if (phone.getState().phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
   if (startupOptions.has('perf')) logRuntimeBudget('bedroom');
-  return { tick, phone, scenery, scenePhysics, root, node, date, avatar, menu, benchmark, wardrobe };
+  const precompile = () => precompileScene({ renderer: scene.renderer, scene: scene.object3D, camera: scene.camera,
+    around: fn => lightBudget.around(scene.object3D, scene.camera, fn) });
+  return { tick, phone, scenery, scenePhysics, root, node, date, avatar, menu, benchmark, wardrobe, lightBudget, precompile };
 }
 
 function makeCaption(THREE, camera) {

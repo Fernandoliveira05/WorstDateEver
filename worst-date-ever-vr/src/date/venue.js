@@ -38,6 +38,7 @@ import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { seededRandom } from './event-core.mjs';
 import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mjs';
+import { shareSkeletons } from './skeleton-share.mjs';
 import { selectNearestLights } from '../render-budget.mjs';
 import { EAT, EDIBLE_PROPS, createCrumbBurst, createMouthTimer, medianColor, mouthPoint } from '../food-eating.js';
 import { loadCantina } from './cantina.js';
@@ -73,6 +74,12 @@ const themes = {
 };
 
 export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, duckAudio = () => {}, recenter, restart, voice, react, onGesture, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
+  // The venue is built while the bedroom (or headset) keeps rendering. Yield
+  // to the event loop between the heavy phases so no single task holds the
+  // main thread for more than a few frames (a Quest 2 drops frames past
+  // ~14 ms). setTimeout, not requestAnimationFrame: window rAF does not fire
+  // while an XR session presents.
+  const breathe = () => new Promise(resolve => setTimeout(resolve, 0));
   const picnic = venue.sceneVariant === 'picnic';
   // `camera` is the A-Frame camera entity's Object3D; the real PerspectiveCamera
   // is its child. Keep its far plane so the authored city (z ~ -250 m) is not
@@ -107,6 +114,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     ...(venue.id === 'bar' ? ['bar-bottle', 'bar-counter', 'bistro-sauce', 'bistro-mustard', 'jukebox'] : [])];
   const [, spread, models, bistroScene] = await Promise.all([loadHudFont(), picnic ? loadPicnicSpread(THREE) : [], loadSourcedSet(venueIds),
     venue.id === 'bistro' ? loadCantina(THREE) : null]);
+  await breathe();
   const routes = bistroScene ? bistroScene.layout.routes : venueNpcRoutes(picnic);
   const cardapioCover = bistroScene ? await new Promise(resolve => {
     if (typeof Image === 'undefined') return resolve(null);
@@ -427,6 +435,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const restroomMechanism = physicalDoor(restroom, 'venue-door-restroom', { latch: 'knob' });
   const entranceMechanism = entrance.children.length
     ? physicalDoor(entrance, 'venue-door-entrance', { latch: 'friction' }) : null;
+  // The hinge limits already bound each door's swing. Testing the leaf
+  // against the static frame and walls it sits in only made the solver fight
+  // a permanent overlap: the never-sleeping door jittered and box-box SAT ran
+  // every substep (~0.5 ms a frame on desktop, several ms on a Quest 2).
+  const doorBodies = new Set([restroomMechanism, entranceMechanism].filter(Boolean).map(door => door.body));
+  if (doorBodies.size && world.broadphase?.needBroadphaseCollision) {
+    const needPair = world.broadphase.needBroadphaseCollision.bind(world.broadphase);
+    world.broadphase.needBroadphaseCollision = (a, b) => needPair(a, b) &&
+      !(doorBodies.has(a) && b.type === CANNON.Body.STATIC) && !(doorBodies.has(b) && a.type === CANNON.Body.STATIC);
+  }
   const manualDoors = new Map();
   function manualDoorAngle(door, time) {
     const age = time - (manualDoors.get(door) ?? -10);
@@ -444,6 +462,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     return true;
   }
+  await breathe();
   const switchSign = textPlane(THREE, .40, .15, 'WC', 208, 72);
   switchSign.position.set(...(picnic ? [-5.99, 1.80, -2.55] :
     bistroScene ? [5.01, 2.34, 6.02] : [-5.18, 2.34, -6.51]));
@@ -635,6 +654,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return root;
   }
   const candleProps = [];
+  await breathe();
   for (const [x, , z] of picnic || bistroScene ? [] : layout.tables) {
     if (tableModel) {
       const visual = fitSourced(THREE, tableModel, [1.28, .785, 1.02], [x, .3925, z]);
@@ -847,6 +867,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     cafe: [['cake-slice', [-.14, .845, -.60], [.24, .16, .18], .34],
       ['coffee-cup', [.30, .86, -.56], [.16, .16, .16], .30, 'ceramic', 3.15]]
   };
+  await breathe();
   for (const [id, position, size, mass, material = 'cloth', breakSpeed] of
     (bistroScene ? [] : foodStations[venue.sceneVariant ?? venue.id] ?? [])) {
     const visual = fitSourced(THREE, models[id], size, [0, 0, 0]);
@@ -959,6 +980,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       };
     }).filter(Boolean);
   }
+  await breathe();
   for (const prop of props) {
     if (!prop.mesh || !prop.body) continue;
     const shapes = bodyShapes(prop.body);
@@ -1021,6 +1043,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   box([.108,.006,.30], [.054,-.006,0], binding, menuBook);
   box([.100,.009,.279], [.053,-.001,0], paper, menuBook);
   box([.108,.006,.30], [-.054,-.003,0], binding, menuHinge);
+  await breathe();
   const cover = textPlane(THREE, .096, .270, 'Cardápio', 384, 1080);
   cover.rotation.x = Math.PI / 2;
   cover.position.set(-.054,-.0064,0);
@@ -1211,15 +1234,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       persona: characterKey.toLowerCase()
     });
     face.set(NEUTRAL_FACE_PARAMS);
+    // One Skeleton per bone set instead of one per piece (skeleton-share.mjs).
+    shareSkeletons(scene);
     return { actor, mixer, clips, bones, face, isWaiter: index === 5, seatPose: createSeatPose(THREE, actor, bones, seat),
       walkSpeed: authoredWalkSpeed(characterKey),
       animation: createNpcAnimation(THREE, actor, bones) };
   };
-  const actors = loaded.slice(0, characterNames.length).map(makeActor);
+  const actors = [];
+  for (let index = 0; index < characterNames.length; index++) {
+    await breathe();
+    actors.push(makeActor(loaded[index], index));
+  }
   actors[5].actor.position.fromArray(routes.serviceHome);
+  await breathe();
   const eventVisitor = makeActor(loaded.at(-1), characterNames.length);
   eventVisitor.actor.name = 'Event visitor for ' + persona.id;
   eventVisitor.actor.visible = false;
+  await breathe();
   const movingActors = [...actors, eventVisitor];
   // Hook for the lip-sync engine / orchestration: faces.get('bia') etc.
   const faces = new Map();
@@ -1254,6 +1285,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     debug: typeof location !== 'undefined' && /ragdoll/i.test(
       new URLSearchParams(location.search).get('debug') ?? '')
   });
+  await breathe();
   let candyGlimpseAllowed = true;
   const candyEffects = createCandyEffects(THREE, { group, camera, actors, date, candy,
     reduced: reducedEffects(), canGlimpse: () => candyGlimpseAllowed });
@@ -1617,6 +1649,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const batchStaticScenery = typeof location === 'undefined' ||
     !new URLSearchParams(location.search).has('nobatch');
   const parkWind = picnicPark?.wind ?? null;
+  await breathe();
   if (batchStaticScenery) {
     // Park foliage sways in its vertex shader, so it merges like any other
     // static scenery and costs one batch per wind material instead of 50
@@ -1626,6 +1659,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   freezeStaticTransforms(architecture);
   freezeStaticTransforms(furnishings);
+  await breathe();
 
   function tintWorld(amount, settings) {
     if (Math.abs(amount - lastWorldTint) < .005) return;
