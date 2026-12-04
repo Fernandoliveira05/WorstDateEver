@@ -22,8 +22,8 @@ import { createBreakables } from './interaction/breakables.mjs';
 import { createLiquidRuntime } from './interaction/liquid-runtime.mjs';
 import { connectBedroomLaptop } from './bedroom-laptop.js';
 
-// Soft garments are tuned at 120 Hz; the accumulator caps a slow frame at
-// three substeps, which is 1.7 substeps on a 72 Hz headset frame.
+// Soft garments are tuned at 120 Hz; the accumulator runs at most two
+// substeps per frame (a 72 Hz headset frame averages 1.7).
 const fixedStep = 1 / 120;
 // Fresh debris keeps a no-damage window (it cannot break other props) while its
 // spawn and depenetration speeds settle.
@@ -81,7 +81,11 @@ const types = CANNON.Body;
 export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer = () => null, options = {}) {
   const world = createPhysicsWorld();
   world.broadphase = new CANNON.SAPBroadphase(world);
-  world.solver.iterations = 14;
+  // 10 solver iterations is enough for the bedroom's props, drawers and soft
+  // garments (the venue runs at 12); stacked/container contents bump to 12 in
+  // the step loop. The higher the count the more each 1/120 s step costs on a
+  // mobile Snapdragon, so this stays as low as the behaviour tests allow.
+  world.solver.iterations = 10;
   const hand = new Map();
   const props = new Map();
   const fragments = [];
@@ -103,6 +107,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const texture = new Map();
   const tmpPos = new THREE.Vector3();
   const tmpRot = new THREE.Quaternion();
+  // How long each dynamic body has been at rest by surface speed (see
+  // settleSleep).
+  const settleAge = new Map();
   let accumulated = 0;
 
   function material({ friction, bounce }) {
@@ -580,6 +587,24 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         onMove: () => wakeContainerContents(body, world.bodies)
       });
       wardrobeMechanisms.push({ kind: 'slider', id: spec.id, object: drawerObject, mech, body, target: null, travel: spec.travel });
+    }
+  }
+
+  // A drawer tray rides its rail (the slider mechanism holds its pose and
+  // limits), so it never needs to collide with the static carcass it is built
+  // into. Authored trays overlap that structure by a few millimetres (wde_185
+  // by 7.5 mm): each solve shoved the tray out at ~0.4 m/s and the rail then
+  // snapped it back into its contents, so the clothes in the wardrobe drawer
+  // never came to rest. An empty constraint with collideConnected false drops
+  // just those pairs from the narrow phase (as the physical hands do).
+  for (const slider of [...[...trays.values()].filter(tray => tray.mechanism), ...wardrobeMechanisms.filter(item => item.kind === 'slider')]) {
+    const tray = slider.body;
+    for (const structure of world.bodies) {
+      if (structure.type !== types.STATIC ||
+          !contacts.overlaps(tray, new Set([tray]), .0005, obstacle => obstacle === structure)) continue;
+      const constraint = new CANNON.Constraint(tray, structure, { collideConnected: false, wakeUpBodies: false });
+      constraint.update = () => {};
+      world.addConstraint(constraint);
     }
   }
 
@@ -1347,6 +1372,46 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   let stationChoice = 0;
   let frogLaunch = null;
 
+  // cannon-es decides sleep from `|v|² + |ω|²`, mixing m/s with rad/s. For a
+  // 2.6 cm rubber ball that means rolling slower than ~4 mm/s before it may
+  // sleep, and with no rolling resistance in cannon a ball keeps creeping and
+  // spinning against its neighbours for many seconds (the 20 bedroom balls
+  // never slept). Judge rest by surface speed instead (|v| and |ω|·radius) at
+  // half the sleep limit, so a resting or barely rolling prop sleeps after its
+  // sleep time while a visibly rolling one keeps going. A ball wedged against
+  // a wall can also keep spinning in place (cannon pumps the bouncy contacts
+  // into spin); one that has not translated for three sleep times sleeps too.
+  function settleSleep() {
+    for (const prop of props.values()) {
+      const body = prop.body;
+      if (!prop.active || prop.held || prop.pull || prop.soft ||
+          body.type !== types.DYNAMIC || !body.allowSleep) continue;
+      if (body.sleepState === types.SLEEPING) { settleAge.delete(prop.def.id); continue; }
+      const limit = (body.sleepSpeedLimit * .5) ** 2;
+      const age = settleAge.get(prop.def.id) ?? { rest: 0, still: 0 };
+      const still = body.velocity.lengthSquared() < limit;
+      const spin = body.angularVelocity.lengthSquared() * body.boundingRadius ** 2;
+      age.rest = still && spin < limit ? age.rest + fixedStep : 0;
+      age.still = still ? age.still + fixedStep : 0;
+      if (age.rest >= body.sleepTimeLimit || age.still >= body.sleepTimeLimit * 3) body.sleep();
+      else settleAge.set(prop.def.id, age);
+    }
+    // A soft garment freezes once every part settles, until the player grabs
+    // it. The bend/drape torque keeps the edges from reaching cannon's own
+    // sleep state, so the whole group is slept together here.
+    for (const group of softGroups) {
+      if (group.held) { group.settled = 0; continue; }
+      if (group.parts.every(part => part.body.sleepState === types.SLEEPING)) { group.settled = 0; continue; }
+      const still = group.parts.every(part =>
+        part.body.velocity.lengthSquared() < .15 ** 2 &&
+        part.body.angularVelocity.lengthSquared() < 1.5 ** 2);
+      if (still) {
+        group.settled = (group.settled ?? 0) + fixedStep;
+        if (group.settled >= .85) for (const part of group.parts) part.body.sleep();
+      } else group.settled = 0;
+    }
+  }
+
   function step() {
     if (frogLaunch && --frogLaunch.frames <= 0) {
       const { frog, x, z } = frogLaunch;
@@ -1563,9 +1628,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     for (const item of wardrobeMechanisms) item.mech.step(fixedStep, item.target != null ? { target: item.target } : {});
 
     bendSoftItems();
-    world.solver.iterations = carryingContainer ? 18 : 14;
+    world.solver.iterations = carryingContainer ? 12 : 10;
     laptop?.beforeStep(fixedStep);
     world.step(fixedStep);
+    settleSleep();
     breakables.flush();
     laptop?.afterStep();
     // Fresh debris must not explode out of a surface it spawned into: cap its
@@ -1604,11 +1670,14 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   }
 
   function tick(delta, mouth = null) {
-    // Cap the backlog at three substeps; a long frame drops simulated time
-    // instead of spending the next frames catching up.
-    accumulated = Math.min(accumulated + Math.min(delta, .05), fixedStep * 3);
+    // Cap the backlog at two substeps; a long frame drops simulated time
+    // instead of spending the next frames catching up (and making them slower).
+    accumulated += Math.min(delta, .05);
     let steps = 0;
-    while (accumulated >= fixedStep && steps < 3) { step(); accumulated -= fixedStep; steps++; }
+    while (accumulated >= fixedStep && steps < 2) { step(); accumulated -= fixedStep; steps++; }
+    // Whatever a spike left beyond one step is dropped outright, so a slow
+    // frame never cascades into slower catch-up frames.
+    accumulated = Math.min(accumulated, fixedStep);
     setPose(doorObject, doorBody.position, doorBody.quaternion);
     function syncHandle({ object, body }) {
       body.position.copy(object.getWorldPosition(tmpPos));

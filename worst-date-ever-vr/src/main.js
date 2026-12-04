@@ -2421,7 +2421,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       rigObject.position.add(goal.sub(rigObject.localToWorld(headLocal)));
     }
   });
-  if (import.meta.env.DEV) {
+  // Exposed for the QA/benchmark harness (`?perf` / `?benchmark`) and for the
+  // dev console. The headless perf benchmark reads `scenePhysics` and the scene
+  // renderer through this object on a production build.
+  if (import.meta.env.DEV || startupOptions.has('perf') || startupOptions.has('benchmark')) {
     window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose,
       xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS,
       audio: {

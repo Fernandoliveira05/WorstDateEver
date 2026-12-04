@@ -296,6 +296,16 @@ export function createSliderMechanism(world, {
   const base = basePosition ? V(...basePosition) : body.position.clone();
   const baseQuat = baseQuaternion ? Q(...baseQuaternion) : body.quaternion.clone();
   const mass = body.mass || 1;
+  // The rail carries the slider: only motion along the slide axis is free. The
+  // pose is rewritten every step, but inside the solver step gravity and the
+  // weight of its contents used to drop the tray ~1 mm off the rail, and the
+  // rewrite snapped it back up under them. That kick every step kept bouncy
+  // contents (the drawer's rubber balls) and the wardrobe clothes awake forever.
+  // While it rests (nothing from outside pushes it) the axis is locked as well,
+  // so contents pressing on its walls cannot shove it along the rail mid-step.
+  const railFactor = new CANNON.Vec3(Math.abs(axisVec.x), Math.abs(axisVec.y), Math.abs(axisVec.z));
+  body.linearFactor.copy(railFactor);
+  body.angularFactor.set(0, 0, 0);
 
   function writePose() {
     body.position.copy(base).addScaledVector(state.value, axisVec, body.position);
@@ -337,6 +347,8 @@ export function createSliderMechanism(world, {
   function step(dt, { target = null, breakLoad = 0 } = {}) {
     const resting = target == null && (settling > 0 || noExternalPush());
     if (settling > 0) settling--;
+    if (resting) body.linearFactor.setZero();
+    else body.linearFactor.copy(railFactor);
     state.velocity = resting ? writtenVelocity : body.velocity.dot(axisVec);
 
     let extraAcceleration = 0;
