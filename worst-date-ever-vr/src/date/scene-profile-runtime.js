@@ -85,6 +85,11 @@ function addShape(CANNON_NS, body, shape) {
 /** Replace a tableware/container body's single box with its authored compound. */
 export function applyContainerShapes(CANNON_NS, body, size, container) {
   if (!body || !container?.enabled || !Array.isArray(size)) return false;
+  const [original] = body.shapes;
+  if (body.shapes.length !== 1 || !(original instanceof CANNON_NS.Box)) return false;
+  const center = body.shapeOffsets[0].clone();
+  const rotation = body.shapeOrientations[0].clone();
+  size = original.halfExtents.toArray().map(half => half * 2);
   const kind = container.kind ?? 'box';
   let shapes = null;
   if (kind === 'plate' || kind === 'support') {
@@ -92,11 +97,19 @@ export function applyContainerShapes(CANNON_NS, body, size, container) {
   } else if (container.hollow !== false &&
     ['basket', 'crate', 'bowl', 'bucket', 'box'].includes(kind)) {
     const thickness = Math.max(.006, Math.min(...size) * .075);
-    shapes = hollowBoxShapes(size, thickness);
+    shapes = hollowBoxShapes(size, thickness, [0, -size[1] / 2, 0]);
   }
   if (!shapes?.length) return false;
   for (const shape of [...body.shapes]) body.removeShape(shape);
-  for (const shape of shapes) addShape(CANNON_NS, body, shape);
+  for (const shape of shapes) {
+    const position = rotation.vmult(new CANNON_NS.Vec3(...shape.position));
+    position.vadd(center, position);
+    addShape(CANNON_NS, body, {
+      ...shape,
+      position: position.toArray(),
+      rotation: rotation.mult(quaternionFromArray(CANNON_NS, shape.rotation)).toArray()
+    });
+  }
   body.updateBoundingRadius();
   body.updateMassProperties();
   body.aabbNeedsUpdate = true;

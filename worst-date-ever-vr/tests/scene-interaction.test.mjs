@@ -115,3 +115,19 @@ test('every scene vessel has a stable liquid volume and slosh', () => {
     assert.ok(Number.isFinite(agitation) && agitation >= 0 && agitation <= 1, `${id} slosh`);
   }
 });
+
+test('a hollow bucket retains a centered or bottom-origin authored box', async () => {
+  const { applyContainerShapes } = await import('../src/date/scene-profile-runtime.js');
+  const size = [.146, .157, .142];
+  for (const y of [0, size[1] / 2]) {
+    const body = new CANNON.Body({ mass: .31 });
+    body.addShape(new CANNON.Box(new CANNON.Vec3(...size.map(value => value / 2))),
+      new CANNON.Vec3(.02, y, -.01));
+    body.updateAABB();
+    const before = body.aabb.clone();
+    assert.equal(applyContainerShapes(CANNON, body, size, { enabled: true, kind: 'bucket' }), true);
+    body.updateAABB();
+    assert.ok(body.aabb.lowerBound.distanceTo(before.lowerBound) < 1e-8, body.aabb.lowerBound.toString());
+    assert.ok(body.aabb.upperBound.distanceTo(before.upperBound) < 1e-8, body.aabb.upperBound.toString());
+  }
+});
