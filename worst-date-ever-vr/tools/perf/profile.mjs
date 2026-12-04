@@ -1,8 +1,12 @@
 #!/usr/bin/env node
-// CPU profile for one venue's running date, reported as self time per JS
-// function. Meant to answer "what is left in the 5-8 ms date tick?".
+// CPU profile for one scenario (bedroom idle, night, or a running date),
+// reported as self time per JS function. Meant to answer "what is left in the
+// frame?".
 //
-//   npm run build && node tools/perf/profile.mjs [--venue rafa] [--seconds 8]
+//   node tools/perf/profile.mjs --scenario idle  [--seconds 8]
+//   node tools/perf/profile.mjs --scenario night [--seconds 8]
+//   node tools/perf/profile.mjs --venue rafa      [--seconds 8]   (date-running)
+//   node tools/perf/profile.mjs --venue rafa --entry              (date transition)
 //
 // The page and the transition match tools/perf/run.mjs, so the profile is the
 // steady state the budget measures. Samples come from the CDP Profiler; GPU
@@ -19,6 +23,7 @@ const option = (name, fallback) => {
   return index >= 0 ? args[index + 1] : fallback;
 };
 const venue = option('--venue', 'rafa');
+const scenario = option('--scenario', 'date');
 const seconds = Number(option('--seconds', 8));
 const entry = args.includes('--entry');
 const top = Number(option('--top', 30));
@@ -38,7 +43,17 @@ try {
   await page.send('Profiler.enable');
   await page.send('Profiler.setSamplingInterval', { interval: 100 });
   await page.send('Profiler.start');
-  if (entry) {
+  if (scenario === 'night') {
+    await page.evaluate(`(() => { const phone = ${B}.phone; for (let i = 0; i < 3 && phone.windowTime() !== 2; i++) phone.cycleWindow(); return phone.windowTime(); })()`);
+    await sleep(1500);
+    await page.send('Profiler.stop');
+    await page.send('Profiler.start');
+    await sleep(seconds * 1000);
+  } else if (scenario === 'idle') {
+    await page.send('Profiler.stop');
+    await page.send('Profiler.start');
+    await sleep(seconds * 1000);
+  } else if (entry) {
     // Profile the whole transition: assembly slices plus the night-bedroom
     // frames during the fade.
     await page.evaluate(`(${B}).date.start(${HANDOFF}), true`);
@@ -83,7 +98,8 @@ try {
     }
   }
   const rows = [...self].sort((a, b) => b[1] - a[1]).slice(0, top);
-  console.log(`${venue}: ${(total / 1000).toFixed(0)} ms of samples over ${seconds} s ` +
+  const label = scenario === 'date' ? venue : scenario;
+  console.log(`${label}: ${(total / 1000).toFixed(0)} ms of samples over ${seconds} s ` +
     `(${(total / 1000 / seconds).toFixed(2)} ms/s)`);
   console.log('\nself time:');
   for (const [key, micros] of rows) {
