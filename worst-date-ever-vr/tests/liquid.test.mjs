@@ -116,3 +116,42 @@ test('pouring conserves volume beyond the particle budget, including receiver ov
   assert.ok(Math.abs(receivers[2].liquid.fillL - .17) < 1e-6);
   assert.ok(Math.abs(receivers.reduce((sum, prop) => sum + prop.liquid.fillL, spilled) - (50 * .17 + .98)) < 1e-6);
 });
+
+test('a venue vessel hides its baked liquid and only its glass shell turns see-through', async () => {
+  const THREE = await import('three');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const { createLiquidRuntime } = await import('../src/interaction/liquid-runtime.mjs');
+  const { interactableProfile } = await import('../src/interaction/profiles.mjs');
+  const object = new THREE.Group();
+  const mesh = (name, material) => {
+    const part = new THREE.Mesh(new THREE.BoxGeometry(.05, .1, .05), material);
+    part.name = name;
+    object.add(part);
+    return part;
+  };
+  const amber = new THREE.MeshStandardMaterial({ name: 'Boteco_Amber' });
+  const label = new THREE.MeshStandardMaterial({ name: 'Boteco_Flat' });
+  const bottle = mesh('Garrafa', [amber, label]);
+  const lid = mesh('Tampa', label);
+  const baked = mesh('Cerveja', label);
+  const profile = { modules: { LiquidContainer: {
+    ...cup, center: [0, 0, 0], fillL: .2, shellOpacity: .55,
+    shellMaterials: ['Boteco_Amber'], openingCover: ['Tampa', 'Cerveja'] } } };
+  const prop = { def: { id: 'bottle' }, active: true, object, profile,
+    body: { velocity: new THREE.Vector3(), material: { name: 'glass' } } };
+  createLiquidRuntime(THREE, new THREE.Group(), new Map([['bottle', prop]]), createInteractionEvents());
+  assert.equal(lid.visible, false);
+  assert.equal(baked.visible, false);
+  const [shell, opaque] = bottle.material;
+  assert.equal(shell.opacity, .55);
+  assert.equal(shell.transparent, true);
+  assert.equal(opaque, label, 'the label keeps its shared opaque material');
+
+  // Every see-through venue vessel names a shell opacity in the expected range.
+  for (const id of ['boteco-tulipa', 'boteco-caipirinha', 'boteco-beer-bottle', 'sushi-sake-bottle',
+    'cantina-lemonade-jug', 'cantina-lemonade-glass-1', 'cantina-wine-glass', 'cantina-wine-bottle']) {
+    const liquid = interactableProfile(id).modules.LiquidContainer;
+    assert.ok(liquid.shellOpacity >= .25 && liquid.shellOpacity <= .6, id);
+    assert.ok(liquid.interior.length >= 2 && liquid.fillL < liquid.capacityL, id);
+  }
+});

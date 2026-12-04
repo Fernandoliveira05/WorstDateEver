@@ -360,8 +360,9 @@ function composeLiquid(entry) {
     center: Array.isArray(liquid.center) ? clone(liquid.center) : [0, 0, 0],
     color: liquid.color,
     flowLps: liquid.flowLps,
-    openingCover: liquid.openingCover,
-    shellOpacity: liquid.shellOpacity
+    openingCover: Array.isArray(liquid.openingCover) ? clone(liquid.openingCover) : liquid.openingCover,
+    shellOpacity: liquid.shellOpacity,
+    shellMaterials: Array.isArray(liquid.shellMaterials) ? clone(liquid.shellMaterials) : undefined
   };
 }
 

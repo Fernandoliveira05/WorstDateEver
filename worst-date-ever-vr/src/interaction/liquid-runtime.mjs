@@ -6,13 +6,19 @@ export function createLiquidRuntime(THREE, root, props, events) {
   for (const prop of props.values()) {
     const profile = prop.profile?.modules.LiquidContainer;
     if (!profile?.interior?.length) continue;
-    if (profile.openingCover) {
-      const cover = prop.object.getObjectByName(profile.openingCover);
+    // `openingCover` is one node name or a hide list (lids, baked liquid).
+    for (const name of [profile.openingCover ?? []].flat()) {
+      const cover = prop.object.getObjectByName(name);
       if (cover) cover.visible = false;
     }
+    // `shellMaterials` limits the see-through shell to the named glass
+    // materials, so labels, caps, straws and fruit stay opaque.  Without it the
+    // whole vessel is shell.
+    const shellNames = profile.shellMaterials ?? null;
     if (profile.shellOpacity !== undefined) prop.object.traverse(mesh => {
       if (!mesh.isMesh) return;
       const clear = material => {
+        if (shellNames && !shellNames.includes(material.name)) return material;
         const copy = material.clone();
         copy.transparent = true;
         copy.opacity = profile.shellOpacity;
