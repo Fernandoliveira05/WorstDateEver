@@ -434,6 +434,1017 @@
         "enabled": true,
         "gripType": "pinch"
       }
+    },
+    "venue-structure": {
+      "scene": "venue",
+      "category": "fixture",
+      "material": "tile",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "tags": [
+        "structure",
+        "static"
+      ]
+    },
+    "venue-furniture-wood": {
+      "scene": "venue",
+      "category": "furniture",
+      "material": "wood",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "tags": [
+        "furniture",
+        "static",
+        "wood"
+      ]
+    },
+    "venue-table": {
+      "extends": "venue-furniture-wood",
+      "name": "Mesa do venue",
+      "category": "furniture",
+      "tags": [
+        "table",
+        "heavy",
+        "static"
+      ]
+    },
+    "venue-chair": {
+      "extends": "venue-furniture-wood",
+      "name": "Cadeira do venue",
+      "category": "furniture",
+      "tags": [
+        "chair",
+        "heavy",
+        "static"
+      ]
+    },
+    "venue-door": {
+      "scene": "venue",
+      "category": "mechanism",
+      "material": "wood",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "hinge",
+        "role": "door",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limitsDeg": [
+          0,
+          105
+        ],
+        "damping": 0.22,
+        "friction": 0.08,
+        "spring": 0.06,
+        "latch": "none"
+      },
+      "tags": [
+        "door",
+        "hinge",
+        "scripted-event"
+      ]
+    },
+    "venue-door-handle": {
+      "scene": "venue",
+      "category": "mechanism",
+      "material": "metal",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.2,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "assistRadiusM": 0.085,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "knob",
+        "role": "door-latch",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limitsDeg": [
+          -28,
+          4
+        ],
+        "unlatchDeg": -24,
+        "relatchDeg": -3,
+        "latch": "knob",
+        "damping": 0.4,
+        "friction": 0.1,
+        "spring": 0.8
+      },
+      "tags": [
+        "handle",
+        "knob",
+        "door"
+      ]
+    },
+    "venue-cup": {
+      "scene": "venue",
+      "category": "cup",
+      "material": "ceramic",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.23,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.12,
+        "throwScale": 0.94
+      },
+      "haptic": {
+        "touch": 0.12,
+        "impact": 0.46,
+        "resistance": 0.14,
+        "frequencyHz": 112
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.1,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.1
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "cup",
+        "ceramic",
+        "breakable",
+        "tableware"
+      ]
+    },
+    "venue-plate": {
+      "scene": "venue",
+      "category": "plate",
+      "material": "ceramic",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.23,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "support",
+        "hands": 2,
+        "twoHandMode": "optional",
+        "assistRadiusM": 0.13,
+        "throwScale": 0.96
+      },
+      "haptic": {
+        "touch": 0.14,
+        "impact": 0.48,
+        "resistance": 0.16,
+        "frequencyHz": 104
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.1,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.1
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "container": {
+        "enabled": true,
+        "kind": "support",
+        "capacity": 5,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      },
+      "tags": [
+        "plate",
+        "ceramic",
+        "breakable",
+        "support-surface",
+        "two-hand"
+      ]
+    },
+    "venue-glass": {
+      "scene": "venue",
+      "category": "glass",
+      "material": "glass",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.9
+      },
+      "haptic": {
+        "touch": 0.08,
+        "impact": 0.34,
+        "resistance": 0.1,
+        "frequencyHz": 136
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.9,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.9
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "glass",
+        "breakable",
+        "drinkware"
+      ]
+    },
+    "venue-bottle": {
+      "scene": "venue",
+      "category": "bottle",
+      "material": "glass",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.32,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.9
+      },
+      "haptic": {
+        "touch": 0.1,
+        "impact": 0.4,
+        "resistance": 0.12,
+        "frequencyHz": 120
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "bottle",
+        "glass",
+        "breakable",
+        "liquid-container"
+      ]
+    },
+    "venue-food": {
+      "scene": "venue",
+      "category": "food",
+      "material": "ceramic",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.3,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "lateral",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.82
+      },
+      "haptic": {
+        "touch": 0.1,
+        "impact": 0.38,
+        "resistance": 0.12,
+        "frequencyHz": 96
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.4,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.4
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "breakable"
+      ]
+    },
+    "venue-utensil": {
+      "scene": "venue",
+      "category": "cutlery",
+      "material": "metal",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.05,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.075,
+        "throwScale": 0.72
+      },
+      "haptic": {
+        "touch": 0.04,
+        "impact": 0.18,
+        "resistance": 0.05,
+        "frequencyHz": 180
+      },
+      "tags": [
+        "cutlery",
+        "metal",
+        "pinch"
+      ]
+    },
+    "venue-napkin": {
+      "scene": "venue",
+      "category": "napkin",
+      "material": "cloth",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.04,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.085,
+        "throwScale": 0.65
+      },
+      "haptic": {
+        "touch": 0.03,
+        "impact": 0.08,
+        "resistance": 0.03,
+        "frequencyHz": 42
+      },
+      "tags": [
+        "napkin",
+        "cloth",
+        "soft"
+      ]
+    },
+    "venue-menu": {
+      "scene": "venue",
+      "category": "book",
+      "material": "paper",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.24,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.72
+      },
+      "haptic": {
+        "touch": 0.05,
+        "impact": 0.18,
+        "resistance": 0.06,
+        "frequencyHz": 58
+      },
+      "tags": [
+        "menu",
+        "paper",
+        "readable"
+      ]
+    },
+    "venue-container": {
+      "scene": "venue",
+      "category": "container",
+      "material": "wood",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.3,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.11,
+        "throwScale": 0.84
+      },
+      "haptic": {
+        "touch": 0.09,
+        "impact": 0.32,
+        "resistance": 0.11,
+        "frequencyHz": 88
+      },
+      "container": {
+        "enabled": true,
+        "kind": "bowl",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": []
+      },
+      "tags": [
+        "container",
+        "hollow",
+        "support-surface"
+      ]
+    },
+    "venue-candle": {
+      "scene": "venue",
+      "category": "candle",
+      "material": "ceramic",
+      "source": {
+        "kind": "code",
+        "file": "src/date/venue.js",
+        "builder": "createVenue"
+      },
+      "physics": {
+        "mass": 0.12,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.085,
+        "throwScale": 0.7
+      },
+      "haptic": {
+        "touch": 0.06,
+        "impact": 0.22,
+        "resistance": 0.06,
+        "frequencyHz": 84
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.8,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.8
+          }
+        ],
+        "fracturePieces": 2,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "candle",
+        "wax",
+        "breakable",
+        "decor"
+      ]
+    },
+    "park-produce": {
+      "scene": "park",
+      "category": "food",
+      "material": "cloth",
+      "source": {
+        "kind": "code",
+        "file": "src/date/picnic.js",
+        "builder": "loadPicnicSpread"
+      },
+      "physics": {
+        "mass": 0.08,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.8
+      },
+      "haptic": {
+        "touch": 0.04,
+        "impact": 0.12,
+        "resistance": 0.04,
+        "frequencyHz": 60
+      },
+      "tags": [
+        "food",
+        "edible",
+        "fruit",
+        "soft"
+      ]
+    },
+    "park-book": {
+      "scene": "park",
+      "category": "book",
+      "material": "paper",
+      "source": {
+        "kind": "code",
+        "file": "src/date/picnic.js",
+        "builder": "loadPicnicSpread"
+      },
+      "physics": {
+        "mass": 0.18,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.72
+      },
+      "haptic": {
+        "touch": 0.05,
+        "impact": 0.18,
+        "resistance": 0.06,
+        "frequencyHz": 58
+      },
+      "tags": [
+        "book",
+        "paper",
+        "readable"
+      ]
+    },
+    "park-plate": {
+      "scene": "park",
+      "category": "plate",
+      "material": "ceramic",
+      "source": {
+        "kind": "code",
+        "file": "src/date/picnic.js",
+        "builder": "loadPicnicSpread"
+      },
+      "physics": {
+        "mass": 0.24,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "support",
+        "hands": 1,
+        "assistRadiusM": 0.12,
+        "throwScale": 0.94
+      },
+      "haptic": {
+        "touch": 0.12,
+        "impact": 0.46,
+        "resistance": 0.14,
+        "frequencyHz": 112
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.2,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.2
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "container": {
+        "enabled": true,
+        "kind": "plate",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      },
+      "tags": [
+        "plate",
+        "ceramic",
+        "breakable",
+        "support-surface"
+      ]
+    },
+    "park-container": {
+      "scene": "park",
+      "category": "container",
+      "material": "wood",
+      "source": {
+        "kind": "code",
+        "file": "src/date/picnic.js",
+        "builder": "loadPicnicSpread"
+      },
+      "physics": {
+        "mass": 0.18,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.11,
+        "throwScale": 0.82
+      },
+      "haptic": {
+        "touch": 0.09,
+        "impact": 0.32,
+        "resistance": 0.11,
+        "frequencyHz": 88
+      },
+      "container": {
+        "enabled": true,
+        "kind": "bowl",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": []
+      },
+      "tags": [
+        "container",
+        "hollow",
+        "support-surface",
+        "wood"
+      ]
+    },
+    "park-basket": {
+      "scene": "park",
+      "category": "container",
+      "material": "wood",
+      "source": {
+        "kind": "code",
+        "file": "src/date/picnic.js",
+        "builder": "loadPicnicSpread"
+      },
+      "physics": {
+        "mass": 0.75,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.13,
+        "throwScale": 0.82
+      },
+      "haptic": {
+        "touch": 0.12,
+        "impact": 0.4,
+        "resistance": 0.18,
+        "frequencyHz": 92
+      },
+      "container": {
+        "enabled": true,
+        "kind": "basket",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": []
+      },
+      "tags": [
+        "basket",
+        "container",
+        "hollow",
+        "handle"
+      ]
+    },
+    "park-cloth": {
+      "scene": "park",
+      "category": "soft",
+      "material": "cloth",
+      "source": {
+        "kind": "code",
+        "file": "src/date/picnic.js",
+        "builder": "loadPicnicSpread"
+      },
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "cloth",
+        "hands": 1,
+        "assistRadiusM": 0.14,
+        "throwScale": 0
+      },
+      "haptic": {
+        "touch": 0.03,
+        "impact": 0.06,
+        "resistance": 0.02,
+        "frequencyHz": 36
+      },
+      "tags": [
+        "blanket",
+        "cloth",
+        "soft",
+        "static"
+      ]
+    },
+    "park-cup": {
+      "scene": "park",
+      "category": "glass",
+      "material": "glass",
+      "source": {
+        "kind": "code",
+        "file": "src/date/picnic.js",
+        "builder": "loadPicnicSpread"
+      },
+      "physics": {
+        "mass": 0.1,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.085,
+        "throwScale": 0.86
+      },
+      "haptic": {
+        "touch": 0.08,
+        "impact": 0.32,
+        "resistance": 0.09,
+        "frequencyHz": 136
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "glass",
+        "breakable",
+        "cup"
+      ]
+    },
+    "corridor-door": {
+      "scene": "corridor",
+      "category": "mechanism",
+      "material": "wood",
+      "source": {
+        "kind": "code",
+        "file": "src/corridor-shell.js",
+        "builder": "buildCorridorShell"
+      },
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "hinge",
+        "role": "door",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limitsDeg": [
+          0,
+          100
+        ],
+        "damping": 0.24,
+        "friction": 0.1,
+        "spring": 0.08,
+        "latch": "none"
+      },
+      "tags": [
+        "door",
+        "hinge",
+        "locked"
+      ]
+    },
+    "corridor-door-handle": {
+      "scene": "corridor",
+      "category": "mechanism",
+      "material": "metal",
+      "source": {
+        "kind": "code",
+        "file": "src/corridor-shell.js",
+        "builder": "buildCorridorShell"
+      },
+      "physics": {
+        "mass": 0.2,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "assistRadiusM": 0.085,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "knob",
+        "role": "door-latch",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limitsDeg": [
+          -28,
+          4
+        ],
+        "unlatchDeg": -24,
+        "relatchDeg": -3,
+        "latch": "knob",
+        "damping": 0.4,
+        "friction": 0.1,
+        "spring": 0.8
+      },
+      "tags": [
+        "handle",
+        "knob",
+        "door"
+      ]
+    },
+    "corridor-lamp": {
+      "scene": "corridor",
+      "category": "fixture",
+      "material": "metal",
+      "source": {
+        "kind": "code",
+        "file": "src/corridor-shell.js",
+        "builder": "buildCorridorShell"
+      },
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "tags": [
+        "lamp",
+        "fixture",
+        "static"
+      ]
     }
   },
   "objects": {
@@ -3670,6 +4681,3965 @@
         "wardrobe",
         "container"
       ]
+    },
+    "cup": {
+      "extends": "venue-cup",
+      "name": "Xícara",
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.28,
+        "fillL": 0.16,
+        "liquid": "coffee",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.045,
+            0.036
+          ],
+          [
+            0.05,
+            0.042
+          ]
+        ],
+        "color": "#633b29",
+        "flowLps": 0.4
+      },
+      "tags": [
+        "cup",
+        "ceramic",
+        "breakable",
+        "liquid-container",
+        "handle"
+      ]
+    },
+    "plate": {
+      "extends": "venue-plate",
+      "name": "Prato"
+    },
+    "menu": {
+      "extends": "venue-menu",
+      "name": "Cardápio"
+    },
+    "venue-side-plate": {
+      "extends": "venue-plate",
+      "name": "Prato lateral",
+      "physics": {
+        "mass": 0.2,
+        "dynamic": true,
+        "collider": "compound"
+      }
+    },
+    "venue-side-mug": {
+      "extends": "venue-cup",
+      "name": "Caneca lateral",
+      "physics": {
+        "mass": 0.19,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.22,
+        "fillL": 0.14,
+        "liquid": "coffee",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.04,
+            0.03
+          ],
+          [
+            0.045,
+            0.036
+          ]
+        ],
+        "color": "#633b29",
+        "flowLps": 0.36
+      }
+    },
+    "venue-table": {
+      "extends": "venue-table",
+      "name": "Mesa do venue"
+    },
+    "venue-chair": {
+      "extends": "venue-chair",
+      "name": "Cadeira do venue"
+    },
+    "venue-furniture-wood": {
+      "extends": "venue-furniture-wood",
+      "name": "Mobiliário de madeira do venue"
+    },
+    "venue-structure": {
+      "extends": "venue-structure",
+      "name": "Estrutura do venue"
+    },
+    "venue-door": {
+      "extends": "venue-door",
+      "name": "Porta do venue"
+    },
+    "venue-door-handle": {
+      "extends": "venue-door-handle",
+      "name": "Maçaneta do venue"
+    },
+    "venue-candle": {
+      "extends": "venue-candle",
+      "name": "Vela de mesa"
+    },
+    "picnic-produce": {
+      "extends": "park-produce",
+      "name": "Cesta de frutas do piquenique",
+      "physics": {
+        "mass": 0.26,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.11,
+        "throwScale": 0.8
+      },
+      "tags": [
+        "food",
+        "edible",
+        "fruit",
+        "picnic"
+      ]
+    },
+    "sushi-platter": {
+      "extends": "venue-food",
+      "name": "prato de sushi",
+      "category": "tableware",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.55,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.7,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.7
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "tableware",
+        "ceramic",
+        "breakable"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "plate",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      }
+    },
+    "sake-flask": {
+      "extends": "venue-food",
+      "name": "garrafa de saquê",
+      "category": "tableware",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.38,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.3,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.3
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "tableware",
+        "ceramic",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.32,
+        "fillL": 0.26,
+        "liquid": "sake",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.1,
+            0.028
+          ],
+          [
+            0.04,
+            0.032
+          ],
+          [
+            0.08,
+            0.026
+          ],
+          [
+            0.092,
+            0.012
+          ]
+        ],
+        "color": "#e8e2b0",
+        "flowLps": 0.18
+      }
+    },
+    "shoyu-dish": {
+      "extends": "venue-food",
+      "name": "molheira de shoyu",
+      "category": "tableware",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.3,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.25,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.25
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "tableware",
+        "ceramic",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.08,
+        "fillL": 0.06,
+        "liquid": "soy",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.018,
+            0.058
+          ],
+          [
+            0.016,
+            0.066
+          ]
+        ],
+        "color": "#3b1d0c",
+        "flowLps": 0.15
+      }
+    },
+    "sushi-nigiri": {
+      "extends": "venue-food",
+      "name": "nigiri",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.07,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "precision",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic"
+      ]
+    },
+    "sushi-onigiri": {
+      "extends": "venue-food",
+      "name": "onigiri",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.11,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "precision",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic"
+      ]
+    },
+    "sushi-ramen": {
+      "extends": "venue-food",
+      "name": "lámen",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.34,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.6,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.6
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.42,
+        "fillL": 0.34,
+        "liquid": "broth",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.05,
+            0.06
+          ],
+          [
+            0.03,
+            0.075
+          ],
+          [
+            0.07,
+            0.065
+          ]
+        ],
+        "color": "#b87d45",
+        "flowLps": 0.3
+      },
+      "container": {
+        "enabled": true,
+        "kind": "bowl",
+        "capacity": 4,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": []
+      }
+    },
+    "sake-cup": {
+      "extends": "venue-food",
+      "name": "copinho de saquê",
+      "category": "tableware",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.095,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "tableware",
+        "ceramic",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.06,
+        "fillL": 0.04,
+        "liquid": "sake",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.028,
+            0.02
+          ],
+          [
+            0.03,
+            0.024
+          ]
+        ],
+        "color": "#e8e2b0",
+        "flowLps": 0.25
+      }
+    },
+    "chopsticks": {
+      "extends": "venue-utensil",
+      "name": "hashis",
+      "category": "tableware",
+      "material": "wood",
+      "physics": {
+        "mass": 0.06,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "wood"
+      ]
+    },
+    "cake-slice": {
+      "extends": "venue-food",
+      "name": "fatia de bolo",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.34,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.15,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.15
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "breakable"
+      ]
+    },
+    "coffee-cup": {
+      "extends": "venue-food",
+      "name": "xícara de café",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.3,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.15,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.15
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.26,
+        "fillL": 0.15,
+        "liquid": "coffee",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.06,
+            0.032
+          ],
+          [
+            0.07,
+            0.04
+          ]
+        ],
+        "color": "#633b29",
+        "flowLps": 0.36
+      }
+    },
+    "bistro-towel": {
+      "extends": "venue-napkin",
+      "name": "guardanapo de tecido",
+      "category": "tableware",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.13,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "cloth"
+      ]
+    },
+    "bistro-sauce": {
+      "extends": "venue-bottle",
+      "name": "molheira",
+      "category": "tableware",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.19,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "plastic",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.18,
+        "fillL": 0.15,
+        "liquid": "sauce",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.07,
+            0.018
+          ],
+          [
+            0.06,
+            0.022
+          ]
+        ],
+        "color": "#a33a29",
+        "flowLps": 0.1
+      }
+    },
+    "wine-glass": {
+      "extends": "venue-glass",
+      "name": "taça de vinho",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.55,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.55
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.25,
+        "fillL": 0.12,
+        "liquid": "wine",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.07,
+            0.01
+          ],
+          [
+            0.03,
+            0.028
+          ],
+          [
+            0.085,
+            0.04
+          ]
+        ],
+        "color": "#7a1f33",
+        "flowLps": 0.3
+      }
+    },
+    "water-glass": {
+      "extends": "venue-glass",
+      "name": "copo de água",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.19,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.8,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.8
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.28,
+        "fillL": 0.22,
+        "liquid": "water",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.045,
+            0.032
+          ],
+          [
+            0.05,
+            0.038
+          ]
+        ],
+        "color": "#9fd6e6",
+        "flowLps": 0.35
+      }
+    },
+    "bar-bottle": {
+      "extends": "venue-bottle",
+      "name": "garrafa do bar",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.31,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.05,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.05
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.6,
+        "fillL": 0.45,
+        "liquid": "beer",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.1,
+            0.028
+          ],
+          [
+            0.03,
+            0.035
+          ],
+          [
+            0.1,
+            0.03
+          ],
+          [
+            0.112,
+            0.012
+          ]
+        ],
+        "color": "#b67b2d",
+        "flowLps": 0.2
+      }
+    },
+    "beer-mug": {
+      "extends": "venue-glass",
+      "name": "caneca de chope",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.62,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.45,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.45
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.45,
+        "fillL": 0.35,
+        "liquid": "beer",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.105,
+            0.052
+          ],
+          [
+            0.08,
+            0.06
+          ]
+        ],
+        "color": "#b67b2d",
+        "flowLps": 0.32
+      }
+    },
+    "petiscos-bowl": {
+      "extends": "venue-container",
+      "name": "tigela de petiscos",
+      "category": "tableware",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.42,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.4,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.4
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "tableware",
+        "ceramic",
+        "breakable"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "bowl",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": []
+      }
+    },
+    "hot-sauce": {
+      "extends": "venue-bottle",
+      "name": "molho picante",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.28,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.95,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.95
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.18,
+        "fillL": 0.12,
+        "liquid": "hot-sauce",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.08,
+            0.022
+          ],
+          [
+            0.06,
+            0.025
+          ]
+        ],
+        "color": "#b32712",
+        "flowLps": 0.1
+      }
+    },
+    "bistro-mustard": {
+      "extends": "venue-bottle",
+      "name": "mostarda",
+      "category": "tableware",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.19,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "plastic",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.15,
+        "fillL": 0.12,
+        "liquid": "mustard",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.06,
+            0.016
+          ],
+          [
+            0.05,
+            0.02
+          ]
+        ],
+        "color": "#d9a72e",
+        "flowLps": 0.1
+      }
+    },
+    "beer-bucket": {
+      "extends": "venue-container",
+      "name": "balde de cerveja",
+      "category": "tableware",
+      "material": "metal",
+      "physics": {
+        "mass": 0.31,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "bucket",
+        "metal",
+        "container",
+        "hollow"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "bucket",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": []
+      }
+    },
+    "flower-vase": {
+      "extends": "venue-food",
+      "name": "vaso de flores",
+      "category": "tableware",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.26,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.4,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.4
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "tableware",
+        "ceramic",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.3,
+        "fillL": 0.2,
+        "liquid": "water",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.06,
+            0.05
+          ],
+          [
+            0.1,
+            0.04
+          ],
+          [
+            0.12,
+            0.025
+          ]
+        ],
+        "color": "#9fd6e6",
+        "flowLps": 0.18
+      }
+    },
+    "cantina-bread-basket": {
+      "extends": "venue-container",
+      "name": "Cesta de pão",
+      "category": "tableware",
+      "material": "wood",
+      "physics": {
+        "mass": 0.3,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "wood",
+        "cantina"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "basket",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": []
+      }
+    },
+    "cantina-lemonade-jug": {
+      "extends": "venue-bottle",
+      "name": "Jarra de limonada",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.48,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.05,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.05
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 1.1,
+        "fillL": 0.85,
+        "liquid": "lemonade",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.09,
+            0.06
+          ],
+          [
+            0.04,
+            0.075
+          ],
+          [
+            0.1,
+            0.06
+          ],
+          [
+            0.12,
+            0.03
+          ]
+        ],
+        "color": "#f3c64e",
+        "flowLps": 0.45
+      }
+    },
+    "cantina-lemonade-glass-1": {
+      "extends": "venue-glass",
+      "name": "Copo de limonada",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.18,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.95,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.95
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.3,
+        "fillL": 0.24,
+        "liquid": "lemonade",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.065,
+            0.032
+          ],
+          [
+            0.07,
+            0.038
+          ]
+        ],
+        "color": "#f3c64e",
+        "flowLps": 0.32
+      }
+    },
+    "cantina-lemonade-glass-2": {
+      "extends": "venue-glass",
+      "name": "Copo de limonada",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.18,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.95,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.95
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.3,
+        "fillL": 0.24,
+        "liquid": "lemonade",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.065,
+            0.032
+          ],
+          [
+            0.07,
+            0.038
+          ]
+        ],
+        "color": "#f3c64e",
+        "flowLps": 0.32
+      }
+    },
+    "cantina-salt": {
+      "extends": "venue-glass",
+      "name": "Saleiro",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.12,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable"
+      ]
+    },
+    "cantina-pepper": {
+      "extends": "venue-glass",
+      "name": "Pimenteiro",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.12,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable"
+      ]
+    },
+    "cantina-cheese-shaker": {
+      "extends": "venue-glass",
+      "name": "Queijeira",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable"
+      ]
+    },
+    "cantina-flower-vase": {
+      "extends": "venue-food",
+      "name": "Vaso de flores",
+      "category": "tableware",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.26,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.4,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.4
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "tableware",
+        "ceramic",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.3,
+        "fillL": 0.2,
+        "liquid": "water",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.06,
+            0.05
+          ],
+          [
+            0.1,
+            0.04
+          ],
+          [
+            0.12,
+            0.025
+          ]
+        ],
+        "color": "#9fd6e6",
+        "flowLps": 0.18
+      }
+    },
+    "cantina-spaghetti": {
+      "extends": "venue-food",
+      "name": "Spaghetti",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.36,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.4,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.4
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "cantina",
+        "breakable"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "plate",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      }
+    },
+    "cantina-lasagna": {
+      "extends": "venue-food",
+      "name": "Lasanha",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.32,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.4,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.4
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "cantina",
+        "breakable"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "plate",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      }
+    },
+    "cantina-caprese": {
+      "extends": "venue-food",
+      "name": "Caprese",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.32,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.4,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.4
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "cantina",
+        "breakable"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "plate",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      }
+    },
+    "cantina-gnocchi": {
+      "extends": "venue-food",
+      "name": "Nhoque",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.32,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.4,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.4
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "cantina",
+        "breakable"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "plate",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      }
+    },
+    "cantina-tiramisu": {
+      "extends": "venue-food",
+      "name": "Tiramisù",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.28,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.35,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.35
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "cantina",
+        "breakable"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "plate",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      }
+    },
+    "cantina-napkin-1": {
+      "extends": "venue-napkin",
+      "name": "Guardanapo",
+      "category": "tableware",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.04,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "cloth",
+        "cantina"
+      ]
+    },
+    "cantina-napkin-2": {
+      "extends": "venue-napkin",
+      "name": "Guardanapo",
+      "category": "tableware",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.04,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "cloth",
+        "cantina"
+      ]
+    },
+    "cantina-fork-1": {
+      "extends": "venue-utensil",
+      "name": "Garfo",
+      "category": "tableware",
+      "material": "metal",
+      "physics": {
+        "mass": 0.05,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "metal",
+        "cantina"
+      ]
+    },
+    "cantina-fork-2": {
+      "extends": "venue-utensil",
+      "name": "Garfo",
+      "category": "tableware",
+      "material": "metal",
+      "physics": {
+        "mass": 0.05,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "metal",
+        "cantina"
+      ]
+    },
+    "cantina-knife-1": {
+      "extends": "venue-utensil",
+      "name": "Faca",
+      "category": "tableware",
+      "material": "metal",
+      "physics": {
+        "mass": 0.05,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "metal",
+        "cantina"
+      ]
+    },
+    "cantina-knife-2": {
+      "extends": "venue-utensil",
+      "name": "Faca",
+      "category": "tableware",
+      "material": "metal",
+      "physics": {
+        "mass": 0.05,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "metal",
+        "cantina"
+      ]
+    },
+    "cantina-spoon-1": {
+      "extends": "venue-utensil",
+      "name": "Colher",
+      "category": "tableware",
+      "material": "metal",
+      "physics": {
+        "mass": 0.05,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "metal",
+        "cantina"
+      ]
+    },
+    "cantina-spoon-2": {
+      "extends": "venue-utensil",
+      "name": "Colher",
+      "category": "tableware",
+      "material": "metal",
+      "physics": {
+        "mass": 0.05,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "metal",
+        "cantina"
+      ]
+    },
+    "cantina-neighbour-wine-bottle": {
+      "extends": "venue-bottle",
+      "name": "Garrafa do vizinho",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.32,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.75,
+        "fillL": 0.55,
+        "liquid": "wine",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.1,
+            0.026
+          ],
+          [
+            0.04,
+            0.033
+          ],
+          [
+            0.12,
+            0.03
+          ],
+          [
+            0.13,
+            0.011
+          ]
+        ],
+        "color": "#6f1c2c",
+        "flowLps": 0.18
+      }
+    },
+    "cantina-neighbour-wine-glass-1": {
+      "extends": "venue-glass",
+      "name": "Taça do vizinho",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.85,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.85
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.25,
+        "fillL": 0.12,
+        "liquid": "wine",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.07,
+            0.01
+          ],
+          [
+            0.03,
+            0.028
+          ],
+          [
+            0.085,
+            0.04
+          ]
+        ],
+        "color": "#7a1f33",
+        "flowLps": 0.3
+      }
+    },
+    "cantina-neighbour-wine-glass-2": {
+      "extends": "venue-glass",
+      "name": "Taça do vizinho",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.85,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.85
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.25,
+        "fillL": 0.12,
+        "liquid": "wine",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.07,
+            0.01
+          ],
+          [
+            0.03,
+            0.028
+          ],
+          [
+            0.085,
+            0.04
+          ]
+        ],
+        "color": "#7a1f33",
+        "flowLps": 0.3
+      }
+    },
+    "cantina-bar-glass": {
+      "extends": "venue-glass",
+      "name": "Copo do bar",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.85,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.85
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.3,
+        "fillL": 0.22,
+        "liquid": "beer",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.06,
+            0.03
+          ],
+          [
+            0.065,
+            0.036
+          ]
+        ],
+        "color": "#b67b2d",
+        "flowLps": 0.3
+      }
+    },
+    "cantina-bruschetta": {
+      "extends": "venue-food",
+      "name": "Bruschetta",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.08,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "cantina"
+      ]
+    },
+    "cantina-parmegiana": {
+      "extends": "venue-food",
+      "name": "Parmegiana",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.2,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "cantina"
+      ]
+    },
+    "cantina-wine-bottle": {
+      "extends": "venue-bottle",
+      "name": "Garrafa de vinho",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.34,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.75,
+        "fillL": 0.55,
+        "liquid": "wine",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.1,
+            0.026
+          ],
+          [
+            0.04,
+            0.033
+          ],
+          [
+            0.12,
+            0.03
+          ],
+          [
+            0.13,
+            0.011
+          ]
+        ],
+        "color": "#6f1c2c",
+        "flowLps": 0.18
+      }
+    },
+    "cantina-wine-glass": {
+      "extends": "venue-glass",
+      "name": "Taça de vinho",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.85,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.85
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.25,
+        "fillL": 0.12,
+        "liquid": "wine",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.07,
+            0.01
+          ],
+          [
+            0.03,
+            0.028
+          ],
+          [
+            0.085,
+            0.04
+          ]
+        ],
+        "color": "#7a1f33",
+        "flowLps": 0.3
+      }
+    },
+    "cantina-pizza-slice": {
+      "extends": "venue-food",
+      "name": "Fatia de pizza",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.1,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "cantina"
+      ]
+    },
+    "cantina-bread-slice": {
+      "extends": "venue-food",
+      "name": "Fatia de pão",
+      "category": "food",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.07,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "ceramic",
+        "cantina"
+      ]
+    },
+    "cantina-olive-oil": {
+      "extends": "venue-glass",
+      "name": "Azeite",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.2,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.3,
+        "fillL": 0.24,
+        "liquid": "oil",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.09,
+            0.022
+          ],
+          [
+            0.06,
+            0.026
+          ],
+          [
+            0.08,
+            0.012
+          ]
+        ],
+        "color": "#c7a53a",
+        "flowLps": 0.1
+      }
+    },
+    "cantina-vinegar": {
+      "extends": "venue-glass",
+      "name": "Vinagre",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.2,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.88
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "cantina",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.3,
+        "fillL": 0.24,
+        "liquid": "vinegar",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.09,
+            0.022
+          ],
+          [
+            0.06,
+            0.026
+          ],
+          [
+            0.08,
+            0.012
+          ]
+        ],
+        "color": "#e8e0b5",
+        "flowLps": 0.1
+      }
+    },
+    "picnic_basket": {
+      "extends": "park-basket",
+      "name": "Cesto de piquenique",
+      "container": {
+        "enabled": true,
+        "kind": "basket",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": []
+      }
+    },
+    "picnic_blanket": {
+      "extends": "park-cloth",
+      "name": "Toalha xadrez"
+    },
+    "picnic_kombucha": {
+      "extends": "venue-bottle",
+      "name": "Kombucha de morango",
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.45,
+        "fillL": 0.32,
+        "liquid": "kombucha",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.13,
+            0.035
+          ],
+          [
+            0.05,
+            0.045
+          ],
+          [
+            0.14,
+            0.034
+          ],
+          [
+            0.152,
+            0.014
+          ]
+        ],
+        "color": "#d97a6a",
+        "flowLps": 0.25
+      },
+      "tags": [
+        "bottle",
+        "glass",
+        "breakable",
+        "liquid-container",
+        "park"
+      ],
+      "physics": {
+        "mass": 0.38
+      }
+    },
+    "park-cup-0": {
+      "extends": "park-cup",
+      "name": "Copo de kombucha",
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.25,
+        "fillL": 0.2,
+        "liquid": "kombucha",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.045,
+            0.03
+          ],
+          [
+            0.05,
+            0.036
+          ]
+        ],
+        "color": "#d97a6a",
+        "flowLps": 0.3
+      },
+      "tags": [
+        "glass",
+        "breakable",
+        "cup",
+        "liquid-container",
+        "park"
+      ],
+      "physics": {
+        "mass": 0.11
+      }
+    },
+    "park-cup-1": {
+      "extends": "park-cup",
+      "name": "Copo de kombucha",
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.25,
+        "fillL": 0.2,
+        "liquid": "kombucha",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.045,
+            0.03
+          ],
+          [
+            0.05,
+            0.036
+          ]
+        ],
+        "color": "#d97a6a",
+        "flowLps": 0.3
+      },
+      "tags": [
+        "glass",
+        "breakable",
+        "cup",
+        "liquid-container",
+        "park"
+      ],
+      "physics": {
+        "mass": 0.1
+      }
+    },
+    "park-cheese-plate": {
+      "extends": "park-plate",
+      "name": "Prato de cerâmica"
+    },
+    "park-cheese-bread": {
+      "extends": "park-produce",
+      "name": "Pão de queijo",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.08,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-board": {
+      "extends": "park-container",
+      "name": "Tábua de frios",
+      "category": "tableware",
+      "material": "wood",
+      "physics": {
+        "mass": 0.28,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "wood",
+        "park"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "support",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      }
+    },
+    "picnic_sandwich": {
+      "extends": "park-book",
+      "name": "Sanduíches veganos",
+      "category": "food",
+      "material": "paper",
+      "physics": {
+        "mass": 0.13,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "paper",
+        "park"
+      ]
+    },
+    "park-crate": {
+      "extends": "park-container",
+      "name": "Caixa de morangos",
+      "category": "tableware",
+      "material": "wood",
+      "physics": {
+        "mass": 0.3,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "wood",
+        "park"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "crate",
+        "capacity": 26,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": [
+          "park-strawberry-00",
+          "park-strawberry-01",
+          "park-strawberry-02",
+          "park-strawberry-03",
+          "park-strawberry-04",
+          "park-strawberry-05",
+          "park-strawberry-06",
+          "park-strawberry-07",
+          "park-strawberry-08",
+          "park-strawberry-09",
+          "park-strawberry-10",
+          "park-strawberry-11",
+          "park-strawberry-12",
+          "park-strawberry-13",
+          "park-strawberry-14",
+          "park-strawberry-15",
+          "park-strawberry-16",
+          "park-strawberry-17",
+          "park-strawberry-18",
+          "park-strawberry-19",
+          "park-strawberry-20"
+        ]
+      }
+    },
+    "park-napkins": {
+      "extends": "park-book",
+      "name": "Guardanapos",
+      "category": "tableware",
+      "material": "paper",
+      "physics": {
+        "mass": 0.04,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "paper",
+        "park"
+      ]
+    },
+    "park-bowl": {
+      "extends": "park-container",
+      "name": "Tigela de madeira",
+      "category": "tableware",
+      "material": "wood",
+      "physics": {
+        "mass": 0.18,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "wood",
+        "park"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "bowl",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "hollow": true,
+        "contents": [
+          "park-banana-0",
+          "park-banana-1",
+          "park-banana-2",
+          "park-banana-3",
+          "park-grapes",
+          "park-orange",
+          "park-mango",
+          "park-papaya"
+        ]
+      }
+    },
+    "park-banana-0": {
+      "extends": "park-produce",
+      "name": "Banana",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.075,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-banana-1": {
+      "extends": "park-produce",
+      "name": "Banana",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.075,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-banana-2": {
+      "extends": "park-produce",
+      "name": "Banana",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.075,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-banana-3": {
+      "extends": "park-produce",
+      "name": "Banana",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.075,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-grapes": {
+      "extends": "park-produce",
+      "name": "Cacho de uva",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.09,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-orange": {
+      "extends": "park-produce",
+      "name": "Laranja",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.12,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-mango": {
+      "extends": "park-produce",
+      "name": "Manga",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.14,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-papaya": {
+      "extends": "park-produce",
+      "name": "Mamão",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-00": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-01": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-02": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-03": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-04": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-05": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-06": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-07": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-08": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-09": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-10": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-11": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-12": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-13": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-14": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-15": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-16": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-17": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-18": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-19": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-20": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-21": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-strawberry-22": {
+      "extends": "park-produce",
+      "name": "Morango",
+      "category": "food",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "food",
+        "edible",
+        "cloth",
+        "park"
+      ]
+    },
+    "park-book-open": {
+      "extends": "park-book",
+      "name": "Livro aberto",
+      "category": "tableware",
+      "material": "paper",
+      "physics": {
+        "mass": 0.22,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "paper",
+        "park"
+      ]
+    },
+    "park-book-manual": {
+      "extends": "park-book",
+      "name": "Manual",
+      "category": "tableware",
+      "material": "paper",
+      "physics": {
+        "mass": 0.18,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "paper",
+        "park"
+      ]
+    },
+    "park-book-poems": {
+      "extends": "park-book",
+      "name": "Livro de poemas",
+      "category": "tableware",
+      "material": "paper",
+      "physics": {
+        "mass": 0.18,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "paper",
+        "park"
+      ]
+    },
+    "corridor-door": {
+      "extends": "corridor-door",
+      "name": "Porta trancada do corredor"
+    },
+    "corridor-door-handle": {
+      "extends": "corridor-door-handle",
+      "name": "Maçaneta trancada"
+    },
+    "corridor-lamp": {
+      "extends": "corridor-lamp",
+      "name": "Luminária do corredor"
     }
   }
 }
