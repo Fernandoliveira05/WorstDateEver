@@ -225,7 +225,9 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
       piece.castShadow = piece.receiveShadow = true;
       parent.add(piece);
       piece.geometry.computeBoundingBox();
-      const size = piece.geometry.boundingBox.getSize(new THREE.Vector3()).toArray();
+      // The quantized GLB stores each shard's size in its node transform.
+      const size = piece.geometry.boundingBox.getSize(new THREE.Vector3())
+        .multiply(piece.getWorldScale(new THREE.Vector3())).toArray();
       spawn(piece, size, glass ? 'glass-shard' : 'keyboard-case-fragment', body, impact);
     }
   }

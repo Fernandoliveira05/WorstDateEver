@@ -142,3 +142,33 @@ test('slow pressure on the closed laptop leaves the hinge intact, but a yank pas
   assert.ok(broken.some(event => event.component === 'hinge'), JSON.stringify(joint.at(-1)));
   assert.equal(joint.at(-1).detached, true);
 });
+
+test('laptop fracture colliders respect the scale of the shipped shards', async () => {
+  const { physics, THREE } = await bedroomLaptop();
+  const { readFile } = await import('node:fs/promises');
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
+  const bytes = await readFile(new URL('../public/assets/bedroom/laptop-fracture.glb', import.meta.url));
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(Uint8Array.from(bytes).buffer, '');
+  const base = physics.props.get('Notebook dobrável');
+  const lid = physics.props.get('laptop-lid');
+  base.object.userData.laptop.fractureAsset = () => scene;
+  physics.release('mouse', false, 'cancel');
+  for (const { body } of [base, lid]) {
+    body.position.y += .25;
+    body.velocity.set(0, -4, 0);
+    body.wakeUp();
+    body.aabbNeedsUpdate = true;
+  }
+  for (let i = 0; i < 40 && !physics.fragments.length; i++) physics.tick(dt);
+  assert.ok(physics.fragments.length, 'the impact spawned asset shards');
+  for (const { body, object } of physics.fragments) {
+    assert.match(object.name, /^(casing|screen)_/);
+    const size = object.geometry.boundingBox.getSize(new THREE.Vector3())
+      .multiply(object.getWorldScale(new THREE.Vector3()));
+    const half = body.shapes[0].halfExtents;
+    assert.ok(Math.max(half.x, half.y, half.z) <= Math.max(size.x, size.y, size.z) / 2 + .003,
+      object.name + ' collider fits the rendered shard');
+  }
+});
