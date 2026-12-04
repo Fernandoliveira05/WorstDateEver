@@ -134,6 +134,15 @@ export async function warmVenue({
   fade?.layers.enable(HOLD_LAYER);
   hide();
   const result = { compiled: false, timedOut: false, textures: 0, resized: 0, bounds: 0, programs: 0, ms: 0 };
+  // `getUniforms()` runs three's first-use path. With the default
+  // `debug.checkShaderErrors` it asks the driver for the program/shader info
+  // logs even when linking succeeded: one synchronous ~70 ms stall per
+  // program on the warm-up thread, which was the 64-114 ms date-entry long
+  // task. The logs are only diagnostics; compile errors still reach the
+  // console through the real frame path when this is restored.
+  const debug = renderer.debug;
+  const checkShaderErrors = debug?.checkShaderErrors;
+  if (debug) debug.checkShaderErrors = false;
   try {
     // Cached by three after the first call; resolve it before the GPU process
     // has compiles queued so it costs one cheap round trip.
@@ -186,6 +195,7 @@ export async function warmVenue({
     return result;
   } finally {
     camera.layers.mask = savedMask;
+    if (debug) debug.checkShaderErrors = checkShaderErrors;
   }
 }
 

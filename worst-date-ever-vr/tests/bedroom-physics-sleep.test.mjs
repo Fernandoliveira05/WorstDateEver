@@ -124,3 +124,16 @@ test('a slow frame runs at most two physics substeps and drops the backlog', () 
   // One second of 72 Hz frames simulates one second at 120 Hz.
   assert.ok(steps >= 119 && steps <= 121, `72 Hz frames ran ${steps} substeps per second`);
 });
+
+test('resting mechanism leaves sleep and wake when driven again', () => {
+  const object = new THREE.Group();
+  object.position.set(0, 1, 0);
+  const physics = room([{ id: 'desk-water-bottle', shapes: [shape([.07, .2, .07])] }],
+    new Map([['desk-water-bottle', object]]));
+  const mechanism = physics.doorMechanism;
+  assert.equal(mechanism.body.allowSleep, true, 'a resting door leaf is allowed to sleep');
+  for (let i = 0; i < 72 * 3; i++) physics.tick(1 / 72);
+  assert.equal(mechanism.body.sleepState, SLEEPING, 'the undisturbed door leaf slept');
+  mechanism.step(1 / 72, { target: .4 });
+  assert.notEqual(mechanism.body.sleepState, SLEEPING, 'driving the leaf wakes it');
+});

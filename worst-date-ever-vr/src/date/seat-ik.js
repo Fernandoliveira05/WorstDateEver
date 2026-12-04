@@ -38,7 +38,9 @@ export function createSeatPose(THREE, actor, bones, { seatTop = cushionTop, floo
   const rotation = bone => bone.getWorldQuaternion(new THREE.Quaternion());
   function setRotation(bone, world) {
     bone.quaternion.copy(rotation(bone.parent).invert().multiply(world));
-    bone.updateWorldMatrix(true, true);
+    // The parent is current; only this bone's subtree needs refreshing. The
+    // old `true` re-walked the actor up to the venue root for every leg bone.
+    bone.updateWorldMatrix(false, true);
   }
   function aim(bone, endpoint, goal) {
     const origin = position(bone);
@@ -62,7 +64,7 @@ export function createSeatPose(THREE, actor, bones, { seatTop = cushionTop, floo
     const ankleHeights = legs.map(leg => THREE.MathUtils.clamp(position(leg.foot).y, .05, .115));
     const lowerBy = (hipY - (seatTop + .075)) * amount;
     actor.position.y -= lowerBy;
-    actor.updateWorldMatrix(true, true);
+    actor.updateWorldMatrix(false, true);
     for (const [index, { thigh, shin, foot, end, side }] of legs.entries()) {
       const hip = position(thigh), standingAnkle = position(foot), shinEnd = position(end);
       const upper = hip.distanceTo(position(shin)), lower = position(shin).distanceTo(shinEnd);

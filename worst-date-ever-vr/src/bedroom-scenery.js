@@ -2,6 +2,7 @@ import { candyAtmosphere } from './candies.mjs';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { selectNearestLights } from './render-budget.mjs';
+import { MIRROR_TEXTURE_SIZE, mirrorFacing, mirrorFrameDue, mirrorRenderInterval } from './mirror-budget.mjs';
 import { authoredWalkSpeed } from './walk-speed.mjs';
 import skyPalette from '../content/shared/sky.json' with { type: 'json' };
 
@@ -245,9 +246,17 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
     data.window.sky, data.window.fixtures, ...Object.keys(data.specials).filter(id => data.specials[id] === 'ShopGlass'),
     ...(mountainBatch ? [mountainBatch] : [])
   ].map(node));
+  // The mirror pass only needs the room and the big furniture. Tiny props and
+  // debris add draw calls to a 192x300 reflection barely anyone can resolve;
+  // they keep rendering in the main pass. Skinned meshes (avatar/hands) stay.
   const addReflectionLayer = object => {
     if (outside.has(object) || object.name.startsWith('street_') || object.name === 'Neighborhood meshes') return;
-    if (object.isMesh) object.layers.enable(27);
+    if (object.isMesh && !object.isPoints) {
+      const geometry = object.geometry;
+      if (!geometry?.boundingSphere) geometry?.computeBoundingSphere?.();
+      const radius = geometry?.boundingSphere?.radius ?? 1;
+      if (object.isSkinnedMesh || radius >= .06) object.layers.enable(27);
+    }
     for (const child of object.children) addReflectionLayer(child);
   };
   addReflectionLayer(root);
@@ -258,7 +267,8 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
     mirror.geometry.computeBoundingBox();
     const { min, max } = mirror.geometry.boundingBox;
     reflection = new Reflector(new THREE.PlaneGeometry(max.x - min.x, max.y - min.y),
-      { color: 0xd0d4da, textureWidth: 288, textureHeight: 448, clipBias: .003, multisample: 0 });
+      { color: 0xd0d4da, textureWidth: MIRROR_TEXTURE_SIZE.width,
+        textureHeight: MIRROR_TEXTURE_SIZE.height, clipBias: .003, multisample: 0 });
     reflection.position.set((min.x + max.x) / 2, (min.y + max.y) / 2, min.z - .001);
     reflection.rotation.y = Math.PI;
     mirror.add(reflection);
@@ -278,10 +288,21 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
       return reflected;
     };
     let lastFrame = -1, lastCamera;
+    const mirrorCameraPosition = new THREE.Vector3();
+    const mirrorViewDirection = new THREE.Vector3();
+    const mirrorWorldPosition = new THREE.Vector3();
     reflection.onBeforeRender = function (renderer, sceneGraph, camera) {
       // Reflector changes the active framebuffer and viewport. Keep that
       // nested render outside the headset's stereo render pass.
       if (renderer.xr.isPresenting || (frame === lastFrame && camera === lastCamera)) return;
+      camera.getWorldPosition(mirrorCameraPosition);
+      camera.getWorldDirection(mirrorViewDirection);
+      reflection.getWorldPosition(mirrorWorldPosition);
+      const distance = mirrorCameraPosition.distanceTo(mirrorWorldPosition);
+      if (distance > 9) return;
+      const facing = mirrorFacing(mirrorCameraPosition, mirrorViewDirection, mirrorWorldPosition);
+      const interval = mirrorRenderInterval({ distance, facing });
+      if (!mirrorFrameDue(frame, lastFrame, interval)) return;
       lastFrame = frame;
       lastCamera = camera;
       const { autoUpdate, needsUpdate } = renderer.shadowMap;

@@ -287,6 +287,14 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     prop.body.sleepSpeedLimit = .14;
     prop.body.sleepTimeLimit = .45;
+    // Cannon has no rolling resistance: a rubber ball in a drawer keeps
+    // spinning against its neighbours long after it looks still. A little
+    // angular/linear damping is the physical equivalent and lets the 20 balls
+    // settle; it is small enough not to change a throw or a bounce.
+    if (def.shapes?.some(shape => shape.sphere)) {
+      prop.body.angularDamping = Math.max(prop.body.angularDamping, .58);
+      prop.body.linearDamping = Math.max(prop.body.linearDamping, .30);
+    }
     props.set(def.id, prop);
     object.traverse(child => { if (child.isMesh) child.userData.prop = prop; });
     if (def.name === 'Teclado') {
@@ -426,7 +434,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const doorBase = doorObject.getWorldQuaternion(new THREE.Quaternion());
   const doorAxis = new THREE.Vector3(0, 1, 0);
   const doorBody = bodyAt(data.door, poseOf(doorObject), types.DYNAMIC);
-  doorBody.allowSleep = false;
+  // A resting mechanism may sleep with the rest of the room; push/drive and
+  // solver contacts wake it. Leaving eight mechanism leaves permanently awake
+  // was most of the "36-55 bodies awake" stress result.
+  doorBody.allowSleep = true;
+  doorBody.sleepSpeedLimit = .14;
+  doorBody.sleepTimeLimit = .5;
   doorBody.linearDamping = 0;
   doorBody.angularDamping = 0;
   const doorJoint = doorBody.userData.profile?.modules.MechanicalJoint ?? {
@@ -483,7 +496,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const object = node(def.id);
     const pose = poseOf(object);
     const body = bodyAt(def, pose, types.DYNAMIC);
-    body.allowSleep = false;
+    body.allowSleep = true;
+    body.sleepSpeedLimit = .14;
+    body.sleepTimeLimit = .5;
     body.linearDamping = 0;
     body.angularDamping = 0;
     return [def.id, { def, object, pose, body, mechanism: null, motion: 0, speed: 0, target: 0, driven: false, fired: false }];
@@ -533,7 +548,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const position = bounds ? bounds.max.map((hi, axis) => (hi + bounds.min[axis]) / 2) : [0, 0, 0];
       const body = bodyAt({ profileId: spec.id, shapes: [{ size, position, rotation: [0, 0, 0, 1], friction: .55, bounce: .03 }] }, pose, types.DYNAMIC);
       if (!body) continue;
-      body.allowSleep = false;
+      body.allowSleep = true;
+      body.sleepSpeedLimit = .14;
+      body.sleepTimeLimit = .5;
       body.linearDamping = 0;
       body.angularDamping = 0;
       const joint = body.userData.profile?.modules.MechanicalJoint ?? {
@@ -574,7 +591,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     drawerObject.updateWorldMatrix(true, true);
     const body = bodyAt({ profileId: spec.id, shapes: spec.shapes ?? [{ size: [1.10, .13, .46], position: [0, 0, -.25], rotation: [0, 0, 0, 1], friction: .6, bounce: .03 }] }, { position: spec.basePosition, rotation: spec.baseQuaternion }, types.DYNAMIC);
     if (body) {
-      body.allowSleep = false;
+      body.allowSleep = true;
+      body.sleepSpeedLimit = .14;
+      body.sleepTimeLimit = .5;
       body.linearDamping = 0;
       body.angularDamping = 0;
       const joint = body.userData.profile?.modules.MechanicalJoint ?? {
@@ -1381,21 +1400,52 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   // sleep time while a visibly rolling one keeps going. A ball wedged against
   // a wall can also keep spinning in place (cannon pumps the bouncy contacts
   // into spin); one that has not translated for three sleep times sleeps too.
+  // Displacement dwell: a body that jitters inside a 3 cm sphere for 1.6 s is
+  // resting even if cannon keeps pumping tiny contact velocities into it.
+  // Used for props and for the debris fragments that never go through the
+  // prop settle path.
+  const restDwell = new WeakMap();
+  function sleepWhenResting(body) {
+    if (!body || body.type !== types.DYNAMIC || !body.allowSleep) return;
+    if (body.sleepState === types.SLEEPING) { restDwell.delete(body); return; }
+    const now = body.position;
+    let state = restDwell.get(body);
+    if (!state) { restDwell.set(body, { x: now.x, y: now.y, z: now.z, time: 0 }); return; }
+    const moved = Math.hypot(now.x - state.x, now.y - state.y, now.z - state.z);
+    if (moved > .03) {
+      state.x = now.x; state.y = now.y; state.z = now.z; state.time = 0;
+    } else {
+      state.time += fixedStep;
+      if (state.time >= 1.6) body.sleep();
+    }
+  }
+
   function settleSleep() {
     for (const prop of props.values()) {
       const body = prop.body;
       if (!prop.active || prop.held || prop.pull || prop.soft ||
           body.type !== types.DYNAMIC || !body.allowSleep) continue;
       if (body.sleepState === types.SLEEPING) { settleAge.delete(prop.def.id); continue; }
-      const limit = (body.sleepSpeedLimit * .5) ** 2;
-      const age = settleAge.get(prop.def.id) ?? { rest: 0, still: 0 };
+      // Translation may use the full sleep limit; a ball rolling at up to
+      // 14 cm/s is still visually slow, and the three-sleep-time fallback then
+      // sleeps it even while it keeps spinning against a neighbour. Surface
+      // spin stays at half the limit so a visibly rolling ball keeps going.
+      const limit = body.sleepSpeedLimit ** 2;
+      const spinLimit = (body.sleepSpeedLimit * .5) ** 2;
+      const age = settleAge.get(prop.def.id) ?? { rest: 0, still: 0, dwell: 0, x: body.position.x, y: body.position.y, z: body.position.z };
       const still = body.velocity.lengthSquared() < limit;
       const spin = body.angularVelocity.lengthSquared() * body.boundingRadius ** 2;
-      age.rest = still && spin < limit ? age.rest + fixedStep : 0;
+      age.rest = still && spin < spinLimit ? age.rest + fixedStep : 0;
       age.still = still ? age.still + fixedStep : 0;
-      if (age.rest >= body.sleepTimeLimit || age.still >= body.sleepTimeLimit * 3) body.sleep();
+      const moved = Math.hypot(body.position.x - age.x, body.position.y - age.y, body.position.z - age.z);
+      if (moved > .03) {
+        age.x = body.position.x; age.y = body.position.y; age.z = body.position.z; age.dwell = 0;
+      } else age.dwell += fixedStep;
+      if (age.rest >= body.sleepTimeLimit || age.still >= body.sleepTimeLimit * 3 ||
+          age.dwell >= 1.6) body.sleep();
       else settleAge.set(prop.def.id, age);
     }
+    for (const fragment of fragments) sleepWhenResting(fragment.body);
     // A soft garment freezes once every part settles, until the player grabs
     // it. The bend/drape torque keeps the edges from reaching cannon's own
     // sleep state, so the whole group is slept together here.

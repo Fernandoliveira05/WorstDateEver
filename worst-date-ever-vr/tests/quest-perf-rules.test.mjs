@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import {
   HOLD_LAYER, MAX_TEXTURE_SIZE, cappedSize, collectTextures, lightFreeChunks, textureSize, warmVenue
 } from '../src/date/venue-warmup.mjs';
-import { BEDROOM_LIGHT_CAPS, MIRROR_LAYER, createLightBudget, lightKind, planLightBudget } from '../src/light-budget.mjs';
+import { BEDROOM_LIGHT_CAPS, MIRROR_LAYER, createLightBudget, lightKind, planLightBudget, venueLightCaps } from '../src/light-budget.mjs';
 import { shareSkeletons } from '../src/date/skeleton-share.mjs';
 import { BUDGETS, checkBudget } from '../tools/perf/budgets.mjs';
 
@@ -54,17 +54,24 @@ test('the coordinator holds the fade at black until the warm-up resolves', () =>
 function fakeRenderer({ readyAfter = 2 } = {}) {
   const programs = [];
   const calls = { compile: [], init: [], firstUse: 0 };
-  return {
+  const renderer = {
     calls,
+    debug: { checkShaderErrors: true },
+    shaderChecks: [],
     capabilities: { getMaxAnisotropy: () => 8 },
     info: { programs },
     initTexture(texture) { calls.init.push(texture); },
     compile(chunk, camera, scene) {
       calls.compile.push({ chunk, mask: camera.layers.mask, scene });
       let polls = 0;
-      programs.push({ isReady: () => ++polls >= readyAfter, getUniforms() { calls.firstUse++; }, getAttributes() {} });
+      programs.push({
+        isReady: () => ++polls >= readyAfter,
+        getUniforms() { calls.firstUse++; renderer.shaderChecks.push(renderer.debug.checkShaderErrors); },
+        getAttributes() {}
+      });
     }
   };
+  return renderer;
 }
 
 test('warmVenue compiles with the real layers, renders only the fade meanwhile, then restores the camera', async () => {
@@ -91,6 +98,9 @@ test('warmVenue compiles with the real layers, renders only the fade meanwhile, 
   assert.deepEqual(renderer.calls.init, [texture]);
   assert.equal(result.compiled, true);
   assert.equal(renderer.calls.firstUse, renderer.info.programs.length, 'every program ran its first use during the hold');
+  assert.ok(renderer.shaderChecks.length > 0 && renderer.shaderChecks.every(value => value === false),
+    'first use does not fetch driver info logs on the transition frame');
+  assert.equal(renderer.debug.checkShaderErrors, true, 'debug logging is restored afterwards');
 });
 
 test('warmVenue gives up after its timeout and still restores the camera', async () => {
@@ -184,6 +194,30 @@ test('night renders at most 5 per-fragment lights and no unshadowed spot', () =>
   assert.equal(night.counts.SpotLight ?? 0, 0, 'street lamps are emissive only');
   assert.equal(night.counts.PointLight, BEDROOM_LIGHT_CAPS.PointLight);
   assert.ok(BUDGETS.night.lights <= 5);
+});
+
+test('a date renders at most two local lights on top of the two directional fills', () => {
+  for (const id of ['sushi', 'bistro', 'picnic']) {
+    const caps = venueLightCaps(id);
+    const total = Object.values(caps).reduce((sum, count) => sum + count, 0);
+    assert.equal(total, 2, `${id}: ${total} local lights`);
+    assert.equal(caps.SpotLight, 0, `${id}: no spot light survives the budget`);
+  }
+  const bar = venueLightCaps('bar');
+  assert.equal(bar.PointLight + bar.SpotLight, 2, 'bar keeps its table spot plus one point');
+  assert.equal(bar.SpotLight, 1);
+
+  const points = [0, 1, 2, 3].map(z => {
+    const light = new THREE.PointLight(0xffffff, 1);
+    light.position.set(0, 1, z);
+    return light;
+  });
+  const spot = new THREE.SpotLight(0xffffff, 2);
+  spot.position.set(0, 2, 1);
+  const barPlan = planLightBudget([...points, spot], { x: 0, y: 1, z: 0 }, bar);
+  assert.ok(barPlan.keep.has(spot), 'the authored table spot survives');
+  assert.equal([...barPlan.keep].filter(light => light.isPointLight).length, 1);
+  assert.equal(barPlan.drop.length, points.length - 1);
 });
 
 test('the light budget prefers influential lights with hysteresis', () => {

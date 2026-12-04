@@ -39,7 +39,10 @@ import menuCatalog from '../../content/shared/menu-items.json' with { type: 'jso
 import { seededRandom } from './event-core.mjs';
 import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mjs';
 import { shareSkeletons } from './skeleton-share.mjs';
-import { selectNearestLights } from '../render-budget.mjs';
+import { shareIdenticalMaterials } from '../bedroom-batching.mjs';
+import { prewarmAudioContext } from '../audio-warmup.mjs';
+import { mergeCharacterSkins, tintRegionColors } from './character-merge.mjs';
+import { planLightBudget, venueLightCaps } from '../light-budget.mjs';
 import { EAT, EDIBLE_PROPS, createCrumbBurst, createMouthTimer, medianColor, mouthPoint } from '../food-eating.js';
 import { loadCantina } from './cantina.js';
 import {
@@ -52,6 +55,12 @@ import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene
 import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
+
+// First AudioContext construction is 60-80 ms in Chromium and both the music
+// and ambience contexts are created during the date entry. Warm the backend
+// while the loading screen is up instead (audio-warmup.mjs).
+if (typeof globalThis !== 'undefined' && typeof setTimeout === 'function')
+  setTimeout(() => prewarmAudioContext(), 0);
 
 const hudFont = '"WDE DM Sans", "Avenir Next", Arial, sans-serif';
 let hudFontReady;
@@ -279,7 +288,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   if (!picnic && venue.id === 'bistro') {
     if (bistroScene) {
-      // At most three point lights survive selectNearestLights; the rest of
+      // At most two point lights survive the date light budget; the rest of
       // the room is carried by the emissive lamp shades baked into the GLB.
       for (const spec of bistroScene.layout.lights) {
         const fill = new THREE.PointLight(spec.color, spec.intensity, spec.distance, 2);
@@ -1230,14 +1239,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // until the lip-sync engine writes params. The three modelled-face
     // characters skip it so they never get a second face drawn over theirs.
     const characterKey = characterNames[index] ?? visitorModel;
+    // One Skeleton per bone set instead of one per piece (skeleton-share.mjs),
+    // then one skinned draw call per character with the material colours baked
+    // into the vertices (character-merge.mjs). The face rig addresses the head
+    // skin by region instead of by material name.
+    shareSkeletons(scene);
+    mergeCharacterSkins(THREE, scene, { name: `${characterKey} merged` });
     const face = modelledFaces.has(characterKey) ? createModelledFace() : createFaceRig(THREE, scene, {
       persona: characterKey.toLowerCase()
     });
     face.set(NEUTRAL_FACE_PARAMS);
-    // One Skeleton per bone set instead of one per piece (skeleton-share.mjs).
-    shareSkeletons(scene);
     return { actor, mixer, clips, bones, face, isWaiter: index === 5, seatPose: createSeatPose(THREE, actor, bones, seat),
       walkSpeed: authoredWalkSpeed(characterKey),
+      // Date and waiter every frame; extras at 30 Hz to halve mixer + seat IK.
+      animationInterval: index === 0 || index === 5 ? 0 : 1 / 30,
       animation: createNpcAnimation(THREE, actor, bones) };
   };
   const actors = [];
@@ -1603,6 +1618,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let lastQteTimerDrawn = -1;
   let lastQteSecond = 5;
   let qteMaterials;
+  let qteRegionColors;
   let lastWorldTint = -1;
   const grayTint = new THREE.Color();
   let lastCaption, lastGesture, lastSpoken;
@@ -1632,16 +1648,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   updateCandyLighting();
 
-  // Venue flavour lights are mostly decoration. Every visible PointLight is
-  // evaluated by every lit fragment, so keep only the few nearest the table;
-  // the unlit bulb meshes still read as glowing fixtures.
-  const pointLights = [];
-  lights.traverse(node => { if (node.isPointLight) pointLights.push(node); });
+  // Venue flavour lights are mostly decoration. Every visible local light is
+  // evaluated by every lit fragment, so keep only the written budget around the
+  // table (light-budget.mjs); the unlit bulbs and neon tubes stay emissive.
+  const localLights = [];
+  lights.traverse(node => { if (node.isPointLight || node.isSpotLight) localLights.push(node); });
   const lightAnchor = bistroScene ? new THREE.Vector3(-4.02, .95, 1.28)
     : picnic ? new THREE.Vector3(0, .7, -.2)
     : new THREE.Vector3(layout.tables[0][0], .95, layout.tables[0][2]);
-  const keptLights = new Set(selectNearestLights(pointLights, lightAnchor, 3));
-  for (const point of pointLights) if (!keptLights.has(point)) point.visible = false;
+  const lightPlan = planLightBudget(localLights, lightAnchor, venueLightCaps(venue.id));
+  for (const local of lightPlan.drop) local.visible = false;
 
   // The room shell and furniture never animate, so collapse their small
   // per-material draw calls and stop recomputing their matrices every frame.
@@ -1651,9 +1667,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const parkWind = picnicPark?.wind ?? null;
   await breathe();
   if (batchStaticScenery) {
-    // Park foliage sways in its vertex shader, so it merges like any other
-    // static scenery and costs one batch per wind material instead of 50
-    // per-pivot draw calls.
+    // GLB imports clone a material per primitive, so two identical lamp shades
+    // still took two draws. Dedupe first, then batch: the two parks' 50 foliage
+    // pivots and the repeated tableware collapse into one draw per material.
+    shareIdenticalMaterials(architecture);
+    shareIdenticalMaterials(furnishings);
     batchStaticMeshes(THREE, architecture, { min: 4 });
     batchStaticMeshes(THREE, furnishings, { min: 4 });
   }
@@ -1666,17 +1684,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     lastWorldTint = amount;
     if (!qteMaterials) {
       qteMaterials = new Map();
+      qteRegionColors = new Map();
       for (const root of [architecture, furnishings, tableProps, people]) root.traverse(item => {
         if (!item.isMesh) return;
+        // Merged characters carry their palette in COLOR_0, not in the (white)
+        // material, so the region attribute is what the tint must darken.
+        if (item.userData?.mergedCharacter && item.geometry?.attributes?.color)
+          qteRegionColors.set(item, item.geometry.attributes.color.array.slice());
         for (const material of Array.isArray(item.material) ? item.material : [item.material])
           if (material?.color && !qteMaterials.has(material)) qteMaterials.set(material, material.color.clone());
       });
     }
+    const tint = amount * (settings?.desaturate ?? .48);
     for (const [material, original] of qteMaterials) {
       const luminance = original.r * .2126 + original.g * .7152 + original.b * .0722;
-      material.color.copy(original).lerp(grayTint.setRGB(luminance, luminance, luminance),
-        amount * (settings?.desaturate ?? .48));
+      material.color.copy(original).lerp(grayTint.setRGB(luminance, luminance, luminance), tint);
     }
+    for (const [mesh, original] of qteRegionColors) tintRegionColors(mesh, original, tint);
   }
   function resetProp(prop) {
     if (prop.owner || prop.broken) return;
@@ -2487,31 +2511,54 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     failureScreen.update(view);
   }
 
+  // Reused between actors inside a tick: the pedestrian stepper only reads it.
+  const occupiedScratch = [];
+
   function updateActor(character, route, amount, walk, sitting, dt, yaw) {
     const { actor, mixer, clips, seatPose, animation } = character;
+    if (!actor.visible) {
+      character.placed = false;
+      return;
+    }
     if (!character.placed && !character.referenceFrozen) {
       character.referenceX = actor.position.x;
       character.referenceZ = actor.position.z;
       character.referenceYaw = actor.rotation.y;
     }
-    animation.reset();
-    seatPose.reset();
-    const lengths = route.slice(0, -1).map((point, i) => Math.hypot(point[0] - route[i + 1][0], point[2] - route[i + 1][2]));
-    let distance = THREE.MathUtils.clamp(amount, 0, 1) * lengths.reduce((sum, length) => sum + length, 0);
+    // Walk the route segments in place: the old slice/map/reduce allocated
+    // four arrays per character per frame.
+    let totalLength = 0;
+    const segments = Math.max(0, route.length - 1);
+    for (let i = 0; i < segments; i++) totalLength += Math.hypot(
+      route[i][0] - route[i + 1][0], route[i][2] - route[i + 1][2]);
+    let distance = THREE.MathUtils.clamp(amount, 0, 1) * totalLength;
     let part = 0;
-    while (part < lengths.length - 1 && distance > lengths[part]) distance -= lengths[part++];
+    while (part < segments - 1) {
+      const length = Math.hypot(route[part][0] - route[part + 1][0],
+        route[part][2] - route[part + 1][2]);
+      if (distance <= length) break;
+      distance -= length;
+      part++;
+    }
     const from = route[part], to = route[part + 1] ?? from;
-    const blend = lengths[part] ? distance / lengths[part] : 0;
+    const segmentLength = segments ? Math.hypot(from[0] - to[0], from[2] - to[2]) : 0;
+    const blend = segmentLength ? distance / segmentLength : 0;
     const goalX = THREE.MathUtils.lerp(from[0], to[0], blend);
     const goalZ = THREE.MathUtils.lerp(from[2], to[2], blend);
     const frozen = character.referenceFrozen === true;
     const x = character.referenceX ?? actor.position.x;
     const z = character.referenceZ ?? actor.position.z;
-    const occupied = movingActors.filter(other => other !== character && other.placed && other.actor.visible)
-      .map(other => other.actor.position);
-    const [nextX, nextZ] = frozen ? [x, z] : character.placed && route.length > 1 ?
-      npcStep(x, z, goalX, goalZ, (character.isWaiter ? 1.67 : 2.45) * dt, npcSolids, occupied) : [goalX, goalZ];
-    character.navigation = { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: 2.45 * dt, frozen };
+    occupiedScratch.length = 0;
+    for (const other of movingActors) {
+      if (other !== character && other.placed && other.actor.visible)
+        occupiedScratch.push(other.actor.position);
+    }
+    const next = frozen || !(character.placed && route.length > 1) ? null :
+      npcStep(x, z, goalX, goalZ, (character.isWaiter ? 1.67 : 2.45) * dt, npcSolids, occupiedScratch);
+    const nextX = next ? next[0] : goalX;
+    const nextZ = next ? next[1] : goalZ;
+    (character.navigation ??= Object.create(null));
+    Object.assign(character.navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: 2.45 * dt, frozen });
     if (!frozen) {
       character.referenceX = nextX;
       character.referenceZ = nextZ;
@@ -2546,8 +2593,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     if (moving && clip) clip.setEffectiveTimeScale(
       walkTimeScale(displacement / Math.max(.01, dt), character.walkSpeed));
-    mixer.update(dt);
-    if (sitting > 0) seatPose.apply(sitting);
+    // The date and the waiter must stay smooth; background NPCs animate at
+    // 30 Hz (the headset runs at 72 Hz, so every other frame is invisible).
+    // The skip also skips the seat IK pass, which was the most expensive part
+    // of the tick for the four seated extras.
+    character.animationClock = (character.animationClock ?? 0) + dt;
+    const interval = character.animationInterval ?? 0;
+    if (!interval || character.animationClock >= interval) {
+      animation.reset();
+      seatPose.reset();
+      mixer.update(character.animationClock);
+      if (sitting > 0) seatPose.apply(sitting);
+      character.animationClock = 0;
+    }
   }
 
   function poseWaiter(server, state, time) {
@@ -3218,6 +3276,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         }
       });
       for (const [material, original] of qteMaterials ?? []) material.color.copy(original);
+      for (const [mesh, original] of qteRegionColors ?? []) tintRegionColors(mesh, original, 0);
       for (const { actor, mixer } of [...actors, eventVisitor]) {
         mixer.stopAllAction();
         mixer.uncacheRoot(actor.children[0]);
