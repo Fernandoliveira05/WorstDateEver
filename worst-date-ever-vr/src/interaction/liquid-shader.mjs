@@ -32,6 +32,8 @@ export function createLiquidSurface(THREE, profile) {
   const segments = 24;
   const group = new THREE.Group();
   group.position.fromArray(profile.center);
+  // Most vessels are upright; a few are authored leaning (see the audit tool).
+  if (profile.rotation?.length === 4) group.quaternion.fromArray(profile.rotation);
   const hull = new THREE.Mesh(new THREE.LatheGeometry([
     new THREE.Vector2(0, rings[0][0]), ...rings.map(([y, r]) => new THREE.Vector2(r, y))
   ], segments), material);
@@ -40,7 +42,11 @@ export function createLiquidSurface(THREE, profile) {
   hull.renderOrder = 1;
   group.add(hull);
 
-  const positions = new THREE.BufferAttribute(new Float32Array((rings.length - 1) * segments * 18), 3);
+  // Each band has three edges per segment, so a clipped loop can have up to
+  // 3 × segments cut points and 3 × segments − 2 fan triangles.  Size the cap
+  // for that worst case; the previous 2 × segments triangles truncated the cap
+  // on a tilted shoulder.
+  const positions = new THREE.BufferAttribute(new Float32Array((rings.length - 1) * segments * 27), 3);
   positions.setUsage(THREE.DynamicDrawUsage);
   const capGeometry = new THREE.BufferGeometry().setAttribute('position', positions);
   const cap = new THREE.Mesh(capGeometry, new THREE.MeshBasicMaterial({

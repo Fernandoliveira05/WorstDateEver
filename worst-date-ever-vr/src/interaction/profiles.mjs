@@ -358,6 +358,10 @@ function composeLiquid(entry) {
     slosh: liquid.slosh !== false,
     interior: Array.isArray(liquid.interior) ? clone(liquid.interior) : null,
     center: Array.isArray(liquid.center) ? clone(liquid.center) : [0, 0, 0],
+    // Optional quaternion for vessels authored leaning in their own mesh (the
+    // boteco 600 ml bottle).  The rings are still a lathe around local +Y.
+    rotation: Array.isArray(liquid.rotation) && liquid.rotation.length === 4
+      ? clone(liquid.rotation) : null,
     color: liquid.color,
     flowLps: liquid.flowLps,
     openingCover: Array.isArray(liquid.openingCover) ? clone(liquid.openingCover) : liquid.openingCover,

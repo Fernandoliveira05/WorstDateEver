@@ -1847,3 +1847,49 @@ de layout visível.
 ### Verificação
 
 `npm test` 692/692, `npm run build`, `npm run qa:game` 8/8.
+
+## Líquido contido nos recipientes
+
+Depois que os cascos de vidro ficaram translúcidos (`8fca70c`, `268cebc`,
+`e6e083f`, `7b318be`), qualquer anel `interior` mais largo que a parede interna
+real passou a aparecer atravessando o vidro/cerâmica. O problema era maior no
+fundo (anéis começando abaixo do piso interno), no ombro/gargalo das garrafas e
+em recipientes não circulares; a garrafa de 600 ml do boteco ainda estava
+deitada ~11,6° na malha, mas o líquido era um lathe vertical.
+
+### O que mudou
+
+- **Auditoria de todos os 40 `LiquidContainer`** em
+  `tools/liquid-audit/audit.mjs`. O GLB (ou o lathe procedural do quarto) é
+  carregado no Node com `GLTFLoader` + `MeshoptDecoder`, no mesmo frame local
+  que o runtime usa. Fatias horizontais viram contornos fechados; o raio interno
+  é a **menor** distância da borda ao eixo (conservador para copos quadrados,
+  canecas ovais e jarras com bico). O piso interno sai da primeira superfície
+  horizontal acima da base; copos de vinho começam na boca da taça, não no pé.
+- **Ajuste dos anéis** com recuo de `max(1,5 mm, 4% do raio)`, primeiro anel a
+  ~1 mm do piso, 4–10 anéis e refinamento só onde a corda entre dois anéis
+  cruzaria a parede. O `fillL` só cai quando o volume ajustado é menor que o
+  volume inicial: `sake-flask` (legado) 0,26 → 0,083 L, `bar-bottle` 0,45 →
+  0,390 L, `flower-vase` 0,20 → 0,191 L e `cantina-flower-vase` 0,20 → 0,183 L.
+  `capacityL` não mudou.
+- **Garrafa inclinada**: `LiquidContainer.rotation` (quaternion opcional) gira o
+  grupo do líquido junto com a garrafa; `liquid-runtime` leva a normal da
+  gravidade e o bico para o frame do grupo antes de cortar o lathe.
+- **Tampa do corte**: o buffer agora é dimensionado para o pior caso
+  (3 × segmentos pontos de corte por faixa). A tampa continua sendo construída
+  apenas pelos anéis recortados do casco, com o mesmo plano do shader.
+
+### Verificação
+
+`tests/liquid-containment.test.mjs` reconstrói o casco de 24 segmentos e a tampa
+recortada e amostra 0/30/60/90° × 25/50/90% × 8 azimutes contra a parede medida
+no fixture `tests/fixtures/liquid-containers.json`. Antes → depois (pior
+penetração, mm): `cantina-flower-vase` 50,93 → 0; `sushi-ramen` 43,60 → 0;
+`wde_78` 39,08 → 0; `flower-vase` 33,80 → 0; `sushi-teapot` 31,60 → 0;
+`boteco-beer-bottle` 24,48 → 0; `wine-glass` 28,75 → 0; `bar-bottle` 19,99 → 0.
+Tabela completa em `tools/liquid-audit/report.mjs`. Evidência (12 imagens,
+vertical e 60°, close-up) em
+`docs/evidence/interaction-framework/liquids/containment/`.
+
+`npm test` 738/738, `npm run build -- --outDir dist-liq2` e `npm run qa:game`
+8/8.

@@ -1,0 +1,195 @@
+#!/usr/bin/env node
+// Close-up evidence for the six vessels with the worst measured penetration
+// before the containment fix: upright and tilted 60°, from ~30 cm.
+//
+// Usage:
+//   npx vite build --outDir dist-liq2
+//   WDE_QA_DIST=dist-liq2 node tools/game-qa/liquid-containment.mjs
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { freePort, withGame } from './lib/harness.mjs';
+import { installPageApi } from './lib/page-api.mjs';
+import { launchChromium, openPage, serveDist, sleep } from '../perf/cdp-session.mjs';
+
+const ROOT = new URL('../../', import.meta.url).pathname;
+const DIST = process.env.WDE_QA_DIST || join(ROOT, 'dist-liq2');
+const EVIDENCE = join(ROOT, 'docs/evidence/interaction-framework/liquids/containment');
+const saved = [];
+
+async function save(buffer, name) {
+  await mkdir(EVIDENCE, { recursive: true });
+  const file = join(EVIDENCE, `${name}.png`);
+  await writeFile(file, buffer);
+  saved.push(file);
+  return file;
+}
+
+async function saveFrames(evaluate, name) {
+  const frames = await evaluate('window.__qa.frames.splice(0)');
+  if (!frames.length) throw new Error('no frame for ' + name);
+  return save(Buffer.from(frames[0], 'base64'), name);
+}
+
+async function captureBedroom() {
+  await withGame(async ({ evaluate }) => {
+    await evaluate(installPageApi);
+    await evaluate(String.raw`(() => {
+      const q = window.__qa;
+      const THREE = q.THREE;
+      const deg = THREE.MathUtils.degToRad;
+      const stage = new THREE.Vector3(.15, 1.25, .55);
+      window.__cq = {
+        stage,
+        prepare(id) {
+          const prop = q.prop(id);
+          if (!prop) return { error: 'unknown prop ' + id };
+          if (q.physics.hand.has('mouse')) q.physics.release('mouse', false, 'input');
+          q.place(prop, stage.clone());
+          q.tick(2);
+          return { grabbed: q.grabMouse('mouse', prop) };
+        },
+        hold(tiltDeg, frames = 90) {
+          const orientation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), deg(tiltDeg));
+          for (let i = 0; i < frames; i++) {
+            q.aimMouse('mouse', stage.clone(), orientation);
+            q.tick(1);
+          }
+        },
+        capture() {
+          const prop = q.prop('wde_78');
+          const surface = q.liquidSurface(prop);
+          const water = surface
+            ? surface.center.clone().addScaledVector(surface.normal, surface.offset)
+            : new THREE.Vector3().copy(prop.body.position);
+          const eye = water.clone().add(new THREE.Vector3(.28, .14, .06));
+          q.capture(eye, water, {});
+        }
+      };
+    })()`);
+    const prepared = await evaluate('window.__cq.prepare("wde_78")');
+    if (!prepared?.grabbed) throw new Error('mug was not grabbed');
+    for (const [label, tilt] of [['upright', 0], ['60', 60]]) {
+      await evaluate(`window.__cq.hold(${tilt}, 100)`);
+      await evaluate('window.__cq.capture()');
+      await saveFrames(evaluate, `mug-wde_78-${label}`);
+    }
+  });
+}
+
+async function withVenue(venue, run) {
+  const httpPort = await freePort();
+  const cdpPort = await freePort();
+  const server = await serveDist(DIST, httpPort);
+  const browser = await launchChromium(cdpPort, { gpu: 'swiftshader', width: 1280, height: 720 });
+  let page;
+  try {
+    page = await openPage(cdpPort, `${server.url}?perf&venue=${venue}`, {
+      onLog: text => { if (/^EXCEPTION /.test(text)) console.error(text); }
+    });
+    await page.waitFor('document.readyState !== "loading"', 30000, 'page load');
+    await page.waitFor('Boolean(window.__wde?.date?.active?.())', 180000, 'venue active');
+    await page.waitFor('!window.__wde.date.starting()', 60000, 'date entry fade');
+    await sleep(160);
+    await page.evaluate('window.__wde.menu.close()');
+    await page.evaluate('window.__wde.scene.pause()');
+    await page.evaluate('window.__wde.scene.camera.layers.mask = 1');
+    await run({ evaluate: page.evaluate.bind(page), page });
+  } finally {
+    try { await page?.close(); } catch { /* already gone */ }
+    browser.close();
+    server.close();
+    await sleep(80);
+  }
+}
+
+async function captureObject({ evaluate, page }, objectName, label, side = [.28, .13, .06]) {
+  await evaluate(String.raw`(() => {
+    const THREE = window.AFRAME.THREE;
+    const wde = window.__wde;
+    const stage = wde.date.active();
+    const deg = THREE.MathUtils.degToRad;
+    let object = null;
+    stage.group.traverse(candidate => {
+      if (!object && candidate.name === ${JSON.stringify(objectName)} &&
+          candidate.type === 'Group' && candidate.position.y > .5) object = candidate;
+    });
+    if (!object) { window.__vq = null; return; }
+    let surfaceMaterial = null, surfaceMesh = null;
+    object.traverse(mesh => {
+      if (surfaceMaterial || !mesh.isMesh) return;
+      const material = mesh.material;
+      const source = material && material.onBeforeCompile && material.onBeforeCompile.toString();
+      if (source && source.includes('liquidCenter')) { surfaceMaterial = material; surfaceMesh = mesh; }
+    });
+    const centre = object.getWorldPosition(new THREE.Vector3());
+    const stagePoint = centre.clone().add(new THREE.Vector3(0, .18, 0));
+    const view = { ...wde.date.getView(), worldDelta: 1 / 72, time: 2 };
+    const ray = new THREE.Raycaster(centre.clone().add(new THREE.Vector3(0, 0, .4)),
+      new THREE.Vector3(0, 0, -1));
+    const camera = wde.scene.camera;
+    window.__vq = {
+      object, centre, stagePoint, view, ray, camera, surfaceMaterial, surfaceMesh,
+      side: new THREE.Vector3(${side[0]}, ${side[1]}, ${side[2]}),
+      grab() {
+        return stage.grabNear('mouse', centre.clone(), new THREE.Quaternion(),
+          ray.ray.origin.clone(), undefined, .07);
+      },
+      tick(frames, tiltDeg) {
+        const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), deg(tiltDeg));
+        for (let i = 0; i < frames; i++) {
+          stage.move('mouse', ray, tilt, stagePoint.clone());
+          stage.tick(1 / 72, this.view);
+          this.view.time += 1 / 72;
+        }
+      },
+      surface() {
+        if (!this.surfaceMaterial) return null;
+        const shader = { uniforms: {}, vertexShader: '#include <begin_vertex>', fragmentShader: '#include <color_fragment>' };
+        this.surfaceMaterial.onBeforeCompile(shader);
+        return {
+          center: shader.uniforms.liquidCenter.value.clone(),
+          normal: shader.uniforms.liquidNormal.value.clone(),
+          offset: shader.uniforms.liquidOffset.value
+        };
+      },
+      capture() {
+        const surface = this.surface();
+        const water = surface
+          ? surface.center.clone().addScaledVector(surface.normal, surface.offset)
+          : this.stagePoint.clone();
+        const eye = water.clone().add(this.side);
+        camera.position.copy(camera.parent.worldToLocal(eye.clone()));
+        camera.updateMatrixWorld(true);
+        camera.lookAt(water);
+        camera.updateMatrixWorld(true);
+        wde.scene.renderer.render(wde.scene.object3D, camera);
+      }
+    };
+  })()`);
+  if (!(await evaluate('Boolean(window.__vq)'))) throw new Error(`${label}: object not found`);
+  await evaluate('window.__vq.grab()');
+  for (const [angle, tilt] of [['upright', 0], ['60', 60]]) {
+    await evaluate(`window.__vq.tick(120, ${tilt})`);
+    await evaluate('window.__vq.capture()');
+    await page.screenshot(); // flush the frozen frame to the canvas
+    await save(await page.screenshot(), `${label}-${angle}`);
+  }
+  await evaluate('window.__wde.date.active().release("mouse", false)');
+}
+
+const only = process.argv[2] ? new Set(process.argv[2].split(',')) : null;
+const wanted = name => !only || only.has(name);
+if (wanted('bedroom')) await captureBedroom();
+if (wanted('sushi')) await withVenue('sushi', async context => {
+  await captureObject(context, 'sushi-ramen', 'ramen', [.28, .13, .06]);
+  await captureObject(context, 'flower-vase', 'flower-vase-sushi', [.26, .13, .05]);
+  await captureObject(context, 'sake-flask', 'teapot-sushi', [.28, .13, .05]);
+});
+if (wanted('bistro')) await withVenue('bistro', async context => {
+  await captureObject(context, 'cantina-flower-vase', 'flower-vase-cantina', [.26, .13, .05]);
+});
+if (wanted('bar')) await withVenue('bar', async context => {
+  await captureObject(context, 'bar-bottle', 'beer-bottle', [.28, .13, .05]);
+});
+
+console.log(JSON.stringify({ saved }, null, 2));

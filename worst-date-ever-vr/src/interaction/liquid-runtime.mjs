@@ -45,6 +45,8 @@ export function createLiquidRuntime(THREE, root, props, events) {
     const state = { fillL: profile.fillL };
     prop.liquid = state;
     vessels.push({ prop, profile, surface, model, state, slosh: createSlosh(),
+      surfaceQuaternion: surface.group.quaternion.clone(),
+      surfaceInverse: surface.group.quaternion.clone().invert(),
       normal: new THREE.Vector3(), lastNormal: new THREE.Vector3(),
       center: new THREE.Vector3(), rotation: new THREE.Quaternion(),
       velocity: new THREE.Vector3().copy(prop.body.velocity), angle: new THREE.Vector3(0, 1, 0),
@@ -128,7 +130,8 @@ export function createLiquidRuntime(THREE, root, props, events) {
       const dt = Math.min(.05, delta);
       if (!(dt > 0)) return;
       for (const vessel of vessels) {
-        const { prop, model, profile, state, rotation, center, normal, surface } = vessel;
+        const { prop, model, profile, state, rotation, center, normal, surface,
+          surfaceQuaternion, surfaceInverse } = vessel;
         vessel.time += dt;
         if (!prop.active) {
           spill(vessel, state.fillL + vessel.carry, prop.object.getWorldPosition(center));
@@ -142,8 +145,8 @@ export function createLiquidRuntime(THREE, root, props, events) {
         prop.object.localToWorld(center.copy(surface.group.position));
         prop.object.getWorldQuaternion(rotation);
         inverse.copy(rotation).invert();
-        vessel.angle.set(0, 1, 0).applyQuaternion(rotation);
-        offset.set(0, model.rim[0], 0).applyQuaternion(rotation);
+        vessel.angle.set(0, 1, 0).applyQuaternion(surfaceQuaternion).applyQuaternion(rotation);
+        offset.set(0, model.rim[0], 0).applyQuaternion(surfaceQuaternion).applyQuaternion(rotation);
         vessel.opening.copy(center).add(offset);
         surface.group.visible = state.fillL > 0;
         if (state.fillL <= 0) {
@@ -156,7 +159,7 @@ export function createLiquidRuntime(THREE, root, props, events) {
         const agitation = profile.slosh ? vessel.slosh.step(offset.toArray(), dt) : 0;
         const [sx, sz] = vessel.slosh.slope;
         worldNormal.set(-sx, 1, -sz).normalize();
-        normal.copy(worldNormal).applyQuaternion(inverse);
+        normal.copy(worldNormal).applyQuaternion(inverse).applyQuaternion(surfaceInverse);
         const coefficients = normal.toArray();
         const moved = vessel.lastNormal.distanceToSquared(normal) > 1e-8;
         const section = model.section(coefficients);
@@ -164,7 +167,7 @@ export function createLiquidRuntime(THREE, root, props, events) {
         vessel.lastNormal.copy(normal);
         vessel.lastVolume = state.fillL;
         const rim = rimOutlet(model.rim, coefficients);
-        outlet.fromArray(rim).applyQuaternion(rotation).add(center);
+        outlet.fromArray(rim).applyQuaternion(surfaceQuaternion).applyQuaternion(rotation).add(center);
         const drinkable = state.drinkable ?? profile.drinkable;
         const flow = liquidFlow({ ...profile, drinkable }, state.fillL, vessel.height, coefficients, rim, {
           delta: dt, up: vessel.angle.y, mouthDistance: mouth?.distanceTo(outlet)

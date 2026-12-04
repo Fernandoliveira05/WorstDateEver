@@ -182,3 +182,14 @@ test('every glass-material LiquidContainer names a see-through shell', async () 
     assert.ok(Number.isFinite(liquid.shellOpacity) && liquid.shellOpacity >= .22 && liquid.shellOpacity <= .6, id);
   }
 });
+
+test('a leaning vessel keeps the liquid rings in its own frame', async () => {
+  const THREE = await import('three');
+  const { createLiquidSurface } = await import('../src/interaction/liquid-shader.mjs');
+  const rotation = [0, 0, .0998334, .9950042]; // 11.5° about Z
+  const surface = createLiquidSurface(THREE, {
+    interior: [[-.1, .03], [.1, .03]], center: [.02, 0, -.01], rotation
+  });
+  assert.deepEqual(surface.group.position.toArray(), [.02, 0, -.01]);
+  for (let i = 0; i < 4; i++) assert.ok(Math.abs(surface.group.quaternion.toArray()[i] - rotation[i]) < 1e-6);
+});
