@@ -1893,3 +1893,86 @@ vertical e 60°, close-up) em
 
 `npm test` 738/738, `npm run build -- --outDir dist-liq2` e `npm run qa:game`
 8/8.
+
+## Quarto e noite — rodada 2 (matrizes estáticas + sync por lista suja) — 2026-12-04
+
+Branch `feat/new-maps-characters`. A rodada anterior congelou a cena estática e
+baixou o quarto para 209 draw calls, mas o perfil ainda mostrava `updateMatrixWorld`
++ `multiplyMatrices` (~9% do quadro) e a sync dos `propBatches` (~4,6% sobre 997
+instâncias). Esta rodada ataca os dois: congela as matrizes dos props **adormecidos**
+e troca a varredura integral dos batches por uma lista suja alimentada pela física.
+
+### O que mudou
+
+- **Props adormecidos congelam a matriz** (`bedroom-physics.js`). O laço de sync
+  por quadro só chama `setPose` (e o `updateMatrixWorld(true)` forçado) para o
+  corpo acordado ou segurado. Ao dormir, a subárvore do prop recebe
+  `matrixAutoUpdate = false` (teclado e roupas macias ficam de fora: animam teclas/
+  ossos por conta própria); ao acordar, ela é descongelada antes do `setPose`.
+  Antes, mesmo parado, cada prop compunha e multiplicava a matriz **duas vezes por
+  quadro** (uma no `setPose`, outra no `scene.updateMatrixWorld` do render).
+- **Sync por lista suja** (`bedroom-prop-batching.mjs`). `createPropBatches`
+  monta um índice reverso objeto → registros e ganha `syncObjects(objects)`: a
+  física expõe `scenePhysics.movedObjects` (props acordados + porta/gavetas/
+  armário + teclado + maçaneta) e o `main.js` re-sincroniza só essas instâncias.
+  A visibilidade deixou de ser varrida todo quadro: `containerHiding.update()`
+  agora retorna `changed` e só então dispara `syncVisibility()`. Os atores da rua
+  (carros, pássaros, nuvens — também batidos) entram no conjunto movido.
+- **`c6b0ec3` (subpassos 2→4)** não muda o custo medido: no desktop a 60+ fps o
+  harness roda ~1,7 subpassos por quadro, então o teto de 4 nunca é atingido no
+  quarto parado/noite.
+
+### Antes → depois (mesma máquina, build de produção, Chromium headless/GL)
+
+Antes = `7b318be` (load 2,2–2,8); depois = `7b318be` + esta rodada (load 2,4–2,7).
+Medianas de duas rodadas. Os contadores (draw calls, triângulos, programas,
+skinned) não mudam — a rodada é só de CPU; o tempo medido oscila com a carga.
+
+| cenário | CPU avg/p95 (ms) antes | depois |
+| --- | --- | --- |
+| bedroom-idle | 9,8 / 16,9 | 8,8 / 15,4 |
+| bedroom-stress | 13,6 / 22,6 | 11,6 / 17,1 |
+| night | 12,1 / 22,1 | 9,0 / 13,8 |
+| date-running/rafa | 3,9 / 6,9 | 3,5 / 5,7 |
+
+Perfil de self-time (idle, 8 s): `(idle)` 32,8% → **43,9%** (~11% menos trabalho
+por segundo); `updateMatrixWorld` 5,3% → 4,5%, `multiplyMatrices` 3,1% → 2,6%,
+`updateWorldMatrix` 1,0% → 0,9%. A noite caiu ~25% na média e ~37% no p95.
+
+### Verificação visual
+
+Screenshots determinísticos (tráfego e avatar ocultos) de `bedroom-idle` e `night`
+antes/depois, comparados pixel a pixel: diferença média absoluta **0,0001/255**
+(idle) e **0,0025/255** (night), ambas muito abaixo de 2/255. O máximo local vem
+da reflexão do espelho/avatar animados; nenhuma silhueta sumiu nem congelou.
+
+`npm test` 738/738, `npm run build`, `npm run qa:game` 8/8 (abrir gavetas/portas/
+armário, arremessar props, carregar prato, teclar e quebrar seguem funcionando).
+Regressões novas em `bedroom-prop-batching.test.mjs` (sync por objeto movido) e
+`bedroom-physics-sleep.test.mjs` (prop adormecido congela; acordado volta a mover).
+
+### O que ainda estoura o orçamento (e a próxima alavanca)
+
+- **CPU ~8,5–11,5 ms** (orçamento 2,5): agora dominada pela submissão de render
+  (~7–8%: `projectObject`/`getProgram`/`setValue`/`renderBufferDirect`), matrizes
+  restantes (avatar, pedestres, carros, ossos skinned — ~8%), upload de ossos
+  (`texSubImage2D` + skeleton, ~4,7%) e física (~3,4%). A próxima alavanca é
+  **reduzir draw calls**: fundir os ~95 batches de props (atlas de texturas das
+  fachadas `Exterior-*`/`Surface-*`) e transformar os fragmentos de quebra em um
+  `InstancedMesh` por material.
+- **Draw calls na noite (364, orçamento 200)**: ~55 skinned de roupas desdobradas
+  pelo arremesso + ~35 fragmentos. O quarto parado já está em 209 (perto de 200).
+- **Triângulos (655k, orçamento 500k)**: malhas de props soltos + rua decimada;
+  (a correção de líquidos `a096636` adicionou ~900 tri de anéis internos).
+- **Programas na noite (47, orçamento 40)** e **skinned (76)** seguem como na
+  rodada anterior (pedestres + avatar + roupas).
+- **Corpos acordados no parado (7, orçamento 2)**: 6 partes de roupa + paletó
+  ainda "sleepy"; o settle dos grupos macios não os dorme.
+
+### Nota de concorrência
+
+O commit `a096636` (correção de líquidos, outro agente) entrou na branch no meio
+desta rodada. Ele é ortogonal (mexe em `liquid-runtime`/`liquid-shader`/perfis) e
+as medições acima isolam esta rodada em `7b318be`; re-medindo o código entregue
+(`a096636` + esta rodada), a noite sobe ~2 ms (10,8 avg) por causa dos anéis de
+líquido, sem relação com as mudanças de matriz/batch.
