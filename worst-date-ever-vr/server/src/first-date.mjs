@@ -368,7 +368,7 @@ function bindTurn(client, owner, providers, speech) {
       catch (error) {
         if (!controller.signal.aborted) {
           console.warn('Date voice initiative reply failed:', error.message);
-          fail(signal.aborted ? 'timeout' : 'dialogue');
+          fail(signal.aborted ? 'timeout' : error.status === 429 ? 'limit' : 'dialogue');
         }
       }
       return;
@@ -404,7 +404,7 @@ function bindTurn(client, owner, providers, speech) {
     } catch (error) {
       if (!turn.abort.signal.aborted) {
         console.warn('Date voice ' + phase + ' failed:', error.message);
-        fail(phaseSignal?.aborted ? 'timeout' : phase);
+        fail(phaseSignal?.aborted ? 'timeout' : error.status === 429 ? 'limit' : phase);
       }
     }
   });

@@ -123,3 +123,28 @@ test('Gemini retries a transient failure and an incomplete dialogue response', a
   assert.equal(requests[0].generationConfig.maxOutputTokens, 4096);
   assert.equal(requests[2].generationConfig.maxOutputTokens, 8192);
 });
+
+test('Gemini throttling uses the configured Whisper fallback for the same recording', async t => {
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push({ url, options });
+    if (requests.length === 1) return new Response(null, { status: 429 });
+    return Response.json({ text: 'Oi!' });
+  });
+  const signal = new AbortController().signal;
+  const audio = { pcm: Buffer.alloc(3200, 17), sampleRate: 16000, signal };
+  const provider = createGeminiProviders({ ...env, DATE_WHISPER_URL: 'http://localhost:8788' });
+  assert.equal(await provider.transcribe(audio), 'Oi!');
+  assert.equal(requests.length, 2);
+  assert.equal(String(requests[1].url), 'http://localhost:8788/transcribe');
+  assert.equal(requests[1].options.signal, signal);
+  const sent = JSON.parse(requests[0].options.body).contents[0].parts[1].inlineData.data;
+  assert.deepEqual(requests[1].options.body, Buffer.from(sent, 'base64'));
+});
+
+test('Gemini reports a rate limit immediately when no fallback is configured', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 429 }));
+  await assert.rejects(createGeminiProviders(env).transcribe({ pcm: Buffer.alloc(3200), sampleRate: 16000 }),
+    { status: 429 });
+  assert.equal(fetch.mock.callCount(), 1);
+});

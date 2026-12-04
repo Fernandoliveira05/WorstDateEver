@@ -13,7 +13,7 @@ const messages = {
   dialogue: 'A resposta da personagem falhou. Sua fala foi captada; tente falar novamente.',
   context: 'A sessão de conversa ficou dessincronizada. Tente falar novamente.',
   sequence: 'A sessão de voz expirou. A próxima tentativa abrirá uma sessão nova.',
-  limit: 'O serviço de voz está ocupado. Aguarde um instante e tente novamente.',
+  limit: 'O serviço de voz está ocupado. Escolha uma frase ou tente falar mais tarde.',
   reply: 'A personagem não conseguiu formar uma resposta válida. Tente novamente.'
 };
 

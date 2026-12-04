@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { personaVoiceInstruction } from './persona-voice.mjs';
@@ -48,7 +49,7 @@ async function geminiRequest(env, model, body, signal) {
       error.status = response.status;
       throw error;
     } catch (error) {
-      const transient = !error.status || error.status === 429 || error.status >= 500;
+      const transient = !error.status || error.status >= 500;
       if (signal?.aborted || !transient || attempt === 2) throw error;
       await delay(220 * 2 ** attempt + Math.floor(Math.random() * 90), undefined, { signal });
     }
