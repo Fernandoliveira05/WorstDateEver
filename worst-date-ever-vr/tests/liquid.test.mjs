@@ -80,3 +80,39 @@ test('the liquid shader cap spans the full horizontal cross section', async () =
     assert.ok(Math.abs(cap.attributes.position.getY(i) - .05) < 1e-7);
   }
 });
+
+test('pouring conserves volume beyond the particle budget, including receiver overflow', async () => {
+  const THREE = await import('three');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const { createLiquidRuntime } = await import('../src/interaction/liquid-runtime.mjs');
+  const root = new THREE.Group();
+  const props = new Map();
+  function vessel(id, x, y, fillL, drinkable) {
+    const object = new THREE.Group();
+    object.position.set(x, y, 0);
+    root.add(object);
+    const prop = { def: { id }, active: true, object,
+      body: { velocity: new THREE.Vector3(), material: { name: 'glass' } },
+      profile: { modules: { LiquidContainer: { ...cup, center: [0, 0, 0], fillL, drinkable } } } };
+    props.set(id, prop);
+    return prop;
+  }
+  const receivers = [vessel('full', 0, .01, .5, true), vessel('partial', 1, .01, .48, true),
+    vessel('empty', 2, .01, 0, true)];
+  const sources = Array.from({ length: 50 }, (_, i) => {
+    const source = vessel('source-' + i, i, .38, .17, false);
+    source.object.rotation.x = Math.PI;
+    return source;
+  });
+  const events = createInteractionEvents();
+  let spilled = 0;
+  events.on('liquid', event => { if (event.kind === 'spill') spilled += event.amount; });
+  const runtime = createLiquidRuntime(THREE, root, props, events);
+  for (let i = 0; i < 160; i++) runtime.tick(1 / 120);
+  assert.ok(sources.every(source => source.liquid.fillL === 0));
+  assert.equal(receivers[0].liquid.drinkable ?? true, true);
+  assert.equal(receivers[1].liquid.fillL, .5);
+  assert.equal(receivers[1].liquid.drinkable, false);
+  assert.ok(Math.abs(receivers[2].liquid.fillL - .17) < 1e-6);
+  assert.ok(Math.abs(receivers.reduce((sum, prop) => sum + prop.liquid.fillL, spilled) - (50 * .17 + .98)) < 1e-6);
+});

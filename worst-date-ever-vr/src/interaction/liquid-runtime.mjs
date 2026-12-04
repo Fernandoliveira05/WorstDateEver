@@ -36,6 +36,7 @@ export function createLiquidRuntime(THREE, root, props, events) {
   const geometry = new THREE.IcosahedronGeometry(.0027, 0);
   const drops = [];
   const materials = new Map();
+  let visibleDrops = 0;
   const offset = new THREE.Vector3(), outlet = new THREE.Vector3(), worldNormal = new THREE.Vector3();
   const inverse = new THREE.Quaternion(), previous = new THREE.Vector3(), relative = new THREE.Vector3();
   const to = new THREE.Vector3();
@@ -46,16 +47,30 @@ export function createLiquidRuntime(THREE, root, props, events) {
       material: vessel.prop.body.material.name, ...extra });
   }
 
-  function makeDrop(vessel, point, amount) {
-    if (drops.length >= 48) return;
-    const color = vessel.profile.color ?? 0x91ccdf;
-    if (!materials.has(color)) materials.set(color, new THREE.MeshBasicMaterial({ color }));
-    const mesh = new THREE.Mesh(geometry, materials.get(color));
-    mesh.scale.set(.7, 2, .7);
-    mesh.position.copy(root.worldToLocal(point.clone()));
-    root.add(mesh);
-    drops.push({ vessel, mesh, amount, position: point.clone(), age: 0,
+  function makeDrop(vessel, point, amount, nonDrinkable) {
+    let mesh;
+    if (visibleDrops < 48) {
+      const color = vessel.profile.color ?? 0x91ccdf;
+      if (!materials.has(color)) materials.set(color, new THREE.MeshBasicMaterial({ color }));
+      mesh = new THREE.Mesh(geometry, materials.get(color));
+      mesh.scale.set(.7, 2, .7);
+      mesh.position.copy(root.worldToLocal(point.clone()));
+      root.add(mesh);
+      visibleDrops++;
+    }
+    drops.push({ vessel, mesh, amount, nonDrinkable, position: point.clone(), age: 0,
       velocity: new THREE.Vector3().copy(vessel.prop.body.velocity).multiplyScalar(.65).add(new THREE.Vector3(0, -.32, 0)) });
+  }
+
+  function spill(vessel, amount, point) {
+    if (amount > 0) emit(vessel, 'spill', 0, point.clone(), { amount });
+  }
+
+  function flush(vessel) {
+    makeDrop(vessel, vessel.outlet, vessel.carry, vessel.carryNonDrinkable);
+    vessel.carry = 0;
+    vessel.carryNonDrinkable = 0;
+    vessel.flowTime = 0;
   }
 
   function capture(drop) {
@@ -67,11 +82,15 @@ export function createLiquidRuntime(THREE, root, props, events) {
       const crossing = to.copy(previous).lerp(drop.position, start / (start - end));
       if (crossing.distanceToSquared(other.opening) > other.model.rim[1] ** 2) continue;
       const held = other.state.fillL;
-      // An empty vessel takes the incoming liquid's drinking permission.
-      // Once mixed, a non-drinkable ingredient keeps the mixture non-drinkable.
-      const drinkable = drop.vessel.state.drinkable ?? drop.vessel.profile.drinkable;
-      other.state.drinkable = drinkable && (!held || (other.state.drinkable ?? other.profile.drinkable));
-      other.state.fillL = Math.min(other.profile.capacityL, held + drop.amount);
+      const accepted = Math.max(0, Math.min(drop.amount, other.profile.capacityL - held));
+      if (accepted > 0) {
+        const nonDrinkable = other.state.nonDrinkableL ??
+          ((other.state.drinkable ?? other.profile.drinkable) ? 0 : held);
+        other.state.nonDrinkableL = nonDrinkable + drop.nonDrinkable * accepted / drop.amount;
+        other.state.drinkable = other.state.nonDrinkableL === 0;
+        other.state.fillL = held + accepted;
+      }
+      spill(drop.vessel, drop.amount - accepted, crossing);
       return true;
     }
     return false;
@@ -94,7 +113,11 @@ export function createLiquidRuntime(THREE, root, props, events) {
         const { prop, model, profile, state, rotation, center, normal, surface } = vessel;
         vessel.time += dt;
         if (!prop.active) {
+          spill(vessel, state.fillL + vessel.carry, prop.object.getWorldPosition(center));
           state.fillL = 0;
+          state.nonDrinkableL = 0;
+          vessel.carry = 0;
+          vessel.carryNonDrinkable = 0;
           surface.group.visible = false;
           continue;
         }
@@ -129,24 +152,21 @@ export function createLiquidRuntime(THREE, root, props, events) {
           delta: dt, up: vessel.angle.y, mouthDistance: mouth?.distanceTo(outlet)
         });
         if (flow) {
+          const nonDrinkable = state.nonDrinkableL ?? (drinkable ? 0 : state.fillL);
+          const outgoing = nonDrinkable * Math.min(1, flow.amount / state.fillL);
+          state.nonDrinkableL = nonDrinkable - outgoing;
           state.fillL = Math.max(0, state.fillL - flow.amount);
           vessel.height = section.offsetFor(state.fillL);
           vessel.lastVolume = state.fillL;
-          vessel.flowTime += dt;
           if (flow.kind === 'pour') {
+            vessel.flowTime += dt;
             vessel.carry += flow.amount;
-            if (vessel.flowTime >= .026 || state.fillL === 0) {
-              makeDrop(vessel, outlet, vessel.carry);
-              vessel.carry = 0;
-              vessel.flowTime = 0;
-            }
+            vessel.carryNonDrinkable = (vessel.carryNonDrinkable ?? 0) + outgoing;
+            (vessel.outlet ??= new THREE.Vector3()).copy(outlet);
+            if (vessel.flowTime >= .026 || state.fillL === 0) flush(vessel);
           }
         }
-        if (flow?.kind !== 'pour' && vessel.carry > 0) {
-          makeDrop(vessel, outlet, vessel.carry);
-          vessel.carry = 0;
-          vessel.flowTime = 0;
-        }
+        if (flow?.kind !== 'pour' && vessel.carry > 0) flush(vessel);
 
         const kind = !state.fillL ? 'empty' : flow?.kind ?? 'slosh';
         if (vessel.lastKind !== kind || (vessel.time >= .095 && (flow || agitation > .025 || vessel.lastAgitation > .025))) {
@@ -171,10 +191,16 @@ export function createLiquidRuntime(THREE, root, props, events) {
         previous.copy(drop.position);
         drop.velocity.y -= 9.81 * dt;
         drop.position.addScaledVector(drop.velocity, dt);
-        drop.mesh.position.copy(root.worldToLocal(to.copy(drop.position)));
+        drop.mesh?.position.copy(root.worldToLocal(to.copy(drop.position)));
         drop.age += dt;
-        if (!capture(drop) && drop.age <= .55 && drop.position.y > 0) continue;
-        drop.mesh.removeFromParent();
+        if (!capture(drop)) {
+          if (drop.age <= .55 && drop.position.y > 0) continue;
+          spill(drop.vessel, drop.amount, drop.position);
+        }
+        if (drop.mesh) {
+          drop.mesh.removeFromParent();
+          visibleDrops--;
+        }
         drops.splice(i, 1);
       }
     }
