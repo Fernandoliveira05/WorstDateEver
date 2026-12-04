@@ -96,15 +96,21 @@ export function normalizeImpactPayload(payload = {}) {
 /**
  * Default mapping from a continuous physical event to the emitter kind and
  * parameters. Returning `null` means "no continuous sound".
+ *
+ * The mechanism framework publishes hinge/knob/lid `value` in **radians**
+ * (see INTERACTION_EVENTS.md), while the continuous mappers consume angles in
+ * **degrees** (`angleDeg`, `limitsDeg`, `endStopBandDeg`). Convert here so the
+ * two contracts meet; slider `value` is a distance in metres and is left alone.
  */
 export function continuousFromJoint(payload = {}) {
   const kind = payload.kind ?? 'hinge';
   const material = payload.material ?? 'wood';
+  const deg = value => finite(value, 0) * (180 / Math.PI);
   if (kind === 'hinge')
     return {
       kind: 'hinge',
       params: {
-        value: finite(payload.value), angleDeg: finite(payload.value),
+        value: finite(payload.value), angleDeg: deg(payload.value),
         velocity: finite(payload.velocity), angularVelocity: finite(payload.velocity),
         limitsDeg: payload.limitsDeg, limitHit: payload.limitHit, material
       }
@@ -122,8 +128,8 @@ export function continuousFromJoint(payload = {}) {
     return {
       kind: 'knob',
       params: {
-        value: finite(payload.value), angleDeg: finite(payload.value),
-        previousAngleDeg: finite(payload.previousValue, payload.value),
+        value: finite(payload.value), angleDeg: deg(payload.value),
+        previousAngleDeg: deg(payload.previousValue ?? payload.value),
         velocity: finite(payload.velocity), angularVelocity: finite(payload.velocity),
         latched: payload.latched, previousLatched: payload.previousLatched,
         material
@@ -133,7 +139,7 @@ export function continuousFromJoint(payload = {}) {
     return {
       kind: 'lid',
       params: {
-        value: finite(payload.value), angleDeg: finite(payload.value),
+        value: finite(payload.value), angleDeg: deg(payload.value),
         velocity: finite(payload.velocity), angularVelocity: finite(payload.velocity),
         closingImpulse: finite(payload.impulse), limitHit: payload.limitHit, material
       }

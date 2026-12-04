@@ -45,12 +45,13 @@ test('impact payloads are normalised from both the provisional contract and obse
 });
 
 test('joint payloads map to the continuous emitters', () => {
+  const rad = Math.PI / 180;
   const hinge = continuousFromJoint({
-    objectId: 'door', kind: 'hinge', value: 90, velocity: 1.2,
+    objectId: 'door', kind: 'hinge', value: 90 * rad, velocity: 1.2,
     limitsDeg: [0, 110], material: 'wood'
   });
   assert.equal(hinge.kind, 'hinge');
-  assert.equal(hinge.params.angleDeg, 90);
+  assert.ok(Math.abs(hinge.params.angleDeg - 90) < 1e-9, hinge.params.angleDeg);
   assert.equal(hinge.params.angularVelocity, 1.2);
   assert.deepEqual(hinge.params.limitsDeg, [0, 110]);
 
@@ -62,10 +63,11 @@ test('joint payloads map to the continuous emitters', () => {
   assert.equal(slider.params.travelM, .35);
 
   const knob = continuousFromJoint({
-    objectId: 'knob', kind: 'knob', value: 30, previousValue: 12, velocity: .6, latched: true
+    objectId: 'knob', kind: 'knob', value: 30 * rad, previousValue: 12 * rad,
+    velocity: .6, latched: true
   });
   assert.equal(knob.kind, 'knob');
-  assert.equal(knob.params.previousAngleDeg, 12);
+  assert.ok(Math.abs(knob.params.previousAngleDeg - 12) < 1e-9, knob.params.previousAngleDeg);
   assert.equal(knob.params.latched, true);
 
   const lid = continuousFromJoint({
