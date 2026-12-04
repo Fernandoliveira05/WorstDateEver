@@ -1425,7 +1425,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (menuHit) menuHover ??= menuHit;
       if (menuHit) phone.clearGuide(side);
       control.menuPoint = menuHit?.point;
-      const screenHit = menuHit ? null : phoneTarget(side, indexTipWorld);
+      const screenHit = menuHit ? null : phoneTarget(side, physicalTip);
       const wantLanding = Boolean(actions.point || webHand.pinched || webHand.justPinched || control.teleport.aiming);
       const aiming = handAim(origin, control, screenHit, direction, menuHit, wantLanding);
       // Floor targeting is a point/pinch action, not a side effect of letting
@@ -2160,7 +2160,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         const physical = scenePhysics.physicalHands.get(id);
         const correction = physical && {
           fromPosition: physical.position, fromRotation: physical.rotation,
-          position: poses[side].position, rotation: poses[side].orientation
+          position: poses[side].position, rotation: poses[side].orientation,
+          clipProbes: physical.clipProbes
         };
         updateHandVisual(side, pose.tracked, Boolean(physical) && !holdsWithHand(side), correction);
       }

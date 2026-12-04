@@ -109,6 +109,15 @@ export function createSolidContact(world) {
 
   function obstructionRadius(moving, obstacle) { return moving.radius + obstacle.radius; }
 
+  function particles(from, points, excluded, accept) {
+    const radius = .009;
+    const reach = points.reduce((max, point) => Math.max(max, from.distanceTo(point)), 0);
+    const obstacles = blockers(from, reach, radius, excluded, accept);
+    const rotation = new Quaternion();
+    const probe = [{ sphere: true, radius, offset: new Vector3(), rotation }];
+    return points.map(point => sweep(from, point, rotation, probe, obstacles));
+  }
+
   function particle(from, to, excluded) {
     const radius = .009;
     return sweep(from, to, new Quaternion(), [{ sphere: true, radius, offset: new Vector3(), rotation: new Quaternion() }],
@@ -130,5 +139,5 @@ export function createSolidContact(world) {
     });
   }
 
-  return { motion, particle, overlaps };
+  return { motion, particle, particles, overlaps };
 }

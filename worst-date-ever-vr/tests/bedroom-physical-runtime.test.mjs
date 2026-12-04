@@ -286,3 +286,40 @@ function carry(plate) {
 
 test('a compound plate moves three loose items 3 m, then spills when inverted', () => carry(true));
 test('a hollow basket moves six loose items 3 m, then spills when inverted', () => carry(false));
+
+test('a tracked 18 cm fingertip and its rendered bone stay in front of a 22 mm wall', async () => {
+  const { createXrHands } = await import('../src/xr-hands.mjs');
+  const { HAND_JOINTS, INDEX_TIP_INDEX } = await import('../src/hand-pose.mjs');
+  const world = createPhysicsWorld();
+  world.gravity.setZero();
+  addStaticBox(world, [4, 4, .022], [0, 0, 0]);
+  const hands = createPhysicalHands(world, createSolidContact(world));
+  const wrist = vec(0, 0, .155);
+  const target = vec(0, 0, .11);
+  const tip = target.clone().add(vec(0, 0, -.18));
+  let hand;
+  for (let i = 0; i < 60; i++) {
+    hand = hands.setPose('left', target, rotation, i * dt, wrist);
+    hands.step(dt, () => null);
+    world.step(dt);
+  }
+  assert.ok(hand.body.position.z >= .14);
+  assert.ok(physicalProbe(THREE, hand, tip).z >= .011, 'touch probe crossed the wall');
+  const rig = new THREE.Group();
+  const skeleton = createXrHands(THREE, { async loadAsync() {
+    const scene = new THREE.Group();
+    const bone = new THREE.Bone();
+    bone.name = HAND_JOINTS[INDEX_TIP_INDEX];
+    scene.add(bone);
+    return { scene };
+  } }, rig, '');
+  await skeleton.ready;
+  const jointMatrices = [];
+  jointMatrices[INDEX_TIP_INDEX] = new THREE.Matrix4().makeTranslation(...tip.toArray());
+  skeleton.update('left', { active: true, jointMatrices }, true, {
+    fromPosition: target, fromRotation: rotation,
+    position: new THREE.Vector3().copy(hand.body.position), rotation,
+    clipProbes: hand.clipProbes
+  });
+  assert.ok(skeleton.hands.left.bones.get(INDEX_TIP_INDEX).position.z >= .011, 'rendered bone crossed the wall');
+});

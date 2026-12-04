@@ -36,7 +36,8 @@ export function sampleSpace(THREE, scene, rig, space, frame = currentXrFrame(sce
 export function physicalProbe(THREE, hand, point) {
   if (!hand) return point;
   const rotation = new THREE.Quaternion().copy(hand.body.quaternion).multiply(hand.rotation.clone().invert());
-  return point.clone().sub(hand.position).applyQuaternion(rotation).add(hand.body.position);
+  const corrected = point.clone().sub(hand.position).applyQuaternion(rotation).add(hand.body.position);
+  return hand.clipProbes ? hand.clipProbes([corrected])[0] : corrected;
 }
 
 export function pointRay(THREE, ray, pose) {

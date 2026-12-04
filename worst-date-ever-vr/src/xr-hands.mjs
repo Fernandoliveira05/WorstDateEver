@@ -93,18 +93,27 @@ export function createXrHands(THREE, loader, parent, baseUrl, { uniformSkinning 
     item.model.visible = show;
     if (!show) return false;
     if (correction) {
-      // Put the whole skeleton in the collision wrist's frame while retaining
-      // the native relative joint poses.
+      // Move the tracked pose into the collision wrist's frame, then clip
+      // articulated joint positions where they extend beyond the proxy.
       root.updateWorldMatrix(true, false);
       inverseRig.copy(root.matrixWorld).invert();
       tracked.compose(correction.fromPosition, correction.fromRotation, unit).invert();
       adjustment.compose(correction.position, correction.rotation, unit)
         .multiply(tracked).multiply(root.matrixWorld).premultiply(inverseRig);
+      const joints = [], points = [];
       for (const [index, bone] of item.bones) {
         const joint = hand.jointMatrices[index];
         if (!joint) continue;
         corrected.multiplyMatrices(adjustment, joint);
         corrected.decompose(bone.position, bone.quaternion, bone.scale);
+        if (correction.clipProbes && index !== WRIST_INDEX) {
+          joints.push(bone);
+          points.push(bone.position.clone().applyMatrix4(root.matrixWorld));
+        }
+      }
+      if (points.length) {
+        const safe = correction.clipProbes(points);
+        joints.forEach((bone, i) => bone.position.copy(safe[i]).applyMatrix4(inverseRig));
       }
     } else applyJointTransforms(item.bones, hand.jointMatrices);
     if (trace?.active) trace.handSample(side, item.bones.get(WRIST_INDEX)?.position, item.bones.get(INDEX_TIP_INDEX)?.position);
