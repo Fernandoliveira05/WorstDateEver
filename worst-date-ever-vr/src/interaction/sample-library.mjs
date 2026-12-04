@@ -125,10 +125,18 @@ export function impactSampleBanks(resolved, catalog = SAMPLE_CATALOG) {
   if (resolved.kind === 'lid-close')
     return sampleHasBank(catalog, 'mechanism.laptop-lid-close')
       ? [{ bank: 'mechanism.laptop-lid-close', gain: 1, loop: false }] : [];
+  if (resolved.kind === 'lid-open')
+    return sampleHasBank(catalog, 'mechanism.laptop-lid-open')
+      ? [{ bank: 'mechanism.laptop-lid-open', gain: .9, loop: false }] : [];
   if (resolved.kind === 'end-stop') {
     const id = String(resolved.objectId ?? '');
-    const bank = /drawer|gaveta|criado|nightstand|wardrobe|arm[aá]rio/i.test(id)
-      ? 'mechanism.drawer-close' : `impact.${material}.hard`;
+    const drawer = resolved.drawer === true ||
+      /drawer|gaveta|criado|nightstand|wardrobe|arm[aá]rio|c[oô]moda/i.test(id);
+    // An end stop is heard as opening only while the joint still moves
+    // outward; otherwise it is the closing thunk.
+    const bank = drawer
+      ? (resolved.direction === 'open' ? 'mechanism.drawer-open' : 'mechanism.drawer-close')
+      : `impact.${material}.hard`;
     return sampleHasBank(catalog, bank) ? [{ bank, gain: .9, loop: false }] : [];
   }
 

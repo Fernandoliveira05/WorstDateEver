@@ -850,13 +850,43 @@ export function createAudioDesign({
     return false;
   }
 
-  /** Fetches/decodes every bank of a scope without blocking the caller. */
+  /**
+   * Fetches/decodes every bank of a scope without blocking the caller.
+   * `map(file => sampleFileSource(file))` matters: passing `sampleFileSource`
+   * directly to `map` hands the array index as the URL base, producing
+   * `/0/impact/...` URLs that decode to nothing.
+   */
+  const preloadStats = {
+    calls: 0, files: 0, decoded: 0, failed: 0, pending: 0,
+    lastScope: null, errors: []
+  };
   function preloadSamples(scope = 'bedroom') {
     if (!ctx) return Promise.resolve([]);
     const banks = sampleBanksForScope(scope, sampleCatalog);
     const sources = banks.flatMap(bank =>
-      sampleBankFiles(sampleCatalog, bank).map(sampleFileSource).filter(Boolean));
-    return preloadAudioBuffers(ctx, sources, { fetchImpl, concurrency: 4 });
+      sampleBankFiles(sampleCatalog, bank)
+        .map(file => sampleFileSource(file))
+        .filter(Boolean));
+    preloadStats.calls++;
+    preloadStats.lastScope = scope;
+    preloadStats.pending++;
+    return preloadAudioBuffers(ctx, sources, { fetchImpl, concurrency: 4 })
+      .then(results => {
+        const failed = results.filter(result => !result).length;
+        preloadStats.files += results.length;
+        preloadStats.decoded += results.length - failed;
+        preloadStats.failed += failed;
+        preloadStats.pending--;
+        if (failed && preloadStats.errors.length < 20)
+          preloadStats.errors.push({ scope, failed, total: results.length });
+        return results;
+      }, error => {
+        preloadStats.pending--;
+        if (preloadStats.errors.length < 20)
+          preloadStats.errors.push({ scope, failed: sources.length, total: sources.length,
+            message: error?.message ?? String(error) });
+        throw error;
+      });
   }
 
   function playSynth(preset, cue, options) {
@@ -1020,6 +1050,7 @@ export function createAudioDesign({
     const layers = LAYER_NAMES;
     const sources = [];
     const state = { stopped: false, started: 0, pending: 0 };
+    const baseVolume = clamp(Number(options.volume ?? 1), 0, 4);
     const resolvePosition = entry => resolveEmitterPosition(entry, options.resolveAnchor);
     const busFor = layer => layerBus(ctx, layers.includes(layer) ? layer : 'diegetic');
 
@@ -1050,7 +1081,11 @@ export function createAudioDesign({
       const spatial = cueSpatial(config, { section: 'ambience', layer, hasPosition: Boolean(position) });
       const bus = busFor(layer);
       const gain = ctx.createGain();
-      gain.gain.value = clamp(Number(cue.volume ?? 1), 0, 1) * (options.volume ?? 1);
+      const baseGain = clamp(Number(cue.volume ?? 1), 0, 1);
+      const cueScale = options.scaleFor
+        ? clamp(finiteValue(options.scaleFor(cue, entry), 1), 0, 1)
+        : 1;
+      gain.gain.value = baseGain * baseVolume * cueScale;
       let voice = null;
       if (spatial === 'object' || spatial === 'emitter') {
         voice = acquireSpatialVoice(ctx, { position, cue: config, mode: spatial });
@@ -1100,7 +1135,10 @@ export function createAudioDesign({
       };
 
       const crossfadeSeconds = Math.max(0, Number(sourceCue.crossfadeSeconds ?? sourceCue.crossfade ?? 0));
-      const record = { gain, voice, cue: sourceCue, stopLoop: null };
+      const record = {
+        gain, voice, cue: sourceCue, stopLoop: null,
+        base: baseGain * baseVolume, scale: cueScale, sample: cue.sample ?? null
+      };
       sources.push(record);
       state.pending++;
       loadAudioBuffer(ctx, sourceCue.source, fetchImpl).then(buffer => {
@@ -1142,9 +1180,28 @@ export function createAudioDesign({
       startCue(entry, entry, resolvePosition(entry));
     }
 
+    const matches = selector => {
+      if (typeof selector === 'function') return selector;
+      if (Array.isArray(selector)) return record => selector.includes(record.sample);
+      return record => record.sample === selector;
+    };
     return {
       venueId,
       get state() { return { ...state, active: sources.length, voices: activeSpatialVoices(ctx) }; },
+      /** Fades every cue whose original `sample` matches the selector. */
+      setGroupScale(selector, value, seconds = 1.2) {
+        const next = clamp(finiteValue(value, 0), 0, 1);
+        const match = matches(selector);
+        const at = ctx.currentTime;
+        const tau = Math.max(.01, finiteValue(seconds, 1.2) / 3);
+        for (const record of sources) {
+          if (!match(record)) continue;
+          record.scale = next;
+          try { record.gain.gain.setTargetAtTime(record.base * next, at, tau); }
+          catch { record.gain.gain.value = record.base * next; }
+        }
+        return next;
+      },
       stop() {
         if (state.stopped) return;
         state.stopped = true;
@@ -1187,6 +1244,14 @@ export function createAudioDesign({
     playSampleBank,
     pickSample,
     preloadSamples,
+    get stats() {
+      return {
+        ...preloadStats,
+        pending: preloadStats.pending,
+        errors: preloadStats.errors.map(entry => ({ ...entry }))
+      };
+    },
+    get preloadStats() { return this.stats; },
     get samples() { return sampleCatalog; },
     get samplePicker() { return samplePicker; },
     playObject,

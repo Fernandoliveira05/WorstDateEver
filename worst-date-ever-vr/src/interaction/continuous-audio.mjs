@@ -193,14 +193,19 @@ export function mapKnob(params = {}, catalog = audioCatalog) {
   };
 }
 
-/** Laptop lid: hinge creak while moving, closing thunk at the end. */
+/** Laptop lid: hinge creak while moving, opening click or closing thunk at the end. */
 export function mapLid(params = {}, catalog = audioCatalog) {
   const config = { ...settings(catalog).lid, ...(params.config ?? {}) };
   const angle = finite(params.angleDeg ?? params.value, 0);
   const velocity = toRadPerSecond(params.angularVelocity ?? params.velocity);
-  const closing = velocity < 0;
+  const direction = params.direction === 'open' || params.direction === 'close'
+    ? params.direction : null;
+  const closing = direction ? direction === 'close' : velocity < 0;
+  const opening = direction ? direction === 'open' : velocity > 0;
   const active = Math.abs(velocity) > finite(config.deadzoneRadPerSec, .06);
-  const closed = params.limitHit || (angle <= finite(config.endStopBandDeg, 4) && closing);
+  const closed = closing && (params.limitHit ||
+    angle <= finite(config.endStopBandDeg, 4));
+  const opened = opening && Boolean(params.limitHit);
   const impulse = Math.abs(finite(params.closingImpulse, 0));
   const thud = closed || impulse > finite(config.impulseThreshold, .05);
   return {
@@ -208,6 +213,11 @@ export function mapLid(params = {}, catalog = audioCatalog) {
     gain: active ? round(clamp(Math.abs(velocity) * finite(config.gainPerRad, .2), 0, .34)) : 0,
     creakHz: round(clamp(34 + angle * .35 + Math.abs(velocity) * 4, 26, 110), 2),
     lowpassHz: round(clamp(1200 + angle * 18, 700, 5200), 1),
+    open: opened ? {
+      active: true,
+      gain: round(clamp(.12 + Math.abs(velocity) * .22, .12, .42), 3),
+      normalSpeed: round(clamp(.10 + Math.abs(velocity) * .18, .10, .8), 3)
+    } : { active: false, gain: 0 },
     close: thud ? {
       active: true,
       gain: round(clamp(.16 + impulse * .34, .14, .62), 3),

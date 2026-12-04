@@ -33,6 +33,21 @@ const FRAGMENT_NO_DAMAGE_SECONDS = .3;
 const HAND_YIELD_DEADZONE = .03;
 
 /**
+ * Static GLB colliders arrive without a profile id. The room shell (floor,
+ * ceiling, tall walls) is `room-structure` (tile), while free-standing
+ * furniture the player can put objects on — desk, nightstand, bed frame,
+ * shelf — is `room-furnishing` (wood). Without this split every desk impact
+ * resolved against `tile`, which is audibly wrong for the bedroom desk.
+ */
+export function staticColliderProfile(collider = {}) {
+  if (collider.profileId) return collider.profileId;
+  const [, y = 0] = collider.position ?? [];
+  const height = Number(collider.shape?.size?.[1] ?? 0);
+  const shell = y <= .05 || y >= 2.7 || height >= 1.5;
+  return shell ? 'room-structure' : 'room-furnishing';
+}
+
+/**
  * Three boxes outlining a mug handle's bounds (local to the mug): the outer
  * bar away from the wall and the top and bottom arms joining it to the cup.
  * The middle stays open so a finger fits through. Returns [center, half].
@@ -168,7 +183,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     shape: { position: [0, 0, 0], rotation: [0, 0, 0, 1], size: [.82, 2, .33], friction: .52, bounce: .03 }
   });
   const furnishings = staticColliders
-    .map(collider => bodyAt({ profileId: collider.profileId ?? 'room-structure', shapes: [collider.shape] }, collider, types.STATIC)).filter(Boolean);
+    .map(collider => bodyAt({
+      profileId: staticColliderProfile(collider), shapes: [collider.shape]
+    }, collider, types.STATIC)).filter(Boolean);
 
   function obstacleBoxes(bodies) {
     return bodies.flatMap(body => body.shapes.flatMap((shape, index) => {
@@ -1466,6 +1483,109 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
   }
 
+  // --- contact-driven continuous audio -------------------------------------
+  // Scrape/rolling/cloth are derived from the real contacts after the solve,
+  // not from dedicated microphones. Emission runs at ~12 Hz and each category
+  // is capped to three voices so a pile of balls cannot flood the mixer.
+  let contactAudioClock = 0;
+  const rollingActive = new Set();
+  const clothActive = new Set();
+  const CONTACT_AUDIO_INTERVAL = .08;
+  const MAX_CONTACT_VOICES = 3;
+
+  function supportContact(body) {
+    let best = null;
+    for (const contact of world.contacts) {
+      if (!contact.enabled) continue;
+      const sign = contact.bi === body ? 1 : contact.bj === body ? -1 : 0;
+      if (!sign) continue;
+      const other = sign === 1 ? contact.bj : contact.bi;
+      // cannon's `ni` points from bi to bj; the surface normal that supports
+      // `body` points back toward it.
+      const normal = sign === 1 ? contact.ni.scale(-1) : contact.ni;
+      if (!best || normal.y > best.up)
+        best = { other, normal, up: normal.y,
+          surface: other.material?.name ?? 'wood' };
+    }
+    return best;
+  }
+
+  function emitContactAudio() {
+    contactAudioClock += fixedStep;
+    if (contactAudioClock < CONTACT_AUDIO_INTERVAL) return;
+    contactAudioClock = 0;
+    const scrapes = [], rollings = [], cloths = [];
+    for (const prop of props.values()) {
+      if (!prop.active || !prop.object.visible) continue;
+      const body = prop.body;
+      const material = body.material?.name ?? 'wood';
+      const held = Boolean(prop.held) || Boolean(prop.soft?.held);
+      if (held && (material === 'cloth' || prop.soft)) {
+        const speed = body.velocity.length();
+        if (speed > .07) cloths.push({
+          id: prop.soft?.parts?.[0]?.def.id ?? prop.def.id,
+          speed, massKg: body.mass
+        });
+        continue;
+      }
+      if (prop.pull || body.type !== types.DYNAMIC ||
+          body.sleepState === types.SLEEPING) continue;
+      const contact = supportContact(body);
+      if (!contact || contact.up < .45) continue;
+      const velocity = body.velocity;
+      const normalComponent = contact.normal.dot(velocity);
+      const tangential = Math.hypot(
+        velocity.x - contact.normal.x * normalComponent,
+        velocity.y - contact.normal.y * normalComponent,
+        velocity.z - contact.normal.z * normalComponent);
+      const rollingShape = prop.def.shapes?.find(shape => shape.sphere || shape.cylinder);
+      const radius = rollingShape
+        ? (rollingShape.sphere
+          ? Math.max(.005, (rollingShape.size?.[0] ?? body.boundingRadius * 2) / 2)
+          : Math.max(.005, rollingShape.cylinder?.[0] ??
+            Math.min(...(rollingShape.size ?? [body.boundingRadius])) / 2))
+        : (body.boundingRadius || .05);
+      const angular = body.angularVelocity.length();
+      // A sphere on its side or a cylinder rolling: both need real angular
+      // travel, not the slow spin of a resting body.
+      if (rollingShape && angular > .8 && angular * radius > .16 && velocity.length() > .06)
+        rollings.push({ id: prop.def.id, angularSpeed: angular, radiusM: radius,
+          material, surface: contact.surface });
+      if (tangential > .09)
+        scrapes.push({ id: prop.def.id, speed: tangential, material,
+          surface: contact.surface, force: Math.max(body.mass * 3.4, body.force.length()) });
+    }
+    const strongest = list => list
+      .sort((a, b) => (b.angularSpeed ?? b.speed) - (a.angularSpeed ?? a.speed))
+      .slice(0, MAX_CONTACT_VOICES);
+    const scrapeVoices = strongest(scrapes);
+    const rollingVoices = strongest(rollings);
+    const clothVoices = strongest(cloths);
+    for (const voice of scrapeVoices) events.emit('impact', {
+      finish: 'scrape', objectId: voice.id, material: voice.material,
+      surface: voice.surface, normalSpeed: voice.speed,
+      massA: 0, force: voice.force
+    });
+    const nextRolling = new Set(rollingVoices.map(voice => voice.id));
+    for (const voice of rollingVoices) events.emit('rolling', {
+      objectId: voice.id, angularSpeed: voice.angularSpeed, radiusM: voice.radiusM,
+      material: voice.material, surface: voice.surface, active: true
+    });
+    for (const id of rollingActive) if (!nextRolling.has(id))
+      events.emit('rolling', { objectId: id, active: false });
+    rollingActive.clear();
+    for (const id of nextRolling) rollingActive.add(id);
+    const nextCloth = new Set(clothVoices.map(voice => voice.id));
+    for (const voice of clothVoices) events.emit('cloth', {
+      objectId: voice.id, speed: voice.speed, massKg: voice.massKg,
+      deformation: .45, active: true
+    });
+    for (const id of clothActive) if (!nextCloth.has(id))
+      events.emit('cloth', { objectId: id, active: false });
+    clothActive.clear();
+    for (const id of nextCloth) clothActive.add(id);
+  }
+
   function step() {
     if (frogLaunch && --frogLaunch.frames <= 0) {
       const { frog, x, z } = frogLaunch;
@@ -1693,6 +1813,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     laptop?.beforeStep(fixedStep);
     world.step(fixedStep);
     settleSleep();
+    emitContactAudio();
     breakables.flush();
     laptop?.afterStep();
     // Fresh debris must not explode out of a surface it spawned into: cap its
@@ -1892,7 +2013,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
 
   events.on('impact', impact => {
     for (const body of [impact.bodyA, impact.bodyB]) {
-      if (!body.userData?.hand) continue;
+      if (!body?.userData?.hand) continue;
       const physical = physicalHands.get(body.userData.hand) ?? physicalHands.get('controller-' + body.userData.hand);
       if (!physical || (physical.nextImpact ?? 0) > physical.time) continue;
       physical.nextImpact = physical.time + .085;

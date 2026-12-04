@@ -138,6 +138,41 @@ amostra e passo típico por arquivo.
   mantém os osciladores (drone/dissonância) como fallback.
 - Voz do date/TTS continua no pipeline de fala, não nesta biblioteca.
 
+## Correções do QA em jogo (2026-12-04)
+
+O QA headless contra o build de produção encontrou falhas que faziam a
+biblioteca gravada quase nunca tocar. As correções:
+
+- **Pré-carga:** `preloadSamples` usava `map(sampleFileSource)`, então o índice
+  do array virava a base da URL (`/0/impact/...`) e o fallback SPA devolvia HTML.
+  Agora a URL é `/assets/audio/sfx/...`; `design.stats` expõe
+  `{files, decoded, failed, pending, errors}`. Resultado: **197/197** arquivos
+  do quarto decodificados, **0** erros; o primeiro impacto de cada material
+  toca amostra, não o sintetizador.
+- **Voz contínua:** o banco é recalculado a cada `modulate` e uma troca
+  (`slosh → pour → drink`) faz crossfade para uma nova fonte em vez de só
+  mudar ganho/rate. `design.pickSample` confirma `continuous.liquid.drink`.
+- **Gavetas/armários:** o end-stop recebe a direção do joint (`open`/`close`);
+  abrir toca `mechanism.drawer-open`, fechar toca `mechanism.drawer-close`.
+- **Rolagem:** `rolling` agora é um evento contínuo do barramento; corpos
+  dinâmicos redondos em contato emitem `continuous.rolling.<material>` com
+  raio, material e superfície (máx. 3 vozes, ~12 Hz).
+- **Arrasto:** contato tangencial de um corpo segurado/empurrado emite o
+  contrato `finish: 'scrape'` para `continuous.scrape.<material>`, também
+  limitado a 3 vozes.
+- **Tecido:** roupas agarradas/arrastadas (armário e peças macias) emitem
+  `continuous.cloth`; a tampa do notebook usa `mechanism.laptop-lid-open` no
+  batente de abertura e `-close` no de fechamento.
+- **Superfície da escrivaninha:** colliders estáticos sem perfil eram todos
+  `room-structure` (tile). Móveis soltos (mesa, criado, cama, prateleira)
+  agora são `room-furnishing` (wood); casca do quarto continua `tile`.
+- **Quebra duplicada:** um objeto toca `break.*` uma vez por janela de 150 ms,
+  mesmo quando o impacto automático e o evento de dano chegam juntos.
+- **Ambiência:** as camas gravadas do quarto começam junto com o room tone
+  (`startAmbience('bedroom')`), a cama `ambience.night` faz crossfade com o
+  horário da janela e as camas são paradas durante um date e restauradas na
+  volta.
+
 ## Verificação
 
 ```bash

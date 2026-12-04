@@ -1656,3 +1656,79 @@ ele fica fora dos lotes opacos de `static-matrices.mjs` e
 `bedroom-prop-batching.mjs`. Regressão em `tests/liquid.test.mjs` e capturas
 (normal da superfície, redução de volume no derramamento e opacidade em cena)
 em `docs/evidence/interaction-framework/liquids/`.
+
+## Correções de áudio (QA em jogo) — 2026-12-04
+
+Branch `feat/new-maps-characters`. QA headless (Chromium contra o build de
+produção) e evidências em `/tmp/wde-sound-qa/`. O QA apontou falhas que
+mantinham a biblioteca gravada quase toda fria; as correções ficam em
+`src/audio-design.mjs`, `src/interaction/{audio-runtime,interaction-audio-bus,
+sample-library,continuous-audio,physics-audio}.mjs`, `src/bedroom-physics.js` e
+hooks mínimos em `src/main.js`.
+
+### O que foi corrigido
+
+- **Pré-carga (crítica):** `map(sampleFileSource)` passava o índice como `base`
+  da URL (`/0/impact/...`), o fallback SPA devolvia HTML e nenhum buffer
+  decodificava. Agora as URLs são `/assets/audio/sfx/...`; `design.stats`
+  expõe `{files, decoded, failed, pending, errors, lastScope}`.
+- **Voz contínua:** o banco é recalculado no `modulate`; `slosh → pour →
+  drink` faz crossfade para uma fonte nova (`continuous.liquid.drink`) em vez
+  de só atualizar ganho/rate.
+- **Gavetas/armários:** o end-stop usa a direção do joint; abrir toca
+  `mechanism.drawer-open`, fechar toca `mechanism.drawer-close`.
+- **Rolagem e arrasto:** o barramento ganhou `rolling` e `cloth`. Corpos
+  redondos em contato emitem `continuous.rolling.<material>`; contato
+  tangencial de corpo segurado/empurrado emite `finish:'scrape'` para
+  `continuous.scrape.<material>`. Emissão a ~12 Hz com no máximo 3 vozes por
+  categoria.
+- **Tecido e tampa:** roupas agarradas/arrastadas emitem `continuous.cloth`;
+  a tampa do notebook usa `mechanism.laptop-lid-open` e `-close` nos batentes.
+- **Superfície da escrivaninha:** colliders estáticos sem perfil eram todos
+  `room-structure` (tile). Móveis soltos (mesa, criado, cama, prateleira) viram
+  `room-furnishing` (wood); a casca do quarto continua `tile`.
+- **Quebra duplicada:** `break.*` toca uma vez por `objectId` em 150 ms, mesmo
+  com impacto automático + evento de dano no mesmo frame.
+- **Ambiência:** `startAmbience('bedroom')` começa com o room tone, a cama
+  `ambience.night` faz crossfade com o horário da janela (inclusive mudanças
+  diretas de `scenery.setTime`) e as camas param durante o date e voltam no
+  retorno ao quarto.
+
+### QA em jogo (build de produção, porta de preview própria)
+
+| Verificação | Antes | Depois |
+| --- | --- | --- |
+| buffers do quarto decodificados | 0/206; 174/174 nulos nos venues | **197/197, 0 erros** |
+| URLs de pré-carga | `/0/impact/...` (HTML do SPA) | `/assets/audio/sfx/...` |
+| primeiro impacto por material | sintetizador (banco frio) | amostra (`impact.<material>.<layer>`) |
+| gaveta/armário | sempre `drawer-close` | `drawer-open` ao abrir, `-close` ao fechar |
+| drink | começava em `liquid.slosh` e não trocava | pick de `continuous.liquid.drink` |
+| rolagem / arrasto / tecido | sem voz | `rolling/plastic-02.ogg`, `scrape/wood-03.ogg`, `cloth-rustle-03.ogg` |
+| quebra de vidro | 2 cues `break.glass` para o mesmo objeto | 1 cue por objeto |
+| ambiência do quarto | nunca começava | 4 camas ativas; noite faz crossfade |
+
+### Desempenho (harness `tools/perf/run.mjs`)
+
+Rodada A/B com o mesmo host e o mesmo build-base (`8fca70c`), antes e depois
+das correções. O harness mede a partir do boot, então as janelas de `night` e
+`date-running` incluem a decodificação única de 197/166 arquivos (antes o bug
+de pré-carga fazia essas janelas não decodificarem nada). Carga do host
+oscilou (load average 4–12 durante as rodadas).
+
+| cenário | CPU avg/p95 antes | depois |
+| --- | --- | --- |
+| bedroom-idle | 10,7 / 16,5 ms | 10,4 / 15,9 ms |
+| bedroom-stress | 17,3 / 24,9 ms | 16,7 / 24,0 ms |
+| night | 12,2 / 19,1 ms | 18,1 / 31,0 ms (pré-carga de 197 arquivos) |
+| date-running | 5,1 / 8,3 ms | 8,8 / 14,1 ms (pré-carga de 166 arquivos do venue) |
+
+O quarto ocioso e o stress ficam dentro do ruído (±0,6 ms). O custo novo é a
+decodificação única no boot e a varredura de contatos a 12 Hz, limitada a três
+vozes por categoria; depois que a pré-carga termina, o cenário de date não tem
+regressão sustentada.
+
+### Verificação
+
+`npm test` 686/686, `npm run build`, `npm run qa:game` 8/8. QA de áudio:
+197/197 buffers, 0 erros de decode, primeiro impacto de cada material com
+amostra.

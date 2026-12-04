@@ -38,7 +38,8 @@ const round = (value, digits = 4) => Number(value.toFixed(digits));
 
 export const INTERACTION_EVENT_TYPES = Object.freeze([
   'grab', 'release', 'throw', 'impact', 'slap', 'strain', 'drop', 'touch',
-  'catch', 'hand-impact', 'joint', 'damage', 'break', 'liquid'
+  'catch', 'hand-impact', 'joint', 'damage', 'break', 'liquid',
+  'rolling', 'cloth'
 ]);
 
 function materialOf(payload, context) {
@@ -141,7 +142,8 @@ export function continuousFromJoint(payload = {}) {
       params: {
         value: finite(payload.value), angleDeg: deg(payload.value),
         velocity: finite(payload.velocity), angularVelocity: finite(payload.velocity),
-        closingImpulse: finite(payload.impulse), limitHit: payload.limitHit, material
+        closingImpulse: finite(payload.impulse), limitHit: payload.limitHit, material,
+        direction: payload.direction ?? null
       }
     };
   return null;
@@ -154,7 +156,7 @@ export function continuousFromJoint(payload = {}) {
 export function createInteractionAudioSubscriber({
   bus = null, catalog = audioCatalog, impactResolver = null, mixer = null,
   onImpact = null, onGesture = null, onContinuous = null, onLiquid = null,
-  onDirector = null, now = 0, profileFor
+  onDirector = null, now = 0, profileFor, breakDedupeMs = 150
 } = {}) {
   const readTime = typeof now === 'function' ? now : () => clock;
   let clock = finite(typeof now === 'function' ? now() : now, 0);
@@ -162,10 +164,24 @@ export function createInteractionAudioSubscriber({
   const voices = mixer ?? createContinuousMixer({ catalog, now: clock });
   const subscriptions = new Map();
   const jointState = new Map();
+  const lastBreakAt = new Map();
 
   function emit(callback, ...args) {
     if (typeof callback === 'function') return callback(...args);
     return undefined;
+  }
+
+  /**
+   * One glass object can reach the graph twice: the physics impact auto-breaks
+   * it, then the damage/break event fires from `breakables`. Keep only the
+   * first cue per object inside the dedupe window.
+   */
+  function breakIsDuplicate(objectId, at) {
+    if (!objectId) return false;
+    const last = lastBreakAt.get(objectId);
+    if (last != null && at - last < Math.max(0, breakDedupeMs) / 1000) return true;
+    lastBreakAt.set(objectId, at);
+    return false;
   }
 
   function handleImpact(payload = {}, at = clock) {
@@ -173,13 +189,20 @@ export function createInteractionAudioSubscriber({
     if (payload.finish === 'scrape') {
       const id = normalized.objectIdA ?? normalized.objectIdB;
       const params = {
-        tangentialSpeed: normalized.normalSpeed, contactForce: (normalized.massA ?? 1) * 9.81,
+        tangentialSpeed: normalized.normalSpeed,
+        contactForce: finite(payload.force ?? payload.contactForce,
+          (normalized.massA ?? 1) * 9.81),
         material: normalized.materialA, surface: normalized.materialB
       };
-      emit(onContinuous, { id, commands: voices.modulate(id, 'scrape', params, at) }, payload);
+      emit(onContinuous, { id, kind: 'scrape',
+        mapping: mapContinuous('scrape', params, catalog),
+        commands: voices.modulate(id, 'scrape', params, at) }, payload);
       return null;
     }
     const resolved = resolver.resolve(normalized, at);
+    if (resolved.play && resolved.break &&
+        breakIsDuplicate(normalized.objectIdA, at))
+      return Object.freeze({ ...resolved, play: false, reason: 'break-dedupe' });
     if (resolved.play) emit(onImpact, resolved, normalized);
     return resolved;
   }
@@ -187,6 +210,8 @@ export function createInteractionAudioSubscriber({
   function handleBreak(payload = {}, at = clock) {
     const normalized = normalizeImpactPayload(payload);
     const resolved = resolver.resolveBreak(normalized, at);
+    if (resolved.play && breakIsDuplicate(normalized.objectIdA, at))
+      return Object.freeze({ ...resolved, play: false, reason: 'break-dedupe' });
     if (resolved.play) emit(onImpact, resolved, normalized);
     return resolved;
   }
@@ -234,14 +259,22 @@ export function createInteractionAudioSubscriber({
     const id = payload.objectId ?? 'joint';
     const key = `${payload.kind ?? 'hinge'}:${id}`;
     const previous = jointState.get(key) ?? {};
+    // Keep the last non-zero travel direction: an end-stop event often arrives
+    // with the velocity already arrested, but the sound still needs to know if
+    // the drawer/lid was opening or closing.
+    const velocity = finite(payload.velocity);
+    const direction = velocity > .02 ? 'open'
+      : velocity < -.02 ? 'close'
+        : previous.direction ?? null;
     const enriched = {
       ...payload,
       previousValue: previous.value, previousLatched: previous.latched,
+      previousDirection: previous.direction ?? null, direction,
       material: materialOf(payload)
     };
     jointState.set(key, {
       value: finite(payload.value), latched: Boolean(payload.latched),
-      lastOneShotAt: previous.lastOneShotAt ?? -Infinity
+      direction, lastOneShotAt: previous.lastOneShotAt ?? -Infinity
     });
     const mapped = continuousFromJoint(enriched);
     if (!mapped) return null;
@@ -272,7 +305,13 @@ export function createInteractionAudioSubscriber({
     if (mapping?.endStop?.active && oneShotAllowed)
       oneShotImpact({
         material: mapping.endStop.material,
-        normalSpeed: mapping.endStop.normalSpeed, kind: 'end-stop'
+        normalSpeed: mapping.endStop.normalSpeed, kind: 'end-stop',
+        direction, drawer: mapped.kind === 'slider'
+      });
+    if (mapping?.open?.active && oneShotAllowed)
+      oneShotImpact({
+        material: payload.material ?? 'plastic',
+        normalSpeed: mapping.open.normalSpeed, kind: 'lid-open'
       });
     if (mapping?.close?.active && oneShotAllowed)
       oneShotImpact({
@@ -297,6 +336,44 @@ export function createInteractionAudioSubscriber({
       ? [...voices.end(id, 'liquid', at), { action: 'one-shot', kind: 'liquid', mapping }]
       : voices.modulate(id, 'liquid', params, at);
     emit(onLiquid, { id, mapping, commands }, payload);
+    return mapping;
+  }
+
+  function handleRolling(payload = {}, at = clock) {
+    const id = payload.objectId ?? 'rolling';
+    if (payload.active === false) {
+      const commands = voices.end(id, 'rolling', at);
+      if (commands.length) emit(onContinuous, { id, kind: 'rolling', commands }, payload);
+      return null;
+    }
+    const params = {
+      angularSpeed: Math.abs(finite(payload.angularSpeed ?? payload.angularVelocity, 0)),
+      radiusM: finite(payload.radiusM ?? payload.radius, .045),
+      material: materialOf(payload),
+      surface: payload.surface ?? 'wood'
+    };
+    const mapping = mapContinuous('rolling', params, catalog);
+    const commands = voices.modulate(id, 'rolling', params, at);
+    emit(onContinuous, { id, kind: 'rolling', mapping, commands }, payload);
+    return mapping;
+  }
+
+  function handleCloth(payload = {}, at = clock) {
+    const id = payload.objectId ?? 'cloth';
+    if (payload.active === false) {
+      const commands = voices.end(id, 'cloth', at);
+      if (commands.length) emit(onContinuous, { id, kind: 'cloth', commands }, payload);
+      return null;
+    }
+    const params = {
+      speed: Math.abs(finite(payload.speed ?? payload.tangentialSpeed, 0)),
+      deformation: clamp(finite(payload.deformation, .35), 0, 1),
+      massKg: finite(payload.massKg ?? payload.mass, .2),
+      material: 'cloth'
+    };
+    const mapping = mapContinuous('cloth', params, catalog);
+    const commands = voices.modulate(id, 'cloth', params, at);
+    emit(onContinuous, { id, kind: 'cloth', mapping, commands }, payload);
     return mapping;
   }
 
@@ -336,6 +413,8 @@ export function createInteractionAudioSubscriber({
         return null;
       }
       case 'liquid': return handleLiquid(payload, clock);
+      case 'rolling': return handleRolling(payload, clock);
+      case 'cloth': return handleCloth(payload, clock);
       default: return null;
     }
   }
@@ -383,6 +462,8 @@ export function createInteractionAudioSubscriber({
     break: payload => handle('break', payload),
     joint: payload => handle('joint', payload),
     liquid: payload => handle('liquid', payload),
+    rolling: payload => handle('rolling', payload),
+    cloth: payload => handle('cloth', payload),
     setNow(value) { clock = finite(value, clock); resolver.setNow?.(clock); voices.setNow?.(clock); },
     get resolver() { return resolver; },
     get mixer() { return voices; },

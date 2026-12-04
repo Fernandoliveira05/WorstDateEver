@@ -189,7 +189,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const pickable = [];
   const curtainMeshes = [];
   const narrator = document.getElementById('narrator');
-  const sound = makeBedroomSound();
+  const sound = makeBedroomSound({ onStart: () => startBedroomAmbience() });
   document.addEventListener('pointerdown', sound.unlock, { once: true, capture: true });
   let lastLampTouch = -Infinity;
   let lastBuzzLevel = -1;
@@ -228,6 +228,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let dateAmbience;
   let venueAudio;
   let bedroomAudio;
+  let bedroomAmbience = null;
+  let bedroomNightLevel = null;
   let venueAmbience;
   let horrorAudio = null;
   let creatureThreat = 0;
@@ -334,6 +336,15 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     ...upgrade.additions.switches, ...upgrade.shop.buttons, ...upgrade.lockedHandles);
 
   const scenery = createScenery(THREE, root, data, node, loaderModels, streetLights);
+  // The story loop and saved-state restores both call `scenery.setTime`
+  // directly, so the recorded night bed follows the scenery, not only the
+  // frame loop's `applyRoomTime`.
+  const applySceneryTime = scenery.setTime.bind(scenery);
+  scenery.setTime = (time, reduced) => {
+    const result = applySceneryTime(time, reduced);
+    setBedroomNight(time === 2);
+    return result;
+  };
   // The benchmark drives the Quest budget: use the headset's flat stereo mirror
   // instead of the desktop Reflector, which renders the whole room a second
   // time and is not part of the XR frame.
@@ -574,6 +585,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       appliedTime = next;
     }
     const night = next === 2;
+    setBedroomNight(night);
     if (appliedNight !== night) {
       appliedNight = night;
       scenePhysics.setDoorAvailable(night);
@@ -1944,6 +1956,32 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return bedroomAudio;
   }
 
+  // Bedroom ambience beds (room tone + night crickets + street/wind) live in
+  // the catalog, not in the procedural room tone. Start them with the room
+  // tone, fade the night cue with the window time, and park them during dates.
+  function startBedroomAmbience() {
+    const design = ensureBedroomAudio();
+    if (!design || design.context?.state === 'closed') return null;
+    if (bedroomAmbience) return bedroomAmbience;
+    bedroomAmbience = design.startAmbience('bedroom', {
+      volume: 1,
+      scaleFor: cue => cue.sample === 'ambience.night' ? (bedroomNightLevel ? 1 : 0) : 1
+    });
+    return bedroomAmbience;
+  }
+
+  function stopBedroomAmbience() {
+    bedroomAmbience?.stop();
+    bedroomAmbience = null;
+  }
+
+  function setBedroomNight(night) {
+    const level = night ? 1 : 0;
+    if (bedroomNightLevel === level) return;
+    bedroomNightLevel = level;
+    bedroomAmbience?.setGroupScale('ambience.night', level, 1.6);
+  }
+
   function playDesignEvent(event, offset, options = {}) {
     const design = ensureBedroomAudio();
     return design ? design.playEvent(event, offset, options) : false;
@@ -2513,6 +2551,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         lastHead = null;
       }
       sound.setRoomActive(!stage);
+      // The recorded bedroom beds must not play under a venue, and the room
+      // tone they belong to comes back when the date ends.
+      if (stage) stopBedroomAmbience(); else startBedroomAmbience();
       horrorAudio?.detachBus(previousController?.events);
       const audio = ensureHorrorAudio();
       audio?.setRoom(stage ? activeVenueRoom() : 'bedroom');
@@ -2544,6 +2585,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       audio: {
         design: () => venueAudio,
         bedroom: () => bedroomAudio,
+        bedroomAmbience: () => bedroomAmbience,
         ambience: () => venueAmbience,
         impact: position => venueAudio?.playLegacy('prop_impact',
           viewer().worldToLocal(position.clone()), {
@@ -2633,7 +2675,7 @@ function echoRoomSound(context, source, amount, output = context.destination) {
   setTimeout(() => { delay.disconnect(); echo.disconnect(); }, 670);
 }
 
-function makeBedroomSound() {
+function makeBedroomSound({ onStart } = {}) {
   let context, roomGain, hallGain, noise, buzzGain;
   let roomActive = true, inCorridor = false, echo = 0;
 
@@ -2724,6 +2766,7 @@ function makeBedroomSound() {
       if (!context) {
         context = new Audio();
         startRoom();
+        onStart?.(context);
       }
       if (context.state === 'suspended') context.resume().catch(() => {});
     },

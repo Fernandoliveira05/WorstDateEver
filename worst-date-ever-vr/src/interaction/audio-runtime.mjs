@@ -422,7 +422,7 @@ export function createPhysicsAudioRuntime({
 
     const voice = {
       key, kind, chain, noiseSource, band, textureGain, oscillator, toneGain, sample,
-      startedAt: now(), target: 0, mapping: null
+      sampleBank: bank, startedAt: now(), target: 0, mapping: null
     };
     continuous.set(key, voice);
     // Voice budget: the mixer already caps decisions, this is the node guard.
@@ -434,6 +434,44 @@ export function createPhysicsAudioRuntime({
     return voice;
   }
 
+  /**
+   * Crossfades a running continuous voice onto a different sample bank.
+   * The same physical action (slosh → drink) has to change timbre, not just
+   * gain/rate, so a new looping source fades in while the old one fades out.
+   */
+  function swapContinuousSample(voice, bank, pick, fadeS = .18) {
+    if (!ctx || !voice || !pick?.buffer) return false;
+    const at = now();
+    const fade = clamp(finite(fadeS, .18), .03, 1);
+    const source = ctx.createBufferSource();
+    source.buffer = pick.buffer;
+    source.loop = true;
+    source.playbackRate.value = clamp(finite(voice.mapping?.rate, 1), .3, 3);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(.0001, at);
+    gain.gain.exponentialRampToValueAtTime(.95, at + fade);
+    source.connect(gain).connect(voice.chain.input);
+    source.start(at);
+    const previous = voice.sample;
+    if (previous) {
+      try {
+        previous.gain.gain.setValueAtTime(Math.max(.0001, previous.gain.gain.value), at);
+        previous.gain.gain.exponentialRampToValueAtTime(.0001, at + fade);
+      } catch { /* detached */ }
+      setTimeout(() => {
+        try { previous.source.stop(); previous.source.disconnect(); previous.gain.disconnect(); } catch { /* stopped */ }
+      }, (fade + .1) * 1000);
+    }
+    // The procedural fallback fades out of the same chain as the sample enters.
+    if (!previous) {
+      setParam(voice.textureGain?.gain, .0001, fade);
+      setParam(voice.toneGain?.gain, .0001, fade);
+    }
+    voice.sample = { source, gain, bank, gainDb: pick.gainDb, file: pick.file };
+    voice.sampleBank = bank;
+    return true;
+  }
+
   function applyContinuous(voice, mapping, command) {
     if (!voice || !mapping) return;
     const at = now();
@@ -441,17 +479,26 @@ export function createPhysicsAudioRuntime({
     const target = clamp(finite(command?.targetGain ?? mapping.gain, 0) * (reduced ? .6 : 1), 0, 1);
     voice.target = target;
     voice.mapping = mapping;
+    // One parameter registry, one voice: recompute the bank from the current
+    // physical state and crossfade only when it actually changes.
+    const nextBank = continuousSampleBank(
+      voice.kind, mapping, command, design?.samples ?? catalog?.samples ?? undefined);
+    if (nextBank && nextBank !== voice.sampleBank) {
+      const pick = design?.pickSample ? design.pickSample(nextBank) : null;
+      if (pick?.buffer) swapContinuousSample(voice, nextBank, pick, .18);
+      else voice.sampleBank = nextBank;
+    }
     setParam(voice.chain.input.gain, 1, .04);
     setParam(voice.chain.filter.frequency,
       clamp(finite(mapping.lowpassHz, 9000), 250, 18000), attack ?? .06);
     setParam(voice.chain.filter.Q, clamp(finite(mapping.q, .8), .1, 8), .08);
     if (mapping.kind === 'liquid' || mapping.kind === 'knob') {
-      setParam(voice.band.frequency, clamp(finite(mapping.frequencyHz ?? mapping.turnHz, 800), 100, 8000), .08);
-      setParam(voice.band.Q, clamp(finite(mapping.q, 1.2), .2, 8), .08);
+      setParam(voice.band?.frequency, clamp(finite(mapping.frequencyHz ?? mapping.turnHz, 800), 100, 8000), .08);
+      setParam(voice.band?.Q, clamp(finite(mapping.q, 1.2), .2, 8), .08);
     } else if (mapping.kind === 'hinge' || mapping.kind === 'lid') {
-      setParam(voice.band.frequency, clamp(finite(mapping.creakHz, 42) * 8, 120, 5000), .08);
+      setParam(voice.band?.frequency, clamp(finite(mapping.creakHz, 42) * 8, 120, 5000), .08);
     } else {
-      setParam(voice.band.frequency,
+      setParam(voice.band?.frequency,
         clamp(finite(mapping.bandpassHz ?? mapping.rustleHz ?? mapping.railHz, 900), 120, 9000), .08);
     }
     if (voice.sample) {

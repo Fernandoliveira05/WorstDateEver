@@ -458,6 +458,8 @@ export function createImpactResolver({
       objectIdB,
       component: event.component ?? null,
       kind: event.kind ?? null,
+      direction: event.direction ?? null,
+      drawer: event.drawer ?? null,
       material: materialA,
       surface: materialB,
       energy: round(energy),
