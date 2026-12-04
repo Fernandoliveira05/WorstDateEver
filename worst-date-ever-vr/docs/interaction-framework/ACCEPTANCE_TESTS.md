@@ -14,19 +14,23 @@ observável, não uma opinião. A Fase 1 entrega a fundação de dados e a audit
 
 ## Situação nesta fase
 
-**Aprovados em headset: 0/21.** A Fase 1 não altera o runtime, portanto nenhum teste de
-interação pode ser declarado aprovado. O placar abaixo separa o que já existe do que é
-apenas fundação:
+**Aprovados em headset: 0/21.** Após os Agentes A (mãos/grab), B1 (mecanismos),
+B2 (notebook/quebra/líquidos) e C (áudio), e a integração final, **todos os
+testes AT-01 a AT-20 têm runtime implementado e coberto por teste automatizado,
+mas nenhum foi validado no Quest** (os 21 continuam pendentes de evidência em
+headset, conforme o protocolo abaixo). AT-21 (orçamento de 72 Hz) nunca foi
+medido.
 
 | Situação | Testes | Quantidade |
 | --- | --- | ---: |
-| Parcial: existe runtime, mas falta requisito central | AT-02, AT-03, AT-04, AT-05, AT-06, AT-09, AT-10, AT-12, AT-17, AT-20 | 10 |
-| Dados prontos: perfil existe, runtime não consome | AT-14, AT-15, AT-16 | 3 |
-| Não implementado ou não medido | AT-01, AT-07, AT-08, AT-11, AT-13, AT-18, AT-19, AT-21 | 8 |
+| Implementado (código + teste), pendente de headset | AT-01 … AT-20 | 20 |
+| Não medido (performance) | AT-21 | 1 |
 
-Legenda: **Parcial** não é aprovação; é uma base existente que ainda falha em pelo menos
-um critério. **Dados prontos** significa que o catálogo descreve massas, componentes ou
-volumes, mas nenhum comportamento visual/físico foi implementado.
+Legenda: **Implementado** significa que o runtime existe, o `npm test` cobre a
+lógica e o `npm run build` passa; **não é aprovação** — um teste só passa
+quando os critérios forem verificados em headset na mesma sessão. Os rótulos
+`Status Fase 1` dentro de cada teste abaixo são históricos; o estado real atual
+é "implementado, pendente de headset".
 
 ## Protocolo de evidência
 

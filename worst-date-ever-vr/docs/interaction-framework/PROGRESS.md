@@ -574,3 +574,106 @@ eventos `damage`/`break` são publicados.
 - O `venue.js` não é instanciado nos testes Node (depende de three/DOM/GLB); a
   integração é coberta por build + módulos puros + simulação cannon-es. Testar o
   venue real no browser/Quest é obrigatório antes de fechar AT-07/08/15/17.
+
+## Integração — áudio do Agente C, dobradiça do notebook e QA (2026-12-04)
+
+**Objetivo:** ligar o áudio físico/horror do Agente C ao loop do `main.js`,
+unificar a dobradiça do notebook no framework reutilizável do Agente B1, e
+fazer a QA cruzada (headless) entre mãos, mecanismos, quebra, líquidos e áudio.
+
+### O que foi feito
+
+- **Instalação do áudio** (`main.js` + `audio-wiring.mjs`). `installInteractionAudio`
+  é chamado uma única vez, de forma preguiçosa, assim que o `AudioContext` existe
+  (no primeiro unlock). O `update(dt, state)` roda a cada frame com entradas reais:
+  `threatProximity` do ataque da criatura do corredor (pico que decai em ~3 s),
+  `environmentalDanger`/`playerIsolation` da noite + porta + corredor, `darkness`
+  da atmosfera do doce + flicker da lâmpada, `unrest` de quebras recentes e
+  `narrativePhase` mapeado da fase da história (`approach`→`isolation`→`revelation`).
+  `setRoom` acompanha quarto/corredor e o venue montado (picnic/sushi/bistro/bar);
+  `setVenueMusic` liga a trilha do encontro ao duck por sentimento; `setDoorOpen`
+  mantém a oclusão cross-room em sincronia com a porta física (via
+  `scenePhysics.doorOpenFraction()`). O listener recebe `position/forward/up/right`
+  derivados de `cameraListenerPose`.
+- **Um caminho de áudio por som.** Removidos os cue genéricos que duplicariam o
+  áudio por material: o impacto de prop seguro (`prop-impact`) e o
+  `keyboard_break` do `propEvent`. O quebra do porta-retrato e do teclado avulso
+  agora publica `break` no `scenePhysics.events` (vidro/plástico) para o resolvedor;
+  as narrações continuam no handler de prop. A cerâmica/vidro já saía pelo
+  `breakables`.
+- **Contrato de evento.** O `joint` do notebook passou a publicar `kind: 'lid'`
+  (mapeado em `mapLid`: rangido + baque de fechar). `continuousFromJoint` agora
+  converte o `value` em **radianos** (contrato de `INTERACTION_EVENTS.md`) para
+  **graus** (`angleDeg`), corrigindo o pitch do rangido e a detecção de batente/
+  detente/latch de porta, maçaneta e tampa.
+- **Dobradiça do notebook unificada** em `mechanism-runtime.mjs` (ver commit
+  `d8c93b1`). `createHingeMechanism` ganhou suporte a pivô móvel (`baseBody` +
+  `pivotLocal`/`axisLocal`/`leverLocal`), um hold de gravidade com torque limitado
+  (a tampa fica onde o jogador deixa), `detach()`, `setHoldTorque()` e getter
+  `load`. `laptop-hinge.mjs` foi removido; as constantes de geometria ficaram em
+  `bedroom-laptop.js`. A tampa abre só por grab/empurrão (sem botão), segura o
+  ângulo, acompanha a base erguida e se desprende além do torque de quebra; o dano
+  por componente do B2 ficou intacto.
+- **QA headless.** `tests/audio-integration.test.mjs` monta o mundo do quarto,
+  agarra e abre a tampa (grab/release/throw/joint), derruba um cubo para um
+  `impact` real e emite slap/strain/drop/catch/hand-impact/damage/break/liquid com
+  os payloads documentados, conferindo que o subscriber resolve um plano para cada.
+
+### Referências aplicadas (arquivo → ideia)
+
+- `research/physics-joints-xr.md` §1 → âncora/eixo locais ao corpo; hinge ligada a
+  outro corpo quando precisa acompanhá-lo (tampa ↔ base). Traduzido em
+  `baseBody` + offsets locais no `createHingeMechanism`.
+- `research/alyx-commentary.md` `a4_01_anim_interactables` → projetar a mão no
+  caminho de 1 DOF (`projectOnArc` do `mechanisms.mjs`) para dirigir a tampa.
+- `research/liquid-and-audio.md` §3–4 → ataque/liberação suaves, `setTargetAtTime`
+  e oclusão de porta com 0,1/0,3 s, já aplicados pelo grafo do Agente C.
+- `HORROR_AUDIO_DESIGN.md` §10 → o bloco exato de integração (`installInteractionAudio`
+  + `update` + `setRoom`/`setDoorOpen`) foi seguido à risca no `main.js`.
+
+### Arquivos criados/alterados
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `src/main.js` | instalação do áudio, `update` por frame, `setRoom`/`setVenueMusic`/`setDoorOpen`, remoção dos cue genéricos |
+| `src/interaction/audio-wiring.mjs` | `setVenueMusic()` + `currentVenueMusic` |
+| `src/interaction/interaction-audio-bus.mjs` | conversão radianos→graus em `continuousFromJoint` |
+| `src/interaction/mechanism-runtime.mjs` | pivô móvel, hold de gravidade, `detach`/`setHoldTorque`/`load` |
+| `src/bedroom-laptop.js` | constantes de geometria, hinge via framework, evento `kind: 'lid'` |
+| `src/interaction/laptop-hinge.mjs` | removido |
+| `src/bedroom-physics.js` | `break` do porta-retrato/teclado via `scenePhysics.events`; remove `prop-impact` |
+| `tests/laptop-hinge.test.mjs` | reescrito para o caminho do mecanismo |
+| `tests/audio-integration.test.mjs` | novo: eventos reais + payloads documentados |
+| `tests/interaction-audio-bus.test.mjs` | valores em radianos no mapeamento de joint |
+
+### Verificação
+
+```bash
+npm test          # 551/551
+npm run build     # passa; aviso de chunk >500 kB
+```
+
+### O que não foi validado (headset) / riscos
+
+- **Nada foi ouvido no headset.** O áudio por material (AT-17), o envelope de
+  scrape/mecanismos (AT-18), os 6 dB reais da porta (AT-19) e o conforto do
+  jumpscare (AT-20) continuam pendentes de mixagem e medição no Quest.
+- **Dobradiça do notebook:** os ganhos do hold de gravidade (`holdTorque 0.7 Nm`),
+  o drive (`maxDriveTorque 8`, `maxDriveSpeed 6`) e o limiar de arrancamento
+  (overshoot de ~0.25 rad até o torque cheio) são estimativas; calibrar por
+  sensação (a tampa não pode cair sozinha nem resistir demais à mão).
+- **`angleDeg` em graus** agora assume que todo `joint.value` de hinge/knob/lid
+  está em radianos, como o mecanismo publica. Qualquer emissor futuro que mandar
+  graus quebrará o pitch do rangido (o teste em `interaction-audio-bus.test.mjs`
+  fixa o contrato).
+- **Unidades do resolver de impacto:** o resolvedor usa `materials`/`impulse` do
+  `observeImpacts` (correto); o `point` de eventos de dano/quebra do notebook é um
+  `CANNON.Vec3` e o de líquido/tecla um `THREE.Vector3`, ambos aceitos por
+  `positionArray` do runtime. Não há conversão de coordenadas entre eles.
+- **O `venue.js` e o `park`** publicam `impact`/`damage`/`break` no mesmo barramento
+  (trabalho do Agente D); o `setRoom` usa `session.venueId` mapeado por
+  `VENUE_ROOM` (cafe→picnic). Se um venue novo usar outro id, o reverb cai no
+  fallback `bistro`.
+- **Desktop (não-XR)** continua funcionando: o instalador é no-op silencioso até o
+  primeiro unlock, e o caminho de grab desktop do notebook foi preservado nos
+  testes.

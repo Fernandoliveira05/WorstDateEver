@@ -51,7 +51,7 @@ para ler o corpo da mão quando ela estiver disponível.
 
 | Evento | Payload adicional | Momento |
 | --- | --- | --- |
-| `joint` | `{ objectId, kind: 'hinge', value, velocity, limitHit, latched, detached, material, point }` | A tampa muda de ângulo ou velocidade, pressiona um batente ou se desprende. Ângulo em rad e velocidade em rad/s. |
+| `joint` | `{ objectId, kind: 'lid', value, velocity, limitHit, latched, detached, material, point }` | A tampa muda de ângulo ou velocidade, pressiona um batente ou se desprende. Ângulo em rad e velocidade em rad/s. `kind: 'lid'` seleciona o mapeador de tampa do áudio (rangido + baque de fechar). |
 | `damage` | `{ objectId, component, amount, stage, previousStage, material, point }` | Um impacto ou uma sobrecarga consome saúde de um componente. A quantidade é em unidades de saúde. Estágios 0, 1 e 2 indicam íntegro, danificado e quebrado. |
 | `break` | Campos de `damage` em estágio 2 e `normalSpeed` | Uma vez por componente, após aplicar as consequências físicas e visuais. `normalSpeed` mede a velocidade do impacto em m/s ou a velocidade equivalente da borda da tampa em m/s em uma falha por carga da junta. |
 | `liquid` | `{ objectId, kind, rate, fill, material, point, agitation? }` | `kind` é `slosh`, `pour`, `drink` ou `empty`. `fill` é uma fração de 0 a 1. O fluxo em `rate` é em L/s, a agitação é adimensional e a ressonância de recipiente vazio usa taxa zero. |
