@@ -31,12 +31,24 @@
     "wood": {
       "damp": 0.08,
       "lowpass": 10500,
-      "notes": "Mesa de madeira, piso de tábua, balcão."
+      "notes": "Mesa de madeira, piso de tábua, balcão.",
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Madeira arrastando: ranhura seca com corpo médio."
+      }
     },
     "tile": {
       "damp": 0.02,
       "lowpass": 12000,
-      "notes": "Ladrilho do bistro, banheiro; resposta mais brilhante."
+      "notes": "Ladrilho do bistro, banheiro; resposta mais brilhante.",
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Ladrilho arrastando: atrito duro e brilhante de baixa cauda."
+      }
     },
     "grass": {
       "damp": 0.49,
@@ -46,12 +58,24 @@
     "cloth": {
       "damp": 0.49,
       "lowpass": 1700,
-      "notes": "Toalha de piquenique, roupa, cortina; quase sem brilho."
+      "notes": "Toalha de piquenique, roupa, cortina; quase sem brilho.",
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Tecido arrastando: sopro abafado e macio."
+      }
     },
     "metal": {
       "damp": 0.0,
       "lowpass": 12000,
-      "notes": "Balde de gelo, bandeja, corrimão; mantém o metal."
+      "notes": "Balde de gelo, bandeja, corrimão; mantém o metal.",
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Metal arrastando: atrito ressonante e metálico."
+      }
     },
     "carpet": {
       "damp": 0.72,
@@ -89,6 +113,12 @@
         "source": "todo",
         "volume": 0,
         "notes": "Ainda não existe som de uso específico para este material."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Cerâmica arrastando: grão curto e vítreo, com chiado fino."
       }
     },
     "glass": {
@@ -115,6 +145,12 @@
         "source": "todo",
         "volume": 0,
         "notes": "Ainda não existe som de uso específico para este material."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Vidro arrastando: assobio agudo e escorregadio, sem estilhaçar."
       }
     },
     "wood": {
@@ -135,6 +171,12 @@
         "source": "synth:prop",
         "volume": 1.0,
         "notes": "Madeira: baque seco e curto. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Madeira arrastando: ranhura seca com corpo médio."
       },
       "use": {
         "layer": "diegetic",
@@ -161,6 +203,12 @@
         "source": "synth:prop",
         "volume": 1.0,
         "notes": "Metal: tinido com parciais longas. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Metal arrastando: atrito ressonante e metálico."
       },
       "use": {
         "layer": "diegetic",
@@ -193,6 +241,12 @@
         "source": "todo",
         "volume": 0,
         "notes": "Ainda não existe som de uso específico para este material."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Plástico arrastando: chiado oco, levemente elástico."
       }
     },
     "paper": {
@@ -219,6 +273,12 @@
         "source": "todo",
         "volume": 0,
         "notes": "Ainda não existe som de uso específico para este material."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Papel arrastando: farfalhar leve e seco."
       }
     },
     "cloth": {
@@ -260,6 +320,12 @@
         "source": "synth:prop",
         "volume": 1.0,
         "notes": "Ladrilho: clique duro e curto. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Ladrilho arrastando: atrito duro e brilhante de baixa cauda."
       },
       "use": {
         "layer": "diegetic",
@@ -2495,6 +2561,188 @@
           "notes": "Mordida na parmegiana: mastigação procedural existente."
         }
       }
+    },
+    "desk-monitor": {
+      "name": "Monitor da escrivaninha",
+      "material": "metal",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.85,
+        "toneHz": 190,
+        "decayS": 0.34,
+        "lowFrequency": true,
+        "notes": "Monitor: corpo grave de plástico com moldura metálica; conjunto pesado e abafado."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.7,
+        "toneHz": 160,
+        "decayS": 0.4,
+        "lowFrequency": true,
+        "notes": "Monitor caindo: baque curto e grave, sem estilhaçar."
+      }
+    },
+    "desk-chair": {
+      "name": "Cadeira da escrivaninha",
+      "material": "wood",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.8,
+        "toneHz": 250,
+        "decayS": 0.26,
+        "notes": "Cadeira: madeira oca com rangido curto no encosto."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.65,
+        "toneHz": 210,
+        "decayS": 0.3,
+        "notes": "Cadeira batendo no chão: baque de madeira com cauda curta."
+      }
+    },
+    "bedside-clock": {
+      "name": "Relógio de cabeceira",
+      "material": "plastic",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.72,
+        "toneHz": 520,
+        "decayS": 0.16,
+        "notes": "Relógio: estalo plástico oco, com tique mecânico curto."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.6,
+        "toneHz": 470,
+        "decayS": 0.2,
+        "notes": "Relógio caindo: estalo seco de plástico."
+      }
+    },
+    "Notebook dobrável": {
+      "name": "Notebook dobrável",
+      "material": "plastic",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.8,
+        "toneHz": 330,
+        "decayS": 0.22,
+        "notes": "Notebook: casca plástica com chapa interna; impacto seco e médio."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.68,
+        "toneHz": 300,
+        "decayS": 0.26,
+        "notes": "Notebook batendo: baque plástico com pequeno tilintar de componentes."
+      }
+    },
+    "laundry-basket": {
+      "name": "Cesto de roupas",
+      "material": "wood",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.7,
+        "toneHz": 180,
+        "decayS": 0.3,
+        "notes": "Cesto: madeira leve e oca; impacto surdo com roupa amortecendo."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.58,
+        "toneHz": 160,
+        "decayS": 0.35,
+        "notes": "Cesto caindo: baque abafado de vime e tecido."
+      }
+    },
+    "desk-water-bottle": {
+      "name": "Garrafa de água da escrivaninha",
+      "material": "plastic",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.66,
+        "toneHz": 620,
+        "decayS": 0.14,
+        "notes": "Garrafa: plástico fino com água balançando dentro."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.56,
+        "toneHz": 560,
+        "decayS": 0.18,
+        "notes": "Garrafa caindo: estalo plástico e respingo curto."
+      }
+    },
+    "wardrobe-box-plum": {
+      "name": "Caixa ameixa do armário",
+      "material": "paper",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.58,
+        "toneHz": 210,
+        "decayS": 0.12,
+        "notes": "Caixa de papelão: baque leve e seco, quase sem cauda."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.5,
+        "toneHz": 190,
+        "decayS": 0.14,
+        "notes": "Caixa de papelão caindo: baque leve e oco."
+      }
+    },
+    "desk-headphones": {
+      "name": "Fones da escrivaninha",
+      "material": "plastic",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.62,
+        "toneHz": 680,
+        "decayS": 0.13,
+        "notes": "Fones: plástico fino com arco ressonante curto."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.54,
+        "toneHz": 640,
+        "decayS": 0.16,
+        "notes": "Fones caindo: estalo plástico leve."
+      }
+    },
+    "Luminária de lava": {
+      "name": "Luminária de lava",
+      "material": "glass",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.7,
+        "toneHz": 880,
+        "decayS": 0.3,
+        "notes": "Luminária: vidro fino com corpo oco; tinido curto e cauteloso."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.6,
+        "toneHz": 820,
+        "decayS": 0.36,
+        "notes": "Luminária caindo: tinido de vidro com cauda média."
+      }
     }
   },
   "ambience": {
@@ -3599,6 +3847,198 @@
       "source": "todo",
       "volume": 0,
       "notes": "Dica do tutorial: sino suave e curto."
+    },
+    "ambient_creak_behind": {
+      "layer": "diegetic",
+      "source": "synth:horror-ambient",
+      "volume": 0.5,
+      "sound": "creak",
+      "notes": "Rangido atrás do jogador: madeira cedendo sob peso, seco e curto."
+    },
+    "ambient_wardrobe_knock": {
+      "layer": "diegetic",
+      "source": "synth:horror-ambient",
+      "volume": 0.55,
+      "sound": "knock",
+      "notes": "Batida dentro do armário: três toques abafados, como algo preso."
+    },
+    "ambient_under_bed": {
+      "layer": "diegetic",
+      "source": "synth:horror-ambient",
+      "volume": 0.45,
+      "sound": "scrape",
+      "notes": "Arrasto sob a cama: tecido/garra raspando o chão, muito perto."
+    },
+    "ambient_footstep_corridor": {
+      "layer": "diegetic",
+      "source": "synth:horror-ambient",
+      "volume": 0.42,
+      "sound": "step",
+      "notes": "Passo no corredor: peso distribuído devagar, longe da porta."
+    },
+    "scare_tell": {
+      "layer": "metadiegetic",
+      "source": "synth:horror-tell",
+      "volume": 0.4,
+      "notes": "Aviso antes do susto: sub-baixo e respiração ascendente, sem batida seca."
+    },
+    "scare_stinger": {
+      "layer": "metadiegetic",
+      "source": "synth:horror-stinger",
+      "volume": 0.75,
+      "notes": "Hit musical do jumpscare: cordas dissonantes e impacto grave sincronizados."
+    }
+  },
+  "physicsAudio": {
+    "materialOrder": ["ceramic", "glass", "wood", "metal", "plastic", "paper", "cloth", "tile"],
+    "characters": {
+      "hollow-knock": { "id": "hollow-knock", "bodyHz": 240, "brightness": 0.8, "decay": 0.7, "gain": 0.95, "noise": 0.35, "notes": "Madeira oca e quente." },
+      "sharp-clack": { "id": "sharp-clack", "bodyHz": 520, "brightness": 1.1, "decay": 0.9, "gain": 1.0, "noise": 0.3, "notes": "Madeira contra metal: estalo curto." },
+      "heavy-thud": { "id": "heavy-thud", "bodyHz": 140, "brightness": 0.45, "decay": 0.5, "gain": 1.1, "noise": 0.5, "notes": "Corpo pesado contra piso duro." },
+      "light-clink": { "id": "light-clink", "bodyHz": 900, "brightness": 1.3, "decay": 1.2, "gain": 0.8, "noise": 0.15, "notes": "Vidro leve contra madeira." },
+      "metallic-tap": { "id": "metallic-tap", "bodyHz": 700, "brightness": 1.2, "decay": 0.8, "gain": 0.95, "noise": 0.18, "notes": "Metal fino percutido." },
+      "ringing-clang": { "id": "ringing-clang", "bodyHz": 420, "brightness": 1.4, "decay": 1.8, "gain": 1.0, "noise": 0.08, "notes": "Metal contra metal; parciais longas." },
+      "sharp-impact": { "id": "sharp-impact", "bodyHz": 310, "brightness": 1.0, "decay": 0.7, "gain": 1.05, "noise": 0.35, "notes": "Metal caindo em pedra/ladrilho." },
+      "high-tick": { "id": "high-tick", "bodyHz": 1400, "brightness": 1.6, "decay": 0.7, "gain": 0.72, "noise": 0.12, "notes": "Metal contra vidro: tique agudo." },
+      "muted-clink": { "id": "muted-clink", "bodyHz": 800, "brightness": 0.9, "decay": 0.8, "gain": 0.78, "noise": 0.16, "notes": "Vidro contra madeira." },
+      "resonant-clink": { "id": "resonant-clink", "bodyHz": 1100, "brightness": 1.4, "decay": 1.5, "gain": 0.92, "noise": 0.08, "notes": "Vidro contra metal." },
+      "sharp-clink": { "id": "sharp-clink", "bodyHz": 1200, "brightness": 1.5, "decay": 0.9, "gain": 0.9, "noise": 0.14, "notes": "Vidro contra piso duro." },
+      "glass-chime": { "id": "glass-chime", "bodyHz": 1700, "brightness": 1.7, "decay": 2.0, "gain": 0.86, "noise": 0.05, "notes": "Vidro contra vidro: sino fino." },
+      "dull-tap": { "id": "dull-tap", "bodyHz": 300, "brightness": 0.6, "decay": 0.5, "gain": 0.85, "noise": 0.28, "notes": "Plástico contra madeira." },
+      "light-rattle": { "id": "light-rattle", "bodyHz": 850, "brightness": 0.9, "decay": 0.4, "gain": 0.72, "noise": 0.36, "notes": "Plástico contra metal: chocalho." },
+      "plastic-knock": { "id": "plastic-knock", "bodyHz": 260, "brightness": 0.7, "decay": 0.5, "gain": 0.82, "noise": 0.3, "notes": "Plástico contra piso." },
+      "soft-click": { "id": "soft-click", "bodyHz": 650, "brightness": 0.8, "decay": 0.3, "gain": 0.66, "noise": 0.2, "notes": "Plástico contra vidro." },
+      "soft-rustle": { "id": "soft-rustle", "bodyHz": 180, "brightness": 0.3, "decay": 0.25, "gain": 0.55, "noise": 0.8, "notes": "Tecido contra superfície." },
+      "muted-contact": { "id": "muted-contact", "bodyHz": 220, "brightness": 0.35, "decay": 0.2, "gain": 0.5, "noise": 0.7, "notes": "Contato abafado por tecido." },
+      "fabric-scuff": { "id": "fabric-scuff", "bodyHz": 160, "brightness": 0.25, "decay": 0.3, "gain": 0.5, "noise": 0.9, "notes": "Tecido raspando piso." },
+      "soft-contact": { "id": "soft-contact", "bodyHz": 400, "brightness": 0.35, "decay": 0.2, "gain": 0.45, "noise": 0.75, "notes": "Tecido contra vidro." },
+      "hollow-tap": { "id": "hollow-tap", "bodyHz": 420, "brightness": 0.95, "decay": 0.9, "gain": 0.9, "noise": 0.2, "notes": "Cerâmica oca em madeira." },
+      "bright-clink": { "id": "bright-clink", "bodyHz": 1050, "brightness": 1.45, "decay": 1.3, "gain": 0.9, "noise": 0.1, "notes": "Cerâmica em metal." },
+      "hard-impact": { "id": "hard-impact", "bodyHz": 380, "brightness": 1.1, "decay": 0.8, "gain": 1.0, "noise": 0.28, "notes": "Cerâmica em piso duro." },
+      "ceramic-clack": { "id": "ceramic-clack", "bodyHz": 950, "brightness": 1.25, "decay": 1.0, "gain": 0.88, "noise": 0.12, "notes": "Cerâmica contra vidro." },
+      "ceramic-tick": { "id": "ceramic-tick", "bodyHz": 760, "brightness": 1.05, "decay": 0.6, "gain": 0.74, "noise": 0.18, "notes": "Cerâmica contra plástico." },
+      "paper-rustle": { "id": "paper-rustle", "bodyHz": 320, "brightness": 0.4, "decay": 0.18, "gain": 0.52, "noise": 0.95, "notes": "Papel amassando." },
+      "thin-rustle": { "id": "thin-rustle", "bodyHz": 260, "brightness": 0.35, "decay": 0.16, "gain": 0.5, "noise": 0.9, "notes": "Papel contra metal." },
+      "muffled-contact": { "id": "muffled-contact", "bodyHz": 150, "brightness": 0.2, "decay": 0.2, "gain": 0.45, "noise": 0.85, "notes": "Contato totalmente abafado." },
+      "tile-clack": { "id": "tile-clack", "bodyHz": 560, "brightness": 1.3, "decay": 0.6, "gain": 0.9, "noise": 0.2, "notes": "Ladrilho contra ladrilho." }
+    },
+    "matrix": [
+      ["ceramic-clack", "bright-clink", "hollow-tap", "bright-clink", "ceramic-tick", "paper-rustle", "muffled-contact", "hard-impact"],
+      ["bright-clink", "glass-chime", "muted-clink", "resonant-clink", "soft-click", "paper-rustle", "muffled-contact", "sharp-clink"],
+      ["hollow-tap", "muted-clink", "hollow-knock", "sharp-clack", "dull-tap", "paper-rustle", "soft-rustle", "heavy-thud"],
+      ["bright-clink", "resonant-clink", "sharp-clack", "ringing-clang", "light-rattle", "thin-rustle", "muted-contact", "sharp-impact"],
+      ["ceramic-tick", "soft-click", "dull-tap", "light-rattle", "plastic-knock", "paper-rustle", "soft-contact", "plastic-knock"],
+      ["paper-rustle", "paper-rustle", "paper-rustle", "thin-rustle", "paper-rustle", "paper-rustle", "soft-rustle", "paper-rustle"],
+      ["muffled-contact", "muffled-contact", "soft-rustle", "muted-contact", "soft-contact", "soft-rustle", "soft-rustle", "fabric-scuff"],
+      ["hard-impact", "sharp-clink", "heavy-thud", "sharp-impact", "plastic-knock", "paper-rustle", "fabric-scuff", "tile-clack"]
+    ],
+    "impact": {
+      "minEnergyJ": 0.0015,
+      "restingSpeedMps": 0.16,
+      "cooldownMs": 70,
+      "groupingMs": 260,
+      "voiceHoldMs": 140,
+      "voiceLimit": 20,
+      "detuneCents": 38,
+      "gainJitterDb": 1.4,
+      "scatterWindow": 2,
+      "softEnergyJ": 0.012,
+      "hardEnergyJ": 0.55,
+      "notes": "Limiares de energia, agrupamento de contato e orçamento de vozes do resolvedor puro."
+    },
+    "breaks": {
+      "ceramic": { "style": "crush", "layers": ["crack", "shards"], "shards": 18, "tailS": 1.1, "notes": "Cerâmica estilhaça em pedaços grossos." },
+      "glass": { "style": "shatter", "layers": ["crack", "shards", "tinkle"], "shards": 34, "tailS": 1.6, "notes": "Vidro estilhaça fino, com tinidos longos." },
+      "wood": { "style": "splinter", "layers": ["crack", "debris"], "shards": 8, "tailS": 0.7, "notes": "Madeira racha e lasca." },
+      "metal": { "style": "buckle", "layers": ["clang", "rattle"], "shards": 4, "tailS": 1.2, "notes": "Metal amassa e ressoa." },
+      "plastic": { "style": "crack", "layers": ["crack", "rattle"], "shards": 6, "tailS": 0.5, "notes": "Plástico racha com estalo oco." },
+      "paper": { "style": "tear", "layers": ["tear"], "shards": 0, "tailS": 0.25, "notes": "Papel rasga." },
+      "cloth": { "style": "tear", "layers": ["tear"], "shards": 0, "tailS": 0.2, "notes": "Tecido rasga; normalmente não quebra." },
+      "tile": { "style": "fracture", "layers": ["crack", "shards"], "shards": 12, "tailS": 0.8, "notes": "Ladrilho quebra em placas." }
+    },
+    "continuous": {
+      "scrape": { "deadzoneMps": 0.035, "minForceN": 0.18, "maxGain": 0.52, "lowpassBaseHz": 850, "lowpassRangeHz": 6100, "attackS": 0.035, "releaseS": 0.16, "notes": "Arrasto: velocidade tangencial e força de contato." },
+      "rolling": { "deadzoneRadPerSec": 0.25, "maxGain": 0.38, "bumpsPerRadianHz": 9.5, "attackS": 0.05, "releaseS": 0.22, "notes": "Rolagem: velocidade angular e raio." },
+      "hinge": { "deadzoneRadPerSec": 0.045, "gainPerRad": 0.22, "maxGain": 0.62, "baseHz": 26, "rangeHz": 64, "endStopBandDeg": 5, "attackS": 0.04, "releaseS": 0.18, "notes": "Dobradiça lenta/fraca versus rápida/forte, com batente." },
+      "slider": { "deadzoneMps": 0.025, "maxGain": 0.32, "baseHz": 120, "rangeHz": 720, "endStopBandM": 0.012, "attackS": 0.035, "releaseS": 0.14, "notes": "Trilho de gaveta." },
+      "knob": { "deadzoneRadPerSec": 0.04, "gainPerRad": 0.19, "maxGain": 0.34, "baseHz": 260, "detentDeg": 12, "detentGain": 0.13, "latchGain": 0.22, "attackS": 0.02, "releaseS": 0.09, "notes": "Maçaneta: atrito, detentes e clique do trinco." },
+      "lid": { "deadzoneRadPerSec": 0.06, "gainPerRad": 0.2, "endStopBandDeg": 4, "impulseThreshold": 0.05, "attackS": 0.025, "releaseS": 0.12, "notes": "Tampa do notebook: rangido e baque de fechamento." },
+      "cloth": { "deadzoneMps": 0.04, "maxGain": 0.3, "attackS": 0.05, "releaseS": 0.2, "notes": "Roupa: deformação e velocidade." },
+      "liquid": { "emptyBelow": 0.08, "sloshGain": 1, "pourGain": 1, "drinkGain": 0.8, "emptyGain": 0.24, "emptyHz": 860, "gainFloor": 0.008, "attackS": 0.06, "releaseS": 0.26, "notes": "Líquido: slosh, pour, drink e ressonância de copo vazio." }
+    },
+    "objects": {
+      "desk-monitor": { "material": "metal", "massKg": 4.2, "sizeM": 0.52, "lowFrequency": true, "resonanceScale": 0.6, "breakable": true, "breakStyle": "crack", "breakEnergyJ": 24, "sounds": { "soft": "objects.desk-monitor.hit", "medium": "objects.desk-monitor.hit", "hard": "objects.desk-monitor.hit", "break": "materials.glass.break" }, "contents": null, "notes": "Conjunto pesado: corpo grave e pouco brilho; tela de vidro quebra à parte." },
+      "desk-chair": { "material": "wood", "massKg": 8, "sizeM": 0.95, "lowFrequency": true, "resonanceScale": 1.2, "breakable": false, "notes": "Cadeira grande e oca; rangido e baque de madeira." },
+      "bedside-clock": { "material": "plastic", "massKg": 0.35, "sizeM": 0.13, "resonanceScale": 1.4, "breakable": true, "breakStyle": "crack", "breakEnergyJ": 2.4, "notes": "Pequeno e oco: estalo curto e agudo." },
+      "Notebook dobrável": { "material": "plastic", "massKg": 1.6, "sizeM": 0.34, "breakable": true, "breakStyle": "component", "breakEnergyJ": 9, "components": { "screen": "glass", "lid": "plastic", "hinge": "metal", "casing": "plastic", "electronics": "metal" }, "notes": "Dano por componente: tela, tampa, dobradiça, carcaça e eletrônica." },
+      "laundry-basket": { "material": "wood", "massKg": 1.4, "sizeM": 0.5, "resonanceScale": 0.8, "contents": { "kind": "cloth", "count": 6 }, "notes": "Cesto com roupa: impacto abafado e farfalhar de tecido em camada." },
+      "desk-water-bottle": { "material": "plastic", "massKg": 0.55, "sizeM": 0.24, "contents": { "kind": "liquid", "fill": 0.7 }, "notes": "Garrafa com água: camada de slosh junto do impacto." },
+      "wardrobe-box-plum": { "material": "paper", "massKg": 0.3, "sizeM": 0.22, "contents": { "kind": "paper", "count": 4 }, "notes": "Caixa de papelão com roupa: baque leve e farfalhar." },
+      "desk-headphones": { "material": "plastic", "massKg": 0.28, "sizeM": 0.2, "resonanceScale": 1.5, "notes": "Arco plástico ressonante e leve." },
+      "Luminária de lava": { "material": "glass", "massKg": 0.75, "sizeM": 0.3, "resonanceScale": 1.3, "breakable": true, "breakStyle": "shatter", "breakEnergyJ": 4.5, "contents": { "kind": "liquid", "fill": 0.85 }, "notes": "Vidro com líquido dentro: tinido e slosh." }
+    },
+    "occlusion": {
+      "attackS": 0.1,
+      "releaseS": 0.3,
+      "closedDoorGainDb": -14,
+      "closedDoorLowpassHz": 700,
+      "wallGainDb": -20,
+      "wallLowpassHz": 500,
+      "airAbsorptionScaleM": 40,
+      "minAirCutoffHz": 800,
+      "maxAirCutoffHz": 20000,
+      "transmission": {
+        "ceramic": 0.04, "glass": 0.18, "wood": 0.12, "metal": 0.06,
+        "plastic": 0.1, "paper": 0.3, "cloth": 0.26, "tile": 0.05,
+        "carpet": 0.38, "stone": 0.03, "grass": 0.45, "door": 0.12
+      },
+      "notes": "Oclusão/transmissão no estilo Steam Audio: ganho e resposta de frequência separados, ataque 0,1 s e liberação 0,3 s."
+    },
+    "rooms": {
+      "bedroom": { "rt60": 0.55, "volumeM3": 38, "surfaceAreaM2": 62, "absorption": 0.22, "wetGain": 0.17, "preDelayS": 0.008, "damping": 0.62, "earlyTaps": [0.008, 0.014, 0.023, 0.037], "notes": "Quarto pequeno e abafado: carpete, roupa e madeira." },
+      "corridor": { "rt60": 0.95, "volumeM3": 22, "surfaceAreaM2": 48, "absorption": 0.16, "wetGain": 0.24, "preDelayS": 0.014, "damping": 0.48, "earlyTaps": [0.011, 0.019, 0.031, 0.047, 0.061], "notes": "Corredor estreito: cauda longa e metálica, passos distantes." },
+      "bistro": { "rt60": 0.75, "volumeM3": 120, "surfaceAreaM2": 180, "absorption": 0.2, "wetGain": 0.2, "preDelayS": 0.016, "damping": 0.55, "earlyTaps": [0.013, 0.023, 0.039, 0.057], "notes": "Bistrô: teto baixo, louça e conversa." },
+      "sushi": { "rt60": 0.5, "volumeM3": 80, "surfaceAreaM2": 130, "absorption": 0.3, "wetGain": 0.15, "preDelayS": 0.01, "damping": 0.7, "earlyTaps": [0.009, 0.017, 0.029], "notes": "Sushi: ambiente seco, madeira e biombo." },
+      "bar": { "rt60": 0.85, "volumeM3": 95, "surfaceAreaM2": 150, "absorption": 0.18, "wetGain": 0.22, "preDelayS": 0.015, "damping": 0.5, "earlyTaps": [0.012, 0.021, 0.035, 0.052], "notes": "Bar: cauda curta e densa, vidro e conversa." },
+      "picnic": { "rt60": 0.18, "volumeM3": 400, "surfaceAreaM2": 900, "absorption": 0.4, "wetGain": 0.05, "preDelayS": 0.004, "damping": 0.85, "earlyTaps": [0.006, 0.011], "notes": "Parque aberto: quase sem reverb, vento e distância." },
+      "default": { "rt60": 0.5, "volumeM3": 40, "surfaceAreaM2": 70, "absorption": 0.25, "wetGain": 0.15, "preDelayS": 0.01, "damping": 0.6, "earlyTaps": [0.01, 0.02, 0.03], "notes": "Fallback neutro." }
+    },
+    "director": {
+      "barSeconds": 2,
+      "recoverySeconds": 18,
+      "scareCooldownSeconds": 26,
+      "tellCooldownSeconds": 12,
+      "tellLeadSeconds": 1.4,
+      "ambientIntervalS": [10, 22],
+      "silenceIntervalS": [26, 48],
+      "silenceMinSeconds": 3,
+      "silenceMaxSeconds": 7,
+      "thresholds": { "uneasy": 0.22, "tense": 0.5, "panic": 0.78 },
+      "weights": { "threatProximity": 0.38, "environmentalDanger": 0.18, "playerIsolation": 0.14, "darkness": 0.16, "unrest": 0.14 },
+      "levels": {
+        "calm": { "roomTone": 1, "drone": 0.1, "dissonance": 0, "stinger": 0 },
+        "uneasy": { "roomTone": 0.85, "drone": 0.28, "dissonance": 0.06, "stinger": 0 },
+        "tense": { "roomTone": 0.65, "drone": 0.48, "dissonance": 0.32, "stinger": 0 },
+        "panic": { "roomTone": 0.45, "drone": 0.58, "dissonance": 0.68, "stinger": 0.12 },
+        "recovery": { "roomTone": 0.8, "drone": 0.22, "dissonance": 0.03, "stinger": 0 }
+      },
+      "events": [
+        { "id": "creak-behind", "sound": "creak", "cue": "events.ambient_creak_behind", "direction": "behind", "weight": 1.4, "cooldownS": 22, "gain": 0.5, "rooms": ["bedroom"], "minTension": 0.15 },
+        { "id": "wardrobe-knock", "sound": "knock", "cue": "events.ambient_wardrobe_knock", "direction": "wardrobe", "weight": 1.1, "cooldownS": 30, "gain": 0.55, "rooms": ["bedroom"], "minTension": 0.3 },
+        { "id": "under-bed", "sound": "scrape", "cue": "events.ambient_under_bed", "direction": "underBed", "weight": 0.9, "cooldownS": 34, "gain": 0.45, "rooms": ["bedroom"], "minTension": 0.38 },
+        { "id": "corridor-step", "sound": "step", "cue": "events.ambient_footstep_corridor", "direction": "door", "weight": 1.2, "cooldownS": 26, "gain": 0.42, "rooms": ["bedroom", "corridor"], "phases": ["approach", "isolation"] },
+        { "id": "ceiling-settle", "sound": "creak", "cue": "events.ambient_creak_behind", "direction": "above", "weight": 0.6, "cooldownS": 40, "gain": 0.34, "maxTension": 0.55 }
+      ],
+      "scare": {
+        "gain": 0.8,
+        "localized": "behind",
+        "distanceM": 1.6,
+        "musicHit": "events.scare_stinger",
+        "tellCue": "events.scare_tell",
+        "notes": "Susto = som localizado + hit musical no compasso + contraste com a ambiência anterior."
+      },
+      "intensity": 0.8,
+      "notes": "Parâmetros do HorrorAudioDirector: tensão, camadas verticais, silêncio, eventos espaciais e sustos com cooldown/recuperação."
     }
   }
 }

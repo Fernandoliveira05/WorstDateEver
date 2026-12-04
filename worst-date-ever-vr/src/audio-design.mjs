@@ -47,7 +47,10 @@ export const SYNTH_PRESETS = Object.freeze([
   'bedroom-room-tone', 'bedroom-hall-tone', 'bedroom-buzz',
   'bedroom-match', 'bedroom-tone', 'bedroom-mint', 'bedroom-latch',
   'bedroom-locked-rattle', 'bedroom-shatter', 'bedroom-creature-sting',
-  'bedroom-teleport', 'bedroom-croak'
+  'bedroom-teleport', 'bedroom-croak',
+  // Agent C procedural presets, registered by src/interaction/audio-runtime.mjs.
+  'physics-impact', 'physics-continuous', 'continuous',
+  'horror-ambient', 'horror-stinger', 'horror-tell'
 ]);
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));

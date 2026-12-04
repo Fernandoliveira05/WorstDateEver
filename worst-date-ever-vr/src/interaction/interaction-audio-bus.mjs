@@ -1,0 +1,356 @@
+/**
+ * Interaction-event subscriber.
+ *
+ * Agent A owns the shared physics bus; this module only consumes the
+ * provisional contract:
+ *
+ *   grab    { hand, objectId, material, mass }
+ *   release { hand, objectId, material } (also accepts throw/drop/slap)
+ *   throw   { objectId, speed, material }
+ *   impact  { objectIdA, objectIdB, materialA, materialB, normalSpeed,
+ *             impulse, point, massA, massB }
+ *   slap    { hand, objectId, speed, material }
+ *   strain  { objectId, t, material, mass }
+ *   drop    { objectId, material }
+ *   joint   { objectId, kind: hinge|slider|knob, value, velocity, latched,
+ *             limitHit, material }
+ *   damage  { objectId, component, amount, material }
+ *   break   { objectId, material, point, impact }
+ *   liquid  { objectId, kind: slosh|pour|drink|empty, rate, fill }
+ *
+ * If `docs/interaction-framework/INTERACTION_EVENTS.md` appears with additions,
+ * only this adapter needs to change. Everything is injected, so it can be
+ * unit-tested with a fake bus and also driven directly today
+ * (`subscriber.handle('impact', payload)`), before Agent A's bus exists.
+ */
+import audioCatalog from '../../content/shared/audio-design.json' with { type: 'json' };
+import { createImpactResolver, objectCuePath } from './physics-audio.mjs';
+import {
+  createContinuousMixer, mapContinuous
+} from './continuous-audio.mjs';
+
+const finite = (value, fallback = 0) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+};
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const round = (value, digits = 4) => Number(value.toFixed(digits));
+
+export const INTERACTION_EVENT_TYPES = Object.freeze([
+  'grab', 'release', 'throw', 'impact', 'slap', 'strain', 'drop', 'touch',
+  'catch', 'hand-impact', 'joint', 'damage', 'break', 'liquid'
+]);
+
+function materialOf(payload, context) {
+  return payload?.material ?? payload?.materialA ?? payload?.body?.material?.name ??
+    payload?.profile?.modules?.MaterialProfile?.material ??
+    context?.profile?.material ?? 'wood';
+}
+
+function bodyId(body) {
+  return body?.userData?.interactionId ?? body?.userData?.profileId ??
+    body?.userData?.objectId ?? body?.userData?.id ??
+    body?.interactionId ?? body?.objectId ?? null;
+}
+
+function vectorSpeed(value) {
+  if (!value) return 0;
+  if (typeof value === 'object' && Number.isFinite(Number(value.length))) return Math.abs(Number(value.length));
+  return Math.hypot(Number(value.x) || 0, Number(value.y) || 0, Number(value.z) || 0);
+}
+
+function pointArray(value) {
+  if (!value) return null;
+  if (Array.isArray(value)) return value.length >= 3 ? value.slice(0, 3).map(Number) : null;
+  const x = Number(value.x), y = Number(value.y), z = Number(value.z);
+  return [x, y, z].every(Number.isFinite) ? [x, y, z] : null;
+}
+
+/**
+ * Normalises the provisional bus payload and Agent A's `observeImpacts()`
+ * shape (`{ bodyA, bodyB, materials, normalSpeed, impulse, point }`) into the
+ * flat contract the resolver understands. Never throws: unknown fields are
+ * simply omitted, so a partial event can still make a correct sound.
+ */
+export function normalizeImpactPayload(payload = {}) {
+  const bodyA = payload.bodyA ?? null;
+  const bodyB = payload.bodyB ?? null;
+  const materials = Array.isArray(payload.materials) ? payload.materials : [];
+  const materialA = payload.materialA ?? payload.material ??
+    bodyA?.material?.name ?? materials[0] ?? null;
+  const materialB = payload.materialB ?? payload.surface ??
+    bodyB?.material?.name ?? materials[1] ?? null;
+  return {
+    ...payload,
+    objectIdA: payload.objectIdA ?? payload.objectId ?? bodyId(bodyA),
+    objectIdB: payload.objectIdB ?? bodyId(bodyB),
+    materialA,
+    materialB,
+    massA: payload.massA ?? bodyA?.mass,
+    massB: payload.massB ?? bodyB?.mass,
+    normalSpeed: payload.normalSpeed ?? payload.speed ?? payload.impact,
+    point: pointArray(payload.point ?? payload.position)
+  };
+}
+
+/**
+ * Default mapping from a continuous physical event to the emitter kind and
+ * parameters. Returning `null` means "no continuous sound".
+ */
+export function continuousFromJoint(payload = {}) {
+  const kind = payload.kind ?? 'hinge';
+  const material = payload.material ?? 'wood';
+  if (kind === 'hinge')
+    return {
+      kind: 'hinge',
+      params: {
+        value: finite(payload.value), angleDeg: finite(payload.value),
+        velocity: finite(payload.velocity), angularVelocity: finite(payload.velocity),
+        limitsDeg: payload.limitsDeg, limitHit: payload.limitHit, material
+      }
+    };
+  if (kind === 'slider')
+    return {
+      kind: 'slider',
+      params: {
+        velocity: Math.abs(finite(payload.velocity)),
+        positionM: finite(payload.value), travelM: finite(payload.travel, .3),
+        limitHit: payload.limitHit, material
+      }
+    };
+  if (kind === 'knob')
+    return {
+      kind: 'knob',
+      params: {
+        value: finite(payload.value), angleDeg: finite(payload.value),
+        previousAngleDeg: finite(payload.previousValue, payload.value),
+        velocity: finite(payload.velocity), angularVelocity: finite(payload.velocity),
+        latched: payload.latched, previousLatched: payload.previousLatched,
+        material
+      }
+    };
+  if (kind === 'lid')
+    return {
+      kind: 'lid',
+      params: {
+        value: finite(payload.value), angleDeg: finite(payload.value),
+        velocity: finite(payload.velocity), angularVelocity: finite(payload.velocity),
+        closingImpulse: finite(payload.impulse), limitHit: payload.limitHit, material
+      }
+    };
+  return null;
+}
+
+/**
+ * Creates the subscriber. All side effects are callbacks so the pure binding
+ * can be tested without Web Audio.
+ */
+export function createInteractionAudioSubscriber({
+  bus = null, catalog = audioCatalog, impactResolver = null, mixer = null,
+  onImpact = null, onGesture = null, onContinuous = null, onLiquid = null,
+  onDirector = null, now = 0, profileFor
+} = {}) {
+  const resolver = impactResolver ?? createImpactResolver({ catalog, now, profileFor });
+  const voices = mixer ?? createContinuousMixer({ catalog, now });
+  let clock = finite(now, 0);
+  const subscriptions = [];
+  const jointState = new Map();
+
+  function emit(callback, ...args) {
+    if (typeof callback === 'function') return callback(...args);
+    return undefined;
+  }
+
+  function resolveImpact(payload, at) {
+    return resolver.resolve(normalizeImpactPayload(payload), at);
+  }
+
+  function handleImpact(payload = {}, at = clock) {
+    const normalized = normalizeImpactPayload(payload);
+    const resolved = resolver.resolve(normalized, at);
+    if (resolved.play) emit(onImpact, resolved, normalized);
+    return resolved;
+  }
+
+  function handleBreak(payload = {}, at = clock) {
+    const normalized = normalizeImpactPayload(payload);
+    const resolved = resolver.resolveBreak(normalized, at);
+    if (resolved.play) emit(onImpact, resolved, normalized);
+    return resolved;
+  }
+
+  function handleGesture(type, payload = {}, at = clock) {
+    const material = materialOf(payload);
+    const mass = finite(payload.mass ?? payload.massA ?? payload.body?.mass, 0);
+    const speed = Math.abs(finite(payload.speed ?? payload.throwSpeed,
+      vectorSpeed(payload.velocity)));
+    const gesture = {
+      type, at: round(at, 3), objectId: payload.objectId ?? payload.objectIdA ?? bodyId(payload.body) ?? null,
+      material, mass, speed,
+      gain: round(clamp(type === 'grab' ? .22 + mass * .02 :
+        type === 'throw' ? .18 + speed * .045 :
+        type === 'slap' ? .26 + speed * .05 :
+        type === 'catch' ? .14 + speed * .02 : .16 + speed * .035, .08, .62), 3),
+      cue: type === 'grab' || type === 'touch' || type === 'catch'
+        ? objectCuePath(payload.objectId ?? payload.objectIdA, 'hit', catalog) ??
+          `materials.${material}.hit`
+        : null
+    };
+    emit(onGesture, gesture, payload);
+    return gesture;
+  }
+
+  function handleStrain(payload = {}, at = clock) {
+    const mass = finite(payload.mass ?? payload.body?.mass, .4);
+    const amount = clamp(finite(payload.amount, .5), 0, 1);
+    // `strain` has no tangential speed; map the 0..1 effort to a slow, heavy
+    // scrape so the object sounds like it is being forced rather than dragged.
+    const params = {
+      tangentialSpeed: Math.abs(finite(payload.t ?? payload.speed, amount * .55)),
+      contactForce: finite(payload.force, clamp(mass * 9.8 * (.5 + amount), 1, 120)),
+      material: materialOf(payload),
+      surface: payload.surface ?? 'wood'
+    };
+    const mapping = mapContinuous('scrape', params, catalog);
+    const id = payload.objectId ?? bodyId(payload.body) ?? 'held';
+    const commands = voices.modulate(id, 'scrape', params, at);
+    emit(onContinuous, { id, kind: 'scrape', mapping, commands }, payload);
+    return mapping;
+  }
+
+  function handleJoint(payload = {}, at = clock) {
+    const key = payload.objectId ?? 'joint';
+    const previous = jointState.get(key) ?? {};
+    const enriched = {
+      ...payload,
+      previousValue: previous.value, previousLatched: previous.latched,
+      material: materialOf(payload)
+    };
+    jointState.set(key, {
+      value: finite(payload.value), latched: Boolean(payload.latched),
+      lastOneShotAt: previous.lastOneShotAt ?? -Infinity
+    });
+    const mapped = continuousFromJoint(enriched);
+    if (!mapped) return null;
+    const mapping = mapContinuous(mapped.kind, mapped.params, catalog);
+    const commands = voices.modulate(key, mapped.kind, mapped.params, at);
+    emit(onContinuous, {
+      id: key, kind: mapped.kind, mapping, commands, joint: payload
+    }, payload);
+    // Latch click / end-stop impact are one-shots layered over the loop.
+    // A joint held at its limit must not retrigger the end-stop every frame.
+    const state = jointState.get(key);
+    const oneShotAllowed = at - (state.lastOneShotAt ?? -Infinity) >= .12;
+    let oneShot = false;
+    const oneShotImpact = (extra) => {
+      oneShot = true;
+      handleImpact({
+        objectId: payload.objectId,
+        material: extra.material ?? payload.material ?? 'metal',
+        ...extra
+      }, at);
+    };
+    if (mapping?.latch?.active)
+      oneShotImpact({ material: payload.material ?? 'metal', normalSpeed: .8, kind: 'latch' });
+    if (mapping?.detent?.active)
+      oneShotImpact({ material: payload.material ?? 'metal', normalSpeed: .45, kind: 'detent' });
+    if (mapping?.endStop?.active && oneShotAllowed)
+      oneShotImpact({
+        material: mapping.endStop.material,
+        normalSpeed: mapping.endStop.normalSpeed, kind: 'end-stop'
+      });
+    if (mapping?.close?.active && oneShotAllowed)
+      oneShotImpact({
+        material: payload.material ?? 'plastic',
+        normalSpeed: mapping.close.normalSpeed, kind: 'lid-close'
+      });
+    if (oneShot) state.lastOneShotAt = at;
+    return mapping;
+  }
+
+  function handleLiquid(payload = {}, at = clock) {
+    const fill = clamp(finite(payload.fill, .5), 0, 1);
+    const kind = payload.kind ?? 'slosh';
+    const params = {
+      kind, fill, rate: Math.abs(finite(payload.rate, 0)),
+      agitation: clamp(finite(payload.agitation ?? payload.rate, 0), 0, 1.4)
+    };
+    const id = payload.objectId ?? 'liquid';
+    const mapping = mapContinuous('liquid', params, catalog);
+    const commands = voices.modulate(id, 'liquid', params, at);
+    emit(onLiquid, { id, mapping, commands }, payload);
+    return mapping;
+  }
+
+  function handle(type, payload = {}, at = clock) {
+    if (Number.isFinite(Number(at))) clock = Number(at);
+    switch (type) {
+      case 'impact': return handleImpact(payload, clock);
+      case 'break': return handleBreak(payload, clock);
+      case 'grab':
+      case 'release':
+      case 'drop':
+      case 'throw':
+      case 'slap':
+      case 'touch':
+      case 'catch':
+        return handleGesture(type, payload, clock);
+      case 'hand-impact': return handleImpact(payload, clock);
+      case 'strain': return handleStrain(payload, clock);
+      case 'joint': return handleJoint(payload, clock);
+      case 'damage': {
+        emit(onGesture, {
+          type: 'damage', at: round(clock, 3), objectId: payload.objectId,
+          component: payload.component ?? 'body', amount: finite(payload.amount),
+          material: materialOf(payload),
+          gain: round(clamp(finite(payload.amount, .2), .05, .8), 3)
+        }, payload);
+        return null;
+      }
+      case 'liquid': return handleLiquid(payload, clock);
+      default: return null;
+    }
+  }
+
+  /**
+   * Works with both bus shapes: Agent A's `events.mjs` (`on()` returns an
+   * unsubscribe function) and an emitter with `off(type, listener)`.
+   */
+  function attach(target = bus) {
+    if (!target || typeof target.on !== 'function' || subscriptions.length) return false;
+    for (const type of INTERACTION_EVENT_TYPES) {
+      const listener = payload => {
+        try { handle(type, payload); } catch { /* a bad event must not mute audio */ }
+      };
+      let unsubscribe = target.on(type, listener);
+      if (typeof unsubscribe !== 'function') unsubscribe = null;
+      const off = typeof target.off === 'function'
+        ? () => target.off(type, listener)
+        : unsubscribe;
+      subscriptions.push({ type, listener, off });
+    }
+    return true;
+  }
+
+  function detach(target = bus) {
+    for (const { type, listener, off } of subscriptions) {
+      try {
+        if (typeof off === 'function') off();
+        else target?.off?.(type, listener);
+      } catch { /* bus already gone */ }
+    }
+    subscriptions.length = 0;
+  }
+
+  return {
+    handle, attach, detach,
+    impact: payload => handle('impact', payload),
+    break: payload => handle('break', payload),
+    joint: payload => handle('joint', payload),
+    liquid: payload => handle('liquid', payload),
+    setNow(value) { clock = finite(value, clock); resolver.setNow?.(clock); voices.setNow?.(clock); },
+    get resolver() { return resolver; },
+    get mixer() { return voices; },
+    get subscriptions() { return subscriptions.map(({ type }) => type); }
+  };
+}
