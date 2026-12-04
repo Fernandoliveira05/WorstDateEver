@@ -1737,3 +1737,84 @@ regressão sustentada.
 `npm test` 686/686, `npm run build`, `npm run qa:game` 8/8. QA de áudio:
 197/197 buffers, 0 erros de decode, primeiro impacto de cada material com
 amostra.
+
+## Quarto e noite rumo ao orçamento do Quest 2 — 2026-12-04
+
+Branch `feat/new-maps-characters`. Os encontros já rodam perto de 3 ms, mas o
+quarto (8,0 ms) e a noite (9,4 ms) continuavam acima do orçamento de 2,5 ms.
+Esta rodada atacou os maiores itens medidos com `tools/perf/profile.mjs`
+(agora com `--scenario idle|night`).
+
+### Perfil (build de produção, Chromium headless/GL, self time por função JS)
+
+| categoria | idle | night | o que representa |
+| --- | --- | --- | --- |
+| submissão de render (projectObject/getProgram/setProgram/getParameters/renderBufferDirect/refreshUniforms/setValue) | ~25% | ~26% | custo por draw call × 209/391 |
+| matrizes (updateMatrixWorld/multiplyMatrices/updateWorldMatrix) | ~12% | ~13% | cena (1840 objetos) + ossos |
+| passo de física (world.step/internalStep/solve/project/contactos) | ~8% | ~9% | solver + corpos acordados |
+| sync de `propBatches` (update/syncVisibility, 997 instâncias) | ~4,6% | ~4% | compara matriz × visibilidade |
+| upload de ossos (texSubImage2D dos SkinnedMesh) | ~2,3% | ~2% | uma textura de ossos por malha skinned |
+| espelho (Reflector 192×300, camada 27+26) | amortizado 2–12 Hz | amortizado | passe aninhado, não por quadro |
+| sombra | desligada no desktop | desligada | `DATE_SHADOWS` só no encontro |
+
+O tick do quarto (A-Frame + `bedroom.tick`) é ~28% do total, dentro dele a
+física e a sync dos batches; o resto é o `WebGLRenderer.render`. A submissão e
+as matrizes dominam — ambas escalam com draw calls e objetos.
+
+### O que mudou
+
+- **Pedestres da rua fundidos** (`bedroom-scenery.js` + `street-walker-lod.mjs`).
+  Cada pedestre era 10–15 peças skinned de cor chapada (uma draw call e um
+  `skeleton.update` por peça). Reaproveitei `mergeCharacterSkins` + `shareSkeletons`
+  do caminho dos personagens do encontro: cada pedestre virou uma `SkinnedMesh`.
+  O ciclo de caminhada é limitado por distância (meio da rua ~20 Hz, fim da rua
+  ~12 Hz, taxa cheia só junto à janela).
+- **Corpo do avatar fundido** (`bedroom-avatar.js`). O corpo em primeira pessoa
+  (12 peças skinned, só visto no espelho) também vira uma malha só; as mãos
+  continuam recortadas da geometria fundida (teste `avatar-merge.test.mjs`).
+- **Perfil de cenas** (`tools/perf/profile.mjs`): `--scenario idle|night` para
+  quebrar os quadros do quarto da mesma forma que o encontro.
+
+### Antes → depois (mesma máquina; antes = `268cebc`, depois = `9cbeab7`)
+
+| cenário | draw calls | triângulos | programas | luzes | skinned |
+| --- | --- | --- | --- | --- | --- |
+| bedroom-idle | 232 → 209 | 654 160 → 654 160 | 39 → 40 | 5 → 5 | 55 → 21 |
+| bedroom-stress | 365 → 343 | 807 878 → 807 776 | 38 → 39 | 5 → 5 | 110 → 76 |
+| night | 400 → 391* | 798 628 → 798 628 | 44 → 45 | 4 → 4 | 110 → 76 |
+
+\* O `night` roda depois do stress; as draw calls variam 369–400 entre rodadas
+por causa dos fragmentos/roupas arremessadas. A redução confiável é a de skinned
+(−34: 25 peças dos pedestres → 2 + 12 do avatar → 1).
+
+CPU (média/p95, ms): os contadores acima não dependem de carga; o tempo de CPU medido oscilou com a máquina (load 9–12 pelo QA de líquidos do outro agente em swiftshader, acima do teto de 3), então não é comparável. Referência de máquina quieta: quarto 8,0/13,6, noite 9,4/14,9 ms.
+
+### Verificação visual
+
+Screenshots `before`/`after` do quarto parado (pedestres e carros ocultos para a
+cena ficar determinística), diferença média absoluta por pixel: **0,017/255**
+(0,025% dos pixels com delta > 8; máximo vem do tráfego/avatar animados). As
+silhuetas fundidas preservam cores e triângulos (testes de merge), sem mudança
+de layout visível.
+
+### O que ainda estoura o orçamento (e por quê)
+
+- **CPU ~8–9 ms** (orçamento 2,5): dominado por submissão de render (~25%) e
+  matrizes (~12%). Para chegar mais perto seria preciso fundir os 95 batches de
+  props restantes e congelar as matrizes dos props adormecidos.
+- **Draw calls na noite (391, orçamento 200)**: o cenário `night` roda depois do
+  stress; ~55 malhas skinned são roupas "desdobradas" pelo arremesso + fragmentos.
+  O quarto parado já está em 209 (perto dos 200).
+- **Programas na noite (45, orçamento 40)**: materiais visíveis só à noite
+  (postes emissivos, fixtures da janela).
+- **Luzes no parado (5, orçamento 4)**: o sol/lua pela janela é um spot com
+  sombra (`SpotLight+shadow`), fora do teto do `light-budget`; removê-lo
+  escurece o quarto de dia.
+- **Triângulos (654 k no parado, orçamento 500 k)**: malhas de props soltos e a
+  rua já decimada; reduzir exigiria decimar props interativos.
+- **Corpos acordados (7, orçamento 2)**: 6 partes de roupa + o paletó ficam
+  "sleepy" com velocidade ~0; o settle dos grupos macios ainda não os dorme.
+
+### Verificação
+
+`npm test` 692/692, `npm run build`, `npm run qa:game` 8/8.
