@@ -8,6 +8,7 @@ import {
 import {
   createHorrorScore, createPhysicsAudioRuntime, runtimeOcclusion
 } from '../src/interaction/audio-runtime.mjs';
+import { installInteractionAudio } from '../src/interaction/audio-wiring.mjs';
 
 function body(material, mass, id) {
   return { material: { name: material }, mass, userData: { interactionId: id } };
@@ -258,4 +259,14 @@ test('the Web Audio layer degrades to inert stubs without a context', () => {
     sourceRoom: 'corridor', listenerRoom: 'bedroom', doorOpen: 0, distanceM: 2
   });
   assert.ok(door.gain < .3);
+
+  const bus = createInteractionEvents();
+  const installed = installInteractionAudio({ events: bus, context: null, room: 'bedroom' });
+  assert.equal(installed.director.state.level, 'calm');
+  assert.equal(installed.subscriber.subscriptions.length, INTERACTION_EVENT_TYPES.length);
+  assert.equal(installed.setRoom('corridor'), true);
+  assert.equal(installed.setDoorOpen(.3), .3);
+  const plan = installed.update(.016, { tension: .4 });
+  assert.ok(plan.layers.roomTone > 0);
+  installed.dispose();
 });

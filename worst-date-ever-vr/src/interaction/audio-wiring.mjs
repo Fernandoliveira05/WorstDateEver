@@ -29,7 +29,7 @@
  * tests and tools can run the pure plan without Web Audio.
  */
 import {
-  createHorrorScore, createPhysicsAudioRuntime, runtimeOcclusion
+  createHorrorScore, createPhysicsAudioRuntime, installAgentCSynths, runtimeOcclusion
 } from './audio-runtime.mjs';
 import { createInteractionAudioSubscriber } from './interaction-audio-bus.mjs';
 import { createHorrorDirector } from './horror-director.mjs';
@@ -57,6 +57,7 @@ export function installInteractionAudio({
   venueMusic = null, bedroomAudio = null, reduced = false, intensity = null,
   onPlan = null, onImpact = null
 } = {}) {
+  if (design) installAgentCSynths(design);
   const runtime = createPhysicsAudioRuntime({
     context, catalog, design, output, reduced, listener
   });
