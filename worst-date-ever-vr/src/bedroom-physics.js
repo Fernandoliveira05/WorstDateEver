@@ -15,6 +15,8 @@ import { closestCatchTime, createThrowHistory } from './interaction/grab-motion.
 import { createPhysicalHands } from './interaction/physical-hands.mjs';
 import { createInteractionEvents, hapticPulse, observeImpacts } from './interaction/events.mjs';
 import { plateShapes, wakeContainerContents } from './interaction/containers.mjs';
+import { createHingeMechanism, createSliderMechanism } from './interaction/mechanism-runtime.mjs';
+import { jointEvent } from './interaction/mechanisms.mjs';
 import { createBreakables } from './interaction/breakables.mjs';
 import { createLiquidRuntime } from './interaction/liquid-runtime.mjs';
 import { connectBedroomLaptop } from './bedroom-laptop.js';
@@ -399,12 +401,23 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const doorObject = node(data.door.id);
   const doorBase = doorObject.getWorldQuaternion(new THREE.Quaternion());
   const doorAxis = new THREE.Vector3(0, 1, 0);
-  const doorBody = bodyAt(data.door, poseOf(doorObject), types.KINEMATIC);
-  let doorAngle = 0;
-  let doorOpened = false;
-  let doorVelocity = 0;
-  let unlatched = false;
+  const doorBody = bodyAt(data.door, poseOf(doorObject), types.DYNAMIC);
+  doorBody.allowSleep = false;
+  doorBody.linearDamping = 0;
+  doorBody.angularDamping = 0;
+  const doorJoint = doorBody.userData.profile?.modules.MechanicalJoint ?? {
+    type: 'hinge', role: 'door', axis: [0, 1, 0], limitsDeg: [-105, 5], latch: 'knob', damping: .2
+  };
+  const doorMechanism = createHingeMechanism(world, {
+    body: doorBody, objectId: data.door.id, joint: doorJoint, events,
+    axis: [doorAxis.x, doorAxis.y, doorAxis.z],
+    baseQuaternion: [doorBase.x, doorBase.y, doorBase.z, doorBase.w],
+    maxDriveTorque: 40, maxDriveSpeed: 3.2,
+    onMoment: (moment) => { if (moment === 'latch') event('latch', new THREE.Vector3().copy(doorBody.position)); }
+  });
   let doorAvailable = true;
+  let doorOpened = false;
+  let lastKnobAngle = 0;
 
   const lever = props.get(data.door.handle);
   const leverRest = lever?.object.position.clone();
@@ -438,7 +451,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const trays = new Map(data.drawers.map(def => {
     const object = node(def.id);
     const pose = poseOf(object);
-    return [def.id, { def, object, pose, body: bodyAt(def, pose, types.KINEMATIC), motion: 0, speed: 0, target: 0 }];
+    const body = bodyAt(def, pose, types.DYNAMIC);
+    body.allowSleep = false;
+    body.linearDamping = 0;
+    body.angularDamping = 0;
+    return [def.id, { def, object, pose, body, mechanism: null, motion: 0, speed: 0, target: 0, driven: false, fired: false }];
   }));
 
   for (const def of data.pulls) {
@@ -450,6 +467,18 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       tray.object.attach(prop.object);
       tray.handle = prop;
       world.removeBody(prop.body);
+      // The front's MechanicalJoint (limits, friction) drives the tray slider.
+      const axis = prop.pull.axis;
+      const joint = prop.profile?.modules.MechanicalJoint ?? {
+        type: 'slider', role: 'drawer', axis: [axis.x, axis.y, axis.z],
+        limitsM: [0, def.Travel], latch: 'friction', damping: .3, friction: .9
+      };
+      tray.mechanism = createSliderMechanism(world, {
+        body: tray.body, objectId: tray.def.id, joint, events,
+        axis: [axis.x, axis.y, axis.z],
+        maxDriveSpeed: 1.2,
+        onMove: () => wakeContainerContents(tray.body, world.bodies)
+      });
     }
     if (def.cord) {
       const cord = createPullCord(THREE, new THREE.Vector3(...def.cord), new THREE.Vector3(...prop.pose.position));
@@ -482,8 +511,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       pull.motion = Math.max(pull.motion, pull.def.Travel * .78);
       event('latch', new THREE.Vector3().copy(prop.body.position));
       if (!doorAvailable) { event('door-locked'); return; }
-      unlatched = true;
-      doorVelocity = doorOpened ? -2.56 : 2.56;
+      doorMechanism.unlatch();
+      // Pulling the lever also swings the leaf: open if closed, close if open.
+      doorBody.angularVelocity.y += doorOpened ? 2.56 : -2.56;
     } else if (pull.def.cord) event('fan');
   }
 
@@ -506,7 +536,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   function click(prop, from) {
     if (!prop?.pull || (from && !outsideDrawer(prop, from))) return false;
     const { pull } = prop;
-    if (pull.tray) pull.tray.target = pull.tray.target > 0 ? 0 : pull.def.Travel;
+    if (pull.tray) { pull.tray.target = pull.tray.target > 0 ? 0 : pull.def.Travel; pull.tray.driven = true; }
     else triggerPull(prop);
     return true;
   }
@@ -888,7 +918,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     new THREE.Vector3(...data.door.shapes[0].size).addScalar(.018));
   function setDoorAvailable(enabled) {
     doorAvailable = enabled;
-    if (!enabled) { unlatched = false; doorVelocity = 0; }
+    if (!enabled) { doorMechanism.relatch(); doorBody.angularVelocity.setZero(); }
   }
 
   function doorBlocks(from, to) {
@@ -926,9 +956,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const contact = before.clone().lerp(here, t);
     if (Math.abs(contact.x - centerX) > width / 2 + radius * .3 ||
         Math.abs(contact.y - centerY) > height / 2 + radius * .3) return null;
-    if (unlatched && toward * side < -.002) {
+    if (!doorMechanism.latched && toward * side < -.002) {
       const leverage = THREE.MathUtils.clamp(contact.x / width, .05, 1);
-      doorVelocity = THREE.MathUtils.clamp(doorVelocity + toward * leverage * 28, -2.85, 2.85);
+      // Opening swings the hinge value negative (doorAngle flips sign).
+      doorBody.angularVelocity.y += -toward * leverage * 28;
     }
     return doorObject.localToWorld(here.setZ(face));
   }
@@ -1172,8 +1203,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         const { pull } = prop;
         const along = held.point.clone().sub(held.start).dot(pull.axis);
         if (pull.tray) {
-          if (held.openAt === undefined) held.openAt = pull.tray.motion;
+          if (held.openAt === undefined) held.openAt = pull.tray.mechanism.value;
           pull.tray.target = THREE.MathUtils.clamp(held.openAt + along, 0, pull.def.Travel);
+          pull.tray.driven = true;
         } else {
           pull.motion = THREE.MathUtils.clamp(along, 0, pull.def.Travel);
           // The door lever latches after a short, natural wrist turn; other
@@ -1275,16 +1307,14 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         prop.body.aabbNeedsUpdate = true;
         continue;
       }
-      const left = tray.target - tray.motion;
-      const acceleration = 2.15;
-      const speed = Math.sign(left) * Math.min(.65, Math.sqrt(2 * acceleration * Math.abs(left)));
-      tray.speed += THREE.MathUtils.clamp(speed - tray.speed, -acceleration * fixedStep, acceleration * fixedStep);
-      let next = tray.motion + tray.speed * fixedStep;
-      if ((tray.target - next) * left <= 0) { next = tray.target; tray.speed = 0; }
-      const rate = (next - tray.motion) / fixedStep;
-      tray.motion = next;
-      const velocity = pull.axis.clone().multiplyScalar(rate);
-      tray.body.velocity.set(velocity.x, velocity.y, velocity.z);
+      // The tray is a slider mechanism: held handles drive the projected hand
+      // position; a click-toggle drives to the target then frees; otherwise the
+      // drawer is free, so an open-hand push or bump slides it and friction
+      // brings it to rest.
+      const driven = Boolean(prop.held) || tray.driven;
+      tray.mechanism.step(fixedStep, driven ? { target: tray.target } : {});
+      if (tray.driven && !prop.held && Math.abs(tray.mechanism.value - tray.target) < .008) tray.driven = false;
+      const next = tray.mechanism.value;
       if (next < .055) tray.fired = false;
       if (next > .18 && !tray.fired) {
         tray.fired = true;
@@ -1308,18 +1338,17 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       }
     }
 
-    if (doorAvailable) doorAngle = THREE.MathUtils.clamp(doorAngle + doorVelocity * fixedStep, 0, 1.64);
-    else doorAngle = Math.max(0, doorAngle - fixedStep * 3.2);
-    doorVelocity *= .987;
-    if (doorAngle < .14) doorOpened = false;
-    if (doorAngle < .012 && doorVelocity <= 0) unlatched = false;
-    if (doorAvailable && !doorOpened && doorAngle >= .67) {
+    // The door hinge integrates inertia, damping, the latch-hold spring and the
+    // open-hand push (which writes angular velocity into doorBody). While the
+    // door is locked (doorAvailable false) it is driven shut.
+    doorMechanism.step(fixedStep, doorAvailable ? {} : { target: 0 });
+    const doorAngleNow = doorMechanism.value;
+    const doorOpenedNow = doorAngleNow < -.67;
+    if (doorAvailable && !doorOpened && doorOpenedNow) {
       doorOpened = true;
       event('door');
     }
-    const facing = doorBase.clone().multiply(new THREE.Quaternion().setFromAxisAngle(doorAxis, -doorAngle));
-    doorBody.quaternion.set(facing.x, facing.y, facing.z, facing.w);
-    doorBody.aabbNeedsUpdate = true;
+    if (doorAngleNow > -.14) doorOpened = false;
 
     bendSoftItems();
     world.solver.iterations = carryingContainer ? 18 : 14;
@@ -1392,6 +1421,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       lever.body.position.copy(v(lever.object.getWorldPosition(tmpPos).toArray()));
       lever.body.quaternion.copy(q(lever.object.getWorldQuaternion(tmpRot).toArray()));
       lever.body.aabbNeedsUpdate = true;
+      // Publish the knob twist for Agent C's latch/creak audio.
+      if (Math.abs(angle - lastKnobAngle) > 1e-4) {
+        events.emit('joint', jointEvent(data.door.handle, 'knob', {
+          value: angle, velocity: (angle - lastKnobAngle) / Math.max(delta, 1e-4), limitHit: false
+        }, { latched: doorMechanism.latched }));
+        lastKnobAngle = angle;
+      }
     }
     for (const garment of garments) garment.tick(delta);
   }
@@ -1486,5 +1522,5 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
   });
 
-  return { world, events, physicalHands, catchTarget, props, trays, fragments, hand, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard };
+  return { world, events, physicalHands, catchTarget, props, trays, fragments, hand, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open() };
 }
