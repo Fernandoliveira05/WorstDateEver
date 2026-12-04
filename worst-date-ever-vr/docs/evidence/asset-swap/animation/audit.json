@@ -1,0 +1,1017 @@
+{
+  "venues": {
+    "rafa": {
+      "actors": [
+        {
+          "index": 0,
+          "name": "Venue actor 0",
+          "character": "rafa",
+          "visible": true,
+          "activity": "seated"
+        },
+        {
+          "index": 1,
+          "name": "Venue actor 1",
+          "character": "playerwoman",
+          "visible": true,
+          "activity": "restroom"
+        },
+        {
+          "index": 2,
+          "name": "Venue actor 2",
+          "character": "playerman",
+          "visible": true,
+          "activity": "eating"
+        },
+        {
+          "index": 3,
+          "name": "Venue actor 3",
+          "character": "jacketwoman",
+          "visible": true,
+          "activity": "seated"
+        },
+        {
+          "index": 4,
+          "name": "Venue actor 4",
+          "character": "kenji",
+          "visible": true,
+          "activity": "serving"
+        },
+        {
+          "index": 5,
+          "name": "Venue actor 5",
+          "character": "yuki",
+          "visible": false,
+          "activity": "away"
+        },
+        {
+          "index": 6,
+          "name": "Event visitor for rafa",
+          "character": "jacketman",
+          "visible": false,
+          "activity": "away"
+        }
+      ],
+      "faces": [
+        {
+          "key": "rafa",
+          "kind": "procedural"
+        },
+        {
+          "key": "playerwoman",
+          "kind": "procedural"
+        },
+        {
+          "key": "playerman",
+          "kind": "procedural"
+        },
+        {
+          "key": "jacketwoman",
+          "kind": "procedural"
+        },
+        {
+          "key": "kenji",
+          "kind": "authored"
+        },
+        {
+          "key": "yuki",
+          "kind": "authored"
+        },
+        {
+          "key": "visitor",
+          "kind": "procedural"
+        }
+      ],
+      "live": {
+        "rafa": {
+          "blink": 0.8904666772426775,
+          "mouth": 0
+        },
+        "playerwoman": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "playerman": {
+          "blink": 1,
+          "mouth": 0
+        },
+        "jacketwoman": {
+          "blink": 1,
+          "mouth": 0
+        },
+        "kenji": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "yuki": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "visitor": {
+          "blink": 0,
+          "mouth": 0
+        }
+      },
+      "direct": {
+        "rafa": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "playerwoman": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "playerman": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "jacketwoman": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "kenji": {
+          "blink": 0.9273995313784976,
+          "talk": 0.76,
+          "metrics": "triangles,vertices,drawCalls,headBone,open"
+        },
+        "yuki": {
+          "blink": 0.9273995313784976,
+          "talk": 0.76,
+          "metrics": "triangles,vertices,drawCalls,headBone,open"
+        },
+        "visitor": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        }
+      }
+    },
+    "bia": {
+      "actors": [
+        {
+          "index": 0,
+          "name": "Venue actor 0",
+          "character": "bia",
+          "visible": true,
+          "activity": "seated"
+        },
+        {
+          "index": 1,
+          "name": "Venue actor 1",
+          "character": "playerwoman",
+          "visible": true,
+          "activity": "seated"
+        },
+        {
+          "index": 2,
+          "name": "Venue actor 2",
+          "character": "topete",
+          "visible": true,
+          "activity": "seated"
+        },
+        {
+          "index": 3,
+          "name": "Venue actor 3",
+          "character": "jacketwoman",
+          "visible": true,
+          "activity": "seated"
+        },
+        {
+          "index": 4,
+          "name": "Venue actor 4",
+          "character": "tiago",
+          "visible": true,
+          "activity": "serving"
+        },
+        {
+          "index": 5,
+          "name": "Venue actor 5",
+          "character": "biawaitress",
+          "visible": false,
+          "activity": "away"
+        },
+        {
+          "index": 6,
+          "name": "Event visitor for bia",
+          "character": "jacketwoman",
+          "visible": false,
+          "activity": "away"
+        }
+      ],
+      "faces": [
+        {
+          "key": "bia",
+          "kind": "authored"
+        },
+        {
+          "key": "playerwoman",
+          "kind": "procedural"
+        },
+        {
+          "key": "topete",
+          "kind": "modelled"
+        },
+        {
+          "key": "jacketwoman",
+          "kind": "procedural"
+        },
+        {
+          "key": "tiago",
+          "kind": "authored"
+        },
+        {
+          "key": "biawaitress",
+          "kind": "authored"
+        },
+        {
+          "key": "visitor",
+          "kind": "procedural"
+        }
+      ],
+      "live": {
+        "bia": {
+          "blink": 0.7296982878756,
+          "mouth": 0
+        },
+        "playerwoman": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "topete": {
+          "blink": 0.9890526863478192,
+          "mouth": 0
+        },
+        "jacketwoman": {
+          "blink": 0.3439129789319487,
+          "mouth": 0
+        },
+        "tiago": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "biawaitress": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "visitor": {
+          "blink": 0,
+          "mouth": 0
+        }
+      },
+      "direct": {
+        "bia": {
+          "blink": 0.9266209030839344,
+          "talk": 0.76,
+          "metrics": "triangles,vertices,drawCalls,headBone,open"
+        },
+        "playerwoman": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "topete": {
+          "blink": 0.9760796596749253,
+          "talk": 0.8,
+          "metrics": "triangles,vertices,drawCalls,headBone,lidCoverageL,lidCoverageR,open"
+        },
+        "jacketwoman": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "tiago": {
+          "blink": 0.9273995313784976,
+          "talk": 0.76,
+          "metrics": "triangles,vertices,drawCalls,headBone,open"
+        },
+        "biawaitress": {
+          "blink": 0.9273995313784976,
+          "talk": 0.76,
+          "metrics": "triangles,vertices,drawCalls,headBone,open"
+        },
+        "visitor": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        }
+      }
+    },
+    "luiza": {
+      "actors": [
+        {
+          "index": 0,
+          "name": "Venue actor 0",
+          "character": "luiza",
+          "visible": true,
+          "activity": "seated"
+        },
+        {
+          "index": 1,
+          "name": "Venue actor 1",
+          "character": "cowgirl",
+          "visible": true,
+          "activity": "seated"
+        },
+        {
+          "index": 2,
+          "name": "Venue actor 2",
+          "character": "barguest",
+          "visible": true,
+          "activity": "eating"
+        },
+        {
+          "index": 3,
+          "name": "Venue actor 3",
+          "character": "barblond",
+          "visible": true,
+          "activity": "talking"
+        },
+        {
+          "index": 4,
+          "name": "Venue actor 4",
+          "character": "jacketman",
+          "visible": true,
+          "activity": "serving"
+        },
+        {
+          "index": 5,
+          "name": "Venue actor 5",
+          "character": "formalman",
+          "visible": false,
+          "activity": "away"
+        },
+        {
+          "index": 6,
+          "name": "Event visitor for luiza",
+          "character": "jacketman",
+          "visible": false,
+          "activity": "away"
+        }
+      ],
+      "faces": [
+        {
+          "key": "luiza",
+          "kind": "procedural"
+        },
+        {
+          "key": "cowgirl",
+          "kind": "modelled"
+        },
+        {
+          "key": "barguest",
+          "kind": "authored"
+        },
+        {
+          "key": "barblond",
+          "kind": "authored"
+        },
+        {
+          "key": "jacketman",
+          "kind": "procedural"
+        },
+        {
+          "key": "formalman",
+          "kind": "procedural"
+        },
+        {
+          "key": "visitor",
+          "kind": "procedural"
+        }
+      ],
+      "live": {
+        "luiza": {
+          "blink": 0.8135101047238472,
+          "mouth": 0
+        },
+        "cowgirl": {
+          "blink": 0.9685831611327455,
+          "mouth": 0
+        },
+        "barguest": {
+          "blink": 0.9007823398534534,
+          "mouth": 0
+        },
+        "barblond": {
+          "blink": 0.9007823398534534,
+          "mouth": 0
+        },
+        "jacketman": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "formalman": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "visitor": {
+          "blink": 0,
+          "mouth": 0
+        }
+      },
+      "direct": {
+        "luiza": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "cowgirl": {
+          "blink": 0.9698720152908479,
+          "talk": 0.8,
+          "metrics": "triangles,vertices,drawCalls,headBone,lidCoverageL,lidCoverageR,open"
+        },
+        "barguest": {
+          "blink": 0.9019809742204886,
+          "talk": 0.76,
+          "metrics": "triangles,vertices,drawCalls,headBone,open"
+        },
+        "barblond": {
+          "blink": 0.9019809742204886,
+          "talk": 0.76,
+          "metrics": "triangles,vertices,drawCalls,headBone,open"
+        },
+        "jacketman": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "formalman": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "visitor": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        }
+      }
+    },
+    "caio": {
+      "actors": [
+        {
+          "index": 0,
+          "name": "Park Dalmatian",
+          "character": "Dalmata_Corpo",
+          "visible": true,
+          "activity": null
+        },
+        {
+          "index": 1,
+          "name": "Venue actor 0",
+          "character": "caio",
+          "visible": true,
+          "activity": "seated"
+        },
+        {
+          "index": 2,
+          "name": "Venue actor 1",
+          "character": "parkredhead",
+          "visible": true,
+          "activity": "standing"
+        },
+        {
+          "index": 3,
+          "name": "Venue actor 2",
+          "character": "roxo",
+          "visible": true,
+          "activity": "walking"
+        },
+        {
+          "index": 4,
+          "name": "Venue actor 3",
+          "character": "parkcap",
+          "visible": true,
+          "activity": "walking"
+        },
+        {
+          "index": 5,
+          "name": "Venue actor 4",
+          "character": "jacketman",
+          "visible": true,
+          "activity": "serving"
+        },
+        {
+          "index": 6,
+          "name": "Venue actor 5",
+          "character": "formalman",
+          "visible": false,
+          "activity": "away"
+        },
+        {
+          "index": 7,
+          "name": "Event visitor for caio",
+          "character": "jacketman",
+          "visible": false,
+          "activity": "away"
+        }
+      ],
+      "faces": [
+        {
+          "key": "caio",
+          "kind": "procedural"
+        },
+        {
+          "key": "parkredhead",
+          "kind": "authored"
+        },
+        {
+          "key": "roxo",
+          "kind": "modelled"
+        },
+        {
+          "key": "parkcap",
+          "kind": "authored"
+        },
+        {
+          "key": "jacketman",
+          "kind": "procedural"
+        },
+        {
+          "key": "formalman",
+          "kind": "procedural"
+        },
+        {
+          "key": "visitor",
+          "kind": "procedural"
+        }
+      ],
+      "live": {
+        "caio": {
+          "blink": 1,
+          "mouth": 0
+        },
+        "parkredhead": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "roxo": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "parkcap": {
+          "blink": 0.8379010471492498,
+          "mouth": 0.44999999999999996
+        },
+        "jacketman": {
+          "blink": 0.9310475389703264,
+          "mouth": 0
+        },
+        "formalman": {
+          "blink": 0,
+          "mouth": 0
+        },
+        "visitor": {
+          "blink": 0,
+          "mouth": 0
+        }
+      },
+      "direct": {
+        "caio": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "parkredhead": {
+          "blink": 0.9273995313784976,
+          "talk": 0.76,
+          "metrics": "triangles,vertices,drawCalls,headBone,open"
+        },
+        "roxo": {
+          "blink": 0.9764038167010811,
+          "talk": 0.8,
+          "metrics": "triangles,vertices,drawCalls,headBone,lidCoverageL,lidCoverageR,open"
+        },
+        "parkcap": {
+          "blink": 0.9272412411827965,
+          "talk": 0.76,
+          "metrics": "triangles,vertices,drawCalls,headBone,open"
+        },
+        "jacketman": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "formalman": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        },
+        "visitor": {
+          "blink": 1,
+          "talk": 0.026400000393390653,
+          "metrics": "triangles,vertices,drawCalls,mouthGap,lowerLipY,upperLipY,lidCoverageL,lidCoverageR,pupilX,pupilY,browY,open,headBone,headWidth,style"
+        }
+      }
+    }
+  },
+  "exceptions": [],
+  "rows": [
+    {
+      "venue": "quarto (rua)",
+      "character": "pedestre 1",
+      "role": "pedestre",
+      "activity": "andando",
+      "pose": "0.397",
+      "moved": "0.59",
+      "hips": "—",
+      "tpose": "false",
+      "blink": "—",
+      "talk": "—",
+      "result": "PASS"
+    },
+    {
+      "venue": "quarto (rua)",
+      "character": "pedestre 2",
+      "role": "pedestre",
+      "activity": "andando",
+      "pose": "0.763",
+      "moved": "0.59",
+      "hips": "—",
+      "tpose": "false",
+      "blink": "—",
+      "talk": "—",
+      "result": "PASS"
+    },
+    {
+      "venue": "sushi",
+      "character": "rafa",
+      "role": "date",
+      "activity": "seated",
+      "pose": "0.018",
+      "moved": "0.00",
+      "hips": "0.08",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.89",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "sushi",
+      "character": "playerwoman",
+      "role": "playerwoman",
+      "activity": "restroom",
+      "pose": "0.721",
+      "moved": "1.54",
+      "hips": "0.81",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "sushi",
+      "character": "playerman",
+      "role": "playerman",
+      "activity": "seated",
+      "pose": "0.022",
+      "moved": "0.32",
+      "hips": "0.09",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 1.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "sushi",
+      "character": "jacketwoman",
+      "role": "jacketwoman",
+      "activity": "talking",
+      "pose": "0.012",
+      "moved": "0.34",
+      "hips": "0.10",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 1.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "sushi",
+      "character": "kenji",
+      "role": "kenji",
+      "activity": "waiting",
+      "pose": "0.008",
+      "moved": "0.00",
+      "hips": "1.00",
+      "tpose": "false",
+      "blink": "authored: rig 0.93 / ao vivo 0.00",
+      "talk": "rig 0.76 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "sushi",
+      "character": "yuki",
+      "role": "yuki",
+      "activity": "fora de cena",
+      "pose": "0.000",
+      "moved": "0.00",
+      "hips": "1.00",
+      "tpose": "false",
+      "blink": "authored: rig 0.93 / ao vivo 0.00",
+      "talk": "rig 0.76 / ao vivo 0.00",
+      "result": "n/a (oculto)"
+    },
+    {
+      "venue": "sushi",
+      "character": "jacketman",
+      "role": "visitor",
+      "activity": "fora de cena",
+      "pose": "0.000",
+      "moved": "0.00",
+      "hips": "0.93",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "n/a (oculto)"
+    },
+    {
+      "venue": "bistro",
+      "character": "bia",
+      "role": "date",
+      "activity": "seated",
+      "pose": "0.018",
+      "moved": "0.00",
+      "hips": "0.66",
+      "tpose": "false",
+      "blink": "authored: rig 0.93 / ao vivo 0.73",
+      "talk": "rig 0.76 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bistro",
+      "character": "playerwoman",
+      "role": "playerwoman",
+      "activity": "seated",
+      "pose": "0.010",
+      "moved": "0.40",
+      "hips": "0.04",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bistro",
+      "character": "topete",
+      "role": "topete",
+      "activity": "seated",
+      "pose": "0.027",
+      "moved": "0.12",
+      "hips": "0.58",
+      "tpose": "false",
+      "blink": "modelled: rig 0.98 / ao vivo 0.99",
+      "talk": "rig 0.80 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bistro",
+      "character": "jacketwoman",
+      "role": "jacketwoman",
+      "activity": "talking",
+      "pose": "0.010",
+      "moved": "0.34",
+      "hips": "0.10",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.34",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bistro",
+      "character": "tiago",
+      "role": "tiago",
+      "activity": "waiting",
+      "pose": "0.009",
+      "moved": "0.00",
+      "hips": "1.00",
+      "tpose": "false",
+      "blink": "authored: rig 0.93 / ao vivo 0.00",
+      "talk": "rig 0.76 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bistro",
+      "character": "biawaitress",
+      "role": "biawaitress",
+      "activity": "fora de cena",
+      "pose": "0.000",
+      "moved": "0.00",
+      "hips": "1.00",
+      "tpose": "false",
+      "blink": "authored: rig 0.93 / ao vivo 0.00",
+      "talk": "rig 0.76 / ao vivo 0.00",
+      "result": "n/a (oculto)"
+    },
+    {
+      "venue": "bistro",
+      "character": "jacketwoman",
+      "role": "visitor",
+      "activity": "fora de cena",
+      "pose": "0.000",
+      "moved": "0.00",
+      "hips": "0.92",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "n/a (oculto)"
+    },
+    {
+      "venue": "bar",
+      "character": "luiza",
+      "role": "date",
+      "activity": "seated",
+      "pose": "0.783",
+      "moved": "0.02",
+      "hips": "0.02",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.81",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bar",
+      "character": "cowgirl",
+      "role": "cowgirl",
+      "activity": "restroom",
+      "pose": "0.031",
+      "moved": "0.13",
+      "hips": "0.54",
+      "tpose": "false",
+      "blink": "modelled: rig 0.97 / ao vivo 0.97",
+      "talk": "rig 0.80 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bar",
+      "character": "barguest",
+      "role": "barguest",
+      "activity": "seated",
+      "pose": "0.008",
+      "moved": "0.15",
+      "hips": "0.47",
+      "tpose": "false",
+      "blink": "authored: rig 0.90 / ao vivo 0.90",
+      "talk": "rig 0.76 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bar",
+      "character": "barblond",
+      "role": "barblond",
+      "activity": "seated",
+      "pose": "0.007",
+      "moved": "0.12",
+      "hips": "0.56",
+      "tpose": "false",
+      "blink": "authored: rig 0.90 / ao vivo 0.90",
+      "talk": "rig 0.76 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bar",
+      "character": "jacketman",
+      "role": "jacketman",
+      "activity": "waiting",
+      "pose": "0.019",
+      "moved": "0.00",
+      "hips": "0.91",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "bar",
+      "character": "formalman",
+      "role": "formalman",
+      "activity": "fora de cena",
+      "pose": "0.000",
+      "moved": "0.00",
+      "hips": "0.93",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "n/a (oculto)"
+    },
+    {
+      "venue": "bar",
+      "character": "jacketman",
+      "role": "visitor",
+      "activity": "fora de cena",
+      "pose": "0.000",
+      "moved": "0.00",
+      "hips": "0.93",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "n/a (oculto)"
+    },
+    {
+      "venue": "picnic",
+      "character": "Dalmata_Corpo",
+      "role": "cachorro",
+      "activity": "roteiro",
+      "pose": "0.122",
+      "moved": "0.25",
+      "hips": "—",
+      "tpose": "null",
+      "blink": "—",
+      "talk": "—",
+      "result": "PASS"
+    },
+    {
+      "venue": "picnic",
+      "character": "caio",
+      "role": "caio",
+      "activity": "seated",
+      "pose": "0.016",
+      "moved": "0.00",
+      "hips": "0.12",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 1.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "picnic",
+      "character": "parkredhead",
+      "role": "parkredhead",
+      "activity": "restroom",
+      "pose": "0.008",
+      "moved": "0.00",
+      "hips": "1.00",
+      "tpose": "false",
+      "blink": "authored: rig 0.93 / ao vivo 0.00",
+      "talk": "rig 0.76 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "picnic",
+      "character": "roxo",
+      "role": "roxo",
+      "activity": "walking",
+      "pose": "0.904",
+      "moved": "2.45",
+      "hips": "0.98",
+      "tpose": "false",
+      "blink": "modelled: rig 0.98 / ao vivo 0.00",
+      "talk": "rig 0.80 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "picnic",
+      "character": "parkcap",
+      "role": "parkcap",
+      "activity": "walking",
+      "pose": "0.597",
+      "moved": "2.62",
+      "hips": "0.94",
+      "tpose": "false",
+      "blink": "authored: rig 0.93 / ao vivo 0.84",
+      "talk": "rig 0.76 / ao vivo 0.45",
+      "result": "PASS"
+    },
+    {
+      "venue": "picnic",
+      "character": "jacketman",
+      "role": "jacketman",
+      "activity": "waiting",
+      "pose": "0.021",
+      "moved": "0.00",
+      "hips": "0.91",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.93",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "PASS"
+    },
+    {
+      "venue": "picnic",
+      "character": "formalman",
+      "role": "formalman",
+      "activity": "fora de cena",
+      "pose": "0.000",
+      "moved": "0.00",
+      "hips": "0.93",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "n/a (oculto)"
+    },
+    {
+      "venue": "picnic",
+      "character": "jacketman",
+      "role": "visitor",
+      "activity": "fora de cena",
+      "pose": "0.000",
+      "moved": "0.00",
+      "hips": "0.93",
+      "tpose": "false",
+      "blink": "procedural: rig 1.00 / ao vivo 0.00",
+      "talk": "rig 0.03 / ao vivo 0.00",
+      "result": "n/a (oculto)"
+    }
+  ]
+}

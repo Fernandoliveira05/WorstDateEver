@@ -1587,3 +1587,53 @@ Os oito PNGs foram refeitos no quarto com as câmeras em coordenadas de mundo.
 O tapa passou a exigir contato com a bola apoiada na mesa. No notebook, os
 colisores dos cacos agora usam a escala do GLB. Resultados e limites das
 medições em [GAME_QA.md](GAME_QA.md).
+
+## Troca de cenários e personagens — 2026-12-04
+
+Branch `feat/new-maps-characters`. Inventário completo, tabelas e evidências em
+[`ASSET_SWAP.md`](ASSET_SWAP.md).
+
+### O que mudou
+
+- **Sushi:** `japones.blend` v3 (Isa) substitui o salão procedural e os 15 GLBs
+  de banco de assets. Luz num lightmap Cycles 2048² (lanternas do autor como
+  sombreadoras no bake, lanternas emissivas à parte), 2 point lights.
+- **Bar:** o Boteco da Esquina (`bar-de-rua.blend`) com bake por vértice e as
+  texturas da Isa (os UVs se perdiam no join; o asfalto estava atrás de um mix).
+- **Bistrô / parque:** reconstruídos com menos decimação (Cantina 164 → 200 k na
+  sala; parque com o chão perto da toalha como autoral). Cachorro dálmata e NPCs
+  novos no parque.
+- **Personagens:** Paty vira a Bia (29,9 k triângulos); Kenji, Yuki, Tiago,
+  Bia garçonete, dois clientes do bar e dois do parque, todos com o esqueleto
+  comum, 8 clipes e ossos de rosto. Cowgirl/Roxo/Topete ganharam rosto que pisca
+  e fala sobre os próprios olhos/boca modelados (`createModelledFaceRig`).
+- **IK de assento:** pernas curtas não esticam mais até o pé plantado; altura do
+  assento do bistrô vem do colisor da Cantina.
+- **Cachorro:** idle exportava congelado (chaves Euler descartadas); corrigido.
+- **Líquidos:** 15 recipientes de vidro dos venues sem o líquido assado, com
+  casco translúcido só no material de vidro (`shellMaterials`) e anéis
+  internos medidos na fonte.
+- **Código morto:** casca procedural dos salões, fallbacks de mesa/cadeira/vela,
+  `VENUE_MODELS`, `dressVenueShell`, `makeVenueSign`, `drawVenuePrint`; o
+  bistrô deixou de baixar ~20 GLBs que não mostrava.
+
+### Desempenho (date-running)
+
+| venue | draw calls | triângulos | CPU avg/p95 ms |
+|---|---|---|---|
+| sushi | 120 → 115 | 192 664 → 285 546 | 3,2 / 4,3 |
+| bistrô | 130 → 129 | 205 537 → 312 880 | 2,6 / 3,7 |
+| bar | 96 → 90 | 237 148 → 279 929 | 3,8 / 6,4 |
+| piquenique | 74 → 74 | 187 238 → 193 701 | 2,1–2,4 / 3,1–3,7 |
+
+Comparado ao "Quest 2 performance follow-up" (165 / 131 / 176 / 74 draw calls,
+4,4–7,9 ms): menos draw calls em todos os salões assados e CPU na mesma faixa ou
+menor, com mais triângulos (orçamento 500 k). A entrada do primeiro encontro
+continua em 55–73 ms de long task (compilação a frio), como antes; os seguintes
+ficam em 0. Os estouros do quarto (draw calls, skinned, luzes) não mudaram.
+
+### Verificação
+
+`npm test` 677/677, `npm run build`, `npm run qa:game` 8/8, auditoria de
+animação sem FAIL (31 linhas, 4 venues + pedestres), comparações de luz com os
+alvos em `docs/evidence/asset-swap/lighting/`.
