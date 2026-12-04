@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.mjs",
+    "qa:game": "vite build --outDir dist-qa && node tools/game-qa/run-all.mjs",
     "perf": "vite build && node tools/perf/run.mjs",
     "assets:optimize": "node scripts/optimize-assets.mjs all",
     "assets:optimize:scene": "node scripts/optimize-assets.mjs scene",

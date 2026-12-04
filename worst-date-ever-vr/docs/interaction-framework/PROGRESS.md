@@ -1552,3 +1552,25 @@ entre 8,5 e 9,0 mm. A matriz de QA registra as quatro células como
 `tests/wardrobe-handle-standoff.test.mjs` fixa o vão de 25 mm, o diâmetro, o
 colisor da barra e o ponto de pega na face frontal. `npm test` (668 testes) e
 `npm run build` passaram.
+
+## QA em jogo · 4 de dezembro de 2026
+
+Harness headless novo em `tools/game-qa/` (8 cenários, um processo por cenário)
+contra o build de produção em `dist-qa/` com `?perf`, usando o mesmo servidor
+estático e CDP do harness de performance. `npm run qa:game` roda tudo e grava um
+PNG por cenário em `docs/evidence/interaction-framework/game-qa/`; o resultado
+detalhado está em [GAME_QA.md](GAME_QA.md). Placar: **8/8 PASS** — beber
+(normal do líquido 0,952–0,999, 7 swallows, áudio chamado 55×), carregar prato
+(3/3 biscoitos, 0,845 m a 0,998 m/s), peso (monitor solta em 1,99 s; cadeira
+segura com 2 mãos após 3,61 s), arremesso (3 m/s→3,15; 6 m/s→6,30; cadeira
+6 m/s→3,45), notebook (apoio 0,00 cm, abre 70,1°, 5 fragmentos sem reação em
+cadeia), armário (porta 62,7°, camiseta arremessada), porta (maçaneta 33,3°,
+abre 48,4%, mão para 13,97 cm antes da parede) e tapa (bolinha 81,9 cm a
+3,81 m/s sem grab).
+
+Dois bugs de física apareceram e foram corrigidos com regressão em
+`tests/interaction-qa-fixes.test.mjs`: o drive de um contêiner agora compensa
+também a massa dos conteúdos apoiados (`driveBody({ mass })` +
+`carriedContentMass` em `bedroom-physics.js`) e os conteúdos são acordados a
+cada passo enquanto o contêiner está na mão (antes dormiam e prendiam o corpo no
+solver). `npm test` (670) e `npm run build` passam.

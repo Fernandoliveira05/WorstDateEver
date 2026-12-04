@@ -1558,7 +1558,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (load.strain && !held.fixedPosition) target.y -= .10 * load.strain;
       const container = prop.profile?.modules.Container;
       const cargo = Boolean(container?.supportSurface && (physical || options.seedContents));
-      if (cargo) carryingContainer = true;
+      if (cargo) {
+        carryingContainer = true;
+        // Loose contents fall asleep while the container rests. If they are
+        // still asleep when the hand lifts, the solver treats them as static
+        // and the container is pinned; keep them awake for the whole carry.
+        wakeContainerContents(prop.body, world.bodies);
+      }
       const body = prop.body;
       const drive = holdDriveOptions(prop.profile, body.mass, world.gravity, hands, held.age);
       const physicalDrive = cargo || physical || (held.partner && physicalHands.get(held.partner.id));
@@ -1569,6 +1575,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       }
       const effort = physicalDrive ? driveBody(body, target, ideal, {
         ...drive,
+        mass: body.mass + (cargo ? carriedContentMass(prop, container) : 0),
         // Feed the tracked hand's velocity so a light/medium object matches the
         // hand instead of trailing it. A blocked wrist contributes no feedforward.
         velocity: feedforward(held)?.linear,
@@ -1796,6 +1803,29 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       nearest = part;
     }
     return nearest;
+  }
+
+  /** Loose contents currently riding on a support surface. Their weight goes
+   * through the container contact, so the hold drive compensates for it too. */
+  function carriedContentMass(prop, container) {
+    const ids = container?.contents;
+    if (!ids?.length) return 0;
+    const body = prop.body;
+    body.aabbNeedsUpdate = true;
+    body.updateAABB();
+    const { lowerBound, upperBound } = body.aabb;
+    let mass = 0;
+    for (const id of ids) {
+      const item = props.get(id);
+      if (!item?.active || item.held) continue;
+      const { x, y, z } = item.body.position;
+      const reach = Math.min(.08, item.body.boundingRadius);
+      if (x < lowerBound.x - .02 || x > upperBound.x + .02 ||
+          z < lowerBound.z - .02 || z > upperBound.z + .02) continue;
+      if (y < lowerBound.y - .02 || y > upperBound.y + reach) continue;
+      mass += item.body.mass;
+    }
+    return mass;
   }
 
   function surfaceToward(body, from, center) {

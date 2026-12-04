@@ -23,7 +23,11 @@ export function angularDelta(current, target, result = new Vec3()) {
 export function driveBody(body, position, rotation, {
   gain = 180, damping = 25, angularGain = 160, angularDamping = 24,
   maxForce, maxTorque, maxSpeed = 4, maxSpin = 14, velocity = Vec3.ZERO, angularVelocity = Vec3.ZERO,
-  gravity = Vec3.ZERO, acceleration = Infinity, maxCorrection = Infinity
+  gravity = Vec3.ZERO, acceleration = Infinity, maxCorrection = Infinity,
+  // A support container carries its loose contents through contacts, so the
+  // gravity compensation must use the total carried mass or the plate sags
+  // (and, with a loaded plate, falls) even though the hand is at the target.
+  mass = body.mass
 }) {
   const force = new Vec3(position.x, position.y, position.z).vsub(body.position).scale(gain / damping);
   clampMagnitude(force, maxCorrection);
@@ -32,7 +36,7 @@ export function driveBody(body, position, rotation, {
   force.vsub(body.velocity, force);
   force.scale(damping, force);
   clampMagnitude(force, acceleration).vsub(gravity, force);
-  force.scale(body.mass, force);
+  force.scale(mass, force);
   const requestedForce = force.length();
   body.force.vadd(clampMagnitude(force, maxForce), body.force);
 
