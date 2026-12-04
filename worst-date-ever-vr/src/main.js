@@ -299,7 +299,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   // (they live in a separate cannon world); forward them to the shared bus so
   // the same audio subscriber hears the corridor mechanisms.
   for (const type of ['joint', 'impact']) {
-    upgrade.corridorEvents?.on(type, event => scenePhysics.events.emit(type, event));
+    upgrade.corridorEvents?.on(type, event => scenePhysics.events.emit(type, { ...event, sourceRoom: 'corridor' }));
   }
   bindWardrobeControls(wardrobe, scenePhysics.wardrobeMechanisms);
   const pulseHand = (id, pulse) => haptic(id.split('-').at(-1), pulse.amount, pulse.duration);

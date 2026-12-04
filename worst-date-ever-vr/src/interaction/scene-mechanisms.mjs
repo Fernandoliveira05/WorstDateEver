@@ -26,6 +26,8 @@ import {
   clamp, createLatch, createMechanismState, integrateMechanism,
   jointEvent, jointOptions, RAD
 } from './mechanisms.mjs';
+import { captureHingeGrip } from './hinge-grip.mjs';
+import { touchesBody } from './scene-contact.mjs';
 import { createHingeMechanism } from './mechanism-runtime.mjs';
 
 const DRIVE_STIFFNESS = 320;
@@ -64,7 +66,7 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
         return Q(q.x, q.y, q.z, q.w);
       })();
     const centreVec = V(...arrayOf(centre));
-    const axisVec = V(...arrayOf(axis, [0, 1, 0]));
+    const axisVec = V(...arrayOf(axis, [0, 1, 0])).unit();
     const shape = new CANNON.Box(V(size[0] / 2, size[1] / 2, size[2] / 2));
 
     const body = new CANNON.Body({ mass, allowSleep, position: V() });
@@ -83,6 +85,8 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
     };
     world.addBody(body);
 
+    let handleState = null;
+    let grip = null;
     const hinge = createHingeMechanism(world, {
       body, objectId, joint, events,
       axis: [axisVec.x, axisVec.y, axisVec.z],
@@ -90,7 +94,8 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
       baseQuaternion: [baseQuat.x, baseQuat.y, baseQuat.z, baseQuat.w],
       closedValue,
       maxDriveTorque,
-      maxDriveSpeed
+      maxDriveSpeed,
+      canRelatch: () => !driveForce && (!handleState || handleState.latch.latched)
     });
 
     const parent = object.parent;
@@ -123,7 +128,6 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
     // The handle is a small one-DOF knob. It is rigidly carried by the leaf, so
     // its only state is the twist around its own axis; the latch logic is the
     // same module the bedroom door uses.
-    let handleState = null;
     if (handle?.object) {
       const handleJoint = handle.joint ?? { type: 'knob', limitsDeg: [-28, 4], latch: 'knob' };
       const options = jointOptions(handleJoint);
@@ -137,7 +141,7 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
           relatchAngle: (options.relatchDeg ?? -3) * RAD
         }),
         options,
-        axis: V(...arrayOf(handle.axis ?? handleJoint.axis ?? [0, 0, 1])),
+        axis: V(...arrayOf(handle.axis ?? handleJoint.axis ?? [0, 0, 1])).unit(),
         target: null,
         hold: 0
       };
@@ -146,7 +150,6 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
     function stepHandle(dt) {
       if (!handleState) return;
       const { object: handleObject, state, options } = handleState;
-      state.velocity = 0;
       const targetValue = handleState.target;
       const acceleration = targetValue == null ? 0
         : DRIVE_STIFFNESS * (targetValue - state.value) - DRIVE_DAMPING * state.velocity;
@@ -154,9 +157,9 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
         min: options.min, max: options.max,
         damping: options.damping,
         friction: options.friction,
-        springStiffness: targetValue == null ? options.springStiffness : 0,
+        springStiffness: targetValue == null ? Math.max(28, options.springStiffness) : 0,
         springTarget: 0,
-        springDamping: options.springDamping,
+        springDamping: targetValue == null ? Math.max(9, options.springDamping) : 0,
         maxSpeed: targetValue == null ? Infinity : 8,
         settleSpeed: targetValue == null ? .01 : 0,
         extraAcceleration: clamp(acceleration, -180, 180)
@@ -164,15 +167,16 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
       const delta = new THREE.Quaternion().setFromAxisAngle(
         new THREE.Vector3(handleState.axis.x, handleState.axis.y, handleState.axis.z), state.value);
       handleObject.quaternion.copy(handleState.baseQuaternion).multiply(delta);
+      const audio = { point: handleObject.getWorldPosition(new THREE.Vector3()), material: 'metal' };
       const change = handleState.latch.update(state.value);
       for (const moment of change.changed) {
         if (events) events.emit('joint', jointEvent(objectId, 'knob', state, {
-          latched: change.latched, moment
+          ...audio, latched: change.latched, moment
         }));
-        if (moment === 'unlatch') hinge.unlatch();
+        if (!locked && moment === 'unlatch') hinge.unlatch();
       }
       if (events && Math.abs(state.value - state.lastValue) > 1e-6) {
-        events.emit('joint', jointEvent(objectId, 'knob', state, { latched: change.latched }));
+        events.emit('joint', jointEvent(objectId, 'knob', state, { ...audio, latched: change.latched }));
       }
       if (handleState.hold > 0) {
         handleState.hold -= dt;
@@ -182,8 +186,8 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
 
     function step(dt) {
       if (target != null && driveForce && hinge.latched) hinge.unlatch();
-      hinge.step(dt, target != null ? { target } : {});
       stepHandle(dt);
+      hinge.step(dt, { target: target ?? grip?.target ?? null });
       sync();
     }
 
@@ -198,6 +202,25 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
       handlePoint(point = null) {
         if (!handleState?.object) return null;
         return handleState.object.getWorldPosition(point ?? new THREE.Vector3());
+      },
+      beginHandleGrab(point, wrist) {
+        if (locked || !handleState || grip) return false;
+        grip = { pose: captureHingeGrip(point, wrist, pivot, body.quaternion, hinge.value, handleState.state.value) };
+        handleState.hold = 0;
+        return true;
+      },
+      moveHandleGrab(point, wrist) {
+        if (!grip) return false;
+        const knobAxis = handleState.axis;
+        handleState.target = clamp(grip.pose.twist(wrist, body.quaternion, knobAxis),
+          handleState.options.min, handleState.options.max);
+        grip.target = grip.pose.swing(point, axisVec);
+        return true;
+      },
+      endHandleGrab() {
+        if (!grip) return;
+        grip = null;
+        if (!handleState.hold) handleState.target = null;
       },
       /** Turn the handle past the unlatch angle and hold it for a moment. */
       unlatch() {
@@ -231,8 +254,8 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
         if (locked || !point || !previous) return false;
         const here = V(point.x, point.y, point.z);
         const before = V(previous.x, previous.y, previous.z);
-        if (here.distanceTo(body.position) > Math.max(size[0], size[1]) * .75 + radius) return false;
-        const offset = here.vsub(body.position);
+        if (here.distanceTo(before) > .35 || !touchesBody(body, previous, point, radius)) return false;
+        const offset = here.vsub(pivot);
         const axial = offset.dot(axisVec);
         const along = new CANNON.Vec3(axisVec.x * axial, axisVec.y * axial, axisVec.z * axial);
         const planar = offset.vsub(along);
@@ -244,7 +267,7 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
         if (!Number.isFinite(speed) || Math.abs(speed) < 1e-4) return false;
         if (hinge.latched) {
           // The bolt absorbs the push; rattle the handle instead of opening.
-          if (handleState) {
+          if (handleState && !grip && !handleState.hold) {
             handleState.target = clamp(-Math.abs(speed) * .04, -.16, 0);
             handleState.hold = .12;
           }

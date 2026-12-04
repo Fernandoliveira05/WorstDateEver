@@ -77,7 +77,8 @@ export function createHingeMechanism(world, {
   maxDriveSpeed = 4.5,
   latchHoldStiffness = 520,
   latchHoldDamping = 44,
-  onMoment = null
+  onMoment = null,
+  canRelatch = () => true
 } = {}) {
   const options = jointOptions(joint, { strength });
   const state = createMechanismState(closedValue, 0);
@@ -136,6 +137,10 @@ export function createHingeMechanism(world, {
   let holdValue = null;
   let holdTorqueValue = holdTorque;
   let appliedTorque = 0;
+  const audioPayload = () => ({
+    point: body.position.clone(),
+    material: body.material?.name ?? body.userData?.soundMaterial
+  });
   const relatchRad = Math.abs(options.relatchDeg != null ? options.relatchDeg : 2) * RAD;
 
   const rotatedLever = new CANNON.Vec3();
@@ -170,7 +175,7 @@ export function createHingeMechanism(world, {
     const torqueCap = Number.isFinite(stepTorque) ? Math.max(0, stepTorque) : maxDriveTorque;
     let extraAcceleration = 0;
     let driveTorque = 0;
-    let effectiveTarget = target;
+    let effectiveTarget = latched ? null : target;
     let effectiveStiffness = DRIVE_STIFFNESS;
     let effectiveDamping = DRIVE_DAMPING;
     let effectiveTorque = torqueCap;
@@ -222,18 +227,18 @@ export function createHingeMechanism(world, {
     const moments = [];
     // Re-latch on close: when the leaf swings back to the closed value, the
     // bolt re-engages with a click.
-    if (options.latch === 'knob' && !latched && Math.abs(state.value - closedValue) < relatchRad
+    if (options.latch === 'knob' && !latched && canRelatch() && Math.abs(state.value - closedValue) < relatchRad
         && Math.abs(state.velocity) < .35) {
       latched = true;
       moments.push('latch');
     }
 
     for (const moment of moments) {
-      emitJoint(events, objectId, 'hinge', state, { latched, moment });
+      emitJoint(events, objectId, 'hinge', state, { ...audioPayload(), latched, moment });
       onMoment?.(moment, { latched });
     }
     if (Math.abs(state.value - state.lastValue) > 1e-6 || result.limitHit) {
-      emitJoint(events, objectId, 'hinge', state, { latched, limitHit: result.limitHit });
+      emitJoint(events, objectId, 'hinge', state, { ...audioPayload(), latched, limitHit: result.limitHit });
     }
 
     return {
@@ -250,8 +255,8 @@ export function createHingeMechanism(world, {
     get latched() { return latched; },
     get detached() { return detached; },
     get load() { return appliedTorque; },
-    unlatch() { if (latched) { latched = false; emitJoint(events, objectId, 'hinge', state, { latched, moment: 'unlatch' }); onMoment?.('unlatch', { latched }); } },
-    relatch() { if (!latched) { latched = true; emitJoint(events, objectId, 'hinge', state, { latched, moment: 'latch' }); onMoment?.('latch', { latched }); } },
+    unlatch() { if (latched) { latched = false; emitJoint(events, objectId, 'hinge', state, { ...audioPayload(), latched, moment: 'unlatch' }); onMoment?.('unlatch', { latched }); } },
+    relatch() { if (!latched) { latched = true; emitJoint(events, objectId, 'hinge', state, { ...audioPayload(), latched, moment: 'latch' }); onMoment?.('latch', { latched }); } },
     detach() {
       if (detached) return;
       detached = true;
@@ -323,7 +328,9 @@ export function createSliderMechanism(world, {
 
     if (onMove && Math.abs(state.velocity) > .06) onMove(state.velocity);
     if (Math.abs(state.value - state.lastValue) > 1e-6 || result.limitHit) {
-      emitJoint(events, objectId, 'slider', state, { latched: false, limitHit: result.limitHit });
+      emitJoint(events, objectId, 'slider', state, {
+        latched: false, limitHit: result.limitHit, point: body.position.clone(), material: body.material?.name
+      });
     }
     if (exceedsBreak(Math.abs(breakLoad), options.breakForceN)) return { broken: true };
     return { broken: false };

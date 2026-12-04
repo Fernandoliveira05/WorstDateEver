@@ -16,6 +16,8 @@
  * test suite simulates the same bodies headlessly.
  */
 
+import { touchesBody } from './scene-contact.mjs';
+
 export const CHAIR_MASS = 7.5;
 
 function vec(CANNON, x, y, z) {
@@ -65,6 +67,7 @@ export function buildChairBody(CANNON, world, {
  */
 export function createChairRig({ body, seat, object = null, seatId = 'chair', mass = CHAIR_MASS, CANNON }) {
   let occupied = false;
+  body.userData.interactionId = 'chair-' + seatId;
 
   function setOccupied(next) {
     const value = Boolean(next);
@@ -109,7 +112,7 @@ export function createChairRig({ body, seat, object = null, seatId = 'chair', ma
     if (occupied || !point || !previous) return false;
     const dx = point.x - previous.x, dz = point.z - previous.z;
     const distance = Math.hypot(dx, dz);
-    if (distance < 1e-4 || distance > .35) return false;
+    if (distance < 1e-4 || distance > .35 || !touchesBody(body, previous, point, .09)) return false;
     // Cap the chair speed so a hand sampling every frame cannot pump unbounded
     // energy into the solver (which is what lets a thin wall be tunnelled).
     if (Math.hypot(body.velocity.x, body.velocity.z) >= 1.6) return false;

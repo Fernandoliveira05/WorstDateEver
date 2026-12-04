@@ -194,3 +194,45 @@ test('occupancy locks an occupied chair and returns it to dynamic when free', ()
   for (let i = 0; i < 20; i++) w.step(dt);
   assert.ok(body.position.x > .001, 'free chair moved again');
 });
+
+test('venue handle requires wrist twist and holds the bolt clear until the wrist returns', () => {
+  const { door, step } = venueDoor();
+  const point = door.handlePoint();
+  const rest = new THREE.Quaternion();
+  const twist = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -.52);
+  assert.ok(door.beginHandleGrab(point, rest));
+  door.moveHandleGrab(point.clone().add(new THREE.Vector3(0, -.024, 0)), rest);
+  step(80);
+  assert.equal(door.latched, true);
+  door.moveHandleGrab(point, twist);
+  step(80);
+  assert.equal(door.latched, false);
+  assert.ok(Math.abs(door.value) < .02);
+  door.moveHandleGrab(point.clone().add(new THREE.Vector3(0, 0, .35)), twist);
+  step(80);
+  assert.ok(door.value < -.2);
+  door.moveHandleGrab(point, twist);
+  step(80);
+  assert.equal(door.latched, false);
+  door.endHandleGrab();
+  step(360);
+  assert.equal(door.latched, true);
+});
+
+test('an unlatched venue leaf ignores strokes well away from its surface', () => {
+  const { door, step } = venueDoor();
+  door.unlatch();
+  assert.equal(door.push(new THREE.Vector3(.83, 1, .6), new THREE.Vector3(.83, 1, .55)), false);
+  step(10);
+  assert.ok(Math.abs(door.value) < .002);
+});
+
+test('a free chair stays still when a hand moves well away from its colliders', () => {
+  const w = world({ gravity: [0, -9.81, 0] });
+  staticBox(w, [6, .1, 6], [0, -.05, 0]);
+  const body = buildChairBody(CANNON, w);
+  const rig = createChairRig({ body, seatId: 'spare_2', CANNON });
+  assert.equal(rig.push({ x: 2.2, y: .4, z: 0 }, { x: 2.1, y: .4, z: 0 }), false);
+  w.step(dt);
+  assert.ok(Math.abs(body.position.x) < .001);
+});

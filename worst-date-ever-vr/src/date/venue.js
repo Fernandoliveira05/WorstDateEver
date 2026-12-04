@@ -1524,7 +1524,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   for (const prop of props) impacts.watch(prop);
   const swipes = new Map();
   let tickSeconds = 1 / 60;
-  let lastChairScrape = -Infinity;
+  const lastChairScrape = new Map();
   let npcClock;
   for (const prop of props) prop.body.addEventListener('collide', ({ body, contact }) => {
     const character = byBody.get(body);
@@ -2206,13 +2206,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       prop.mesh.position.copy(prop.body.position);
       prop.mesh.quaternion.copy(prop.body.quaternion);
     }
-    // Sliding chairs publish a low-energy contact event so the material audio
-    // resolver can play the floor scrape; the regular impact observer only
-    // fires on normal-velocity collisions.
-    if (t - lastChairScrape > .16) for (const [id, rig] of chairRigs) {
+    // Normal impacts and tangential floor contacts have different emitters.
+    for (const [id, rig] of chairRigs) {
       const speed = Math.hypot(rig.body.velocity.x, rig.body.velocity.z);
-      if (rig.occupied || speed < .22) continue;
-      lastChairScrape = t;
+      if (rig.occupied || speed < .22 || t - (lastChairScrape.get(id) ?? -Infinity) < .16) continue;
+      lastChairScrape.set(id, t);
       events.emit('impact', {
         bodyA: rig.body, bodyB: null,
         materials: ['wood', floorSurface],
@@ -2220,7 +2218,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         point: new THREE.Vector3(rig.body.position.x, .02, rig.body.position.z),
         objectIdA: 'chair-' + id, finish: 'scrape'
       });
-      break;
     }
     eatHeldFood(dt);
     crumbs.tick(dt);
@@ -2767,6 +2764,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         nearest = prop;
       }
       if (pickup(id, nearest, directPoint, rotation, 0, wrist, id.startsWith('controller') ? null : wrist)) return true;
+      if (grab && grabDoorHandle(id, directPoint, rotation)) return true;
     }
     if (!grab) {
       const far = ray.far;
@@ -2937,24 +2935,31 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function nearestGrabbable(point, radius = .10) {
-    return grabCandidates(point, radius)[0] ?? null;
+    return grabCandidates(point, radius)[0] ?? mechanisms.nearestHandle(point, radius);
   }
 
   // Closed-hand grab: pick up the prop nearest the palm and seat it in its
   // grip. `from` is where the hand reached from (behind the back of the hand).
   function grabNear(id, point, rotation, from, wrist, radius = .10) {
-    if (holds.has(id)) return false;
+    if (holds.has(id) || handleGrabs.has(id)) return false;
     if (grabCandidates(point, radius).some(prop => pickup(id, prop, point, rotation, 0, from, wrist))) return true;
-    // Door handles are not loose props: grabbing one unlatches the physical
-    // hinge and the hand can push the leaf with the same contact point.
+    return grabDoorHandle(id, point, rotation);
+  }
+
+  function grabDoorHandle(id, point, rotation) {
+    if (handleGrabs.has(id) || holds.has(id)) return false;
     const door = mechanisms.nearestHandle(point, .12);
-    if (!door) return false;
-    door.unlatch();
+    if (!door?.beginHandleGrab(point, rotation)) return false;
     handleGrabs.set(id, door);
     return true;
   }
 
   function move(id, ray, rotation, directPoint) {
+    const door = handleGrabs.get(id);
+    if (door && directPoint) {
+      door.moveHandleGrab(directPoint, rotation);
+      return;
+    }
     const held = holds.get(id);
     if (!held) {
       const swipe = swipes.get(id);
@@ -2997,7 +3002,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   function release(id, throwIt = true) {
     if (swipes.delete(id)) npcPhysics.handContact(id, null);
     lastHandContacts.delete(id);
-    if (handleGrabs.delete(id)) {
+    if (handleGrabs.has(id)) {
+      handleGrabs.get(id).endHandleGrab();
+      handleGrabs.delete(id);
       return;
     }
     const held = holds.get(id);
@@ -3043,8 +3050,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   function handContact(id, point) {
     const previous = lastHandContacts.get(id);
+    if (!point) lastHandContacts.delete(id);
     if (point) {
-      if (previous) {
+      if (previous && !handleGrabs.has(id) && !holds.has(id)) {
         for (const door of mechanisms.doors.values())
           door.push(point, previous, { radius: .07 });
         for (const rig of chairRigs.values()) rig.push(point, previous);
@@ -3098,7 +3106,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     skillPlaying: () => physicalScene.state()?.stage === 'playing',
     cancelInteraction: () => physicalScene.cancel(), isInteracting: () => Boolean(physicalScene.state()),
     nearestGrabbable, grabNear, grabAdaptive, adaptiveTarget, updateGrasp, setGripMode,
-    holding: id => Boolean(holds.get(id) && !holds.get(id).distance),
+    holding: id => handleGrabs.has(id) || Boolean(holds.get(id) && !holds.get(id).distance),
     heldPose(id, pose) {
       const hold = holds.get(id);
       if (!hold || hold.distance) return pose;

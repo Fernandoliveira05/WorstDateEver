@@ -218,3 +218,43 @@ test('break torque threshold is reported by the hinge', () => {
   assert.equal(result.broken, true);
   assert.equal(door.step(dt, { breakLoad: 1 }).broken, false);
 });
+
+test('bedroom lever follows wrist twist, stays unlocked while turned, and opens only with leaf motion', async () => {
+  const THREE = await import('three');
+  const { createBedroomPhysics } = await import('../src/bedroom-physics.js');
+  const { default: authored } = await import('../public/assets/bedroom/scene.json', { with: { type: 'json' } });
+  const root = new THREE.Group(), leaf = new THREE.Group(), lever = new THREE.Group();
+  leaf.add(lever);
+  root.add(leaf);
+  lever.position.set(.72, 1, -.12);
+  const data = {
+    door: authored.door, props: [authored.props.find(prop => prop.id === authored.door.handle)],
+    pulls: [authored.pulls.find(pull => pull.id === authored.door.handle)], colliders: [],
+    drawers: [], soft: [], phone: { id: 'phone' }, station: authored.station
+  };
+  const node = id => id === data.door.id ? leaf : id === data.door.handle ? lever : null;
+  const physics = createBedroomPhysics(THREE, root, data, node, () => {});
+  const handle = physics.props.get(data.door.handle);
+  const point = lever.getWorldPosition(new THREE.Vector3());
+  const basis = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .9);
+  const turned = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), .52).multiply(basis);
+  const latch = physics.doorMechanism;
+  assert.ok(physics.grab('left', point, basis, handle));
+  const step = (position, orientation, count = 90) => {
+    for (let i = 0; i < count; i++) {
+      physics.updateGrab('left', position, orientation);
+      physics.tick(1 / 120);
+    }
+  };
+  step(point.clone().add(new THREE.Vector3(0, -.024, 0)), basis);
+  assert.equal(latch.latched, true, 'pure vertical translation cannot release the bolt');
+  step(point, turned);
+  assert.equal(latch.latched, false, 'the bolt stays retracted while the wrist is turned');
+  assert.ok(Math.abs(latch.value) < .02, 'unlatching does not kick the leaf');
+  step(point.clone().add(new THREE.Vector3(0, 0, .32)), turned);
+  assert.ok(latch.value < -.2, 'pulling the turned lever opens the leaf');
+  step(point, turned);
+  assert.equal(latch.latched, false, 'closing with the lever turned keeps the bolt retracted');
+  step(point, basis);
+  assert.equal(latch.latched, true, 'both the leaf and the lever returned to rest');
+});
