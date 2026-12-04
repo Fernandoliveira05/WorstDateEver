@@ -143,3 +143,26 @@ test('resting mechanism leaves sleep and wake when driven again', () => {
   mechanism.step(1 / 72, { target: .4 });
   assert.notEqual(mechanism.body.sleepState, SLEEPING, 'driving the leaf wakes it');
 });
+
+test('a sleeping prop freezes its matrices; waking it unfreezes and moves it', () => {
+  const def = scene.props.find(prop => prop.name === 'Bolinha de borracha');
+  const object = new THREE.Group();
+  object.position.set(0, .1, 0);
+  object.matrixAutoUpdate = true;
+  const physics = room([def], new Map([[def.id, object]]), {
+    colliders: [[[0, -.05, 0], [1, .1, 1]]].map(([position, size]) => ({ position, rotation, shape: shape(size) }))
+  });
+  const prop = physics.props.get(def.id);
+  // Put the body to sleep: the tick's sync loop freezes the whole subtree.
+  prop.body.sleep();
+  physics.tick(1 / 72);
+  assert.equal(object.matrixAutoUpdate, false, 'a resting prop freezes its matrices');
+  const before = object.position.y;
+  // Wake it and toss it up: the sync loop unfreezes the subtree and setPose
+  // follows the body again.
+  prop.body.wakeUp();
+  prop.body.velocity.set(0, 2, 0);
+  for (let i = 0; i < 12; i++) physics.tick(1 / 72);
+  assert.equal(object.matrixAutoUpdate, true, 'a woken prop unfreezes its matrices');
+  assert.ok(object.position.y > before, 'the woken prop moves again');
+});

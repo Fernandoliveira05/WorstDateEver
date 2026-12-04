@@ -94,6 +94,31 @@ test('a multi-material mesh becomes one instance per material group', () => {
   assert.equal(batches.meshes, 2, 'both source meshes leave the camera once all groups are batched');
 });
 
+test('syncObjects re-syncs only the instances of the moved objects', () => {
+  const geometry = new THREE.BoxGeometry(.1, .1, .1);
+  const material = paint(0x336699);
+  const moving = new THREE.Group(); moving.name = 'moving';
+  const still = new THREE.Group(); still.name = 'still';
+  const ma = mesh(geometry, material, 0), mb = mesh(new THREE.BoxGeometry(.05, .05, .05), material, .2);
+  moving.add(ma, mb);
+  const sa = mesh(geometry, material, 2), sb = mesh(new THREE.BoxGeometry(.05, .05, .05), material, 2.2);
+  still.add(sa, sb);
+  const root = sceneWith('Loose props', [moving, still]);
+  const batches = createPropBatches(THREE, root);
+  const batch = batches.meshList[0];
+  // Sync only the `moving` group after moving it.
+  moving.position.set(3, 0, 0);
+  moving.updateMatrixWorld(true);
+  batches.syncObjects([moving]);
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const at = index => { batch.getMatrixAt(index, matrix); return position.setFromMatrixPosition(matrix).clone(); };
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  // The two moving instances follow the group; the two still ones stay put.
+  assert.ok(near(at(0).x, 3) && near(at(1).x, 3.2), 'moving instances track the group');
+  assert.ok(near(at(2).x, 2) && near(at(3).x, 2.2), 'untouched instances stay put');
+});
+
 test('a lone material and transparent or skinned meshes keep their own draw', () => {
   const geometry = new THREE.BoxGeometry();
   const unique = mesh(geometry, paint(0x123456));
