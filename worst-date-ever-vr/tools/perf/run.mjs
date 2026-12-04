@@ -172,7 +172,7 @@ async function record(name, from, extra = {}) {
     `cpu avg/p95 ${fmt(m.frameCpuAvgMs)}/${fmt(m.frameCpuP95Ms)}ms dc ${m.drawCalls} tri ${m.triangles} prog ${m.programs} ` +
     `lights ${m.lights} skinned ${m.skinnedMeshes} awake ${m.awakeBodies}` + (m.note ? ` (${m.note})` : ''));
   for (const failure of broken) console.log('       ✗ ' + failure);
-  await shot(name);
+  await shot(name + (extra.venue ? '-' + extra.venue : ''));
   return metrics;
 }
 const fmt = value => (typeof value === 'number' ? (Math.round(value * 10) / 10).toString() : String(value));

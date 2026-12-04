@@ -10,7 +10,7 @@
 //
 // Usage:
 //   npm run build
-//   node tools/benchmark-perf.mjs [--port 4191] [--cdp-port 9223] [--screenshot out.png]
+//   node tools/benchmark-perf.mjs [--port 4191] [--cdp-port 9223] [--screenshot out.png] [--dist dist]
 //
 // Requires `chromium` on PATH and the `ws` package (already a dependency).
 
@@ -25,17 +25,18 @@ import { tmpdir } from 'node:os';
 import WebSocket from 'ws';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const dist = resolve(root, 'dist');
-if (!existsSync(join(dist, 'index.html'))) {
-  console.error('dist/ is missing — run `npm run build` first.');
-  process.exit(2);
-}
-
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
   const index = args.indexOf(name);
   return index >= 0 ? args[index + 1] : fallback;
 };
+// --dist <dir>: benchmark another build output (e.g. `vite build --outDir`),
+// so parallel checkouts/agents do not overwrite each other's dist/.
+const dist = resolve(root, option('--dist', 'dist'));
+if (!existsSync(join(dist, 'index.html'))) {
+  console.error(`${dist} is missing — run \`npm run build\` first.`);
+  process.exit(2);
+}
 const port = Number(option('--port', 4191));
 const cdpPort = Number(option('--cdp-port', 9223));
 const screenshot = option('--screenshot', null);

@@ -82,6 +82,12 @@ export function createHingeMechanism(world, {
 } = {}) {
   const options = jointOptions(joint, { strength });
   const state = createMechanismState(closedValue, 0);
+  // The hinge projection pins the leaf to its arc every step, so translation
+  // is not a degree of freedom. Leaving the body free in the solver only let
+  // gravity accumulate a phantom 9.82/72 = 0.136 m/s downward velocity between
+  // the projection and the next frame (reported as an entrance door "drifting"
+  // with no contacts). Contact impulses still rotate the unchanged body.
+  body.linearFactor.setZero();
 
   // Static frame (wall-hinged door/wardrobe).
   const staticAxis = V(...axis);
@@ -168,6 +174,9 @@ export function createHingeMechanism(world, {
 
   function step(dt, { target = null, breakLoad = 0, maxDriveTorque: stepTorque = null } = {}) {
     if (detached) return { broken: false, detached: true };
+    // A sleeping mechanism is invisible to the solver until it is driven
+    // again; the target is the hand/grab/motor asking for motion.
+    if (target != null) body.wakeUp();
     resolveFrame();
     relativeAngular.copy(body.angularVelocity).vsub(baseAngular, relativeAngular);
     state.velocity = relativeAngular.dot(frameAxis);
@@ -345,6 +354,7 @@ export function createSliderMechanism(world, {
   }
 
   function step(dt, { target = null, breakLoad = 0 } = {}) {
+    if (target != null) body.wakeUp();
     const resting = target == null && (settling > 0 || noExternalPush());
     if (settling > 0) settling--;
     if (resting) body.linearFactor.setZero();

@@ -32,6 +32,21 @@ export const BEDROOM_LIGHT_CAPS = Object.freeze({ PointLight: 2, SpotLight: 0 })
 /** The bedroom mirror renders only this layer (bedroom-scenery.js). */
 export const MIRROR_LAYER = 27;
 
+/**
+ * Venue date caps. A date scene already has two directional lights (the
+ * authored key plus A-Frame's fill); the budget is four per-fragment lights, so
+ * at most two local lights may survive.
+ *  - sushi/bistro/picnic: the two nearest point lights by the table; the
+ *    emissive lamps and neon carry the rest of the room.
+ *  - bar: the table spotlight is part of the authored look, plus one neon/shelf
+ *    point. The other neon tubes stay emissive.
+ */
+export function venueLightCaps(venueId) {
+  return venueId === 'bar'
+    ? { PointLight: 1, SpotLight: 1 }
+    : { PointLight: 2, SpotLight: 0 };
+}
+
 /** Hysteresis: a selected light keeps its slot until another beats it by this factor. */
 export const KEEP_BIAS = 1.35;
 
