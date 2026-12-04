@@ -146,7 +146,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const staticColliders = data.colliders.filter(({ position }) =>
     !monitorMoves || Math.abs(position[0] - .87) > .002 ||
     Math.abs(position[1] - 1.205) > .002 || Math.abs(position[2] - 3.002) > .002);
-  staticColliders.push({
+  if (!options.wardrobe?.physics) staticColliders.push({
     profileId: 'wardrobe', position: [1.58, 1, -2.01], rotation: [0, 0, 0, 1],
     shape: { position: [0, 0, 0], rotation: [0, 0, 0, 1], size: [.82, 2, .33], friction: .52, bounce: .03 }
   });
@@ -214,8 +214,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (!spec.object) continue;
       sceneProps.push({
         object: spec.object,
-        def: { id: spec.id, profileId: spec.profileId,
-          shapes: [{ size: spec.size, position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .6, bounce: .02 }] }
+        def: { id: spec.id, profileId: spec.profileId, startAsleep: true,
+          shapes: spec.shapes ?? [{ size: spec.size, position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .6, bounce: .02 }] }
       });
     }
   }
@@ -232,6 +232,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       body: bodyAt(def, pose, def.isKinematic || profile?.modules.PhysicsBody.dynamic === false ? types.STATIC : types.DYNAMIC),
       active: !def.startsHidden
     };
+    if (def.startAsleep) prop.body?.sleep();
     // The ceramic export has a collider for the mug body, plus a separate
     // rendered handle. Model the handle as an open loop (outer bar plus top
     // and bottom arms) so fingers can hook through the opening instead of
@@ -506,11 +507,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   if (wardrobePhysics?.doors) {
     for (const spec of wardrobePhysics.doors) {
       const doorObject = spec.object;
-      doorObject.updateWorldMatrix(true, true);
-      const bbox = new THREE.Box3().setFromObject(doorObject);
-      const size = bbox.getSize(new THREE.Vector3()).toArray().map(value => Math.max(value, .02));
       const pose = poseOf(doorObject);
-      const body = bodyAt({ profileId: spec.id, shapes: [{ size, position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .55, bounce: .03 }] }, pose, types.DYNAMIC);
+      const bounds = visualBounds(THREE, doorObject, pose);
+      const size = bounds ? bounds.max.map((hi, axis) => hi - bounds.min[axis]) : [.02, .02, .02];
+      const position = bounds ? bounds.max.map((hi, axis) => (hi + bounds.min[axis]) / 2) : [0, 0, 0];
+      const body = bodyAt({ profileId: spec.id, shapes: [{ size, position, rotation: [0, 0, 0, 1], friction: .55, bounce: .03 }] }, pose, types.DYNAMIC);
       if (!body) continue;
       body.allowSleep = false;
       body.linearDamping = 0;
@@ -530,7 +531,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const spec = wardrobePhysics.drawer;
     const drawerObject = spec.object;
     drawerObject.updateWorldMatrix(true, true);
-    const body = bodyAt({ profileId: spec.id, shapes: [{ size: [1.10, .13, .46], position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .6, bounce: .03 }] }, { position: spec.basePosition, rotation: spec.baseQuaternion }, types.DYNAMIC);
+    const body = bodyAt({ profileId: spec.id, shapes: spec.shapes ?? [{ size: [1.10, .13, .46], position: [0, 0, -.25], rotation: [0, 0, 0, 1], friction: .6, bounce: .03 }] }, { position: spec.basePosition, rotation: spec.baseQuaternion }, types.DYNAMIC);
     if (body) {
       body.allowSleep = false;
       body.linearDamping = 0;

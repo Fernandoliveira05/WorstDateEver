@@ -16,7 +16,7 @@ import { HAND_GRAB, approachPoint, createHandGrabState, palmCenter, resetHandGra
 import { GRASP, evaluateGrips, updateGraspHold } from './grasp.mjs';
 import { HAND_AIM_LIMITS, createAimFilter, createTeleportGesture, resolveTeleportLanding, shoulderAim } from './hand-aim.mjs';
 import { addBedAndShelf, styleBedroom } from './bedroom-style.js';
-import { createWardrobe } from './bedroom-wardrobe.js';
+import { bindWardrobeControls, createWardrobe } from './bedroom-wardrobe.js';
 import { upgradeBedroom } from './bedroom-upgrade.js';
 import { createBedroomPhysics } from './bedroom-physics.js';
 import { createCandyHints } from './bedroom-candy-hints.js';
@@ -301,27 +301,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   for (const type of ['joint', 'impact']) {
     upgrade.corridorEvents?.on(type, event => scenePhysics.events.emit(type, event));
   }
-  // Wire the wardrobe doors and bottom drawer to their physical mechanisms:
-  // the desktop mouse drag/toggle drives the mechanism target, and the
-  // mechanism body (synced in scenePhysics.tick) moves the mesh.
-  const wardrobeMechById = new Map(scenePhysics.wardrobeMechanisms.map(item => [item.id, item]));
-  for (const [side, entry] of wardrobe.doors) {
-    const mech = wardrobeMechById.get(`wardrobe-door-${side}`);
-    if (!mech) continue;
-    const handle = entry.doorHandle;
-    const begin = handle.begin, drag = handle.drag, end = handle.end;
-    handle.begin = point => { begin(point); mech.target = handle.angle; };
-    handle.drag = point => { drag(point); mech.target = handle.angle; };
-    handle.end = () => { end(); mech.target = null; };
-  }
-  const wardrobeDrawerMech = wardrobeMechById.get('wardrobe-drawer');
-  if (wardrobeDrawerMech) {
-    const drawerToggle = () => {
-      wardrobe.toggleDrawer();
-      wardrobeDrawerMech.target = wardrobe.drawerOpen ? wardrobeDrawerMech.travel : 0;
-    };
-    for (const mesh of wardrobe.pickables) if (mesh.userData.roomAction) mesh.userData.roomAction = drawerToggle;
-  }
+  bindWardrobeControls(wardrobe, scenePhysics.wardrobeMechanisms);
   const pulseHand = (id, pulse) => haptic(id.split('-').at(-1), pulse.amount, pulse.duration);
   scenePhysics.events.on('hand-impact', ({ hand, pulse }) => pulseHand(hand, pulse));
   scenePhysics.events.on('catch', ({ hand, profile }) => pulseHand(hand, hapticPulse(profile, 'touch', .75)));

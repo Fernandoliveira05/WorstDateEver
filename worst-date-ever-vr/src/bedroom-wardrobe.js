@@ -7,6 +7,7 @@ const WIDTH = 1.22;
 const DEPTH = .617;
 const HEIGHT = 2.025;
 const DRAWER_TRAVEL = .46;
+const boxShape = (size, position) => ({ size, position, rotation: [0, 0, 0, 1], friction: .6, bounce: .02 });
 
 /**
  * Replace the room's anonymous wardrobe shell with the authored 2-door model,
@@ -75,12 +76,12 @@ export function createWardrobe(THREE, root, data, gltf) {
   model.add(inner);
   const innerBack = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 1.86),
     new THREE.MeshStandardMaterial({ color: PALETTE.teal, roughness: .9, side: THREE.DoubleSide }));
-  innerBack.position.set(0, 1.0, -.02);
+  innerBack.position.set(0, 1.0, -.274);
   innerBack.receiveShadow = true;
   inner.add(innerBack);
   const stile = new THREE.Mesh(new THREE.BoxGeometry(.042, 1.9, .02),
     new THREE.MeshStandardMaterial({ color: PALETTE.deepTeal, roughness: .84 }));
-  stile.position.set(0, 1.0, .285);
+  stile.position.set(0, 1.0, .244);
   stile.receiveShadow = true;
   inner.add(stile);
 
@@ -89,14 +90,16 @@ export function createWardrobe(THREE, root, data, gltf) {
   const rail = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.08, 8),
     new THREE.MeshStandardMaterial({ color: PALETTE.brass, roughness: .4, metalness: .55 }));
   rail.rotation.z = Math.PI / 2;
-  rail.position.set(0, 1.82, .06);
+  rail.position.set(0, 1.82, .18);
+  const oldRail = model.getObjectByName('wardrobe-2-door_3');
+  if (oldRail) oldRail.visible = false;
   rail.castShadow = true;
   inner.add(rail);
   const shelfY = [.58, 1.06];
   const shelves = shelfY.map(y => {
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.10, .02, .44),
       new THREE.MeshStandardMaterial({ color: PALETTE.teal, roughness: .85 }));
-    shelf.position.set(0, y, .08);
+    shelf.position.set(0, y, .025);
     shelf.receiveShadow = true;
     inner.add(shelf);
     return shelf;
@@ -105,11 +108,8 @@ export function createWardrobe(THREE, root, data, gltf) {
   // --- Grabbable contents --------------------------------------------------
   const pickables = [];
   const contents = [];
-  const tmpPos = new THREE.Vector3();
-  const tmpQuat = new THREE.Quaternion();
 
-  const clothColors = [PALETTE.plum, PALETTE.cream, PALETTE.rose, PALETTE.teal, PALETTE.mustard];
-  const clothMaterial = new THREE.MeshStandardMaterial({ color: PALETTE.plum, roughness: .9 });
+  const clothColors = [PALETTE.plum, PALETTE.cream, PALETTE.rose, PALETTE.teal, PALETTE.honey];
   const add = (parent, geometry, finish, position) => {
     const mesh = new THREE.Mesh(geometry, finish);
     mesh.position.fromArray(position);
@@ -137,13 +137,13 @@ export function createWardrobe(THREE, root, data, gltf) {
   }
 
   // Folded shirts on the shelves.
-  [0, 1, 2].forEach((index, i) => {
+  [-.30, 0, 0].forEach((x, i) => {
     content({
       id: `wardrobe-shirt-${i + 1}`,
       profileId: `wardrobe-shirt-${i + 1}`,
       size: [.24, .07, .18],
-      position: [(index - 1) * .30, shelfY[index === 2 ? 1 : 0] + .055, .08],
-      color: clothColors[index % clothColors.length]
+      position: [x, shelfY[i === 2 ? 1 : 0] + .046, .005],
+      color: clothColors[i]
     });
   });
 
@@ -152,9 +152,9 @@ export function createWardrobe(THREE, root, data, gltf) {
     const x = column * .30;
     const shirt = new THREE.Group();
     shirt.name = `wardrobe-hanging-shirt-${i + 1}`;
-    shirt.position.set(x, 1.82, .06);
+    shirt.position.set(x, 1.77, .18);
     inner.add(shirt);
-    const cloth = new THREE.Mesh(new RoundedBoxGeometry(.34, .62, .05, 2, .02),
+    const cloth = new THREE.Mesh(new RoundedBoxGeometry(.28, .62, .05, 2, .02),
       new THREE.MeshStandardMaterial({ color: clothColors[(i + 2) % clothColors.length], roughness: .92 }));
     cloth.position.set(0, -.36, 0);
     cloth.castShadow = cloth.receiveShadow = true;
@@ -162,11 +162,16 @@ export function createWardrobe(THREE, root, data, gltf) {
     const hook = new THREE.Mesh(new THREE.TorusGeometry(.035, .005, 5, 14, Math.PI),
       new THREE.MeshStandardMaterial({ color: PALETTE.brass, roughness: .44, metalness: .34 }));
     hook.position.set(0, .03, 0);
+    hook.rotation.y = Math.PI / 2;
     shirt.add(hook);
     shirt.userData.profileId = `wardrobe-hanging-shirt-${i + 1}`;
     shirt.layers.enable(27);
     pickables.push(shirt);
-    contents.push({ id: `wardrobe-hanging-shirt-${i + 1}`, profileId: `wardrobe-hanging-shirt-${i + 1}`, size: [.34, .66, .08], position: [x, 1.50, .06], rotation: [0, 0, 0, 1], object: shirt });
+    contents.push({ id: shirt.name, profileId: shirt.name, object: shirt, shapes: [
+      boxShape([.28, .62, .05], [0, -.36, 0]),
+      boxShape([.012, .009, .054], [0, .067, 0]),
+      ...[-1, 1].map(side => boxShape([.012, .026, .008], [0, .053, side * .030]))
+    ] });
   });
 
   // Shoe box on the wardrobe floor.
@@ -174,7 +179,7 @@ export function createWardrobe(THREE, root, data, gltf) {
     id: 'wardrobe-shoe-box',
     profileId: 'wardrobe-shoe-box',
     size: [.34, .14, .24],
-    position: [-.26, .13, .02],
+    position: [-.26, .161, .02],
     color: 0x6b4f3a
   });
   // Hat on the lower shelf.
@@ -182,15 +187,15 @@ export function createWardrobe(THREE, root, data, gltf) {
     id: 'wardrobe-hat',
     profileId: 'wardrobe-hat',
     size: [.28, .11, .28],
-    position: [.28, shelfY[0] + .07, .10],
+    position: [.32, shelfY[0] + .066, .035],
     color: 0x3c2b3f
   });
   // Scarf folded on the lower shelf.
   content({
     id: 'wardrobe-scarf',
     profileId: 'wardrobe-scarf',
-    size: [.30, .06, .16],
-    position: [0, shelfY[0] + .05, .16],
+    size: [.28, .06, .10],
+    position: [0, shelfY[0] + .041, .175],
     color: 0x7a5c4a
   });
   // Two storage boxes on the upper shelf.
@@ -199,7 +204,7 @@ export function createWardrobe(THREE, root, data, gltf) {
       id: `wardrobe-storage-box-${i + 1}`,
       profileId: `wardrobe-storage-box-${i + 1}`,
       size: [.30, .20, .30],
-      position: [side * .32, shelfY[1] + .13, .06],
+      position: [side * .32, shelfY[1] + .111, -.08],
       color: side < 0 ? PALETTE.plum : PALETTE.cream
     });
   });
@@ -223,9 +228,9 @@ export function createWardrobe(THREE, root, data, gltf) {
       get dragging() { return state.dragging; },
       // Signed angle in radians the hinge should be at (0 = closed, ±95° open).
       get angle() { return doorLimit * state.progress * direction; },
-      begin(point) {
+      begin(point, angle = 0) {
         state.dragging = true;
-        state.startProgress = state.progress;
+        state.startProgress = state.progress = Math.abs(angle) / doorLimit;
         state.startX = state.lastX = point.x;
         state.lastAt = performance.now();
         state.velocity = 0;
@@ -249,7 +254,8 @@ export function createWardrobe(THREE, root, data, gltf) {
         else state.target = state.progress;
       }
     };
-    doors.set(side, { door, state, doorHandle });
+    const id = side === 'door-left' ? 'wardrobe-door-left' : 'wardrobe-door-right';
+    doors.set(side, { id, door, state, doorHandle });
     door.traverse(object => {
       if (!object.isMesh) return;
       object.userData.wardrobeDoor = doorHandle;
@@ -259,7 +265,7 @@ export function createWardrobe(THREE, root, data, gltf) {
     const pivot = door.getWorldPosition(new THREE.Vector3()).toArray();
     const quat = door.getWorldQuaternion(new THREE.Quaternion()).toArray();
     doorPhysics.push({
-      id: `wardrobe-door-${side === 'door-left' ? 'left' : 'right'}`,
+      id,
       object: door,
       axis: [0, 1, 0],
       pivot,
@@ -278,7 +284,12 @@ export function createWardrobe(THREE, root, data, gltf) {
   const teal = new THREE.MeshStandardMaterial({ color: PALETTE.deepTeal, roughness: .8 });
   const panel = new THREE.MeshStandardMaterial({ color: PALETTE.teal, roughness: .82 });
   const brass = new THREE.MeshStandardMaterial({ color: PALETTE.brass, roughness: .44, metalness: .34 });
-  add(base, new RoundedBoxGeometry(WIDTH, MODEL_BASE, DEPTH, 2, .012), teal, [0, MODEL_BASE / 2, 0]);
+  const plinth = [
+    boxShape([WIDTH, .012, DEPTH], [0, .006, 0]),
+    boxShape([WIDTH, MODEL_BASE, .024], [0, MODEL_BASE / 2, -DEPTH / 2 + .012]),
+    ...[-1, 1].map(side => boxShape([.024, MODEL_BASE, DEPTH], [side * (WIDTH / 2 - .012), MODEL_BASE / 2, 0]))
+  ];
+  for (const shape of plinth) add(base, new RoundedBoxGeometry(...shape.size, 2, .005), teal, shape.position);
   const drawer = new THREE.Group();
   drawer.name = 'Gaveta de base';
   drawer.position.set(0, MODEL_BASE / 2, DEPTH / 2);
@@ -299,22 +310,23 @@ export function createWardrobe(THREE, root, data, gltf) {
   const drawerPose = drawer.getWorldPosition(new THREE.Vector3());
   const drawerQuat = drawer.getWorldQuaternion(new THREE.Quaternion());
 
-  data.colliders.push({
-    profileId: 'wardrobe',
-    position: [1.58, MODEL_BASE / 2, -1.85], rotation: [0, 0, 0, 1],
-    shape: { size: [WIDTH, MODEL_BASE, DEPTH], position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .62, bounce: .03 }
-  });
-  data.colliders.push({
-    profileId: 'wardrobe',
-    position: [1.58, MODEL_BASE + HEIGHT / 2, -1.85], rotation: [0, 0, 0, 1],
-    shape: { size: [WIDTH, HEIGHT, DEPTH], position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .62, bounce: .03 }
-  });
-  // Rail collider so hangers rest on the rod and can be lifted off.
-  data.colliders.push({
-    profileId: 'room-structure',
-    position: rail.getWorldPosition(tmpPos).toArray(), rotation: [0, 0, 0, 1],
-    shape: { size: [.02, .02, 1.08], position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .5, bounce: .02 }
-  });
+  function staticShapes(frame, shapes) {
+    const rotation = frame.getWorldQuaternion(new THREE.Quaternion()).toArray();
+    for (const shape of shapes) {
+      const position = frame.localToWorld(new THREE.Vector3(...shape.position)).toArray();
+      data.colliders.push({ profileId: 'wardrobe', position, rotation, shape: { ...shape, position: [0, 0, 0] } });
+    }
+  }
+  staticShapes(base, plinth);
+  staticShapes(model, [
+    boxShape([1.20, 1.91, .025], [0, 1.045, -.2875]),
+    boxShape([1.20, .09, .535], [0, .045, -.0075]),
+    boxShape([WIDTH, .025, DEPTH], [0, 2.0125, 0]),
+    ...[-1, 1].map(side => boxShape([.024, 1.91, .54], [side * .588, 1.045, -.017])),
+    boxShape([.042, 1.9, .02], stile.position.toArray()),
+    ...shelves.map(shelf => boxShape([1.10, .02, .44], shelf.position.toArray())),
+    boxShape([1.08, .024, .024], rail.position.toArray())
+  ]);
 
   root.updateMatrixWorld(true);
 
@@ -333,7 +345,12 @@ export function createWardrobe(THREE, root, data, gltf) {
         axis: [0, 0, 1],
         basePosition: drawerPose.toArray(),
         baseQuaternion: drawerQuat.toArray(),
-        travel: DRAWER_TRAVEL
+        travel: DRAWER_TRAVEL,
+        shapes: [
+          boxShape([WIDTH - .06, .17, .03], front.position.toArray()),
+          boxShape([.34, .024, .026], handle.position.toArray()),
+          boxShape([WIDTH - .12, .13, .46], tray.position.toArray())
+        ]
       },
       contents
     },
@@ -343,4 +360,36 @@ export function createWardrobe(THREE, root, data, gltf) {
       // (see main.js), so there is no separate visual animation here.
     }
   };
+}
+
+/** Attach desktop input to the same mechanisms that XR and physics drive. */
+export function bindWardrobeControls(wardrobe, mechanisms) {
+  const byId = new Map(mechanisms.map(item => [item.id, item]));
+  for (const { id, doorHandle: handle } of wardrobe.doors.values()) {
+    const item = byId.get(id);
+    if (!item) continue;
+    const { begin, drag, end } = handle;
+    handle.begin = point => {
+      begin(point, item.mech.value);
+      item.target = handle.angle;
+    };
+    handle.drag = point => {
+      drag(point);
+      item.target = handle.angle;
+    };
+    handle.end = () => {
+      end();
+      item.target = null;
+    };
+  }
+  const drawer = byId.get(wardrobe.physics.drawer.id);
+  if (drawer) {
+    const toggle = () => {
+      const open = drawer.target == null ? drawer.mech.value > drawer.travel / 2 : drawer.target > 0;
+      drawer.target = open ? 0 : drawer.travel;
+    };
+    for (const mesh of wardrobe.pickables) {
+      if (mesh.userData.profileId === drawer.id) mesh.userData.roomAction = toggle;
+    }
+  }
 }
