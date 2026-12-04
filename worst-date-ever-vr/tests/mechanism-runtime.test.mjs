@@ -258,3 +258,76 @@ test('bedroom lever follows wrist twist, stays unlocked while turned, and opens 
   step(point, basis);
   assert.equal(latch.latched, true, 'both the leaf and the lever returned to rest');
 });
+
+function contentsTray(w) {
+  const tray = new CANNON.Body({ mass: 1.1, allowSleep: false, position: V(0, .3, 0) });
+  tray.addShape(new CANNON.Box(V(.23, .01, .15)), V(0, -.01, 0));       // bottom
+  tray.addShape(new CANNON.Box(V(.01, .06, .15)), V(.22, .05, 0));      // +x
+  tray.addShape(new CANNON.Box(V(.01, .06, .15)), V(-.22, .05, 0));     // -x
+  tray.addShape(new CANNON.Box(V(.23, .06, .01)), V(0, .05, .14));      // front (+z, opening direction)
+  tray.addShape(new CANNON.Box(V(.23, .06, .01)), V(0, .05, -.14));     // back
+  w.addBody(tray);
+  tray.updateInertiaWorld(true);
+  return tray;
+}
+
+test('a resting drawer is not pushed open by its own settling contents', () => {
+  // In the live bedroom, props resting in the cabinet drawers keep the solver
+  // handing the tray ~0.1 m/s along its rail every step (measured in-browser:
+  // wde_185/wde_186 crept ~9 cm open with no input). Reproduce that residual
+  // contact velocity directly while a prop rests inside.
+  const w = world();
+  const events = createInteractionEvents();
+  const tray = contentsTray(w);
+  const joint = { type: 'slider', role: 'drawer', axis: [0, 0, 1], limitsM: [0, .33], latch: 'friction', damping: .3, friction: .9 };
+  // A prop resting in the tray, as in the cabinet drawers.
+  dynamicBox(w, { mass: .4, size: [.1, .06, .1], position: [0, .33, -.08] });
+  const slider = createSliderMechanism(w, { body: tray, objectId: 'drawer', joint, events, axis: [0, 0, 1] });
+  for (let i = 0; i < 600; i++) {
+    tray.velocity.z += .1 * (i % 2 ? 1 : .6);
+    slider.step(dt);
+    w.step(dt);
+  }
+  assert.ok(slider.value < .004, `drawer crept open to ${slider.value.toFixed(4)} m without input`);
+});
+
+test('a firm bump still slides a resting drawer', () => {
+  const w = world();
+  const tray = contentsTray(w);
+  const joint = { type: 'slider', role: 'drawer', axis: [0, 0, 1], limitsM: [0, .33], latch: 'friction', damping: .3, friction: .9 };
+  const slider = createSliderMechanism(w, { body: tray, objectId: 'drawer', joint, axis: [0, 0, 1] });
+  for (let i = 0; i < 120; i++) { slider.step(dt); w.step(dt); }   // past spawn settling
+  tray.velocity.set(0, 0, .8);   // an open-hand slap along the rail
+  for (let i = 0; i < 120; i++) { slider.step(dt); w.step(dt); }
+  assert.ok(slider.value > .03, `bumped drawer moved ${slider.value.toFixed(4)} m`);
+});
+
+
+test('spawn-time overlap does not push a free drawer open while the scene settles', () => {
+  const w = world();
+  const tray = contentsTray(w);
+  const joint = interactableProfile('wde_139').modules.MechanicalJoint;
+  const slider = createSliderMechanism(w, { body: tray, objectId: 'wde_185', joint, axis: [0, 0, 1] });
+  // Depenetration impulses in the first frames, with nothing resting inside yet.
+  for (let i = 0; i < 80; i++) { tray.velocity.z += .25; slider.step(dt); w.step(dt); }
+  assert.ok(slider.value < .001, `drawer opened ${slider.value.toFixed(4)} m during spawn settling`);
+  // After settling, a real push from outside still slides it.
+  for (let i = 0; i < 20; i++) { slider.step(dt); w.step(dt); }
+  tray.velocity.set(0, 0, .8);
+  for (let i = 0; i < 60; i++) { slider.step(dt); w.step(dt); }
+  assert.ok(slider.value > .03, `drawer moved ${slider.value.toFixed(4)} m after settling`);
+});
+
+test('static structure overlapping a closed drawer does not push it open', () => {
+  // Live bedroom: the cabinet carcass (room-structure, static) overlaps the
+  // closed wde_185 tray and depenetration shoved it ~7.5 cm open at 0.4 m/s.
+  const w = world();
+  const tray = contentsTray(w);
+  const carcass = new CANNON.Body({ mass: 0, type: CANNON.Body.STATIC, position: V(0, .3, -.17) });
+  carcass.addShape(new CANNON.Box(V(.3, .1, .04)));   // 1 cm into the tray's back wall
+  w.addBody(carcass);
+  const joint = interactableProfile('wde_139').modules.MechanicalJoint;
+  const slider = createSliderMechanism(w, { body: tray, objectId: 'wde_185', joint, axis: [0, 0, 1], settleSteps: 0 });
+  for (let i = 0; i < 600; i++) { slider.step(dt); w.step(dt); }
+  assert.ok(slider.value < .002, `static overlap pushed the drawer ${slider.value.toFixed(4)} m open`);
+});

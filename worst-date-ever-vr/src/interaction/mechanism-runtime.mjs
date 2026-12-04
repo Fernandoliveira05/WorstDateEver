@@ -280,10 +280,17 @@ export function createSliderMechanism(world, {
   baseQuaternion = null,
   maxDriveForce = 90,
   maxDriveSpeed = 1.8,
-  onMove = null
+  onMove = null,
+  // Steps after creation during which an undriven slider ignores solver
+  // velocity. Authored contents spawn slightly overlapping their tray; their
+  // depenetration otherwise pushed the bedroom cabinet drawers ~8 cm open in
+  // the first second (PhysX best practice: spawn-time overlap must not inject
+  // motion).
+  settleSteps = 90
 } = {}) {
   const options = jointOptions(joint, { strength });
   const state = createMechanismState(0, 0);
+  let settling = settleSteps;
   const axisVec = V(...axis);
   axisVec.normalize();
   const base = basePosition ? V(...basePosition) : body.position.clone();
@@ -298,8 +305,39 @@ export function createSliderMechanism(world, {
     body.aabbNeedsUpdate = true;
   }
 
+  // Velocity this mechanism wrote last step, before the solver ran.
+  let writtenVelocity = 0;
+
+  // Only bodies from outside the mechanism may move a free slider along its
+  // rail. Contents resting in the tray cannot propel it: projecting the tray
+  // keeps their push along the axis but drops their reaction, so a cabinet
+  // drawer full of props crept open on its own. Static structure (the carcass
+  // the rail is built into) overlapping the closed tray shoved wde_185 ~7.5 cm
+  // open through depenetration; the hard limits already stop the tray there.
+  // A slider with no contacts keeps whatever velocity it was given (a direct
+  // bump); one touched only by structure or its own contents stays at rest.
+  function noExternalPush() {
+    const box = body.aabb;
+    let touched = false;
+    for (const contact of world.contacts) {
+      const other = contact.bi === body ? contact.bj : contact.bj === body ? contact.bi : null;
+      if (!other) continue;
+      touched = true;
+      if (other.type === CANNON.Body.STATIC) continue;
+      const p = other.position;
+      const carried = other.type === CANNON.Body.DYNAMIC &&
+        p.x >= box.lowerBound.x && p.x <= box.upperBound.x &&
+        p.y >= box.lowerBound.y && p.y <= box.upperBound.y + .05 &&
+        p.z >= box.lowerBound.z && p.z <= box.upperBound.z;
+      if (!carried) return false;
+    }
+    return touched;
+  }
+
   function step(dt, { target = null, breakLoad = 0 } = {}) {
-    state.velocity = body.velocity.dot(axisVec);
+    const resting = target == null && (settling > 0 || noExternalPush());
+    if (settling > 0) settling--;
+    state.velocity = resting ? writtenVelocity : body.velocity.dot(axisVec);
 
     let extraAcceleration = 0;
     if (target != null) {
@@ -325,6 +363,7 @@ export function createSliderMechanism(world, {
     });
 
     writePose();
+    writtenVelocity = state.velocity;
 
     if (onMove && Math.abs(state.velocity) > .06) onMove(state.velocity);
     if (Math.abs(state.value - state.lastValue) > 1e-6 || result.limitHit) {
