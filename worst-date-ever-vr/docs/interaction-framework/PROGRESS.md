@@ -246,7 +246,7 @@ barramento do Agente A. Nenhum segundo catálogo/sistema de áudio foi criado.
 node --test tests/physics-audio.test.mjs tests/continuous-audio.test.mjs \
   tests/occlusion.test.mjs tests/horror-director.test.mjs \
   tests/interaction-audio-bus.test.mjs     # 52/52
-npm test                                    # 506/506
+npm test                                    # 507/507
 npm run build                               # passa; 144 módulos, aviso de chunk >500 kB
 ```
 
