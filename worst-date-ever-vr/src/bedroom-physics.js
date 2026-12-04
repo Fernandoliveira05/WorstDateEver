@@ -8,7 +8,7 @@ import { createPullCord } from './bedroom-cord.js';
 import { buildKeyboard } from './bedroom-keyboard.js';
 import { extractFurniture } from './bedroom-furniture.js';
 import { createGarment } from './bedroom-garment.js';
-import { bedroomGripZones, wardrobeHandleZone } from './bedroom-grips.mjs';
+import { bedroomGripZones, leverGripZone, wardrobeHandleZone } from './bedroom-grips.mjs';
 import { createRuntimeProfiles, sceneProfileIds } from './interaction/runtime-profiles.mjs';
 import { advanceGripLoad, clampMagnitude, driveBody, guardMotion, holdDriveOptions } from './interaction/body-drive.mjs';
 import { closestCatchTime, createThrowHistory } from './interaction/grab-motion.mjs';
@@ -38,14 +38,14 @@ export const SEAT_SLIDE = .045;
  * no geometry (tests, placeholders). Grip zones use it where the collider is
  * shorter than the model, such as bottle necks and caps.
  */
-function visualBounds(THREE, object, pose) {
+function visualBounds(THREE, object, pose, except = null) {
   const bounds = new THREE.Box3();
   const point = new THREE.Vector3();
   const inverse = new THREE.Quaternion(...pose.rotation).invert();
   const origin = new THREE.Vector3(...pose.position);
   object.updateWorldMatrix(true, true);
   object.traverse(child => {
-    const vertices = child.isMesh && child.geometry?.attributes?.position;
+    const vertices = child !== except && child.isMesh && child.geometry?.attributes?.position;
     if (!vertices) return;
     for (let i = 0; i < vertices.count; i++) {
       point.fromBufferAttribute(vertices, i).applyMatrix4(child.matrixWorld);
@@ -126,7 +126,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       ? plateShapes(first) : config.shapes;
     for (const shape of shapes) {
       const half = v(shape.size.map(size => Math.max(size * .5, .003)));
-      const solid = shape.sphere ? new CANNON.Sphere(Math.max(half.x, half.y, half.z)) : new CANNON.Box(half);
+      const solid = shape.cylinder ? new CANNON.Cylinder(shape.cylinder[0], shape.cylinder[1], half.y * 2, 16) :
+        shape.sphere ? new CANNON.Sphere(Math.max(half.x, half.y, half.z)) : new CANNON.Box(half);
       if (!profile) solid.material = material(shape);
       body.addShape(solid, v(shape.position), q(shape.rotation));
     }
@@ -453,6 +454,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       lever.object.add(rear);
       const box = lever.body.shapes[0];
       lever.body.addShape(new CANNON.Box(box.halfExtents.clone()), new CANNON.Vec3(0, 0, rearOffset));
+      lever.def.gripZones = [...lever.def.gripZones, leverGripZone(rearOffset, 1)];
     }
     const originalPlate = doorObject.children.find(mesh => mesh.isMesh && /^Espelho[ _]de[ _]metal/.test(mesh.name));
     if (originalPlate) {
@@ -515,7 +517,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     for (const spec of wardrobePhysics.doors) {
       const doorObject = spec.object;
       const pose = poseOf(doorObject);
-      const bounds = visualBounds(THREE, doorObject, pose);
+      const bounds = visualBounds(THREE, doorObject, pose, spec.handle);
       const size = bounds ? bounds.max.map((hi, axis) => hi - bounds.min[axis]) : [.02, .02, .02];
       const position = bounds ? bounds.max.map((hi, axis) => (hi + bounds.min[axis]) / 2) : [0, 0, 0];
       const body = bodyAt({ profileId: spec.id, shapes: [{ size, position, rotation: [0, 0, 0, 1], friction: .55, bounce: .03 }] }, pose, types.DYNAMIC);
@@ -701,7 +703,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       basis.premultiply(new THREE.Quaternion().setFromUnitVectors(forward, facing.clone().negate()));
     }
     const authored = (!adaptive || physical) && prop.def.gripZones && authoredGrip(
-      THREE, prop.body, prop.def.gripZones, anchorProbe, from, basis, side, Boolean(other));
+      THREE, prop.body, prop.def.gripZones, contact, from, basis, side, Boolean(other));
     const useAdaptive = adaptive && !authored;
     const grip = authored || (useAdaptive ? {
       anchor: contact.clone().sub(pos).applyQuaternion(rot.clone().invert()),
@@ -711,7 +713,15 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       zone: 'adaptive',
       type: gripType
     } : objectGrip(THREE, prop.body, kind, anchorProbe, basis, side));
-    const held = { id, prop, start: location.clone(), point: location.clone(), orientation: orientation.clone(),
+    if (grip.contactGrip) grip.contactGrip.obstacles = [
+      prop.pull?.tray?.body, prop.pull?.wardrobe?.body, prop === lever ? doorBody : null,
+      prop === laptop?.lid && laptop.connected ? laptop.base.body : null
+    ].filter(Boolean);
+    const contactPose = grip.contactGrip && {
+      heldBody: prop.body, preset: grip.profile, contactGrip: grip.contactGrip,
+      position: new THREE.Vector3(), orientation: new THREE.Quaternion()
+    };
+    const held = { id, prop, contactPose, start: location.clone(), point: location.clone(), orientation: orientation.clone(),
       offset: pos.clone().sub(location).applyQuaternion(orient), rotation: orient.clone().multiply(rot), grip, remote,
       adaptive: useAdaptive, gripType, age: 0, load: 0, nextStrain: 0,
       history: createThrowHistory() };
@@ -783,6 +793,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
 
   function handOnObject(id, pose) {
     const held = hand.get(id);
+    if (held?.contactPose && !held.remote) {
+      const { contactPose, grip, prop } = held;
+      contactPose.orientation.copy(prop.body.quaternion);
+      contactPose.position.copy(grip.position).applyQuaternion(contactPose.orientation).add(prop.body.position);
+      contactPose.orientation.multiply(grip.orientation);
+      return contactPose;
+    }
     const physical = physicalHands.get(id);
     if (physical) {
       const position = new THREE.Vector3().copy(physical.body.position);

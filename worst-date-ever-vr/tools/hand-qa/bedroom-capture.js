@@ -1,4 +1,5 @@
 import { authoredGrip, objectGrip, palmSign, phoneGrip } from '../../src/grip-pose.mjs';
+import { contactSurface, segmentClearance } from '../../src/interaction/finger-contact.mjs';
 import { approachPoint } from '../../src/hand-grab.mjs';
 
 const sides = ['left', 'right'];
@@ -136,7 +137,8 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
       studio.add(copy);
       return copy;
     };
-    const models = shotProps.filter(({ object }) => object.parent !== companion?.object).map(({ object }) => copyAtWorld(object));
+    const models = spec.runtime === 'wde_36' ? [copyAtWorld(physics.doorObject)] :
+      shotProps.filter(({ object }) => object.parent !== companion?.object).map(({ object }) => copyAtWorld(object));
     const hands = [];
     const joints = {};
     game.avatar.object.traverse(node => {
@@ -178,7 +180,27 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
     for (const mesh of hands) mesh.geometry.dispose();
     const holds = Object.fromEntries(Object.entries(samples).map(([side, sample]) => {
       const hold = physics.hand.get(sample.id);
+      const grip = hold?.grip.contactGrip;
+      const suffix = side === 'left' ? 'L' : 'R';
+      const jointPoint = name => joints[name + suffix] ?? joints[name + suffix + '_end'];
+      const gaps = {};
+      if (grip) {
+        const surface = contactSurface(T, [prop.body, ...grip.obstacles]);
+        const clearance = segmentClearance(T, surface);
+        for (const digit of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) {
+          let minimum = Infinity;
+          for (let i = 2; i <= (digit === 'Thumb' ? 3 : 4); i++) {
+            const joint = jointPoint(digit + i);
+            const end = joints[digit + i + suffix + '_end'] ?? jointPoint(digit + (i + 1));
+            if (!joint || !end) continue;
+            const origin = vec(joint.position);
+            minimum = Math.min(minimum, clearance(origin, vec(end.position).sub(origin)));
+          }
+          gaps[digit] = Number.isFinite(minimum) ? minimum : null;
+        }
+      }
       return [side, hold ? {
+        ...(grip ? { phalanx_centerline_clearance_m: gaps } : {}),
         zone: hold.grip.zone ?? null, profile: hold.grip.profile, support: Boolean(hold.support),
         anchor_body_m: hold.grip.anchor.toArray(), contact_world_m: sample.contact?.toArray(),
         wrist_world_m: poses[side]?.position.toArray(), wrist_rotation: poses[side]?.orientation.toArray()
@@ -217,6 +239,8 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
           const poses = poseHands(samples);
           const angles = prop.pull?.wardrobe ? [
             ['above', [.47, .41, .78]], ['below', [-.42, -.33, .85]], ['other-side', [-.78, .18, .58]]
+          ] : spec.runtime === 'wde_36' ? [
+            ...views.slice(0, 2), ['other-side', [-.88, .13, -.46]]
           ] : prop.pull?.tray ? [
             ...views.slice(0, 2), ['other-side', [-.83, .29, -.48]]
           ] : spec.runtime === 'laundry-basket' ? [

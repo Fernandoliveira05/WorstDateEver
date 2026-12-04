@@ -95,8 +95,9 @@ function acrossEdge(entry, palmNormal = [0, -1, 0]) {
 }
 
 export function wardrobeHandleZone(bounds, center) {
-  return zone('handle', [center[0], center[1], bounds.max[2]], [0, 0, 1], [1, 0, 0],
-    'handle_hook', { reach_m: .103, clearance_m: .052, fixed_wrist_tangent: true });
+  return zone('handle', [center[0], center[1], bounds.max[2]], [0, 0, 1], [0, 1, 0],
+    'handle_hook', { reach_m: .132, clearance_m: .028, thumb_up: true,
+      contact_grip: { center_m: center } });
 }
 
 function cap(def, { position, normal, tangent = [1, 0, 0], finger_pose = 'power',
@@ -124,11 +125,11 @@ function sphereZones(def, { finger_pose = 'power', reach_m = .09, clearance_m = 
 // the radial body zones let either hand hold the cup from every other side.
 function mugZones(def) {
   const half = boxHalf(def);
-  const handle = zone('handle', [-half[0] - .0285, .005, 0], [-1, 0, 0], [0, 1, 0], 'handle_hook',
-    // A handle is hooked from the side or above, never from below.
-    { reach_m: .12, clearance_m: .05, approach_half_angle_deg: 80, approach_weight: .004, thumb_up: true });
-  return [handle, ...boxSides(def, { round: true, reach_m: .091, clearance_m: .031, tangent: 'edge' })
-    .map(entry => ({ ...entry, thumb_up: true })),
+  const handle = zone('handle', [-half[0] - .022, -.006, 0], [-1, 0, 0], [0, 1, 0], 'handle_hook',
+    { reach_m: .179, clearance_m: .030, approach_half_angle_deg: 85, approach_weight: .004,
+      thumb_up: true, contact_grip: {} });
+  return [handle, ...boxSides(def, { round: true, reach_m: .142, clearance_m: .023, tangent: 'edge', offset_y: -.024 })
+    .map(entry => ({ ...entry, thumb_up: true, contact_grip: { center_m: [0, -.024, 0], axis: [0, 1, 0] } })),
     cap(def, { position: [0, half[1], 0], normal: [0, 1, 0], tangent: [1, 0, 0] })];
 }
 
@@ -239,18 +240,30 @@ function blockZones(def, { reach_m = .095, clearance_m = .036, offset_y = 0 } = 
 
 function hangingShirtZones(def) {
   return [
-    acrossEdge(zone('hanger', [0, .064, 0], [1, 0, 0], [0, 0, 1], 'handle_hook',
-      { reach_m: .103, clearance_m: .025 }), [0, 1, 0]),
+    acrossEdge(zone('hanger', [0, .065, 0], [1, 0, 0], [0, 0, 1], 'handle_hook',
+      { reach_m: .169, clearance_m: .026, lateral_m: -.033, contact_grip: {} }), [0, 1, 0]),
     ...genericZones(def)
   ];
 }
 
 function foldedShirtZones(def) {
-  return boxEdges(def, { finger_pose: 'precision', reach_m: .143, clearance_m: .029, offset_y: .025 })
-    .map(entry => acrossEdge(entry, [0, 1, 0]));
+  return boxEdges(def, { finger_pose: 'pinch', reach_m: .162, clearance_m: .026, offset_y: .007 })
+    .map(entry => ({ ...entry, local_wrist_direction: [0, 1, 0], contact_grip: {} }));
+}
+
+export function leverGripZone(z = 0, sign = -1) {
+  return zone(sign < 0 ? 'lever-front' : 'lever-back', [-.024, 0, z + sign * .022],
+    [0, 0, sign], [1, 0, 0], 'handle', { approach_half_angle_deg: 115, reach_m: .146,
+      clearance_m: .019, local_wrist_direction: [0, 1, 0], lateral_m: -.022,
+      contact_grip: { center_m: [-.024, 0, z] } });
 }
 
 const grips = {
+  wde_36: () => [leverGripZone()],
+  wde_46: () => [zone('handle', [0, 0, -.0215], [0, 0, -1], [1, 0, 0], 'pinch',
+    { reach_m: .118, clearance_m: .033, local_wrist_direction: [0, -1, 0],
+      contact_grip: { center_m: [0, 0, 0] } })],
+
   // Telefone iClona: reuse the runtime rail zones authored for PROP-013 so the
   // bedroom and the date assets hold the phone by the same flat side edges.
   wde_51: () => assetRegistry['PROP-013'].grip_zones.map(entry => ({ ...entry })),
@@ -279,17 +292,19 @@ const grips = {
       'handle_hook', { reach_m: .088, clearance_m: .022, two_hand_role: 'either' }), [0, 1, 0])
   ]),
 
-  'desk-water-bottle': def => bottleZones(def, { reach_m: .095, clearance_m: .030 })
+  'desk-water-bottle': def => bottleZones(def, { reach_m: .141, clearance_m: .022 })
     .map(entry => entry.zone_id === 'top' ? entry : { ...entry,
-      local_tangent: [entry.local_normal[2], 0, -entry.local_normal[0]], thumb_up: true }),
+      local_tangent: [entry.local_normal[2], 0, -entry.local_normal[0]], thumb_up: true,
+      contact_grip: { center_m: [0, .108, 0], axis: [0, 1, 0] } }),
 
   'desk-chair': def => {
     const back = boxCenter(def, 1);
     const half = boxHalf(def, 1);
     return [
       ...[-1, 1].map(sign => acrossEdge(zone(sign < 0 ? 'back-left' : 'back-right',
-        [sign * (half[0] - .035), back[1] + half[1] + .012, back[2] + half[2] + .014], [0, 0, 1], [1, 0, 0],
-        'handle_hook', { reach_m: .089, clearance_m: .032, two_hand_role: 'either' }), [0, 1, 0])),
+        [sign * (half[0] - .055), back[1] + half[1], back[2]], [0, 0, 1], [1, 0, 0],
+        'handle_hook', { reach_m: .149, clearance_m: .048, two_hand_role: 'either',
+          contact_grip: {} }), [0, 1, 0])),
       ...genericZones(def)
     ];
   },

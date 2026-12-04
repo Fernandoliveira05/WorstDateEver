@@ -1,5 +1,6 @@
 import { grabPointScore } from './interaction/grab-motion.mjs';
-import { Box, Sphere } from 'cannon-es';
+import { Box, Cylinder, Sphere } from 'cannon-es';
+import { contactSurface } from './interaction/finger-contact.mjs';
 
 // Hand basis: +X toward the thumb, +Z toward the wrist. +Y is palmar on
 // the right hand and dorsal on the left.
@@ -173,6 +174,20 @@ function localGripFace(THREE, body, contact) {
       if (!direction.lengthSq()) direction.y = 1;
       direction.normalize();
       consider(direction.clone().multiplyScalar(shape.radius), direction, orientation, center, index);
+    } else if (shape instanceof Cylinder) {
+      const half = shape.height / 2;
+      const radial = new THREE.Vector3(sample.x, 0, sample.z);
+      if (!radial.lengthSq()) radial.x = 1;
+      radial.normalize();
+      const y = THREE.MathUtils.clamp(sample.y, -half, half);
+      const radius = THREE.MathUtils.lerp(shape.radiusBottom, shape.radiusTop, (y + half) / shape.height);
+      const normal = radial.clone().setY((shape.radiusBottom - shape.radiusTop) / shape.height).normalize();
+      consider(radial.clone().multiplyScalar(radius).setY(y), normal, orientation, center, index);
+      for (const sign of [-1, 1]) {
+        const cap = sign > 0 ? shape.radiusTop : shape.radiusBottom;
+        const point = radial.clone().multiplyScalar(Math.min(cap, Math.hypot(sample.x, sample.z)));
+        consider(point.setY(sign * half), new THREE.Vector3(0, sign, 0), orientation, center, index);
+      }
     } else if (shape instanceof Box) {
       const half = shape.halfExtents.toArray();
       const anchor = new THREE.Vector3(...half.map((extent, axis) =>
@@ -188,30 +203,7 @@ function localGripFace(THREE, body, contact) {
 }
 
 export function gripSurface(THREE, body) {
-  if (!body) return null;
-  const position = new THREE.Vector3().copy(body.position);
-  const orientation = new THREE.Quaternion().copy(body.quaternion);
-  const shapes = body.shapes.flatMap((shape, i) => {
-    const center = new THREE.Vector3().copy(body.shapeOffsets[i]).applyQuaternion(orientation).add(position);
-    if (shape instanceof Sphere) return [{ center, radius: shape.radius }];
-    if (!(shape instanceof Box)) return [];
-    return [{ center, half: shape.halfExtents,
-      inverse: orientation.clone().multiply(new THREE.Quaternion().copy(body.shapeOrientations[i])).invert() }];
-  });
-  const local = new THREE.Vector3();
-  return point => {
-    let distance = Infinity;
-    for (const { center, half, inverse, radius } of shapes) {
-      local.copy(point).sub(center);
-      if (half) {
-        local.applyQuaternion(inverse);
-        const x = Math.abs(local.x) - half.x, y = Math.abs(local.y) - half.y, z = Math.abs(local.z) - half.z;
-        distance = Math.min(distance, Math.hypot(Math.max(0,x), Math.max(0,y), Math.max(0,z)) +
-          Math.min(0, Math.max(x,y,z)));
-      } else distance = Math.min(distance, local.length() - radius);
-    }
-    return distance;
-  };
+  return body ? contactSurface(THREE, [body]) : null;
 }
 
 // Search close to the tracked or controller-driven joint, changing rotations only.
@@ -310,7 +302,7 @@ export function twoHandPose(THREE, first, second, orientation) {
 }
 
 const fingerProfiles = {
-  power: 'wrap', pinch: 'pinch', precision: 'precision', handle_hook: 'hook',
+  power: 'wrap', handle: 'handle', pinch: 'pinch', precision: 'precision', handle_hook: 'hook',
   palm_support: 'support', soft_pinch: 'fabric', flat_edge: 'rim'
 };
 
@@ -362,7 +354,11 @@ export function authoredGrip(THREE, body, zones, contact, from, basis, side, sec
     const orientation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(thumb, palm, backward));
     const clearance = entry.clearance_m ?? (soft ? .042 : precision ? .043 : entry.finger_pose === 'handle_hook' ? .060 : .052);
     const reach = entry.reach_m ?? (soft ? .112 : precision ? .159 : entry.finger_pose === 'handle_hook' ? .120 : .112);
-    best = { anchor, orientation, profile: fingerProfiles[entry.finger_pose] ?? 'wrap', zone: entry.zone_id,
+    const contactGrip = entry.contact_grip && {
+      center: entry.contact_grip.center_m ? new THREE.Vector3(...entry.contact_grip.center_m) : anchor.clone(),
+      axis: new THREE.Vector3(...(entry.contact_grip.axis ?? entry.local_tangent)).normalize()
+    };
+    best = { anchor, orientation, contactGrip, profile: fingerProfiles[entry.finger_pose] ?? 'wrap', zone: entry.zone_id,
       position: anchor.clone().addScaledVector(backward, reach)
         .addScaledVector(outward, clearance)
         .addScaledVector(thumb, entry.lateral_m ?? 0) };

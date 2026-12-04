@@ -155,7 +155,11 @@ export function addBedroomProps(THREE, room, data, finishes) {
   add(bottle, new THREE.LatheGeometry(profile.map(point => new THREE.Vector2(...point)), 24), shell, [0, 0, 0]);
   add(bottle, new THREE.CylinderGeometry(.036, .037, .023, 24, 1, true), cream, [0, .079, 0]);
   add(bottle, new THREE.CylinderGeometry(.025, .025, .011, 24, 1, true), brass, [0, .203, 0]);
-  loose(bottle, 'Garrafa térmica', [collider([.079, .216, .079], [0, .108, 0])]);
+  loose(bottle, 'Garrafa térmica', [
+    { ...collider([.080, .159, .080], [0, .0805, 0]), cylinder: [.036, .040] },
+    { ...collider([.072, .030, .072], [0, .174, 0]), cylinder: [.024, .036] },
+    { ...collider([.050, .026, .050], [0, .202, 0]), cylinder: [.024, .025] }
+  ]);
 
   let previousTouch = -1;
   return {

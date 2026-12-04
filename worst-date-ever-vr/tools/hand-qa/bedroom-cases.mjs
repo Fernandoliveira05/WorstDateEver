@@ -18,9 +18,9 @@ export const bedroomCases = {
   'bedroom-hanger': { runtime: 'wardrobe-hanging-shirt-1', zone: 'hanger', source: 'src/bedroom-wardrobe.js' },
   'bedroom-folded-shirt': { runtime: 'wardrobe-shirt-1', zone: 'edge-3', source: 'src/bedroom-wardrobe.js' },
   'bedroom-shoe-box': { runtime: 'wardrobe-shoe-box', zone: ['edge-1', 'edge-0'], source: 'src/bedroom-wardrobe.js' },
-  'bedroom-door-lever': { runtime: 'wde_36', source: room },
+  'bedroom-door-lever': { runtime: 'wde_36', zone: 'lever-front', source: room },
   'bedroom-wardrobe-handle': { runtime: 'wardrobe-door-left', zone: 'handle', source: wardrobe },
-  'bedroom-drawer-handle': { runtime: 'wde_46', source: room },
+  'bedroom-drawer-handle': { runtime: 'wde_46', zone: 'handle', source: room },
   'bedroom-chair': { runtime: 'desk-chair', zone: ['back-left', 'back-right'], twoHands: true, source: 'src/bedroom-furniture.js' },
   'bedroom-phone': { runtime: 'wde_51', zone: ['left-rail', 'right-rail'], source: room }
 };
