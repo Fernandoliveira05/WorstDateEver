@@ -17,13 +17,16 @@ export function angularDelta(current, target, result = new Vec3()) {
   return result.set(error.x * factor, error.y * factor, error.z * factor);
 }
 
-/** The drive writes forces before the solver so static and dynamic contacts can oppose it. */
+/** The drive writes forces before the solver so static and dynamic contacts can oppose it.
+ * `velocity`/`angularVelocity` are the tracked hand's velocity, used as feedforward so a
+ * held object follows a moving hand with no steady-state lag instead of trailing it. */
 export function driveBody(body, position, rotation, {
   gain = 180, damping = 25, angularGain = 160, angularDamping = 24,
-  maxForce, maxTorque, maxSpeed = 4, maxSpin = 14, velocity = Vec3.ZERO, gravity = Vec3.ZERO,
-  acceleration = Infinity
+  maxForce, maxTorque, maxSpeed = 4, maxSpin = 14, velocity = Vec3.ZERO, angularVelocity = Vec3.ZERO,
+  gravity = Vec3.ZERO, acceleration = Infinity, maxCorrection = Infinity
 }) {
   const force = new Vec3(position.x, position.y, position.z).vsub(body.position).scale(gain / damping);
+  clampMagnitude(force, maxCorrection);
   force.vadd(velocity, force);
   clampMagnitude(force, maxSpeed);
   force.vsub(body.velocity, force);
@@ -34,6 +37,7 @@ export function driveBody(body, position, rotation, {
   body.force.vadd(clampMagnitude(force, maxForce), body.force);
 
   const torque = angularDelta(body.quaternion, rotation).scale(angularGain / angularDamping);
+  torque.vadd(angularVelocity, torque);
   clampMagnitude(torque, maxSpin).vsub(body.angularVelocity, torque);
   torque.scale(angularDamping, torque);
   // Scale angular acceleration by principal inertia in the body's local frame.
@@ -49,18 +53,32 @@ export function holdDriveOptions(profile, mass, gravity, hands = 1, age = 0) {
   const grip = profile?.modules.GrabProfile;
   const strength = profile?.strength.value;
   const capacity = handCapacityKg(strength) * hands;
-  const weight = Math.max(1, mass / (capacity * .25));
   const container = profile?.modules.Container?.supportSurface;
+  // Mass-normalised acceleration drive: driveBody scales force by mass, so the
+  // same gains give every object the same acceleration. Light and medium props
+  // (at or under the one-hand budget) therefore follow the hand 1:1, and only
+  // the strength budget below (maxForce/maxTorque) makes a genuinely heavy prop
+  // lag and sag. Weight lowers the gains only past that budget, keeping the
+  // damping ratio constant while the heavy object slows.
+  const heavy = mass > handCapacityKg(strength) + 1e-9;
+  const weight = heavy ? Math.max(1, mass / capacity) : 1;
   const ease = Math.min(1, .36 + age / .18);
+  // Positional velocity gain (Kp_v = gain/damping) and velocity gain (damping).
+  const kp = 50 * ease / Math.sqrt(weight);
+  const kd = 80 / Math.sqrt(weight);
   return {
-    gain: 240 * ease / Math.sqrt(weight),
-    damping: 28,
-    angularGain: 200 * ease / Math.sqrt(weight),
+    gain: kp * kd,
+    damping: kd,
+    angularGain: kp * kd,
+    angularDamping: kd,
     maxForce: Math.min((grip?.maxForceN ?? 220) * hands, capacity * 9.81 * 1.4),
     maxTorque: (grip?.maxTorqueNm ?? 28) * hands,
-    maxSpeed: Math.min(container ? 1.7 : 4.5, 4.5 / Math.sqrt(weight)),
-    maxSpin: container ? 2.2 : 14 / Math.sqrt(weight),
+    maxSpeed: (container ? 1.7 : 8) / Math.sqrt(weight),
+    maxSpin: (container ? 2.2 : 16) / Math.sqrt(weight),
     acceleration: container ? 3.6 : Infinity,
+    // The hand velocity feedforward carries the motion; the error-driven part
+    // is capped so a prop pushed into a wall rests against it without chatter.
+    maxCorrection: 1,
     gravity
   };
 }

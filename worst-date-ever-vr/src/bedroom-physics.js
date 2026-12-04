@@ -25,8 +25,12 @@ import { connectBedroomLaptop } from './bedroom-laptop.js';
 // Soft garments are tuned at 120 Hz; the accumulator caps a slow frame at
 // three substeps, which is 1.7 substeps on a 72 Hz headset frame.
 const fixedStep = 1 / 120;
-// Largest distance (m) a tracked grab slides a prop to seat it in the grip.
-export const SEAT_SLIDE = .045;
+// Fresh debris keeps a no-damage window (it cannot break other props) while its
+// spawn and depenetration speeds settle.
+const FRAGMENT_NO_DAMAGE_SECONDS = .3;
+// Distance (m) a held prop may trail the tracked hand before the physical hand
+// is pulled toward it (walls, heavy sag).
+const HAND_YIELD_DEADZONE = .03;
 
 /**
  * Three boxes outlining a mug handle's bounds (local to the mug): the outer
@@ -746,19 +750,15 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       held.lidOffset = anchor.sub(contact).clampLength(0, .025).add(contact).sub(location).applyQuaternion(orient);
     }
     if (!held.lidOffset && !useAdaptive && !prop.pull && prop.def.id !== data.phone.id) {
-      if (wrist && !remote && !prop.soft) {
-        // A tracked hand seats the prop in its authored grip: the prop turns
-        // and slides until the grip's wrist pose lands on the real wrist, so
-        // the hand closes around the right edge, handle or rim, exactly as
-        // the controller hand shows it.
+      if (authored && wrist && !remote && !prop.soft) {
+        // An authored grip is the default for a hand grab: the prop eases
+        // (rotation + position) into the authored wrist pose instead of keeping
+        // the arbitrary pose it had at grab time. Dynamic attach below is kept
+        // for props with no authored grip zones and for remote (ray) grabs.
         const rotation = grip.orientation.clone().invert();
         const offset = wrist.clone().sub(location).applyQuaternion(orient)
           .sub(grip.position.clone().applyQuaternion(rotation));
-        // The prop turns fully into the grip but slides at most a few
-        // centimetres, so it settles into the hand instead of jumping to it.
-        // The drawn hand covers the rest by snapping to the grip.
-        const slide = offset.sub(held.offset).clampLength(0, SEAT_SLIDE);
-        held.seat = { offset: held.offset.clone().add(slide), rotation };
+        held.seat = { offset, rotation };
       } else {
         const anchor = grip.anchor.clone().applyQuaternion(rot).add(pos);
         const correction = contact.clone().sub(anchor).clampLength(0, .055);
@@ -894,6 +894,14 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     held.history.push(obstructed ? velocity : proxy.sample.linear,
       obstructed ? angularVelocity : proxy.sample.angular);
     held.sampleAt = proxy.time;
+  }
+
+  /** The tracked hand's velocity, used as hold drive feedforward. Null when the
+   * wrist is blocked so the object only follows the hand that is actually free. */
+  function feedforward(held) {
+    const proxy = !held.remote && physicalHands.get(held.id);
+    if (!proxy?.sample || proxy.position.distanceToSquared(proxy.body.position) > .12 ** 2) return null;
+    return proxy.sample;
   }
 
   function release(id, throwObject = true, reason = throwObject ? 'input' : 'cancel') {
@@ -1152,12 +1160,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   function spawnDebris(object, size, profileId, parentBody, impact, offset) {
     const piece = object.getWorldPosition(new THREE.Vector3());
     const outward = v(piece.toArray()).vsub(impact.point).unit();
-    const speed = Math.min(2.2, impact.normalSpeed * .37);
-    const velocity = parentBody.velocity.scale(.35).vadd(outward.scale(speed));
-    if (impact.normal) velocity.vadd(impact.normal.scale(.32), velocity);
-    velocity.y += .3;
+    // Debris leaves the break with the parent's motion plus a small scatter,
+    // never the full impact speed: a hard break must not launch shards across
+    // the room into other props.
+    const velocity = parentBody.velocity.scale(.5).vadd(outward.scale(.45));
+    velocity.y += .12;
     const body = loose(object, size, profileId, velocity, null, offset);
-    body.angularVelocity.copy(outward.cross(new CANNON.Vec3(.3, .9, -.2)).scale(7));
+    body.angularVelocity.copy(outward.cross(new CANNON.Vec3(.3, .9, -.2)).scale(4));
     // Debris still hits structure and intact props. Shared cut surfaces do not
     // generate a chain of overlapping debris contacts.
     body.collisionFilterGroup = 1 << 8;
@@ -1168,7 +1177,41 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     body.sleepTimeLimit = .55;
     body.sleepSpeedLimit = .17;
+    // The piece spawns where the parent was, which can sit inside the desk or
+    // another surface. Nudge it clear so depenetration cannot launch it, and
+    // flag a no-damage window so it cannot break neighbours on the way out.
+    seatFragment(body, size, outward, parentBody);
+    body.userData = { ...body.userData, fragment: true, noDamage: true };
     fragments.at(-1).life = 10;
+  }
+
+  /** Move a freshly spawned fragment out of anything solid it overlaps
+   * (structure or an intact prop) so the solver never has to depenetrate it:
+   * depenetration is what used to fling debris and neighbours across the room.
+   * Tries the outward (impact) direction, then straight up, then a mix, in
+   * small steps, and keeps the first overlap-free spot. Sibling debris is
+   * ignored (debris never collides with debris). */
+  function seatFragment(body, size, outward, parentBody) {
+    const solid = obstacle => obstacle !== parentBody && !(obstacle.collisionFilterGroup & (1 << 8));
+    const exclude = new Set([body, ...physicalHands.handBodies]);
+    if (!contacts.overlaps(body, exclude, .001, solid)) return;
+    const start = body.position.clone();
+    const step = Math.max(.006, Math.min(...size) / 2);
+    const up = new CANNON.Vec3(0, 1, 0);
+    const out = outward.clone();
+    const mixed = out.vadd(up);
+    mixed.normalize();
+    for (const direction of [out, up, mixed]) {
+      for (let i = 1; i <= 8; i++) {
+        start.vadd(direction.scale(step * i), body.position);
+        if (contacts.overlaps(body, exclude, .001, solid)) continue;
+        body.previousPosition.copy(body.position);
+        body.interpolatedPosition.copy(body.position);
+        body.aabbNeedsUpdate = true;
+        return;
+      }
+    }
+    body.position.copy(start);
   }
 
   function loose(object, size, profileId, velocity, onImpact, offset = [0, 0, 0], sphere = false) {
@@ -1323,7 +1366,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const offset = wrist.sub(physical.position);
       if (offset.lengthSq() > .25 ** 2) return { ignore };
       const ease = Math.min(1, held.age / .16);
-      return { ignore, position: offset.clampLength(0, .10).multiplyScalar(ease).add(physical.position),
+      // The hand only yields to the prop past a small dead zone. Inside it the
+      // hand tracks the controller, so normal follow lag of the prop does not
+      // feed back through the wrist gap (below) and compound into more lag;
+      // a prop pinned by a wall or sagging under its weight still pulls it.
+      const pull = Math.max(0, offset.length() - HAND_YIELD_DEADZONE);
+      return { ignore, position: offset.setLength(Math.min(pull, .10)).multiplyScalar(ease).add(physical.position),
         rotation: physical.rotation.clone().slerp(rotation.multiply(held.grip.orientation), ease) };
     });
     for (const held of [...hand.values()]) {
@@ -1365,16 +1413,23 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const blend = physical ? 1 - Math.exp(-fixedStep * 14) : .19;
       if (held.gripOffset) held.offset.lerp(held.gripOffset, blend);
       if (held.seat) {
-        held.offset.lerp(held.seat.offset, blend);
-        held.rotation.slerp(held.seat.rotation, blend);
+        // Authored grip alignment eases in over ~80-120 ms so the prop settles
+        // into the hand quickly instead of keeping its grab-time pose.
+        const seatBlend = physical ? 1 - Math.exp(-fixedStep * 30) : .28;
+        held.offset.lerp(held.seat.offset, seatBlend);
+        held.rotation.slerp(held.seat.rotation, seatBlend);
       }
       const physicalPoint = item => {
         const proxy = !item.remote && physicalHands.get(item.id);
         if (!proxy || item.fixedPosition) return item.point;
         // The tracked point is still the user's intent. Collision-induced
         // displacement of the wrist limits how far the held object can follow.
+        // The physical hand always trails the tracked one by about a physics
+        // step while it moves; only displacement past HAND_YIELD_DEADZONE is an
+        // obstruction worth passing on, so free motion follows 1:1.
         const gap = new THREE.Vector3().copy(proxy.body.position).sub(proxy.position);
-        return item.point.clone().addScaledVector(gap, .65);
+        const blocked = Math.max(0, gap.length() - HAND_YIELD_DEADZONE);
+        return item.point.clone().addScaledVector(gap.setLength(blocked), .65);
       };
       let target = held.fixedPosition ?? held.offset.clone().applyQuaternion(held.orientation).add(physicalPoint(held));
       let ideal = held.fixedOrientation ?? held.orientation.clone().multiply(held.rotation);
@@ -1397,7 +1452,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         laptop.drive(v(held.grip.anchor.toArray()), v(anchorTarget.toArray()), drive.maxForce);
         continue;
       }
-      const effort = physicalDrive ? driveBody(body, target, ideal, drive) : 0;
+      const effort = physicalDrive ? driveBody(body, target, ideal, {
+        ...drive,
+        // Feed the tracked hand's velocity so a light/medium object matches the
+        // hand instead of trailing it. A blocked wrist contributes no feedforward.
+        velocity: feedforward(held)?.linear,
+        angularVelocity: feedforward(held)?.angular
+      }) : 0;
       if (!physicalDrive) driveHeldBody(body, target, ideal, world.contacts,
         prop.profile?.modules.GrabProfile?.heavy ? 9 / body.mass : 5.5);
       if (physical && !load.strain && !held.fixedPosition) {
@@ -1507,6 +1568,22 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     world.step(fixedStep);
     breakables.flush();
     laptop?.afterStep();
+    // Fresh debris must not explode out of a surface it spawned into: cap its
+    // velocity for the first quarter second and clear the no-damage window as
+    // it ages so it can never cascade a break into neighbouring props.
+    for (const part of fragments) {
+      if (part.age === undefined) part.age = 0;
+      part.age += fixedStep;
+      if (part.age < .25) {
+        clampMagnitude(part.body.velocity, 2.5);
+        clampMagnitude(part.body.angularVelocity, 10);
+      } else if (part.age < .45) {
+        clampMagnitude(part.body.velocity, 4);
+      }
+      if (part.age >= FRAGMENT_NO_DAMAGE_SECONDS && part.body.userData.noDamage) {
+        part.body.userData.noDamage = false;
+      }
+    }
     for (const prop of props.values()) {
       if (!prop.active) continue;
       if (prop.keyboardImpact) {

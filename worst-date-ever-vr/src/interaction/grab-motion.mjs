@@ -44,10 +44,10 @@ export function createThrowHistory(capacity = 10) {
         linear.vadd(at(i).linear, linear);
         angular.vadd(at(i).angular, angular);
       }
-      const weight = Math.sqrt(Math.min(1, (capacityKg ?? 4) / Math.max(.001, (mass ?? .25) * 2)));
+      const weight = Math.min(1, Math.max(.25, capacityKg ?? 4) / Math.max(.001, mass ?? .25));
       const factor = weight * scale / (last - first);
-      clampMagnitude(linear.scale(factor, linear), 6 * weight);
-      clampMagnitude(angular.scale(factor, angular), 20 * weight);
+      clampMagnitude(linear.scale(factor, linear), 9 * weight);
+      clampMagnitude(angular.scale(factor, angular), 24 * weight);
       return { linear, angular };
     }
   };

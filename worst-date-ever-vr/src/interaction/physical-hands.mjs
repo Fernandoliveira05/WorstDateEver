@@ -9,8 +9,15 @@ const TRACKING_TIMEOUT = .18;
 export function createPhysicalHands(world, contacts, { prepareBody, profile, forceScale = 1 } = {}) {
   const hands = new Map();
   const handBodies = new Set();
-  const limits = { gain: 330, damping: 32, angularGain: 215, angularDamping: 28,
-    maxForce: 55 * forceScale, maxTorque: 4 * forceScale, maxSpeed: 5.5, maxSpin: 16, gravity: world.gravity };
+  // Linear drive: critically damped (velocity gain 25/s, damping 100/s; 0.83
+  // per 1/120 s step) with the tracked hand velocity as feedforward, so the
+  // proxy keeps up with a fast swing. The error-driven part is capped at
+  // 0.5 m/s (maxCorrection) so a hand pushed into a wall presses gently and
+  // rests without jitter. The angular drive keeps its soft gains: a stiff one
+  // fights the wall contact torque and makes the resting hand chatter.
+  const limits = { gain: 2500, damping: 100, angularGain: 215, angularDamping: 28,
+    maxForce: 55 * forceScale, maxTorque: 4 * forceScale, maxSpeed: 8, maxSpin: 16, gravity: world.gravity,
+    maxCorrection: .5 };
 
   function remove(hand) {
     for (const constraint of hand.ignored.values()) world.removeConstraint(constraint);
@@ -110,8 +117,8 @@ export function createPhysicalHands(world, contacts, { prepareBody, profile, for
           hand.sample = null;
         }
       }
-      const velocity = hand.sample && distance < .14 && !grip ? hand.sample.linear : Vec3.ZERO;
-      driveBody(body, target, rotation, { ...limits, velocity });
+      const velocity = hand.sample && distance < .14 ? hand.sample.linear : Vec3.ZERO;
+      driveBody(body, target, rotation, { ...limits, velocity, angularVelocity: hand.sample?.angular ?? Vec3.ZERO });
       clampMagnitude(body.velocity, limits.maxSpeed);
       clampMagnitude(body.angularVelocity, limits.maxSpin);
       guardMotion(body, dt, world.gravity,

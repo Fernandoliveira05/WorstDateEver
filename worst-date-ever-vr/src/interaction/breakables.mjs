@@ -11,6 +11,9 @@ export function createBreakables(events) {
     for (const [body, other, sign] of [[impact.bodyA, impact.bodyB, -1], [impact.bodyB, impact.bodyA, 1]]) {
       const receiver = receivers.get(body);
       if (!receiver || !receiver.isActive() || receivers.get(other)?.state === receiver.state) continue;
+      // Debris inside its no-damage window cannot break another prop, so a
+      // break does not cascade into the objects around it.
+      if (other.userData?.noDamage) continue;
       const local = body.pointToLocalFrame(impact.point);
       for (const id of receiver.select(local, impact)) {
         const component = receiver.state.components.get(id)?.component;
