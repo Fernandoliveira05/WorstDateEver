@@ -855,3 +855,105 @@ polegar, encaixe dos dedos e interseções. As imagens registram cada caso.
 A verificação local executou 576 testes com êxito e gerou o build Vite.
 O build manteve o aviso de tamanho de chunk. A aprovação humana em Quest
 está pendente.
+
+## Grip round 2 — Contato dos dedos no quarto (2026-12-04)
+
+- A mão de controle e a de tracking usam a mesma zona autoral durante a
+  pega. Cada mão, inclusive a de apoio, calcula as rotações dos seus ossos na
+  primeira pose da pega e as conserva enquanto acompanha o corpo. O caminho
+  por quadro reutiliza os vetores e quaternions da pose.
+- O fechamento parte da pose de repouso do rig. Cada falange percorre seu
+  arco até encontrar contato, usando amostras ao longo do segmento e uma
+  folga de pele de aproximadamente 4 mm somada ao raio do dedo. A consulta
+  combina boxes, esferas, cilindros, convexos e malhas triangulares do
+  Cannon. A gaveta, a porta e o armário incluem a estrutura atrás do
+  puxador. A tampa inclui a base do notebook na captura da pega.
+- O polegar busca a face oposta aos dedos e usa as três articulações para
+  alcançar o ponto mantendo a folga. Os pontos em
+  [bedroom-grips.mjs](../../src/bedroom-grips.mjs) e
+  [interaction-profiles.json](../../content/shared/interaction-profiles.json)
+  definem o centro e o eixo da parte segurada. A caneca e a garrafa usam
+  colisores cilíndricos ajustados ao corpo visível.
+- Os casos de regressão cobrem o primeiro contato no arco de fechamento,
+  a oposição do polegar, o segmento bloqueado por um painel atrás da
+  barra e as formas do Cannon rotacionadas. `npm test` passou com 580
+  testes. `npm run build` passou com o aviso de tamanho de chunk do Vite.
+  [Testes de contato](../../tests/finger-contact.test.mjs)
+- A revisão de bancada, as falhas que restaram e os links para as 216
+  capturas estão em [VISUAL_QA.md](VISUAL_QA.md). O desempenho em headset e
+  o gesto nativo de tracking ainda exigem validação.
+
+### Referências consultadas
+
+- O limite por dígito de `RiggedHand.cs` guiou a busca de contato.
+  `FollowHand.cs` informa como a referência distingue o percurso
+  desobstruído do movimento limitado pela geometria.
+  [RiggedHand.cs](https://github.com/jeremiah-stevens/adaptive-hands/blob/53f62dbf7023e6c06f9c6c1afdac039e63bc330a/Packages/com.jeremiah-stevens.adaptive-hands/Runtime/Scripts/RiggedHand.cs)
+  [FollowHand.cs](https://github.com/jeremiah-stevens/adaptive-hands/blob/53f62dbf7023e6c06f9c6c1afdac039e63bc330a/Packages/com.jeremiah-stevens.adaptive-hands/Runtime/Scripts/FollowHand.cs)
+- Godot XR Tools vincula a pose ao ponto de pega e fornece poses para as
+  duas mãos. HandsOnVR usa posição e orientação da âncora relativas ao
+  objeto e permite substituir a pose e restringir a mão de apoio.
+  [Grab point do Godot](https://github.com/GodotVR/godot-xr-tools/blob/6c6189bdfcdf855052ef1aeb9f3e0ec4c7a7eb60/addons/godot-xr-tools/objects/grab_points/grab_point_hand.gd)
+  [Poses do Godot](https://github.com/GodotVR/godot-xr-tools/tree/6c6189bdfcdf855052ef1aeb9f3e0ec4c7a7eb60/addons/godot-xr-tools/hands/poses)
+  [GrabAnchor.cs](https://github.com/Barliesque/HandsOnVR/blob/eefd0f854453c252f0f60d5ea65d582402febccb/HandsOnVR.Unity/Assets/HandsOnVR/Scripts/Core/GrabAnchor.cs)
+- HPTK registra contatos por osso. O comentário de Alyx orientou os
+  pontos distintos de apoio da cadeira e a avaliação da pega durante a
+  trajetória da tampa.
+  [ContactDetectionController.cs](https://github.com/jorgejgnz/HPTK/blob/1b6ff13d34dc1b595cff98f8e790d2e68c2ef202/Runtime/Modules/Part/ContactDetection/ContactDetectionController.cs)
+  [Comentário de Alyx](research/alyx-commentary.md)
+
+## Controller fingers (Alyx mapping) — 2026-12-04
+
+- A mão livre do controle agora reproduz o mapeamento de dedos da Alyx a
+  partir dos estados analógicos e capacitivos do Touch/Index. O grip fecha
+  médio, anelar e mindinho juntos de forma contínua; o gatilho fecha o
+  indicador; encostar no gatilho sem apertar deixa o indicador a 30%. O
+  polegar desce quando toca o analógico, A/X, B/Y ou o apoio, e sobe quando
+  nenhuma dessas superfícies é tocada. Apertar um botão de face recolhe o
+  polegar um pouco mais.
+- As combinações formam punho, apontar (grip sem toque no gatilho), joia
+  (grip + gatilho, polegar solto), pinça (gatilho + polegar) e mão aberta.
+  Um filtro exponencial de 50 ms suaviza as transições capacitivas sem
+  overshoot; os vetores são reutilizados por quadro, sem alocação no
+  caminho de renderização.
+- A lógica pura ficou em [controller-fingers.mjs](../../src/controller-fingers.mjs),
+  reutilizável por quarto, venue e cantina porque todos passam o mesmo
+  `avatarPose`. [main.js](../../src/main.js) lê o layout xr-standard
+  (`buttons[0]` gatilho, `[1]` squeeze, `[3]` analógico, `[4]` A/X,
+  `[5]` B/Y, `[6]` apoio) e entrega `fingerCurls`/`thumbRaise` no
+  `avatarPose`. [avatar-hands.js](../../src/avatar-hands.js) usa o
+  mapeamento apenas na mão livre; pegas com `preset`/`contactGrip`/`conform`,
+  o gesto de dedo do meio, o apontamento para o celular e o tracking nativo
+  continuam com as poses existentes. A aquisição por grip não mudou.
+- O polegar ganhou uma componente de abdução em torno do eixo longo da mão,
+  além da flexão, para separar "apoiado" de "levantado" (joia).
+- [Testes do mapeamento](../../tests/controller-fingers.test.mjs) cobrem
+  cada combinação, o toque sem pressão, os quatro sensores do polegar, o
+  layout xr-standard, o filtro sem overshoot e a reutilização dos buffers.
+  Um teste em [avatar-hands.test.mjs](../../tests/avatar-hands.test.mjs)
+  confirma que os valores movem os ossos e que a abdução do polegar age
+  fora da flexão. `npm test` passou com 596 testes; `npm run build` passou
+  com 167 módulos e o aviso de tamanho de chunk do Vite.
+- A conferência visual headless das cinco poses está em
+  [controller-fingers/README.md](../evidence/interaction-framework/controller-fingers/README.md).
+  O PNG mostra a mão aberta, pinça, punho, apontar e joia. A leitura de
+  `touched`, a sensação do filtro e as poses com o controle na mão ainda
+  precisam de validação no Quest.
+
+### Referências consultadas
+
+- `OculusTouchInput.cs` confirmou a separação entre gatilho, grip e toque
+  capacitivo do polegar, o `SpreadValue` pelas falanges e o lerp curto dos
+  valores. `HandEmulator.cs` mostrou o eixo de flexão por osso e o uso de
+  `AngleAxis` a partir da rotação de repouso, que orientou o polegar.
+  [OculusTouchInput.cs](../../../references/VRPhysicsHands/Scripts/OculusTouchInput.cs)
+  [HandEmulator.cs](../../../references/VRPhysicsHands/Scripts/HandEmulator.cs)
+  [HandBoneValues.cs](../../../references/VRPhysicsHands/Scripts/HandBoneValues.cs)
+- `HandController.cs` lê grip e trigger como features separadas do dispositivo.
+  O `hand.gd` do Godot XR Tools mistura as animações de Grip e Trigger, o que
+  apoiou manter o indicador independente dos outros dedos.
+  [HandController.cs](../../../references/HandsOnVR/HandsOnVR.Unity/Assets/HandsOnVR/Scripts/Core/HandController.cs)
+  [hand.gd](../../../references/godot-xr-tools/addons/godot-xr-tools/hands/hand.gd)
+- O comentário de Alyx sobre leitura física do corpo e resposta previsível
+  guiou a escolha de poses reconhecíveis em vez de valores arbitrários.
+  [Comentário de Alyx](research/alyx-commentary.md)
