@@ -27,7 +27,7 @@ export function observeImpacts(world, events, { minimumSpeed = .3 } = {}) {
     candidates.set(key, {
       impulse: 0, bodyA, bodyB, normalSpeed,
       materials: [bodyA.material?.name ?? null, bodyB.material?.name ?? null],
-      point: bodyA.position.vadd(contact.ri)
+      point: bodyA.position.vadd(contact.ri), normal: contact.ni.clone()
     });
   }
   world.addEventListener('postStep', () => {
