@@ -32,6 +32,7 @@ import { createAvatar } from './bedroom-avatar.js';
 import { createXrHands } from './xr-hands.mjs';
 import { trackedHandBasis } from './avatar-hands.js';
 import { palmSign, phoneGrip } from './grip-pose.mjs';
+import { createFingerFilter, readControllerFingerInput, updateControllerFingers } from './controller-fingers.mjs';
 import { phonePokeCrossing } from './phone-interaction.mjs';
 import { organizeBedroomObjects } from './scene-objects.js';
 import { createCurtain } from './bedroom-curtain.js';
@@ -902,7 +903,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     line.visible = marker.visible = false;
     line.name = 'XR pointer ' + side;
     controls[side] = { line, marker, stick: new THREE.Vector2(),
-      aim: createAimFilter(), teleport: createTeleportGesture() };
+      aim: createAimFilter(), teleport: createTeleportGesture(),
+      fingers: createFingerFilter(), fingerInput: {}, fingerAt: null };
   }
 
   let controllerButtons;
@@ -965,10 +967,25 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const grip = sampled ?? (elapsed - control.lastPoseAt < .12 ? control.lastPose : null);
     const aim = grip?.aim;
     const gamepad = source?.gamepad;
+    // xr-standard Touch/Index layout: [0] trigger, [1] squeeze, [3] thumbstick,
+    // [4] A/X, [5] B/Y, [6] thumbrest (optional). Capacitive touch drives the
+    // free hand fingers; grabbing still uses the squeeze threshold below.
+    readControllerFingerInput(gamepad, control.fingerInput);
     const trigger = gamepad?.buttons[0]?.pressed ? Math.max(.6, gamepad.buttons[0].value ?? 0) : gamepad?.buttons[0]?.value ?? 0;
     const squeeze = gamepad?.buttons[1]?.pressed ? Math.max(.6, gamepad.buttons[1].value ?? 0) : gamepad?.buttons[1]?.value ?? 0;
-    control.avatarPose = grip ? { position: grip.position, orientation: grip.orientation, trigger, squeeze,
-      anchored: grip.hasGrip && !source?.hand } : null;
+    const fingerInput = control.fingerInput;
+    const fingerDt = control.fingerAt == null ? 1 / 72 : elapsed - control.fingerAt;
+    control.fingerAt = elapsed;
+    updateControllerFingers(control.fingers, fingerInput, fingerDt);
+    const useFingerMapping = Boolean(gamepad) && !source?.hand;
+    const avatarPose = grip ? { position: grip.position, orientation: grip.orientation, trigger, squeeze,
+      anchored: grip.hasGrip && !source?.hand, triggerTouch: fingerInput.triggerTouch,
+      thumbTouch: fingerInput.thumbTouch, thumbPress: fingerInput.thumbPress } : null;
+    if (avatarPose && useFingerMapping) {
+      avatarPose.fingerCurls = control.fingers.curls;
+      avatarPose.thumbRaise = control.fingers.thumbRaise;
+    }
+    control.avatarPose = avatarPose;
     control.pointerTarget = control.menuPoint = null;
     if (!aim || !grip) {
       phone.clearGuide(id);

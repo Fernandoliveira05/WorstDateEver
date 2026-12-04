@@ -136,3 +136,32 @@ test('native finger joints keep driving the hand while a prop grip profile is ac
   hand.update(pose(true), true);
   assert.ok(open.angleTo(model.named.get('Index2L').quaternion) > .05);
 });
+
+test('a free controller hand follows the Alyx finger curls and thumb raise', () => {
+  const model = makeHandModel('R');
+  const hand = createAvatarHand(THREE, model.root, model.lookup, 'R', model.wrist);
+  const pose = (fingerCurls, thumbRaise = 0) => ({
+    position: new THREE.Vector3(0, 1.5, 0),
+    orientation: new THREE.Quaternion(),
+    fingerCurls: Float32Array.from(fingerCurls),
+    thumbRaise
+  });
+  const bone = name => model.named.get(name + 'R').quaternion.clone();
+
+  hand.update(pose([0, 0, 0, 0, 0]), true);
+  const open = { thumb: bone('Thumb2'), index: bone('Index2'), middle: bone('Middle2'), pinky: bone('Pinky2') };
+  hand.update(pose([0, 0, 1, 1, 1]), true);
+  assert.ok(open.middle.angleTo(bone('Middle2')) > .05, 'grip curls the middle finger');
+  assert.ok(open.pinky.angleTo(bone('Pinky2')) > .05, 'grip curls the pinky');
+  assert.ok(open.index.angleTo(bone('Index2')) < 1e-6, 'grip leaves the index extended');
+
+  hand.update(pose([0, 0, 1, 1, 1]), true);
+  const pointed = bone('Index2');
+  hand.update(pose([0, 1, 1, 1, 1]), true);
+  assert.ok(pointed.angleTo(bone('Index2')) > .05, 'the trigger curls the index');
+
+  hand.update(pose([.06, 0, 0, 0, 0], 0), true);
+  const resting = bone('Thumb2');
+  hand.update(pose([.06, 0, 0, 0, 0], 1), true);
+  assert.ok(resting.angleTo(bone('Thumb2')) > .05, 'lifting the thumb abducts it away from the palm');
+});

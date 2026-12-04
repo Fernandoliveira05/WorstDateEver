@@ -25,6 +25,7 @@ medido.
 | --- | --- | ---: |
 | Implementado (código + teste), pendente de headset | AT-01 … AT-20 | 20 |
 | Não medido (performance) | AT-21 | 1 |
+| Implementado (código + teste), pendente de headset | AT-22 | 1 |
 
 Legenda: **Implementado** significa que o runtime existe, o `npm test` cobre a
 lógica e o `npm run build` passa; **não é aprovação** — um teste só passa
@@ -388,6 +389,33 @@ correto em alguns frames.
   5 min e 10 min.
 - **Status Fase 1:** **não medido**. O build atual passa, mas não houve execução em
   headset nem medição de performance.
+
+## AT-22 — Dedos da mão livre seguem o mapeamento da Alyx nos controles
+
+- **Pré-condições:** Quest com Touch (ou Index via WebXR xr-standard), mão livre sem
+  objeto na mão, tracking de mãos desligado.
+- **Passos:**
+  1. soltar todos os botões e observar a mão aberta com o polegar levantado;
+  2. encostar o indicador no gatilho sem apertar (≈30% de flexão) e depois afastá-lo
+     (indicador estendido);
+  3. apertar o grip devagar até o fim e confirmar médio, anelar e mindinho juntos e
+     contínuos;
+  4. com o grip apertado, soltar o toque do gatilho para apontar;
+  5. segurar grip + gatilho e levantar o polegar de todas as superfícies para a pose de
+     joia; encostar o polegar no analógico/A/X/B/Y/apoio para recolhê-lo;
+  6. no mesmo teste, pegar um objeto e confirmar que a pose autoral da pega continua
+     mandando nos dedos.
+- **Aprova se:** cada transição capacitiva é suave (~40–60 ms, sem estalo); as cinco
+  poses são reconhecíveis; o indicador fica independente do grip; o polegar desce/sobe
+  com o toque e recolhe um pouco ao apertar botão de face; a pega e o tracking nativo
+  não regridem.
+- **Verificação:** vídeo contínuo no headset, log dos botões `touched`/`value` e
+  comparação com a evidência de bancada em
+  [controller-fingers](../evidence/interaction-framework/controller-fingers/README.md).
+- **Status Fase 1:** **implementado, pendente de headset**. A lógica pura e os testes
+  estão em `src/controller-fingers.mjs` e `tests/controller-fingers.test.mjs`; a bancada
+  headless renderizou as cinco poses, mas a leitura real dos sensores capacitivos e a
+  sensação do filtro ainda não foram validadas no Quest.
 
 ---
 
