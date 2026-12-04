@@ -1,5 +1,6 @@
+import { Box, Vec3 } from 'cannon-es';
 import { clearPhalanx, closePhalanx, contactSurface, fitThumb, oppositionDirection, segmentClearance, thumbContact } from './interaction/finger-contact.mjs';
-import { conformJoint, flexionAngle, gripSurface, palmSign, gripCurls, phoneFingerTarget, phoneFingerDirection, phoneRailPose } from './grip-pose.mjs';
+import { conformJoint, flexionAngle, gripSurface, palmSign, gripCurls, phoneFingerTarget, phoneFingerDirection, phoneRailPose, fitOpposingThumb, wrapBarFinger } from './grip-pose.mjs';
 
 const pointingCurls = [.31, 0, .77, .83, .89];
 // Cumulative flexion from the extended thumb, at the metacarpal, proximal
@@ -93,11 +94,15 @@ function closeWristCut(THREE, source, geometry, triangles, wrist) {
   const rim = loop.map(key => [...vertices.get(key)][0]);
   const center = rim.reduce((sum, vertex) => sum.add(point(vertex)), new THREE.Vector3()).divideScalar(rim.length);
   const back = new THREE.Vector3();
+  let extent = 0;
   for (let i = 0; i < rim.length; i++) {
     const a = point(rim[i]).sub(center), b = point(rim[(i + 1) % rim.length]).sub(center);
+    extent = Math.max(extent, a.lengthSq());
     back.add(a.cross(b));
   }
-  if (back.lengthSq() < 1e-12) return;
+  // Character GLBs store the skin in centimetre-scale units under a scaled
+  // parent, so the cut's area must be judged relative to its own size.
+  if (!extent || back.length() < extent * 1e-3) return;
   back.normalize();
   const plane = center.dot(back);
   const right = point(rim[0]).sub(point(rim[1])).projectOnPlane(back).normalize();
@@ -234,7 +239,18 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
     const axis = contactGrip.axis.clone().applyQuaternion(shapePose);
     const outward = new THREE.Vector3(0, -palmSign(side), 0).applyQuaternion(basis);
     const flexion = new THREE.Vector3(palmSign(side), 0, 0).applyQuaternion(basis);
-    const surface = contactSurface(THREE, [heldBody, ...contactGrip.obstacles]);
+    // A handle's physics hull can include its mounting feet and cover the
+    // empty space behind the bar. The articulated hand uses the bar itself.
+    const gripBody = contactGrip.barHalfExtents ? {
+      position: heldBody.position,
+      quaternion: heldBody.quaternion,
+      shapes: [new Box(new Vec3(...contactGrip.barHalfExtents))],
+      shapeOffsets: [contactGrip.center],
+      shapeOrientations: [new THREE.Quaternion()]
+    } : heldBody;
+    const surface = contactSurface(THREE, [gripBody, ...contactGrip.obstacles]);
+    const fingerDirection = contactGrip.fingerDirection?.clone().applyQuaternion(shapePose);
+    const featureSurface = fingerDirection && contactSurface(THREE, [gripBody], center);
     const clearance = segmentClearance(THREE, surface);
     const result = new THREE.Vector3(), mean = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
@@ -246,6 +262,7 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
       rotateTo(bone, rotation);
     }
 
+    const wrapped = new Map();
     const axisTrial = new THREE.Vector3(), forward = new THREE.Vector3();
     contactLift = 0;
     // If the grip is narrow, a distal bone can start inside a face after
@@ -257,6 +274,7 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
       placeContactWrist(pose, lift);
       for (const { bone, restRotation } of fingers) bone.quaternion.copy(restRotation);
       wrist.updateWorldMatrix(true, true);
+      wrapped.clear();
       mean.set(0, 0, 0);
       count = 0;
       let clear = true;
@@ -265,8 +283,16 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
         const origin = getPosition(bone), open = getPosition(next).sub(origin);
         const limit = i === 1 ? 1.35 : 1.55;
         const radius = contactGrip.fingerRadius ?? (i === 1 ? .011 : .009);
+        if (i === 1 && fingerDirection) {
+          const segments = railSegments[finger - 1].map(({ bone, next }) => getPosition(next).sub(getPosition(bone)));
+          const directions = segments.length === 3 && wrapBarFinger(THREE, origin, segments, flexion,
+            center, axis, fingerDirection, featureSurface, surface, clearance, radius);
+          if (directions) wrapped.set(finger, directions);
+        }
+        const directions = wrapped.get(finger);
         const straight = forward.copy(open).normalize();
-        for (const splay of [0, -.30, .30, -.55, .55]) {
+        if (directions) result.copy(directions[i - 1]);
+        else for (const splay of [0, -.30, .30, -.55, .55]) {
           axisTrial.copy(flexion).applyAxisAngle(straight, splay);
           if (closePhalanx(THREE, origin, open, axisTrial, limit, clearance, radius, result)) break;
         }
@@ -296,10 +322,14 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
         (indexBase ? THREE.MathUtils.clamp(getPosition(indexBase.bone).sub(center).dot(axis), -.05, .05) : 0);
       const thumbCenter = contactGrip.thumbCenter?.clone().applyQuaternion(shapePose).add(heldBody.position) ?? center;
       const thumbAxis = contactGrip.thumbAxis?.clone().applyQuaternion(shapePose) ?? axis;
-      const feature = contactSurface(THREE, [heldBody], thumbCenter);
-      const target = thumbContact(THREE, thumbCenter, thumbAxis, opposite, station, feature, .011, surface);
+      const feature = contactSurface(THREE, [gripBody], thumbCenter);
       const segments = thumb.map(({ bone, next }) => getPosition(next).sub(getPosition(bone)));
-      const directions = fitThumb(THREE, thumbRoot, segments, target, clearance, .011);
+      let directions = contactGrip.thumbSearch && fitOpposingThumb(THREE, thumbRoot, segments,
+        thumbCenter, thumbAxis, opposite, station, feature, surface, clearance, contactGrip.thumbRadius ?? .008);
+      if (!directions) {
+        const target = thumbContact(THREE, thumbCenter, thumbAxis, opposite, station, feature, .011, surface);
+        directions = fitThumb(THREE, thumbRoot, segments, target, clearance, .011);
+      }
       for (const { bone, next, i } of thumb)
         turn(bone, getPosition(next).sub(getPosition(bone)), directions[i]);
     }

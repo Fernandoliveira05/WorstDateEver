@@ -1,5 +1,69 @@
 # QA visual das pegas do quarto
 
+## Grip round 4 · 4 de dezembro de 2026
+
+**52 pass, 12 fixed, 4 fail.** Foram comparados os 216 PNGs da rodada com a
+round 3, incluindo a tampa do notebook fechada e aberta. A matriz tem 68
+combinações de pega, mão inicial e entrada, todas com aquisição registrada no
+JSON. As três vistas de cada combinação estão na pasta `round4` do objeto.
+`pass` indica uma pega anterior preservada, `fixed` indica uma correção
+visível e `fail` indica que o critério visual continua pendente.
+
+| Objeto e pega | Controle E | Controle D | Tracking E | Tracking D |
+| --- | --- | --- | --- | --- |
+| [Caneca pela alça](../evidence/interaction-framework/grips/mug/round4/controller_right_held_above.png) | fixed | fixed | fixed | fixed |
+| [Corpo da caneca com líquido](../evidence/interaction-framework/grips/liquid-cup/round4/controller_left_held_above.png) | fixed | pass | fixed | pass |
+| [Prato · borda](../evidence/interaction-framework/grips/plate-rim/round4/controller_right_held_reverse.png) | pass | pass | pass | pass |
+| [Prato · apoio inferior](../evidence/interaction-framework/grips/plate-support/round4/controller_right_held_below.png) | pass | pass | pass | pass |
+| [Cesto de roupa](../evidence/interaction-framework/grips/basket/round4/controller_right_held_inside.png) | pass | pass | pass | pass |
+| [Notebook · borda da tampa](../evidence/interaction-framework/grips/laptop-lid/round4/controller_right_closed_below.png) | pass | pass | pass | pass |
+| [Notebook · apoio da base](../evidence/interaction-framework/grips/laptop-base/round4/controller_right_held_below.png) | pass | pass | pass | pass |
+| [Garrafa](../evidence/interaction-framework/grips/bottle/round4/controller_right_held_above.png) | pass | pass | pass | pass |
+| [Caderno de capa dura](../evidence/interaction-framework/grips/book/round4/controller_right_held_below.png) | pass | pass | pass | pass |
+| [Gancho do cabide](../evidence/interaction-framework/grips/hanger/round4/controller_right_held_below.png) | pass | pass | pass | pass |
+| [Camiseta dobrada](../evidence/interaction-framework/grips/folded-shirt/round4/controller_right_held_below.png) | pass | pass | pass | pass |
+| [Caixa de sapatos](../evidence/interaction-framework/grips/shoe-box/round4/controller_right_held_below.png) | pass | pass | pass | pass |
+| [Maçaneta do quarto](../evidence/interaction-framework/grips/door-lever/round4/controller_right_held_other-side.png) | pass | fixed | pass | fixed |
+| [Puxador do armário](../evidence/interaction-framework/grips/wardrobe-handle/round4/controller_right_held_other-side.png) | fail | fail | fail | fail |
+| [Puxador da gaveta](../evidence/interaction-framework/grips/drawer-handle/round4/controller_left_held_other-side.png) | fixed | fixed | fixed | fixed |
+| [Cadeira · duas mãos](../evidence/interaction-framework/grips/chair/round4/controller_right_held_reverse.png) | pass | pass | pass | pass |
+| [iClona](../evidence/interaction-framework/grips/phone/round4/controller_right_held_above.png) | pass | pass | pass | pass |
+
+O polegar alcança a face externa da alça da caneca enquanto os dedos centrais
+curvam para a abertura. Na pega pelo corpo, o polegar esquerdo agora encosta na
+parede lateral abaixo da borda. Na gaveta, o polegar chega por baixo da frente
+da barra, em oposição aos dedos que passam por cima. Na maçaneta, o polegar
+direito termina sobre a alavanca dentro do comprimento útil. No prato, o
+polegar toma novamente a borda por cima, com os dedos embaixo. A tampa do
+notebook manteve as poses da round 3 nos dois estados.
+
+**Armário.** A mão se aproxima pelo lado e o polegar fecha contra os dedos na
+face oposta da barra. Na lateral, as falanges ainda param antes de passar
+totalmente atrás da barra. O ponto mais estreito do vão entre a face posterior
+da barra e a folha mede cerca de 1 mm no GLB. Com a espessura dos dedos do
+avatar, a pose contorna a lateral disponível. A passagem completa exige mais
+espaço no modelo do puxador.
+
+O teste da caneca e do armário confirma a oposição no solver com a malha do
+avatar e nos oito JSONs de controle e tracking. A distância do centro da
+ponta do polegar ao colisor da barra fica em cerca de 10,5 mm. Com raio
+modelado de 8 mm para a almofada, a folga estimada é de 2,5 mm. A contagem topológica encontrou zero arestas abertas
+nas duas mãos dos seis avatares, e a tampa é visível nas vistas inferiores da
+caneca e do prato. Os testes da rodada rodam com
+`node --test tools/hand-qa/round4.test.mjs`.
+
+Para repetir as capturas, rodar o servidor com
+`WDE_QA_PORT=4327 WDE_QA_RUNTIME_PASS=round4 node tools/hand-qa/serve.mjs`.
+Usar o Chromium e o script CDP descritos em **Reproduzir**, com
+`--page http://127.0.0.1:4327/`. Cada objeto deve começar com o quarto
+recarregado, em especial a base do notebook, que depende da tampa fechada.
+
+No Quest, validar a aquisição e a soltura com as duas mãos, a continuidade
+das poses durante o giro da maçaneta e a abertura da gaveta, a torção do pulso
+ao levar a caneca à boca e o custo da primeira resolução de contato. O
+tracking da bancada injeta uma aquisição sintética. A inspeção da oclusão e
+das transições com articulações reais permanece pendente. [Meta WebXR Hands](https://developers.meta.com/vr/documentation/web/webxr-hands)
+
 ## Grip round 3 · 4 de dezembro de 2026
 
 **Modelo de mão único.** A mão do avatar em primeira pessoa passou a ser o
