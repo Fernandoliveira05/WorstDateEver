@@ -1398,3 +1398,15 @@ skip nativo), incluindo os novos:
 - **Custo de carregamento:** a decimação da rua custa ~0,5 s no desktop; medir no
   Quest (a tela de carregamento já cobre o trabalho, mas o tempo total importa).
 
+
+## Polegar do controle corrigido
+
+A mão livre usa um eixo de flexão próprio do polegar, espelhado entre as
+duas mãos. Ao soltar o polegar, a ponta se estende pelo lado do indicador.
+Com toque, ela se aproxima das falanges médias no punho. Pressionar um
+botão aprofunda a flexão, inclusive quando o controle só informa a pressão.
+
+Os testes usam o rig do `PlayerMan.glb` nas duas mãos. A
+[comparação de bancada](../evidence/interaction-framework/controller-fingers/README.md)
+mostra abertura, pinça, punho, indicador apontado e joia. No Quest, falta
+verificar as transições capacitivas e o enquadramento em primeira pessoa.

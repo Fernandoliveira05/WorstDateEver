@@ -2,10 +2,9 @@ import { clearPhalanx, closePhalanx, contactSurface, fitThumb, oppositionDirecti
 import { conformJoint, flexionAngle, gripSurface, palmSign, gripCurls, phoneFingerTarget, phoneFingerDirection, phoneRailPose } from './grip-pose.mjs';
 
 const pointingCurls = [.31, 0, .77, .83, .89];
-// The mapping module returns normalised curls. The thumb flexes less than the
-// other digits, and its raise is an abduction around the long axis of the hand.
-const THUMB_FLEX = .55;
-const THUMB_RAISE = .70;
+// Cumulative flexion from the extended thumb, at the metacarpal, proximal
+// phalanx and distal phalanx respectively.
+const THUMB_FLEX = [.25, .72, 1.42];
 
 const digits = [
   ['Thumb', [1, 2, 3, 4]],
@@ -211,7 +210,12 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
   const contactWristRotation = new THREE.Quaternion();
   const contactInverse = new THREE.Quaternion();
   const mappedRotation = new THREE.Quaternion();
-  const thumbAbductionAxis = new THREE.Vector3();
+  // In the hand basis, +X is radial and -Z points toward the knuckles.
+  // The thumb bends from that diagonal toward the palm and the other digits.
+  const thumbExtension = new THREE.Vector3(.72, -.22 * palmSign(side), -.76).normalize();
+  const thumbOpposition = new THREE.Vector3(-.25, palmSign(side), -.38);
+  const thumbFlexionAxis = new THREE.Vector3().crossVectors(thumbExtension, thumbOpposition).normalize();
+  const thumbDirection = new THREE.Vector3();
   let solvedGrip, contactLift = 0;
   const solvedObstacleRotation = new THREE.Quaternion(), obstacleRotation = new THREE.Quaternion();
 
@@ -402,24 +406,20 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
         // existing authored/animated curls.
         const mapped = pose.fingerCurls && !pose.heldBody && !pose.preset && !pose.gesture &&
           !(pose.phonePoint || aiming && grip < .16);
-        let angle;
-        if (mapped) {
-          angle = pose.fingerCurls[finger] * (finger === 0 ? THUMB_FLEX : 1);
-        } else {
-          const curl = pose.gesture === 'middle_finger' && !surface ? (finger === 2 ? 0 : .94) :
-            (pose.phonePoint || aiming && grip < .16) ? pointingCurls[finger] :
-            finger === 1 ? Math.max(trigger, grip * .96) * .94 : grip * 1.04;
-          angle = gripCurls[pose.preset]?.[finger] ?? (finger === 0 ? curl * .36 : curl);
-        }
-        rotation.premultiply(mappedRotation.setFromAxisAngle(flexionAxis, angle));
         if (mapped && finger === 0) {
-          const raise = pose.thumbRaise ?? 0;
-          if (raise > .001) {
-            // Lift the thumb off the palm side instead of only flexing it.
-            thumbAbductionAxis.set(0, 0, 1).applyQuaternion(basis);
-            rotation.premultiply(mappedRotation.setFromAxisAngle(thumbAbductionAxis,
-              -palmSign(side) * raise * THUMB_RAISE));
+          const flexion = pose.fingerCurls[0] + .2 * (1 - (pose.thumbRaise ?? 0));
+          thumbDirection.copy(thumbExtension).applyAxisAngle(thumbFlexionAxis, THUMB_FLEX[i] * flexion)
+            .applyQuaternion(basis);
+          rotation.premultiply(mappedRotation.setFromUnitVectors(along, thumbDirection));
+        } else {
+          let angle = pose.fingerCurls?.[finger];
+          if (!mapped) {
+            const curl = pose.gesture === 'middle_finger' && !surface ? (finger === 2 ? 0 : .94) :
+              (pose.phonePoint || aiming && grip < .16) ? pointingCurls[finger] :
+              finger === 1 ? Math.max(trigger, grip * .96) * .94 : grip * 1.04;
+            angle = gripCurls[pose.preset]?.[finger] ?? (finger === 0 ? curl * .36 : curl);
           }
+          rotation.premultiply(mappedRotation.setFromAxisAngle(flexionAxis, angle));
         }
       }
       rotateTo(bone, rotation);

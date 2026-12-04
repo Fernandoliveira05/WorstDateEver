@@ -4,7 +4,7 @@
 // Index controller exposed through the same layout). Outputs are normalised
 // curl values in [0, 1] for [thumb, index, middle, ring, pinky], plus a
 // separate thumb raise in [0, 1] (0 = resting/down, 1 = extended up) so the
-// rig can drive abduction instead of only flexion.
+// rig can ease the thumb away from the other digits when lifted.
 //
 // The mapping is intentionally free of three.js so tests and other scenes can
 // reuse it. createFingerFilter/updateControllerFingers smooth the values with
@@ -33,8 +33,8 @@ function writeTargets(targets, input) {
   const grip = clamp01(input.grip ?? input.squeeze);
   const trigger = clamp01(input.trigger);
   const triggerTouch = Boolean(input.triggerTouch ?? input.indexTouch);
-  const thumbTouch = Boolean(input.thumbTouch);
   const thumbPress = clamp01(input.thumbPress);
+  const thumbTouch = Boolean(input.thumbTouch) || thumbPress > 0;
 
   // Grip closes the ulnar fingers together; the trigger owns the index. A
   // touched trigger with no value is a resting finger, not an extended one.
@@ -42,14 +42,10 @@ function writeTargets(targets, input) {
   targets[FINGER.middle] = targets[FINGER.ring] = targets[FINGER.pinky] = grip;
 
   // Thumb down when it rests on a thumb surface, up when it is lifted off.
-  let thumbCurl = thumbTouch ? THUMB_REST_CURL + grip * 0.2 : THUMB_EXTENDED_CURL;
-  let thumbRaise = thumbTouch ? 0 : 1;
-  if (thumbPress > 0) {
-    thumbCurl = Math.min(1, thumbCurl + thumbPress * THUMB_PRESS_CURL);
-    thumbRaise = Math.max(0, thumbRaise - thumbPress);
-  }
-  targets[FINGER.thumb] = thumbCurl;
-  return thumbRaise;
+  targets[FINGER.thumb] = thumbTouch
+    ? Math.min(1, THUMB_REST_CURL + grip * 0.2 + thumbPress * THUMB_PRESS_CURL)
+    : THUMB_EXTENDED_CURL;
+  return thumbTouch ? 0 : 1;
 }
 
 // Read the xr-standard Touch/Index buttons into a reusable input object:

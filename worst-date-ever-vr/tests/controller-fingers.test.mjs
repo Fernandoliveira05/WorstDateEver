@@ -140,8 +140,10 @@ test('pressing a face button curls the thumb a little further', () => {
   const pressed = pose({ thumbTouch: true, thumbPress: 1 });
   assert.ok(pressed.thumb > resting.thumb);
   assert.equal(pressed.raise, 0);
-  // A press also lowers a thumb whose capacitive touch was not reported.
-  assert.equal(pose({ thumbTouch: false, thumbPress: 1 }).raise, 0);
+  // A button may report its press before the capacitive touch.
+  const pressedOnly = pose({ thumbTouch: false, thumbPress: 1 });
+  assert.equal(pressedOnly.raise, 0);
+  close(pressedOnly.thumb, pressed.thumb);
 });
 
 test('indexTouch is accepted as an alias for triggerTouch', () => {
