@@ -385,6 +385,56 @@ corpo é criado. O cesto continua com tampas `front/back` (abrem juntas pelo han
 
 ---
 
+## 8.2 Estado físico de portas e assentos (Agente D2)
+
+O runtime de cenas (`src/interaction/scene-mechanisms.mjs`) agora liga corpos
+dinâmicos de cannon-es aos pivôs visuais autorais; a folha continua sendo o mesmo
+corpo empurrado pela mão aberta, e a maçaneta é um segundo mecanismo 1‑DOF que
+destrava o trinco. `src/interaction/chair-runtime.mjs` faz o mesmo para cadeiras.
+
+### 8.2.1 Portas físicas
+
+| ID de runtime | Cena | Mecanismo | Observação |
+| --- | --- | --- | --- |
+| `venue-door-restroom` | venue/piquenique | hinge + knob latch | Porta do banheiro; o QTE de banheiro dirige o alvo do mesmo hinge e, ao terminar, a folha volta a ser física. |
+| `venue-door-entrance` | venue (não-cantina) | hinge + friction | Abre por proximidade e por empurrão; o alvo automático é liberado quando ninguém está perto. |
+| `corridor-door-<x>` | corredor | hinge + knob latch, `locked` | Seis folhas reais em um mundo local; permanecem trancadas pela história, mas o corpo existe, aceita empurrão e publica eventos. |
+| `cantina` (porta da cozinha) | cantina | — | A malha `cantina_part` é única no GLB; não há folha separada para dirigir. O perfil e a âncora de áudio continuam válidos. |
+| bancos do parque | parque | — | `ParkStatic` é uma malha única; os colisores continuam estáticos. |
+
+As portas do venue publicam `joint` (hinge/knob) no mesmo barramento do quarto.
+O corredor publica no barramento local do shell; `main.js` reencaminha `joint` e
+`impact` para `scenePhysics.events`, então o áudio do Agente C escuta os dois.
+
+### 8.2.2 Assentos
+
+| ID de runtime | Corpo | Regra |
+| --- | --- | --- |
+| `chair-player_seat` | composto dinâmico 7,5 kg | Kinemático enquanto o jogador está sentado (`seating`/`dialogue`/`ending`/`completed`). |
+| `chair-date_seat` | composto dinâmico 7,5 kg | Kinemático enquanto a date está visível e sentada. |
+| `chair-chat_near` / `chair-chat_far` | composto dinâmico 7,5 kg | Kinemático enquanto o NPC está sentado; livre quando o NPC sai. |
+| `chair-restroom_guest` / `chair-entry_guest` | composto dinâmico 7,5 kg | Segue a atividade do ator (sentado/andando). |
+| `chair-spare_1` / `chair-spare_2` | composto dinâmico 7,5 kg | Sempre livres para empurrar/arrastar. |
+
+Cadeiras livres: uma mão arrasta pelo chão (o alvo é preso na altura do corpo),
+duas mãos podem levantar (`canLift(2)`); a massa é 7,5 kg e o perfil é
+`venue-chair-dynamic`. A âncora de assento (`seats[id].position/yaw`) é reescrita
+a partir do corpo a cada frame, então rotas de NPC e a pose sentada acompanham
+uma cadeira movida. Cadeiras dianteiras da cantina e bancos do parque são malha
+estática autoral; permanecem com os pads estáticos para o ragdoll.
+
+### 8.2.3 Limites honestos
+
+- O GLB da cantina e o cenário do parque são malhas fundidas; não há nó de porta,
+  armário, geladeira ou banco para animar. A porta da cozinha e os armários da
+  cantina continuam apenas âncoras de áudio/perfil estático.
+- As portas do corredor estão trancadas pela história: o corpo é físico e
+  empurrável, mas `locked` rejeita abertura até um evento de roteiro liberar.
+- A oclusão do Agente C ainda lê `scenePhysics.doorOpenFraction()` (porta do
+  quarto). As portas do venue não estão ligadas a esse par de salas.
+
+---
+
 ## 9. Prioridade de perfis para a próxima fase
 
 > **Status (Agente D):** itens 1–3 concluídos no runtime das cenas. O item 4

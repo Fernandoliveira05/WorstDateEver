@@ -81,6 +81,19 @@ maçaneta destrava, até a folha fechar de novo. O `moment` é emitido uma vez p
 transição; o evento `joint` comum é emitido a cada subpasso em que o mecanismo
 se move, para o áudio contínuo de dobradiça/trilho.
 
+### Mecanismos de cena (venue, parque e corredor)
+
+As portas do venue usam os IDs de runtime `venue-door-restroom` e
+`venue-door-entrance`. As seis folhas do corredor usam
+`corridor-door-<x>` e vivem em um mundo Cannon local; `main.js` reencaminha
+`joint` e `impact` para `scenePhysics.events`. O payload é o mesmo das portas
+do quarto (`kind: 'hinge'`, valor em rad, `latched`, `moment`).
+
+Cadeiras livres publicam `impact` com `finish: 'scrape'`, `materials:
+['wood', <piso>]`, `normalSpeed` igual à velocidade horizontal e `impulse`
+baixo, a cada ~160 ms enquanto deslizam. O resolvedor de material do Agente C
+trata o evento como contato de raspagem; não é um impacto de queda.
+
 ### Fração de abertura para oclusão
 
 `scenePhysics.doorOpenFraction()` devolve um número de 0 a 1 (0 = fechada,

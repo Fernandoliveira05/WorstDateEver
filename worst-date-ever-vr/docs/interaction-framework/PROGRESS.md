@@ -677,3 +677,113 @@ npm run build     # passa; aviso de chunk >500 kB
 - **Desktop (não-XR)** continua funcionando: o instalador é no-op silencioso até o
   primeiro unlock, e o caminho de grab desktop do notebook foi preservado nos
   testes.
+
+## Agente D2 — portas físicas das cenas e cadeiras empurráveis (2026-12-04)
+
+**Objetivo:** fechar a lacuna que o Agente D deixou: portas do venue/parque/corredor
+continuavam coreografia visual e cadeiras eram pads estáticos. O QTE do banheiro
+precisava continuar funcionando sem congelar a folha como animação.
+
+### O que foi feito
+
+- **Framework de mecanismo de cena** (`src/interaction/scene-mechanisms.mjs`):
+  liga um pivô `Object3D` autoral a um `CANNON.Body` dinâmico e reusa
+  `createHingeMechanism`. Expõe `push(point, previous)` para mão aberta,
+  `drive(value, {force})` para eventos roteirizados, `releaseDrive()`,
+  `unlatch()`, `handlePoint()`/`handleDistance()` e sincronização visual por frame.
+  A maçaneta é um segundo mecanismo 1‑DOF (`createMechanismState` + `createLatch`)
+  que destrava o hinge ao passar de `unlatchDeg`; empurrar a folha antes disso só
+  comprime a mola do trinco.
+- **Venue/parque** (`src/date/venue.js`): `venue-door-restroom` (hinge + knob latch) e
+  `venue-door-entrance` (hinge + friction) agora são corpos físicos com handle
+  próprio. O QTE `bathroom_mishap` deixou de escrever `restroom.rotation.y`: ele
+  calcula o mesmo ângulo e chama `drive(angle, {force:true})`; ao terminar chama
+  `releaseDrive()` e a porta continua empurrável. A saída da NPC para o banheiro e o
+  toque desktop na porta usam o mesmo alvo. A entrada abre por proximidade pelo alvo
+  do mesmo hinge. O barramento do venue publica `joint`.
+- **Corredor** (`src/corridor-shell.js`, `src/bedroom-upgrade.js`, `src/main.js`):
+  as 6 folhas trancadas ganharam corpos dinâmicos e handle/knob em um mundo Cannon
+  local. Como a história as mantém trancadas, `locked` rejeita abertura e preserva o
+  rattle; o corpo e os eventos existem para um evento futuro liberar. `main.js`
+  reencaminha `joint`/`impact` do shell para `scenePhysics.events`.
+- **Cadeiras** (`src/interaction/chair-runtime.mjs` + `venue.js`): cadeiras
+  procedurais do venue viraram compostos dinâmicos de 7,5 kg (assento, encosto, 4 pés
+  e 2 montantes). Enquanto o jogador, a date ou um NPC ocupa o assento, o corpo vira
+  kinematic; ao esvaziar, volta a dinâmico. Uma mão arrasta no chão, duas mãos
+  levantam (`canLift(2)`). A âncora do assento é reescrita a partir do corpo, então
+  rotas e `createSeatPose` acompanham a cadeira movida. Cadeiras em movimento
+  publicam `impact` com `finish: 'scrape'`.
+- **Catálogo/perfis:** `venue-chair-dynamic` (7,5 kg, duas mãos, pushable),
+  `venue-door` e `corridor-door` agora declaram massa dinâmica e latch de maçaneta.
+  A cobertura de cena inclui o perfil novo.
+
+### Referências aplicadas (arquivo → ideia)
+
+- `godot-xr-tools/.../interactables/interactable_hinge.gd` → valor escalar 1‑DOF,
+  limites e mola de fechamento; a folha é conduzida, não teleportada.
+- `godot-xr-tools/.../interactables/interactable_handle.gd` e
+  `interactable_handle_driven.gd` → a mão projeta no caminho e o handle segue o gesto;
+  no nosso caso o handle destrava o bolt e o empurrão usa o mesmo ponto de contato.
+- `adaptive-hands/Assets/VRTemplateAssets/Scripts/XRKnob.cs` → torção da maçaneta em
+  torno do eixo local, com acúmulo e retorno por mola.
+- `research/alyx-commentary.md` (`a4_01_anim_interactables`) → interativos analógicos:
+  a mão empurra a folha e a inércia continua o movimento; sem botão.
+- `research/physics-joints-xr.md` e `research/physx-best-practices.md` → pivô local,
+  corpo dinâmico, limites duros, razão de massa baixa e drive limitado por
+  força/torque. O `seat-ik` existente continua sendo a fonte da pose sentada.
+
+### Arquivos criados/alterados
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `src/interaction/scene-mechanisms.mjs` | hinge de cena, handle/knob, push, motor de evento, sync visual (novo) |
+| `src/interaction/chair-runtime.mjs` | corpo composto de cadeira, occupancy kinematic/dinâmico, push, âncora (novo) |
+| `src/date/venue.js` | portas físicas, QTE dirigindo o hinge, cadeiras dinâmicas e occupancy, scrape |
+| `src/corridor-shell.js` | 6 portas físicas trancadas + barramento local |
+| `src/bedroom-upgrade.js` | expõe `corridorEvents`/`corridorMechanisms` |
+| `src/main.js` | reencaminha eventos do corredor ao barramento compartilhado |
+| `content/shared/interaction-profiles.json` | `venue-chair-dynamic`; portas dinâmicas com latch |
+| `src/interaction/scene-coverage.mjs` | perfil novo na cobertura |
+| `tests/scene-mechanisms.test.mjs` | 5 testes de porta/QTE/corredor/cadeira/occupancy |
+| `docs/interaction-framework/OBJECT_INTERACTION_REGISTRY.md` | §8.2 portas e assentos |
+| `docs/interaction-framework/ACCEPTANCE_TESTS.md` | notas D2 para AT-09/10/18/19/21 |
+| `docs/interaction-framework/INTERACTION_EVENTS.md` | IDs de porta de cena e scrape de cadeira |
+
+### Verificação
+
+```bash
+node --test tests/scene-mechanisms.test.mjs   # 5/5
+npm test                                      # 556/556
+npm run build                                 # passa; aviso de chunk >500 kB
+```
+
+Os testes headless cobrem: porta do banheiro latched até girar a maçaneta, empurrão
+abrindo com inércia, QTE dirigindo o hinge e a folha ainda respondendo depois,
+porta trancada rejeitando push/handle, cadeira deslizando com atrito sem atravessar
+parede e occupancy alternando kinematic/dinâmico.
+
+### O que só pode ser validado no headset
+
+- Sensação do trinco da maçaneta do venue e do corredor (clique, resistência, direção
+  do empurrão) e se o handle visual gira na mão certa.
+- QTE do banheiro no Quest: o alvo do motor abre a porta sem briga com a mão do
+  jogador e a porta volta a ser empurrável no final.
+- Cadeira: arrastar com uma mão sem levantar, levantar com duas, atrito/velocidade no
+  piso e o scrape no mix do Agente C.
+- Oclusão: as portas do venue ainda não estão mapeadas para o par de salas; ouvir
+  apenas a porta do quarto não valida as novas.
+- Custo de solver no Quest com 6 corpos de porta + ~8 cadeiras compostas.
+
+### Limites / riscos
+
+- **Cantina e parque:** `cantina_part` e `ParkStatic` são malhas fundidas; a porta da
+  cozinha, os armários/geladeira e os bancos não têm nó separado. Não criei proxies
+  invisíveis nem dupliquei geometria. Isso está registrado em §8.2.3.
+- **Cadeiras da cantina** continuam com pads estáticos; só o venue procedural ganhou
+  corpos dinâmicos.
+- **Portas do corredor** são físicas mas `locked`; abrir exige um evento de roteiro.
+- **Scrape de cadeira** usa `impact` de baixa energia porque o contrato de áudio não
+  tem um tipo `scrape` contínuo por objeto. O Agente C pode trocar por um loop se
+  quiser; o evento já carrega `finish: 'scrape'`.
+- **`handContact` do venue** usa o ponto anterior por mão; se um hand tracking pular
+  mais de 35 cm em um frame, o push é descartado (anti-teleporte).

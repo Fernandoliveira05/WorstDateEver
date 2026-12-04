@@ -391,6 +391,27 @@ correto em alguns frames.
 
 ---
 
+## Notas de integração do Agente D2 (portas e assentos)
+
+- **AT-09 (porta):** o mesmo caminho de maçaneta → trinco → hinge agora vale para
+  `venue-door-restroom`, `venue-door-entrance` e as seis `corridor-door-*`. Testes
+  headless em `tests/scene-mechanisms.test.mjs` cobrem trinco, empurrão, QTE e porta
+  trancada. Falta sentir o clique do trinco e a direção do empurrão no Quest.
+- **AT-10 (gavetas/armário):** inalterado no quarto. Na cantina, a porta de cozinha e os
+  armários continuam parte da malha `cantina_part`; não há folha separada para hinge.
+  O registro §8.2.3 documenta essa limitação.
+- **AT-18 (scrape):** cadeiras livres publicam um `impact` de baixa energia
+  (`finish: 'scrape'`, velocidade horizontal) a cada ~160 ms enquanto deslizam, além dos
+  impactos normais. O envelope do loop de scrape ainda precisa ser ouvido no headset.
+- **AT-19 (oclusão):** a porta do quarto segue expondo `doorOpenFraction()`. As portas
+  do venue/corredor publicam `joint`, mas ainda não estão mapeadas para o par de salas
+  do Agente C; o corredor reencaminha eventos para o barramento compartilhado.
+- **AT-21 (orçamento):** cada porta física é um `CANNON.Body` dinâmico; cada cadeira é um
+  composto de 9 formas. Medir o custo do solver no Quest com as 6 portas do corredor e
+  as cadeiras do venue.
+
+---
+
 ## Ordem de execução sugerida
 
 1. AT-01 a AT-06 depois do Agente A (mãos/grab).
