@@ -352,6 +352,8 @@ export function upgradeBedroom(THREE, root, original, node, imported = {}) {
       flicker = THREE.MathUtils.clamp(Number(level) || 0, 0, 1);
     },
     data, strike, scare, bedside, additions, shop, lockedHandles,
+    corridorEvents: shell.events,
+    corridorMechanisms: shell.mechanisms,
     touchLockedDoor(from, to) {
       if (!corridor.visible) return null;
       return lockedHandles.find(handle => crossesButtonFace(handle, from, to, handle.userData.lockedDoorSide));

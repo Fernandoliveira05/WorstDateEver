@@ -7,6 +7,10 @@
 // shaded by the same three lamp "pools" and faded to black with distance.
 
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as CANNON from 'cannon-es';
+import { createInteractionEvents } from './interaction/events.mjs';
+import { createSceneMechanismSystem, doorDescriptor } from './interaction/scene-mechanisms.mjs';
+import { sceneProfile } from './interaction/scene-coverage.mjs';
 import {
   CORRIDOR, STRUCTURE, DOORS, LAMPS, LAMP_PARTS, PIPES, CONDUIT, BASEBOARDS,
   SIGNS, DECALS, PUDDLES, DEBRIS, DRAIN, DOOR_GEOMETRY,
@@ -375,6 +379,18 @@ export function buildCorridorShell(THREE, corridor, data, { box, shape } = {}) {
   }).filter(Boolean);
 
   // Heavy locked doors ------------------------------------------------------
+  // Each leaf is a real dynamic hinge body in a local cannon world. The story
+  // keeps the doors locked, so `locked` makes them solid and push-resistant;
+  // the mechanism still publishes handle/latch events and can be unlocked by a
+  // future script without rebuilding the doors.
+  const doorWorld = new CANNON.World({ gravity: new CANNON.Vec3(0, 0, 0) });
+  const doorEvents = createInteractionEvents();
+  const doorMechanisms = createSceneMechanismSystem({ world: doorWorld, events: doorEvents });
+  const corridorDoorJoint = sceneProfile('corridor-door')?.modules.MechanicalJoint ?? {
+    type: 'hinge', role: 'door', axis: [0, 1, 0], limitsDeg: [-100, 0],
+    damping: .24, friction: .1, spring: .08, latch: 'knob'
+  };
+  const corridorHandleJoint = sceneProfile('corridor-door-handle')?.modules.MechanicalJoint;
   const frameGeometries = new Map();
   const doorStates = [];
   const lockedHandles = [];
@@ -430,6 +446,19 @@ export function buildCorridorShell(THREE, corridor, data, { box, shape } = {}) {
       rattle() { this.start = now; }
     };
     handle.userData.corridorDoor = state;
+    const mechanism = doorMechanisms.addHinge(doorDescriptor({
+      object: leaf,
+      objectId: 'corridor-door-' + door.x,
+      joint: { ...corridorDoorJoint, limitsDeg: [-100, 0], latch: 'knob' },
+      size: [DOOR_GEOMETRY.leafWidth, DOOR_GEOMETRY.leafHeight, DOOR_GEOMETRY.leafDepth],
+      centre: [DOOR_GEOMETRY.leafWidth / 2, DOOR_GEOMETRY.leafHeight / 2,
+        DOOR_GEOMETRY.leafDepth / 2],
+      mass: 18, locked: true,
+      handle: corridorHandleJoint ? { object: handleGroup, joint: corridorHandleJoint } : null
+    }));
+    state.mechanism = mechanism;
+    state.push = (point, previous, options) => mechanism.push(point, previous, options);
+    state.handlePoint = () => mechanism.handlePoint();
     doorStates.push(state);
   }
 
@@ -558,6 +587,7 @@ export function buildCorridorShell(THREE, corridor, data, { box, shape } = {}) {
   function tick(delta, elapsed) {
     now = elapsed;
     updateFlicker(elapsed);
+    doorMechanisms.step(delta);
     for (const state of doorStates) {
       const age = elapsed - state.start;
       const active = age >= 0 && age < .62;
@@ -575,6 +605,8 @@ export function buildCorridorShell(THREE, corridor, data, { box, shape } = {}) {
     lockedHandles,
     materials,
     tick,
+    events: doorEvents,
+    mechanisms: doorMechanisms,
     setReduced(value) { reduced = value; },
     get lampLevel() { return averageLevel; },
     bulbs,

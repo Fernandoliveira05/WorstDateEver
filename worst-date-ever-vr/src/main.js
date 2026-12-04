@@ -295,6 +295,12 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const crockery = snapshotCrockery(THREE, data.props, node);
   const scenePhysics = createBedroomPhysics(THREE, root, data, node, propEvent,
     () => viewer().getWorldPosition(new THREE.Vector3()), { strict: true, seedContents: true, wardrobe });
+  // Corridor doors publish their hinge/latch events on their own local bus
+  // (they live in a separate cannon world); forward them to the shared bus so
+  // the same audio subscriber hears the corridor mechanisms.
+  for (const type of ['joint', 'impact']) {
+    upgrade.corridorEvents?.on(type, event => scenePhysics.events.emit(type, event));
+  }
   // Wire the wardrobe doors and bottom drawer to their physical mechanisms:
   // the desktop mouse drag/toggle drives the mechanism target, and the
   // mechanism body (synced in scenePhysics.tick) moves the mesh.

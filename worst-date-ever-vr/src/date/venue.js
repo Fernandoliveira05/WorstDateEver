@@ -47,6 +47,8 @@ import {
 } from './scene-profile-runtime.js';
 import { profileIdForSceneObject } from '../interaction/scene-coverage.mjs';
 import { createInteractionEvents } from '../interaction/events.mjs';
+import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene-mechanisms.mjs';
+import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
@@ -132,6 +134,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const architecture = objectGroup(THREE, group, 'Venue architecture');
   const lights = objectGroup(THREE, group, 'Venue lighting');
   const furnishings = objectGroup(THREE, group, 'Venue furniture');
+  const dynamicFurnishings = objectGroup(THREE, group, 'Pushable furniture');
   const tableProps = objectGroup(THREE, group, 'Table props');
   const people = objectGroup(THREE, group, 'Venue characters');
   const interfaces = objectGroup(THREE, group, 'Conversation and feedback');
@@ -166,6 +169,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const events = createInteractionEvents();
   const profileRuntime = createSceneProfileRuntime(CANNON, world, { strength: 1 });
   createSceneEvents(world, events);
+  const mechanisms = createSceneMechanismSystem({ world, events });
   const solids = [];
   const g = (geometry, sizes, position, material, parent = architecture) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -373,8 +377,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       [.94, 2.15, .10], [.47, 1.075, 0], sushiDoor ? 0 : Math.PI / 2, true)) {
       box([.94, 2.15, .08], [.47, 1.075, 0], mat(color), pivot);
       box([.78, .49, .093], [.47, 1.7, 0], wood, pivot);
-      sphere([.038, .038, .038], [.83, 1.04, .062], brass, pivot);
     }
+    // A separate grab/knob pivot at the real handle height. The authored GLB
+    // already models the panel; the brass knob is the physical handle point the
+    // player turns before the hinge latch releases.
+    const handle = new THREE.Group();
+    handle.name = 'venue-door-handle';
+    handle.position.set(.83, 1.04, .062);
+    pivot.add(handle);
+    sphere([.038, .038, .038], [0, 0, 0], brass, handle);
+    pivot.userData.handle = handle;
     return pivot;
   };
   const restroomYaw = bistroScene ? -Math.PI / 2 : picnic ? 0 : Math.PI / 2;
@@ -389,6 +401,32 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const entrance = picnic ? new THREE.Group() :
     bistroScene ? new THREE.Group().translateX(2.6).translateZ(6.1) : door(3.72, -7.72, 0x70434b);
   const roomDoors = picnic ? [restroom] : [restroom, entrance];
+  const venueDoorProfile = sceneProfile('venue-door');
+  const venueHandleProfile = sceneProfile('venue-door-handle');
+  const baseDoorJoint = venueDoorProfile?.modules.MechanicalJoint ?? {
+    type: 'hinge', role: 'door', axis: [0, 1, 0], limitsDeg: [-108, 5],
+    damping: .22, friction: .08, spring: .06, latch: 'knob'
+  };
+  function physicalDoor(pivot, objectId, { latch = 'knob', locked = false } = {}) {
+    if (!pivot || !pivot.children.length) return null;
+    const scale = pivot.scale.x || 1;
+    const door = mechanisms.addHinge(doorDescriptor({
+      object: pivot, objectId,
+      joint: { ...baseDoorJoint, limitsDeg: [-108, 5], latch },
+      size: [.94 * scale, 2.15 * scale, .10 * scale],
+      centre: [.47 * scale, 1.075 * scale, 0],
+      mass: 14, locked,
+      handle: pivot.userData.handle ? {
+        object: pivot.userData.handle,
+        joint: venueHandleProfile?.modules.MechanicalJoint
+      } : null
+    }));
+    pivot.userData.mechanism = door;
+    return door;
+  }
+  const restroomMechanism = physicalDoor(restroom, 'venue-door-restroom', { latch: 'knob' });
+  const entranceMechanism = entrance.children.length
+    ? physicalDoor(entrance, 'venue-door-entrance', { latch: 'friction' }) : null;
   const manualDoors = new Map();
   function manualDoorAngle(door, time) {
     const age = time - (manualDoors.get(door) ?? -10);
@@ -401,6 +439,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       ['qte', 'choice_window'].includes(current.beat.phase)) return voice.choose('help');
     if (current.time - (manualDoors.get(door) ?? -10) >= 3.35) {
       manualDoors.set(door, current.time);
+      door.userData.mechanism?.unlatch();
       audioCue('door_knob', door.position, { objectId: 'door' });
     }
     return true;
@@ -581,18 +620,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   }
 
-  function chair(x, z, yaw, name) {
+  function chair(x, z, yaw, name, parent = furnishings) {
     const root = new THREE.Group();
     root.name = name;
     root.position.set(x, 0, z);
     root.rotation.y = yaw;
-    furnishings.add(root);
+    parent.add(root);
     box([.49, .095, .47], [0, .46, 0], upholstery, root);
     box([.49, .37, .075], [0, .76, .20], upholstery, root);
     for (const px of [-.19, .19]) {
       for (const pz of [-.17, .17]) box([.045, .42, .045], [px, .22, pz], wood, root);
       box([.05, .53, .047], [px, .65, .20], wood, root);
     }
+    return root;
   }
   const candleProps = [];
   for (const [x, , z] of picnic || bistroScene ? [] : layout.tables) {
@@ -662,22 +702,47 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     seats.player_seat = { ...seats.player_seat, position: [player[0], 0, player[2]] };
     seats.date_seat = { ...seats.date_seat, position: [date[0], 0, date[2]] };
   }
+  const playerPoint = new THREE.Vector3(...seats.player_seat.position);
+  const chairProps = [];
+  const chairRigs = new Map();
   if (!picnic && !bistroScene) for (const { position: [x, , z], yaw, id } of Object.values(seats)) {
     if (id === 'spare_3') continue;
+    let visual;
     if (chairModel && id !== 'player_seat') {
-      const visual = fitSourced(THREE, chairModel, [.49, .87, .51], [x, .435, z],
-        [0, yaw, 0]);
-      if (visual) furnishings.add(visual);
-    } else chair(x, z, yaw + Math.PI, id);
+      visual = new THREE.Group();
+      visual.name = id;
+      visual.position.set(x, 0, z);
+      visual.rotation.y = yaw;
+      dynamicFurnishings.add(visual);
+      const fitted = fitSourced(THREE, chairModel, [.49, .87, .51], [0, .435, 0]);
+      if (fitted) visual.add(fitted);
+    } else visual = chair(x, z, yaw + Math.PI, id, dynamicFurnishings);
+    const padTop = !chairModel || id === 'player_seat' ? .5075 :
+      chairId === 'bar-stool' ? .595 : .435;
+    const body = buildChairBody(CANNON, world, {
+      position: [x, 0, z], yaw: visual.rotation.y, padTop, mass: 7.5
+    });
+    body.userData.interactionId = 'chair-' + id;
+    const profile = profileRuntime.resolve('venue-chair-dynamic');
+    if (profile) profileRuntime.apply(body, profile);
+    const rig = createChairRig({
+      body, seat: seats[id], object: visual, seatId: id, mass: 7.5, CANNON
+    });
+    chairRigs.set(id, rig);
+    chairProps.push({
+      id: 'chair-' + id, mesh: visual, body, position: [x, 0, z],
+      homeQuaternion: body.quaternion.clone(),
+      size: [.49, .95, .51], kind: 'chair', heavy: true, seatId: id, rig,
+      profile, material: 'wood', grip_zones: null
+    });
   }
 
-  // The sourced chair models are visual-only. Give every NPC seat a static
-  // seat pad and back so a falling ragdoll can collide with, slide off and be
-  // supported by the actual furniture.
-  if (!picnic) for (const { position: [x, , z], yaw, id } of Object.values(seats)) {
+  // The authored cantina room is merged into one static mesh, so its chairs
+  // keep the static seat/back pads the ragdoll and the seated NPCs need. The
+  // procedural venue chairs above are real dynamic compound bodies instead.
+  if (bistroScene) for (const { position: [x, , z], yaw, id } of Object.values(seats)) {
     if (id === 'spare_3') continue;
-    const padTop = bistroScene ? .455 : !chairModel || id === 'player_seat' ? .5075 :
-      chairId === 'bar-stool' ? .595 : .435;
+    const padTop = .455;
     const rotation = new CANNON.Quaternion();
     rotation.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), yaw);
     const pad = new CANNON.Body({
@@ -711,6 +776,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       material: 'ceramic', shards, breakSpeed, kind, restock };
   }
   const props = [];
+  props.push(...chairProps);
   if (bistroScene) {
     // Isa's authored tableware is the interactive set.  Everything else has
     // already been merged into the static room.
@@ -856,7 +922,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // contact friction are consistent across the whole venue).
   const missingProfiles = [];
   for (const prop of props) {
-    const profileId = profileIdForSceneObject(prop.id);
+    const profileId = prop.profileId ?? profileIdForSceneObject(prop.id);
     const profile = profileId ? profileRuntime.resolve(profileId) : null;
     if (!profile) {
       missingProfiles.push(prop.id);
@@ -1458,6 +1524,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   for (const prop of props) impacts.watch(prop);
   const swipes = new Map();
   let tickSeconds = 1 / 60;
+  let lastChairScrape = -Infinity;
   let npcClock;
   for (const prop of props) prop.body.addEventListener('collide', ({ body, contact }) => {
     const character = byBody.get(body);
@@ -1479,6 +1546,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     prop.releasedAt = null;
   });
   const holds = new Map();
+  const handleGrabs = new Map();
+  const lastHandContacts = new Map();
   const crumbs = createCrumbBurst(THREE, tableProps, { reduced: reducedEffects });
   const mouthTimers = new Map();
   let current;
@@ -1582,7 +1651,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     prop.body.previousPosition.copy(prop.body.position);
     prop.body.velocity.setZero();
     prop.body.angularVelocity.setZero();
-    prop.body.quaternion.set(0, 0, 0, 1);
+    if (prop.homeQuaternion) prop.body.quaternion.copy(prop.homeQuaternion);
+    else prop.body.quaternion.set(0, 0, 0, 1);
     prop.body.aabbNeedsUpdate = true;
     prop.body.wakeUp();
   }
@@ -1687,6 +1757,32 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       emotionLayer(lastGesture, Math.min(1, age / .25) * Math.max(0, 1 - Math.max(0, age - 2.2) / .8), faceParams);
     }
     return faceParams;
+  }
+
+  function updateChairSeating(view) {
+    if (!chairRigs.size) return;
+    const phase = view.session.phase;
+    const seated = ['seating', 'dialogue', 'ending', 'completed'].includes(phase);
+    const occupiedFor = id => {
+      if (id === 'player_seat') return seated;
+      if (id === 'date_seat') return seated && date.actor.visible;
+      if (id === 'chat_near') return seated && actors[2].actor.visible &&
+        actors[2].actor.userData.activity === 'seated';
+      if (id === 'chat_far') return seated && actors[3].actor.visible &&
+        actors[3].actor.userData.activity === 'seated';
+      if (id === 'restroom_guest') return actors[1].actor.visible &&
+        actors[1].actor.userData.activity !== 'restroom';
+      if (id === 'entry_guest') return actors[4].actor.visible && !actors[4].walking;
+      return false;
+    };
+    for (const [id, rig] of chairRigs) {
+      rig.setOccupied(occupiedFor(id));
+      // The authored anchor follows the body even while the chair is occupied,
+      // so NPC routes and the seat IK never read a stale pose.
+      rig.syncSeat();
+    }
+    const playerChair = chairRigs.get('player_seat');
+    if (playerChair) playerPoint.set(playerChair.body.position.x, 0, playerChair.body.position.z);
   }
 
   function tick(dt, view) {
@@ -1901,7 +1997,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         bathroomBeat ? Math.sin(eventAge * 19) * .12 * doorJolt :
           -(THREE.MathUtils.smoothstep(bathroomTime, 8.1, 9.4) *
           (1 - THREE.MathUtils.smoothstep(bathroomTime, 15.5, 16.8))) * 1.4;
-    restroom.rotation.y = restroomYaw + (bathroomAngle || manualDoorAngle(restroom, t));
+    // The QTE and the guest's bathroom trip drive the same physical hinge the
+    // player pushes. This keeps the scripted beat but leaves the leaf a real
+    // dynamic body afterwards: no direct rotation is applied.
+    const restroomDrive = Math.min(bathroomAngle || 0, manualDoorAngle(restroom, t));
+    if (restroomMechanism) {
+      if (restroomDrive < -.01) restroomMechanism.drive(restroomDrive, { force: true });
+      else restroomMechanism.releaseDrive();
+    }
     const bath = bathroomTime < 6 ? 0 : bathroomTime < 11 ? (bathroomTime - 6) / 5 :
       bathroomTime < 14 ? 1 : Math.max(0, 1 - (bathroomTime - 14) / 5);
     const bathSit = bathroomTime < 6 ? THREE.MathUtils.clamp(6 - bathroomTime, 0, 1) :
@@ -1977,7 +2080,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         .map(({ actor }) => Math.hypot(actor.position.x - entryX, actor.position.z - entryZ)));
       const angle = -1.50 * (1 - THREE.MathUtils.smoothstep(doorProximity, .40, 1.42));
       const targetAngle = Math.min(angle, manualDoorAngle(entrance, t));
-      entrance.rotation.y = THREE.MathUtils.lerp(entrance.rotation.y, targetAngle, Math.min(1, worldDt * 7));
+      if (entranceMechanism) {
+        if (targetAngle < -.01) entranceMechanism.drive(targetAngle, { force: true });
+        else entranceMechanism.releaseDrive();
+      }
     }
     const waiterAtDate = ['water_spill','wrong_order'].includes(eventVisual) && beat.phase !== 'cooldown';
     const server = actors[5];
@@ -2073,7 +2179,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       driveHeldBody(held.prop.body, held.target, held.rotation, world.contacts);
       held.speed = new THREE.Vector3().copy(held.prop.body.velocity);
     }
+    updateChairSeating(view);
+    mechanisms.step(worldDt);
     world.step(1 / 72, worldDt, 3);
+    mechanisms.sync();
     impacts.update(worldDt);
     if (viewerPosition && viewerDirection)
       liquids.tick(worldDt, mouthPoint(THREE, viewerPosition(), viewerDirection()));
@@ -2096,6 +2205,22 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (outside) resetProp(prop);
       prop.mesh.position.copy(prop.body.position);
       prop.mesh.quaternion.copy(prop.body.quaternion);
+    }
+    // Sliding chairs publish a low-energy contact event so the material audio
+    // resolver can play the floor scrape; the regular impact observer only
+    // fires on normal-velocity collisions.
+    if (t - lastChairScrape > .16) for (const [id, rig] of chairRigs) {
+      const speed = Math.hypot(rig.body.velocity.x, rig.body.velocity.z);
+      if (rig.occupied || speed < .22) continue;
+      lastChairScrape = t;
+      events.emit('impact', {
+        bodyA: rig.body, bodyB: null,
+        materials: ['wood', floorSurface],
+        normalSpeed: speed, impulse: speed * rig.body.mass * .04,
+        point: new THREE.Vector3(rig.body.position.x, .02, rig.body.position.z),
+        objectIdA: 'chair-' + id, finish: 'scrape'
+      });
+      break;
     }
     eatHeldFood(dt);
     crumbs.tick(dt);
@@ -2518,8 +2643,21 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   function pickup(id, prop, point, rotation, distance, from = point, wrist = null, {
     adaptive = false, gripType = null, gripThickness = 0
   } = {}) {
-    if (!prop || prop.broken || prop.owner || holds.has(id) || prop === menuProp && menuReturning) return false;
+    if (!prop || prop.broken || holds.has(id) || prop === menuProp && menuReturning) return false;
+    if (prop.rig?.occupied) return false;
+    if (prop.owner) {
+      // Heavy chairs stay draggable with one hand but need a second hand to
+      // lift. The second pickup only registers support; the first hand keeps
+      // driving the body, so the two-hand rule cannot fight the solver.
+      if (prop.heavy && prop.owner !== id && !prop.twoHanded) {
+        prop.twoHanded = true;
+        holds.set(id, { prop, support: true, start: point.clone() });
+        return true;
+      }
+      return false;
+    }
     prop.owner = id;
+    prop.twoHanded = false;
     prop.releasedAt = null;
     const offset = new THREE.Vector3().copy(prop.body.position).sub(point).applyQuaternion(rotation.clone().invert());
     const q = rotation.clone().invert().multiply(new THREE.Quaternion().copy(prop.body.quaternion));
@@ -2712,7 +2850,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const skill = physicalScene.state();
     const cup = propsById.cup;
     if (skill) return skill.action.id === 'toast' && cup && !cup.broken && !cup.owner ? [cup] : [];
-    return props.filter(prop => !prop.broken && !prop.owner && !(prop === menuProp && menuReturning));
+    return props.filter(prop => !prop.broken && !prop.owner && !prop.rig?.occupied &&
+      !(prop === menuProp && menuReturning));
   }
 
   function propDistance(prop, point) {
@@ -2804,7 +2943,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // grip. `from` is where the hand reached from (behind the back of the hand).
   function grabNear(id, point, rotation, from, wrist, radius = .10) {
     if (holds.has(id)) return false;
-    return grabCandidates(point, radius).some(prop => pickup(id, prop, point, rotation, 0, from, wrist));
+    if (grabCandidates(point, radius).some(prop => pickup(id, prop, point, rotation, 0, from, wrist))) return true;
+    // Door handles are not loose props: grabbing one unlatches the physical
+    // hinge and the hand can push the leaf with the same contact point.
+    const door = mechanisms.nearestHandle(point, .12);
+    if (!door) return false;
+    door.unlatch();
+    handleGrabs.set(id, door);
+    return true;
   }
 
   function move(id, ray, rotation, directPoint) {
@@ -2814,6 +2960,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (swipe) handContact(id, ray.ray.at(swipe, new THREE.Vector3()));
       return;
     }
+    if (held.support) return;
     if (held.seat) {
       held.offset.lerp(held.seat.offset, .25);
       held.q.slerp(held.seat.q, .25);
@@ -2839,15 +2986,34 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       return;
     }
     const target = point.add(offset.clone().applyQuaternion(rotation));
+    // A heavy chair is dragged along the floor with one hand; a second hand
+    // flips `twoHanded` and lets the same drive lift it.
+    if (prop.heavy && !prop.twoHanded) target.y = prop.body.position.y;
     held.target = target;
     held.rotation = rotation.clone().multiply(q);
   }
 
   function release(id, throwIt = true) {
     if (swipes.delete(id)) npcPhysics.handContact(id, null);
+    lastHandContacts.delete(id);
+    if (handleGrabs.delete(id)) {
+      return;
+    }
     const held = holds.get(id);
     if (!held) return;
     holds.delete(id);
+    if (held.support) {
+      held.prop.twoHanded = false;
+      return;
+    }
+    // Releasing the driving hand also drops any support hand on the same heavy
+    // object; it cannot stay attached to a body nobody is steering.
+    if (held.prop.heavy) {
+      for (const [otherId, other] of holds) {
+        if (other.prop === held.prop && other.support) holds.delete(otherId);
+      }
+      held.prop.twoHanded = false;
+    }
     if (held.prop.id === 'menu') {
       voice.setMenuHeld(false);
       menuState.held = false;
@@ -2875,6 +3041,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function handContact(id, point) {
+    const previous = lastHandContacts.get(id);
+    if (point) {
+      if (previous) {
+        for (const door of mechanisms.doors.values())
+          door.push(point, previous, { radius: .07 });
+        for (const rig of chairRigs.values()) rig.push(point, previous);
+      }
+      lastHandContacts.set(id, point.clone ? point.clone() : new THREE.Vector3(point.x, point.y, point.z));
+    }
     npcPhysics.handContact(id, point, tickSeconds);
   }
 
@@ -2940,7 +3115,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       return pose.handHeld && !held.heldBody ? { ...pose, heldBody: prop.body, preset: grip?.profile } : held;
     },
     seatHeight: bistroScene ? 1.24 : picnic ? .96 : 1.43,
-    player: new THREE.Vector3(...seats.player_seat.position),
+    player: playerPoint,
+    mechanisms,
+    chairRigs,
     dispose() {
       parkGrade?.();
       if (picnic && previousCameraFar != null && perspectiveCamera) {
