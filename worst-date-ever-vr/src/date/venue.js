@@ -41,6 +41,12 @@ import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mj
 import { selectNearestLights } from '../render-budget.mjs';
 import { EAT, EDIBLE_PROPS, createCrumbBurst, createMouthTimer, medianColor, mouthPoint } from '../food-eating.js';
 import { loadCantina } from './cantina.js';
+import {
+  applyScenePropProfile, applyStaticSceneProfiles, createSceneEvents, createSceneLiquids,
+  createSceneProfileRuntime
+} from './scene-profile-runtime.js';
+import { profileIdForSceneObject } from '../interaction/scene-coverage.mjs';
+import { createInteractionEvents } from '../interaction/events.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
@@ -155,6 +161,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const orb = new THREE.SphereGeometry(1, 14, 10);
   const cylinderGeo = new THREE.CylinderGeometry(1, 1, 1, 20);
   const world = createPhysicsWorld();
+  // Date scenes share the bedroom's interaction contract: one material/contact
+  // set for the whole world and one event bus for impact/break/liquid audio.
+  const events = createInteractionEvents();
+  const profileRuntime = createSceneProfileRuntime(CANNON, world, { strength: 1 });
+  createSceneEvents(world, events);
   const solids = [];
   const g = (geometry, sizes, position, material, parent = architecture) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -583,6 +594,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       box([.05, .53, .047], [px, .65, .20], wood, root);
     }
   }
+  const candleProps = [];
   for (const [x, , z] of picnic || bistroScene ? [] : layout.tables) {
     if (tableModel) {
       const visual = fitSourced(THREE, tableModel, [1.28, .785, 1.02], [x, .3925, z]);
@@ -590,6 +602,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // Leave knee space beneath the tabletop. A floor-to-top box pushed
       // seated legs sideways the instant physics took over.
       const top = physicsBox([1.28, .045, 1.02], [x, .7625, z]);
+      top.userData.sceneProfileId = 'venue-table';
       if (tableId === 'bistro-table' || tableId === 'round-table') {
         // The sourced round tops are fitted to an ellipse in this scene.
         top.removeShape(top.shapes[0]);
@@ -618,8 +631,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     if (venue.id === 'bistro') box([.24, .005, .78], [x, .789, z], mat(0xb16e66));
     if (x) {
-      const candle = fitSourced(THREE, models.candle, [.060, .122, .060], [x, .846, z + .07]);
-      if (candle) furnishings.add(candle);
+      const candle = fitSourced(THREE, models.candle, [.060, .122, .060], [0, 0, 0]);
+      if (candle) {
+        const id = 'venue-candle-' + x + '/' + z;
+        const holder = new THREE.Group();
+        holder.name = id;
+        holder.add(candle);
+        holder.position.set(x, .846, z + .07);
+        tableProps.add(holder);
+        candleProps.push({ id, mesh: holder, position: [x, .846, z + .07], size: [.06, .122, .06],
+          body: physicsBox([.06, .122, .06], [x, .846, z + .07], .12), material: 'ceramic' });
+      }
     }
     for (const shift of [-.38, .38]) {
       box([.29, .002, .35], [x + shift, .787, z], upholstery);
@@ -663,7 +685,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       position: new CANNON.Vec3(x, padTop - .025, z),
       shape: new CANNON.Box(new CANNON.Vec3(.245, .025, .235))
     });
-    pad.userData = { soundMaterial: 'wood' };
+    pad.userData = { soundMaterial: 'wood', sceneProfileId: 'venue-chair' };
     world.addBody(pad);
     const backX = x - Math.sin(yaw) * .215;
     const backZ = z - Math.cos(yaw) * .215;
@@ -672,7 +694,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       position: new CANNON.Vec3(backX, .76, backZ),
       shape: new CANNON.Box(new CANNON.Vec3(.245, .195, .040))
     });
-    back.userData = { soundMaterial: 'wood' };
+    back.userData = { soundMaterial: 'wood', sceneProfileId: 'venue-chair' };
     world.addBody(back);
   }
 
@@ -730,6 +752,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
     }
   }
+  props.push(...candleProps);
 
   const foodStations = {
     picnic: [['picnic-produce', [-.64, .08, -.11], [.28, .13, .23], .26]],
@@ -828,6 +851,24 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     body.sleep();
     props.push({ ...def, mesh, body, grip_zones: tabletopGripZones(def.grip, def.size) });
   }
+  // Resolve the interaction catalog for every authored/realtime prop, then give
+  // the static furniture the same material vocabulary (so impact audio and
+  // contact friction are consistent across the whole venue).
+  const missingProfiles = [];
+  for (const prop of props) {
+    const profileId = profileIdForSceneObject(prop.id);
+    const profile = profileId ? profileRuntime.resolve(profileId) : null;
+    if (!profile) {
+      missingProfiles.push(prop.id);
+      profileRuntime.noteMissing(prop.id);
+      continue;
+    }
+    applyScenePropProfile(prop, profile, profileRuntime, { CANNON_NS: CANNON });
+  }
+  applyStaticSceneProfiles(world, profileRuntime);
+  if (missingProfiles.length)
+    console.warn('Venue objects without an interaction profile:', missingProfiles);
+  const liquids = createSceneLiquids(THREE, tableProps, props, events);
   // Only tableware and the meal cast a shadow inside a date. The props are a
   // few dozen small meshes; the room itself merely receives.
   tableProps.traverse(node => {
@@ -1406,7 +1447,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     body.collisionResponse = false;
     body.aabbNeedsUpdate = true;
   }
-  const impacts = createVenueImpacts(THREE, { world, parent: tableProps, sound: audioCue, defaultSurface: floorSurface,
+  const impacts = createVenueImpacts(THREE, { world, parent: tableProps, sound: audioCue, events, defaultSurface: floorSurface,
     broken(prop) {
       holds.delete(prop.owner);
       prop.owner = null;
@@ -2034,6 +2075,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     world.step(1 / 72, worldDt, 3);
     impacts.update(worldDt);
+    if (viewerPosition && viewerDirection)
+      liquids.tick(worldDt, mouthPoint(THREE, viewerPosition(), viewerDirection()));
     for (const prop of props) {
       if (prop.broken) {
         if (prop.restockAt <= world.time) restockProp(prop);
