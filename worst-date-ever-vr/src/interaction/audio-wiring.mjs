@@ -78,6 +78,8 @@ export function installInteractionAudio({
     });
   }
 
+  let currentVenueMusic = venueMusic;
+
   const subscriber = createInteractionAudioSubscriber({
     bus: events, catalog: catalog ?? undefined, now: context?.currentTime ?? 0,
     onImpact: (resolved, payload) => {
@@ -148,14 +150,19 @@ export function installInteractionAudio({
     }, now);
     score.applyPlan(plan);
     const feeling = FEELING[plan.level] ?? FEELING.calm;
-    try { venueMusic?.setFeeling?.(feeling); } catch { /* optional */ }
+    try { currentVenueMusic?.setFeeling?.(feeling); } catch { /* optional */ }
     try { bedroomAudio?.setTension?.(plan); } catch { /* optional */ }
     if (plan.scare && plan.scare.at !== lastScareAt) {
       lastScareAt = plan.scare.at;
-      try { venueMusic?.setFeeling?.({ cutoff: 3200, level: .55 }); } catch { /* optional */ }
+      try { currentVenueMusic?.setFeeling?.({ cutoff: 3200, level: .55 }); } catch { /* optional */ }
     }
     onPlan?.(plan);
     return plan;
+  }
+
+  function setVenueMusic(next) {
+    currentVenueMusic = next ?? null;
+    return currentVenueMusic;
   }
 
   function dispose() {
@@ -166,7 +173,7 @@ export function installInteractionAudio({
 
   return {
     runtime, score, director, subscriber,
-    update, setRoom, setDoorOpen, occlusionFor, dispose,
+    update, setRoom, setDoorOpen, setVenueMusic, occlusionFor, dispose,
     get room() { return currentRoom; },
     get doorOpen() { return stateNumber(currentDoorOpen(), 0); }
   };

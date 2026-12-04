@@ -274,10 +274,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     prop.body.sleepSpeedLimit = .14;
     prop.body.sleepTimeLimit = .45;
     props.set(def.id, prop);
-    prop.body.addEventListener('collide', ({ contact }) => {
-      const speed = Math.abs(contact.getImpactVelocityAlongNormal());
-      if (speed > .85 && (prop.held || def.id === data.phone.id)) event('prop-impact', speed);
-    });
     object.traverse(child => { if (child.isMesh) child.userData.prop = prop; });
     if (def.name === 'Teclado') {
       prop.keyboard = buildKeyboard(THREE, object);
@@ -1157,6 +1153,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         shard.angularVelocity.set(4, i - 4, 6);
       }
       frame.removeFromParent();
+      // The picture pane is not a registered breakable, so route its break
+      // sound through the material resolver (glass) here.
+      events.emit('break', { objectId: item.frame.userData.profileId ?? 'picture-1',
+        material: 'glass', point: position, normalSpeed: impact });
       event('break', { impact, position });
     }, [0, -.025 - h / 2, 0]);
     body.angularVelocity.set(-2.1, .65, item.swing + 1.2);
@@ -1200,6 +1200,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     prop.active = false;
     object.visible = false;
     world.removeBody(body);
+    // The standalone keyboard is not a registered breakable, so route its
+    // break sound through the material resolver (plastic) here.
+    events.emit('break', { objectId: prop.def.id, material: 'plastic', point, normalSpeed: speed });
     event('keyboard-break', speed);
   }
 

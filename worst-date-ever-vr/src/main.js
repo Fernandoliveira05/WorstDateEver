@@ -20,8 +20,9 @@ import { createWardrobe } from './bedroom-wardrobe.js';
 import { upgradeBedroom } from './bedroom-upgrade.js';
 import { createBedroomPhysics } from './bedroom-physics.js';
 import { createCandyHints } from './bedroom-candy-hints.js';
-import { storyTime } from './game-machine.mjs';
+import { storyTime, PHASES } from './game-machine.mjs';
 import { createPhone, stylePhoneCase } from './bedroom-phone.js';
+import { installInteractionAudio } from './interaction/audio-wiring.mjs';
 import { loadBrandArt } from './brand-art.js';
 import { createGameMenu } from './game-menu.js';
 import { createScenery } from './bedroom-scenery.js';
@@ -179,7 +180,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const narrator = document.getElementById('narrator');
   const sound = makeBedroomSound();
   document.addEventListener('pointerdown', sound.unlock, { once: true, capture: true });
-  let lastImpact = -Infinity;
   let lastLampTouch = -Infinity;
   let lastBuzzLevel = -1;
   const look = camera.components['look-controls'];
@@ -219,6 +219,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let venueAudio;
   let bedroomAudio;
   let venueAmbience;
+  let horrorAudio = null;
+  let creatureThreat = 0;
+  let unrestLevel = 0;
   let pendingSeat = false;
   const heightCheck = createHeightCheck();
   let venueMetrics;
@@ -435,14 +438,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       show(running ? 'Ventilador ligado.' : 'Ventilador desligado.');
     }
     if (kind === 'key') sound.play(false, .055);
-    if (kind === 'keyboard-break') {
-      sound.play(false, Math.min(.22, value * .027));
-      show('Quebrou bem no meio.');
-    }
-    if (kind === 'prop-impact' && elapsed - lastImpact > .3) {
-      lastImpact = elapsed;
-      sound.play(false, Math.min(.22, value * .039));
-    }
+    if (kind === 'keyboard-break') show('Quebrou bem no meio.');
     if (kind === 'prep') phone.selectItem(value);
     if (kind === 'frog') {
       const eye = viewer();
@@ -479,11 +475,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       show(['Camiseta.','Jaqueta.','Traje social.'][value] + ' Parece que tenho a vida em ordem.');
     }
     if (kind === 'break') {
-      const eye = viewer();
-      const world = value.position.clone();
-      const offset = world.clone().sub(eye.getWorldPosition(new THREE.Vector3()));
-      offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
-      playDesignEvent('keyboard_break', offset, { impact: value.impact, position: world });
       show('Isso ficou bem pior do que eu esperava.');
     }
   }
@@ -1878,6 +1869,78 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return design ? design.playEvent(event, offset, options) : false;
   }
 
+  // Map the story phase to the horror director's narrative phase (approach →
+  // isolation → revelation) so the ambient-event phase filters line up with
+  // the game's own progression.
+  function horrorPhase(phase) {
+    if (phase === PHASES.AFTERMATH) return 'revelation';
+    if (phase === PHASES.WAIT || phase === PHASES.PREP || phase === PHASES.EXIT) return 'isolation';
+    return 'approach';
+  }
+
+  // The director's directional events (behind/left/right/…) need the listener
+  // basis. `cameraListenerPose` returns position/forward/up; derive `right`.
+  function headListenerPose() {
+    const pose = cameraListenerPose(viewer());
+    if (!pose) return null;
+    const [fx, fy, fz] = pose.forward;
+    const [ux, uy, uz] = pose.up;
+    pose.right = [fy * uz - fz * uy, fz * ux - fx * uz, fx * uy - fy * ux];
+    return pose;
+  }
+
+  const VENUE_ROOM = { cafe: 'picnic', sushi: 'sushi', bistro: 'bistro', bar: 'bar' };
+
+  // Installed lazily: the AudioContext only exists after the first unlock, and
+  // the install is a silent no-op until then. Exactly one install per session.
+  function ensureHorrorAudio() {
+    const context = sound.context;
+    if (!context) return null;
+    if (horrorAudio) return horrorAudio;
+    horrorAudio = installInteractionAudio({
+      events: scenePhysics.events,
+      context,
+      design: ensureBedroomAudio(),
+      listener: headListenerPose,
+      room: 'bedroom',
+      doorOpen: () => scenePhysics.doorOpenFraction(),
+      bedroomAudio: sound,
+      reduced: requestedReduced
+    });
+    // Recent breakage feeds the director's `unrest` term.
+    scenePhysics.events.on('break', () => { unrestLevel = 1; });
+    scenePhysics.events.on('damage', () => { unrestLevel = Math.max(unrestLevel, .6); });
+    return horrorAudio;
+  }
+
+  // One director update per frame with real game state. The creature's strike
+  // is the peak threat; it decays after a few seconds.
+  function updateHorrorAudio(delta, inCorridor, doorOpen, creatureCue) {
+    const horror = ensureHorrorAudio();
+    if (!horror) return;
+    if (creatureCue) creatureThreat = 1;
+    creatureThreat = Math.max(0, creatureThreat - delta / 3);
+    unrestLevel = Math.max(0, unrestLevel - delta / 6);
+    const night = scenery.time === 2;
+    const candy = phone.getState().candy;
+    const atmosphere = candyAtmosphere(candy, requestedReduced);
+    const lamp = upgrade.lampLevel;
+    const danger = night ? (inCorridor ? .85 : doorOpen * .55) : 0;
+    const darkness = night
+      ? THREE.MathUtils.clamp(atmosphere.darkness * .55 + (1 - lamp) * .5, 0, 1)
+      : 0;
+    horror.update(delta, {
+      threatProximity: creatureThreat,
+      environmentalDanger: danger,
+      playerIsolation: inCorridor ? 1 : doorOpen * .4,
+      darkness,
+      unrest: unrestLevel,
+      narrativePhase: horrorPhase(phase)
+    });
+    // Keep the cross-room continuous occlusion tracking the physical door.
+    horror.setDoorOpen(doorOpen);
+  }
+
   function venueSound(kind, from, effect = {}) {
     if (date?.voice()?.state().recording) return;
     try {
@@ -1964,6 +2027,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         const gaze = menu.gaze(viewer(), hasXRPointer(), delta);
         menu.hover(menuHover ?? gaze);
       } else menu.follow(viewer(), false);
+      updateHorrorAudio(delta, false, 0, false);
       poseAvatar(delta);
       return;
     }
@@ -2020,8 +2084,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     applyRoomTime(position);
     candyHints.setActive(phone.isHubOpen() && !phone.getState().candy && !date?.active() && !date?.starting?.());
     candyHints.update(elapsed);
-    if (upgrade.tick(delta, elapsed, phase === 'intro' && !scenePhysics.props.get(data.phone.id)?.held, position, scenePhysics.doorBlocks))
+    if (upgrade.tick(delta, elapsed, phase === 'intro' && !scenePhysics.props.get(data.phone.id)?.held, position, scenePhysics.doorBlocks)) {
       playDesignEvent('monster_sting');
+      creatureThreat = 1;
+    }
     const lampLevel = upgrade.lampLevel;
     if (Math.abs(lampLevel - lastBuzzLevel) > .02) {
       lastBuzzLevel = lampLevel;
@@ -2039,6 +2105,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       bedroomAudio.setRoomGain('bedroom', inCorridor ? 0 : 1);
       bedroomAudio.setRoomGain('corridor', inCorridor ? 1 : 0);
     }
+    updateHorrorAudio(delta, inCorridor, scenePhysics.doorOpenFraction(), false);
+    horrorAudio?.setRoom(inCorridor ? 'corridor' : 'bedroom');
     tickCandy(delta, viewer());
     candyCrumbs?.tick(delta);
     for (const prop of scenePhysics.props.values()) {
@@ -2353,6 +2421,15 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         lastHead = null;
       }
       sound.setRoomActive(!stage);
+      // Route the horror director's room and venue music to the mounted scene.
+      if (stage) {
+        const room = VENUE_ROOM[date?.getView()?.session?.venueId] ?? 'bistro';
+        horrorAudio?.setRoom(room);
+        horrorAudio?.setVenueMusic(stage.music);
+      } else {
+        horrorAudio?.setRoom('bedroom');
+        horrorAudio?.setVenueMusic(null);
+      }
       document.body.classList.toggle('first-date', Boolean(stage));
     },
     seat(position, height) {
