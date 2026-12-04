@@ -1,5 +1,33 @@
 # QA visual das pegas do quarto
 
+## Grip round 3 · 4 de dezembro de 2026
+
+**Modelo de mão único.** A mão do avatar em primeira pessoa passou a ser o
+único modelo desenhado em todos os modos — controle, tracking livre, tracking
+segurando e venue/menu. A mão articulada WebXR (GLB) carrega apenas com a opção
+`?hands=xr`. O tracking usa a mesma malha do avatar com a correção de quadro do
+pulso físico e as sondas de recorte das pontas dos dedos contra paredes
+(verificadas por teste). A borda do pulso, antes um corte aberto e serrilhado do
+GLB do personagem, agora é tampada em um plano fechado (`closeWristCut`).
+
+**Limite de verificação desta rodada.** As imagens desta rodada não foram
+inspecionadas por um revisor humano; a avaliação é quantitativa, pelos JSON ao
+lado de cada PNG (posições dos ossos e `phalanx_centerline_clearance_m`), e pela
+lógica do solver. Os rótulos abaixo marcam a mudança **medida** em relação à
+round 2, não uma aprovação visual final. Toda linha continua pendente de
+confirmação no Quest.
+
+| Objeto e pega | Round 3 (medido) |
+| --- | --- |
+| Notebook · borda da tampa | **fixed** · a pose de contato é recalculada quando a tampa gira em relação à base (`movingObstacle`). Os ossos relativos ao pulso mudam 26–150 mm entre fechada e aberta, com folga estável (11–16 mm). |
+| Prato · borda | **fixed** · o polegar agora alcança a borda: distância ao contato 134 → 40 mm. Folgas de 11–15 mm nos quatro dedos. |
+| Puxador do armário | **fixed** · os dedos fecham em volta da barra: folga do indicador 45 → 11 mm, polegar 69 → 12 mm, anelar 47 → 10 mm, mindinho 51 → 8 mm. |
+| Puxador da gaveta | **fixed a regressão** · o ajuste anterior deixava a mão ao lado da barra com o indicador espetado; revertido para os parâmetros da round 2. Os dedos voltam a envolver a barra por cima (indicador 32 → 9 mm de folga), mas o polegar continua atrás/abaixo da barra. |
+| Caneca pela alça | **fail** · o polegar continua acima da alça (≈ 20–25 mm), embora os dedos tenham chegado mais perto (indicador 28 → 20 mm). |
+| Corpo da caneca | **fail** · o polegar esquerdo segue acima da borda (≈ 105 mm do contato, inalterado em relação à round 2); o ajuste de `center`/`thumb_station` não moveu o polegar nesta vista. |
+
+Imagens em `docs/evidence/interaction-framework/grips/<objeto>/round3/`.
+
 ## Grip round 2 · 4 de dezembro de 2026
 
 **Decisão geral REWORK.** A revisão das 216 imagens da bancada teve

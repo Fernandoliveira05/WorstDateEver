@@ -356,7 +356,12 @@ export function authoredGrip(THREE, body, zones, contact, from, basis, side, sec
     const reach = entry.reach_m ?? (soft ? .112 : precision ? .159 : entry.finger_pose === 'handle_hook' ? .120 : .112);
     const contactGrip = entry.contact_grip && {
       center: entry.contact_grip.center_m ? new THREE.Vector3(...entry.contact_grip.center_m) : anchor.clone(),
-      axis: new THREE.Vector3(...(entry.contact_grip.axis ?? entry.local_tangent)).normalize()
+      axis: new THREE.Vector3(...(entry.contact_grip.axis ?? entry.local_tangent)).normalize(),
+      thumbDirection: entry.contact_grip.thumb_direction && new THREE.Vector3(...entry.contact_grip.thumb_direction).normalize(),
+      thumbStation: entry.contact_grip.thumb_station_m,
+      thumbCenter: entry.contact_grip.thumb_center_m && new THREE.Vector3(...entry.contact_grip.thumb_center_m),
+      thumbAxis: entry.contact_grip.thumb_axis && new THREE.Vector3(...entry.contact_grip.thumb_axis).normalize(),
+      fingerRadius: entry.contact_grip.finger_radius_m
     };
     best = { anchor, orientation, contactGrip, profile: fingerProfiles[entry.finger_pose] ?? 'wrap', zone: entry.zone_id,
       position: anchor.clone().addScaledVector(backward, reach)

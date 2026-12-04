@@ -960,3 +960,61 @@ está pendente.
 - O comentário de Alyx sobre leitura física do corpo e resposta previsível
   guiou a escolha de poses reconhecíveis em vez de valores arbitrários.
   [Comentário de Alyx](research/alyx-commentary.md)
+
+## Grip round 3 + single hand model (2026-12-04)
+
+**Objetivo:** um único modelo de mão (o avatar em primeira pessoa) em todos os
+modos, a borda do pulso tampada e a terceira rodada de pegas do quarto. O
+trabalho foi retomado de uma árvore de trabalho com alterações não commitadas.
+
+### O que foi feito
+
+- **Modelo de mão único.** `src/main.js` e `src/xr-hands.mjs` desenham a mão
+  do avatar em controle, tracking livre, tracking segurando e venue/menu; a mão
+  WebXR (GLB) carrega apenas com `?hands=xr` (`enabled`). O tracking usa a mesma
+  malha com a correção de quadro do pulso físico (`trackingCorrection`) e as
+  sondas de recorte (`clipProbes`) varridas sobre os ossos do avatar já
+  adaptados ao pulso de colisão — uma ponta de dedo mais longa não atravessa a
+  parede além do ponto seguro. Dois testes em `tests/avatar-hands.test.mjs`
+  cobrem “mão livre rastreada usa o avatar e esconde a WebXR por padrão” e
+  “ponta rastreada dentro da parede é recortada”.
+- **Borda do pulso.** `closeWristCut` em `src/avatar-hands.js` projeta o anel de
+  corte do GLB do personagem em um plano e o tampa, fechando a superfície. Um
+  teste em `tests/avatar-hands.test.mjs` monta um tubo aberto e confirma que a
+  mão extraída não tem arestas de borda.
+- **Pegas.** `bedroom-grips.mjs`, `grip-pose.mjs` e `interaction-profiles.json`
+  passaram a expor `thumb_direction`, `thumb_center`, `thumb_axis`,
+  `thumb_station` e `finger_radius` por zona, e `solveContact` os consome. A
+  tampa do notebook registra a base como `movingObstacle` e recalcula a pose
+  quando o ângulo muda (`solvedObstacleRotation`), corrigindo a pose fechada
+  que ficava em uso após a abertura. O puxador da gaveta voltou aos parâmetros
+  da round 2 (a tentativa anterior o havia regredido: mão ao lado da barra,
+  indicador espetado).
+
+### Verificação
+
+```bash
+npm test          # 600/600
+npm run build     # passa; aviso de chunk >500 kB
+```
+
+A matriz foi re-renderizada em `docs/evidence/interaction-framework/grips/*/round3/`
+e os resultados medidos estão em [VISUAL_QA.md](VISUAL_QA.md): tampa (fixed),
+borda do prato (fixed), puxador do armário (fixed), puxador da gaveta
+(regressão revertida), alça da caneca (fail, polegar acima) e corpo da caneca
+(fail, polegar acima da borda).
+
+### Limites e o que precisa do Quest
+
+- A avaliação desta rodada é quantitativa (JSON de posições dos ossos e
+  `phalanx_centerline_clearance_m`), não visual: nenhum PNG foi inspecionado por
+  um revisor humano. Os rótulos `fixed`/`fail` medem a mudança em relação à
+  round 2 e continuam pendentes de confirmação visual no headset.
+- O polegar da alça da caneca e do corpo da caneca segue sem oposição visível;
+  o ajuste de `thumb_direction`/`thumb_center` não o assentou nesta rodada e
+  precisa de iteração com capturas.
+- O polegar do puxador da gaveta permanece atrás/abaixo da barra mesmo com os
+  dedos envolvendo a barra por cima.
+- O `closeWristCut` foi verificado por teste de fechamento de borda; a aparência
+  do tampo em estéreo no Quest (e se o pulso fica oculto pelo antebraço) ainda
+  não foi conferida.

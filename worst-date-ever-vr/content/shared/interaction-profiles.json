@@ -2791,9 +2791,12 @@
             "left_hand_allowed": true,
             "right_hand_allowed": true,
             "approach_half_angle_deg": 105,
-            "reach_m": 0.158,
-            "clearance_m": 0.025,
-            "contact_grip": {},
+            "reach_m": 0.132,
+            "clearance_m": 0.017,
+            "contact_grip": {
+              "thumb_direction": [0, 1, -0.4],
+              "finger_radius_m": 0.008
+            },
             "two_hand_role": "either"
           }
         ]

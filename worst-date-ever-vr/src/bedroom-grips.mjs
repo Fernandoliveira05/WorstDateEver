@@ -96,8 +96,8 @@ function acrossEdge(entry, palmNormal = [0, -1, 0]) {
 
 export function wardrobeHandleZone(bounds, center) {
   return zone('handle', [center[0], center[1], bounds.max[2]], [0, 0, 1], [0, 1, 0],
-    'handle_hook', { reach_m: .132, clearance_m: .028, thumb_up: true,
-      contact_grip: { center_m: center } });
+    'handle_hook', { reach_m: .133, clearance_m: .021, thumb_up: true,
+      contact_grip: { center_m: center, thumb_direction: [0, 0, 1], thumb_station_m: .034, finger_radius_m: .007 } });
 }
 
 function cap(def, { position, normal, tangent = [1, 0, 0], finger_pose = 'power',
@@ -127,9 +127,11 @@ function mugZones(def) {
   const half = boxHalf(def);
   const handle = zone('handle', [-half[0] - .022, -.006, 0], [-1, 0, 0], [0, 1, 0], 'handle_hook',
     { reach_m: .179, clearance_m: .030, approach_half_angle_deg: 85, approach_weight: .004,
-      thumb_up: true, contact_grip: {} });
+      thumb_up: true, contact_grip: { thumb_center_m: [-.066, .039, 0],
+        thumb_direction: [-.25, 1, 0], thumb_axis: [1, 0, 0], thumb_station_m: 0 } });
   return [handle, ...boxSides(def, { round: true, reach_m: .142, clearance_m: .023, tangent: 'edge', offset_y: -.024 })
-    .map(entry => ({ ...entry, thumb_up: true, contact_grip: { center_m: [0, -.024, 0], axis: [0, 1, 0] } })),
+    .map(entry => ({ ...entry, thumb_up: true, contact_grip: { center_m: [0, -.032, 0], axis: [0, 1, 0],
+      thumb_station_m: .010 } })),
     cap(def, { position: [0, half[1], 0], normal: [0, 1, 0], tangent: [1, 0, 0] })];
 }
 
@@ -155,8 +157,13 @@ function mouseZones(def) {
 function plateZones(def) {
   const half = boxHalf(def);
   return [
-    ...boxSides(def, { round: true, finger_pose: 'flat_edge', reach_m: .145, clearance_m: .054, tangent: 'edge',
-      two_hand_role: 'either' }).map(entry => acrossEdge(entry)),
+    ...boxSides(def, { round: true, finger_pose: 'flat_edge', reach_m: .139, clearance_m: .045, tangent: 'edge',
+      two_hand_role: 'either' }).map(entry => ({
+      ...acrossEdge(entry), contact_grip: {
+        center_m: entry.local_position_m.map((coordinate, i) => coordinate - entry.local_normal[i] * .012),
+        thumb_direction: [0, 1, 0], thumb_station_m: .0
+      }
+    })),
     cap(def, { position: [0, half[1], 0], normal: [0, 1, 0], tangent: [0, 0, 1],
       finger_pose: 'palm_support', reach_m: .072, clearance_m: .034 }),
     bottomCap(def, { position: [0, -half[1], 0], normal: [0, -1, 0], tangent: [0, 0, 1],
