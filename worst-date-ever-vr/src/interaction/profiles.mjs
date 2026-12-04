@@ -287,7 +287,13 @@ function composeJoint(entry) {
     linkedId: joint.linkedId ?? null,
     damping: Math.max(0, finiteNumber(joint.damping, .2)),
     friction: Math.max(0, finiteNumber(joint.friction, 0)),
+    spring: Math.max(0, finiteNumber(joint.spring, 0)),
+    springDamping: Math.max(0, finiteNumber(joint.springDamping, 0)),
+    softStopStiffness: Math.max(0, finiteNumber(joint.softStopStiffness, 0)),
+    softStopDamping: Math.max(0, finiteNumber(joint.softStopDamping, 0)),
     softStopMargin: Math.max(0, finiteNumber(joint.softStopMargin, 0)),
+    unlatchDeg: Number.isFinite(Number(joint.unlatchDeg)) ? Number(joint.unlatchDeg) : null,
+    relatchDeg: Number.isFinite(Number(joint.relatchDeg)) ? Number(joint.relatchDeg) : null,
     breakForceN: Number.isFinite(Number(joint.breakForceN)) ? Number(joint.breakForceN) : null,
     breakTorqueNm: Number.isFinite(Number(joint.breakTorqueNm)) ? Number(joint.breakTorqueNm) : null
   };
