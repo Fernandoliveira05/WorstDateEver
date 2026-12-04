@@ -493,8 +493,8 @@
       "material": "ceramic"
     },
     "sake-flask": {
-      "name": "Jarra de saquê",
-      "material": "ceramic",
+      "name": "Bule de ferro",
+      "material": "metal",
       "use": {
         "pour": {
           "layer": "diegetic",
@@ -552,7 +552,7 @@
           "layer": "diegetic",
           "source": "todo",
           "volume": 0,
-          "notes": "Gole de saquê: sucção curta, gorgolejo e o vidro/cerâmica voltando à mesa."
+          "notes": "Gole de saquê: sucção curta, gorgolejo e a cerâmica voltando à mesa."
         },
         "clink": {
           "layer": "diegetic",

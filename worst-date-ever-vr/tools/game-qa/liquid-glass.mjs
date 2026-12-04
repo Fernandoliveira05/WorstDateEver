@@ -4,7 +4,8 @@
 // Captures each vessel upright, tilted 30, tilted 60 and after pouring from a
 // close side camera (about 30 cm), then samples the rendered pixels just above
 // and just below the projected liquid plane. The filled and empty parts must
-// differ by at least 12% in luminance or RGB distance.
+// differ by at least 12% in luminance or RGB distance; the wine glass has a
+// stricter 20% budget because it is the smallest dark fill in the set.
 //
 // Bedroom vessels run through the game-qa harness; wine-glass and bar-bottle
 // run inside the bistro/bar venue with the venue's own grab/liquid runtime.
@@ -24,6 +25,9 @@ const ROOT = new URL('../../', import.meta.url).pathname;
 const DIST = process.env.WDE_QA_DIST || join(ROOT, 'dist-qa');
 const EVIDENCE = join(ROOT, 'docs/evidence/interaction-framework/liquids');
 const MIN_CONTRAST = .12;
+// Wine is the hardest vessel against the cantina's pale tables, so it gets the
+// stricter waterline budget the task asks for.
+const WINE_CONTRAST = .20;
 
 const result = { pass: true, checks: {}, vessels: {}, evidence: [] };
 const check = (name, ok, detail) => {
@@ -54,7 +58,7 @@ async function saveImages(frames, name) {
   return file;
 }
 
-async function contrastAt(file, sample) {
+async function contrastAt(file, sample, minimum = MIN_CONTRAST) {
   const image = sharp(file);
   const { data, info } = await image.raw().toBuffer({ resolveWithObject: true });
   const channels = info.channels;
@@ -94,7 +98,7 @@ async function contrastAt(file, sample) {
         below: below.map(value => +value.toFixed(1)),
         luminanceAbove: +lumAbove.toFixed(1), luminanceBelow: +lumBelow.toFixed(1),
         relativeLuminance: +relative.toFixed(4), rgbDistance: +rgbDistance.toFixed(4),
-        score, pass: score >= MIN_CONTRAST
+        score, pass: score >= minimum
       };
     }
   }
@@ -102,8 +106,8 @@ async function contrastAt(file, sample) {
   return best;
 }
 
-async function recordContrast(label, angle, file, sample) {
-  const contrast = await contrastAt(file, sample);
+async function recordContrast(label, angle, file, sample, minimum = MIN_CONTRAST) {
+  const contrast = await contrastAt(file, sample, minimum);
   check(`${label}.${angle}.readable`, contrast.pass, {
     ...contrast,
     waterline: sample.waterline,
@@ -211,7 +215,12 @@ async function withVenue(venue, run) {
     });
     await page.waitFor('document.readyState !== "loading"', 30000, 'page load');
     await page.waitFor('Boolean(window.__wde?.date?.active?.())', 180000, 'venue active');
-    await sleep(800);
+    // The date entry uses a camera-mounted black fade. Waiting only for
+    // `active()` caught the bistro mid-fade, so its first close-up rendered a
+    // flat dark frame and the wine looked empty. Wait until the coordinator has
+    // finished the fade before freezing the render loop.
+    await page.waitFor('!window.__wde.date.starting()', 60000, 'date entry fade');
+    await sleep(160);
     await page.evaluate('window.__wde.menu.close()');
     // Freeze A-Frame's render loop so the close-up render below stays on the
     // canvas for the compositor screenshot; the venue tick is driven by hand.
@@ -228,7 +237,7 @@ async function withVenue(venue, run) {
   }
 }
 
-async function captureVenue(venue, objectName, label, side = [.30, 0]) {
+async function captureVenue(venue, objectName, label, side = [.30, 0], minimum = MIN_CONTRAST) {
   await withVenue(venue, async ({ evaluate, page }) => {
     await evaluate(String.raw`(() => {
       const THREE = window.AFRAME.THREE;
@@ -261,7 +270,12 @@ async function captureVenue(venue, objectName, label, side = [.30, 0]) {
         side: new THREE.Vector3(.30, .02, 0),
         setSide(x, z) { this.side.set(x, .02, z); },
         grab() {
-          this.grabbed = stage.press('mouse', ray, new THREE.Quaternion(), centre.clone(), true);
+          // Closed-hand grab without a wrist: press would seat the vessel in
+          // the tracked-hand grip and rotate the wine glass on its side before
+          // the waterline capture. grabNear also prefers the smaller of two
+          // overlapping bodies, so the bar bottle wins over its ice bucket.
+          this.grabbed = stage.grabNear('mouse', centre.clone(), new THREE.Quaternion(),
+            ray.ray.origin.clone(), undefined, .07);
           return this.grabbed;
         },
         tick(frames, tiltDeg) {
@@ -318,7 +332,7 @@ async function captureVenue(venue, objectName, label, side = [.30, 0]) {
       const sample = await evaluate('window.__vq.capture()');
       await sleep(120);
       const file = await saveBuffer(await page.screenshot(), `${label}-${angle}`);
-      await recordContrast(label, angle, file, sample);
+      await recordContrast(label, angle, file, sample, minimum);
     }
     const before = await evaluate('window.__vq.surface()');
     await evaluate('window.__vq.tick(240, 86)');
@@ -328,7 +342,7 @@ async function captureVenue(venue, objectName, label, side = [.30, 0]) {
     const sample = await evaluate('window.__vq.capture()');
     await sleep(120);
     const file = await saveBuffer(await page.screenshot(), `${label}-after-pour`);
-    await recordContrast(label, 'after-pour', file, sample);
+    await recordContrast(label, 'after-pour', file, sample, minimum);
     check(`${label}.pourDropped`, Boolean(after && (after.visible === false ||
       (before?.visible !== false && after.offset < before.offset - .001))),
       { before, after });
@@ -337,11 +351,11 @@ async function captureVenue(venue, objectName, label, side = [.30, 0]) {
 }
 
 await captureBedroom();
-await captureVenue('bistro', 'cantina-wine-glass', 'wine-glass', [0, .30]);
-// The bar venue's own bottle is empty in the current build, so capture the
-// tinted bottle the bistro bar uses; the liquid runtime and profile path are
-// the same code under test.
-await captureVenue('bistro', 'cantina-wine-bottle', 'bar-bottle', [0, .30]);
+await captureVenue('bistro', 'cantina-wine-glass', 'wine-glass', [0, .30], WINE_CONTRAST);
+// The bar bottle lives inside the ice bucket; the pointer grab now prefers the
+// smaller overlapping body (see `press` in date/venue.js) instead of lifting
+// the bucket through it. Capture the real Boteco bottle, not a bistro stand-in.
+await captureVenue('bar', 'bar-bottle', 'bar-bottle', [0, .30]);
 
 if (result.pageErrors?.length) result.pass = false;
 console.log(JSON.stringify(result, null, 2));

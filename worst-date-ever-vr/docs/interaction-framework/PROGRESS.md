@@ -1738,6 +1738,35 @@ regressão sustentada.
 197/197 buffers, 0 erros de decode, primeiro impacto de cada material com
 amostra.
 
+## Líquidos e materiais dos venues — 2026-12-04
+
+- **Garrafa do Boteco:** o corpo da garrafa fica dentro do balde de gelo e os
+  dois volumes contêm o ponto do ponteiro. O `press` pegava o balde (maior) e
+  o erguia através da garrafa a ~7 m/s; o vidro quebrava no primeiro frame e a
+  superfície do líquido desaparecia. O `press` agora usa a mesma ordem de
+  `grabCandidates` (o corpo menor vence quando os dois contêm o dedo). A
+  garrafa aparece cheia com o perfil `boteco-beer-bottle` (0,619 L de 0,754 L)
+  e o QA captura o venue `bar` de verdade, não mais a garrafa do bistro.
+- **Taça de vinho:** a captura do bistro acontecia durante o fade de entrada
+  (frame escuro), e a pegada com `wrist` inclinava a taça para o lado. O QA
+  espera `date.starting()` terminar e usa `grabNear` sem wrist. O vinho passou
+  para `#560d1f`, 40% da taça (0,115 L de 0,288 L); o tampão aparece inclinado.
+  Contraste medido: vertical 0,425; 30° 0,426; 60° 0,438; após derramar 0,356
+  (mínimo exigido 0,20). Imagens em
+  `docs/evidence/interaction-framework/liquids/wine-glass-*.png`.
+- **Materiais:** as xícaras de sushi resolvem `ceramic` (impacto
+  `materials.ceramic.hit`, quebra `materials.ceramic.break` em 3,0 m/s) e o
+  bule resolve `metal` sem dano. O catálogo de áudio do objeto `sake-flask`
+  ainda dizia `ceramic`; agora diz `metal` e o bule é “Bule de ferro”. O perfil
+  genérico `sake-flask` também virou metal sem quebra. Regressão em
+  `tests/venue-materials.test.mjs`.
+- **Varredura dos vidros:** os únicos nomes de material mistos foram
+  `cantina-salt`, `cantina-pepper` e `cantina-cheese-shaker` (corpo de vidro +
+  tampa de metal); o corpo é de vidro, então o material foi mantido. Nenhum
+  objeto de vidro ficou com material de cerâmica/madeira/metal puro.
+- **Verificação:** `npm test` 695/695, `npm run build`, `npm run qa:game` 8/8 e
+  `WDE_QA_DIST=dist-fix node tools/game-qa/liquid-glass.mjs` (20/20 checks).
+
 ## Quarto e noite rumo ao orçamento do Quest 2 — 2026-12-04
 
 Branch `feat/new-maps-characters`. Os encontros já rodam perto de 3 ms, mas o

@@ -2584,13 +2584,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
     }
     if (directPoint) {
-      let nearest, best = Infinity;
-      for (const prop of eligible) {
-        const distance = propDistance(prop, directPoint);
-        if (distance >= best || distance >= .07) continue;
-        best = distance;
-        nearest = prop;
-      }
+      // Contents before their container: the beer bottle sits inside the ice
+      // bucket, so both boxes contain the fingertip. `grabCandidates` prefers
+      // the smaller body when the distances tie, which is what a hand actually
+      // reaches; picking the bucket drove it through the bottle and shattered
+      // it before the liquid could be seen.
+      const nearest = grabCandidates(directPoint, .07)[0];
       if (pickup(id, nearest, directPoint, rotation, 0, wrist, id.startsWith('controller') ? null : wrist)) return true;
       if (grab && grabDoorHandle(id, directPoint, rotation)) return true;
     }

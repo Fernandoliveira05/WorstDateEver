@@ -4931,9 +4931,9 @@
     },
     "sake-flask": {
       "extends": "venue-food",
-      "name": "garrafa de saquê",
+      "name": "Bule de ferro",
       "category": "tableware",
-      "material": "ceramic",
+      "material": "metal",
       "physics": {
         "mass": 0.38,
         "dynamic": true,
@@ -4947,23 +4947,11 @@
         "throwScale": 0.9
       },
       "damage": {
-        "enabled": true,
-        "breakSpeed": 3.3,
-        "health": 1,
-        "components": [
-          {
-            "id": "body",
-            "type": "fracture",
-            "threshold": 3.3
-          }
-        ],
-        "fracturePieces": 3,
-        "soundBank": "materials.ceramic.break"
+        "enabled": false
       },
       "tags": [
         "tableware",
-        "ceramic",
-        "breakable",
+        "metal",
         "liquid-container"
       ],
       "liquid": {
@@ -5480,7 +5468,7 @@
       "liquid": {
         "enabled": true,
         "capacityL": 0.25,
-        "fillL": 0.12,
+        "fillL": 0.1,
         "liquid": "wine",
         "drinkable": true,
         "pourable": true,
@@ -5508,7 +5496,7 @@
             0.04
           ]
         ],
-        "color": "#7a1f33",
+        "color": "#560d1f",
         "flowLps": 0.3,
         "shellOpacity": 0.24,
         "shellColor": "#f6fbfc",
@@ -7434,7 +7422,7 @@
       "liquid": {
         "enabled": true,
         "capacityL": 0.288,
-        "fillL": 0.065,
+        "fillL": 0.115,
         "liquid": "wine",
         "drinkable": true,
         "pourable": true,
@@ -7462,7 +7450,7 @@
             0.033
           ]
         ],
-        "color": "#7a1f33",
+        "color": "#560d1f",
         "flowLps": 0.3,
         "shellOpacity": 0.3,
         "shellMaterials": [
@@ -7511,7 +7499,7 @@
       "liquid": {
         "enabled": true,
         "capacityL": 0.288,
-        "fillL": 0.065,
+        "fillL": 0.115,
         "liquid": "wine",
         "drinkable": true,
         "pourable": true,
@@ -7539,7 +7527,7 @@
             0.033
           ]
         ],
-        "color": "#7a1f33",
+        "color": "#560d1f",
         "flowLps": 0.3,
         "shellOpacity": 0.3,
         "shellMaterials": [
@@ -7588,7 +7576,7 @@
       "liquid": {
         "enabled": true,
         "capacityL": 0.288,
-        "fillL": 0.065,
+        "fillL": 0.115,
         "liquid": "beer",
         "drinkable": true,
         "pourable": true,
@@ -7796,7 +7784,7 @@
       "liquid": {
         "enabled": true,
         "capacityL": 0.288,
-        "fillL": 0.065,
+        "fillL": 0.115,
         "liquid": "wine",
         "drinkable": true,
         "pourable": true,
@@ -7824,7 +7812,7 @@
             0.033
           ]
         ],
-        "color": "#7a1f33",
+        "color": "#560d1f",
         "flowLps": 0.3,
         "shellOpacity": 0.3,
         "shellMaterials": [
