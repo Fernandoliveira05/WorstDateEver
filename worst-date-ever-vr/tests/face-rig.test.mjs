@@ -4,16 +4,18 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createFaceRig, FACE_PARAMS, NEUTRAL_FACE_PARAMS } from '../src/face/face-rig.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const CHARACTERS = ['Bia', 'Caio', 'Rafa', 'Luiza'];
+// Bia is Isa's Paty now, with an authored face (tests/authored-characters).
+const CHARACTERS = ['Caio', 'Rafa', 'Luiza'];
 
 async function loadCharacter(name) {
   const buffer = readFileSync(`${ROOT}/public/assets/bedroom/Characters/${name}.glb`);
   const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
   const gltf = await new Promise((resolve, reject) =>
-    new GLTFLoader().parse(arrayBuffer, '', resolve, reject));
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(arrayBuffer, '', resolve, reject));
   return gltf.scene;
 }
 
@@ -77,8 +79,8 @@ test('face rig attaches one cheap mesh to the Head bone', async () => {
 });
 
 test('calibration seats the face on the head, not the neck', async () => {
-  const root = await loadCharacter('Bia');
-  const rig = createFaceRig(THREE, root, { persona: 'bia' });
+  const root = await loadCharacter('Caio');
+  const rig = createFaceRig(THREE, root, { persona: 'caio' });
   const head = rig.head.getWorldPosition(new THREE.Vector3());
   const anchor = rig.group.getWorldPosition(new THREE.Vector3());
   const offset = anchor.clone().sub(head);
@@ -91,8 +93,8 @@ test('calibration seats the face on the head, not the neck', async () => {
 });
 
 test('every parameter visibly deforms the face', async () => {
-  const root = await loadCharacter('Bia');
-  const rig = createFaceRig(THREE, root, { persona: 'bia', idleBlink: false });
+  const root = await loadCharacter('Caio');
+  const rig = createFaceRig(THREE, root, { persona: 'caio', idleBlink: false });
 
   const baseline = {
     lips: partVertices(rig, 'lipsUpper'),
@@ -249,8 +251,8 @@ test('idle blink is a local fallback and external blink wins', async () => {
   }
   assert.equal(blinkedAfterDisable, false, 'setIdleBlink(false) stops the fallback blink');
 
-  const rootB = await loadCharacter('Bia');
-  const rigB = createFaceRig(THREE, rootB, { persona: 'bia', idleBlink: false });
+  const rootB = await loadCharacter('Caio');
+  const rigB = createFaceRig(THREE, rootB, { persona: 'caio', idleBlink: false });
   rigB.set({ blinkL: 1, blinkR: 1 });
   rigB.update(1 / 60);
   assert.ok(rigB.metrics().lidCoverageL > 0.95, 'external blink is applied');
@@ -259,10 +261,10 @@ test('idle blink is a local fallback and external blink wins', async () => {
 });
 
 test('dispose detaches and restores the character overlays', async () => {
-  const root = await loadCharacter('Bia');
+  const root = await loadCharacter('Caio');
   const hiddenBefore = [];
   root.traverse(object => { if (object.isSkinnedMesh) hiddenBefore.push([object, object.visible]); });
-  const rig = createFaceRig(THREE, root, { persona: 'bia' });
+  const rig = createFaceRig(THREE, root, { persona: 'caio' });
   assert.ok(hiddenBefore.some(([mesh]) => mesh.visible === false), 'original eye/brow overlays hidden');
   rig.setVisible(false);
   assert.equal(rig.group.visible, false);
@@ -276,7 +278,7 @@ test('dispose detaches and restores the character overlays', async () => {
 // Raycast the real skin in face space and require each part to sit just in
 // front of it on every character model.
 test('lips and brows sit on the skin of every character', async () => {
-  const names = ['Bia', 'Caio', 'Rafa', 'Luiza', 'PlayerWoman', 'PlayerMan',
+  const names = ['Caio', 'Rafa', 'Luiza', 'PlayerWoman', 'PlayerMan',
     'JacketWoman', 'JacketMan', 'FormalWoman', 'FormalMan'];
   for (const name of names) {
     const root = await loadCharacter(name);

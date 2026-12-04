@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeCharacterSkins, findRegion, tintRegionColors } from '../src/date/character-merge.mjs';
 import { shareSkeletons } from '../src/date/skeleton-share.mjs';
 import { createFaceRig } from '../src/face/face-rig.js';
@@ -14,7 +15,7 @@ async function loadCharacter(name) {
   const buffer = readFileSync(`${ROOT}/public/assets/bedroom/Characters/${name}.glb`);
   const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
   const gltf = await new Promise((resolve, reject) =>
-    new GLTFLoader().parse(arrayBuffer, '', resolve, reject));
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(arrayBuffer, '', resolve, reject));
   return gltf.scene;
 }
 
@@ -32,7 +33,7 @@ function skinStats(root) {
 }
 
 test('every character merges its flat-colour pieces into one skinned mesh', async () => {
-  for (const name of ['Bia', 'Caio', 'Rafa', 'Luiza', 'JacketWoman', 'JacketMan', 'FormalMan', 'Cowgirl']) {
+  for (const name of ['Caio', 'Rafa', 'Luiza', 'JacketWoman', 'JacketMan', 'FormalMan', 'Cowgirl']) {
     const root = await loadCharacter(name);
     root.updateMatrixWorld(true);
     const before = skinStats(root);
@@ -63,7 +64,7 @@ test('every character merges its flat-colour pieces into one skinned mesh', asyn
 });
 
 test('the face rig calibrates and animates a merged character by region', async () => {
-  for (const name of ['Bia', 'Caio', 'Rafa', 'Luiza']) {
+  for (const name of ['Caio', 'Rafa', 'Luiza']) {
     const root = await loadCharacter(name);
     shareSkeletons(root);
     const { mesh, regions } = mergeCharacterSkins(THREE, root, { name: `${name} merged` });

@@ -71,6 +71,17 @@ export function createSeatPose(THREE, actor, bones, { seatTop = cushionTop, floo
       if (upper < .04 || lower < .04) continue;
       const goal = hip.clone().addScaledVector(forward, floorSeat ? .51 : .29);
       goal.y = ankleHeights[index];
+      if (!floorSeat) {
+        // Short-legged sculpts (Paty: 0.52 m of leg under a 0.54 m seated hip)
+        // would reach the planted foot only with a straight leg. Keep the knee
+        // visibly bent by tucking the foot back towards the chair instead.
+        const reach = (upper + lower) * .88, drop = hip.y - goal.y;
+        if (Math.hypot(.29, drop) > reach) {
+          const along = Math.sqrt(Math.max(0, reach * reach - drop * drop));
+          goal.copy(hip).addScaledVector(forward, Math.max(.06, along));
+          goal.y = along >= .06 ? ankleHeights[index] : hip.y - Math.sqrt(reach * reach - .06 * .06);
+        }
+      }
       const hipSide = Math.sign(hip.clone().sub(pelvis).dot(right)) || side;
       let pole = forward;
       if (floorSeat) {

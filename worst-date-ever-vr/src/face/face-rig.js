@@ -245,7 +245,157 @@ function styleForName(name) {
  * @param {object} characterRoot loaded gltf.scene (or any Object3D containing it)
  * @param {{ persona?: string, skinColor?: number, idleBlink?: boolean }} options
  */
+function createAuthoredFaceRig(THREE, root, options) {
+  const mouth = root.getObjectByName?.('FaceMouth');
+  if (!mouth?.isBone) return null;
+  const head = mouth.parent;
+  const sides = ['L', 'R'];
+  const eyes = sides.map(side => root.getObjectByName('FaceEye' + side));
+  const brows = sides.map(side => root.getObjectByName('FaceBrow' + side));
+  const rest = [...eyes, ...brows, mouth].map(bone => [bone, bone.position.clone(),
+    bone.rotation.clone(), bone.scale.clone()]);
+  const target = new THREE.Vector3();
+  let params = neutralFace();
+  let visible = true;
+  let idleBlink = options.idleBlink !== false;
+  let clock = 0;
+  let gazeX = 0, gazeY = 0;
+  const clamp = (value, min, max) => THREE.MathUtils.clamp(value, min, max);
+
+  const rig = {
+    group: null, mesh: null, parts: { eyes, brows, mouth }, anchors: {}, head,
+    get visible() { return visible; },
+    get params() { return params; },
+    set(values) { Object.assign(params, values); return rig; },
+    reset() { params = neutralFace(); return rig; },
+    setVisible(next) { visible = next; },
+    setIdleBlink(next) { idleBlink = next; },
+    update(dt, frame = {}) {
+      clock = (clock + dt) % 4.1;
+      if (!visible) return;
+      const blink = idleBlink && clock < .14 ? Math.sin(Math.PI * clock / .14) : 0;
+      if (frame.lookAt) {
+        head.worldToLocal(target.copy(frame.lookAt));
+        // Blender's bone-local Y runs up the skinned head and Z faces forward.
+        const front = Math.max(.20, target.z);
+        gazeX = THREE.MathUtils.damp(gazeX, clamp(target.x / front, -.18, .18), 13, dt);
+        gazeY = THREE.MathUtils.damp(gazeY, clamp((target.y - .32) / front, -.10, .10), 13, dt);
+      }
+      eyes.forEach((eye, index) => {
+        const [, position, rotation, scale] = rest[index];
+        const close = clamp(Math.max(blink, params['blink' + sides[index]]), 0, 1);
+        eye.scale.copy(scale).y *= 1 - .93 * close;
+        eye.position.copy(position);
+        eye.rotation.copy(rotation);
+        eye.rotation.y += gazeX;
+        eye.rotation.x -= gazeY;
+      });
+      brows.forEach((brow, index) => {
+        brow.position.copy(rest[index + 2][1]).y += .027 * ((params.browInnerUp ?? 0) - (params['browDown' + sides[index]] ?? 0));
+      });
+      mouth.scale.copy(rest[4][3]);
+      const open = clamp(Math.max(params.jaw, params.lipOpen), 0, 1);
+      mouth.scale.y *= .55 + .95 * open;
+      mouth.scale.x *= .86 + .17 * Math.max(params.smileL ?? 0, params.smileR ?? 0);
+      return rig;
+    },
+    metrics: () => ({ triangles: 0, vertices: 0, drawCalls: 0, headBone: head.name, open: params.jaw }),
+    dispose() {
+      for (const [bone, position, rotation, scale] of rest) {
+        bone.position.copy(position);
+        bone.rotation.copy(rotation);
+        bone.scale.copy(scale);
+      }
+    }
+  };
+  return rig;
+}
+
+/**
+ * The teammate sculpts (Cowgirl, Roxo, Topete) model their eyes and mouth in
+ * the skin, so an overlay would draw a second face over theirs.  Instead the
+ * merged mesh's own vertices move: the dark eye vertices squash for a blink and
+ * the mouth vertices drop open from their top edge for lip sync.  Regions come
+ * from character-merge.mjs (material names `*_escuro`, `*_boca`, `*_lingua`);
+ * a sculpt without a mouth material keeps it in the dark region below the eyes.
+ */
+export function createModelledFaceRig(THREE, characterRoot, options = {}) {
+  let mesh = null;
+  characterRoot.traverse(node => { if (!mesh && node.isSkinnedMesh && node.userData.regions) mesh = node; });
+  const position = mesh?.geometry.attributes.position;
+  const vertices = test => (mesh?.userData.regions ?? []).filter(region => test(region.material))
+    .flatMap(region => Array.from({ length: region.vertexCount }, (_, i) => region.vertexStart + i));
+  let eyes = vertices(material => /_escuro$/i.test(material));
+  let mouth = vertices(material => /_(boca|lingua)$/i.test(material));
+  const y = index => position.getY(index);
+  if (position && !mouth.length && eyes.length > 1) {
+    // Split the dark region at its widest vertical gap: eyes above, mouth below.
+    const sorted = [...eyes].sort((a, b) => y(a) - y(b));
+    let cut = 0, gap = 0;
+    for (let i = 1; i < sorted.length; i++)
+      if (y(sorted[i]) - y(sorted[i - 1]) > gap) { gap = y(sorted[i]) - y(sorted[i - 1]); cut = i; }
+    if (gap > .02) { mouth = sorted.slice(0, cut); eyes = sorted.slice(cut); }
+  }
+  const rest = position ? Float32Array.from(position.array) : new Float32Array();
+  const centreX = eyes.length ? eyes.reduce((sum, i) => sum + position.getX(i), 0) / eyes.length : 0;
+  const sides = [eyes.filter(i => position.getX(i) >= centreX), eyes.filter(i => position.getX(i) < centreX)]
+    .map(list => ({ list, y: list.reduce((sum, i) => sum + rest[i * 3 + 1], 0) / Math.max(1, list.length) }));
+  const mouthTop = mouth.reduce((top, i) => Math.max(top, rest[i * 3 + 1]), -Infinity);
+  let params = neutralFace();
+  let visible = true;
+  let idleBlink = options.idleBlink !== false;
+  let clock = 0;
+  const shown = { blinkL: 0, blinkR: 0, open: 0 };
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function write(next) {
+    if (!position) return;
+    sides.forEach(({ list, y: centre }, index) => {
+      const squash = 1 - .93 * (index === 0 ? next.blinkL : next.blinkR);
+      for (const i of list) position.array[i * 3 + 1] = centre + (rest[i * 3 + 1] - centre) * squash;
+    });
+    const drop = 1 + 1.1 * next.open;
+    for (const i of mouth) position.array[i * 3 + 1] = mouthTop - (mouthTop - rest[i * 3 + 1]) * drop;
+    position.needsUpdate = true;
+    Object.assign(shown, next);
+  }
+
+  const rig = {
+    kind: 'modelled', group: null, mesh: null, parts: { eyes, mouth }, anchors: {}, head: null,
+    get visible() { return visible; },
+    get params() { return params; },
+    set(values) { Object.assign(params, values); return rig; },
+    reset() { params = neutralFace(); return rig; },
+    setVisible(next) { visible = next; },
+    setIdleBlink(next) { idleBlink = next; },
+    update(dt) {
+      clock = (clock + dt) % 4.1;
+      if (!visible) return rig;
+      const blink = idleBlink && clock < .14 ? Math.sin(Math.PI * clock / .14) : 0;
+      const next = {
+        blinkL: clamp(Math.max(blink, params.blinkL ?? 0), 0, 1),
+        blinkR: clamp(Math.max(blink, params.blinkR ?? 0), 0, 1),
+        open: clamp(Math.max(params.jaw ?? 0, params.lipOpen ?? 0), 0, 1)
+      };
+      // Re-upload only when the face actually changes (most frames it rests).
+      if (Math.abs(next.blinkL - shown.blinkL) + Math.abs(next.blinkR - shown.blinkR) +
+        Math.abs(next.open - shown.open) > .002) write(next);
+      return rig;
+    },
+    metrics: () => ({ triangles: 0, vertices: eyes.length + mouth.length, drawCalls: 0, headBone: null,
+      lidCoverageL: shown.blinkL, lidCoverageR: shown.blinkR, open: shown.open }),
+    dispose() {
+      if (!position) return;
+      position.array.set(rest);
+      position.needsUpdate = true;
+    }
+  };
+  return rig;
+}
+
 export function createFaceRig(THREE, characterRoot, options = {}) {
+  const authored = createAuthoredFaceRig(THREE, characterRoot, options);
+  if (authored) return authored;
   const persona = (options.persona ?? '').toLowerCase();
   const { bone: headBone, skinMesh, headSource, sources, meshes } = findHead(characterRoot);
   if (!headBone) throw new Error('face-rig: no Head bone found');
