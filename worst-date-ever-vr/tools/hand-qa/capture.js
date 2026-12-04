@@ -1,6 +1,8 @@
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { heldGripPose, phoneGrip } from '../../src/grip-pose.mjs';
 
+import { captureBedroom } from './bedroom-capture.js';
+
 const frame = () => new Promise(resolve => setTimeout(resolve, 0));
 
 function copyModel(source) {
@@ -46,6 +48,8 @@ export async function captureBenchmark(onProgress = () => {}, { statesOnly = fal
   const scene = document.querySelector('a-scene');
   const game = await ready(scene);
   const T = AFRAME.THREE;
+  if (game.benchmark.bedroomCase)
+    return captureBedroom(T, scene, game, { copyModel, snapshotHand, onProgress });
   const { assetId, id, captureState } = game.benchmark;
   const physics = game.scenePhysics;
   const prop = physics.props.get(id);

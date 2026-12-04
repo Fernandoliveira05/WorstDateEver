@@ -2616,12 +2616,22 @@
               0,
               1
             ],
+            "local_palm_normal": [
+              0,
+              -1,
+              0
+            ],
+            "local_wrist_direction": [
+              -1,
+              0,
+              0
+            ],
             "finger_pose": "flat_edge",
             "left_hand_allowed": true,
             "right_hand_allowed": true,
             "approach_half_angle_deg": 105,
-            "reach_m": 0.083,
-            "clearance_m": 0.026,
+            "reach_m": 0.106,
+            "clearance_m": 0.038,
             "two_hand_role": "either"
           },
           {
@@ -2641,12 +2651,22 @@
               0,
               1
             ],
+            "local_palm_normal": [
+              0,
+              -1,
+              0
+            ],
+            "local_wrist_direction": [
+              1,
+              0,
+              0
+            ],
             "finger_pose": "flat_edge",
             "left_hand_allowed": true,
             "right_hand_allowed": true,
             "approach_half_angle_deg": 105,
-            "reach_m": 0.083,
-            "clearance_m": 0.026,
+            "reach_m": 0.106,
+            "clearance_m": 0.038,
             "two_hand_role": "either"
           }
         ],
@@ -2762,12 +2782,22 @@
               0,
               0
             ],
-            "finger_pose": "pinch",
+            "local_palm_normal": [
+              0,
+              1,
+              0
+            ],
+            "local_wrist_direction": [
+              0,
+              0,
+              -1
+            ],
+            "finger_pose": "precision",
             "left_hand_allowed": true,
             "right_hand_allowed": true,
             "approach_half_angle_deg": 105,
-            "reach_m": 0.083,
-            "clearance_m": 0.026,
+            "reach_m": 0.172,
+            "clearance_m": 0.033,
             "two_hand_role": "either"
           }
         ]

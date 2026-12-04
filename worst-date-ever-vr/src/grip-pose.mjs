@@ -347,9 +347,18 @@ export function authoredGrip(THREE, body, zones, contact, from, basis, side, sec
     if (entry.finger_pose === 'handle_hook') backward.crossVectors(normal, tangent).normalize();
     if (soft || precision) backward.copy(normal);
     else if (!entry.fixed_wrist_tangent && wristBack.dot(backward) < 0) backward.negate();
-    const outward = soft || precision ? new THREE.Vector3(0, approach.y < -.20 ? -1 : 1, 0) : normal;
+    const outward = entry.local_palm_normal ? new THREE.Vector3(...entry.local_palm_normal).normalize() :
+      soft || precision ? new THREE.Vector3(0, approach.y < -.20 ? -1 : 1, 0) : normal;
+    if (entry.local_wrist_direction)
+      backward.set(...entry.local_wrist_direction).projectOnPlane(outward).normalize();
+    else backward.projectOnPlane(outward).normalize();
+    if (backward.lengthSq() < .5) continue;
     const palm = outward.clone().multiplyScalar(-palmSign(side));
     const thumb = palm.clone().cross(backward);
+    if (entry.thumb_up && thumb.y < 0) {
+      thumb.negate();
+      backward.negate();
+    }
     const orientation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(thumb, palm, backward));
     const clearance = entry.clearance_m ?? (soft ? .042 : precision ? .043 : entry.finger_pose === 'handle_hook' ? .060 : .052);
     const reach = entry.reach_m ?? (soft ? .112 : precision ? .159 : entry.finger_pose === 'handle_hook' ? .120 : .112);

@@ -131,3 +131,28 @@ test('the two mouse handles bind by authored ID and start at the current hinge a
     assert.equal(entry.target, null);
   }
 });
+
+test('the shipped wardrobe handle can be grabbed and driven around its hinge', async () => {
+  const { physics } = await shippedWardrobe();
+  const id = 'wardrobe-door-left';
+  const prop = physics.props.get(id);
+  const door = physics.wardrobeMechanisms.find(item => item.id === id);
+  assert.ok(prop);
+  const bodyRotation = new THREE.Quaternion().copy(prop.body.quaternion);
+  const point = new THREE.Vector3(...prop.def.gripZones[0].local_position_m)
+    .applyQuaternion(bodyRotation).add(prop.body.position);
+  const from = point.clone().add(new THREE.Vector3(0, 0, .06).applyQuaternion(bodyRotation));
+  assert.equal(physics.catchTarget('controller-left', point, from), prop);
+  assert.ok(physics.grab('controller-left', point, bodyRotation, prop, { from }));
+  assert.equal(physics.hand.get('controller-left').grip.zone, 'handle');
+  const pivot = new THREE.Vector3().copy(door.body.position);
+  const target = point.clone().sub(pivot).applyAxisAngle(new THREE.Vector3(0, 1, 0), -.85).add(pivot);
+  for (let i = 0; i < 120; i++) {
+    physics.updateGrab('controller-left', target, bodyRotation);
+    physics.tick(1 / 120);
+  }
+  assert.ok(door.mech.value < -.65, 'moving the grip opens the leaf');
+  assert.ok(new THREE.Vector3().copy(prop.body.position).distanceTo(prop.object.getWorldPosition(new THREE.Vector3())) < .001);
+  physics.release('controller-left', false);
+  assert.equal(door.target, null);
+});

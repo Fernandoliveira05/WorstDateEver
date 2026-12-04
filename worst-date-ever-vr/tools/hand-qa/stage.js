@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { assetMechanisms, assetRegistry, blanketPull } from '../../src/asset-registry.mjs';
 import { qaAssets } from './qa-assets.mjs';
+import { bedroomCases } from './bedroom-cases.mjs';
 
 const specs = { ...assetRegistry, ...qaAssets };
 
 export async function prepareBenchmark(loader, root, data, assetId) {
+  const bedroomCase = bedroomCases[assetId];
+  if (bedroomCase) return { assetId, bedroomCase };
   const spec = specs[assetId];
   if (!spec) throw new Error('Unknown QA benchmark ' + assetId);
   if (spec.runtime) return { assetId, id: spec.runtime, states: spec.states };

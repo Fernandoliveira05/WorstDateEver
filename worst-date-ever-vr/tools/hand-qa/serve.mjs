@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
+import { bedroomCases } from './bedroom-cases.mjs';
 import { benchmark } from './benchmark.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -13,7 +14,15 @@ if (!/^webxr-[a-z0-9-]+$/.test(revision)) throw new Error('Invalid capture revis
 const phoneCandidate = revision === 'webxr-scripted'
   ? resolve(root, 'assets/hand-qa/candidates/PROP-013.glb')
   : resolve(evidence, 'PROP-013', revision, 'phone.glb');
-const names = new Set(Object.keys(benchmark));
+const names = new Set([...Object.keys(benchmark), ...Object.keys(bedroomCases)]);
+const bedroomEvidence = resolve(root, 'docs/evidence/interaction-framework/grips');
+const runtimePass = process.env.WDE_QA_RUNTIME_PASS ?? 'review';
+if (!/^[a-z0-9-]+$/.test(runtimePass)) throw new Error('Invalid runtime capture pass');
+const sourceHashes = new Map();
+async function sourceHash(file) {
+  if (!sourceHashes.has(file)) sourceHashes.set(file, readFile(file).then(digest));
+  return sourceHashes.get(file);
+}
 
 const capture = {
   name: 'wde-hand-qa-capture',
@@ -62,15 +71,18 @@ const capture = {
         const png = Buffer.from(image, 'base64');
         if (!png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])))
           throw new Error('Expected PNG evidence');
-        const directory = resolve(evidence, id, revision);
+        const runtimeCase = bedroomCases[id];
+        const directory = runtimeCase ? resolve(bedroomEvidence, id.slice('bedroom-'.length), runtimePass)
+          : resolve(evidence, id, revision);
         await mkdir(directory, { recursive: true });
-        const input = id === 'PROP-013' ? phoneCandidate :
+        const input = runtimeCase ? resolve(root, runtimeCase.source) : id === 'PROP-013' ? phoneCandidate :
           resolve(root, 'assets/hand-qa/candidates', id + '.glb');
-        const asset_sha256 = digest(await readFile(input));
+        const asset_sha256 = runtimeCase ? await sourceHash(input) : digest(await readFile(input));
         await writeFile(resolve(directory, name + '.png'), png);
         await writeFile(resolve(directory, name + '.json'), JSON.stringify({
           ...metadata, asset_id: id, asset_sha256, image_sha256: digest(png), filename: name + '.png',
-          timestamp: new Date().toISOString(), input_mode: 'synthetic'
+          timestamp: new Date().toISOString(), input_mode: metadata.input_mode ?? 'synthetic',
+          ...(runtimeCase ? { asset_source: runtimeCase.source } : {})
         }, null, 2) + '\n');
         response.end('ok');
       } catch (error) {
@@ -83,7 +95,7 @@ const capture = {
 const server = await createServer({
   root, plugins: [capture],
   optimizeDeps: { include: ['three/addons/exporters/GLTFExporter.js'] },
-  server: { port: 4190, strictPort: true, host: '127.0.0.1' }
+  server: { port: 4190, strictPort: true, host: '127.0.0.1', hmr: false }
 });
 await server.listen();
 server.printUrls();

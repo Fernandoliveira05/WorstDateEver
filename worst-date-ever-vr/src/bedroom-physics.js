@@ -8,7 +8,7 @@ import { createPullCord } from './bedroom-cord.js';
 import { buildKeyboard } from './bedroom-keyboard.js';
 import { extractFurniture } from './bedroom-furniture.js';
 import { createGarment } from './bedroom-garment.js';
-import { bedroomGripZones } from './bedroom-grips.mjs';
+import { bedroomGripZones, wardrobeHandleZone } from './bedroom-grips.mjs';
 import { createRuntimeProfiles, sceneProfileIds } from './interaction/runtime-profiles.mjs';
 import { advanceGripLoad, clampMagnitude, driveBody, guardMotion, holdDriveOptions } from './interaction/body-drive.mjs';
 import { closestCatchTime, createThrowHistory } from './interaction/grab-motion.mjs';
@@ -531,7 +531,28 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         axis: spec.axis, pivot: spec.pivot, baseQuaternion: spec.baseQuaternion,
         maxDriveTorque: 8, maxDriveSpeed: 5
       });
-      wardrobeMechanisms.push({ kind: 'hinge', id: spec.id, object: doorObject, mech, body, target: null });
+      const item = { kind: 'hinge', id: spec.id, object: doorObject, mech, body, target: null };
+      wardrobeMechanisms.push(item);
+      if (!spec.handle) continue;
+      const handlePose = poseOf(spec.handle);
+      const gripBounds = visualBounds(THREE, spec.handle, handlePose);
+      if (!gripBounds) continue;
+      const gripSize = gripBounds.max.map((hi, axis) => hi - gripBounds.min[axis]);
+      const gripCenter = gripBounds.max.map((hi, axis) => (hi + gripBounds.min[axis]) / 2);
+      const profile = runtime.resolve(spec.id);
+      const def = {
+        id: spec.id, shapes: [{ size: gripSize, position: gripCenter, rotation: [0, 0, 0, 1] }],
+        gripZones: [wardrobeHandleZone(gripBounds, gripCenter)]
+      };
+      const handleBody = bodyAt(def, handlePose, types.STATIC);
+      // The door body owns contacts and torque. This body is only the grip
+      // surface and follows the rendered handle at the end of every frame.
+      world.removeBody(handleBody);
+      const prop = { def, profile, pose: handlePose, object: spec.handle, body: handleBody,
+        active: true, pull: { axis: new THREE.Vector3(0, 1, 0), wardrobe: item } };
+      props.set(spec.id, prop);
+      item.handle = prop;
+      spec.handle.userData.prop = prop;
     }
   }
   if (wardrobePhysics?.drawer) {
@@ -599,7 +620,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   }
 
   function click(prop, from) {
-    if (!prop?.pull || (from && !outsideDrawer(prop, from))) return false;
+    if (!prop?.pull || prop.pull.wardrobe || (from && !outsideDrawer(prop, from))) return false;
     const { pull } = prop;
     if (pull.tray) { pull.tray.target = pull.tray.target > 0 ? 0 : pull.def.Travel; pull.tray.driven = true; }
     else if (prop === lever) clickDoor();
@@ -730,6 +751,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         const correction = contact.clone().sub(anchor).clampLength(0, .055);
         held.gripOffset = held.offset.clone().add(correction.applyQuaternion(orient));
       }
+    }
+    if (prop.pull?.wardrobe) {
+      const { body, mech } = prop.pull.wardrobe;
+      held.hingeGrip = captureHingeGrip(location, orientation, body.position, body.quaternion, mech.value, 0);
     }
     if (prop === lever) {
       clickDoorTarget = null;
@@ -863,6 +888,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     prop.held = false;
     emitGrip('release', held, { hands: 0, reason });
+    if (prop.pull?.wardrobe) prop.pull.wardrobe.target = null;
     if (prop.pull || (laptop?.connected && prop === laptop.lid)) return true;
     const body = prop.body;
     if (throwObject) {
@@ -1278,9 +1304,15 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (held.support || !hand.has(held.id)) continue;
       const { prop } = held;
       if (prop.pull) {
+        held.age += fixedStep;
         const { pull } = prop;
         const along = held.point.clone().sub(held.start).dot(pull.axis);
-        if (pull.tray) {
+        if (pull.wardrobe) {
+          const physical = physicalHands.get(held.id);
+          const gap = physical ? new THREE.Vector3().copy(physical.body.position).sub(physical.position) : null;
+          const target = gap ? held.point.clone().addScaledVector(gap, .65) : held.point;
+          pull.wardrobe.target = held.hingeGrip.swing(target, doorAxis);
+        } else if (pull.tray) {
           if (held.openAt === undefined) held.openAt = pull.tray.mechanism.value;
           pull.tray.target = THREE.MathUtils.clamp(held.openAt + along, 0, pull.def.Travel);
           pull.tray.driven = true;
@@ -1363,7 +1395,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
 
     for (const prop of props.values()) {
-      if (!prop.pull) continue;
+      if (!prop.pull || prop.pull.wardrobe) continue;
       const { pull } = prop;
       const tray = pull.tray;
       const base = new THREE.Vector3(...prop.pose.position);
@@ -1475,17 +1507,18 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     let steps = 0;
     while (accumulated >= fixedStep && steps < 3) { step(); accumulated -= fixedStep; steps++; }
     setPose(doorObject, doorBody.position, doorBody.quaternion);
-    for (const { kind, object, mech, body } of wardrobeMechanisms) {
+    function syncHandle({ object, body }) {
+      body.position.copy(object.getWorldPosition(tmpPos));
+      body.quaternion.copy(object.getWorldQuaternion(tmpRot));
+      body.aabbNeedsUpdate = true;
+    }
+    for (const { object, body, handle } of wardrobeMechanisms) {
       setPose(object, body.position, body.quaternion);
+      if (handle) syncHandle(handle);
     }
     for (const tray of trays.values()) {
       setPose(tray.object, tray.body.position, tray.body.quaternion);
-      if (!tray.handle) continue;
-      const { object, body } = tray.handle;
-      const position = object.getWorldPosition(tmpPos);
-      const rotation = object.getWorldQuaternion(tmpRot);
-      body.position.set(position.x, position.y, position.z);
-      body.quaternion.set(rotation.x, rotation.y, rotation.z, rotation.w);
+      if (tray.handle) syncHandle(tray.handle);
     }
     for (let i = fragments.length - 1; i >= 0; i--) {
       const part = fragments[i];

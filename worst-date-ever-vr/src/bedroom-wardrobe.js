@@ -164,6 +164,15 @@ export function createWardrobe(THREE, root, data, gltf) {
     hook.position.set(0, .03, 0);
     hook.rotation.y = Math.PI / 2;
     shirt.add(hook);
+    // Run one end of the hook into the collar so the cloth and hardware read
+    // as a single assembly when the player lifts it by the hook.
+    const stemTop = new THREE.Vector3(0, .032, -.035);
+    const stemBottom = new THREE.Vector3(0, -.058, 0);
+    const stemAxis = stemTop.clone().sub(stemBottom);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, stemAxis.length(), 8), hook.material);
+    stem.position.copy(stemBottom).lerp(stemTop, .5);
+    stem.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), stemAxis.normalize());
+    shirt.add(stem);
     shirt.userData.profileId = `wardrobe-hanging-shirt-${i + 1}`;
     shirt.layers.enable(27);
     pickables.push(shirt);
@@ -266,6 +275,7 @@ export function createWardrobe(THREE, root, data, gltf) {
     const quat = door.getWorldQuaternion(new THREE.Quaternion()).toArray();
     doorPhysics.push({
       id,
+      handle: door.children.find(child => child.isMesh && child.name.endsWith('black')),
       object: door,
       axis: [0, 1, 0],
       pivot,
