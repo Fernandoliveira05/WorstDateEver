@@ -59,7 +59,7 @@ test('object acoustics prefers overrides, then profiles, then the audio object m
   assert.equal(wardrobe.material, 'wood');
   assert.equal(wardrobe.massKg, 45);
   assert.equal(wardrobe.contents.kind, 'items');
-  assert.equal(wardrobe.contents.count, 5);
+  assert.equal(wardrobe.contents.count, 11);
   assert.equal(wardrobe.source, 'profile');
   assert.equal(wardrobe.breakable, false);
 

@@ -205,6 +205,20 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       sceneProps.push({ object: piece, def: { id, shapes: [{ size, position: [0, 0, 0], rotation: [0, 0, 0, 1] }] } });
     });
   }
+  // Wardrobe contents (from createWardrobe) become grabbable props too. Their
+  // meshes live inside the wardrobe model but are driven by their own bodies.
+  const wardrobePhysics = options.wardrobe?.physics;
+  const wardrobeMechanisms = [];
+  if (wardrobePhysics?.contents) {
+    for (const spec of wardrobePhysics.contents) {
+      if (!spec.object) continue;
+      sceneProps.push({
+        object: spec.object,
+        def: { id: spec.id, profileId: spec.profileId,
+          shapes: [{ size: spec.size, position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .6, bounce: .02 }] }
+      });
+    }
+  }
   for (const { def, object } of sceneProps) {
     if (!object || !def.shapes.length) continue;
     const pose = poseOf(object);
@@ -490,6 +504,52 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const cords = [...props.values()].filter(prop => prop.pull?.cord);
   function hitCord(from, to, seconds) {
     return cords.some(prop => !prop.held && prop.pull.cord.hit(from, to, seconds));
+  }
+
+  // Wardrobe doors (hinges) and bottom drawer (slider) from createWardrobe.
+  if (wardrobePhysics?.doors) {
+    for (const spec of wardrobePhysics.doors) {
+      const doorObject = spec.object;
+      doorObject.updateWorldMatrix(true, true);
+      const bbox = new THREE.Box3().setFromObject(doorObject);
+      const size = bbox.getSize(new THREE.Vector3()).toArray().map(value => Math.max(value, .02));
+      const pose = poseOf(doorObject);
+      const body = bodyAt({ profileId: spec.id, shapes: [{ size, position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .55, bounce: .03 }] }, pose, types.DYNAMIC);
+      if (!body) continue;
+      body.allowSleep = false;
+      body.linearDamping = 0;
+      body.angularDamping = 0;
+      const joint = body.userData.profile?.modules.MechanicalJoint ?? {
+        type: 'hinge', role: 'wardrobe-door', axis: spec.axis, limitsDeg: spec.limitsDeg, latch: 'friction', damping: .22
+      };
+      const mech = createHingeMechanism(world, {
+        body, objectId: spec.id, joint, events,
+        axis: spec.axis, pivot: spec.pivot, baseQuaternion: spec.baseQuaternion,
+        maxDriveTorque: 8, maxDriveSpeed: 5
+      });
+      wardrobeMechanisms.push({ kind: 'hinge', id: spec.id, object: doorObject, mech, body, target: null });
+    }
+  }
+  if (wardrobePhysics?.drawer) {
+    const spec = wardrobePhysics.drawer;
+    const drawerObject = spec.object;
+    drawerObject.updateWorldMatrix(true, true);
+    const body = bodyAt({ profileId: spec.id, shapes: [{ size: [1.10, .13, .46], position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .6, bounce: .03 }] }, { position: spec.basePosition, rotation: spec.baseQuaternion }, types.DYNAMIC);
+    if (body) {
+      body.allowSleep = false;
+      body.linearDamping = 0;
+      body.angularDamping = 0;
+      const joint = body.userData.profile?.modules.MechanicalJoint ?? {
+        type: 'slider', role: 'drawer', axis: spec.axis, limitsM: [0, spec.travel], latch: 'friction', damping: .3, friction: .9
+      };
+      const mech = createSliderMechanism(world, {
+        body, objectId: spec.id, joint, events,
+        axis: spec.axis, basePosition: spec.basePosition, baseQuaternion: spec.baseQuaternion,
+        maxDriveSpeed: 1.2,
+        onMove: () => wakeContainerContents(body, world.bodies)
+      });
+      wardrobeMechanisms.push({ kind: 'slider', id: spec.id, object: drawerObject, mech, body, target: null, travel: spec.travel });
+    }
   }
 
   function setPose(object, position, rotation) {
@@ -1350,6 +1410,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     if (doorAngleNow > -.14) doorOpened = false;
 
+    // Wardrobe doors and bottom drawer: free mechanisms, moved by a grab or a
+    // bump; the desktop mouse path drives the same target through wardrobeDrag.
+    for (const item of wardrobeMechanisms) item.mech.step(fixedStep, item.target != null ? { target: item.target } : {});
+
     bendSoftItems();
     world.solver.iterations = carryingContainer ? 18 : 14;
     laptop?.beforeStep(fixedStep);
@@ -1382,6 +1446,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     let steps = 0;
     while (accumulated >= fixedStep && steps < 3) { step(); accumulated -= fixedStep; steps++; }
     setPose(doorObject, doorBody.position, doorBody.quaternion);
+    for (const { kind, object, mech, body } of wardrobeMechanisms) {
+      setPose(object, body.position, body.quaternion);
+    }
     for (const tray of trays.values()) {
       setPose(tray.object, tray.body.position, tray.body.quaternion);
       if (!tray.handle) continue;
@@ -1522,5 +1589,5 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
   });
 
-  return { world, events, physicalHands, catchTarget, props, trays, fragments, hand, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open() };
+  return { world, events, physicalHands, catchTarget, props, trays, fragments, hand, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms };
 }

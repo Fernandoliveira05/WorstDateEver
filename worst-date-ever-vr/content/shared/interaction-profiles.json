@@ -869,7 +869,16 @@
         "enabled": true,
         "capacityL": 0.3,
         "fillL": 0.16,
-        "interior": [[-0.046, 0.040], [0.053, 0.044]],
+        "interior": [
+          [
+            -0.046,
+            0.04
+          ],
+          [
+            0.053,
+            0.044
+          ]
+        ],
         "color": "#633b29",
         "flowLps": 0.4,
         "liquid": "coffee",
@@ -1150,8 +1159,25 @@
       "liquid": {
         "enabled": true,
         "capacityL": 0.12,
-        "fillL": 0.10,
-        "interior": [[-0.039, 0.023], [0.033, 0.023], [0.046, 0.012], [0.056, 0.012]],
+        "fillL": 0.1,
+        "interior": [
+          [
+            -0.039,
+            0.023
+          ],
+          [
+            0.033,
+            0.023
+          ],
+          [
+            0.046,
+            0.012
+          ],
+          [
+            0.056,
+            0.012
+          ]
+        ],
         "color": "#a8c3a6",
         "openingCover": "Tampa",
         "shellOpacity": 0.47,
@@ -1611,8 +1637,7 @@
             "two_hand_role": "either"
           }
         ],
-        "throwScale": 0.96,
-        "twoHandMode": "optional"
+        "throwScale": 0.96
       },
       "joint": {
         "type": "hinge",
@@ -1910,7 +1935,24 @@
         "enabled": true,
         "capacityL": 0.5,
         "fillL": 0.45,
-        "interior": [[0.008, 0.035], [0.159, 0.032], [0.189, 0.021], [0.215, 0.019]],
+        "interior": [
+          [
+            0.008,
+            0.035
+          ],
+          [
+            0.159,
+            0.032
+          ],
+          [
+            0.189,
+            0.021
+          ],
+          [
+            0.215,
+            0.019
+          ]
+        ],
         "color": "#83bbcb",
         "flowLps": 0.24,
         "liquid": "water",
@@ -2098,11 +2140,17 @@
         "supportSurface": true,
         "open": false,
         "contents": [
-          "wardrobe-box-plum",
-          "wardrobe-box-rose",
-          "wde_140",
-          "wde_143",
-          "wde_146"
+          "wardrobe-shirt-1",
+          "wardrobe-shirt-2",
+          "wardrobe-shirt-3",
+          "wardrobe-hanging-shirt-1",
+          "wardrobe-hanging-shirt-2",
+          "wardrobe-hanging-shirt-3",
+          "wardrobe-shoe-box",
+          "wardrobe-hat",
+          "wardrobe-scarf",
+          "wardrobe-storage-box-1",
+          "wardrobe-storage-box-2"
         ],
         "hollow": true
       },
@@ -3300,6 +3348,328 @@
     },
     "plate-biscuit-3": {
       "extends": "plate-biscuit"
+    },
+    "wardrobe-shirt-1": {
+      "extends": "folded-cloth",
+      "name": "Camiseta dobrada do armário 1",
+      "category": "soft",
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "physics": {
+        "mass": 0.09,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "folded",
+        "wardrobe"
+      ]
+    },
+    "wardrobe-shirt-2": {
+      "extends": "folded-cloth",
+      "name": "Camiseta dobrada do armário 2",
+      "category": "soft",
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "physics": {
+        "mass": 0.09,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "folded",
+        "wardrobe"
+      ]
+    },
+    "wardrobe-shirt-3": {
+      "extends": "folded-cloth",
+      "name": "Camiseta dobrada do armário 3",
+      "category": "soft",
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "physics": {
+        "mass": 0.09,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "folded",
+        "wardrobe"
+      ]
+    },
+    "wardrobe-hanging-shirt-1": {
+      "extends": "folded-cloth",
+      "name": "Camisa pendurada do armário 1",
+      "category": "soft",
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "gripType": "wrap",
+        "assistRadiusM": 0.11
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "hanging",
+        "hanger",
+        "wardrobe"
+      ]
+    },
+    "wardrobe-hanging-shirt-2": {
+      "extends": "folded-cloth",
+      "name": "Camisa pendurada do armário 2",
+      "category": "soft",
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "gripType": "wrap",
+        "assistRadiusM": 0.11
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "hanging",
+        "hanger",
+        "wardrobe"
+      ]
+    },
+    "wardrobe-hanging-shirt-3": {
+      "extends": "folded-cloth",
+      "name": "Camisa pendurada do armário 3",
+      "category": "soft",
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "physics": {
+        "mass": 0.16,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "gripType": "wrap",
+        "assistRadiusM": 0.11
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "hanging",
+        "hanger",
+        "wardrobe"
+      ]
+    },
+    "wardrobe-shoe-box": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "name": "Caixa de sapatos do armário",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "paper",
+      "physics": {
+        "mass": 0.22,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.8
+      },
+      "container": {
+        "enabled": true,
+        "kind": "box",
+        "capacity": 2,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "box",
+        "shoes",
+        "storage",
+        "container",
+        "wardrobe"
+      ]
+    },
+    "wardrobe-hat": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "name": "Chapéu do armário",
+      "scene": "bedroom",
+      "category": "soft",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.08,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.7
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "hat",
+        "clothing",
+        "wardrobe"
+      ]
+    },
+    "wardrobe-scarf": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "name": "Cachecol do armário",
+      "scene": "bedroom",
+      "category": "soft",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.06,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.66
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "scarf",
+        "clothing",
+        "wardrobe"
+      ]
+    },
+    "wardrobe-storage-box-1": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "name": "Caixa de armazenamento do armário 1",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "physics": {
+        "mass": 0.35,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.82
+      },
+      "container": {
+        "enabled": true,
+        "kind": "box",
+        "capacity": 4,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "box",
+        "storage",
+        "wardrobe",
+        "container"
+      ]
+    },
+    "wardrobe-storage-box-2": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "name": "Caixa de armazenamento do armário 2",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "physics": {
+        "mass": 0.35,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.82
+      },
+      "container": {
+        "enabled": true,
+        "kind": "box",
+        "capacity": 4,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "box",
+        "storage",
+        "wardrobe",
+        "container"
+      ]
     }
   }
 }

@@ -291,7 +291,28 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   stylePhoneCase(THREE, node(data.phone.id), data.phone);
   const crockery = snapshotCrockery(THREE, data.props, node);
   const scenePhysics = createBedroomPhysics(THREE, root, data, node, propEvent,
-    () => viewer().getWorldPosition(new THREE.Vector3()), { strict: true, seedContents: true });
+    () => viewer().getWorldPosition(new THREE.Vector3()), { strict: true, seedContents: true, wardrobe });
+  // Wire the wardrobe doors and bottom drawer to their physical mechanisms:
+  // the desktop mouse drag/toggle drives the mechanism target, and the
+  // mechanism body (synced in scenePhysics.tick) moves the mesh.
+  const wardrobeMechById = new Map(scenePhysics.wardrobeMechanisms.map(item => [item.id, item]));
+  for (const [side, entry] of wardrobe.doors) {
+    const mech = wardrobeMechById.get(`wardrobe-door-${side}`);
+    if (!mech) continue;
+    const handle = entry.doorHandle;
+    const begin = handle.begin, drag = handle.drag, end = handle.end;
+    handle.begin = point => { begin(point); mech.target = handle.angle; };
+    handle.drag = point => { drag(point); mech.target = handle.angle; };
+    handle.end = () => { end(); mech.target = null; };
+  }
+  const wardrobeDrawerMech = wardrobeMechById.get('wardrobe-drawer');
+  if (wardrobeDrawerMech) {
+    const drawerToggle = () => {
+      wardrobe.toggleDrawer();
+      wardrobeDrawerMech.target = wardrobe.drawerOpen ? wardrobeDrawerMech.travel : 0;
+    };
+    for (const mesh of wardrobe.pickables) if (mesh.userData.roomAction) mesh.userData.roomAction = drawerToggle;
+  }
   const pulseHand = (id, pulse) => haptic(id.split('-').at(-1), pulse.amount, pulse.duration);
   scenePhysics.events.on('hand-impact', ({ hand, pulse }) => pulseHand(hand, pulse));
   scenePhysics.events.on('catch', ({ hand, profile }) => pulseHand(hand, hapticPulse(profile, 'touch', .75)));
