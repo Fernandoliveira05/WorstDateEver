@@ -82,7 +82,7 @@ test('resolved profile composes all optional modules and is immutable', () => {
   assert.equal(mug.modules.DamageProfile.breakSpeed, 3.1);
   assert.equal(mug.modules.Container.kind, 'cup');
   assert.equal(mug.modules.LiquidContainer.liquid, 'coffee');
-  assert.equal(mug.modules.LiquidContainer.fillL, 0);
+  assert.equal(mug.modules.LiquidContainer.fillL, .16);
   assert.equal(mug.modules.HapticProfile.heavy, false);
   assert.equal(Object.isFrozen(mug), true);
   assert.equal(Object.isFrozen(mug.modules), true);
@@ -183,7 +183,7 @@ test('mechanisms, damage, containers and liquids are described by data', () => {
 
   const laptop = interactableProfile('Notebook dobrável');
   assert.equal(laptop.modules.MechanicalJoint.role, 'laptop-lid');
-  assert.deepEqual(laptop.modules.MechanicalJoint.limitsDeg, [0, 135]);
+  assert.deepEqual(laptop.modules.MechanicalJoint.limitsDeg, [0, 125]);
   assert.equal(laptop.modules.DamageProfile.components.length, 4);
   assert.equal(laptop.modules.DamageProfile.components[0].id, 'screen');
 

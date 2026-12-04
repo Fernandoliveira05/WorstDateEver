@@ -15,6 +15,9 @@ import { closestCatchTime, createThrowHistory } from './interaction/grab-motion.
 import { createPhysicalHands } from './interaction/physical-hands.mjs';
 import { createInteractionEvents, hapticPulse, observeImpacts } from './interaction/events.mjs';
 import { plateShapes, wakeContainerContents } from './interaction/containers.mjs';
+import { createBreakables } from './interaction/breakables.mjs';
+import { createLiquidRuntime } from './interaction/liquid-runtime.mjs';
+import { connectBedroomLaptop } from './bedroom-laptop.js';
 
 // Soft garments are tuned at 120 Hz; the accumulator caps a slow frame at
 // three substeps, which is 1.7 substeps on a 72 Hz headset frame.
@@ -79,6 +82,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   for (const id of sceneProfileIds(data)) runtime.resolve(id);
   const events = createInteractionEvents();
   const watchImpacts = observeImpacts(world, events);
+  const breakables = createBreakables(events);
   const contacts = createSolidContact(world);
   const handProfile = runtime.resolve('player-hand');
   const physicalHands = createPhysicalHands(world, contacts, {
@@ -272,20 +276,24 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         prop.keyboardImpact = { speed, point: (contact.bi === prop.body ? contact.ri : contact.rj).clone() };
       });
     }
-    if (def.fractures) {
-      for (const pattern of def.fractures) for (const fragment of pattern) {
-        if (node(fragment.id)) node(fragment.id).visible = false;
-      }
-      prop.body.addEventListener('collide', ({ contact }) => {
-        if (prop.willBreak || prop.body.type !== types.DYNAMIC) return;
-        const impact = Math.abs(contact.getImpactVelocityAlongNormal());
-        if (impact < def.breakSpeed) return;
-        const point = contact.bi === prop.body ? contact.ri : contact.rj;
-        const normal = contact.bi === prop.body ? contact.ni.negate() : contact.ni.clone();
-        prop.willBreak = { point: point.clone(), normal, impact };
+    for (const pattern of def.fractures ?? []) for (const fragment of pattern) {
+      const mesh = node(fragment.id);
+      if (mesh) mesh.visible = false;
+    }
+    const damage = profile?.modules.DamageProfile;
+    if (damage && ['ceramic', 'glass'].includes(prop.body.material?.name) &&
+        damage.components.some(component => component.id === 'body')) {
+      breakables.register(prop.body, { profile: damage, isActive: () => prop.active,
+        onStage(detail, impact) {
+          if (detail.stage === 1) markCrockeryDamage(prop, detail.point);
+          else fracture(prop, impact);
+        }
       });
     }
   }
+
+  const laptop = connectBedroomLaptop(THREE, { world, events, props, breakables, spawn: spawnDebris, syncPose: setPose });
+  const liquids = createLiquidRuntime(THREE, worldRoot, props, events);
 
   const outfits = new Map();
   const softGroups = [];
@@ -603,7 +611,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       emitGrip('grab', held, { hands: 2 });
       return true;
     }
-    if (!useAdaptive && !prop.pull && prop.def.id !== data.phone.id) {
+    if (laptop?.connected && prop === laptop.lid) {
+      const anchor = grip.anchor.clone().applyQuaternion(rot).add(pos);
+      held.lidOffset = anchor.sub(contact).clampLength(0, .025).add(contact).sub(location).applyQuaternion(orient);
+    }
+    if (!held.lidOffset && !useAdaptive && !prop.pull && prop.def.id !== data.phone.id) {
       if (wrist && !remote && !prop.soft) {
         // A tracked hand seats the prop in its authored grip: the prop turns
         // and slides until the grip's wrist pose lands on the real wrist, so
@@ -750,7 +762,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     prop.held = false;
     emitGrip('release', held, { hands: 0, reason });
-    if (prop.pull) return true;
+    if (prop.pull || (laptop?.connected && prop === laptop.lid)) return true;
     const body = prop.body;
     if (throwObject) {
       sampleThrow(held);
@@ -800,7 +812,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
 
   function recover(prop) {
     if (!prop?.active || prop.held || prop.soft?.held) return;
-    for (const part of prop.soft?.parts ?? [prop]) resetPropPose(part);
+    const assembly = laptop?.connected && (prop === laptop.base || prop === laptop.lid);
+    const parts = assembly ? [laptop.base, laptop.lid] : prop.soft?.parts ?? [prop];
+    if (parts.some(part => part.held)) return;
+    for (const part of parts) resetPropPose(part);
   }
 
   function resetPropPose(prop) {
@@ -925,28 +940,81 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     return createGarment(spec, spec.bones.map(node), (from, to) => contacts.particle(from, to, excluded));
   });
 
-  function fracture(prop) {
-    const { point, normal, impact } = prop.willBreak;
-    const local = prop.body.vectorToLocalFrame(point);
-    const face = prop.body.vectorToLocalFrame(normal);
-    const angle = Math.atan2(local.z - face.z * .028, local.x - face.x * .028);
-    const band = Math.floor(((angle * 180 / Math.PI + 380) % 360) / 60);
-    const pattern = prop.def.fractures[(band + Number(impact > prop.def.breakSpeed * 1.65)) % prop.def.fractures.length];
-    for (const fragment of pattern) {
-      const object = node(fragment.id);
-      worldRoot.attach(object);
-      const body = bodyAt({ ...fragment, profileId: 'ceramic-shard' }, poseOf(object));
-      if (!body) continue;
-      object.visible = true;
-      const outward = body.position.vsub(prop.body.position.vadd(point)).unit();
-      body.velocity.copy(outward.scale(Math.min(impact * .46, 2.4)).vadd(normal.scale(.42)));
-      body.angularVelocity.copy(outward.cross(normal).scale(10));
-      fragments.push({ object, body });
+  function markCrockeryDamage(prop, point) {
+    const { body, object, def } = prop;
+    setPose(object, body.position, body.quaternion);
+    const [width, height, depth] = def.shapes[0].size;
+    const hit = body.pointToLocalFrame(v([point.x, point.y, point.z]));
+    const angle = Math.atan2(hit.z, hit.x);
+    const y = THREE.MathUtils.clamp(hit.y, -height * .29, height * .43);
+    const points = Array.from({ length: 5 }, (_, i) => {
+      const across = angle + i * .082;
+      return new THREE.Vector3(Math.cos(across) * width * .503, y - i * height * .073, Math.sin(across) * depth * .503);
+    });
+    const mark = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
+      new THREE.LineBasicMaterial({ color: body.material.name === 'glass' ? 0xccd7cf : 0x4b3430 }));
+    object.add(mark);
+  }
+
+  function fracture(prop, impact) {
+    const { body, object, def } = prop;
+    while (prop.held) release(prop.held, false, 'break');
+    setPose(object, body.position, body.quaternion);
+    const local = body.pointToLocalFrame(v([impact.point.x, impact.point.y, impact.point.z]));
+    if (def.fractures?.length) {
+      const angle = Math.atan2(local.z, local.x);
+      const band = Math.floor(((angle * 180 / Math.PI + 380) % 360) / 60);
+      const pattern = def.fractures[(band + Number(impact.normalSpeed > def.breakSpeed * 1.65)) % def.fractures.length];
+      for (const fragment of pattern) {
+        const piece = node(fragment.id);
+        if (!piece) continue;
+        piece.visible = true;
+        const offset = fragment.shapes[0].position;
+        spawnDebris(piece, fragment.shapes[0].size, 'ceramic-shard', body, impact, offset);
+      }
+    } else {
+      const glass = body.material.name === 'glass';
+      const count = prop.profile.modules.DamageProfile.fracturePieces || 4;
+      const [width, height, depth] = def.shapes[0].size;
+      const material = new THREE.MeshStandardMaterial({ color: glass ? 0x896a45 : 0xc7b498,
+        roughness: glass ? .29 : .78, side: THREE.DoubleSide });
+      for (let i = 0; i < count; i++) {
+        const angle = i * Math.PI * 2 / count;
+        const size = [width * .53, height * .55, depth * .21];
+        const geometry = new THREE.CylinderGeometry(size[0] * .45, size[0] * .6, size[1], 3).scale(1, 1, .32);
+        const piece = new THREE.Mesh(geometry, material);
+        piece.position.set(Math.cos(angle) * width * .3, (i % 2 - .5) * height * .5, Math.sin(angle) * depth * .3);
+        piece.rotation.y = -angle;
+        object.add(piece);
+        spawnDebris(piece, size, glass ? 'glass-shard' : 'ceramic-shard', body, impact);
+      }
     }
-    prop.object.visible = false;
-    prop.active = false;
-    world.removeBody(prop.body);
-    event('break', { impact, position: new THREE.Vector3().copy(prop.body.position) });
+    setPropActive(prop, false);
+    if (def.fractures?.length) {
+      event('break', { impact: impact.normalSpeed, position: new THREE.Vector3().copy(body.position) });
+    }
+  }
+
+  function spawnDebris(object, size, profileId, parentBody, impact, offset) {
+    const piece = object.getWorldPosition(new THREE.Vector3());
+    const outward = v(piece.toArray()).vsub(impact.point).unit();
+    const speed = Math.min(2.2, impact.normalSpeed * .37);
+    const velocity = parentBody.velocity.scale(.35).vadd(outward.scale(speed));
+    if (impact.normal) velocity.vadd(impact.normal.scale(.32), velocity);
+    velocity.y += .3;
+    const body = loose(object, size, profileId, velocity, null, offset);
+    body.angularVelocity.copy(outward.cross(new CANNON.Vec3(.3, .9, -.2)).scale(7));
+    // Debris still hits structure and intact props. Shared cut surfaces do not
+    // generate a chain of overlapping debris contacts.
+    body.collisionFilterGroup = 1 << 8;
+    body.collisionFilterMask = ~(1 << 8);
+    if (laptop?.connected && (parentBody === laptop.base.body || parentBody === laptop.lid.body)) {
+      laptop.base.body.collisionFilterMask &= ~(1 << 8);
+      laptop.lid.body.collisionFilterMask &= ~(1 << 8);
+    }
+    body.sleepTimeLimit = .55;
+    body.sleepSpeedLimit = .17;
+    fragments.at(-1).life = 10;
   }
 
   function loose(object, size, profileId, velocity, onImpact, offset = [0, 0, 0], sphere = false) {
@@ -1045,6 +1113,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   }
 
   function pressKey(mesh) {
+    if (laptop?.pressKey(mesh)) { event('key'); return true; }
     const key = mesh?.userData.key;
     if (!key || !mesh.userData.prop.active) return false;
     key.pressed = .115;
@@ -1055,6 +1124,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
 
   const keyPoint = new THREE.Vector3();
   function tapKeyboard(from, to) {
+    if (laptop?.tapKey(from, to)) { event('key'); return true; }
     const keyboard = keyboardProp;
     if (!keyboard?.active || keyboard.held) return false;
     const start = keyboard.object.worldToLocal(from.clone());
@@ -1157,6 +1227,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const body = prop.body;
       const drive = holdDriveOptions(prop.profile, body.mass, world.gravity, hands, held.age);
       const physicalDrive = cargo || physical || (held.partner && physicalHands.get(held.partner.id));
+      if (laptop?.connected && held.lidOffset) {
+        const anchorTarget = held.lidOffset.clone().applyQuaternion(held.orientation).add(physicalPoint(held));
+        laptop.drive(v(held.grip.anchor.toArray()), v(anchorTarget.toArray()), drive.maxForce);
+        continue;
+      }
       const effort = physicalDrive ? driveBody(body, target, ideal, drive) : 0;
       if (!physicalDrive) driveHeldBody(body, target, ideal, world.contacts,
         prop.profile?.modules.GrabProfile?.heavy ? 9 / body.mass : 5.5);
@@ -1248,19 +1323,15 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
 
     bendSoftItems();
     world.solver.iterations = carryingContainer ? 18 : 14;
+    laptop?.beforeStep(fixedStep);
     world.step(fixedStep);
+    breakables.flush();
+    laptop?.afterStep(fixedStep);
     for (const prop of props.values()) {
       if (!prop.active) continue;
-      if (prop.keyboardImpact || prop.willBreak) {
-        while (prop.held) release(prop.held, false);
-      }
       if (prop.keyboardImpact) {
+        while (prop.held) release(prop.held, false);
         splitKeyboard(prop);
-        continue;
-      }
-      if (prop.willBreak) {
-        setPose(prop.object, prop.body.position, prop.body.quaternion);
-        fracture(prop);
         continue;
       }
       const { position } = prop.body;
@@ -1275,7 +1346,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       station.containsPoint(tmpPos.set(prop.body.position.x, prop.body.position.y, prop.body.position.z)))) stationChoice = 0;
   }
 
-  function tick(delta) {
+  function tick(delta, mouth = null) {
     // Cap the backlog at three substeps; a long frame drops simulated time
     // instead of spending the next frames catching up.
     accumulated = Math.min(accumulated + Math.min(delta, .05), fixedStep * 3);
@@ -1297,7 +1368,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         part.onImpact(part.impact);
         world.removeBody(part.body);
         fragments.splice(i, 1);
-      } else if (part.body.position.y < -1.2) {
+      } else if (part.body.position.y < -1.2 || (part.life !== undefined && (part.life -= delta) <= 0)) {
         world.removeBody(part.body);
         part.object.removeFromParent();
         fragments.splice(i, 1);
@@ -1311,6 +1382,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (prop.active === false || prop.pull?.tray || prop.def?.id === data.door.handle) continue;
       setPose(prop.object, prop.body.position, prop.body.quaternion);
     }
+    liquids.tick(delta, mouth);
+    laptop?.tick(delta);
     if (lever && lever.object.parent === doorObject) {
       const angle = .33 * lever.pull.motion / lever.pull.def.Travel;
       const axis = new THREE.Vector3(0, 0, 1);

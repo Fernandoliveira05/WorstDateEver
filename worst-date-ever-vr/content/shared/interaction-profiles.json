@@ -868,7 +868,10 @@
       "liquid": {
         "enabled": true,
         "capacityL": 0.3,
-        "fillL": 0,
+        "fillL": 0.16,
+        "interior": [[-0.046, 0.040], [0.053, 0.044]],
+        "color": "#633b29",
+        "flowLps": 0.4,
         "liquid": "coffee",
         "drinkable": true,
         "pourable": true,
@@ -1147,7 +1150,12 @@
       "liquid": {
         "enabled": true,
         "capacityL": 0.12,
-        "fillL": 0.1,
+        "fillL": 0.10,
+        "interior": [[-0.039, 0.023], [0.033, 0.023], [0.046, 0.012], [0.056, 0.012]],
+        "color": "#a8c3a6",
+        "openingCover": "Tampa",
+        "shellOpacity": 0.47,
+        "flowLps": 0.14,
         "liquid": "alcohol",
         "drinkable": false,
         "pourable": true,
@@ -1533,8 +1541,8 @@
     "Notebook dobrável": {
       "source": {
         "kind": "code",
-        "file": "src/bedroom-props.js",
-        "builder": "addBedroomProps"
+        "file": "src/bedroom-laptop.js",
+        "builder": "addBedroomLaptop"
       },
       "name": "Notebook dobrável",
       "scene": "bedroom",
@@ -1549,7 +1557,60 @@
         "enabled": true,
         "gripType": "flat_edge",
         "hands": 2,
+        "twoHandMode": "optional",
         "assistRadiusM": 0.13,
+        "points": [
+          {
+            "zone_id": "left-edge",
+            "local_position_m": [
+              -0.154,
+              0,
+              0
+            ],
+            "local_normal": [
+              -1,
+              0,
+              0
+            ],
+            "local_tangent": [
+              0,
+              0,
+              1
+            ],
+            "finger_pose": "flat_edge",
+            "left_hand_allowed": true,
+            "right_hand_allowed": true,
+            "approach_half_angle_deg": 105,
+            "reach_m": 0.083,
+            "clearance_m": 0.026,
+            "two_hand_role": "either"
+          },
+          {
+            "zone_id": "right-edge",
+            "local_position_m": [
+              0.154,
+              0,
+              0
+            ],
+            "local_normal": [
+              1,
+              0,
+              0
+            ],
+            "local_tangent": [
+              0,
+              0,
+              1
+            ],
+            "finger_pose": "flat_edge",
+            "left_hand_allowed": true,
+            "right_hand_allowed": true,
+            "approach_half_angle_deg": 105,
+            "reach_m": 0.083,
+            "clearance_m": 0.026,
+            "two_hand_role": "either"
+          }
+        ],
         "throwScale": 0.96,
         "twoHandMode": "optional"
       },
@@ -1563,14 +1624,17 @@
         ],
         "limitsDeg": [
           0,
-          135
+          125
         ],
         "travelM": null,
         "latch": "friction",
         "handleId": "laptop-lid",
         "linkedId": "Notebook dobrável",
         "damping": 0.3,
-        "breakTorqueNm": 12
+        "friction": 0.46,
+        "softStopMargin": 0.017,
+        "breakForceN": 30,
+        "breakTorqueNm": 2.2
       },
       "damage": {
         "enabled": true,
@@ -1580,22 +1644,34 @@
           {
             "id": "screen",
             "type": "crack",
-            "threshold": 2.8
+            "threshold": 2.8,
+            "energyJ": 0.69,
+            "material": "glass",
+            "pieces": 12
           },
           {
             "id": "hinge",
             "type": "detach",
-            "threshold": 3.4
+            "threshold": 3.4,
+            "energyJ": 1.6,
+            "material": "metal",
+            "pieces": 0
           },
           {
             "id": "casing",
             "type": "crack",
-            "threshold": 3.8
+            "threshold": 3.8,
+            "energyJ": 4,
+            "material": "plastic",
+            "pieces": 5
           },
           {
             "id": "keyboard",
             "type": "fracture",
-            "threshold": 4.2
+            "threshold": 4.2,
+            "energyJ": 3.1,
+            "material": "plastic",
+            "pieces": 8
           }
         ],
         "fracturePieces": 6,
@@ -1608,6 +1684,56 @@
         "breakable",
         "desk"
       ]
+    },
+    "laptop-lid": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-laptop.js",
+        "builder": "addBedroomLaptop"
+      },
+      "name": "Tampa do notebook",
+      "scene": "bedroom",
+      "category": "laptop",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.29,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "twoHandMode": "never",
+        "assistRadiusM": 0.105,
+        "maxForceN": 38,
+        "points": [
+          {
+            "zone_id": "front-edge",
+            "local_position_m": [
+              0,
+              0,
+              -0.094
+            ],
+            "local_normal": [
+              0,
+              0,
+              -1
+            ],
+            "local_tangent": [
+              1,
+              0,
+              0
+            ],
+            "finger_pose": "pinch",
+            "left_hand_allowed": true,
+            "right_hand_allowed": true,
+            "approach_half_angle_deg": 105,
+            "reach_m": 0.083,
+            "clearance_m": 0.026,
+            "two_hand_role": "either"
+          }
+        ]
+      }
     },
     "wardrobe-box-plum": {
       "source": {
@@ -1784,6 +1910,9 @@
         "enabled": true,
         "capacityL": 0.5,
         "fillL": 0.45,
+        "interior": [[0.008, 0.035], [0.159, 0.032], [0.189, 0.021], [0.215, 0.019]],
+        "color": "#83bbcb",
+        "flowLps": 0.24,
         "liquid": "water",
         "drinkable": true,
         "pourable": true,

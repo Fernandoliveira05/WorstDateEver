@@ -66,3 +66,17 @@ test('the bedroom liquid runtime moves poured volume to an opening below the str
   assert.equal(bottle.liquid.fillL, 0);
   assert.ok(Math.abs(mug.liquid.fillL - .17) < 1e-6, mug.liquid.fillL);
 });
+
+test('the liquid shader cap spans the full horizontal cross section', async () => {
+  const THREE = await import('three');
+  const { createLiquidSurface } = await import('../src/interaction/liquid-shader.mjs');
+  const surface = createLiquidSurface(THREE, { ...cup, center: [0, 0, 0] });
+  const normal = new THREE.Vector3(0, 1, 0);
+  surface.update(new THREE.Vector3(), normal, normal, .05, 0);
+  const cap = surface.group.children[1].geometry;
+  assert.equal(cap.drawRange.count, (24 - 2) * 3);
+  assert.ok(cap.attributes.position.count >= cap.drawRange.count);
+  for (let i = 0; i < cap.drawRange.count; i++) {
+    assert.ok(Math.abs(cap.attributes.position.getY(i) - .05) < 1e-7);
+  }
+});

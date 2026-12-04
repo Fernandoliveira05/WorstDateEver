@@ -1987,7 +1987,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       menu.hover(menuHover ?? gaze);
     }
     applyPhoneGrip();
-    scenePhysics.tick(delta);
+    const eye = viewer();
+    const mouth = new THREE.Vector3(0, -.094, -.083).applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()))
+      .add(eye.getWorldPosition(new THREE.Vector3()));
+    scenePhysics.tick(delta, mouth);
     benchmark?.tick?.(scenePhysics, delta);
     scenery.tick(delta);
     const position = viewer().getWorldPosition(new THREE.Vector3());

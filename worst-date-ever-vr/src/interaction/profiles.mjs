@@ -286,6 +286,8 @@ function composeJoint(entry) {
     handleId: joint.handleId ?? null,
     linkedId: joint.linkedId ?? null,
     damping: Math.max(0, finiteNumber(joint.damping, .2)),
+    friction: Math.max(0, finiteNumber(joint.friction, 0)),
+    softStopMargin: Math.max(0, finiteNumber(joint.softStopMargin, 0)),
     breakForceN: Number.isFinite(Number(joint.breakForceN)) ? Number(joint.breakForceN) : null,
     breakTorqueNm: Number.isFinite(Number(joint.breakTorqueNm)) ? Number(joint.breakTorqueNm) : null
   };
@@ -300,6 +302,11 @@ function composeDamage(entry, material) {
       id: component.id ?? 'body',
       type: component.type ?? 'fracture',
       threshold: Math.max(0, finiteNumber(component.threshold, breakSpeed)),
+      energyJ: component.energyJ,
+      impulseNs: component.impulseNs,
+      minimumRatio: component.minimumRatio,
+      crackAt: component.crackAt,
+      material: component.material,
       pieces: Math.max(0, Math.trunc(finiteNumber(component.pieces, 0)))
     }))
     : [{ id: 'body', type: 'fracture', threshold: breakSpeed, pieces: 0 }];
@@ -342,7 +349,13 @@ function composeLiquid(entry) {
     drinkable: Boolean(liquid.drinkable),
     pourable: liquid.pourable !== false,
     surface: liquid.surface ?? 'gravity',
-    slosh: liquid.slosh !== false
+    slosh: liquid.slosh !== false,
+    interior: Array.isArray(liquid.interior) ? clone(liquid.interior) : null,
+    center: Array.isArray(liquid.center) ? clone(liquid.center) : [0, 0, 0],
+    color: liquid.color,
+    flowLps: liquid.flowLps,
+    openingCover: liquid.openingCover,
+    shellOpacity: liquid.shellOpacity
   };
 }
 
