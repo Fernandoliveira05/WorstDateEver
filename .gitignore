@@ -19,3 +19,4 @@ caddy_config/
 /worst-date-ever-first-date-speckit-patch.zip
 __pycache__/
 *.pyc
+references/
