@@ -518,9 +518,9 @@
         "builder": "createVenue"
       },
       "physics": {
-        "mass": 0,
-        "dynamic": false,
-        "kinematic": true,
+        "mass": 14,
+        "dynamic": true,
+        "kinematic": false,
         "collider": "box"
       },
       "grab": {
@@ -538,18 +538,19 @@
           0
         ],
         "limitsDeg": [
-          0,
-          105
+          -108,
+          5
         ],
         "damping": 0.22,
         "friction": 0.08,
         "spring": 0.06,
-        "latch": "none"
+        "latch": "knob"
       },
       "tags": [
         "door",
         "hinge",
-        "scripted-event"
+        "physical",
+        "qte-target"
       ]
     },
     "venue-door-handle": {
@@ -1339,9 +1340,9 @@
         "builder": "buildCorridorShell"
       },
       "physics": {
-        "mass": 0,
-        "dynamic": false,
-        "kinematic": true,
+        "mass": 18,
+        "dynamic": true,
+        "kinematic": false,
         "collider": "box"
       },
       "grab": {
@@ -1359,18 +1360,19 @@
           0
         ],
         "limitsDeg": [
-          0,
-          100
+          -100,
+          0
         ],
         "damping": 0.24,
         "friction": 0.1,
         "spring": 0.08,
-        "latch": "none"
+        "latch": "knob"
       },
       "tags": [
         "door",
         "hinge",
-        "locked"
+        "locked",
+        "physical"
       ]
     },
     "corridor-door-handle": {
@@ -4770,6 +4772,32 @@
     "venue-chair": {
       "extends": "venue-chair",
       "name": "Cadeira do venue"
+    },
+    "venue-chair-dynamic": {
+      "extends": "venue-chair",
+      "name": "Cadeira física do venue",
+      "physics": {
+        "mass": 7.5,
+        "dynamic": true,
+        "kinematic": false,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 2,
+        "assistRadiusM": 0.16,
+        "throwScale": 0.45,
+        "maxForceN": 600,
+        "maxTorqueNm": 80,
+        "twoHandMode": "required"
+      },
+      "tags": [
+        "chair",
+        "heavy",
+        "pushable",
+        "draggable"
+      ]
     },
     "venue-furniture-wood": {
       "extends": "venue-furniture-wood",

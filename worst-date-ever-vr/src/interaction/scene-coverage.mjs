@@ -47,7 +47,7 @@ export function sceneProfile(id, options) {
 export const SCENE_OBJECT_IDS = Object.freeze({
   venue: Object.freeze([
     'cup', 'plate', 'menu', 'venue-side-plate', 'venue-side-mug',
-    'venue-table', 'venue-chair', 'venue-furniture-wood', 'venue-structure',
+    'venue-table', 'venue-chair', 'venue-chair-dynamic', 'venue-furniture-wood', 'venue-structure',
     'venue-door', 'venue-door-handle', 'venue-candle', 'picnic-produce',
     'sushi-platter', 'sake-flask', 'shoyu-dish', 'sushi-nigiri', 'sushi-onigiri',
     'sushi-ramen', 'sake-cup', 'chopsticks', 'cake-slice', 'coffee-cup',
