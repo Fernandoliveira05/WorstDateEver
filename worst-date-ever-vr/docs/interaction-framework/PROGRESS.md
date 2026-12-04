@@ -836,3 +836,22 @@ mecanismos e cadeiras adicionados entre `eb999a1` e `7868577`.
 avisos de tamanho de chunk do Vite e compatibilidade entre as versões locais
 de npm e Node. No Quest ainda faltam a avaliação visual dos dedos encostados,
 a sensação dos mecanismos e a medição do mix, da oclusão e do custo por frame.
+
+## QA visual das pegas do quarto (2026-12-04)
+
+A bancada de Vite e Chromium renderiza as pegas dos props do jogo com a mão
+em primeira pessoa. Foram revisadas 216 vistas na matriz de 17 casos, com
+controle, tracking sintético, ambas as mãos e os estados da tampa. Os PNGs,
+metadados, defeitos ainda visíveis e critérios para Quest estão em
+[VISUAL_QA.md](VISUAL_QA.md).
+
+Foram ajustadas as zonas e orientações do pulso, com apoio por baixo de
+superfícies finas e a possibilidade de envolver o aro do cesto de cima.
+O puxador da porta do armário agora segue a folha e dirige a dobradiça na
+pega. Um teste com a geometria entregue do armário cobre aquisição,
+movimento e soltura. A revisão ainda encontrou problemas de oposição do
+polegar, encaixe dos dedos e interseções. As imagens registram cada caso.
+
+A verificação local executou 576 testes com êxito e gerou o build Vite.
+O build manteve o aviso de tamanho de chunk. A aprovação humana em Quest
+está pendente.
