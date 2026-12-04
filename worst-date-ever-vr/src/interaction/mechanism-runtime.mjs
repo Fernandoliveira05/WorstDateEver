@@ -144,6 +144,7 @@ export function createHingeMechanism(world, {
   const tangent = new CANNON.Vec3();
   const inertiaScratch = new CANNON.Vec3();
   const relativeAngular = new CANNON.Vec3();
+  const perpendicularLever = new CANNON.Vec3();
 
   function writePose() {
     if (detached) return;
@@ -173,6 +174,8 @@ export function createHingeMechanism(world, {
     let effectiveStiffness = DRIVE_STIFFNESS;
     let effectiveDamping = DRIVE_DAMPING;
     let effectiveTorque = torqueCap;
+    const axisRadius = frameAxis.cross(frameLever, perpendicularLever);
+    const inertia = inertiaAbout(body, frameAxis, inertiaScratch) + body.mass * axisRadius.lengthSquared();
     if (target != null) {
       holdValue = state.value;
     } else if (holdTorqueValue != null) {
@@ -185,7 +188,6 @@ export function createHingeMechanism(world, {
     }
     if (effectiveTarget != null) {
       const error = effectiveTarget - state.value;
-      const inertia = inertiaAbout(body, frameAxis, inertiaScratch);
       driveTorque = clamp(
         inertia * (effectiveStiffness * error - effectiveDamping * state.velocity),
         -effectiveTorque, effectiveTorque);
@@ -234,10 +236,11 @@ export function createHingeMechanism(world, {
       emitJoint(events, objectId, 'hinge', state, { latched, limitHit: result.limitHit });
     }
 
-    if (exceedsBreak(Math.abs(breakLoad), options.breakTorqueNm)) {
-      return { broken: true };
-    }
-    return { broken: false };
+    return {
+      broken: exceedsBreak(Math.abs(breakLoad), options.breakTorqueNm),
+      upperStopTorque: dt > 0 ? inertia * result.upperStopDelta / dt : 0,
+      upperStopSpeed: result.upperStopSpeed
+    };
   }
 
   return {

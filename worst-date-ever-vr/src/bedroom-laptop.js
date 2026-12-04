@@ -17,9 +17,7 @@ export const LAPTOP_LID_EDGE = [0, 0, -.094];
 // Lid center offset from the hinge pivot in the base frame at value 0 (closed).
 const LAPTOP_LID_LEVER = [0, 0, -LAPTOP_LID_PIVOT[2]];
 // Lever arm from the hinge pivot to the front edge (the grab point), in metres.
-const LAPTOP_LID_ARM = LAPTOP_LID_PIVOT[2] - LAPTOP_LID_EDGE[2];
 // Radians of overshoot past the end stop at which a yank reaches full torque.
-const OVERSHOOT_FULL = .25;
 
 const screenSize = [.262, .155];
 const keySize = [.018, .0035, .014];
@@ -153,6 +151,7 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
   let driveTarget = 0;
   let driveTorque = 0;
   let tearOffLoad = 0;
+  let stopSpeed = 0;
 
   function drive(localAnchor, target, maxForce) {
     if (hinge.detached) return;
@@ -165,31 +164,29 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
     driveTarget = projectOnArc([target.x, target.y, target.z],
       [pivot.x, pivot.y, pivot.z], [axis.x, axis.y, axis.z],
       [reference.x, reference.y, reference.z]);
-    driveTorque = Math.max(0, maxForce) * LAPTOP_LID_ARM;
+    const arm = new Vec3().copy(localAnchor).vsub(new Vec3(...LAPTOP_LID_PIVOT));
+    driveTorque = Math.max(0, maxForce) * Math.hypot(arm.y, arm.z);
     driven = true;
   }
 
   function beforeStep(dt) {
-    hinge.step(dt, { target: driven ? driveTarget : null, maxDriveTorque: driven ? driveTorque : null });
-    // The tear-off load is the hand forcing the lid past its end stop: the
-    // hand's torque, ramped by how far the target overshoots the limit. A
-    // gentle stop reads as resistance, a hard yank rips the lid off.
-    tearOffLoad = 0;
-    if (driven && !hinge.detached) {
-      const overshoot = Math.max(0, driveTarget - limitsRad[1], limitsRad[0] - driveTarget);
-      if (overshoot > .02) tearOffLoad = driveTorque * Math.min(1, overshoot / OVERSHOOT_FULL);
-    }
+    const result = hinge.step(dt, {
+      target: driven ? Math.max(limitsRad[0], driveTarget) : null,
+      maxDriveTorque: driven ? driveTorque : null
+    });
+    // The case carries closing pressure. The open stop loads the hinge by
+    // the angular momentum it actually has to arrest.
+    tearOffLoad = result.upperStopTorque ?? 0;
+    stopSpeed = result.upperStopSpeed ?? 0;
     driven = false;
   }
 
-  function afterStep(dt) {
-    if (!hinge.detached && tearOffLoad > 0) {
-      const limit = tearOffLoad / Math.max(breakTorqueNm, 1e-6);
-      if (limit > .64) {
-        const point = base.body.pointToWorldFrame(new Vec3(...LAPTOP_BASE_PIVOT));
-        damageLid('hinge', limit >= 1.35 ? 1 : (limit - .64) * dt * 7,
-          { point, normalSpeed: Math.abs(hinge.velocity) * (LAPTOP_LID_PIVOT[2] + LAPTOP_LID_SIZE[2] / 2) });
-      }
+  function afterStep() {
+    if (!hinge.detached && tearOffLoad >= breakTorqueNm) {
+      const point = base.body.pointToWorldFrame(new Vec3(...LAPTOP_BASE_PIVOT));
+      damageLid('hinge', 1, {
+        point, normalSpeed: stopSpeed * (LAPTOP_LID_PIVOT[2] + LAPTOP_LID_SIZE[2] / 2)
+      });
     }
     if (hinge.detached && lastJoint?.detached) return;
     const point = base.body.pointToWorldFrame(new Vec3(...LAPTOP_BASE_PIVOT));

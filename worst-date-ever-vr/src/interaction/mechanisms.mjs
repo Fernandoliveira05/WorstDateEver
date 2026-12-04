@@ -205,6 +205,8 @@ export function integrateMechanism(state, dt, options = {}) {
 
   let next = value + velocity * delta;
 
+  let upperStopDelta = 0;
+  let upperStopSpeed = 0;
   // Soft stop springs engage inside the margin before a limit and decelerate
   // the body; the hard clamp below is the final safety net.
   if (softStopStiffness > 0 && Number.isFinite(min)) {
@@ -221,7 +223,9 @@ export function integrateMechanism(state, dt, options = {}) {
     if (next > highEdge) {
       const depth = next - highEdge;
       const outward = velocity > 0;
-      velocity -= (softStopStiffness * depth + (outward ? softStopDamping * Math.abs(velocity) : 0)) * delta;
+      upperStopSpeed = Math.max(0, velocity);
+      upperStopDelta = (softStopStiffness * depth + (outward ? softStopDamping * Math.abs(velocity) : 0)) * delta;
+      velocity -= upperStopDelta;
       next = value + velocity * delta;
     }
   }
@@ -239,6 +243,8 @@ export function integrateMechanism(state, dt, options = {}) {
     }
   } else if (Number.isFinite(max) && next > max) {
     hitMax = limitHit = true;
+    upperStopSpeed = Math.max(upperStopSpeed, velocity);
+    upperStopDelta += velocity * (1 + restitution);
     if (restitution > 0) {
       velocity = -velocity * restitution;
       next = value + velocity * delta;
@@ -257,7 +263,7 @@ export function integrateMechanism(state, dt, options = {}) {
   state.velocity = velocity;
   state.lastValue = value;
   state.limitHit = limitHit;
-  return { value: next, velocity, limitHit, hitMin, hitMax, atLimit: next <= min + 1e-6 || next >= max - 1e-6 };
+  return { value: next, velocity, limitHit, hitMin, hitMax, upperStopDelta, upperStopSpeed, atLimit: next <= min + 1e-6 || next >= max - 1e-6 };
 }
 
 // --- Latch ------------------------------------------------------------------

@@ -78,7 +78,7 @@ test('the lid follows a lifted base, then tears off at the break torque', () => 
   assert.ok(lid.mass > 0);
 });
 
-test('the bedroom desktop grab path drives the laptop by its lid and keeps it tearable', async () => {
+async function bedroomLaptop() {
   const THREE = await import('three');
   const { addBedroomLaptop, LAPTOP_LID_ID } = await import('../src/bedroom-laptop.js');
   const { createBedroomPhysics } = await import('../src/bedroom-physics.js');
@@ -106,6 +106,11 @@ test('the bedroom desktop grab path drives the laptop by its lid and keeps it te
   assert.ok(physics.grab('mouse', edge, basis, lid, { remote: true,
     from: edge.clone().add(new THREE.Vector3(0, .12, -.18)) }));
   const pivot = edge.clone().add(new THREE.Vector3(0, 0, .185));
+  return { physics, edge, pivot, basis, joint, THREE };
+}
+
+test('the bedroom desktop grab path opens the laptop by its lid', async () => {
+  const { physics, pivot, basis, joint, THREE } = await bedroomLaptop();
   for (let i = 0; i < 150; i++) {
     const angle = Math.min(1.1, i * .01);
     physics.updateGrab('mouse', pivot.clone().add(new THREE.Vector3(0, Math.sin(angle) * .185, -Math.cos(angle) * .185)), basis);
@@ -116,4 +121,24 @@ test('the bedroom desktop grab path drives the laptop by its lid and keeps it te
   const last = joint.at(-1);
   assert.equal(last.kind, 'lid', 'the lid publishes the lid-specific joint kind');
   assert.ok(last.value > .8 && !last.detached, JSON.stringify(last));
+});
+
+test('slow pressure on the closed laptop leaves the hinge intact, but a yank past open can break it', async () => {
+  const { physics, edge, pivot, basis, joint, THREE } = await bedroomLaptop();
+  const broken = [];
+  physics.events.on('break', event => broken.push(event));
+  for (let i = 0; i < 120; i++) {
+    physics.updateGrab('mouse', edge.clone().add(new THREE.Vector3(0, -.024 * (i + 1) / 120, 0)), basis);
+    physics.tick(dt);
+  }
+  assert.equal(broken.some(event => event.component === 'hinge'), false);
+  assert.ok(!joint.at(-1).detached);
+  const drive = angle => {
+    physics.updateGrab('mouse', pivot.clone().add(new THREE.Vector3(0, Math.sin(angle) * .185, -Math.cos(angle) * .185)), basis);
+    physics.tick(dt);
+  };
+  for (let i = 0; i < 150; i++) drive(1.95 * i / 149);
+  for (let i = 0; i < 24; i++) drive(3.05);
+  assert.ok(broken.some(event => event.component === 'hinge'), JSON.stringify(joint.at(-1)));
+  assert.equal(joint.at(-1).detached, true);
 });

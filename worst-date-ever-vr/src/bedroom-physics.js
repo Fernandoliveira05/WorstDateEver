@@ -1423,7 +1423,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     laptop?.beforeStep(fixedStep);
     world.step(fixedStep);
     breakables.flush();
-    laptop?.afterStep(fixedStep);
+    laptop?.afterStep();
     for (const prop of props.values()) {
       if (!prop.active) continue;
       if (prop.keyboardImpact) {
