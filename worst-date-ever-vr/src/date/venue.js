@@ -45,7 +45,7 @@ import {
   applyScenePropProfile, applyStaticSceneProfiles, createSceneEvents, createSceneLiquids,
   createSceneProfileRuntime
 } from './scene-profile-runtime.js';
-import { profileIdForSceneObject } from '../interaction/scene-coverage.mjs';
+import { profileIdForSceneObject, sceneProfile } from '../interaction/scene-coverage.mjs';
 import { createInteractionEvents } from '../interaction/events.mjs';
 import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene-mechanisms.mjs';
 import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs';
