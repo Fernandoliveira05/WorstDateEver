@@ -40,3 +40,29 @@ test('slosh remains bounded and settles after an acceleration spike', () => {
   for (let i = 0; i < 120; i++) slosh.step([0, 0, 0], 1 / 60);
   assert.ok(Math.hypot(...slosh.slope) < .005);
 });
+
+test('the bedroom liquid runtime moves poured volume to an opening below the stream', async () => {
+  const THREE = await import('three');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const { createLiquidRuntime } = await import('../src/interaction/liquid-runtime.mjs');
+  const root = new THREE.Group();
+  function vessel(id, y, fillL) {
+    const object = new THREE.Group();
+    object.position.y = y;
+    root.add(object);
+    return { def: { id }, active: true, object,
+      body: { velocity: new THREE.Vector3(), material: { name: 'glass' } },
+      profile: { modules: { LiquidContainer: { ...cup, center: [0, 0, 0], fillL } } } };
+  }
+  const bottle = vessel('bottle', .32, .17);
+  const mug = vessel('mug', 0, 0);
+  bottle.object.rotation.x = Math.PI;
+  const events = createInteractionEvents();
+  const kinds = [];
+  events.on('liquid', ({ objectId, kind }) => { if (objectId === 'bottle') kinds.push(kind); });
+  const liquid = createLiquidRuntime(THREE, root, new Map([['bottle', bottle], ['mug', mug]]), events);
+  for (let i = 0; i < 160; i++) liquid.tick(1 / 120);
+  assert.ok(kinds.includes('pour') && kinds.includes('empty'));
+  assert.equal(bottle.liquid.fillL, 0);
+  assert.ok(Math.abs(mug.liquid.fillL - .17) < 1e-6, mug.liquid.fillL);
+});

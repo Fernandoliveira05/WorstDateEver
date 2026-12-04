@@ -101,9 +101,11 @@ export function rimOutlet([height, radius], normal) {
 
 export function liquidFlow(profile, volume, offset, normal, rim, { delta, up, mouthDistance = Infinity }) {
   const head = offset - dot(normal, rim);
-  if (!profile.pourable || head <= .0005 || volume <= 0 || delta <= 0) return null;
+  if (!profile.pourable || volume <= 0 || delta <= 0) return null;
+  const lastDrops = up < -.35 && head >= 0 && volume <= .003;
+  if (!lastDrops && head <= .0005) return null;
   const kind = profile.drinkable && up < .78 && mouthDistance <= .09 ? 'drink' : 'pour';
   const flow = (profile.flowLps ?? .32) * Math.sqrt(clamp(head / .025, 0, 4));
-  const amount = Math.min(volume, delta * flow);
+  const amount = lastDrops ? volume : Math.min(volume, delta * flow);
   return { kind, amount, rate: amount / delta };
 }

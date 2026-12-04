@@ -10,7 +10,7 @@ export function impactEnergy(mass, normalSpeed) {
 }
 
 /** An impact at the reference speed supplies one health unit by default. */
-export function impactDamage(component, { mass, otherMass, normalSpeed, impulse, brittleness = .5 }) {
+export function impactDamage(component, { mass, otherMass, normalSpeed, impulse = 0, brittleness = .5 }) {
   const energy = impactEnergy(effectiveMass(mass, otherMass), normalSpeed);
   const threshold = component.energyJ ?? impactEnergy(mass, component.threshold);
   const energyRatio = energy / Math.max(threshold, 1e-6);

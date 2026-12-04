@@ -6,10 +6,25 @@ export function createLiquidRuntime(THREE, root, props, events) {
   for (const prop of props.values()) {
     const profile = prop.profile?.modules.LiquidContainer;
     if (!profile?.interior?.length) continue;
+    if (profile.openingCover) {
+      const cover = prop.object.getObjectByName(profile.openingCover);
+      if (cover) cover.visible = false;
+    }
+    if (profile.shellOpacity !== undefined) prop.object.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      const clear = material => {
+        const copy = material.clone();
+        copy.transparent = true;
+        copy.opacity = profile.shellOpacity;
+        copy.depthWrite = false;
+        return copy;
+      };
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(clear) : clear(mesh.material);
+    });
     const surface = createLiquidSurface(THREE, profile);
     prop.object.add(surface.group);
     const model = createLiquidVolume(profile);
-    const state = { fillL: profile.fillL, type: profile.liquid };
+    const state = { fillL: profile.fillL };
     prop.liquid = state;
     vessels.push({ prop, profile, surface, model, state, slosh: createSlosh(),
       normal: new THREE.Vector3(), lastNormal: new THREE.Vector3(),
@@ -20,6 +35,7 @@ export function createLiquidRuntime(THREE, root, props, events) {
 
   const geometry = new THREE.IcosahedronGeometry(.0027, 0);
   const drops = [];
+  const materials = new Map();
   const offset = new THREE.Vector3(), outlet = new THREE.Vector3(), worldNormal = new THREE.Vector3();
   const inverse = new THREE.Quaternion(), previous = new THREE.Vector3(), relative = new THREE.Vector3();
   const to = new THREE.Vector3();
@@ -32,7 +48,9 @@ export function createLiquidRuntime(THREE, root, props, events) {
 
   function makeDrop(vessel, point, amount) {
     if (drops.length >= 48) return;
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: vessel.profile.color ?? 0x91ccdf }));
+    const color = vessel.profile.color ?? 0x91ccdf;
+    if (!materials.has(color)) materials.set(color, new THREE.MeshBasicMaterial({ color }));
+    const mesh = new THREE.Mesh(geometry, materials.get(color));
     mesh.scale.set(.7, 2, .7);
     mesh.position.copy(root.worldToLocal(point.clone()));
     root.add(mesh);
@@ -157,7 +175,6 @@ export function createLiquidRuntime(THREE, root, props, events) {
         drop.age += dt;
         if (!capture(drop) && drop.age <= .55 && drop.position.y > 0) continue;
         drop.mesh.removeFromParent();
-        drop.mesh.material.dispose();
         drops.splice(i, 1);
       }
     }
