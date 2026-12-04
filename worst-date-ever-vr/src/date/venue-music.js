@@ -48,6 +48,7 @@ export function createVenueMusic(venueId, {
 } = {}) {
   const song = songFor(venueId);
   let context, master, compressor, delay, feedback, ambientGain, noise, fileGain;
+  let feelFilter, feelLevel = 1;
   let emitter = null, emitterPosition = position;
   const emitterMode = spatial ?? (layer === 'diegetic' && (position || anchor) ? 'emitter' : 'head');
   let running = false, nextStep = 0, nextTime = 0, step = 0, ambientTimer = 0;
@@ -92,10 +93,19 @@ export function createVenueMusic(venueId, {
       });
     }
     const bus = layerBus(context, layer) ?? context.destination;
+    // The horror director can darken/duck the whole song without cutting it;
+    // the filter is transparent (18 kHz, unity) until setFeeling() is called.
+    feelFilter = context.createBiquadFilter();
+    feelFilter.type = 'lowpass';
+    feelFilter.frequency.value = 18000;
     if (emitter) {
-      compressor.connect(emitter.panner);
+      compressor.connect(feelFilter);
+      feelFilter.connect(emitter.panner);
       emitter.panner.connect(bus);
-    } else compressor.connect(bus);
+    } else {
+      compressor.connect(feelFilter);
+      feelFilter.connect(bus);
+    }
     master.connect(delay);
     noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
     const data = noise.getChannelData(0);
@@ -203,7 +213,7 @@ export function createVenueMusic(venueId, {
 
   function applyLevel(immediate = false) {
     if (!context || !master) return;
-    const target = levelTarget();
+    const target = levelTarget() * feelLevel;
     if (immediate) {
       master.gain.setTargetAtTime(Math.max(.0001, target), context.currentTime, .16);
     } else master.gain.setTargetAtTime(target, context.currentTime, .16);
@@ -326,10 +336,28 @@ export function createVenueMusic(venueId, {
       if (emitter && position) emitter.setPosition(position);
       return this;
     },
+    /**
+     * Scene feeling from the HorrorAudioDirector: `cutoff` darkens the song
+     * as tension rises, `level` ducks it under stingers/voices. Both ramp
+     * slowly so the music never cuts on a state change.
+     */
+    setFeeling({ cutoff = 18000, level = 1 } = {}) {
+      feelLevel = clamp(Number(level) || 0, 0, 1);
+      if (context && feelFilter) {
+        feelFilter.frequency.setTargetAtTime(
+          clamp(Number(cutoff) || 18000, 350, 18000), context.currentTime, .35);
+        applyLevel();
+      }
+      return this;
+    },
+    get feeling() {
+      return { cutoff: feelFilter?.frequency?.value ?? 18000, level: feelLevel };
+    },
     dispose() {
       this.stop();
       emitter?.disconnect();
       emitter = null;
+      try { feelFilter?.disconnect(); } catch { /* noop */ }
       try { fileGain?.disconnect(); } catch { /* noop */ }
       if (context) void context.close().catch(() => {});
       context = undefined;

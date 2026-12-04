@@ -155,3 +155,137 @@ com seis blocos independentes.
 - Agente C pode assinar `scenePhysics.events`. O contrato está em
   [INTERACTION_EVENTS.md](INTERACTION_EVENTS.md). `slap` e `hand-impact`
   representam o mesmo contato físico que já emitiu `impact`.
+
+## Agente C — áudio físico e horror (2026-12-04)
+
+**Objetivo:** fechar C1–C6 sobre o catálogo `audio-design.json` existente: impacto por
+material/objeto, loops contínuos, oclusão/reverb, diretor de horror e assinatura no
+barramento do Agente A. Nenhum segundo catálogo/sistema de áudio foi criado.
+
+### O que foi feito
+
+- **Matriz de material 8×8** em `physicsAudio.matrix`, com 29 personagens acústicos
+  (`bodyHz`, `brightness`, `decay`, `gain`, `noise`) e simetria verificada por teste.
+  `physicsAudio.objects` adiciona overrides por objeto (massa, tamanho, ressonância,
+  `lowFrequency`, quebra, conteúdo) para monitor, cadeira, relógio, notebook, cesto,
+  garrafa, caixa, fones e luminária.
+- **Resolvedor de impacto** (`physics-audio.mjs`): energia por impulso ou
+  `½ m_eff v_n²`, soft/medium/hard em crossfade equal-power, limiar mínimo, repouso,
+  agrupamento de contato, cooldown por corpo, limite de vozes, scatterer sem repetição,
+  variação ±cents/±dB, cue por objeto → material → default, quebra por material com
+  `breakStyle`, camada de conteúdo (líquido/itens).
+- **Sons contínuos** (`continuous-audio.mjs`): scrape, rolling, hinge (lento sutil vs.
+  rápido alto + batente), slider, knob (detente + latch), lid (rangido + baque),
+  cloth e liquid (slosh/pour/drink/empty). Mixer start/modulate/stop com
+  `setTargetAtTime`, limite de vozes e liberação sem loop órfão.
+- **Oclusão/reverb** (`occlusion.mjs`): transmissão por material, porta aberta/fechada
+  (mínimo 6 dB e perda de agudos), absorção do ar, suavização 0,1/0,3 s, RT60 Sabine,
+  IR por sala, crossfade equal-power e `doorOcclusion` para o par de salas.
+- **HorrorAudioDirector** (`horror-director.mjs` + `createHorrorScore` em
+  `audio-runtime.mjs`): tensão, ameaça, perigo, isolamento, escuridão, fase e sala;
+  camadas room tone → drone → dissonância → stinger; transições no próximo compasso;
+  silêncio de 3–7 s; eventos ambientais com cooldown e direção relativa à cabeça;
+  audio tell antes do susto; jumpscare localizado + hit musical no compasso; cooldown
+  de 26 s, recuperação de 18 s, intensidade e modo acessível.
+- **Barramento** (`interaction-audio-bus.mjs`): assina `events.mjs` (`on()` que devolve
+  cancelamento) e também `off(type, listener)`; normaliza o payload documentado em
+  `INTERACTION_EVENTS.md` (`bodyA/bodyB`, `materials`, `impulse`, `point`, `body`,
+  `profile`, `velocity`), incluindo `hand-impact`, `catch` e `strain`.
+- **Glue Web Audio** (`audio-runtime.mjs`): panners HRTF, filtros/ganho de oclusão por
+  voz, ConvolverNode gerado por sala, síntese de impacto/loops/ambiência/stinger e
+  `setTargetAtTime` em todos os parâmetros contínuos.
+- **Trilha por sentimento** (`src/date/venue-music.js`): novo `setFeeling({cutoff,level})`
+  para o diretor escurecer/abaixar a trilha sem cortar; o instalador mapeia
+  calm/uneasy/tense/panic/recovery para cortes de 16 kHz a 3,8 kHz.
+- **Instalador** (`audio-wiring.mjs`): `installInteractionAudio({events, context, design,
+  listener, room, doorOpen, venueMusic, bedroomAudio})` + `update(dt, state)`.
+
+### Referências adotadas (arquivo → ideia)
+
+- `references/steam-audio/core/src/core/direct_effect.cpp` → separação de ganho e EQ
+  (`calculateGainAndEQ`), oclusão + transmissão, normalização para não atenuar duas vezes.
+- `references/steam-audio/core/src/core/api_direct_effect.*` e `hrtf.cpp`/`api_hrtf.*` →
+  efeito direto por fonte e `PannerNode` HRTF.
+- `references/godot-xr-tools/.../audio/pickable_audio.gd` e `pickable_audio_type.gd` →
+  grab/drop/hit por velocidade e por “tipo” (nosso `objects.<id>` + fallback de material).
+- `docs/interaction-framework/research/liquid-and-audio.md` §3–4 → 0,1/0,3 s,
+  `20000*exp(-d/40)`, Sabine/IR por sala, scatterer, crossfade equal-power, transições
+  no compasso.
+- `docs/interaction-framework/research/alyx-commentary.md` (`a3_02_physics_sounds`,
+  `a3_07_sounds`, `a4_01_anim_interactables`, `a3_02_liquid_bottles`, `a1_01_music`,
+  `a3_06_soundscapes`, `a4_04_strider_sounds`, `a3_03_reviver_foreshadowing`) → conjuntos
+  por objeto, tamanho/peso, camadas de conteúdo, mecanismos analógicos, líquido por
+  agitação/fill, música como estado, oclusão por porta, tells e silêncio.
+- `REFERENCE_GUIDE.md` §4.1–4.4 → matriz, contínuos, oclusão/reverb e AudioDirector.
+
+### Arquivos criados/alterados
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `content/shared/audio-design.json` | matriz/personagens, `physicsAudio`, cues de scrape em todos os materiais, 9 objetos com som próprio, 6 eventos de horror, `breaks`, `continuous`, `occlusion`, `rooms`, `director` |
+| `src/audio-design.mjs` | presets `physics-impact`, `physics-continuous`, `continuous`, `horror-*` |
+| `src/date/venue-music.js` | `setFeeling()` (lowpass + duck da trilha) |
+| `src/interaction/physics-audio.mjs` | resolvedor puro de impacto |
+| `src/interaction/continuous-audio.mjs` | mapeamentos e mixer de loops |
+| `src/interaction/occlusion.mjs` | oclusão, transmissão, ar, reverb |
+| `src/interaction/horror-director.mjs` | diretor de tensão/susto |
+| `src/interaction/interaction-audio-bus.mjs` | assinante do barramento do Agente A |
+| `src/interaction/audio-runtime.mjs` | grafo Web Audio (impacto/loops/ocultação/reverb/score) |
+| `src/interaction/audio-wiring.mjs` | instalador para o `main.js` |
+| `tests/physics-audio.test.mjs` | 12 testes |
+| `tests/continuous-audio.test.mjs` | 12 testes |
+| `tests/occlusion.test.mjs` | 9 testes |
+| `tests/horror-director.test.mjs` | 10 testes |
+| `tests/interaction-audio-bus.test.mjs` | 9 testes |
+| `docs/interaction-framework/MATERIAL_AUDIO_MATRIX.md` | documentação técnica da matriz |
+| `docs/interaction-framework/HORROR_AUDIO_DESIGN.md` | documentação do diretor e integração |
+
+### Verificação
+
+```bash
+node --test tests/physics-audio.test.mjs tests/continuous-audio.test.mjs \
+  tests/occlusion.test.mjs tests/horror-director.test.mjs \
+  tests/interaction-audio-bus.test.mjs     # 52/52
+npm test                                    # 506/506
+npm run build                               # passa; 144 módulos, aviso de chunk >500 kB
+```
+
+Os testes cobrem limiares, repouso, agrupamento, cooldown, limite de vozes, scatterer sem
+repetição, mapeamento de parâmetros, suavização, crossfade, porta aberta/fechada (≥6 dB),
+RT60/IR, progressão de tensão, transição no compasso, silêncio, cooldown de evento, tell,
+cooldown de susto, recuperação e acessibilidade. O preset `continuous` foi adicionado para
+corrigir a regressão que o Agente A tinha visto nos presets de scrape.
+
+### O que o orquestrador precisa ligar
+
+1. **Chamar o instalador** em `src/main.js` (o arquivo é compartilhado com o Agente A; a
+   edição não foi feita aqui de propósito). O bloco exato está em
+   `HORROR_AUDIO_DESIGN.md` §10 e no cabeçalho de `audio-wiring.mjs`.
+2. **Passar `scenePhysics.events`** (ou o barramento que o Agente A expõe) e
+   `sound.context`; o instalador assina `impact`, `grab`, `release`, `throw`, `slap`,
+   `strain`, `drop`, `catch`, `hand-impact`, `joint`, `damage`, `break` e `liquid`.
+3. **Chamar `horror.update(dt, state)`** uma vez por frame, com `threatProximity`,
+   `environmentalDanger`, `playerIsolation`, `darkness`, `narrativePhase` e
+   `timeSinceLastScare`. O corredor/monstro só precisa publicar esses números.
+4. **Avisar a sala e a porta**: `horror.setRoom('corridor')` ao atravessar e
+   `horror.setDoorOpen(0..1)` quando a porta mudar. Sem isso a oclusão por porta não
+   acompanha o estado físico.
+5. **Trilha de venue**: guardar o objeto retornado por `createVenueMusic()` e passá-lo como
+   `venueMusic`; o diretor chama `setFeeling`. O quarto pode passar `bedroomAudio: sound`
+   para um eventual `setTension(plan)`.
+
+### O que não foi validado / riscos
+
+- Nada foi ouvido em headset: teste cego de material (AT-17), envelope de scrape (AT-18),
+  6 dB reais da porta (AT-19), conforto do jumpscare e loop da trilha (AT-20) e orçamento
+  de 10 min (AT-21) continuam pendentes.
+- `audio-wiring.mjs` não está importado pelo `main.js` enquanto o Agente A edita o arquivo;
+  até a chamada existir, o jogo continua com o áudio antigo, sem regressão.
+- A oclusão por voz é aplicada no impacto/loop no momento em que ele nasce; loops longos
+  já iniciados usam `setOcclusion(key)` para acompanhar a porta. O wiring liga a chave
+  `cross-room`, mas o Agente A ainda precisa informar a sala de cada fonte contínua para
+  oclusão por objeto individual.
+- O ConvolverNode é gerado por sala ao entrar; a primeira troca pode custar alguns ms.
+  Medir em Quest antes de aumentar `durationS`/`rt60`.
+- O volume final ainda precisa de mixagem no headset; os ganhos do resolvedor são
+  normalizados por energia, não por LUFS.
