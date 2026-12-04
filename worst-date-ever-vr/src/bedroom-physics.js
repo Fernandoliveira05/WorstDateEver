@@ -133,6 +133,15 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   // How long each dynamic body has been at rest by surface speed (see
   // settleSleep).
   const settleAge = new Map();
+  // Props whose visual is fully driven by their rigid body: while asleep their
+  // subtree is frozen (matrixAutoUpdate=false) so three.js stops recomposing
+  // the matrices every frame. The keyboard and the soft garments animate their
+  // own keys/bones, so they are never frozen.
+  const frozenSubtrees = new Set();
+  // Three objects whose matrixWorld changed this tick. The prop batcher
+  // re-syncs only these (see bedroom-prop-batching.mjs) instead of every one
+  // of its ~1000 instances on every frame.
+  const movedObjects = new Set();
   let accumulated = 0;
 
   function material({ friction, bounce }) {
@@ -665,6 +674,14 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     object.updateMatrixWorld(true);
   }
 
+  // Freeze/unfreeze the local matrices of a whole subtree. A frozen object
+  // keeps its matrixWorld; only its matrixAutoUpdate flag changes, so the
+  // renderer skips the per-frame compose and multiply for the entire subtree.
+  function setSubtreeAutoUpdate(object, enabled) {
+    object.matrixAutoUpdate = enabled;
+    for (const child of object.children) setSubtreeAutoUpdate(child, enabled);
+  }
+
   function triggerPull(prop) {
     if (prop.pull.def.cord) event('fan');
   }
@@ -1063,6 +1080,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       body.updateMassProperties();
     }
     body.wakeUp();
+    if (frozenSubtrees.has(prop)) { setSubtreeAutoUpdate(prop.object, true); frozenSubtrees.delete(prop); }
     setPose(prop.object, body.position, body.quaternion);
   }
 
@@ -1858,6 +1876,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   }
 
   function tick(delta, mouth = null) {
+    movedObjects.clear();
     // Cap the backlog at MAX_SUBSTEPS; only a frame slower than 30 fps drops
     // simulated time instead of spending the next frames catching up.
     accumulated += Math.min(delta, .05);
@@ -1867,6 +1886,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     // frame never cascades into slower catch-up frames.
     accumulated = Math.min(accumulated, fixedStep);
     setPose(doorObject, doorBody.position, doorBody.quaternion);
+    movedObjects.add(doorObject);
     function syncHandle({ object, body }) {
       body.position.copy(object.getWorldPosition(tmpPos));
       body.quaternion.copy(object.getWorldQuaternion(tmpRot));
@@ -1874,10 +1894,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     for (const { object, body, handle } of wardrobeMechanisms) {
       setPose(object, body.position, body.quaternion);
+      movedObjects.add(object);
       if (handle) syncHandle(handle);
     }
     for (const tray of trays.values()) {
       setPose(tray.object, tray.body.position, tray.body.quaternion);
+      movedObjects.add(tray.object);
       if (tray.handle) syncHandle(tray.handle);
     }
     for (let i = fragments.length - 1; i >= 0; i--) {
@@ -1892,13 +1914,26 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         fragments.splice(i, 1);
       }
     }
-    if (keyboardProp?.active) for (const key of keyboardProp.keyboard) {
-      key.pressed = Math.max(0, key.pressed - delta);
-      key.mesh.position.y = key.height - key.pressed / .115 * .005;
+    if (keyboardProp?.active) {
+      for (const key of keyboardProp.keyboard) {
+        key.pressed = Math.max(0, key.pressed - delta);
+        key.mesh.position.y = key.height - key.pressed / .115 * .005;
+      }
+      movedObjects.add(keyboardProp.object);
     }
     for (const prop of [...props.values(), ...fragments]) {
       if (prop.active === false || prop.pull?.tray || prop.def?.id === data.door.handle) continue;
-      setPose(prop.object, prop.body.position, prop.body.quaternion);
+      const awake = Boolean(prop.held) || prop.body.sleepState !== types.SLEEPING;
+      if (awake) {
+        if (frozenSubtrees.has(prop)) { setSubtreeAutoUpdate(prop.object, true); frozenSubtrees.delete(prop); }
+        setPose(prop.object, prop.body.position, prop.body.quaternion);
+        movedObjects.add(prop.object);
+      } else if (!prop.keyboard && !prop.soft && !frozenSubtrees.has(prop)) {
+        // A resting prop never moves on its own; freeze its matrices until the
+        // body wakes. The keyboard and garments animate their own parts.
+        setSubtreeAutoUpdate(prop.object, false);
+        frozenSubtrees.add(prop);
+      }
     }
     liquids.tick(delta, mouth);
     laptop?.tick(delta);
@@ -1909,6 +1944,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       lever.body.position.copy(v(lever.object.getWorldPosition(tmpPos).toArray()));
       lever.body.quaternion.copy(q(lever.object.getWorldQuaternion(tmpRot).toArray()));
       lever.body.aabbNeedsUpdate = true;
+      movedObjects.add(lever.object);
       // Publish the knob twist for Agent C's latch/creak audio.
       if (Math.abs(angle - lastKnobAngle) > 1e-4) {
         events.emit('joint', jointEvent(data.door.handle, 'knob', {
@@ -2033,5 +2069,5 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
   });
 
-  return { world, events, physicalHands, catchTarget, props, trays, fragments, hand, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms };
+  return { world, events, physicalHands, catchTarget, props, trays, fragments, hand, movedObjects, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms };
 }
