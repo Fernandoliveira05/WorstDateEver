@@ -20,7 +20,7 @@ FMOD) are summarized in `docs/interaction-framework/research/*.md`. Read the one
 | MinimalHandPhysics | `REF/MinimalHandPhysics/Assets/MinimalHandPhysics/Scripts/{ProxyHand.cs,SlaveBone.cs}` | Minimal velocity-driven physical hand following a proxy |
 | VRPhysicsHands | `REF/VRPhysicsHands/Scripts/{HandEmulator.cs,OculusTouchInput.cs,HandBoneValues.cs}` | Finger curl from controller input, physics hand bones |
 | adaptive-hands | `REF/adaptive-hands/Packages/com.jeremiah-stevens.adaptive-hands/Runtime/Scripts/{FollowHand.cs,RiggedHand.cs}`, `REF/adaptive-hands/Assets/VRTemplateAssets/Scripts/XRKnob.cs` | Fingers stopping on contact (adaptive pose), knob rotation driven by hand twist |
-| Research notes | `research/physics-joints-xr.md`, `research/alyx-commentary.md` | PhysX stacking/mass-ratio/solver rules, XR grab attach & throw smoothing, Alyx hand/grab design decisions |
+| Research notes | `research/physics-joints-xr.md`, `research/physx-best-practices.md` (kinematic vs dynamic hand, mass ratio < 10, breakable joints, drives), `research/alyx-commentary.md` | PhysX stacking/mass-ratio/solver rules, XR grab attach & throw smoothing, Alyx hand/grab design decisions |
 
 ## Agent B: mechanisms, doors, drawers, wardrobe, laptop, breakables, liquids
 
