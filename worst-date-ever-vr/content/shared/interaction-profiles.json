@@ -2194,6 +2194,9 @@
         "color": "#a8c3a6",
         "openingCover": "Tampa",
         "shellOpacity": 0.47,
+        "shellMaterials": [
+          "Paint-6E4021"
+        ],
         "flowLps": 0.14,
         "liquid": "alcohol",
         "drinkable": false,
@@ -2567,7 +2570,11 @@
         "drinkable": false,
         "pourable": false,
         "surface": "gravity",
-        "slosh": true
+        "slosh": true,
+        "shellOpacity": 0.4,
+        "shellMaterials": [
+          "Lava_Glass"
+        ]
       },
       "tags": [
         "lamp",
@@ -2980,19 +2987,19 @@
         "interior": [
           [
             0.008,
-            0.035
+            0.0345
           ],
           [
             0.159,
-            0.032
+            0.0315
           ],
           [
             0.189,
-            0.021
+            0.0185
           ],
           [
             0.215,
-            0.019
+            0.0185
           ]
         ],
         "color": "#83bbcb",
@@ -3001,7 +3008,11 @@
         "drinkable": true,
         "pourable": true,
         "surface": "gravity",
-        "slosh": true
+        "slosh": true,
+        "shellOpacity": 0.34,
+        "shellMaterials": [
+          "Bottle_Glass"
+        ]
       },
       "tags": [
         "bottle",
@@ -5475,20 +5486,32 @@
         "slosh": true,
         "interior": [
           [
-            -0.07,
-            0.01
+            -0.01,
+            0.014
           ],
           [
-            0.03,
-            0.028
+            0.01,
+            0.016
           ],
           [
-            0.085,
+            0.043,
+            0.037
+          ],
+          [
+            0.07,
+            0.041
+          ],
+          [
+            0.09,
             0.04
           ]
         ],
         "color": "#7a1f33",
-        "flowLps": 0.3
+        "flowLps": 0.3,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "glass"
+        ]
       }
     },
     "water-glass": {
@@ -5539,16 +5562,20 @@
         "slosh": true,
         "interior": [
           [
-            -0.045,
-            0.032
+            -0.066,
+            0.035
           ],
           [
-            0.05,
-            0.038
+            0.068,
+            0.0395
           ]
         ],
         "color": "#9fd6e6",
-        "flowLps": 0.35
+        "flowLps": 0.35,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "glass"
+        ]
       }
     },
     "bar-bottle": {
@@ -5616,7 +5643,11 @@
           ]
         ],
         "color": "#b67b2d",
-        "flowLps": 0.2
+        "flowLps": 0.2,
+        "shellOpacity": 0.55,
+        "shellMaterials": [
+          "DarkGreen"
+        ]
       }
     },
     "sushi-board": {
@@ -5814,16 +5845,20 @@
         "slosh": true,
         "interior": [
           [
-            -0.029,
-            0.024
+            -0.032,
+            0.03
           ],
           [
-            0.033,
-            0.03
+            0.032,
+            0.0305
           ]
         ],
         "color": "#9fd6e6",
-        "flowLps": 0.35
+        "flowLps": 0.35,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "SushiGlazed"
+        ]
       }
     },
     "boteco-floor": {
@@ -6102,16 +6137,20 @@
         "slosh": true,
         "interior": [
           [
-            -0.105,
-            0.052
+            -0.077,
+            0.04
           ],
           [
-            0.08,
-            0.06
+            0.077,
+            0.045
           ]
         ],
         "color": "#b67b2d",
-        "flowLps": 0.32
+        "flowLps": 0.32,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "glass"
+        ]
       }
     },
     "petiscos-bowl": {
@@ -6208,16 +6247,20 @@
         "slosh": true,
         "interior": [
           [
-            -0.08,
-            0.022
+            -0.06,
+            0.021
           ],
           [
             0.06,
-            0.025
+            0.022
           ]
         ],
         "color": "#b32712",
-        "flowLps": 0.1
+        "flowLps": 0.1,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "cream"
+        ]
       }
     },
     "bistro-mustard": {
@@ -6352,20 +6395,29 @@
         "slosh": true,
         "interior": [
           [
-            -0.06,
-            0.05
+            -0.19,
+            0.019
           ],
           [
-            0.1,
-            0.04
+            -0.086,
+            0.022
           ],
           [
-            0.12,
-            0.025
+            0.033,
+            0.014
+          ],
+          [
+            0.11,
+            0.004
           ]
         ],
         "color": "#9fd6e6",
-        "flowLps": 0.18
+        "flowLps": 0.18,
+        "shellOpacity": 0.35,
+        "shellMaterials": [
+          "SushiRoom",
+          "glass"
+        ]
       }
     },
     "cantina-bread-basket": {
@@ -8012,23 +8064,31 @@
         "interior": [
           [
             -0.13,
-            0.035
+            0.033
           ],
           [
-            0.05,
-            0.045
-          ],
-          [
-            0.14,
+            -0.09,
             0.034
           ],
           [
-            0.152,
+            0.02,
+            0.022
+          ],
+          [
+            0.06,
+            0.017
+          ],
+          [
+            0.15,
             0.014
           ]
         ],
         "color": "#d97a6a",
-        "flowLps": 0.25
+        "flowLps": 0.25,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "ParkPalette"
+        ]
       },
       "tags": [
         "bottle",
@@ -8064,7 +8124,11 @@
           ]
         ],
         "color": "#d97a6a",
-        "flowLps": 0.3
+        "flowLps": 0.3,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "ParkPalette"
+        ]
       },
       "tags": [
         "glass",
@@ -8100,7 +8164,11 @@
           ]
         ],
         "color": "#d97a6a",
-        "flowLps": 0.3
+        "flowLps": 0.3,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "ParkPalette"
+        ]
       },
       "tags": [
         "glass",

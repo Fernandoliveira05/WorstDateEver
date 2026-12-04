@@ -17,15 +17,22 @@ export function createLiquidRuntime(THREE, root, props, events) {
     const shellNames = profile.shellMaterials ?? null;
     if (profile.shellOpacity !== undefined) prop.object.traverse(mesh => {
       if (!mesh.isMesh) return;
+      let shell = false;
       const clear = material => {
         if (shellNames && !shellNames.includes(material.name)) return material;
+        shell = true;
         const copy = material.clone();
         copy.transparent = true;
         copy.opacity = profile.shellOpacity;
+        // The opaque liquid (renderOrder 1) writes depth first; the shell
+        // blends afterwards without occluding the fill behind it.
         copy.depthWrite = false;
+        copy.renderOrder = 2;
         return copy;
       };
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(clear) : clear(mesh.material);
+      // three sorts objects by Object3D.renderOrder, not by material.renderOrder.
+      if (shell) mesh.renderOrder = 2;
     });
     const surface = createLiquidSurface(THREE, profile);
     prop.object.add(surface.group);

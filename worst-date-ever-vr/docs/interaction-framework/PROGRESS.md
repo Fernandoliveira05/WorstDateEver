@@ -1637,3 +1637,22 @@ ficam em 0. Os estouros do quarto (draw calls, skinned, luzes) não mudaram.
 `npm test` 677/677, `npm run build`, `npm run qa:game` 8/8, auditoria de
 animação sem FAIL (31 linhas, 4 venues + pedestres), comparações de luz com os
 alvos em `docs/evidence/asset-swap/lighting/`.
+
+## Líquido visível em garrafas transparentes
+
+O quarto e os recipientes que ficaram fora da rodada dos venues agora também
+mostram o líquido simulado. `desk-water-bottle` (plástico claro, 0,34),
+`wde_137` (0,47, anéis conferidos na malha) e o vaso de flores (0,35) ganharam
+casco translúcido restrito ao material do vidro. Os perfis de vidro genéricos
+(copos, taças, canecas, garrafa do bar e condimentos) também receberam
+`shellOpacity`/`shellMaterials`, com os anéis internos medidos na malha. A
+luminária de lava continua estática: o vidro a 0,40 deixa a cera visível, mas
+não ganha superfície livre porque a lâmpada não é derramável.
+
+O líquido opaco desenha antes (`renderOrder` 1) e escreve profundidade; o casco
+translúcido desenha depois (2) com `depthWrite: false`, então o fundo não vaza
+pela parede da frente. Como o casco já nasce transparente antes do batching,
+ele fica fora dos lotes opacos de `static-matrices.mjs` e
+`bedroom-prop-batching.mjs`. Regressão em `tests/liquid.test.mjs` e capturas
+(normal da superfície, redução de volume no derramamento e opacidade em cena)
+em `docs/evidence/interaction-framework/liquids/`.

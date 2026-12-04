@@ -58,8 +58,9 @@ export function addBedroomProps(THREE, room, data, finishes) {
     [.045, 0], [.051, .01], [.035, .063], [.047, .083]
   ].map(([r, y]) => new THREE.Vector2(r, y)), 24), plum, [0, 0, 0]);
   const glass = material(0xb4648e, .24);
+  glass.name = 'Lava_Glass';
   glass.transparent = true;
-  glass.opacity = .60;
+  glass.opacity = .40;
   glass.depthWrite = false;
   add(lamp, new THREE.CylinderGeometry(.026, .047, .205, 24), glass, [0, .181, 0]).renderOrder = 2;
   add(lamp, new THREE.CylinderGeometry(.022, .027, .045, 24), plum, [0, .302, 0]);
@@ -146,6 +147,7 @@ export function addBedroomProps(THREE, room, data, finishes) {
 
   const bottle = root('desk-water-bottle', [.64, 1.035, 3.27]);
   const shell = material(0x5b969a, .25);
+  shell.name = 'Bottle_Glass';
   shell.transparent = true;
   shell.opacity = .34;
   shell.depthWrite = false;

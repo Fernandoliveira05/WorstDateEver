@@ -145,7 +145,14 @@ test('a venue vessel hides its baked liquid and only its glass shell turns see-t
   const [shell, opaque] = bottle.material;
   assert.equal(shell.opacity, .55);
   assert.equal(shell.transparent, true);
+  assert.equal(shell.depthWrite, false);
+  assert.equal(shell.renderOrder, 2, 'the shell blends after the liquid');
+  assert.equal(bottle.renderOrder, 2, 'the mesh, not only its material, draws last');
   assert.equal(opaque, label, 'the label keeps its shared opaque material');
+  const surface = object.children.find(child => child.isGroup);
+  assert.ok(surface, 'the liquid surface group was added');
+  const hull = surface.children.find(child => child.isMesh && child.material.depthWrite);
+  assert.equal(hull.renderOrder, 1, 'the liquid is drawn before the shell');
 
   // Every see-through venue vessel names a shell opacity in the expected range.
   for (const id of ['boteco-tulipa', 'boteco-caipirinha', 'boteco-beer-bottle', 'sushi-sake-bottle',
@@ -153,5 +160,25 @@ test('a venue vessel hides its baked liquid and only its glass shell turns see-t
     const liquid = interactableProfile(id).modules.LiquidContainer;
     assert.ok(liquid.shellOpacity >= .25 && liquid.shellOpacity <= .6, id);
     assert.ok(liquid.interior.length >= 2 && liquid.fillL < liquid.capacityL, id);
+  }
+});
+
+test('every glass-material LiquidContainer names a see-through shell', async () => {
+  const { INTERACTABLE_IDS, interactableProfile } = await import('../src/interaction/profiles.mjs');
+  for (const id of INTERACTABLE_IDS) {
+    const modules = interactableProfile(id).modules;
+    const liquid = modules.LiquidContainer;
+    if (!liquid || modules.MaterialProfile.material !== 'glass') continue;
+    assert.ok(Number.isFinite(liquid.shellOpacity) && liquid.shellOpacity >= .25 && liquid.shellOpacity <= .6,
+      `${id} needs shellOpacity in .25-.6`);
+    if (liquid.shellMaterials !== undefined) {
+      assert.ok(Array.isArray(liquid.shellMaterials) && liquid.shellMaterials.length > 0,
+        `${id} shellMaterials must name at least one material`);
+    }
+  }
+  // Clear plastic/glass bedroom vessels are not material "glass" in the catalog.
+  for (const id of ['desk-water-bottle', 'flower-vase', 'Luminária de lava']) {
+    const liquid = interactableProfile(id).modules.LiquidContainer;
+    assert.ok(Number.isFinite(liquid.shellOpacity) && liquid.shellOpacity >= .25 && liquid.shellOpacity <= .6, id);
   }
 });

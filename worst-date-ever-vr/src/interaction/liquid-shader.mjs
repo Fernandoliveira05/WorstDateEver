@@ -8,7 +8,11 @@ export function createLiquidSurface(THREE, profile) {
   const offset = { value: 0 };
   const foam = { value: .0015 };
   const top = { value: color.clone().lerp(new THREE.Color(0xd7f9ff), .24) };
+  // The liquid writes depth: the transparent shell is drawn after it, so the
+  // front wall blends over the liquid and the back wall is occluded instead of
+  // sorting through the fill.
   const material = new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: .21 });
+  material.depthWrite = true;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, { liquidCenter: center, liquidNormal: normal, liquidOffset: offset, foamWidth: foam, liquidTop: top });
     shader.vertexShader = 'varying vec3 liquidWorld;\n' + shader.vertexShader.replace('#include <begin_vertex>',
@@ -31,12 +35,16 @@ export function createLiquidSurface(THREE, profile) {
   const hull = new THREE.Mesh(new THREE.LatheGeometry([
     new THREE.Vector2(0, rings[0][0]), ...rings.map(([y, r]) => new THREE.Vector2(r, y))
   ], segments), material);
+  // Draw the liquid before the see-through shell (renderOrder 2 in
+  // liquid-runtime), at every camera angle.
+  hull.renderOrder = 1;
   group.add(hull);
 
   const positions = new THREE.BufferAttribute(new Float32Array((rings.length - 1) * segments * 18), 3);
   positions.setUsage(THREE.DynamicDrawUsage);
   const capGeometry = new THREE.BufferGeometry().setAttribute('position', positions);
   const cap = new THREE.Mesh(capGeometry, new THREE.MeshBasicMaterial({ color: top.value, side: THREE.DoubleSide }));
+  cap.renderOrder = 1;
   cap.frustumCulled = false;
   group.add(cap);
 
