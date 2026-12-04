@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import { Body, Box, Vec3, World } from 'cannon-es';
+import { createSolidContact } from '../src/bedroom-solid-contact.js';
+import { createPhysicalHands } from '../src/interaction/physical-hands.mjs';
+import { createXrHands } from '../src/xr-hands.mjs';
 import { createAvatarHand } from '../src/avatar-hands.js';
 
 function makeHandModel(side = 'L') {
@@ -164,4 +168,42 @@ test('a free controller hand follows the Alyx finger curls and thumb raise', () 
   const resting = bone('Thumb2');
   hand.update(pose([.06, 0, 0, 0, 0], 1), true);
   assert.ok(resting.angleTo(bone('Thumb2')) > .05, 'lifting the thumb abducts it away from the palm');
+});
+
+test('a free tracked hand renders the avatar and keeps the WebXR model disabled by default', async () => {
+  const model = makeHandModel();
+  const hand = createAvatarHand(THREE, model.root, model.lookup, 'L', model.wrist);
+  const xr = createXrHands(THREE, { loadAsync: () => assert.fail('Debug model loaded') }, model.root, '');
+  await xr.ready;
+  const tracked = { active: true, worldMatrices: jointMatrices(), jointMatrices: jointMatrices() };
+  hand.update({ tracked, position: new THREE.Vector3(0, 1.5, 0),
+    handBasis: new THREE.Quaternion(), orientation: new THREE.Quaternion() },
+  !xr.update('left', tracked));
+  assert.ok(model.root.getObjectByName('First-person hand L').visible);
+  assert.equal(xr.visible, false);
+});
+
+test('tracked avatar uses the collision wrist and clips its retargeted fingertip at a wall', () => {
+  const model = makeHandModel();
+  const hand = createAvatarHand(THREE, model.root, model.lookup, 'L', model.wrist);
+  const world = new World();
+  const wall = new Body({ mass: 0, position: new Vec3(0, 1.5, -.18) });
+  wall.addShape(new Box(new Vec3(1, 1, .01)));
+  world.addBody(wall);
+  const position = new THREE.Vector3(0, 1.5, .01), orientation = new THREE.Quaternion();
+  const physical = createPhysicalHands(world, createSolidContact(world))
+    .setPose('left', position, orientation, 0, position);
+  const tracked = { worldMatrices: jointMatrices() };
+  tracked.worldMatrices[9].elements[14] = -.18;
+  assert.equal(tracked.worldMatrices[9].elements[14], -.18, 'XR fingertip inside wall');
+  const pose = { tracked, position, orientation, handBasis: orientation };
+  assert.ok(hand.update(pose, true).z < -.17, 'retargeted finger would cross wall');
+  hand.reset();
+  const fingertip = hand.update({ ...pose, trackingCorrection: {
+    fromPosition: new THREE.Vector3(0, 1.5, 0), fromRotation: orientation,
+    position, rotation: orientation, clipProbes: physical.clipProbes
+  } }, true);
+  assert.ok(fingertip.z >= -.161, 'rendered finger stops before the wall');
+  assert.ok(model.wrist.getWorldPosition(new THREE.Vector3()).distanceTo(position) < 1e-6);
+  assert.equal(tracked.worldMatrices[9].elements[14], -.18, 'gesture data stays in tracking space');
 });

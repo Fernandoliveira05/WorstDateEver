@@ -6,6 +6,7 @@ const wardrobe = 'public/assets/bedroom/wardrobe_2door.glb';
 const laptop = 'src/bedroom-laptop.js';
 
 export const bedroomCases = {
+  'bedroom-single-hand': { runtime: 'wde_78', zone: 'handle', source: room, singleHand: true },
   'bedroom-mug': { runtime: 'wde_78', zone: 'handle', source: room },
   'bedroom-liquid-cup': { runtime: 'wde_78', zone: 'side-6', source: room },
   'bedroom-plate-rim': { runtime: 'wde_106', zone: ['side-4', 'side-0'], source: room },

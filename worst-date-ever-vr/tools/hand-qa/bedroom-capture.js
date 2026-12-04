@@ -1,6 +1,7 @@
 import { authoredGrip, objectGrip, palmSign, phoneGrip } from '../../src/grip-pose.mjs';
 import { contactSurface, segmentClearance } from '../../src/interaction/finger-contact.mjs';
 import { approachPoint } from '../../src/hand-grab.mjs';
+import { HAND_JOINTS } from '../../src/hand-pose.mjs';
 
 const sides = ['left', 'right'];
 const views = [
@@ -137,7 +138,7 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
       studio.add(copy);
       return copy;
     };
-    const models = spec.runtime === 'wde_36' ? [copyAtWorld(physics.doorObject)] :
+    const models = state === 'free' ? [] : spec.runtime === 'wde_36' ? [copyAtWorld(physics.doorObject)] :
       shotProps.filter(({ object }) => object.parent !== companion?.object).map(({ object }) => copyAtWorld(object));
     const hands = [];
     const joints = {};
@@ -159,8 +160,9 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
       const grip = physics.hand.get(sample.id)?.grip;
       return grip ? [grip.anchor.clone().applyQuaternion(rotation(prop.body)).add(prop.body.position)] : [];
     });
-    const bounds = new T.Box3().setFromObject(prop.object, true);
-    const center = bounds.getCenter(new T.Vector3());
+    const bounds = new T.Box3();
+    if (state !== 'free') bounds.setFromObject(prop.object, true);
+    const center = new T.Vector3();
     if (hands.length && bounds.getSize(new T.Vector3()).length() > .54) {
       // Frame the grasp on tall objects while keeping both hands in view.
       bounds.makeEmpty();
@@ -223,6 +225,47 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
   }
 
   try {
+    if (spec.singleHand) {
+      const side = 'right';
+      setup();
+      const position = eye.position.clone().add(vec([.17, -.26, .39]));
+      const orientation = new T.Quaternion().setFromEuler(new T.Euler(.20, Math.PI - .40, -.14));
+      const free = { position, orientation, fingerCurls: [.08, .10, .20, .25, .36] };
+      // Build a synthetic XR sample from the same rig's open pose. The free
+      // tracked capture then runs through native-joint retargeting and physics.
+      game.avatar.tick(eye, { right: free }, .016);
+      const names = {
+        wrist: 'Wrist', thumb: 'Thumb', index: 'Index', middle: 'Middle', ring: 'Ring', pinky: 'Pinky'
+      };
+      const worldMatrices = HAND_JOINTS.map(joint => {
+        const [digit, ...part] = joint.replace('-finger-', '-').split('-');
+        const order = digit === 'thumb' ? ['metacarpal', 'phalanx-proximal', 'phalanx-distal'] :
+          ['metacarpal', 'phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal'];
+        const end = part[0] === 'tip';
+        const index = end ? order.length : order.indexOf(part.join('-')) + 1;
+        const name = names[digit] + (digit === 'wrist' ? '' : index) + 'R' + (end ? '_end' : '');
+        const bone = game.avatar.object.getObjectByName(name);
+        if (!bone) throw new Error('Missing avatar joint ' + name);
+        return bone.matrixWorld.clone();
+      });
+      const tracked = { name: side, active: true, worldMatrices, wristPosition: position, wristWorld: worldMatrices[0] };
+      if (!physics.physicalHands.setPose(side, position, orientation, 0, position))
+        throw new Error('Physical hand could not enter the free pose');
+      const pose = physics.handOnObject(side, { position, orientation, tracked });
+      game.avatar.tick(eye, { right: pose }, .016);
+      await save('tracked_right_free', 'free', 'tracked', side, {}, { right: pose }, views[0][1]);
+      physics.physicalHands.clear();
+      for (const mode of ['tracked', 'controller']) {
+        setup();
+        const sample = acquire(side, mode);
+        if (sample.error) throw new Error(sample.error);
+        const samples = { right: sample };
+        await save(mode + '_right_held', 'held', mode, side, samples, poseHands(samples), views[0][1]);
+        physics.release(sample.id, false);
+        physics.physicalHands.clear();
+      }
+      return result;
+    }
     let jointAngle = 0;
     physics.events.on('joint', event => {
       if (event.objectId === 'Notebook dobrável' && event.kind === 'lid') jointAngle = event.value;

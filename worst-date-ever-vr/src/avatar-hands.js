@@ -67,6 +67,67 @@ export function handTriangles(geometry, bones, wrist) {
   return triangles;
 }
 
+function closeWristCut(THREE, source, geometry, triangles, wrist) {
+  const positions = geometry.getAttribute('position').clone();
+  const point = vertex => new THREE.Vector3().fromBufferAttribute(positions, vertex);
+  // The GLB can duplicate vertices along UV seams. Count edges by position so
+  // a seam inside the hand is never mistaken for the cut around the wrist.
+  const vertices = new Map(), edges = new Map();
+  const keyOf = vertex => point(vertex).toArray().map(value => Math.round(value * 1e5)).join('/');
+  for (let i = 0; i < triangles.length; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const a = triangles[i + j], b = triangles[i + (j + 1) % 3];
+      const from = keyOf(a), to = keyOf(b);
+      if (!vertices.has(from)) vertices.set(from, new Set());
+      vertices.get(from).add(a);
+      const key = from < to ? from + ':' + to : to + ':' + from;
+      edges.set(key, edges.has(key) ? null : [to, from]);
+    }
+  }
+  const boundary = [...edges.values()].filter(Boolean);
+  const next = new Map(boundary);
+  if (boundary.length < 4 || next.size !== boundary.length) return;
+  const start = boundary[0][0], loop = [start];
+  while (next.has(loop.at(-1)) && !loop.includes(next.get(loop.at(-1))))
+    loop.push(next.get(loop.at(-1)));
+  if (loop.length !== boundary.length || next.get(loop.at(-1)) !== start) return;
+  const rim = loop.map(key => [...vertices.get(key)][0]);
+  const center = rim.reduce((sum, vertex) => sum.add(point(vertex)), new THREE.Vector3()).divideScalar(rim.length);
+  const back = new THREE.Vector3();
+  for (let i = 0; i < rim.length; i++) {
+    const a = point(rim[i]).sub(center), b = point(rim[(i + 1) % rim.length]).sub(center);
+    back.add(a.cross(b));
+  }
+  if (back.lengthSq() < 1e-12) return;
+  back.normalize();
+  const plane = center.dot(back);
+  const right = point(rim[0]).sub(point(rim[1])).projectOnPlane(back).normalize();
+  if (right.lengthSq() < .5) return;
+  const up = back.clone().cross(right);
+  const outline = rim.map(vertex => {
+    const at = point(vertex);
+    return new THREE.Vector2(at.dot(right), at.dot(up));
+  });
+  const cap = THREE.ShapeUtils.triangulateShape(outline, []);
+  if (cap.length !== rim.length - 2) return;
+  const wristIndex = source.skeleton.bones.indexOf(wrist);
+  for (const key of loop) {
+    for (const vertex of vertices.get(key)) {
+      const at = point(vertex);
+      at.addScaledVector(back, plane - at.dot(back));
+      positions.setXYZ(vertex, at.x, at.y, at.z);
+      geometry.getAttribute('skinIndex').setXYZW(vertex, wristIndex, 0, 0, 0);
+      geometry.getAttribute('skinWeight').setXYZW(vertex, 1, 0, 0, 0);
+    }
+  }
+  for (const [a, b, c] of cap) {
+    const ab = point(rim[b]).sub(point(rim[a])), ac = point(rim[c]).sub(point(rim[a]));
+    if (ab.cross(ac).dot(back) >= 0) triangles.push(rim[a], rim[b], rim[c]);
+    else triangles.push(rim[a], rim[c], rim[b]);
+  }
+  geometry.setAttribute('position', positions);
+}
+
 export function createAvatarHand(THREE, model, named, side, wrist) {
   if (!wrist) return null;
   const index = named('Index2', side), little = named('Pinky2', side);
@@ -83,7 +144,6 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
     if (!triangles.length) continue;
     const geometry = new THREE.BufferGeometry();
     for (const [name, attribute] of Object.entries(source.geometry.attributes)) geometry.setAttribute(name, attribute);
-    geometry.setIndex(triangles);
     const indices = geometry.getAttribute('skinIndex').clone();
     const weights = geometry.getAttribute('skinWeight').clone();
     const handBones = source.skeleton.bones.map(bone => belongsToHand(bone, wrist));
@@ -98,6 +158,8 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
     }
     geometry.setAttribute('skinIndex', indices);
     geometry.setAttribute('skinWeight', weights);
+    closeWristCut(THREE, source, geometry, triangles, wrist);
+    geometry.setIndex(triangles);
     const mesh = new THREE.SkinnedMesh(geometry, source.material);
     mesh.name = 'First-person hand ' + side;
     mesh.position.copy(source.position);
@@ -125,6 +187,7 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
     : new THREE.Vector3(0, 0, -1);
   const joints = [...new Set([wrist, ...fingers.flatMap(segment => [segment.bone, segment.next])])];
   const saved = joints.map(bone => ({ bone, position: new THREE.Vector3(), rotation: new THREE.Quaternion() }));
+  const trackedJoints = joints.filter(bone => bone !== wrist);
   let posed = false;
   let trackedBasis;
 
@@ -150,6 +213,7 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
   const mappedRotation = new THREE.Quaternion();
   const thumbAbductionAxis = new THREE.Vector3();
   let solvedGrip, contactLift = 0;
+  const solvedObstacleRotation = new THREE.Quaternion(), obstacleRotation = new THREE.Quaternion();
 
   function placeContactWrist(pose, lift) {
     contactPosition.set(0, -palmSign(side) * lift, 0).applyQuaternion(pose.orientation).add(pose.position);
@@ -196,16 +260,18 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
         if (!finger || !i) continue;
         const origin = getPosition(bone), open = getPosition(next).sub(origin);
         const limit = i === 1 ? 1.35 : 1.55;
-        const radius = i === 1 ? .011 : .009;
+        const radius = contactGrip.fingerRadius ?? (i === 1 ? .011 : .009);
         const straight = forward.copy(open).normalize();
         for (const splay of [0, -.30, .30, -.55, .55]) {
           axisTrial.copy(flexion).applyAxisAngle(straight, splay);
           if (closePhalanx(THREE, origin, open, axisTrial, limit, clearance, radius, result)) break;
         }
-        if (clearance(origin, result) < .007) {
+        if (clearance(origin, result) < Math.min(.007, radius)) {
           const lastPlacement = lift === lifts.at(-1);
-          if (!lastPlacement || !clearPhalanx(THREE, origin, open, outward, clearance, radius, result))
+          if (!clearPhalanx(THREE, origin, open, outward, clearance, radius, result)) {
             clear = false;
+            if (!lastPlacement) break;
+          }
         }
         turn(bone, open, result);
         if (i === 3 && finger < 4) {
@@ -216,14 +282,18 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
       if (clear) break;
     }
     mean.multiplyScalar(1 / Math.max(1, count));
-    const opposite = oppositionDirection(THREE, center, mean, axis, outward);
+    const opposite = contactGrip.thumbDirection?.clone().applyQuaternion(shapePose) ??
+      oppositionDirection(THREE, center, mean, axis, outward);
     const thumb = fingers.filter(({ finger }) => finger === 0);
     if (thumb.length === 3) {
       const thumbRoot = getPosition(thumb[0].bone);
       const indexBase = fingers.find(({ finger, i }) => finger === 1 && i === 1);
-      const station = indexBase ? getPosition(indexBase.bone).sub(center).dot(axis) : 0;
-      const feature = contactSurface(THREE, [heldBody], center);
-      const target = thumbContact(THREE, center, axis, opposite, THREE.MathUtils.clamp(station, -.05, .05), feature, .011, surface);
+      const station = contactGrip.thumbStation ??
+        (indexBase ? THREE.MathUtils.clamp(getPosition(indexBase.bone).sub(center).dot(axis), -.05, .05) : 0);
+      const thumbCenter = contactGrip.thumbCenter?.clone().applyQuaternion(shapePose).add(heldBody.position) ?? center;
+      const thumbAxis = contactGrip.thumbAxis?.clone().applyQuaternion(shapePose) ?? axis;
+      const feature = contactSurface(THREE, [heldBody], thumbCenter);
+      const target = thumbContact(THREE, thumbCenter, thumbAxis, opposite, station, feature, .011, surface);
       const segments = thumb.map(({ bone, next }) => getPosition(next).sub(getPosition(bone)));
       const directions = fitThumb(THREE, thumbRoot, segments, target, clearance, .011);
       for (const { bone, next, i } of thumb)
@@ -241,9 +311,14 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
     }
     posed = true;
     if (pose.contactGrip) {
-      if (solvedGrip !== pose.contactGrip) {
+      const coupled = pose.contactGrip.movingObstacle;
+      if (coupled) obstacleRotation.copy(pose.heldBody.quaternion).invert().multiply(coupled.quaternion);
+      // Refresh when a linked panel moves relative to the gripped feature.
+      // Fixed handles and their panels keep the original grab-time solution.
+      if (solvedGrip !== pose.contactGrip || coupled && obstacleRotation.angleTo(solvedObstacleRotation) > .16) {
         solveContact(pose, pose.orientation);
         solvedGrip = pose.contactGrip;
+        if (coupled) solvedObstacleRotation.copy(obstacleRotation);
       } else {
         placeContactWrist(pose, contactLift);
         for (let i = 0; i < fingers.length; i++) fingers[i].bone.quaternion.copy(contactRotations[i]);
@@ -253,6 +328,9 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
     }
     solvedGrip = null;
     const native = pose.tracked;
+    const correction = pose.trackingCorrection;
+    const frameRotation = correction ?
+      correction.rotation.clone().multiply(correction.fromRotation.clone().invert()) : null;
     const targets = native?.worldMatrices;
     const joint = i => new THREE.Vector3().setFromMatrixPosition(targets[i]);
     if (native) {
@@ -311,7 +389,9 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
       } else if (native && pose.preset !== 'phone' && !pose.phonePoint && (!pose.gesture || surface)) {
         // Tracked joints own the finger pose, including while a prop is held.
         // The surface-conform pass below still seats the fingertips on the prop.
-        const desired = joint(segment.end).sub(joint(segment.joint)).normalize().applyQuaternion(rayTilt);
+        const desired = joint(segment.end).sub(joint(segment.joint)).normalize();
+        if (frameRotation) desired.applyQuaternion(frameRotation);
+        desired.applyQuaternion(rayTilt);
         if (desired.lengthSq() > .5)
           rotation.premultiply(new THREE.Quaternion().setFromUnitVectors(along, desired));
       } else if (!metacarpal) {
@@ -362,6 +442,17 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
         const target = getPosition(wrist).add(correction);
         wrist.position.copy(wrist.parent.worldToLocal(target));
         wrist.updateWorldMatrix(true, true);
+      }
+    }
+    if (correction?.clipProbes && trackedJoints.length) {
+      // Retargeting preserves the avatar's bone lengths. Sweep the resulting
+      // joints as well, since a longer avatar finger can reach past a safe XR tip.
+      const points = trackedJoints.map(getPosition);
+      const safe = correction.clipProbes(points, true);
+      for (let i = 0; i < trackedJoints.length; i++) {
+        const bone = trackedJoints[i];
+        bone.position.copy(bone.parent.worldToLocal(safe[i]));
+        bone.updateWorldMatrix(false, false);
       }
     }
     return tip?.getWorldPosition(new THREE.Vector3());

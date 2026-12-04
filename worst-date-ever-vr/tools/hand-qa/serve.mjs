@@ -72,8 +72,9 @@ const capture = {
         if (!png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])))
           throw new Error('Expected PNG evidence');
         const runtimeCase = bedroomCases[id];
-        const directory = runtimeCase ? resolve(bedroomEvidence, id.slice('bedroom-'.length), runtimePass)
-          : resolve(evidence, id, revision);
+        const directory = runtimeCase?.singleHand ? resolve(bedroomEvidence, '..', 'single-hand') :
+          runtimeCase ? resolve(bedroomEvidence, id.slice('bedroom-'.length), runtimePass) :
+            resolve(evidence, id, revision);
         await mkdir(directory, { recursive: true });
         const input = runtimeCase ? resolve(root, runtimeCase.source) : id === 'PROP-013' ? phoneCandidate :
           resolve(root, 'assets/hand-qa/candidates', id + '.glb');

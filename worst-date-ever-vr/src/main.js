@@ -201,7 +201,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let lastCandyOwner;
   let requestedTime = 0, requestedReduced = false;
   const forceHaunt = new URLSearchParams(location.search).get('haunt') === '1';
-  const showTrackedHands = new URLSearchParams(location.search).get('hands') !== 'avatar';
   let canvas;
   let monitorOn = true;
   const readButton = document.getElementById('readPhone');
@@ -339,7 +338,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
   const avatar = createAvatar(THREE, scene.object3D, loaderModels);
   const xrHands = createXrHands(THREE, loader, rig.object3D,
-    `${import.meta.env.BASE_URL}assets/hand/`, { uniformSkinning: compatibilityMode, trace: vrTrace });
+    `${import.meta.env.BASE_URL}assets/hand/`, { enabled: startupOptions.get('hands') === 'xr', uniformSkinning: compatibilityMode, trace: vrTrace });
   const phone = createPhone(THREE, node(data.phone.id), data.phone, assets, updateStory, brandArt, state => { void date?.start(state); });
   const menu = createGameMenu(THREE, scene, brandArt, {
     cycleWindow: phone.cycleWindow, toggleEffects: phone.toggleEffects,
@@ -909,17 +908,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   let controllerButtons;
 
-  function holdsWithHand(side) {
-    const held = scenePhysics.hand.get(side);
-    return Boolean(held && !held.remote && !date?.active());
-  }
-
-  function updateHandVisual(side, hand, visible, correction = null) {
-    // Use the same guarded WebXR sample for the model and gestures. Three's
-    // optional hand groups assume both pinch joints exist before scene tick.
-    return xrHands.update(side, hand, showTrackedHands && visible, correction);
-  }
-
   function displayRay(control, pose, length) {
     control.line.visible = Boolean(pose);
     if (!pose) return;
@@ -1350,10 +1338,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     for (const side of ['left', 'right']) {
       const webHand = handPose.getHand(side);
-      const seenHand = trackedHands.get(side);
-      // While the hand holds a prop, the controller-style avatar hand shows
-      // the prop's grip instead of the raw tracked mesh (see poseAvatar).
-      if (!webHand.active) updateHandVisual(side, webHand, false);
       const control = controls[side];
       control.marker.visible = false;
       controllerInput(side, null, !webHand.active);
@@ -1658,11 +1642,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     seatedSkillTime = elapsed;
     for (const side of ['left', 'right']) {
       const hand = handPose.getHand(side);
-      const seenHand = trackedHands.get(side);
-      // While the hand holds a prop the grip-posed avatar hand is drawn
-      // instead of the raw tracked mesh, as in the bedroom.
-      updateHandVisual(side, hand, !stage.holding?.(side) && (hand.active ||
-        (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE)));
       controllerInput(side, stage, !hand.active);
       const control = controls[side];
       control.marker.visible = false;
@@ -2157,11 +2136,11 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       avatar.tick(viewer(), menuHands, delta, true);
       return;
     }
-    const poses = {}, rayTargets = {};
+    const poses = {}, rayTargets = {}, showAvatarHands = {};
     for (const side of ['left', 'right']) {
       const current = controls[side].avatarPose;
       const pose = handVisibility.pose(side, current, elapsed);
-      if (!pose) continue;
+      if (!pose) { xrHands.update(side, null); continue; }
       const id = pose.tracked ? side : 'controller-' + side;
       const gesture = side === 'right' && elapsed < middleFingerUntil ? 'middle_finger' : null;
       // A tracked hand holding a date prop is drawn like a controller hand,
@@ -2169,17 +2148,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       poses[side] = venue ? venue.heldPose(id, pose.tracked && venue.holding?.(id) ?
         { ...pose, tracked: null, squeeze: 1, gesture, handHeld: true } : { ...pose, gesture }) :
         scenePhysics.handOnObject(id, pose);
-      // A tracked hand holding a prop is drawn like a controller hand: the
-      // grip preset curls the fingers around the prop's edge or handle.
-      if (!venue && pose.tracked) {
-        const physical = scenePhysics.physicalHands.get(id);
-        const correction = physical && {
-          fromPosition: physical.position, fromRotation: physical.rotation,
-          position: poses[side].position, rotation: poses[side].orientation,
-          clipProbes: physical.clipProbes
-        };
-        updateHandVisual(side, pose.tracked, Boolean(physical) && !holdsWithHand(side), correction);
-      }
+      const correction = poses[side].trackingCorrection;
+      const debugVisible = xrHands.update(side, pose.tracked, immersive &&
+        (venue ? !venue.holding?.(id) : Boolean(correction)), correction);
+      showAvatarHands[side] = !debugVisible;
       if (!venue && poses[side].heldBody && pose.tracked && poses[side].preset)
         poses[side] = { ...poses[side], tracked: null, squeeze: 1 };
       if (!venue && !poses[side].heldBody) {
@@ -2198,9 +2170,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         }
       }
     }
-    // Tracked hands use the articulated WebXR mesh; controller hands keep the
-    // avatar's first-person mesh.
-    const showAvatarHands = { left: !poses.left?.tracked, right: !poses.right?.tracked };
     const fingertips = avatar.tick(viewer(), immersive ? poses : {}, delta,
       immersive ? showAvatarHands : false);
     if (venue || !immersive || !fingertips) return;

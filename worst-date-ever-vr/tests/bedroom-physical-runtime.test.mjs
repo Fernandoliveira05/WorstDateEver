@@ -312,7 +312,7 @@ test('a tracked 18 cm fingertip and its rendered bone stay in front of a 22 mm w
     bone.name = HAND_JOINTS[INDEX_TIP_INDEX];
     scene.add(bone);
     return { scene };
-  } }, rig, '');
+  } }, rig, '', { enabled: true });
   await skeleton.ready;
   const jointMatrices = [];
   jointMatrices[INDEX_TIP_INDEX] = new THREE.Matrix4().makeTranslation(...tip.toArray());

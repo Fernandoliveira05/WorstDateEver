@@ -713,10 +713,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       zone: 'adaptive',
       type: gripType
     } : objectGrip(THREE, prop.body, kind, anchorProbe, basis, side));
-    if (grip.contactGrip) grip.contactGrip.obstacles = [
-      prop.pull?.tray?.body, prop.pull?.wardrobe?.body, prop === lever ? doorBody : null,
-      prop === laptop?.lid && laptop.connected ? laptop.base.body : null
-    ].filter(Boolean);
+    if (grip.contactGrip) {
+      const movingObstacle = prop === laptop?.lid && laptop.connected ? laptop.base.body : null;
+      grip.contactGrip.movingObstacle = movingObstacle;
+      grip.contactGrip.obstacles = [
+        prop.pull?.tray?.body, prop.pull?.wardrobe?.body, prop === lever ? doorBody : null, movingObstacle
+      ].filter(Boolean);
+    }
     const contactPose = grip.contactGrip && {
       heldBody: prop.body, preset: grip.profile, contactGrip: grip.contactGrip,
       position: new THREE.Vector3(), orientation: new THREE.Quaternion()
@@ -805,7 +808,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const position = new THREE.Vector3().copy(physical.body.position);
       const orientation = new THREE.Quaternion().copy(physical.body.quaternion);
       const moved = { ...pose, position, orientation, handBasis: orientation, anchored: false, physical: true };
-      if (!held || held.remote) return moved;
+      if (!held || held.remote) {
+        if (pose.tracked) moved.trackingCorrection = {
+          fromPosition: physical.position, fromRotation: physical.rotation,
+          position, rotation, clipProbes: physical.clipProbes
+        };
+        return moved;
+      }
       if (held.adaptive) held.prop.grasp?.setPose(held.prop.body.position, held.prop.body.quaternion);
       const preset = held.fixedOrientation && held.prop.def.id === data.phone.id ? 'phone' : held.grip.profile;
       return { ...moved, heldBody: held.prop.body, preset,

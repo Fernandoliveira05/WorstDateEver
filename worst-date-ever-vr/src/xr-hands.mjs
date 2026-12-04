@@ -45,10 +45,10 @@ function useHandBoneUniforms(mesh, materials) {
  * Loads the standard WebXR articulated hand models. They live under the XR rig
  * because the pipeline's jointMatrices are in the renderer reference space.
  */
-export function createXrHands(THREE, loader, parent, baseUrl, { uniformSkinning = false, trace = null } = {}) {
+export function createXrHands(THREE, loader, parent, baseUrl, { enabled = false, uniformSkinning = false, trace = null } = {}) {
   const root = new THREE.Group();
   root.name = 'XR articulated hands';
-  parent.add(root);
+  if (enabled) parent.add(root);
   const hands = { left: null, right: null };
 
   function load(side) {
@@ -79,7 +79,7 @@ export function createXrHands(THREE, loader, parent, baseUrl, { uniformSkinning 
     });
   }
 
-  const ready = Promise.all([load('left'), load('right')]);
+  const ready = Promise.all(enabled ? [load('left'), load('right')] : []);
 
   const unit = new THREE.Vector3(1, 1, 1);
   const inverseRig = new THREE.Matrix4();

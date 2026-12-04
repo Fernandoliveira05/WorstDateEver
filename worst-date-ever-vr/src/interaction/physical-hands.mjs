@@ -43,8 +43,8 @@ export function createPhysicalHands(world, contacts, { prepareBody, profile, for
       world.addBody(body);
       hand = { id, side, body, age: 0, stuck: 0, recoveryIn: 0, position: position.clone(), rotation: rotation.clone(),
         open, time, ignored: new Map(), sample: null };
-      hand.clipProbes = points => contacts.particles(
-        points[0].clone().copy(body.position), points, handBodies, obstacle => obstacle.type === Body.STATIC);
+      hand.clipProbes = (points, includeMovable = false) => contacts.particles(
+        points[0].clone().copy(body.position), points, handBodies, obstacle => includeMovable || obstacle.type === Body.STATIC);
       hands.set(side, hand);
       handBodies.add(body);
     } else {
