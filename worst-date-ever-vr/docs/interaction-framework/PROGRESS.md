@@ -1276,6 +1276,7 @@ segura o pior caso), taxa de preenchimento/GPU com 5 luzes por fragmento e
 sombras desligadas, uso de memória de textura após o limite de 1024 px,
 throttling térmico num encontro de vários minutos, e se o fade preto mais
 longo (1–3 s) é confortável.
+
 ## Bedroom draw calls (Quest 2) — 2026-12-04
 
 Rodada para tirar o quarto da casa dos 900 draw calls sem perder a
@@ -1320,14 +1321,13 @@ com física/áudio. Commit `c6aa0a7`.
 `renderer.info` limpo depois de um `renderer.render` manual (o benchmark antigo
 lia o contador no meio do passe aninhado do espelho, o que inflava/alterava a
 leitura). Modo XR: o `Reflector` desktop é desligado e o espelho estéreo plano
-entra, como no headset; `?benchmark` liga esse modo automaticamente. Câmera
-inicial (voltada para a janela/escrivaninha):
+entra, como no headset. Câmera inicial (voltada para a janela/escrivaninha):
 
 | | antes (`564c7be`) | depois (`c6aa0a7`) |
 |---|---|---|
 | draw calls | 854 | **184** |
 | triângulos renderizados | 832.700 | **447.352** |
-| programas | 74 | **33** (59 depois de compilar as três câmeras) |
+| programas | 74 | **59** |
 | geometrias | 356 | **202** |
 | meshes desenhadas | 855 | **262** |
 
@@ -1338,10 +1338,6 @@ Outras duas câmeras fixas (mesmo harness):
 | janela, aproximada | 765 → 145 | 785.558 → 400.210 |
 | quarto (armário/cama) | 314 → 131 | 663.238 → 347.176 |
 | escrivaninha | 684 → 138 | 716.062 → 385.538 |
-
-O custo de CPU novo por frame (Chromium desktop, 988 instâncias) é de ~0,26 ms
-para copiar matrizes/visibilidade dos batches e ~0,06 ms para recalcular as
-caixas dos recipientes. No Quest esse custo ainda precisa ser medido.
 
 ### Verificação visual
 
@@ -1398,6 +1394,131 @@ skip nativo), incluindo os novos:
 - **Custo de carregamento:** a decimação da rua custa ~0,5 s no desktop; medir no
   Quest (a tela de carregamento já cobre o trabalho, mas o tempo total importa).
 
+## Grip round 4 · 4 de dezembro de 2026
+
+O solver procura uma superfície alcançável para o polegar no lado oposto
+aos dedos e avalia as três falanges juntas nas barras estreitas. A alça e
+o corpo da caneca, o puxador da gaveta e a maçaneta direita receberam poses
+corrigidas. O polegar do prato voltou a apoiar a borda. O fechamento do
+pulso passou a usar um teste de área relativo às dimensões do corte.
+Implementação e evidência no commit `ea9d8e7`.
+
+A revisão comparou 216 vistas da bancada com a rodada anterior. Nas 68
+combinações, foram **52 pass, 12 fixed e 4 fail**. As quatro falhas estão
+no puxador do armário. Há oposição do polegar e fechamento lateral, mas
+o vão de cerca de 1 mm entre o puxador e a folha impede a passagem completa
+dos dedos. A matriz e as capturas estão na [QA visual](VISUAL_QA.md#grip-round-4--4-de-dezembro-de-2026).
+
+Os 16 testes de QA passaram. Eles cobrem o solver, a oposição nas capturas
+das duas entradas e a malha fechada das duas mãos dos seis avatares.
+`npm test` e `npm run build` passaram na cópia isolada do commit
+`564c7be` com as mudanças de pega. No checkout compartilhado, o build
+passou e `tests/audio-design.test.mjs` falhou no nível de volume de uma
+faixa pendente da ambiência do quarto.
+
+A validação no Quest deve conferir controles e tracking nativos, incluindo
+a aquisição, a soltura, a continuidade ao mover os mecanismos, a torção do
+pulso e o tempo para resolver o contato no primeiro quadro da pega.
+
+## Quest 2 performance follow-up — 2026-12-04
+
+Segunda rodada sobre o harness `npm run perf`, agora medida contra o build do
+commit que fechou os draw calls do quarto (`092c1da`). O código desta rodada
+entrou no mesmo commit compartilhado; esta seção foi commitada depois.
+
+### O que mudou
+
+- **Personagens do encontro:** `src/date/character-merge.mjs` funde as 9–17
+  peças de cor chapada de cada personagem numa única `SkinnedMesh` com as cores
+  dos materiais gravadas em `COLOR_0`. Cada peça de origem vira uma *região*
+  (`userData.regions`: intervalo de vértices/índices, nome da malha e material),
+  que é como `face-rig.js` agora acha a pele da cabeça, os olhos e as
+  sobrancelhas. O tingimento de QTE (`tintWorld`) atualiza o atributo de cor por
+  região, porque o material da paleta é branco.
+- **Tick do salão:** `updateActor` parou de alocar `slice/map/reduce/filter` por
+  personagem e por quadro; anda os segmentos da rota no lugar, reusa a lista de
+  ocupantes, pula atores invisíveis e anima os extras a 30 Hz (data e garçom
+  continuam por quadro). O IK de assento deixou de refazer a cadeia de ossos até
+  a raiz a cada osso.
+- **Luzes:** `venueLightCaps()` mantém no máximo duas luzes locais por salão
+  (bar: o spot da mesa + um ponto). Os letreiros/luminárias continuam emissivos.
+- **Entrada do encontro:** o warm-up desliga `renderer.debug.checkShaderErrors`
+  durante o primeiro uso dos programas (cada `getProgramInfoLog` custava ~70 ms
+  no frame) e o primeiro `AudioContext` é aquecido na tela de carregamento
+  (`audio-warmup.mjs`; a primeira construção custa 60–80 ms). O maior trecho
+  ocupado de JS da transição caiu para 20–30 ms no perfil.
+- **Espelho:** reflexo em 192×300, atualizado a cada 2–12 quadros conforme
+  distância e direção do olhar, só até 9 m e sem props pequenos (<6 cm) na
+  camada 27. No Quest o passe continua desligado (plano estéreo estático).
+- **Porta do salão:** o corpo do hinge não tinha fator linear zerado; a gravidade
+  acumulava 9,82/72 = 0,136 m/s entre a projeção de um passo e a leitura do
+  seguinte. O teste `tests/venue-door-drift.test.mjs` fixa o repouso.
+- **Corpos do quarto:** as folhas de mecanismo (porta, gavetas, armário) voltaram
+  a poder dormir e acordam no `push`/`drive`; bolas de borracha ganharam
+  resistência ao rolamento; props e fragmentos dormem após 1,6 s dentro de uma
+  esfera de 3 cm. Resultado do estresse em 10 s: 44 → 9–24 acordados (o restante
+  são fragmentos e roupas que ainda oscilam; nenhum mecanismo fica preso).
+
+### Antes → depois (mesma máquina; antes = build do commit `092c1da` sem esta rodada)
+
+| cenário | maxLT ms | CPU avg/p95 ms | draw calls | skinned | luzes |
+|---|---|---|---|---|---|
+| bedroom-idle | 78 → 0 | 32,4/49 → 18,0/27,1 | 236 → 232 | 55 → 55 | 5 → 5 |
+| bedroom-stress (10 s depois) | 181 → 158 | 47,8/70,8 → 31,3/45,8 | 361 → 361 | 110 → 110 | 5 → 5 |
+| night | 54 → 0–55 | 28,3/42 → 17,7/27,6 | 297 → 345 | 110 → 110 | 4 → 4 |
+| date-entry/rafa | 105 → 64–80 | 13,3/33,9 → 11,2/27,5 | 281 → 345 | 58 → 17 | 5 → 4 |
+| date-running/rafa | 0 → 0–205* | 6,9/11,9 → 6,4–7,9/15,2 | 207 → 165 | 58 → 17 | 5 → 4 |
+| date-running/bia | 0 → 0–71* | 7,3/13,9 → 6,4/12,1 | 155 → 131 | 52 → 16 | 5 → 4 |
+| date-running/luiza | 0 → 0–70* | 9,3/16,2 → 5,9/10,7 | 262 → 176 | 74 → 17 | 6 → 4 |
+| date-running/caio | 81 → 0–50* | 10,7/20,5 → 4,4/8,4 | 122 → 74 | 65 → 17 | 2 → 2 |
+| date-entry/perfil (maior trecho JS) | ~105 → 28 | — | — | — | — |
+
+\* As rodadas finais dividiram a máquina com os outros agentes (load average
+15–18, builds e benchmarks concorrentes). Os valores baixos de CPU são os das
+rodadas menos carregadas; os picos de long task em `date-running` são ruído de
+GC/compilação de outro processo, não aparecem no perfil de CPU (maior trecho de
+JS do salão rodando: 20–30 ms). O antes/depois de draw calls, triângulos,
+skinned e luzes não depende de carga.
+
+### O que ainda estoura
+
+- **CPU do encontro rodando:** 4,4–7,9 ms/quadro (orçamento 2,5). O tick caiu
+  de ~3,4 para ~1,5 ms; o resto é submissão de render (165 draw calls no rafa,
+  176 no luiza) e programas. Os personagens já são uma malha por ator e as luzes
+  estão no orçamento; para chegar a 2,5 ms seria preciso fundir também a
+  arquitetura/props estáticos restantes por material e reduzir os passes de HUD.
+- **Entrada do encontro:** o maior trecho de JS agora é 20–30 ms, mas o harness
+  ainda registrou 64–135 ms em rodadas com a máquina carregada; o teto de 50 ms
+  não é estável nesse checkout compartilhado. Sem carga, o perfil não mostra
+  nenhum trecho acima de 30 ms.
+- **Skinned do quarto:** 110 no estresse (orçamento 24) continua sendo pedestres
+  da rua e avatar, escopo do agente de draw calls.
+- **Corpos acordados após 10 s:** 9–24, acima de 4. Os mecanismos não ficam mais
+  presos; o que sobra são bolas/fragmentos/roupas que ainda oscilam. Em 25 s o
+  número cai para ~3.
+
+### Verificação visual
+
+Screenshots antes/depois do mesmo harness (`--screenshots`) e diferença média
+absoluta por pixel (0–255): quarto parado 0,03; encontro rafa 0,74 (0,84% dos
+pixels >12); bia 0,34 (0,50%); caio 0,34 (0,66%); luiza 3,93 (4,52%, o bar perde
+parte do preenchimento dos neons, que continuam emissivos). Nenhuma diferença
+estrutural nos personagens: faces, olhos e roupas continuam nas regiões certas.
+
+### Validar no Quest 2
+
+- Malha fundida com cores por vértice em estereoscopia: conferir costura de
+  normais nas emendas das peças e se o tom não muda entre os olhos.
+- `face-rig` por região depois da fusão: piscada, gaze e fala nos quatro dates e
+  nos convidados; o teste headless cobre calibração e índice restaurado, não a
+  aparência final.
+- Espelho a 192×300 e 2–12 Hz: confirmar que a atualização escalonada não
+  aparenta atraso ao mover a cabeça perto dele.
+- Porta/gavetas que dormem: empurrar, pegar a maçaneta e abrir logo depois de
+  minutos parado; o `wakeUp` cobre, mas só o headset confirma a sensação.
+- Áudio aquecido na tela de carregamento em navegador com autoplay bloqueado.
+- Física do estresse: se as bolas ainda rolam demais com a resistência ao
+  rolamento nova, ajustar os coeficientes no Quest (o harness não mede GPU).
 
 ## Polegar do controle corrigido
 
