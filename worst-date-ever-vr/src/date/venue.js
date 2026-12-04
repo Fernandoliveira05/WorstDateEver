@@ -2850,7 +2850,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const skill = physicalScene.state();
     const cup = propsById.cup;
     if (skill) return skill.action.id === 'toast' && cup && !cup.broken && !cup.owner ? [cup] : [];
-    return props.filter(prop => !prop.broken && !prop.owner && !prop.rig?.occupied &&
+    return props.filter(prop => !prop.broken && !prop.rig?.occupied &&
+      (!prop.owner || (prop.heavy && !prop.twoHanded)) &&
       !(prop === menuProp && menuReturning));
   }
 
