@@ -1,3 +1,4 @@
+import { GRIP_BUFFER_SECONDS, bufferedGrip } from './interaction/grab-motion.mjs';
 import { Vector3 } from 'three';
 
 /**
@@ -50,6 +51,7 @@ export function createHandGrabState() {
     closedAt: -Infinity,
     pinched: false,
     wasPinched: false,
+    pinchedAt: -Infinity,
     mode: null,
     profile: null,
     thickness: 0,
@@ -126,6 +128,7 @@ export function updateHandGrab(state, {
   if (justClosed) state.closedAt = now;
   state.closed = closed;
   const pinchEdge = pinched && !state.wasPinched;
+  if (pinchEdge) state.pinchedAt = now;
   state.wasPinched = pinched;
   state.pinched = pinched;
 
@@ -133,7 +136,7 @@ export function updateHandGrab(state, {
     // A precision pinch starts on its own closing edge. It is only offered a
     // target when the caller supplies a pinch finder, so the old power-only
     // path and its tests keep their behaviour.
-    if (pinchEdge && !open && findPinchTarget) {
+    if (bufferedGrip(pinched, now, state.pinchedAt, GRIP_BUFFER_SECONDS) && !open && findPinchTarget) {
       const candidate = pinchTarget ?? findPinchTarget();
       if (candidate) {
         state.holding = true;

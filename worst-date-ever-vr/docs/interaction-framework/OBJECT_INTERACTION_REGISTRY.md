@@ -364,3 +364,18 @@ Os props do parque usam o mesmo pipeline de `gripZones` e `createGraspProxy` do 
 
 > Massas e limiares são estimativas. O agente que implementar o runtime deve ajustar com
 > playtest no headset e registrar a mudança no catálogo, não em código bespoke.
+
+## Corpos adicionados no runtime de mãos
+
+| IDs | Material | Uso |
+| --- | --- | --- |
+| `player-hand` | `cloth` | Perfil das duas mãos físicas. Cada mão tem sua própria instância. |
+| `room-structure`, `room-furnishing`, `bedside-lamp-static` | `tile`, `wood`, `wood` | Colisores estruturais e móveis fixos do quarto. |
+| `corridor-structure`, `corridor-machine` | `tile`, `metal` | Colisores do corredor e da máquina de doces. |
+| `ceramic-shard`, `glass-shard`, `frame-fragment`, `keyboard-key-fragment`, `keyboard-case-fragment` | `ceramic`, `glass`, `wood`, `plastic`, `plastic` | Perfis reutilizados por fragmentos de impacto. |
+| `plate-biscuit-1` a `plate-biscuit-3` | `wood` | Biscoitos soltos no prato `wde_106`. |
+| `basket-block-1` a `basket-block-6` | `wood` | Blocos soltos no `laundry-basket`. |
+
+O prato tem fundo com borda segmentada. O cesto usa fundo e quatro paredes.
+As caixas fechadas do armário têm paredes, fundo e tampa. O catálogo define
+a massa de cada peça e o conteúdo inicial de cada recipiente.

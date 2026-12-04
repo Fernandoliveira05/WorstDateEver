@@ -246,6 +246,14 @@ const grips = {
   // and bottom.
   wde_106: plateZones,
 
+  // The basket grips its upper rim, leaving the open volume available for cargo.
+  'laundry-basket': () => [-1, 1].flatMap(side => [
+    zone(`rim-x-${side}`, [side * .173, .279, 0], [side, 0, 0], [0, 0, 1],
+      'handle_hook', { two_hand_role: 'either' }),
+    zone(`rim-z-${side}`, [0, .279, side * .153], [0, 0, side], [1, 0, 0],
+      'handle_hook', { two_hand_role: 'either' })
+  ]),
+
   // Caderno de capa dura: thumb on the cover, fingers under the long edges.
   wde_131: notebookZones,
 

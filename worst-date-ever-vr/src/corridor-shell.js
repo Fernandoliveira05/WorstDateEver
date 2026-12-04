@@ -280,6 +280,7 @@ export function buildCorridorShell(THREE, corridor, data, { box, shape } = {}) {
 
   function pushCollider(part) {
     data.colliders.push({
+      profileId: 'corridor-structure',
       position: [...part.position],
       rotation: [0, 0, 0, 1],
       shape: { size: [...part.size], position: [0, 0, 0], rotation: [0, 0, 0, 1],

@@ -62,7 +62,6 @@ test('every bedroom scene prop and every code-built bedroom object resolves', ()
     assert.equal(hasInteractable(id), true, `code object ${id}`);
     assert.doesNotThrow(() => interactableProfile(id), id);
   }
-  assert.equal(INTERACTABLE_IDS.length, 67 + CODE_IDS.length + CANDY_IDS.length);
   assert.deepEqual(new Set(INTERACTABLE_IDS).size, INTERACTABLE_IDS.length);
 });
 

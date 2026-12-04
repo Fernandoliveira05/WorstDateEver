@@ -194,11 +194,9 @@ export function createCannonMaterialSet(CANNON, names = MATERIAL_NAMES) {
   for (const name of names) {
     const definition = MATERIALS[name];
     if (!definition) throw new RangeError(`unknown material: ${name}`);
-    materials[name] = new CANNON.Material({
-      name,
-      friction: definition.dynamicFriction,
-      restitution: definition.restitution
-    });
+    // Cannon multiplies coefficients set on both bodies and bypasses the
+    // ContactMaterial. Leave the coefficients at the engine's unset value.
+    materials[name] = new CANNON.Material(name);
   }
   const contacts = [];
   for (let i = 0; i < names.length; i++) {
@@ -251,22 +249,26 @@ function composeGrab(entry, mass, strength, defaults) {
   if (source.enabled === false) return null;
   const heavy = requiresTwoHands(mass, strength);
   const requestedHands = clamp(Math.trunc(finiteNumber(source.hands, 1)), 1, 2);
-  const hands = Math.max(requestedHands, heavy ? 2 : 1);
+  const twoHandMode = heavy || source.twoHandedOnly ? 'required'
+    : source.twoHandMode ?? (requestedHands === 2 ? 'required' : 'auto');
+  const hands = twoHandMode === 'never' ? 1 : Math.max(requestedHands, twoHandMode === 'required' ? 2 : 1);
   return {
     enabled: true,
     gripType: source.gripType ?? 'wrap',
     hands,
     twoHanded: hands === 2,
-    requiresTwoHands: heavy || hands === 2 || source.twoHandedOnly === true,
+    twoHandMode,
+    requiresTwoHands: twoHandMode === 'required',
     heavy,
     oneHandSeconds: heavy ? HEAVY_ONE_HAND_SECONDS : null,
     capacityKg: handCapacityKg(strength),
-    assistRadiusM: Math.max(0, finiteNumber(source.assistRadiusM, .10)),
+    assistRadiusM: Math.max(0, finiteNumber(source.assistRadiusM, .12)),
     throwScale: Math.max(0, finiteNumber(source.throwScale, 1)),
     maxForceN: Math.max(0, finiteNumber(source.maxForceN, 220) * normalizeStrength(strength)),
     maxTorqueNm: Math.max(0, finiteNumber(source.maxTorqueNm, 28) * normalizeStrength(strength)),
     soft: Boolean(source.soft ?? entry.tags?.includes('soft')),
-    gripZonesRef: source.gripZonesRef ?? null
+    gripZonesRef: source.gripZonesRef ?? null,
+    points: Array.isArray(source.points) ? clone(source.points) : null
   };
 }
 
@@ -437,6 +439,8 @@ function profileModuleProblems(profile) {
   if (grab) {
     if (![1, 2].includes(grab.hands)) problems.push('GrabProfile.hands must be 1 or 2');
     if (typeof grab.enabled !== 'boolean') problems.push('GrabProfile.enabled must be boolean');
+    if (!['auto', 'never', 'optional', 'required'].includes(grab.twoHandMode))
+      problems.push('GrabProfile.twoHandMode must be auto, never, optional or required');
     if (!ALLOWED_GRIP_TYPES.includes(grab.gripType))
       problems.push(`GrabProfile.gripType unknown: ${grab.gripType}`);
     if (!Number.isFinite(grab.assistRadiusM) || grab.assistRadiusM < 0)

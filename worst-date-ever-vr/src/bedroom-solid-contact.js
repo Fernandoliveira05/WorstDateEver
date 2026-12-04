@@ -34,9 +34,9 @@ function depth(local, extents) {
 }
 
 export function createSolidContact(world) {
-  function blockers(from, distance, radius, excluded) {
+  function blockers(from, distance, radius, excluded, accept = () => true) {
     return world.bodies.flatMap(body => {
-      if (excluded.has(body) || !body.collisionResponse || body.position.distanceTo(from) > body.boundingRadius + distance + radius) return [];
+      if (excluded.has(body) || !accept(body) || !body.collisionResponse || body.position.distanceTo(from) > body.boundingRadius + distance + radius) return [];
       return body.shapes.flatMap((shape, index) => shape.collisionResponse && (shape instanceof CANNON.Box || shape instanceof CANNON.Sphere)
         ? [bounds(body, shape, index)] : []);
     });
@@ -70,16 +70,18 @@ export function createSolidContact(world) {
     return from.clone().addScaledVector(direction, travel);
   }
 
-  function motion(body, target, desired, excluded) {
+  const movingParts = body => body.shapes.map((shape, i) => ({
+    half: shape instanceof CANNON.Box ? point(shape.halfExtents) : new Vector3(),
+    sphere: shape instanceof CANNON.Sphere,
+    radius: shape.boundingSphereRadius,
+    offset: point(body.shapeOffsets[i]), rotation: rotate(body.shapeOrientations[i])
+  }));
+
+  function motion(body, target, desired, excluded, accept) {
     const from = point(body.position);
     const current = rotate(body.quaternion);
-    const parts = body.shapes.map((shape, i) => ({
-      half: shape instanceof CANNON.Box ? point(shape.halfExtents) : new Vector3(),
-      sphere: shape instanceof CANNON.Sphere,
-      radius: shape.boundingSphereRadius,
-      offset: point(body.shapeOffsets[i]), rotation: rotate(body.shapeOrientations[i])
-    }));
-    const obstacles = blockers(from, from.distanceTo(target), body.boundingRadius, excluded);
+    const parts = movingParts(body);
+    const obstacles = blockers(from, from.distanceTo(target), body.boundingRadius, excluded, accept);
     const next = sweep(from, target, current, parts, obstacles);
     let rotation = current;
     const steps = Math.ceil(current.angleTo(desired) / .13);
@@ -113,5 +115,20 @@ export function createSolidContact(world) {
       blockers(from, from.distanceTo(to), radius, excluded));
   }
 
-  return { motion, particle };
+  function overlaps(body, excluded, tolerance = .001, accept) {
+    const rotation = rotate(body.quaternion);
+    const from = point(body.position);
+    const obstacles = blockers(from, 0, body.boundingRadius, excluded, accept);
+    return movingParts(body).some(moving => {
+      const center = moving.offset.clone().applyQuaternion(rotation).add(from);
+      const orientation = rotation.clone().multiply(moving.rotation);
+      return obstacles.some(obstacle => {
+        if (center.distanceTo(obstacle.center) > obstructionRadius(moving, obstacle)) return false;
+        const local = center.clone().sub(obstacle.center).applyQuaternion(obstacle.rotation.clone().invert());
+        return depth(local, padded(obstacle, moving, orientation)) > tolerance;
+      });
+    });
+  }
+
+  return { motion, particle, overlaps };
 }

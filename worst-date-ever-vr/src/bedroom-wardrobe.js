@@ -200,10 +200,12 @@ export function createWardrobe(THREE, root, data, gltf) {
   }
 
   data.colliders.push({
+    profileId: 'wardrobe',
     position: [1.58, MODEL_BASE / 2, -1.85], rotation: [0, 0, 0, 1],
     shape: { size: [WIDTH, MODEL_BASE, DEPTH], position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .62, bounce: .03 }
   });
   data.colliders.push({
+    profileId: 'wardrobe',
     position: [1.58, MODEL_BASE + HEIGHT / 2, -1.85], rotation: [0, 0, 0, 1],
     shape: { size: [WIDTH, HEIGHT, DEPTH], position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .62, bounce: .03 }
   });

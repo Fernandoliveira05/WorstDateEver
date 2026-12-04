@@ -213,12 +213,12 @@ export function addBedAndShelf(THREE, root, data, shelfPlant) {
   rounded(shelf, [.79, .055, .253], [0, 0, 0], p.honey);
   const collider = (size, position = [0, 0, 0]) =>
     ({ size, position, rotation: [0, 0, 0, 1], friction: .64, bounce: .04 });
-  data.colliders.push({ position: shelf.position.toArray(), rotation: [0, 0, 0, 1],
+  data.colliders.push({ profileId: 'room-furnishing', position: shelf.position.toArray(), rotation: [0, 0, 0, 1],
     shape: collider([.79, .055, .253]) });
-  function loose(object, id, name, mass, shape) {
+  function loose(object, id, name, shape) {
     object.name = id;
     objects.push([id, object]);
-    data.props.push({ id, name, mass, shapes: [shape] });
+    data.props.push({ id, name, shapes: [shape] });
   }
   for (const x of [-.28, .28]) rounded(shelf, [.040, .115, .112], [x, -.08, -.055], p.oak);
   [p.plum, p.rose, p.teal, p.flax, p.clay].forEach((color, i) => {
@@ -230,13 +230,13 @@ export function addBedAndShelf(THREE, root, data, shelfPlant) {
     rounded(book, [w, h, .105], [0, 0, 0], color, .005);
     rounded(book, [w * .67, h * .86, .016], [0, 0, .052], p.cream, .003);
     for (const y of [-.032, .041]) rounded(book, [w * .64, .004, .002], [0, y, -.053], p.brass, .001);
-    loose(book, 'shelf-book-' + (i + 1), 'Livro da prateleira', .14 + .025 * i, collider([w, h, .111], [0, 0, .003]));
+    loose(book, 'shelf-book-' + (i + 1), 'Livro da prateleira', collider([w, h, .111], [0, 0, .003]));
   });
 
   const plant = new THREE.Group();
   plant.position.set(.265, .028, .014);
   shelf.add(plant);
-  loose(plant, 'shelf-plant', 'Vaso de planta', .37, collider([.133, .109, .133], [0, .0545, 0]));
+  loose(plant, 'shelf-plant', 'Vaso de planta', collider([.133, .109, .133], [0, .0545, 0]));
   const fittedPlant = fitSourced(THREE, shelfPlant, [.135, .23, .135], [0, .115, 0]);
   if (fittedPlant) plant.add(fittedPlant);
   else {

@@ -81,13 +81,32 @@ export function createXrHands(THREE, loader, parent, baseUrl, { uniformSkinning 
 
   const ready = Promise.all([load('left'), load('right')]);
 
-  function update(side, hand, visible = true) {
+  const unit = new THREE.Vector3(1, 1, 1);
+  const inverseRig = new THREE.Matrix4();
+  const adjustment = new THREE.Matrix4();
+  const tracked = new THREE.Matrix4();
+  const corrected = new THREE.Matrix4();
+  function update(side, hand, visible = true, correction = null) {
     const item = hands[side];
     if (!item) return false;
     const show = Boolean(visible && hand?.active && hand.jointMatrices?.length);
     item.model.visible = show;
     if (!show) return false;
-    applyJointTransforms(item.bones, hand.jointMatrices);
+    if (correction) {
+      // Put the whole skeleton in the collision wrist's frame while retaining
+      // the native relative joint poses.
+      root.updateWorldMatrix(true, false);
+      inverseRig.copy(root.matrixWorld).invert();
+      tracked.compose(correction.fromPosition, correction.fromRotation, unit).invert();
+      adjustment.compose(correction.position, correction.rotation, unit)
+        .multiply(tracked).multiply(root.matrixWorld).premultiply(inverseRig);
+      for (const [index, bone] of item.bones) {
+        const joint = hand.jointMatrices[index];
+        if (!joint) continue;
+        corrected.multiplyMatrices(adjustment, joint);
+        corrected.decompose(bone.position, bone.quaternion, bone.scale);
+      }
+    } else applyJointTransforms(item.bones, hand.jointMatrices);
     if (trace?.active) trace.handSample(side, item.bones.get(WRIST_INDEX)?.position, item.bones.get(INDEX_TIP_INDEX)?.position);
     return true;
   }

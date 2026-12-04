@@ -1,3 +1,4 @@
+import { hollowBoxShapes } from './interaction/containers.mjs';
 import { fitSourced } from './date/sourced.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { applySurfaceTexture, bedroomPalette } from './bedroom-style.js';
@@ -16,8 +17,6 @@ export function addBedroomProps(THREE, room, data, finishes) {
   const dark = material(0x352531, .58);
   const brass = material(p.brass, .49, .38);
   const cream = material(p.cream);
-  const weave = material(0xcc9f86, .92);
-  applySurfaceTexture(weave, finishes.fabricTexture, .77);
   applySurfaceTexture(rose, finishes.fabricTexture, .41);
 
   function add(parent, geometry, finish, at) {
@@ -42,9 +41,9 @@ export function addBedroomProps(THREE, room, data, finishes) {
   }
 
   const collider = (size, position) => ({ size, position, rotation: [0, 0, 0, 1], friction: .57, bounce: .07 });
-  function loose(object, name, mass, shapes) {
+  function loose(object, name, shapes) {
     objects.push([object.name, object]);
-    data.props.push({ id: object.name, name, mass, shapes });
+    data.props.push({ id: object.name, name, shapes });
   }
 
   function button(parent, size, pos, activate) {
@@ -118,7 +117,7 @@ export function addBedroomProps(THREE, room, data, finishes) {
 
   for (const [object, shape] of [[lamp, collider([.102, .31, .102], [0, .155, 0])],
     [laptop, collider([.318, .026, .213], [0, .013, 0])]]) {
-    data.colliders.push({ position: object.position.toArray(), rotation: [0, 0, 0, 1], shape });
+    data.colliders.push({ profileId: object.name, position: object.position.toArray(), rotation: [0, 0, 0, 1], shape });
   }
 
   for (const [id, x, height, finish] of [['plum', 1.39, .116, plum], ['rose', 1.73, .146, rose]]) {
@@ -126,7 +125,10 @@ export function addBedroomProps(THREE, room, data, finishes) {
     box(storage, [.257, height, .270], [0, height / 2, 0], finish, .012);
     box(storage, [.269, .028, .279], [0, height, 0], finish, .008);
     box(storage, [.064, .027, .008], [0, .057, .138], brass, .004);
-    loose(storage, 'Caixa de armazenamento', .35, [collider([.257, height + .014, .270], [0, (height + .014) / 2, 0])]);
+    loose(storage, 'Caixa de armazenamento', [
+      ...hollowBoxShapes([.257, height, .270], .018),
+      collider([.269, .028, .279], [0, height, 0])
+    ]);
   }
 
   const basket = root('laundry-basket', [2.02, .016, -.72]);
@@ -149,14 +151,7 @@ export function addBedroomProps(THREE, room, data, finishes) {
       box(basket, [.018, .018, .291], [side * .165, y, 0], rose, .006);
     }
   }
-  box(basket, [.15, .045, .105], [-.068, .048, -.040], weave, .014);
-  loose(basket, 'Cesto de roupa', .68, [
-    collider([.33, .032, .258], [0, .016, 0]),
-    ...[-1, 1].flatMap(side => [
-      collider([.36, .279, .039], [0, .145, side * .144]),
-      collider([.039, .279, .274], [side * .163, .145, 0])
-    ])
-  ]);
+  loose(basket, 'Cesto de roupa', hollowBoxShapes([.364, .285, .325], .033));
 
   const headphones = root('desk-headphones', [1.431, 1.035, 3.160]);
   const fittedHeadphones = fitSourced(THREE, finishes.headphones, [.18, .132, .072], [0, .067, 0]);
@@ -170,7 +165,7 @@ export function addBedroomProps(THREE, room, data, finishes) {
       box(headphones, [.014, .046, .033], [side * .087, .049, 0], brass, .005);
     }
   }
-  loose(headphones, 'Fones de ouvido', .21, [
+  loose(headphones, 'Fones de ouvido', [
     collider([.171, .027, .029], [0, .120, 0]),
     ...[-1, 1].map(x => collider([.049, .081, .068], [x * .068, .048, 0]))
   ]);
@@ -180,7 +175,7 @@ export function addBedroomProps(THREE, room, data, finishes) {
   add(bottle, new THREE.CylinderGeometry(.023, .035, .027, 20), teal, [0, .179, 0]);
   add(bottle, new THREE.CylinderGeometry(.027, .027, .029, 20), brass, [0, .202, 0]);
   add(bottle, new THREE.CylinderGeometry(.036, .037, .033, 20), cream, [0, .111, 0]);
-  loose(bottle, 'Garrafa térmica', .29, [collider([.079, .216, .079], [0, .108, 0])]);
+  loose(bottle, 'Garrafa térmica', [collider([.079, .216, .079], [0, .108, 0])]);
 
   let previousTouch = -1;
   return {

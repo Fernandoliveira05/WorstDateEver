@@ -1,3 +1,4 @@
+import { grabPointScore } from './interaction/grab-motion.mjs';
 import { Box, Sphere } from 'cannon-es';
 
 // Hand basis: +X toward the thumb, +Z toward the wrist. +Y is palmar on
@@ -336,7 +337,7 @@ export function authoredGrip(THREE, body, zones, contact, from, basis, side, sec
       anchor.addScaledVector(backward, THREE.MathUtils.clamp(local.clone().sub(anchor).dot(backward), low, .56));
     }
     const priority = Number(entry.priority) || 0;
-    const rank = anchor.distanceToSquared(local) + (1 - alignment) * (entry.approach_weight ?? .008) - priority;
+    const rank = grabPointScore(anchor.distanceToSquared(local), alignment, priority, entry.approach_weight);
     // Mirrored zones (phone rails) tie exactly; rounding noise must not
     // flip the choice between hands or input paths, so the first one wins.
     if (rank >= score - 1e-9) continue;

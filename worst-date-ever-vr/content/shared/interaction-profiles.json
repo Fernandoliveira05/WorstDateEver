@@ -126,7 +126,7 @@
       "enabled": true,
       "gripType": "wrap",
       "hands": 1,
-      "assistRadiusM": 0.1,
+      "assistRadiusM": 0.12,
       "throwScale": 1,
       "maxForceN": 220,
       "maxTorqueNm": 28,
@@ -394,6 +394,46 @@
         "consumable",
         "starts-hidden"
       ]
+    },
+    "plate-biscuit": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Biscoito do prato",
+      "scene": "bedroom",
+      "category": "prop",
+      "material": "wood",
+      "physics": {
+        "mass": 0.035,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch"
+      }
+    },
+    "basket-block": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Bloco do cesto",
+      "scene": "bedroom",
+      "category": "prop",
+      "material": "wood",
+      "physics": {
+        "mass": 0.085,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch"
+      }
     }
   },
   "objects": {
@@ -852,7 +892,8 @@
         "gripType": "support",
         "hands": 2,
         "assistRadiusM": 0.13,
-        "throwScale": 0.96
+        "throwScale": 0.96,
+        "twoHandMode": "optional"
       },
       "damage": {
         "enabled": true,
@@ -874,7 +915,11 @@
         "capacity": 5,
         "supportSurface": true,
         "open": true,
-        "contents": [],
+        "contents": [
+          "plate-biscuit-1",
+          "plate-biscuit-2",
+          "plate-biscuit-3"
+        ],
         "hollow": false
       },
       "tags": [
@@ -883,7 +928,12 @@
         "breakable",
         "support-surface",
         "two-hand"
-      ]
+      ],
+      "physics": {
+        "mass": 0.23,
+        "dynamic": true,
+        "collider": "compound"
+      }
     },
     "wde_128": {
       "extends": "soft-border",
@@ -1500,7 +1550,8 @@
         "gripType": "flat_edge",
         "hands": 2,
         "assistRadiusM": 0.13,
-        "throwScale": 0.96
+        "throwScale": 0.96,
+        "twoHandMode": "optional"
       },
       "joint": {
         "type": "hinge",
@@ -1654,7 +1705,8 @@
         "gripType": "handle",
         "hands": 1,
         "assistRadiusM": 0.12,
-        "throwScale": 0.88
+        "throwScale": 0.88,
+        "twoHandMode": "optional"
       },
       "container": {
         "enabled": true,
@@ -1662,7 +1714,14 @@
         "capacity": 8,
         "supportSurface": true,
         "open": true,
-        "contents": [],
+        "contents": [
+          "basket-block-1",
+          "basket-block-2",
+          "basket-block-3",
+          "basket-block-4",
+          "basket-block-5",
+          "basket-block-6"
+        ],
         "hollow": true
       },
       "tags": [
@@ -1761,7 +1820,8 @@
         "assistRadiusM": 0.16,
         "throwScale": 1.15,
         "maxForceN": 650,
-        "maxTorqueNm": 90
+        "maxTorqueNm": 90,
+        "twoHandMode": "optional"
       },
       "haptic": {
         "touch": 0.18,
@@ -1798,7 +1858,8 @@
         "assistRadiusM": 0.16,
         "throwScale": 1.05,
         "maxForceN": 460,
-        "maxTorqueNm": 58
+        "maxTorqueNm": 58,
+        "twoHandMode": "optional"
       },
       "damage": {
         "enabled": true,
@@ -2838,6 +2899,278 @@
         "starts-hidden",
         "hortela"
       ]
+    },
+    "room-structure": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Estrutura do quarto",
+      "scene": "bedroom",
+      "category": "fixture",
+      "material": "tile",
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "room-furnishing": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Mobiliário fixo",
+      "scene": "bedroom",
+      "category": "fixture",
+      "material": "wood",
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "bedside-lamp-static": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Luminária de cabeceira",
+      "scene": "bedroom",
+      "category": "fixture",
+      "material": "wood",
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "corridor-structure": {
+      "source": {
+        "kind": "code",
+        "file": "src/corridor-shell.js",
+        "builder": "buildCorridorShell"
+      },
+      "name": "Estrutura do corredor",
+      "scene": "corridor",
+      "category": "fixture",
+      "material": "tile",
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "corridor-machine": {
+      "source": {
+        "kind": "code",
+        "file": "src/corridor-candy-shop.js",
+        "builder": "buildCandyShop"
+      },
+      "name": "Carcaça da máquina de doces",
+      "scene": "corridor",
+      "category": "fixture",
+      "material": "metal",
+      "physics": {
+        "mass": 0,
+        "dynamic": false,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "player-hand": {
+      "source": {
+        "kind": "code",
+        "file": "src/interaction/physical-hands.mjs",
+        "builder": "createPhysicalHands"
+      },
+      "name": "Mão física",
+      "scene": "bedroom",
+      "category": "prop",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.38,
+        "dynamic": true,
+        "collider": "compound",
+        "allowSleep": false,
+        "linearDamping": 0.08,
+        "angularDamping": 0.15
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "ceramic-shard": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Fragmento de cerâmica",
+      "scene": "bedroom",
+      "category": "prop",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.03,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "glass-shard": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Fragmento de vidro",
+      "scene": "bedroom",
+      "category": "prop",
+      "material": "glass",
+      "physics": {
+        "mass": 0.007,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "frame-fragment": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Fragmento de moldura",
+      "scene": "bedroom",
+      "category": "prop",
+      "material": "wood",
+      "physics": {
+        "mass": 0.045,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "keyboard-key-fragment": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Tecla solta",
+      "scene": "bedroom",
+      "category": "prop",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.004,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "keyboard-case-fragment": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-physics.js",
+        "builder": "createBedroomPhysics"
+      },
+      "name": "Carcaça partida",
+      "scene": "bedroom",
+      "category": "prop",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.18,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "assistRadiusM": 0,
+        "throwScale": 0
+      }
+    },
+    "basket-block-1": {
+      "extends": "basket-block"
+    },
+    "basket-block-2": {
+      "extends": "basket-block"
+    },
+    "basket-block-3": {
+      "extends": "basket-block"
+    },
+    "basket-block-4": {
+      "extends": "basket-block"
+    },
+    "basket-block-5": {
+      "extends": "basket-block"
+    },
+    "basket-block-6": {
+      "extends": "basket-block"
+    },
+    "plate-biscuit-1": {
+      "extends": "plate-biscuit"
+    },
+    "plate-biscuit-2": {
+      "extends": "plate-biscuit"
+    },
+    "plate-biscuit-3": {
+      "extends": "plate-biscuit"
     }
   }
 }

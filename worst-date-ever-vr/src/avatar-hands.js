@@ -160,7 +160,7 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
       return;
     }
     const basis = (native && !pose.preset ? trackedBasis : pose.orientation).clone();
-    const aiming = !pose.anchored && (pose.rayHold || pose.phonePoint) && pose.pointDirection?.lengthSq() > .5 &&
+    const aiming = !pose.physical && !pose.anchored && (pose.rayHold || pose.phonePoint) && pose.pointDirection?.lengthSq() > .5 &&
       !pose.preset && !pose.heldBody && !pose.gesture;
     const rayTilt = new THREE.Quaternion();
     if (aiming) {
@@ -229,7 +229,7 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
         rotateTo(bone, rotation);
       }
     }
-    if (tip && pose.phoneTip) {
+    if (tip && pose.phoneTip && !pose.physical) {
       const fingerPoint = getPosition(tip);
       const correction = pose.phoneTip.clone().sub(fingerPoint);
       if (correction.lengthSq() < .105 ** 2) {

@@ -1,5 +1,5 @@
 import * as CANNON from 'cannon-es';
-import { createPhysicsWorld, driveHeldBody, releaseDynamic, releaseProp } from './physics-world.mjs';
+import { createPhysicsWorld, driveHeldBody, releaseDynamic } from './physics-world.mjs';
 import { softMaterial } from './bedroom-soft-materials.js';
 import { createSolidContact } from './bedroom-solid-contact.js';
 import { authoredGrip, objectGrip, gripSurface, twoHandPose } from './grip-pose.mjs';
@@ -9,6 +9,12 @@ import { buildKeyboard } from './bedroom-keyboard.js';
 import { extractFurniture } from './bedroom-furniture.js';
 import { createGarment } from './bedroom-garment.js';
 import { bedroomGripZones } from './bedroom-grips.mjs';
+import { createRuntimeProfiles, sceneProfileIds } from './interaction/runtime-profiles.mjs';
+import { advanceGripLoad, clampMagnitude, driveBody, guardMotion, holdDriveOptions } from './interaction/body-drive.mjs';
+import { closestCatchTime, createThrowHistory } from './interaction/grab-motion.mjs';
+import { createPhysicalHands } from './interaction/physical-hands.mjs';
+import { createInteractionEvents, hapticPulse, observeImpacts } from './interaction/events.mjs';
+import { plateShapes, wakeContainerContents } from './interaction/containers.mjs';
 
 // Soft garments are tuned at 120 Hz; the accumulator caps a slow frame at
 // three substeps, which is 1.7 substeps on a 72 Hz headset frame.
@@ -62,13 +68,27 @@ const v = a => new CANNON.Vec3(...a);
 const q = a => new CANNON.Quaternion(...a);
 const types = CANNON.Body;
 
-export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer = () => null) {
+export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer = () => null, options = {}) {
   const world = createPhysicsWorld();
   world.broadphase = new CANNON.SAPBroadphase(world);
   world.solver.iterations = 14;
   const hand = new Map();
   const props = new Map();
   const fragments = [];
+  const runtime = createRuntimeProfiles(CANNON, world, options);
+  for (const id of sceneProfileIds(data)) runtime.resolve(id);
+  const events = createInteractionEvents();
+  const watchImpacts = observeImpacts(world, events);
+  const contacts = createSolidContact(world);
+  const handProfile = runtime.resolve('player-hand');
+  const physicalHands = createPhysicalHands(world, contacts, {
+    profile: handProfile,
+    forceScale: handProfile.strength.value,
+    prepareBody(body) {
+      runtime.apply(body, handProfile);
+      watchImpacts(body);
+    }
+  });
   const texture = new Map();
   const tmpPos = new THREE.Vector3();
   const tmpRot = new THREE.Quaternion();
@@ -87,19 +107,24 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   function bodyAt(config, pose, type = types.DYNAMIC) {
     if (!config.shapes.length) return null;
     const first = config.shapes[0];
+    const profile = runtime.resolve(config.profileId ?? config.id);
+    const mass = profile?.modules.PhysicsBody.mass ?? config.mass;
     const body = new CANNON.Body({
-      mass: type === types.DYNAMIC ? config.mass : 0, type, allowSleep: type === types.DYNAMIC,
+      mass: type === types.DYNAMIC ? mass : 0, type, allowSleep: type === types.DYNAMIC,
       position: v(pose.position), quaternion: q(pose.rotation),
-      linearDamping: .14, angularDamping: .25, material: material(first)
+      linearDamping: .14, angularDamping: .25, material: profile ? runtime.materials[profile.modules.PhysicsBody.material] : material(first)
     });
-    body.userData = { dynamicMass: config.mass };
-    for (const shape of config.shapes) {
+    runtime.apply(body, profile, mass, config.id ?? profile?.id);
+    const shapes = profile?.modules.Container?.kind === 'support' && profile.modules.PhysicsBody.collider === 'compound'
+      ? plateShapes(first) : config.shapes;
+    for (const shape of shapes) {
       const half = v(shape.size.map(size => Math.max(size * .5, .003)));
       const solid = shape.sphere ? new CANNON.Sphere(Math.max(half.x, half.y, half.z)) : new CANNON.Box(half);
-      solid.material = material(shape);
+      if (!profile) solid.material = material(shape);
       body.addShape(solid, v(shape.position), q(shape.rotation));
     }
     world.addBody(body);
+    watchImpacts(body);
     return body;
   }
 
@@ -116,11 +141,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     !monitorMoves || Math.abs(position[0] - .87) > .002 ||
     Math.abs(position[1] - 1.205) > .002 || Math.abs(position[2] - 3.002) > .002);
   staticColliders.push({
-    position: [1.58, 1, -2.01], rotation: [0, 0, 0, 1],
+    profileId: 'wardrobe', position: [1.58, 1, -2.01], rotation: [0, 0, 0, 1],
     shape: { position: [0, 0, 0], rotation: [0, 0, 0, 1], size: [.82, 2, .33], friction: .52, bounce: .03 }
   });
   const furnishings = staticColliders
-    .map(collider => bodyAt({ shapes: [collider.shape] }, collider, types.STATIC)).filter(Boolean);
+    .map(collider => bodyAt({ profileId: collider.profileId ?? 'room-structure', shapes: [collider.shape] }, collider, types.STATIC)).filter(Boolean);
 
   function obstacleBoxes(bodies) {
     return bodies.flatMap(body => body.shapes.flatMap((shape, index) => {
@@ -149,17 +174,43 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   ];
   const pullIds = new Set((data.pulls ?? []).map(pull => pull.id));
   const softIds = new Set((data.soft ?? []).flatMap(soft => [soft.core, ...(soft.ends ?? [])]));
-  for (const { def, object } of [...data.props.map(def => ({ def, object: node(def.id) })), ...movable]) {
+  const sceneProps = [...data.props.map(def => ({ def, object: node(def.id) })), ...movable];
+  for (const { def, object } of sceneProps.slice()) {
+    const profile = runtime.resolve(def.profileId ?? def.id);
+    const contents = profile?.modules.Container?.contents ?? [];
+    if (!options.seedContents || !object || !['wde_106', 'laundry-basket'].includes(def.id)) continue;
+    const plate = def.id === 'wde_106';
+    const size = plate ? [.035, .017, .030] : [.045, .044, .048];
+    object.updateWorldMatrix(true, false);
+    contents.forEach((id, index) => {
+      const piece = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial({
+        color: (plate ? [0xa56a44, 0xbd874f, 0xc39558] : [0x893a5b, 0xc19158, 0x456f76])[index % 3],
+        roughness: .85
+      }));
+      piece.name = id;
+      piece.castShadow = piece.receiveShadow = true;
+      piece.layers.enable(27);
+      piece.position.copy(object.localToWorld(new THREE.Vector3(
+        ((index % 3) - 1) * (plate ? .047 : .075), plate ? .025 : .067,
+        plate ? (index % 2 - .5) * .048 : (Math.floor(index / 3) - .5) * .080
+      )));
+      worldRoot.worldToLocal(piece.position);
+      worldRoot.add(piece);
+      sceneProps.push({ object: piece, def: { id, shapes: [{ size, position: [0, 0, 0], rotation: [0, 0, 0, 1] }] } });
+    });
+  }
+  for (const { def, object } of sceneProps) {
     if (!object || !def.shapes.length) continue;
     const pose = poseOf(object);
+    const profile = runtime.resolve(def.profileId ?? def.id);
     if (!def.gripZones) {
-      const zones = bedroomGripZones(def, { generic: !def.isKinematic && !pullIds.has(def.id) &&
+      const zones = profile?.modules.GrabProfile?.points ?? bedroomGripZones(def, { generic: !def.isKinematic && !pullIds.has(def.id) &&
         !softIds.has(def.id) && def.id !== data.phone?.id, visual: visualBounds(THREE, object, pose) });
       if (zones) def.gripZones = zones;
     }
-    const prop = { def, object, pose,
-      body: bodyAt(def, pose, def.isKinematic ? types.STATIC : types.DYNAMIC),
-      lastHeld: new THREE.Vector3(), throw: new CANNON.Vec3(), active: !def.startsHidden
+    const prop = { def, object, pose, profile,
+      body: bodyAt(def, pose, def.isKinematic || profile?.modules.PhysicsBody.dynamic === false ? types.STATIC : types.DYNAMIC),
+      active: !def.startsHidden
     };
     // The ceramic export has a collider for the mug body, plus a separate
     // rendered handle. Model the handle as an open loop (outer bar plus top
@@ -189,7 +240,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     // The visual grasp proxy is measured from the real model geometry and
     // cached in body-local space. It is what tracked fingertips are tested
     // against, while the collider stays responsible for physics.
-    prop.colliderSurface = gripSurface(THREE, prop.body);
     prop.grasp = createGraspProxy(object, pose, {
       id: def.id,
       category: def.graspCategory ?? null,
@@ -436,7 +486,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   }
 
   function canReachPoint(from, point, ignored = new Set()) {
-    return contacts.particle(from, point, ignored).distanceToSquared(point) <= .028 ** 2;
+    const excluded = new Set([...ignored, ...physicalHands.handBodies]);
+    return contacts.particle(from, point, excluded).distanceToSquared(point) <= .012 ** 2;
   }
 
   function canReach(prop, from, point) {
@@ -454,19 +505,24 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
 
   function gripKind(prop) {
     if (prop.def.fractures) return prop.def.shapes[0].size[1] < .045 ? 'plate' : 'mug';
-    if (prop.def.heavy) return 'power';
+    if (prop.profile?.modules.GrabProfile?.heavy || prop.def.heavy) return 'power';
     if (prop.pull?.tray) return 'drawer';
     // The door lever is held with a closed hand wrapped around the handle,
     // even though it is technically a pull prop.
     if (prop.def.id === data.door.handle) return 'handle';
+    const profile = prop.profile?.modules.GrabProfile?.gripType;
+    if (profile === 'handle' || profile === 'power') return profile;
+    if (profile === 'support' || profile === 'palm_support') return 'support';
+    if (profile === 'precision' || profile === 'pinch') return 'pinch';
     const size = prop.def.shapes[0].size;
     if (prop.pull || Math.min(...size) < .038 || Math.max(...size) <= .075) return 'pinch';
     return 'wrap';
   }
 
   function otherHand(prop, id) {
-    if (prop.pull || prop.soft || prop.def.candy || prop.def.id === data.phone.id ||
-        !prop.def.shapes.some(({ size }) => Math.max(...size) >= .17)) return null;
+    const mode = prop.profile?.modules.GrabProfile?.twoHandMode ?? 'auto';
+    if (prop.pull || prop.soft || prop.def.candy || prop.def.id === data.phone.id || mode === 'never' ||
+        (mode === 'auto' && !prop.def.shapes.some(({ size }) => Math.max(...size) >= .17))) return null;
     const side = id?.split('-').at(-1);
     const ownerSide = prop.held.split('-').at(-1);
     if (!['left', 'right'].includes(side) || !['left', 'right'].includes(ownerSide) || side === ownerSide) return null;
@@ -485,11 +541,26 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       .sub(hold.point).applyQuaternion(inverse);
   }
 
+  function emitGrip(type, held, details = {}) {
+    const { id, prop, grip } = held;
+    events.emit(type, { id: prop.def.id, objectId: prop.def.id, hand: id, body: prop.body, profile: prop.profile,
+      material: prop.body.material?.name,
+      support: Boolean(held.support), grip, ...details });
+  }
+
   function grab(id, location, orientation, prop, {
     contact = location, from = location, remote = false, wrist = null,
     adaptive = false, gripType = null
   } = {}) {
-    if (!prop?.active || hand.has(id) || prop.soft?.held || !outsideDrawer(prop, from)) return false;
+    if (!prop?.active || hand.has(id) || prop.soft?.held || !outsideDrawer(prop, from) ||
+        (prop.profile && !prop.profile.modules.GrabProfile)) return false;
+    const physical = !remote && physicalHands.get(id);
+    const ignored = new Set(prop.soft?.parts.map(part => part.body) ?? [prop.body]);
+    if (physical) {
+      const wrist = new THREE.Vector3().copy(physical.body.position);
+      const near = surfaceToward(prop.body, contact, new THREE.Vector3().copy(prop.body.position));
+      if (!canReachPoint(from, near, ignored) || !canReachPoint(wrist, near, ignored)) return false;
+    }
     const kind = gripKind(prop);
     const other = prop.held && !remote && otherHand(prop, id);
     if (prop.held && !other) return false;
@@ -504,20 +575,21 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(basis);
       basis.premultiply(new THREE.Quaternion().setFromUnitVectors(forward, facing.clone().negate()));
     }
-    // Adaptive tracked grabs keep the object where it was in the hand; the
-    // authored zones are only used for controller/non-adaptive holds.
-    const grip = adaptive ? {
+    const authored = (!adaptive || physical) && prop.def.gripZones && authoredGrip(
+      THREE, prop.body, prop.def.gripZones, anchorProbe, from, basis, side, Boolean(other));
+    const useAdaptive = adaptive && !authored;
+    const grip = authored || (useAdaptive ? {
       anchor: contact.clone().sub(pos).applyQuaternion(rot.clone().invert()),
       position: location.clone(),
       orientation: orientation.clone(),
       profile: GRIP_PROFILE[gripType] ?? 'wrap',
       zone: 'adaptive',
       type: gripType
-    } : (prop.def.gripZones && authoredGrip(THREE, prop.body, prop.def.gripZones,
-      anchorProbe, from, basis, side, Boolean(other))) ?? objectGrip(THREE, prop.body, kind, anchorProbe, basis, side);
+    } : objectGrip(THREE, prop.body, kind, anchorProbe, basis, side));
     const held = { id, prop, start: location.clone(), point: location.clone(), orientation: orientation.clone(),
       offset: pos.clone().sub(location).applyQuaternion(orient), rotation: orient.clone().multiply(rot), grip, remote,
-      adaptive, gripType };
+      adaptive: useAdaptive, gripType, age: 0, load: 0, nextStrain: 0,
+      history: createThrowHistory() };
     if (other) {
       if (other.grip.anchor.distanceToSquared(grip.anchor) < .09 ** 2 || other.point.distanceToSquared(location) < .08 ** 2)
         return false;
@@ -526,10 +598,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       other.partner = held;
       rebaseHold(other);
       rebaseHold(held);
+      other.load = 0;
       hand.set(id, held);
+      emitGrip('grab', held, { hands: 2 });
       return true;
     }
-    if (!adaptive && !prop.pull && prop.def.id !== data.phone.id) {
+    if (!useAdaptive && !prop.pull && prop.def.id !== data.phone.id) {
       if (wrist && !remote && !prop.soft) {
         // A tracked hand seats the prop in its authored grip: the prop turns
         // and slides until the grip's wrist pose lands on the real wrist, so
@@ -549,8 +623,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         held.gripOffset = held.offset.clone().add(correction.applyQuaternion(orient));
       }
     }
-    prop.lastHeld.copy(pos);
-    prop.throw.setZero();
     prop.held = id;
     if (outfits.has(prop.def.id)) event('outfit', outfits.get(prop.def.id));
     if (prop.pull?.cord) held.cordStart = pos.clone();
@@ -562,12 +634,28 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         member.body.wakeUp();
       }
     }
-    if (!prop.pull) releaseDynamic(prop.body);
+    if (!prop.pull) {
+      if (prop.body.type !== types.DYNAMIC) releaseDynamic(prop.body);
+      else prop.body.wakeUp();
+      if (prop.profile?.modules.Container) wakeContainerContents(prop.body, world.bodies);
+    }
+    emitGrip('grab', held, { hands: 1 });
     return true;
   }
 
   function handOnObject(id, pose) {
     const held = hand.get(id);
+    const physical = physicalHands.get(id);
+    if (physical) {
+      const position = new THREE.Vector3().copy(physical.body.position);
+      const orientation = new THREE.Quaternion().copy(physical.body.quaternion);
+      const moved = { ...pose, position, orientation, handBasis: orientation, anchored: false, physical: true };
+      if (!held || held.remote) return moved;
+      if (held.adaptive) held.prop.grasp?.setPose(held.prop.body.position, held.prop.body.quaternion);
+      const preset = held.fixedOrientation && held.prop.def.id === data.phone.id ? 'phone' : held.grip.profile;
+      return { ...moved, heldBody: held.prop.body, preset,
+        heldProxy: held.adaptive ? held.prop.grasp : null, gripType: held.gripType };
+    }
     if (!held || held.remote) return pose;
     const { prop, grip } = held;
     // An adaptive tracked hold keeps the hand at its real wrist and the object
@@ -632,7 +720,19 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     held.phoneBasis = basis?.clone() ?? orientation.clone();
   }
 
-  function release(id, throwObject = true) {
+  function sampleThrow(held) {
+    const proxy = !held.remote && physicalHands.get(held.id);
+    const { velocity, angularVelocity } = held.prop.body;
+    if (!proxy) { held.history.push(velocity, angularVelocity); return; }
+    if (!proxy.sample || held.sampleAt === proxy.time) return;
+    // A blocked wrist contributes body motion instead of tracked-space speed.
+    const obstructed = proxy.position.distanceToSquared(proxy.body.position) > .12 ** 2;
+    held.history.push(obstructed ? velocity : proxy.sample.linear,
+      obstructed ? angularVelocity : proxy.sample.angular);
+    held.sampleAt = proxy.time;
+  }
+
+  function release(id, throwObject = true, reason = throwObject ? 'input' : 'cancel') {
     const held = hand.get(id);
     if (!held) return false;
     hand.delete(id);
@@ -643,14 +743,42 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       replacement.support = false;
       rebaseHold(replacement);
       if (!held.support) prop.held = replacement.id;
+      replacement.load = 0;
+      replacement.nextStrain = 0;
+      emitGrip('release', held, { hands: 1, reason });
       return true;
     }
     prop.held = false;
+    emitGrip('release', held, { hands: 0, reason });
     if (prop.pull) return true;
-    // A placement release zeroes the hand-drive velocity and spin; only a real
-    // throw carries prop.throw. Without this, a gently placed glass could
-    // inherit a several-m/s kinematic residual and shatter on the desk.
-    releaseProp(prop.body, { throwIt: throwObject, velocity: prop.throw, maxLinearSpeed: 5.5 });
+    const body = prop.body;
+    if (throwObject) {
+      sampleThrow(held);
+      const grab = prop.profile?.modules.GrabProfile;
+      const sample = held.history.estimate({ mass: body.mass, capacityKg: grab?.capacityKg, scale: grab?.throwScale });
+      for (const contact of world.contacts) {
+        const sign = contact.bi === body ? 1 : contact.bj === body ? -1 : 0;
+        if (!sign || !contact.enabled) continue;
+        const otherBody = sign === 1 ? contact.bj : contact.bi;
+        if (otherBody.type === types.DYNAMIC) continue;
+        const inward = sample.linear.dot(contact.ni);
+        if (sign * inward > 0) sample.linear.addScaledVector(-inward, contact.ni, sample.linear);
+      }
+      if (sample.linear.length() > .55 || sample.angular.length() > 3) {
+        body.velocity.copy(sample.linear);
+        body.angularVelocity.copy(sample.angular);
+        emitGrip('throw', held, { velocity: sample.linear, angularVelocity: sample.angular });
+      }
+    } else if (reason === 'cancel') {
+      body.velocity.setZero();
+      body.angularVelocity.setZero();
+    }
+    body.wakeUp();
+    if (reason === 'overload' || reason === 'tracking-lost' || reason === 'slip') {
+      body.force.setZero();
+      body.torque.setZero();
+      emitGrip('drop', held, { reason });
+    }
     if (prop.soft) {
       prop.soft.held = false;
       for (const member of prop.soft.parts) member.body.allowSleep = true;
@@ -790,7 +918,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     return doorObject.localToWorld(here.setZ(face));
   }
 
-  const contacts = createSolidContact(world);
   const garments = (data.garments ?? []).map(spec => {
     const group = props.get(spec.core).soft;
     const missing = group.parts.map(part => part.body);
@@ -808,7 +935,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     for (const fragment of pattern) {
       const object = node(fragment.id);
       worldRoot.attach(object);
-      const body = bodyAt(fragment, poseOf(object));
+      const body = bodyAt({ ...fragment, profileId: 'ceramic-shard' }, poseOf(object));
       if (!body) continue;
       object.visible = true;
       const outward = body.position.vsub(prop.body.position.vadd(point)).unit();
@@ -822,9 +949,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     event('break', { impact, position: new THREE.Vector3().copy(prop.body.position) });
   }
 
-  function loose(object, size, mass, velocity, onImpact, offset = [0, 0, 0], sphere = false) {
+  function loose(object, size, profileId, velocity, onImpact, offset = [0, 0, 0], sphere = false) {
     worldRoot.attach(object);
-    const config = { mass, shapes: [{ size, position: offset,
+    const config = { profileId, shapes: [{ size, position: offset,
       rotation: [0, 0, 0, 1], friction: .45, bounce: .18, sphere }] };
     const body = bodyAt(config, poseOf(object));
     body.velocity.copy(velocity);
@@ -844,11 +971,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const rebound = Math.max(.33, Math.abs(velocity.dot(normal)) * .32);
     const tangent = velocity.clone().addScaledVector(normal, -velocity.dot(normal)).multiplyScalar(.24);
     const fall = v(normal.multiplyScalar(rebound).add(tangent).setY(-.44).toArray());
-    const body = loose(frame, [w + .035, h + .055, .045], .31, fall, impact => {
+    const body = loose(frame, [w + .035, h + .055, .045], frame.userData.profileId ?? 'picture-1', fall, impact => {
       setPose(frame, body.position, body.quaternion);
       const position = frame.getWorldPosition(new THREE.Vector3());
       for (const [index, { mesh, size }] of item.parts.entries()) {
-        const shard = loose(mesh, size, .045, new CANNON.Vec3((index - 1.5) * .39, .46, .27));
+        const shard = loose(mesh, size, 'frame-fragment', new CANNON.Vec3((index - 1.5) * .39, .46, .27));
         shard.angularVelocity.set(2 + index, 1, 3 - index);
       }
       item.pane.visible = false;
@@ -866,7 +993,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         glass.position.set(Math.sin(theta) * w * .32, -.025 - h / 2 + Math.cos(theta) * h * .34, .016);
         glass.rotation.z = theta;
         frame.add(glass);
-        const shard = loose(glass, [.047, .046, .008], .007,
+        const shard = loose(glass, [.047, .046, .008], 'glass-shard',
           new CANNON.Vec3(Math.cos(theta) * impact * .34, .45 + i * .055, Math.sin(theta) * impact * .34));
         shard.angularVelocity.set(4, i - 4, 6);
       }
@@ -902,14 +1029,14 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const side = mesh.position.x < 0 ? 0 : 1;
       if (load < cutoff) { halves[side].attach(mesh); continue; }
       const away = mesh.position.clone().sub(contact).normalize();
-      const key = loose(mesh, size, .004, new CANNON.Vec3(away.x * load * .5, .4 + load * .22, away.z * load * .5));
+      const key = loose(mesh, size, 'keyboard-key-fragment', new CANNON.Vec3(away.x * load * .5, .4 + load * .22, away.z * load * .5));
       key.angularVelocity.set(6, side ? 7 : -7, load * 2);
     }
     for (const [index, half] of halves.entries()) {
       const velocity = body.velocity.clone();
       velocity.x += index ? .62 : -.62;
       velocity.y = Math.max(.24, velocity.y);
-      loose(half, [.174, .027, .122], prop.def.mass / 2, velocity).angularVelocity.set(2.1, 0, index ? 4 : -4);
+      loose(half, [.174, .027, .122], 'keyboard-case-fragment', velocity).angularVelocity.set(2.1, 0, index ? 4 : -4);
     }
     prop.active = false;
     object.visible = false;
@@ -952,8 +1079,24 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (!frog.held) { frog.body.velocity.x = x; frog.body.velocity.z = z; }
       frogLaunch = null;
     }
-    for (const held of hand.values()) {
-      if (held.support) continue;
+    let carryingContainer = false;
+    physicalHands.step(fixedStep, id => {
+      const held = hand.get(id);
+      if (!held || held.remote) return null;
+      const physical = physicalHands.get(id);
+      const { prop } = held;
+      const ignore = prop.soft?.parts.map(part => part.body) ?? [prop.body];
+      if (held.adaptive) return { ignore };
+      const rotation = new THREE.Quaternion().copy(prop.body.quaternion);
+      const wrist = held.grip.position.clone().applyQuaternion(rotation).add(prop.body.position);
+      const offset = wrist.sub(physical.position);
+      if (offset.lengthSq() > .25 ** 2) return { ignore };
+      const ease = Math.min(1, held.age / .16);
+      return { ignore, position: offset.clampLength(0, .10).multiplyScalar(ease).add(physical.position),
+        rotation: physical.rotation.clone().slerp(rotation.multiply(held.grip.orientation), ease) };
+    });
+    for (const held of [...hand.values()]) {
+      if (held.support || !hand.has(held.id)) continue;
       const { prop } = held;
       if (prop.pull) {
         const { pull } = prop;
@@ -973,27 +1116,68 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         }
         continue;
       }
-      if (held.gripOffset) held.offset.lerp(held.gripOffset, .19);
-      if (held.seat) {
-        held.offset.lerp(held.seat.offset, .19);
-        held.rotation.slerp(held.seat.rotation, .19);
+      held.age += fixedStep;
+      if (held.partner) held.partner.age += fixedStep;
+      const physical = !held.remote && physicalHands.get(held.id);
+      const hands = held.partner ? 2 : 1;
+      const load = advanceGripLoad(held.load, fixedStep, hands, prop.profile, Boolean(physical));
+      held.load = load.seconds;
+      if (load.drop) { release(held.id, false, 'overload'); continue; }
+      if (load.strain && held.age >= held.nextStrain) {
+        emitGrip('strain', held, { seconds: load.seconds, amount: load.strain });
+        held.nextStrain = held.age + .24;
       }
-      let target = held.fixedPosition ?? held.offset.clone().applyQuaternion(held.orientation).add(held.point);
+      const blend = physical ? 1 - Math.exp(-fixedStep * 14) : .19;
+      if (held.gripOffset) held.offset.lerp(held.gripOffset, blend);
+      if (held.seat) {
+        held.offset.lerp(held.seat.offset, blend);
+        held.rotation.slerp(held.seat.rotation, blend);
+      }
+      const physicalPoint = item => {
+        const proxy = !item.remote && physicalHands.get(item.id);
+        if (!proxy || item.fixedPosition) return item.point;
+        // The tracked point is still the user's intent. Collision-induced
+        // displacement of the wrist limits how far the held object can follow.
+        const gap = new THREE.Vector3().copy(proxy.body.position).sub(proxy.position);
+        return item.point.clone().addScaledVector(gap, .65);
+      };
+      let target = held.fixedPosition ?? held.offset.clone().applyQuaternion(held.orientation).add(physicalPoint(held));
       let ideal = held.fixedOrientation ?? held.orientation.clone().multiply(held.rotation);
       if (held.partner) {
         const sample = item => ({ anchor: item.grip.anchor,
-          point: item.anchorOffset.clone().applyQuaternion(item.orientation).add(item.point) });
+          point: item.anchorOffset.clone().applyQuaternion(item.orientation).add(physicalPoint(item)) });
         const shared = twoHandPose(THREE, sample(held), sample(held.partner), ideal);
         target = shared.position;
         ideal = shared.orientation;
       }
-      if (prop.def.heavy) {
-        const current = new THREE.Quaternion().copy(prop.body.quaternion);
-        ideal.copy(current.rotateTowards(ideal, fixedStep * 12 / Math.sqrt(prop.def.mass)));
+      if (load.strain && !held.fixedPosition) target.y -= .10 * load.strain;
+      const container = prop.profile?.modules.Container;
+      const cargo = Boolean(container?.supportSurface && (physical || options.seedContents));
+      if (cargo) carryingContainer = true;
+      const body = prop.body;
+      const drive = holdDriveOptions(prop.profile, body.mass, world.gravity, hands, held.age);
+      const physicalDrive = cargo || physical || (held.partner && physicalHands.get(held.partner.id));
+      const effort = physicalDrive ? driveBody(body, target, ideal, drive) : 0;
+      if (!physicalDrive) driveHeldBody(body, target, ideal, world.contacts,
+        prop.profile?.modules.GrabProfile?.heavy ? 9 / body.mass : 5.5);
+      if (physical && !load.strain && !held.fixedPosition) {
+        const slipped = effort >= drive.maxForce && target.distanceToSquared(body.position) > .32 ** 2;
+        held.slip = slipped ? (held.slip ?? 0) + fixedStep : 0;
+        if (held.slip > .30) {
+          if (held.partner) release(held.partner.id, false, 'slip');
+          release(held.id, false, 'slip');
+          continue;
+        }
       }
-      driveHeldBody(prop.body, target, ideal, world.contacts, prop.def.heavy ? 9 / prop.def.mass : 5.5);
-      prop.throw.scale(.69, prop.throw);
-      prop.throw.vadd(prop.body.velocity.scale(.31), prop.throw);
+      if (physicalDrive) {
+        clampMagnitude(body.velocity, drive.maxSpeed);
+        clampMagnitude(body.angularVelocity, drive.maxSpin);
+        guardMotion(body, fixedStep, world.gravity, (next, rotation) => contacts.motion(body, next, rotation,
+          new Set([body, ...physicalHands.handBodies, ...(prop.soft?.parts.map(part => part.body) ?? [])]),
+          obstacle => obstacle.type !== types.DYNAMIC));
+      }
+      sampleThrow(held);
+      if (held.partner) sampleThrow(held.partner);
     }
 
     for (const prop of props.values()) {
@@ -1063,6 +1247,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     doorBody.aabbNeedsUpdate = true;
 
     bendSoftItems();
+    world.solver.iterations = carryingContainer ? 18 : 14;
     world.step(fixedStep);
     for (const prop of props.values()) {
       if (!prop.active) continue;
@@ -1154,33 +1339,79 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     return nearest;
   }
 
-  function nearest(point, radius = .12, palm = point, id, { palmProbe = false } = {}) {
-    let best, distance = radius;
+  function surfaceToward(body, from, center) {
+    const ray = new CANNON.Ray(v(from.toArray()), v(center.toArray()));
+    const result = new CANNON.RaycastResult();
+    ray.mode = CANNON.Ray.CLOSEST;
+    ray.skipBackfaces = true;
+    ray.intersectBody(body, result);
+    return result.hasHit ? new THREE.Vector3().copy(result.hitPointWorld) : center;
+  }
+
+  function nearest(point, radius = .12, palm = point, id, { palmProbe = false, assist = false } = {}) {
+    let best, distance = Infinity;
+    const physical = physicalHands.get(id ?? '');
+    const from = physical ? new THREE.Vector3().copy(physical.body.position) : palm;
     for (const prop of props.values()) {
-      if (!prop.active || (prop.held && !otherHand(prop, id)) || prop.soft?.held || !prop.object.visible) continue;
-      // Probe the real visual surface when it is available; the collider is
-      // only a fallback for objects without geometry.
-      if (prop.grasp) prop.grasp.setPose(prop.body.position, prop.body.quaternion);
-      const surface = prop.grasp ? prop.grasp.distance : (prop.colliderSurface ?? gripSurface(THREE, prop.body));
-      // A palm probe measures the gap at the palm itself. The old pinch probe
-      // combined the fingertip and palm gaps, which would let a fingertip pick
-      // a prop that the palm is not actually covering.
-      const gap = palmProbe ? surface(point) : Math.min(surface(point), surface(palm) + .015);
-      if (gap >= distance || !outsideDrawer(prop, point)) continue;
-      const anchor = new THREE.Vector3().copy(prop.body.position);
-      if (palmProbe) {
-        // Keep a line of sight from the palm to the body centre so a wall or
-        // another prop between the hand and the target cannot be grabbed
-        // through.
-        const ignored = new Set(prop.soft?.parts.map(part => part.body) ?? [prop.body]);
-        const stop = contacts.particle(point, anchor, ignored);
-        if (stop.distanceToSquared(anchor) > (prop.body.boundingRadius + .045) ** 2) continue;
-      } else if (!canReach(prop, palm, point.clone().lerp(anchor, .28))) continue;
+      const grab = prop.profile?.modules.GrabProfile;
+      if (!prop.active || (prop.profile && !grab) || (prop.held && !otherHand(prop, id)) ||
+          prop.soft?.held || !prop.object.visible) continue;
+      const limit = assist ? grab?.assistRadiusM ?? radius : radius;
+      if (limit <= 0) continue;
+      const body = prop.body;
+      const velocity = new THREE.Vector3().copy(body.velocity);
+      if (physical?.sample) velocity.sub(physical.sample.linear);
+      const anchor = new THREE.Vector3().copy(body.position);
+      const future = assist ? closestCatchTime(anchor.clone().sub(point), velocity) : 0;
+      const predicted = future ? point.clone().addScaledVector(velocity, -future) : point;
+      if (Math.min(anchor.distanceToSquared(point), anchor.distanceToSquared(predicted)) >
+          (body.boundingRadius + limit + .02) ** 2) continue;
+      prop.grasp?.setPose(body.position, body.quaternion);
+      const surface = prop.grasp?.distance ?? gripSurface(THREE, body);
+      let gap = palmProbe ? surface(point) : Math.min(surface(point), surface(palm) + .015);
+      if (future) gap = Math.min(gap, surface(predicted));
+      if (gap >= distance || gap >= limit || !outsideDrawer(prop, point)) continue;
+      const near = surfaceToward(body, point, anchor);
+      if (prop.def.id === data.door.handle && !physical) {
+        if (contacts.particle(from, near, new Set([prop.body])).distanceToSquared(near) > .028 ** 2) continue;
+      } else if (!canReach(prop, from, near)) continue;
+      // Also check the probe's real path. Prediction cannot select a prop on
+      // the far side of a wall as it approaches.
+      if (physical && !canReach(prop, point, near)) continue;
       best = prop;
       distance = gap;
     }
     return best;
   }
 
-  return { world, props, trays, fragments, hand, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard };
+  function catchTarget(id, point, palm = point) {
+    const target = nearest(point, .12, palm, id, { assist: true });
+    const physical = physicalHands.get(id);
+    if (physical && physical.catchTarget !== target) {
+      physical.catchTarget = target;
+      if (target && (physical.nextCatchPulse ?? 0) <= physical.time) {
+        physical.nextCatchPulse = physical.time + .16;
+        events.emit('catch', { id: target.def.id, objectId: target.def.id, hand: id, body: target.body, profile: target.profile });
+      }
+    }
+    return target;
+  }
+
+  events.on('impact', impact => {
+    for (const body of [impact.bodyA, impact.bodyB]) {
+      if (!body.userData?.hand) continue;
+      const physical = physicalHands.get(body.userData.hand) ?? physicalHands.get('controller-' + body.userData.hand);
+      if (!physical || (physical.nextImpact ?? 0) > physical.time) continue;
+      physical.nextImpact = physical.time + .085;
+      const target = impact.bodyA === body ? impact.bodyB : impact.bodyA;
+      const profile = target.userData.profile;
+      events.emit('hand-impact', { hand: physical.id, profile, ...impact,
+        pulse: hapticPulse(profile, 'impact', Math.min(1.6, impact.normalSpeed / 2 + impact.impulse)) });
+      if (physical.open && !hand.has(physical.id) && target.type === types.DYNAMIC && impact.normalSpeed >= .75)
+        events.emit('slap', { hand: physical.id, body: target, profile, ...impact,
+          objectId: target.userData.interactionId, material: target.material?.name });
+    }
+  });
+
+  return { world, events, physicalHands, catchTarget, props, trays, fragments, hand, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard };
 }

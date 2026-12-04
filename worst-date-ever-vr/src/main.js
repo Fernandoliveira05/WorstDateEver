@@ -1,5 +1,7 @@
+import { bufferedGrip } from './interaction/grab-motion.mjs';
+import { hapticPulse } from './interaction/events.mjs';
 import { candyAtmosphere, candyById } from './candies.mjs';
-import { currentXrFrame, controllerSpaces, nativeControllerButtons, pointRay, sampleSpace, sampleViewerPose } from './xr-input.js';
+import { currentXrFrame, controllerSpaces, nativeControllerButtons, physicalProbe, pointRay, sampleSpace, sampleViewerPose } from './xr-input.js';
 import { wireVrEntry } from './vr-entry.js';
 import { wireMicPermission } from './mic-permission.js';
 import { createVrLoadingScreen } from './vr-loading.js';
@@ -289,7 +291,16 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   stylePhoneCase(THREE, node(data.phone.id), data.phone);
   const crockery = snapshotCrockery(THREE, data.props, node);
   const scenePhysics = createBedroomPhysics(THREE, root, data, node, propEvent,
-    () => viewer().getWorldPosition(new THREE.Vector3()));
+    () => viewer().getWorldPosition(new THREE.Vector3()), { strict: true, seedContents: true });
+  const pulseHand = (id, pulse) => haptic(id.split('-').at(-1), pulse.amount, pulse.duration);
+  scenePhysics.events.on('hand-impact', ({ hand, pulse }) => pulseHand(hand, pulse));
+  scenePhysics.events.on('catch', ({ hand, profile }) => pulseHand(hand, hapticPulse(profile, 'touch', .75)));
+  scenePhysics.events.on('strain', ({ hand, profile, amount }) =>
+    pulseHand(hand, hapticPulse(profile, 'resistance', .6 + amount)));
+  scenePhysics.events.on('drop', ({ hand, profile, reason }) => {
+    inputs.delete(hand);
+    if (reason === 'overload' || reason === 'slip') pulseHand(hand, hapticPulse(profile, 'resistance', 1.6));
+  });
   // Style first: styleBedroom re-tints the door pull, so the hints must clone
   // the final material or their glow lands on a material nobody renders.
   styleBedroom(THREE, root, data, node);
@@ -903,10 +914,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return Boolean(held && !held.remote && !date?.active());
   }
 
-  function updateHandVisual(side, hand, visible) {
+  function updateHandVisual(side, hand, visible, correction = null) {
     // Use the same guarded WebXR sample for the model and gestures. Three's
     // optional hand groups assume both pinch joints exist before scene tick.
-    return xrHands.update(side, hand, showTrackedHands && visible);
+    return xrHands.update(side, hand, showTrackedHands && visible, correction);
   }
 
   function displayRay(control, pose, length) {
@@ -946,6 +957,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       control.buttons = [false, false];
       if (control.action != null) finish(id, false, false);
       control.action = null;
+      control.gripStartedAt = -Infinity;
     }
     control.source = source;
     if (sampled) {
@@ -963,7 +975,10 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (!aim || !grip) {
       phone.clearGuide(id);
       displayRay(control, null);
-      if (control.action != null) finish(id, false, false);
+      if (control.action != null) {
+        if (!venue && !scenePhysics.hand.get(id)?.remote) scenePhysics.release(id, false, 'tracking-lost');
+        finish(id, false, false);
+      }
       venue?.handContact(id, null);
       control.action = null;
       control.contactPoint = null;
@@ -996,6 +1011,12 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const events = controllerButtons?.read(source) ?? [false,false];
     const pressed = [trigger > .55 || events[0], squeeze > .55 || events[1]];
     const previous = control.buttons ?? [false, false];
+    const physical = !venue && useHandRay && !source?.hand && scenePhysics.physicalHands.setPose(
+      id, grip.position, grip.orientation, elapsed, viewer().getWorldPosition(new THREE.Vector3()),
+      { open: !pressed[1] });
+    if (pressed[1] && !previous[1]) control.gripStartedAt = elapsed;
+    const nearby = physical && !menuHit && !screenHit && !scenePhysics.hand.has(id)
+      ? scenePhysics.catchTarget(id, grip.contact, grip.position) : null;
     if (phoneRays.has(id)) movePhoneRay(id, screenHit);
     if (control.action != null && !pressed[control.action]) {
       finish(id, false);
@@ -1004,18 +1025,16 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (source?.hand && control.avatarPose) control.avatarPose.trigger = Number(pressed[0]);
     if (control.action == null) {
       let grabbed;
-      if (pressed[1] && !previous[1]) {
+      const gripEdge = pressed[1] && !previous[1];
+      if (gripEdge || (nearby && bufferedGrip(pressed[1], elapsed, control.gripStartedAt))) {
         if (venue) grabbed = venue.press(id, ray, grip.orientation, grip.contact, true, grip.position);
-        else if (pressAt(id, true, grip.orientation)) {
-          grabbed = true;
-        }
-        else if (scenePhysics.grab(id, grip.contact, grip.orientation, scenePhysics.nearest(grip.contact, .10, grip.position, id),
-          { from: grip.position })) {
+        else if (nearby && scenePhysics.grab(id, grip.contact, grip.orientation, nearby,
+          { from: grip.position, wrist: grip.position })) {
           inputs.set(id, { distance: 0 });
           grabbed = true;
-        }
-        if (!grabbed && !venue && !menuHit && !screenHit && aimedAtPickup())
-          grabbed = pressAt(id, true, grip.orientation);
+        } else if (gripEdge) grabbed = pressAt(id, true, grip.orientation, {
+          allowPropGrab: !physical || aimedAtPickup()
+        });
         if (grabbed) control.action = 1;
       } else if (pressed[0] && !previous[0]) {
         if (activateXrMenu(menuHit)) {
@@ -1042,7 +1061,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       venue.handContact(id, grip.contact);
     }
     else {
-      const current = grip.contact;
+      const current = physical ? physicalProbe(THREE, physical, grip.contact) : grip.contact;
       let doorContact;
       if (control.contactPoint && !scenePhysics.hand.has(id)) {
         const touched = contactBedroom(control.contactPoint, current, control.contactTime, .035, false, 0, id);
@@ -1128,6 +1147,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     rig.object3D.position.x += safe.x - head.x;
     rig.object3D.position.z += safe.z - head.z;
     lastHead = safe;
+    scenePhysics.physicalHands.clear();
     return safe;
   }
 
@@ -1208,13 +1228,14 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (upgrade.bedside.touchesSwitch(from, to)) toggleBedsideLamp();
     const curtainForce = THREE.MathUtils.clamp((to.z - from.z) * 3.2, -.11, .11);
     if (Math.abs(curtainForce) > .006) disturb(to, curtainForce);
-    return scenePhysics.bumpProp(from, to, seconds, radius, elapsed, minPropSpeed);
+    const physical = scenePhysics.physicalHands.get(side) ?? scenePhysics.physicalHands.get('controller-' + side);
+    return physical ? null : scenePhysics.bumpProp(from, to, seconds, radius, elapsed, minPropSpeed);
   }
 
-  function handGrabTarget(side, palm, fingertip) {
+  function handGrabTarget(side, palm, fingertip, assist) {
     // The palm is the primary contact probe. A fingertip can rescue a small
     // object that sits just outside the palm radius.
-    return scenePhysics.nearest(palm, HAND_GRAB.palmRadius, palm, side, { palmProbe: true }) ??
+    return assist ?? scenePhysics.nearest(palm, HAND_GRAB.palmRadius, palm, side, { palmProbe: true }) ??
       scenePhysics.nearest(fingertip, HAND_GRAB.fingertipRadius, fingertip, side, { palmProbe: true });
   }
 
@@ -1264,7 +1285,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     let best = null;
     let bestScore = 0;
     for (const prop of scenePhysics.props.values()) {
-      if (!prop.active || prop.held || !prop.object.visible || !prop.grasp) continue;
+      if (!prop.active || prop.held || !prop.object.visible || !prop.grasp ||
+          (prop.profile && !prop.profile.modules.GrabProfile)) continue;
       const body = prop.body;
       if (body.position.distanceTo(palm) > GRASP.broadPhase + body.boundingRadius) continue;
       prop.grasp.setPose(body.position, body.quaternion);
@@ -1272,7 +1294,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       evaluateGrips(sample, graspEval);
       if (!graspEval.contact || !graspEval.type) continue;
       if (types && !types.includes(graspEval.type)) continue;
-      if (graspEval.score <= bestScore) continue;
+      if (graspEval.score <= bestScore || !scenePhysics.canReach(prop, palm, graspEval.point)) continue;
       bestScore = graspEval.score;
       best = {
         prop, type: graspEval.type, profile: graspEval.profile, score: graspEval.score,
@@ -1316,8 +1338,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const seenHand = trackedHands.get(side);
       // While the hand holds a prop, the controller-style avatar hand shows
       // the prop's grip instead of the raw tracked mesh (see poseAvatar).
-      updateHandVisual(side, webHand, !holdsWithHand(side) && (webHand.active ||
-        (seenHand !== undefined && elapsed - seenHand < HAND_TRACKING_GRACE)));
+      if (!webHand.active) updateHandVisual(side, webHand, false);
       const control = controls[side];
       control.marker.visible = false;
       controllerInput(side, null, !webHand.active);
@@ -1338,7 +1359,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         const seen = trackedHands.get(side);
         if (seen !== undefined && elapsed - seen > HAND_TRACKING_GRACE) {
           if (inputs.has(side) || phoneRays.has(side)) finish(side, false, false);
-          scenePhysics.release(side, false);
+          scenePhysics.release(side, false, 'tracking-lost');
           control.landing = null;
           control.teleport.cancel();
           control.aim.reset();
@@ -1362,13 +1383,17 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const actions = webHand.actions ?? {};
       const basis = trackedHandBasis(THREE, webHand);
       const orientation = basis ?? new THREE.Quaternion().setFromRotationMatrix(wristWorld);
-      control.avatarPose = { position: wristPosition, orientation, tracked: webHand };
+      const physical = scenePhysics.physicalHands.setPose(side, wristPosition, orientation, elapsed,
+        viewer().getWorldPosition(new THREE.Vector3()), { open: !actions.grab && !webHand.pinched });
+      control.avatarPose = physical ? { position: wristPosition, orientation, tracked: webHand } : null;
+      if (!physical) continue;
       const grabPalm = palmCenter(wristPosition,
         new THREE.Vector3().setFromMatrixPosition(webHand.worldMatrices[11]));
       const grabState = handGrabs.get(side) ?? createHandGrabState();
       handGrabs.set(side, grabState);
       if (grabState.holding && !scenePhysics.hand.has(side)) resetHandGrab(grabState);
-      const at = phone.position(indexTipWorld);
+      const physicalTip = physicalProbe(THREE, physical, indexTipWorld);
+      const at = phone.position(physicalTip);
       // Aim from the headset's native hand target ray whenever possible; the
       // index-finger joint ray swings badly while the fingers curl for a pinch.
       const nativeAim = webHand.source?.targetRaySpace &&
@@ -1417,7 +1442,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // that is actually touching a thin prop is a grab, not a menu/teleport.
       const propFree = !handPokes.has(side) && !phoneRays.has(side) && !inputs.has(side) &&
         !scenePhysics.hand.has(side);
-      const pinchCandidate = webHand.justPinched && !actions.grab && !grabState.holding && propFree && !menuHit
+      const assist = propFree && !menuHit && !screenHit ? scenePhysics.catchTarget(side, grabPalm) : null;
+      const pinchReady = webHand.justPinched || bufferedGrip(webHand.pinched, elapsed, grabState.pinchedAt);
+      const pinchCandidate = pinchReady && !actions.grab && !grabState.holding && propFree && !menuHit && !screenHit
         ? findAdaptiveGrab(side, webHand, grabPalm, orientation, actions,
           { types: ['pinch', 'tripod', 'lateral'], closing: true })
         : null;
@@ -1453,7 +1480,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // upgrade to a power wrap (or a wrap open back onto a pinch) without
       // dropping the object.
       let adaptiveHold = null;
-      if (grabState.holding && grabState.target?.grasp) {
+      if (grabState.holding && scenePhysics.hand.get(side)?.adaptive && grabState.target?.grasp) {
         adaptiveHold = updateAdaptiveHold(side, webHand, grabPalm, orientation, actions, grabState);
         if (adaptiveHold?.switched) scenePhysics.setGripMode(side, adaptiveHold.switched);
         if (adaptiveHold?.release) {
@@ -1474,6 +1501,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         now: elapsed,
         pinched: Boolean(webHand.pinched),
         pinchHeld: precisionHold ? Boolean(adaptiveHold ? !adaptiveHold.release : webHand.pinched) : null,
+        findPinchTarget: canStartGrab && !screenHit && !menuHit && pinchCandidate ? () => pinchCandidate.prop : null,
         pinchTarget: pinchCandidate?.prop ?? null,
         pinchThickness: pinchCandidate?.thickness ?? 0,
         pinchProfile: pinchCandidate?.profile ?? null,
@@ -1482,7 +1510,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           const hit = findAdaptiveGrab(side, webHand, grabPalm, orientation, actions,
             { types: ['power', 'hook', 'lateral'], closed: true });
           if (hit) grabInfo = hit;
-          return hit?.prop ?? handGrabTarget(side, grabPalm, indexTipWorld);
+          return hit?.prop ?? handGrabTarget(side, grabPalm, indexTipWorld, assist);
         } : null
       });
       if (grabStep.grab) {
@@ -1545,14 +1573,13 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       }
       updateHandTeleport(side, webHand, control, aiming);
       const was = previous.get(side);
-      let fingertipContact;
       if (!webHand.pinched && !scenePhysics.hand.has(side)) {
-        samplePhoneTip(side, indexTipWorld);
+        samplePhoneTip(side, physicalTip);
         if (was) {
-          fingertipContact = contactBedroom(was.point, indexTipWorld, was.time, .014, true, HAND_GRAB.reachSpeed, side);
-          const monitorDepth = monitorContact(indexTipWorld);
+          contactBedroom(was.physicalTip, physicalTip, was.time, .014, true, HAND_GRAB.reachSpeed, side);
+          const monitorDepth = monitorContact(physicalTip);
           if (monitorDepth !== null && monitorDepth < .018 && monitorDepth > -.025) {
-            const previousDepth = monitorContact(was.point);
+            const previousDepth = monitorContact(was.physicalTip);
             if (previousDepth !== null && previousDepth <= -.027 && elapsed - lastMonitorTouch > .32) {
               toggleMonitor();
               lastMonitorTouch = elapsed;
@@ -1561,18 +1588,15 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         }
       }
       const middle = new THREE.Vector3().setFromMatrixPosition(webHand.worldMatrices[11]);
-      const palm = wristPosition.clone().lerp(middle, .72);
+      const palm = physicalProbe(THREE, physical, wristPosition.clone().lerp(middle, .72));
       let doorPalm, doorTip;
       if (was && !scenePhysics.hand.has(side)) {
-        const palmContact = contactBedroom(was.palm, palm, was.time, .039, false, HAND_GRAB.reachSpeed, side);
+        contactBedroom(was.palm, palm, was.time, .039, false, HAND_GRAB.reachSpeed, side);
         doorPalm = scenePhysics.pushDoor(palm, was.doorPalm ?? was.palm, .046, Boolean(was.doorPalm));
         if (!doorPalm && !webHand.pinched)
-          doorTip = scenePhysics.pushDoor(indexTipWorld, was.doorTip ?? was.point, .028, Boolean(was.doorTip));
-        const correction = doorPalm?.clone().sub(palm) ?? doorTip?.clone().sub(indexTipWorld) ??
-          palmContact?.sub(palm) ?? fingertipContact?.sub(indexTipWorld);
-        if (correction) control.avatarPose.position = wristPosition.clone().add(correction);
+          doorTip = scenePhysics.pushDoor(physicalTip, was.doorTip ?? was.physicalTip, .028, Boolean(was.doorTip));
       }
-      previous.set(side, { point: clone(indexTipWorld), wrist: wristPosition.clone(), palm,
+      previous.set(side, { point: clone(indexTipWorld), physicalTip, wrist: wristPosition.clone(), palm,
         doorPalm, doorTip, time: elapsed });
     }
     if (vrTrace?.active) vrTrace.mark('hand-return');
@@ -1768,12 +1792,12 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
   }
 
-  function haptic(side, amount) {
-    if (!immersive || !['left', 'right'].includes(side)) return;
+  function haptic(side, amount, duration = 70) {
+    if (!immersive || amount <= 0 || !['left', 'right'].includes(side)) return;
     const source = Array.from(xrSources()).find(item => item.handedness === side && item.gamepad);
     const actuator = source?.gamepad?.hapticActuators?.[0];
     if (actuator?.pulse) {
-      try { void actuator.pulse(Math.max(.05, Math.min(1, amount)), 70).catch(() => {}); }
+      try { void actuator.pulse(Math.max(.025, Math.min(1, amount)), duration).catch(() => {}); }
       catch { /* actuator is optional */ }
     }
   }
@@ -1904,6 +1928,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     menuHover = null;
     date.tick(delta);
     if (date.active()) {
+      scenePhysics.physicalHands.clear();
       teleport.hide();
       teleportSide = null;
       controls.left.teleport.cancel();
@@ -2049,6 +2074,14 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         scenePhysics.handOnObject(id, pose);
       // A tracked hand holding a prop is drawn like a controller hand: the
       // grip preset curls the fingers around the prop's edge or handle.
+      if (!venue && pose.tracked) {
+        const physical = scenePhysics.physicalHands.get(id);
+        const correction = physical && {
+          fromPosition: physical.position, fromRotation: physical.rotation,
+          position: poses[side].position, rotation: poses[side].orientation
+        };
+        updateHandVisual(side, pose.tracked, Boolean(physical) && !holdsWithHand(side), correction);
+      }
       if (!venue && poses[side].heldBody && pose.tracked && poses[side].preset)
         poses[side] = { ...poses[side], tracked: null, squeeze: 1 };
       if (!venue && !poses[side].heldBody) {
@@ -2062,7 +2095,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           rayTargets[side] = endpoint;
           const start = pose.position.clone().addScaledVector(pose.pointDirection ?? new THREE.Vector3(), .12);
           poses[side] = { ...poses[side], rayHold: Boolean(rayGrip), phonePoint,
-            phoneTip: phoneHit && current?.tracked?.indexTipWorld,
+            phoneTip: !scenePhysics.physicalHands.get(id) && phoneHit && current?.tracked?.indexTipWorld,
             pointDirection: endpoint.clone().sub(start).normalize() };
         }
       }
@@ -2122,6 +2155,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   scene.addEventListener('exit-vr', () => {
     compatibility?.restore();
     immersive = false;
+    scenePhysics.physicalHands.clear();
     scene.renderer.shadowMap.enabled = false;
     scene.renderer.shadowMap.autoUpdate = true;
     teleport.hide();
