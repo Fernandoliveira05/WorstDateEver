@@ -3101,11 +3101,7 @@
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "position": [
-          0,
-          1.2,
-          -6.6
-        ],
+        "anchor": "sushi-counter",
         "spatial": "emitter",
         "refDistance": 2,
         "maxDistance": 18,
@@ -3115,11 +3111,7 @@
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "position": [
-          -2.05,
-          1.0,
-          -6.6
-        ],
+        "anchor": "sushi-counter",
         "spatial": "emitter",
         "refDistance": 1.1,
         "maxDistance": 10,
@@ -3129,11 +3121,7 @@
         "layer": "diegetic",
         "source": "todo",
         "volume": 0,
-        "position": [
-          0,
-          1.5,
-          -7.2
-        ],
+        "anchor": "sushi-kitchen",
         "spatial": "emitter",
         "refDistance": 1.5,
         "maxDistance": 14,
@@ -3143,11 +3131,7 @@
         "layer": "diegetic",
         "source": "file:assets/audio/sfx/ambience/street-traffic-01.ogg",
         "volume": 0.12,
-        "position": [
-          -5,
-          2.0,
-          2.0
-        ],
+        "anchor": "sushi-entry",
         "spatial": "emitter",
         "refDistance": 3,
         "maxDistance": 36,
@@ -3470,10 +3454,11 @@
       "label": "caixa de som pendurada no balcão",
       "song": "sushi",
       "spatial": "emitter",
+      "anchor": "sushi-speaker",
       "position": [
         0,
-        2.0,
-        -6.6
+        2.4,
+        -8.3
       ],
       "refDistance": 1.6,
       "rolloff": 0.8,

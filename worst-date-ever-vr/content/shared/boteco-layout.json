@@ -1,0 +1,678 @@
+{
+  "tableHeight": 0.75,
+  "tables": [
+    [
+      -0.0,
+      -0.002,
+      -0.27
+    ],
+    [
+      -0.0,
+      -0.002,
+      -1.82
+    ],
+    [
+      -0.0,
+      -0.002,
+      -2.524
+    ],
+    [
+      -0.0,
+      -0.002,
+      -3.67
+    ],
+    [
+      -0.0,
+      -0.002,
+      -4.82
+    ],
+    [
+      -0.0,
+      -0.002,
+      -5.524
+    ],
+    [
+      0.0,
+      -0.002,
+      -6.67
+    ],
+    [
+      0.0,
+      -0.002,
+      -7.82
+    ],
+    [
+      0.0,
+      -0.002,
+      -8.524
+    ],
+    [
+      0.0,
+      -0.002,
+      -9.67
+    ],
+    [
+      0.0,
+      -0.002,
+      -10.77
+    ]
+  ],
+  "seats": [
+    {
+      "id": "player_seat",
+      "node": "Boteco_Cadeira_Mesa_Jogador_1",
+      "position": [
+        -0.0,
+        0,
+        0.28
+      ],
+      "yaw": 3.141592653589793,
+      "padTop": 0.455
+    },
+    {
+      "id": "date_seat",
+      "node": "Boteco_Cadeira_Mesa_Jogador_2",
+      "position": [
+        -0.0,
+        0,
+        -0.82
+      ],
+      "yaw": 0,
+      "padTop": 0.455
+    },
+    {
+      "id": "chat_near",
+      "node": "Boteco_Cadeira_Mesa_01a_1",
+      "position": [
+        0.62,
+        0,
+        -1.8479
+      ],
+      "yaw": -1.5707963267948966,
+      "padTop": 0.455
+    },
+    {
+      "id": "chat_far",
+      "node": "Boteco_Cadeira_Mesa_01a_2",
+      "position": [
+        -0.62,
+        0,
+        -1.7907
+      ],
+      "yaw": 1.5707963267948966,
+      "padTop": 0.455
+    },
+    {
+      "id": "restroom_guest",
+      "node": "Boteco_Cadeira_Mesa_02_2",
+      "position": [
+        -0.62,
+        0,
+        -3.641
+      ],
+      "yaw": 1.5707963267948966,
+      "padTop": 0.455
+    },
+    {
+      "id": "entry_guest",
+      "node": "Boteco_Cadeira_Mesa_03a_1",
+      "position": [
+        0.62,
+        0,
+        -4.8428
+      ],
+      "yaw": -1.5707963267948966,
+      "padTop": 0.455
+    },
+    {
+      "id": "spare_1",
+      "node": "Boteco_Cadeira_Mesa_02_1",
+      "position": [
+        0.62,
+        0,
+        -3.6992
+      ],
+      "yaw": -1.5707963267948966,
+      "padTop": 0.455
+    },
+    {
+      "id": "spare_2",
+      "node": "Boteco_Cadeira_Mesa_03a_2",
+      "position": [
+        -0.62,
+        0,
+        -4.8309
+      ],
+      "yaw": 1.5707963267948966,
+      "padTop": 0.455
+    }
+  ],
+  "props": [
+    {
+      "id": "cup",
+      "node": "Boteco_Chope_Tulipa_01",
+      "position": [
+        0.12,
+        0.8582,
+        -0.07
+      ],
+      "size": [
+        0.0864,
+        0.2064,
+        0.0864
+      ],
+      "mass": 0.15,
+      "material": "glass",
+      "profileId": "boteco-tulipa",
+      "kind": "cup",
+      "restock": true,
+      "audioId": "beer-mug"
+    },
+    {
+      "id": "water-glass",
+      "node": "Boteco_Caipirinha_01",
+      "position": [
+        -0.1214,
+        0.8302,
+        -0.4709
+      ],
+      "size": [
+        0.1135,
+        0.1504,
+        0.1125
+      ],
+      "mass": 0.15,
+      "material": "glass",
+      "profileId": "boteco-caipirinha"
+    },
+    {
+      "id": "plate",
+      "node": "Boteco_Prato_Petisco_01",
+      "position": [
+        -0.08,
+        0.7617,
+        -0.27
+      ],
+      "size": [
+        0.22,
+        0.0205,
+        0.22
+      ],
+      "mass": 0.19,
+      "material": "ceramic",
+      "kind": "plate",
+      "restock": true
+    },
+    {
+      "id": "beer-bucket",
+      "node": "Boteco_Balde_Gelo_01",
+      "position": [
+        0.2,
+        0.8577,
+        -0.43
+      ],
+      "size": [
+        0.23,
+        0.2123,
+        0.304
+      ],
+      "mass": 0.66,
+      "material": "metal"
+    },
+    {
+      "id": "bar-bottle",
+      "node": "Boteco_Garrafa_600_01",
+      "position": [
+        0.1608,
+        0.9098,
+        -0.4651
+      ],
+      "size": [
+        0.1682,
+        0.315,
+        0.1339
+      ],
+      "mass": 0.29,
+      "material": "glass",
+      "profileId": "boteco-beer-bottle"
+    },
+    {
+      "id": "shoyu-dish",
+      "node": "Boteco_Limao_e_Pimenta_01",
+      "position": [
+        0.2,
+        0.7663,
+        -0.19
+      ],
+      "size": [
+        0.12,
+        0.0296,
+        0.12
+      ],
+      "mass": 0.13,
+      "material": "ceramic"
+    },
+    {
+      "id": "boteco-coxinha-1",
+      "node": "Boteco_Coxinha_01",
+      "position": [
+        -0.0806,
+        0.8107,
+        -0.3282
+      ],
+      "size": [
+        0.0526,
+        0.076,
+        0.0651
+      ],
+      "mass": 0.05,
+      "material": "ceramic",
+      "profileId": "sushi-nigiri",
+      "edible": true,
+      "audioId": "petiscos-bowl"
+    },
+    {
+      "id": "boteco-coxinha-2",
+      "node": "Boteco_Coxinha_02",
+      "position": [
+        -0.131,
+        0.8106,
+        -0.299
+      ],
+      "size": [
+        0.0654,
+        0.081,
+        0.0595
+      ],
+      "mass": 0.05,
+      "material": "ceramic",
+      "profileId": "sushi-nigiri",
+      "edible": true,
+      "audioId": "petiscos-bowl"
+    },
+    {
+      "id": "boteco-coxinha-3",
+      "node": "Boteco_Coxinha_03",
+      "position": [
+        -0.131,
+        0.8106,
+        -0.2409
+      ],
+      "size": [
+        0.0654,
+        0.081,
+        0.0595
+      ],
+      "mass": 0.05,
+      "material": "ceramic",
+      "profileId": "sushi-nigiri",
+      "edible": true,
+      "audioId": "petiscos-bowl"
+    },
+    {
+      "id": "boteco-coxinha-4",
+      "node": "Boteco_Coxinha_04",
+      "position": [
+        -0.0806,
+        0.8107,
+        -0.2117
+      ],
+      "size": [
+        0.0526,
+        0.076,
+        0.0651
+      ],
+      "mass": 0.05,
+      "material": "ceramic",
+      "profileId": "sushi-nigiri",
+      "edible": true,
+      "audioId": "petiscos-bowl"
+    },
+    {
+      "id": "boteco-coxinha-5",
+      "node": "Boteco_Coxinha_05",
+      "position": [
+        -0.0301,
+        0.8108,
+        -0.2409
+      ],
+      "size": [
+        0.0654,
+        0.081,
+        0.0595
+      ],
+      "mass": 0.05,
+      "material": "ceramic",
+      "profileId": "sushi-nigiri",
+      "edible": true,
+      "audioId": "petiscos-bowl"
+    },
+    {
+      "id": "boteco-coxinha-6",
+      "node": "Boteco_Coxinha_06",
+      "position": [
+        -0.0301,
+        0.8108,
+        -0.2991
+      ],
+      "size": [
+        0.0654,
+        0.081,
+        0.0595
+      ],
+      "mass": 0.05,
+      "material": "ceramic",
+      "profileId": "sushi-nigiri",
+      "edible": true,
+      "audioId": "petiscos-bowl"
+    }
+  ],
+  "colliders": [
+    {
+      "position": [
+        -0.25,
+        -0.05,
+        -8
+      ],
+      "size": [
+        5.0,
+        0.1,
+        38
+      ],
+      "material": "tile",
+      "profile": "boteco-floor"
+    },
+    {
+      "position": [
+        -2.95,
+        1.45,
+        -6.23
+      ],
+      "size": [
+        0.38,
+        2.9,
+        10.4
+      ],
+      "material": "tile",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        -0.0,
+        0.7225,
+        -0.27
+      ],
+      "size": [
+        0.69,
+        0.055,
+        0.7
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -0.0,
+        0.7225,
+        -1.82
+      ],
+      "size": [
+        0.6975,
+        0.055,
+        0.7074
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -0.0,
+        0.7225,
+        -2.524
+      ],
+      "size": [
+        0.7017,
+        0.055,
+        0.7115
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -0.0,
+        0.7225,
+        -3.67
+      ],
+      "size": [
+        0.6919,
+        0.055,
+        0.7019
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -0.0,
+        0.7225,
+        -4.82
+      ],
+      "size": [
+        0.6927,
+        0.055,
+        0.7026
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -0.0,
+        0.7225,
+        -5.524
+      ],
+      "size": [
+        0.6903,
+        0.055,
+        0.7003
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        0.0,
+        0.7225,
+        -6.67
+      ],
+      "size": [
+        0.7,
+        0.055,
+        0.7099
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        0.0,
+        0.7225,
+        -7.82
+      ],
+      "size": [
+        0.6953,
+        0.055,
+        0.7052
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        0.0,
+        0.7225,
+        -8.524
+      ],
+      "size": [
+        0.6901,
+        0.055,
+        0.7001
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        0.0,
+        0.7225,
+        -9.67
+      ],
+      "size": [
+        0.7007,
+        0.055,
+        0.7105
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        0.0,
+        0.7225,
+        -10.77
+      ],
+      "size": [
+        0.6995,
+        0.055,
+        0.7093
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -2.4,
+        0.3769,
+        -6.72
+      ],
+      "size": [
+        0.36,
+        0.7621,
+        0.36
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        -2.4,
+        0.3769,
+        -7.42
+      ],
+      "size": [
+        0.4885,
+        0.7621,
+        0.4885
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        -2.4,
+        0.3769,
+        -8.12
+      ],
+      "size": [
+        0.4974,
+        0.7621,
+        0.4974
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        -2.4,
+        0.3769,
+        -8.82
+      ],
+      "size": [
+        0.3846,
+        0.7621,
+        0.3846
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        -2.76,
+        0.515,
+        -7.82
+      ],
+      "size": [
+        0.42,
+        1.03,
+        3.2
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    }
+  ],
+  "menu": [
+    -0.22,
+    0.762,
+    -0.155
+  ],
+  "entrance": [
+    -1.4,
+    0,
+    1.6
+  ],
+  "restroom": [
+    -2.64,
+    0,
+    -4.08
+  ],
+  "staff": [
+    -3.26,
+    0,
+    -7.75
+  ],
+  "lights": [
+    {
+      "position": [
+        -0.45,
+        2.85,
+        -0.64
+      ],
+      "color": 16757877,
+      "intensity": 6,
+      "distance": 5
+    },
+    {
+      "position": [
+        -3.45,
+        2.12,
+        -7.6
+      ],
+      "color": 16754808,
+      "intensity": 8,
+      "distance": 5
+    }
+  ],
+  "anchors": {
+    "boteco-counter": [
+      -3.4,
+      1.5,
+      -7.3
+    ],
+    "boteco-street": [
+      3.1,
+      0.9,
+      -4.6
+    ]
+  }
+}

@@ -52,17 +52,6 @@ export function fitSourced(THREE, source, size, position, rotation = [0, 0, 0]) 
   return fitted;
 }
 
-export const VENUE_MODELS = {
-  table: { sushi: 'dining-table', bistro: 'bistro-table', bar: 'round-table', cafe: 'round-table' },
-  chair: { sushi: 'dining-chair', bistro: 'upholstered-chair', bar: 'bar-stool', cafe: 'upholstered-chair' },
-  food: {
-    sushi: ['sushi-platter', 'sake-flask', 'shoyu-dish'],
-    bistro: ['cake-slice', 'coffee-cup'],
-    bar: ['beer-mug', 'petiscos-bowl', 'hot-sauce'],
-    cafe: ['cake-slice', 'coffee-cup']
-  }
-};
-
 export const PARK_MODELS = ['green-canopy-tree', 'pink-flowering-tree', 'park-bench', 'market-stand',
   'street-lamp', 'flower-patch', 'mushrooms', 'trash-bin', 'bike-rack', 'park-sign',
   'tree-planter', 'hedge', 'bush', 'grass-clump', 'wood-panel-door', 'bar-bottle', 'picnic-produce',

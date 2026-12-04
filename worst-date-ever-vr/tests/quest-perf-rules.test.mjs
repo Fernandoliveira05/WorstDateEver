@@ -197,27 +197,23 @@ test('night renders at most 5 per-fragment lights and no unshadowed spot', () =>
 });
 
 test('a date renders at most two local lights on top of the two directional fills', () => {
-  for (const id of ['sushi', 'bistro', 'picnic']) {
+  // Every venue is baked now (lightmap or vertex light); the neon, lanterns
+  // and festoons are emissive, so no venue keeps a spot light.
+  for (const id of ['sushi', 'bistro', 'bar', 'picnic']) {
     const caps = venueLightCaps(id);
     const total = Object.values(caps).reduce((sum, count) => sum + count, 0);
     assert.equal(total, 2, `${id}: ${total} local lights`);
     assert.equal(caps.SpotLight, 0, `${id}: no spot light survives the budget`);
   }
-  const bar = venueLightCaps('bar');
-  assert.equal(bar.PointLight + bar.SpotLight, 2, 'bar keeps its table spot plus one point');
-  assert.equal(bar.SpotLight, 1);
-
   const points = [0, 1, 2, 3].map(z => {
     const light = new THREE.PointLight(0xffffff, 1);
     light.position.set(0, 1, z);
     return light;
   });
-  const spot = new THREE.SpotLight(0xffffff, 2);
-  spot.position.set(0, 2, 1);
-  const barPlan = planLightBudget([...points, spot], { x: 0, y: 1, z: 0 }, bar);
-  assert.ok(barPlan.keep.has(spot), 'the authored table spot survives');
-  assert.equal([...barPlan.keep].filter(light => light.isPointLight).length, 1);
-  assert.equal(barPlan.drop.length, points.length - 1);
+  const plan = planLightBudget(points, { x: 0, y: 1, z: 0 }, venueLightCaps('bar'));
+  assert.equal([...plan.keep].filter(light => light.isPointLight).length, 2);
+  assert.ok(plan.keep.has(points[0]) && plan.keep.has(points[1]), 'the two nearest points survive');
+  assert.equal(plan.drop.length, points.length - 2);
 });
 
 test('the light budget prefers influential lights with hysteresis', () => {

@@ -1,4 +1,8 @@
 const tabletopGrips = {
+  'sushi-platter': { pose: 'flat_edge', side: .96, height: 0, reach: .095, clearance: .035, sides: 4 },
+  'sake-flask': { pose: 'power', side: .88, height: -.21, reach: .088, clearance: .03, sides: 4 },
+  'sake-cup': { pose: 'power', side: .90, height: -.05, reach: .077, clearance: .026, sides: 6 },
+  'chopsticks': { pose: 'precision', side: .8, height: 0, reach: .073, clearance: .024, sides: 4 },
   'sushi-nigiri': { pose: 'precision', side: .90, height: .04, reach: .146, clearance: .036 },
   'sushi-onigiri': { pose: 'precision', side: .84, height: .05, reach: .149, clearance: .038 },
   'sushi-ramen': { pose: 'power', side: .88, height: -.16, reach: .091, clearance: .036 },

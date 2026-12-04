@@ -55,6 +55,9 @@ export const SCENE_OBJECT_IDS = Object.freeze({
     'beer-mug', 'petiscos-bowl', 'hot-sauce', 'bistro-mustard', 'beer-bucket',
     'flower-vase'
   ]),
+  sushi: Object.freeze([
+    'sushi-tea-cup', 'sushi-teapot', 'sushi-board', 'sushi-water-glass'
+  ]),
   cantina: Object.freeze([
     'cantina-bread-basket', 'cantina-lemonade-jug', 'cantina-lemonade-glass-1',
     'cantina-lemonade-glass-2', 'cantina-salt', 'cantina-pepper',

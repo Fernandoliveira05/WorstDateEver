@@ -5619,6 +5619,441 @@
         "flowLps": 0.2
       }
     },
+    "sushi-board": {
+      "extends": "park-container",
+      "name": "Tábua de sushi",
+      "category": "tableware",
+      "material": "wood",
+      "physics": {
+        "mass": 0.28,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "wood",
+        "park"
+      ],
+      "container": {
+        "enabled": true,
+        "kind": "support",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "hollow": false,
+        "contents": []
+      }
+    },
+    "sushi-tea-cup": {
+      "extends": "venue-food",
+      "name": "Xícara de chá",
+      "category": "tableware",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.095,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.0,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.0
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "tableware",
+        "ceramic",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.1,
+        "fillL": 0.06,
+        "liquid": "tea",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.025,
+            0.025
+          ],
+          [
+            0.031,
+            0.033
+          ]
+        ],
+        "color": "#9e773b",
+        "flowLps": 0.25
+      }
+    },
+    "sushi-teapot": {
+      "extends": "venue-food",
+      "name": "Bule de ferro",
+      "category": "tableware",
+      "material": "metal",
+      "physics": {
+        "mass": 0.35,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "tableware",
+        "metal",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.34,
+        "fillL": 0.26,
+        "liquid": "tea",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.096,
+            0.043
+          ],
+          [
+            -0.034,
+            0.051
+          ],
+          [
+            0.008,
+            0.039
+          ]
+        ],
+        "color": "#9e773b",
+        "flowLps": 0.18
+      }
+    },
+    "sushi-water-glass": {
+      "extends": "venue-glass",
+      "name": "Copo de água do restaurante japonês",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.09,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.8,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 2.8
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.12,
+        "fillL": 0.07,
+        "liquid": "water",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.029,
+            0.024
+          ],
+          [
+            0.033,
+            0.03
+          ]
+        ],
+        "color": "#9fd6e6",
+        "flowLps": 0.35
+      }
+    },
+    "boteco-floor": {
+      "extends": "venue-structure",
+      "name": "Calçada do Boteco",
+      "material": "tile"
+    },
+    "boteco-tulipa": {
+      "extends": "venue-glass",
+      "name": "Tulipa de chope",
+      "physics": {
+        "mass": 0.15,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "liquid": {
+        "enabled": true,
+        "liquid": "beer",
+        "capacityL": 0.36,
+        "fillL": 0.217,
+        "drinkable": true,
+        "surface": "gravity",
+        "interior": [
+          [
+            -0.074,
+            0.019
+          ],
+          [
+            -0.012,
+            0.023
+          ],
+          [
+            0.048,
+            0.032
+          ],
+          [
+            0.086,
+            0.034
+          ]
+        ],
+        "color": "#eaaa36",
+        "flowLps": 0.28,
+        "shellOpacity": 0.32,
+        "shellMaterials": [
+          "Boteco_Glass"
+        ]
+      }
+    },
+    "boteco-caipirinha": {
+      "extends": "venue-glass",
+      "name": "Copo de caipirinha",
+      "physics": {
+        "mass": 0.15,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "liquid": {
+        "enabled": true,
+        "liquid": "caipirinha",
+        "capacityL": 0.277,
+        "fillL": 0.213,
+        "drinkable": true,
+        "surface": "gravity",
+        "interior": [
+          [
+            -0.062,
+            0.033
+          ],
+          [
+            0.012,
+            0.036
+          ]
+        ],
+        "color": "#c0c77b",
+        "flowLps": 0.22,
+        "shellOpacity": 0.32,
+        "shellMaterials": [
+          "Boteco_Glass"
+        ]
+      }
+    },
+    "boteco-beer-bottle": {
+      "extends": "venue-bottle",
+      "name": "Garrafa 600 ml de cerveja",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.31,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.05,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.05
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.754,
+        "fillL": 0.619,
+        "liquid": "beer",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.14,
+            0.034
+          ],
+          [
+            0.004,
+            0.035
+          ],
+          [
+            0.02,
+            0.03
+          ],
+          [
+            0.06,
+            0.025
+          ],
+          [
+            0.09,
+            0.016
+          ],
+          [
+            0.14,
+            0.01
+          ]
+        ],
+        "color": "#c07a1c",
+        "flowLps": 0.2,
+        "shellOpacity": 0.55,
+        "shellMaterials": [
+          "Boteco_Amber"
+        ]
+      }
+    },
+    "sushi-sake-bottle": {
+      "extends": "venue-bottle",
+      "name": "Garrafa de saquê",
+      "category": "tableware",
+      "material": "glass",
+      "physics": {
+        "mass": 0.31,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.05,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.05
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "tableware",
+        "glass",
+        "breakable",
+        "liquid-container"
+      ],
+      "liquid": {
+        "enabled": true,
+        "capacityL": 1.257,
+        "fillL": 0.972,
+        "liquid": "sake",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true,
+        "interior": [
+          [
+            -0.164,
+            0.041
+          ],
+          [
+            0.062,
+            0.041
+          ],
+          [
+            0.07,
+            0.014
+          ],
+          [
+            0.165,
+            0.01
+          ]
+        ],
+        "color": "#e8e2b0",
+        "flowLps": 0.2,
+        "shellOpacity": 0.55
+      }
+    },
     "beer-mug": {
       "extends": "venue-glass",
       "name": "caneca de chope",
@@ -6008,8 +6443,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 1.1,
-        "fillL": 0.85,
+        "capacityL": 2.901,
+        "fillL": 1.884,
         "liquid": "lemonade",
         "drinkable": true,
         "pourable": true,
@@ -6017,24 +6452,33 @@
         "slosh": true,
         "interior": [
           [
-            -0.09,
+            -0.108,
             0.06
           ],
           [
-            0.04,
-            0.075
+            -0.088,
+            0.064
+          ],
+          [
+            0.032,
+            0.068
           ],
           [
             0.1,
-            0.06
-          ],
-          [
-            0.12,
-            0.03
+            0.07
           ]
         ],
         "color": "#f3c64e",
-        "flowLps": 0.45
+        "flowLps": 0.45,
+        "center": [
+          0,
+          0,
+          -0.026
+        ],
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "Cantina prop glass"
+        ]
       }
     },
     "cantina-lemonade-glass-1": {
@@ -6077,8 +6521,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.3,
-        "fillL": 0.24,
+        "capacityL": 0.288,
+        "fillL": 0.211,
         "liquid": "lemonade",
         "drinkable": true,
         "pourable": true,
@@ -6086,16 +6530,29 @@
         "slosh": true,
         "interior": [
           [
-            -0.065,
-            0.032
+            -0.072,
+            0.028
           ],
           [
-            0.07,
-            0.038
+            0.0,
+            0.033
+          ],
+          [
+            0.022,
+            0.034
           ]
         ],
         "color": "#f3c64e",
-        "flowLps": 0.32
+        "flowLps": 0.32,
+        "center": [
+          -0.003,
+          0,
+          0
+        ],
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "Cantina prop glass"
+        ]
       }
     },
     "cantina-lemonade-glass-2": {
@@ -6138,8 +6595,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.3,
-        "fillL": 0.24,
+        "capacityL": 0.288,
+        "fillL": 0.211,
         "liquid": "lemonade",
         "drinkable": true,
         "pourable": true,
@@ -6147,16 +6604,29 @@
         "slosh": true,
         "interior": [
           [
-            -0.065,
-            0.032
+            -0.072,
+            0.028
           ],
           [
-            0.07,
-            0.038
+            0.0,
+            0.033
+          ],
+          [
+            0.022,
+            0.034
           ]
         ],
         "color": "#f3c64e",
-        "flowLps": 0.32
+        "flowLps": 0.32,
+        "center": [
+          -0.003,
+          0,
+          0
+        ],
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "Cantina prop glass"
+        ]
       }
     },
     "cantina-salt": {
@@ -6826,8 +7296,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.75,
-        "fillL": 0.55,
+        "capacityL": 0.769,
+        "fillL": 0.573,
         "liquid": "wine",
         "drinkable": true,
         "pourable": true,
@@ -6835,24 +7305,32 @@
         "slosh": true,
         "interior": [
           [
-            -0.1,
+            -0.158,
+            0.032
+          ],
+          [
+            0.036,
+            0.032
+          ],
+          [
+            0.076,
             0.026
           ],
           [
-            0.04,
-            0.033
+            0.096,
+            0.01
           ],
           [
-            0.12,
-            0.03
-          ],
-          [
-            0.13,
-            0.011
+            0.15,
+            0.01
           ]
         ],
         "color": "#6f1c2c",
-        "flowLps": 0.18
+        "flowLps": 0.18,
+        "shellOpacity": 0.55,
+        "shellMaterials": [
+          "Cantina prop tinted glass"
+        ]
       }
     },
     "cantina-neighbour-wine-glass-1": {
@@ -6895,8 +7373,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.25,
-        "fillL": 0.12,
+        "capacityL": 0.288,
+        "fillL": 0.065,
         "liquid": "wine",
         "drinkable": true,
         "pourable": true,
@@ -6904,20 +7382,32 @@
         "slosh": true,
         "interior": [
           [
-            -0.07,
-            0.01
+            0.004,
+            0.004
           ],
           [
-            0.03,
-            0.028
+            0.016,
+            0.021
           ],
           [
-            0.085,
-            0.04
+            0.036,
+            0.032
+          ],
+          [
+            0.064,
+            0.036
+          ],
+          [
+            0.1,
+            0.033
           ]
         ],
         "color": "#7a1f33",
-        "flowLps": 0.3
+        "flowLps": 0.3,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "Cantina prop glass"
+        ]
       }
     },
     "cantina-neighbour-wine-glass-2": {
@@ -6960,8 +7450,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.25,
-        "fillL": 0.12,
+        "capacityL": 0.288,
+        "fillL": 0.065,
         "liquid": "wine",
         "drinkable": true,
         "pourable": true,
@@ -6969,20 +7459,32 @@
         "slosh": true,
         "interior": [
           [
-            -0.07,
-            0.01
+            0.004,
+            0.004
           ],
           [
-            0.03,
-            0.028
+            0.016,
+            0.021
           ],
           [
-            0.085,
-            0.04
+            0.036,
+            0.032
+          ],
+          [
+            0.064,
+            0.036
+          ],
+          [
+            0.1,
+            0.033
           ]
         ],
         "color": "#7a1f33",
-        "flowLps": 0.3
+        "flowLps": 0.3,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "Cantina prop glass"
+        ]
       }
     },
     "cantina-bar-glass": {
@@ -7025,8 +7527,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.3,
-        "fillL": 0.22,
+        "capacityL": 0.288,
+        "fillL": 0.065,
         "liquid": "beer",
         "drinkable": true,
         "pourable": true,
@@ -7034,16 +7536,32 @@
         "slosh": true,
         "interior": [
           [
-            -0.06,
-            0.03
+            0.004,
+            0.004
           ],
           [
-            0.065,
+            0.016,
+            0.021
+          ],
+          [
+            0.036,
+            0.032
+          ],
+          [
+            0.064,
             0.036
+          ],
+          [
+            0.1,
+            0.033
           ]
         ],
         "color": "#b67b2d",
-        "flowLps": 0.3
+        "flowLps": 0.3,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "Cantina prop glass"
+        ]
       }
     },
     "cantina-bruschetta": {
@@ -7140,8 +7658,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.75,
-        "fillL": 0.55,
+        "capacityL": 0.769,
+        "fillL": 0.573,
         "liquid": "wine",
         "drinkable": true,
         "pourable": true,
@@ -7149,24 +7667,32 @@
         "slosh": true,
         "interior": [
           [
-            -0.1,
+            -0.158,
+            0.032
+          ],
+          [
+            0.036,
+            0.032
+          ],
+          [
+            0.076,
             0.026
           ],
           [
-            0.04,
-            0.033
+            0.096,
+            0.01
           ],
           [
-            0.12,
-            0.03
-          ],
-          [
-            0.13,
-            0.011
+            0.15,
+            0.01
           ]
         ],
         "color": "#6f1c2c",
-        "flowLps": 0.18
+        "flowLps": 0.18,
+        "shellOpacity": 0.55,
+        "shellMaterials": [
+          "Cantina prop tinted glass"
+        ]
       }
     },
     "cantina-wine-glass": {
@@ -7209,8 +7735,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.25,
-        "fillL": 0.12,
+        "capacityL": 0.288,
+        "fillL": 0.065,
         "liquid": "wine",
         "drinkable": true,
         "pourable": true,
@@ -7218,20 +7744,32 @@
         "slosh": true,
         "interior": [
           [
-            -0.07,
-            0.01
+            0.004,
+            0.004
           ],
           [
-            0.03,
-            0.028
+            0.016,
+            0.021
           ],
           [
-            0.085,
-            0.04
+            0.036,
+            0.032
+          ],
+          [
+            0.064,
+            0.036
+          ],
+          [
+            0.1,
+            0.033
           ]
         ],
         "color": "#7a1f33",
-        "flowLps": 0.3
+        "flowLps": 0.3,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "Cantina prop glass"
+        ]
       }
     },
     "cantina-pizza-slice": {
@@ -7328,8 +7866,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.3,
-        "fillL": 0.24,
+        "capacityL": 0.234,
+        "fillL": 0.207,
         "liquid": "oil",
         "drinkable": false,
         "pourable": true,
@@ -7338,19 +7876,31 @@
         "interior": [
           [
             -0.09,
-            0.022
+            0.025
           ],
           [
-            0.06,
+            -0.004,
             0.026
           ],
           [
-            0.08,
-            0.012
+            0.024,
+            0.018
+          ],
+          [
+            0.044,
+            0.008
+          ],
+          [
+            0.066,
+            0.007
           ]
         ],
         "color": "#c7a53a",
-        "flowLps": 0.1
+        "flowLps": 0.1,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "Cantina prop glass"
+        ]
       }
     },
     "cantina-vinegar": {
@@ -7393,8 +7943,8 @@
       ],
       "liquid": {
         "enabled": true,
-        "capacityL": 0.3,
-        "fillL": 0.24,
+        "capacityL": 0.234,
+        "fillL": 0.207,
         "liquid": "vinegar",
         "drinkable": false,
         "pourable": true,
@@ -7403,19 +7953,31 @@
         "interior": [
           [
             -0.09,
-            0.022
+            0.025
           ],
           [
-            0.06,
+            -0.004,
             0.026
           ],
           [
-            0.08,
-            0.012
+            0.024,
+            0.018
+          ],
+          [
+            0.044,
+            0.008
+          ],
+          [
+            0.066,
+            0.007
           ]
         ],
         "color": "#e8e0b5",
-        "flowLps": 0.1
+        "flowLps": 0.1,
+        "shellOpacity": 0.3,
+        "shellMaterials": [
+          "Cantina prop glass"
+        ]
       }
     },
     "picnic_basket": {

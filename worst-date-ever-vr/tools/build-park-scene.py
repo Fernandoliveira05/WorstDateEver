@@ -297,7 +297,7 @@ def static_ratio(obj):
     if name.startswith('Gramado'):
         return 0.05
     if name.startswith('Pista'):
-        return 0.45
+        return 1.0
     if name.startswith(('Predio_', 'Torre_TV')):
         return 0.85
     if name.startswith(('Banco_Parque', 'Lixeira_Parque', 'Poste_Parque', 'Almofada_')):
@@ -306,9 +306,10 @@ def static_ratio(obj):
         # Isa's trees are hand-built low poly: any decimation pulls branches
         # off the trunk and canopies off the branches. Ship them as authored.
         return 1.0
-    if name.startswith(('Grama_Tufo', 'Flores_Silvestres', 'Trevos_', 'Pedras_')):
-        return 0.50
-    return 0.55
+    # The seated picnic view sits well under the 300-420k target, so the
+    # ground detail around the blanket ships as authored; only the far
+    # buildings and the ground plane are reduced.
+    return 1.0
 
 
 def object_has_foliage(obj):

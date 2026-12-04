@@ -209,8 +209,9 @@ test('cantina GLBs are small, named and inside the Quest budgets', async () => {
   for (const mesh of props.getRoot().listMeshes())
     for (const primitive of mesh.listPrimitives())
       propTriangles += (primitive.getIndices()?.getCount() ?? 0) / 3;
-  // The room ships as authored: decimating Isa's low-poly pieces detached
-  // sills and frames. It merges into a handful of draw calls.
-  assert.ok(roomTriangles <= 140000, 'room triangles ' + roomTriangles);
+  // The room ships close to authored: decimating Isa's low-poly pieces
+  // detached sills and frames, and the seated view targets 300-420k triangles
+  // in total. It merges into a handful of draw calls.
+  assert.ok(roomTriangles <= 220000, 'room triangles ' + roomTriangles);
   assert.ok(propTriangles <= 40000, 'prop triangles ' + propTriangles);
 });

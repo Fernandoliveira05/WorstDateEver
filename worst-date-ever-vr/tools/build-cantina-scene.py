@@ -69,6 +69,11 @@ EMISSIVE = {"Lampada_Quente", "Lampada_Calor"}
 # Clear glass stays transparent.  Dark bottle glass is baked as an opaque tint
 # so wine/olive-oil bottles do not need an extra transparent pass each.
 GLASS_MATS = {"Vidro_Janela", "Vidro_Copo", "Vidro_Agua", "Vidro_Refri"}
+# Live vessels: the baked liquid is dropped (the liquid runtime draws the real
+# one) and dark bottle glass gets its own slot so only the shell turns
+# see-through in game.
+LIVE_LIQUID_MATS = {"Limonada", "Vinho_Tinto", "Azeite_Liquido", "Vinagre_Liquido"}
+LIVE_TINTED_MATS = {"Vidro_Vinho"}
 METAL_HINTS = ("Latao", "Aco_", "Cobre", "Talher", "Rebite", "Puxador", "Varao",
                "Grelha", "Lata_", "Tampa_Azul", "Tampa_Terracota")
 
@@ -350,10 +355,12 @@ def decimation_ratio(source_name, category, is_prop, tris=None):
     # are reduced; the room and small decorative pieces stay as authored.
     if not is_prop:
         return 1.0
-    if tris is not None and tris < 400:
+    # Seated-view budget is 300-420k triangles: keep the decor as authored
+    # and only trim the few dense meshes (food, bread baskets).
+    if tris is None or tris < 1500:
         return 1.0
     if is_prop:
-        return .20 if category in ("flat", "metal") else .24 if category == "glass" else .45
+        return .8
     if source_name.startswith(("Cadeira_", "Mesa_", "Banco_", "Banqueta")):
         return .46
     if source_name.startswith(("Planta_", "Vasinho_")):
@@ -735,9 +742,14 @@ def build_live_props():
     metal = new_material("Cantina prop metal", roughness=.34, metallic=.82, vertex_color=True)
     glass = new_material("Cantina prop glass", color=(0.78, 0.9, 0.9, 1), roughness=.08,
                          metallic=.05, alpha=.34, vertex_color=True)
-    materials = {"opaque": opaque, "metal": metal, "glass": glass}
+    tinted = new_material("Cantina prop tinted glass", roughness=.18, vertex_color=True)
+    materials = {"opaque": opaque, "metal": metal, "glass": glass, "tinted": tinted}
 
     def category_for(mat_name):
+        if mat_name in LIVE_LIQUID_MATS:
+            return None
+        if mat_name in LIVE_TINTED_MATS:
+            return "tinted"
         if mat_name in GLASS_MATS:
             return "glass"
         if any(token in mat_name for token in METAL_HINTS):

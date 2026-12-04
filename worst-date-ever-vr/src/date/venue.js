@@ -8,7 +8,7 @@ import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
 import { npcStep, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
-import { createFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
+import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
 import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
 import { neutralFace } from '../face/face-params.mjs';
 import { createSeatPose } from './seat-ik.js';
@@ -23,12 +23,12 @@ import { GRASP, GRIP_PROFILE, createGraspHoldState, createGraspProxy, evaluateGr
 import { tabletopGripZones } from './venue-grips.js';
 import { fitCrockery } from './crockery.js';
 import { createVenueImpacts } from './venue-impacts.js';
-import { drawVenueMark, drawVenuePrint, makeVenueSign, venueBrands } from './venue-brand.js';
+import { drawVenueMark, venueBrands } from './venue-brand.js';
 import { blanketPull } from '../asset-registry.mjs';
 import { PARK_LAYOUT, PARK_RESET_BOUNDS, buildPicnicPark, loadPicnicSpread, updateParkWind } from './picnic.js';
 import { authoredWalkSpeed, walkTimeScale } from '../walk-speed.mjs';
-import { fitSourced, loadSourcedSet, VENUE_MODELS } from './sourced.js';
-import { BISTRO_MODELS, ROOM_MODELS, SUSHI_MODELS, dressVenueShell, placeRoomModel } from './venue-architecture.js';
+import { fitSourced, loadSourcedSet } from './sourced.js';
+import { placeRoomModel } from './venue-architecture.js';
 import { EVENT_VISUAL_STYLE, eventArcPlacement, eventCueState } from './event-presentation.mjs';
 import { qteConfig, qteMenuAnchor, qteMenuSlots } from './qte.mjs';
 import { FRIEND_VISIT, friendVisitMotion } from './event-visitor.mjs';
@@ -45,6 +45,8 @@ import { mergeCharacterSkins, tintRegionColors } from './character-merge.mjs';
 import { planLightBudget, venueLightCaps } from '../light-budget.mjs';
 import { EAT, EDIBLE_PROPS, createCrumbBurst, createMouthTimer, medianColor, mouthPoint } from '../food-eating.js';
 import { loadCantina } from './cantina.js';
+import { loadParkDog } from './park-scene.js';
+import { loadAuthoredVenue, sushiRoutes, botecoRoutes, botecoSky } from './authored-venue.js';
 import {
   applyScenePropProfile, applyStaticSceneProfiles, createSceneEvents, createSceneLiquids,
   createSceneProfileRuntime
@@ -77,7 +79,7 @@ function loadHudFont() {
 
 const themes = {
   picnic: { wall: 0xd0ac83, seat: 0xb26b83, title: 'PIQUENIQUE NO PARQUE', sky: 0xb8d8e3 },
-  sushi: { wall: 0x5b3a2d, seat: 0x963d46, sky: 0x5b638a, ceiling: 0x493634 },
+  sushi: { wall: 0x5b3a2d, seat: 0x963d46 },
   bistro: { wall: 0xd2ae93, seat: 0x3e6552, sky: 0x514565, ceiling: 0x6b464c },
   bar: { wall: 0x3a281e, seat: 0x64557c, sky: 0x3d4270, ceiling: 0x3a263d }
 };
@@ -112,19 +114,44 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   })();
   const theme = themes[venue.sceneVariant] ?? themes[venue.id];
   const brand = venueBrands[venue.id];
-  const floorSurface = picnic ? 'grass' : venue.id === 'bistro' ? 'tile' : 'wood';
-  const tableId = VENUE_MODELS.table[venue.id];
-  const chairId = VENUE_MODELS.chair[venue.id];
-  const foodIds = picnic ? [] : VENUE_MODELS.food[venue.id] ?? [];
-  const venueIds = picnic ? [] : [tableId, chairId, ...foodIds, ...ROOM_MODELS,
-    'water-glass', 'wine-glass', 'bar-bottle', 'sake-cup', 'chopsticks', 'beer-bucket',
-    ...(venue.id === 'sushi' ? SUSHI_MODELS : []),
-    ...(venue.id === 'bistro' ? [...BISTRO_MODELS, 'flower-vase'] : []),
-    ...(venue.id === 'bar' ? ['bar-bottle', 'bar-counter', 'bistro-sauce', 'bistro-mustard', 'jukebox'] : [])];
-  const [, spread, models, bistroScene] = await Promise.all([loadHudFont(), picnic ? loadPicnicSpread(THREE) : [], loadSourcedSet(venueIds),
-    venue.id === 'bistro' ? loadCantina(THREE) : null]);
+  const floorSurface = picnic ? 'grass' : ['bistro', 'bar'].includes(venue.id) ? 'tile' : 'wood';
+  const sushi = venue.id === 'sushi';
+  const boteco = venue.id === 'bar';
+  const usesAuthoredFurniture = sushi || boteco;
+  const venueRenderScene = camera?.el?.sceneEl?.object3D;
+  const previousFog = venueRenderScene?.fog;
+  const streetFog = boteco ? new THREE.Fog(0x966f76, 32, 106) : null;
+  let streetFogMounted = false;
+  // The baked venues carry their light in the lightmap. A-Frame's injected
+  // daylight fill (ambient + directional, ~3.1 + 1.9) would wash the dynamic
+  // chairs, props and characters out against the dark baked room, so it is
+  // scaled while the date is up. Intensity only: the light count and every
+  // program's cache key stay the same.
+  const defaultFillScale = sushi ? .1 : boteco ? .3 : 1;
+  const defaultFill = defaultFillScale === 1 || !venueRenderScene ? [] :
+    [...camera.el.sceneEl.querySelectorAll('[data-aframe-default-light]')]
+      .map(element => element.getObject3D?.('light')).filter(Boolean);
+  // main.js mutes the fill (intensity 0) for the night bedroom and restores
+  // userData.fillIntensity; a lit fill is held at the venue's scale.
+  function dimDefaultFill(scale = defaultFillScale) {
+    for (const source of defaultFill) {
+      source.userData.fillIntensity ??= source.intensity;
+      if (source.intensity) source.intensity = source.userData.fillIntensity * scale;
+    }
+  }
+  // Every room is authored now; the sourced set is only the restroom door
+  // and the sushi table's ramen and onigiri.
+  const venueIds = picnic ? [] : sushi ? ['wood-panel-door', 'sushi-ramen', 'sushi-onigiri'] : ['wood-panel-door'];
+  const [, spread, models, bistroScene, authoredFurnitureScene, parkDog] = await Promise.all([loadHudFont(), picnic ? loadPicnicSpread(THREE) : [], loadSourcedSet(venueIds),
+    venue.id === 'bistro' ? loadCantina(THREE) : null, usesAuthoredFurniture ? loadAuthoredVenue(THREE, venue.id) : null, picnic ? loadParkDog(THREE) : null]);
   await breathe();
-  const routes = bistroScene ? bistroScene.layout.routes : venueNpcRoutes(picnic);
+  const authoredRoom = bistroScene ?? authoredFurnitureScene;
+  const seats = Object.fromEntries((authoredRoom?.layout.seats ?? layout.seats)
+    .map(seat => [seat.id, { ...seat, position: [...seat.position] }]));
+  const routes = bistroScene ? bistroScene.layout.routes :
+    sushi ? sushiRoutes(authoredFurnitureScene.layout, seats) :
+      boteco ? botecoRoutes(authoredFurnitureScene.layout, seats) : venueNpcRoutes(picnic);
+  const surfaceHeight = bistroScene ? .767 : picnic ? .012 : authoredFurnitureScene?.layout.tableHeight ?? .787;
   const cardapioCover = bistroScene ? await new Promise(resolve => {
     if (typeof Image === 'undefined') return resolve(null);
     const image = new Image();
@@ -132,8 +159,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     image.onerror = () => resolve(null);
     image.src = `${import.meta.env?.BASE_URL ?? '/'}assets/cantina/cardapio_capa.png`;
   }) : null;
-  const tableModel = models[tableId], chairModel = models[chairId];
-  const bottleModel = models['bar-bottle'], plantModel = models['bedroom-shelf-plant'], jukeboxModel = models.jukebox;
   const speechHead = new THREE.Vector3();
   const speech = createNpcSpeech(persona.id, { spatial: { position: () => speechHead } });
   const musicProfile = resolveMusic(venue.sceneVariant ?? venue.id);
@@ -164,10 +189,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       borrowedMaterials.add(material);
   }
   for (const source of Object.values(models)) source.traverse(node => { if (node.isMesh) borrow(node); });
+  if (authoredFurnitureScene) {
+    // The loader caches GLB geometry, while the session owns its room materials.
+    authoredFurnitureScene.room.traverse(node => { if (node.isMesh) borrowedGeometry.add(node.geometry); });
+    for (const source of authoredFurnitureScene.nodes.values())
+      source.traverse(node => { if (node.isMesh) borrow(node); });
+  }
   const wood = mat(0x8e5b42);
   wood.map = bedroomMaterial('Surface-Walnut-')?.map ?? null;
   const brass = mat(0xc09059, .45);
-  const metal = mat(0x39303a, .6);
   const ceramic = mat(0xf3e2c5, .37);
   const floors = { picnic: 0x7b9c55, sushi: 0x5d3b2a, bistro: 0x8f6458, bar: 0x3b2820 };
   const floor = mat(floors[venue.sceneVariant] ?? floors[venue.id] ?? 0x92695b);
@@ -220,10 +250,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (!mass) solids.push({ size, position });
     return body;
   };
-  const solidBox = (size, position, material) => {
-    physicsBox(size, position);
-    return box(size, position, material);
-  };
   // Sourced park scenery is visual-only; give the large pieces real static
   // bodies so thrown and held props collide instead of passing through.
   const addParkCollider = collider => {
@@ -247,10 +273,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const atmosphere = picnic
     ? { sky: 0xc9cdea, ground: 0x46502c, hemi: .45, key: 0xffa860, keyIntensity: 4.4, lamp: 0xffe3b4, pendant: 0 }
     : venue.id === 'sushi'
-      ? { sky: 0xffd9a5, ground: 0x5b3a2d, hemi: 1.55, key: 0xffbe78, keyIntensity: 1.8, lamp: 0xffb45d, pendant: 1.35 }
+      ? { sky: 0xffddbd, ground: 0x713a26, hemi: .24, key: 0xffbd81, keyIntensity: .34, lamp: 0xffb45d, pendant: 0 }
       : venue.id === 'bistro'
         ? { sky: 0xffd8c0, ground: 0x5a4448, hemi: 1.24, key: 0xffc18c, keyIntensity: 1.45, lamp: 0xffb676, pendant: 1.3 }
-        : { sky: 0xffc680, ground: 0x24171c, hemi: .58, key: 0xff9b5a, keyIntensity: .72, lamp: 0xff8d52, pendant: .72 };
+        : { sky: 0xcac1e5, ground: 0x6e4b35, hemi: .78, key: 0xff9a60, keyIntensity: 1.35, lamp: 0xff8d52, pendant: 0 };
   lights.add(new THREE.HemisphereLight(atmosphere.sky, atmosphere.ground, atmosphere.hemi));
   const light = new THREE.DirectionalLight(atmosphere.key, atmosphere.keyIntensity);
   light.position.set(-4, 5, 2);
@@ -260,6 +286,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // One shadow map covers the table and the seated characters only. A tight
   // frustum keeps the 512px map dense enough for soft contact shadows.
   Object.assign(light.shadow.camera, { left: -3.2, right: 3.2, top: 3.4, bottom: -2.6, near: .5, far: 14 });
+  if (boteco) light.position.set(5.4, 3.1, 3.8);
   if (bistroScene) {
     light.position.set(-6.8, 5.6, 3.2);
     light.target.position.set(-4.0, .8, 1.28);
@@ -276,15 +303,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   light.shadow.bias = -.00014;
   lights.add(light);
   light.shadow.radius = 3;
-  if (!picnic && venue.id === 'sushi') {
-    const shoji = new THREE.PointLight(0x9fc4ff, 1.35, 7, 2);
-    shoji.position.set(0, 2.5, -7.35);
-    lights.add(shoji);
-    for (const x of [-3.2, 3.2]) {
-      const pool = new THREE.PointLight(0xffb45d, 1.05, 3.2, 2);
-      pool.position.set(x, 1.65, -4.2);
-      lights.add(pool);
-    }
+  for (const spec of authoredFurnitureScene?.layout.lights ?? []) {
+    const fill = new THREE.PointLight(spec.color, spec.intensity, spec.distance, 2);
+    fill.position.fromArray(spec.position);
+    lights.add(fill);
   }
   if (!picnic && venue.id === 'bistro') {
     if (bistroScene) {
@@ -306,23 +328,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
     }
   }
-  if (!picnic && venue.id === 'bar') {
-    for (const [x, y, z, color] of [[-3.1, 2.1, -7.1, 0xff315f], [3.6, 1.7, -6.4, 0xff7a2f],
-      [0.1, 2.5, -5.0, 0xff4f86]]) {
-      const neon = new THREE.PointLight(color, 3.2, 4.5, 2);
-      neon.position.set(x, y, z);
-      lights.add(neon);
-    }
-    const shelf = new THREE.PointLight(0xffad66, 3.1, 5.2, 2);
-    shelf.position.set(0, 2.05, -7.45);
-    lights.add(shelf);
-    const spotlight = new THREE.SpotLight(0xffb067, 1.7, 6.5, Math.PI * .27, .72, 1.5);
-    spotlight.position.set(0, 3.15, -1.9);
-    spotlight.target.position.set(0, .8, -.8);
-    // The directional light owns the only shadow pass in a date.
-    spotlight.castShadow = false;
-    lights.add(spotlight, spotlight.target);
-  }
   const lampFill = [];
   let picnicPark = null;
   if (picnic) {
@@ -338,7 +343,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     picnicPark = buildPicnicPark(THREE, { box, cylinder, sphere, mat, architecture, upholstery, wood, models, scenery: spread.scenery });
     for (const collider of picnicPark.colliders) addParkCollider(collider);
   } else {
-    if (bistroScene) {
+    if (authoredFurnitureScene) {
+      architecture.add(authoredFurnitureScene.room);
+      if (boteco) architecture.add(botecoSky(THREE));
+      for (const collider of authoredFurnitureScene.layout.colliders) {
+        const body = physicsBox(collider.size, collider.position);
+        body.userData.sceneProfileId = collider.profile;
+        body.userData.soundMaterial = collider.material;
+      }
+    } else if (bistroScene) {
       // Isa's authored Cantina da Nonna replaces the procedural shell.  The
       // static room already carries its own walls, tables, bar and decor, so
       // only the gameplay colliders are rebuilt here.
@@ -349,38 +362,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         physicsBox(collider.size, collider.position);
       }
       physicsBox([10.4, .1, 14.4], [0, -.05, -.72]);
-    } else {
-    dressVenueShell(THREE, { models, variant: venue.id, architecture, box, physicsBox,
-      wall, floor, wood, skyline: theme.sky, mat });
-    box([11.5, .12, 10], [0, 3.3, -3.15], mat(theme.ceiling));
-    const bistro = venue.id === 'bistro';
-    if (bistro) box([10.96, .07, .054], [0, 3.06, 1.725], brass);
-    for (const x of venue.id === 'sushi' ? [] : [-3.8, 0, 3.8]) {
-      const hanger = bistro ? brass : metal;
-      box([.032, .63, .032], [x, 2.955, -2.6], hanger);
-      const bulb = new THREE.MeshBasicMaterial({ color: 0xffd38e });
-      if (bistro) {
-        const shade = mat(0x754453, .64);
-        const shadeGeo = new THREE.CylinderGeometry(.12, .32, .25, 20, 1, true);
-        g(shadeGeo, [1,1,1], [x, 2.59, -2.6], shade);
-        cylinder([.319, .022, .319], [x, 2.465, -2.6], brass);
-        sphere([.145,.095,.145], [x, 2.47, -2.6], bulb);
-      } else {
-        cylinder([.34, .125, .34], [x, 2.55, -2.6], brass);
-        cylinder([.30, .015, .30], [x, 2.485, -2.6], bulb);
-      }
-      if (candy === 'morango') {
-        const spill = new THREE.PointLight(0xf48aa9, .64, 3.6, 2);
-        spill.position.set(x, 2.28, -2.6);
-        lights.add(spill);
-        lampFill.push({ bulb, spill });
-      }
-      if (atmosphere.pendant) {
-        const pendant = new THREE.PointLight(atmosphere.lamp, atmosphere.pendant, 4.8, 2);
-        pendant.position.set(x, 2.32, -2.6);
-        lights.add(pendant);
-      }
-    }
     }
   }
 
@@ -389,9 +370,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     pivot.position.set(x, 0, z);
     pivot.rotation.y = rotation;
     group.add(pivot);
-    const sushiDoor = venue.id === 'sushi' && models['sushi-door'];
-    if (!placeRoomModel(THREE, models, sushiDoor ? 'sushi-door' : 'wood-panel-door', pivot,
-      [.94, 2.15, .10], [.47, 1.075, 0], sushiDoor ? 0 : Math.PI / 2, true)) {
+    if (!placeRoomModel(THREE, models, 'wood-panel-door', pivot,
+      [.94, 2.15, .10], [.47, 1.075, 0], Math.PI / 2, true)) {
       box([.94, 2.15, .08], [.47, 1.075, 0], mat(color), pivot);
       box([.78, .49, .093], [.47, 1.7, 0], wood, pivot);
     }
@@ -411,13 +391,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // bathroom-event target on the track/path edge instead of leaving a door
   // standing in the middle of the open lawn (the old procedural kiosk is gone).
   const restroom = picnic ? door(-6.35, -2.62, 0x695263) :
-    bistroScene ? door(5.12, 5.7, 0x5e3947, restroomYaw) : door(-5.35, -6.03, 0x695263, restroomYaw);
+    bistroScene ? door(5.12, 5.7, 0x5e3947, restroomYaw) :
+      authoredFurnitureScene ? door(authoredFurnitureScene.layout.restroom[0], authoredFurnitureScene.layout.restroom[2], 0x695263, restroomYaw) :
+        door(-5.35, -6.03, 0x695263, restroomYaw);
   if (picnic) restroom.scale.setScalar(.82);
   // The cantina's entrance is part of the static shell; the empty pivot keeps
   // the arrival animation and proximity hooks without a second door mesh.
-  const entrance = picnic ? new THREE.Group() :
-    bistroScene ? new THREE.Group().translateX(2.6).translateZ(6.1) : door(3.72, -7.72, 0x70434b);
-  const roomDoors = picnic ? [restroom] : [restroom, entrance];
+  const entrance = picnic || boteco ? new THREE.Group() :
+    bistroScene ? new THREE.Group().translateX(2.6).translateZ(6.1) :
+      authoredFurnitureScene ? door(authoredFurnitureScene.layout.entrance[0], authoredFurnitureScene.layout.entrance[2], 0x70434b) :
+        door(3.72, -7.72, 0x70434b);
+  const roomDoors = picnic || boteco ? [restroom] : [restroom, entrance];
   const venueDoorProfile = sceneProfile('venue-door');
   const venueHandleProfile = sceneProfile('venue-door-handle');
   const baseDoorJoint = venueDoorProfile?.modules.MechanicalJoint ?? {
@@ -474,253 +458,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   await breathe();
   const switchSign = textPlane(THREE, .40, .15, 'WC', 208, 72);
   switchSign.position.set(...(picnic ? [-5.99, 1.80, -2.55] :
-    bistroScene ? [5.01, 2.34, 6.02] : [-5.18, 2.34, -6.51]));
+    bistroScene ? [5.01, 2.34, 6.02] : sushi ? [-4.95, 2.34, -7.51] : boteco ? [-2.59, 2.34, -4.55] : [-5.18, 2.34, -6.51]));
   switchSign.rotation.y = restroomYaw;
   group.add(switchSign);
-  if (!picnic && !bistroScene) makeVenueSign(THREE, venue.id, architecture, box, mat);
 
-  if (!picnic && venue.id === 'sushi') {
-    for (const x of [-2.08, 0, 2.08]) {
-      const size = [2.08, .97, .85], at = [x, .485, -6.68];
-      if (placeRoomModel(THREE, models, 'sushi-counter', furnishings, size, at, Math.PI, true))
-        physicsBox(size, at);
-      else solidBox(size, at, wood);
-    }
-    for (const x of [-3.0, 0, 3.0]) {
-      if (!placeRoomModel(THREE, models, 'paper-lantern', architecture, [.58, .61, .58], [x, 2.67, -4.35])) {
-        cylinder([.25, .29, .25], [x, 2.68, -4.35], mat(0xffe0a8, .72));
-        cylinder([.09, .03, .09], [x, 3.0, -4.35], brass);
-      }
-      const lantern = new THREE.PointLight(0xffb45d, 1.4, 4.2, 2);
-      lantern.position.set(x, 2.55, -4.35);
-      lights.add(lantern);
-      if (candy === 'morango') {
-        const spill = new THREE.PointLight(0xf48aa9, .64, 3.6, 2);
-        spill.position.set(x, 2.49, -4.35);
-        lights.add(spill);
-        lampFill.push({ bulb: null, spill });
-      }
-    }
-  }
-  if (!picnic && venue.id === 'bistro' && !bistroScene) {
-    const walnut = mat(0x553640);
-    const wine = mat(0x733749);
-    const brassWarm = mat(0xc38a53, .48);
-    for (const x of [-1.89, 1.37]) {
-      box([.065, 2.98, .067], [x, 1.49, -7.765], brassWarm);
-    }
-    box([3.10, .08, .15], [-.25, 1.53, -7.74], brassWarm);
-    for (let i = 0; i < 13; i++)
-      box([.046, .92, .07], [-1.73 + .244 * i, .53, -7.78], walnut);
-    for (const [x, width] of [[-4.44, .28], [-1.88, .156], [1.38, .155], [3.51, .206]]) {
-      box([width, 1.81, .087], [x, 1.88, -7.77], wine);
-      box([width, .054, .117], [x, 1.49, -7.754], brassWarm);
-    }
-    const bench = fitSourced(THREE, models.booth, [2.48, 1.18, .7], [-3.3, .59, 1.22], [0, Math.PI, 0]);
-    if (bench) furnishings.add(bench);
-    box([2.45, .09, .43], [2.97, 1.39, 1.52], wood);
-    const flowers = fitSourced(THREE, models['flower-vase'], [.22, .35, .22], [3.55, 1.61, 1.50]);
-    if (flowers) furnishings.add(flowers);
-  }
-  if (!picnic && venue.id === 'bar') {
-    for (let level = 0; level < 2; level++) {
-      const y = 1.06 + level * .52;
-      box([3.50, .07, .38], [-.75, y, -7.61], wood);
-      for (let i = 0; i < 8; i++) {
-        const at = [-2.22 + i * .42, y + .155, -7.6];
-        const bottle = bottleModel ? fitSourced(THREE, bottleModel, [.06, .24, .06], at,
-          [0, i * .65, 0]) : null;
-        if (bottle) furnishings.add(bottle);
-        else cylinder([.045, .15, .045], at, mat(i % 2 ? 0x4a7350 : 0x9b4f36, .74));
-      }
-    }
-    for (let row = 0; row < 2; row++) {
-      const z = row ? -5.1 : -2.55;
-      box([9.6, .025, .025], [0, 2.98, z], brass);
-      const colors = [0xe66f5c, 0xf0be4e, 0x5e9b9a, 0x8c6ba8];
-      for (let i = 0; i < 14; i++) {
-        const flag = box([.22, .22, .025], [-4.5 + i * .69, 2.84, z], mat(colors[i % 4], .8));
-        flag.rotation.z = Math.PI / 4;
-      }
-    }
-  }
-  if (!picnic && !bistroScene) {
-    const backZ = 1.80;
-    const frame = mat(venue.id === 'bar' ? 0x2a1b18 : 0x3d2a24, .82);
-    const art = mat(venue.id === 'sushi' ? 0x4c6b82 : 0x9a5e64, .8);
-    for (let i = 0; i < 3; i++) {
-      const x = -3.3 + i * 3.3;
-      box([1.05, .78, .05], [x, 1.95, backZ - .079], frame);
-      box([.92, .65, .05], [x, 1.95, backZ - .109], art);
-      const print = textPlane(THREE, .83, .58, '', 512, 360);
-      drawVenuePrint(print.material.map.image.getContext('2d'), venue.id, i);
-      print.material.map.needsUpdate = true;
-      print.position.set(x, 1.95, backZ - .138);
-      print.rotation.y = Math.PI;
-      architecture.add(print);
-    }
-    box([3.2, .07, .32], [2.9, 1.15, backZ - .18], wood);
-    if (bottleModel)
-      for (let i = 0; i < 6; i++)
-        furnishings.add(fitSourced(THREE, bottleModel, [.07, .26, .07],
-          [1.8 + i * .45, 1.32, backZ - .18], [0, i * .72, 0]));
-    box([1.5, .06, .06], [-4.55, 1.62, backZ - .07], brass);
-    for (let i = 0; i < 3; i++)
-      box([.035, .16, .035], [-5.0 + i * .45, 1.52, backZ - .08], brass);
-    for (const x of [-4.85, 4.85]) {
-      const planter = venue.id === 'bistro' ? models['flower-vase'] ?? plantModel : plantModel;
-      const plant = fitSourced(THREE, planter, [.49, .84, .49], [x, .42, .0]);
-      if (plant) furnishings.add(plant);
-    }
-    for (const side of [-1, 1]) {
-      box([.28, .34, .2], [side * 5.35, 2.02, 1.2], brass);
-      const sconce = new THREE.PointLight(venue.id === 'bar' ? 0xff9452 : 0xffc684,
-        venue.id === 'bar' ? .75 : .9, 2.8, 2);
-      sconce.position.set(side * 5.22, 2.02, 1.2);
-      lights.add(sconce);
-    }
-    for (const [i, [side, z]] of [[-1, -.44], [-1, -2.88], [1, -5.14], [1, -1.32]].entries()) {
-      const x = side * 5.388;
-      const plinth = mat(venue.id === 'sushi' ? 0x56372c : venue.id === 'bistro' ? 0x422f3a : 0x392b39);
-      box([.071, .82, .82], [x, 1.82, z], plinth);
-      box([.055, .65, .65], [x - side * .048, 1.82, z], brass);
-      const print = textPlane(THREE, .56, .55, '', 384, 384);
-      drawVenuePrint(print.material.map.image.getContext('2d'), venue.id, i);
-      print.material.map.needsUpdate = true;
-      print.rotation.y = -side * Math.PI / 2;
-      print.position.set(x - side * .078, 1.82, z);
-      architecture.add(print);
-    }
-    if (jukeboxModel) {
-      const juke = fitSourced(THREE, jukeboxModel, [.8, 1.5, .4], [4.55, .75, -4.75],
-        [0, -Math.PI / 2, 0]);
-      if (juke) { juke.name = 'jukebox'; furnishings.add(juke); }
-    }
-    if (venue.id === 'sushi') {
-      for (const x of [-2.16, -.70]) {
-        const stool = fitSourced(THREE, models['sushi-stool'] ?? chairModel, [.43, .57, .43], [x, .285, -6.0]);
-        if (stool) furnishings.add(stool);
-      }
-    }
-    if (venue.id === 'bistro') {
-      for (const z of [-2.12, -1.18]) {
-        const size = [.55, .86, .94], at = [4.98, .43, z];
-        const cabinet = placeRoomModel(THREE, models, 'bistro-cabinet', furnishings, size, at, -Math.PI / 2, true);
-        if (cabinet) {
-          cabinet.traverse(node => {
-            if (!node.isMesh) return;
-            const tint = material => {
-              const painted = material.clone();
-              painted.color.multiply(new THREE.Color(0x7d9c7a));
-              return painted;
-            };
-            node.material = Array.isArray(node.material) ? node.material.map(tint) : tint(node.material);
-          });
-          physicsBox(size, at);
-        } else solidBox(size, at, wood);
-        box([.60, .06, .945], [4.96, .879, z], mat(0x7f5143));
-        const servedCup = fitSourced(THREE, models['coffee-cup'], [.13,.12,.12], [4.95, .969, z + .16]);
-        if (servedCup) furnishings.add(servedCup);
-      }
-      const vase = fitSourced(THREE, models['flower-vase'],
-        [.16, .28, .16], [-2.9, .88, -2.25]);
-      if (vase) furnishings.add(vase);
-    }
-    const counterSize = [1.32, 1.10, 1.72], counterAt = [4.76, .55, -3.57];
-    if (venue.id === 'bar' && placeRoomModel(THREE, models, 'bar-counter', furnishings,
-      counterSize, counterAt, -Math.PI / 2, true)) physicsBox(counterSize, counterAt);
-    else {
-      const cabinet = mat(venue.id === 'bistro' ? 0x3a6150 : 0x4f3029);
-      solidBox(counterSize, counterAt, cabinet);
-      const rim = mat(venue.id === 'bistro' ? 0xae7555 : 0xc19a67, .61);
-      box([1.40, .055, 1.81], [4.76, 1.115, -3.57], rim);
-      box([.036, .80, 1.50], [4.08, .54, -3.57], mat(venue.id === 'bistro' ? 0x244635 : 0x5b3d33));
-      for (const z of [-4.26, -3.80, -3.34, -2.88])
-        box([.040, .91, .031], [4.055, .53, z], rim);
-      if (venue.id === 'bistro') {
-        for (const [i, z] of [-3.99, -3.73, -3.46].entries()) {
-          const cup = fitSourced(THREE, models['coffee-cup'], [.105, .10, .090], [4.73 + (i % 2) * .17, 1.192, z]);
-          if (cup) furnishings.add(cup);
-        }
-        const plant = fitSourced(THREE, plantModel, [.27, .37, .25], [4.98, 1.327, -2.97]);
-        if (plant) furnishings.add(plant);
-      }
-    }
-  }
-
-  function chair(x, z, yaw, name, parent = furnishings) {
-    const root = new THREE.Group();
-    root.name = name;
-    root.position.set(x, 0, z);
-    root.rotation.y = yaw;
-    parent.add(root);
-    box([.49, .095, .47], [0, .46, 0], upholstery, root);
-    box([.49, .37, .075], [0, .76, .20], upholstery, root);
-    for (const px of [-.19, .19]) {
-      for (const pz of [-.17, .17]) box([.045, .42, .045], [px, .22, pz], wood, root);
-      box([.05, .53, .047], [px, .65, .20], wood, root);
-    }
-    return root;
-  }
-  const candleProps = [];
   await breathe();
-  for (const [x, , z] of picnic || bistroScene ? [] : layout.tables) {
-    if (tableModel) {
-      const visual = fitSourced(THREE, tableModel, [1.28, .785, 1.02], [x, .3925, z]);
-      if (visual) furnishings.add(visual);
-      // Leave knee space beneath the tabletop. A floor-to-top box pushed
-      // seated legs sideways the instant physics took over.
-      const top = physicsBox([1.28, .045, 1.02], [x, .7625, z]);
-      top.userData.sceneProfileId = 'venue-table';
-      if (tableId === 'bistro-table' || tableId === 'round-table') {
-        // The sourced round tops are fitted to an ellipse in this scene.
-        top.removeShape(top.shapes[0]);
-        const rim = new CANNON.Cylinder(1, 1, .045, 16);
-        const ellipticalRim = rim.vertices.map(v => new CANNON.Vec3(v.x * .64, v.y, v.z * .51));
-        top.addShape(new CANNON.ConvexPolyhedron({ vertices: ellipticalRim, faces: rim.faces }));
-      }
-      if (tableId === 'bistro-table') {
-        for (const dx of [-1, 1]) for (const dz of [-1, 1]) {
-          const foot = new CANNON.Vec3(dx * .43, -.74, dz * .34);
-          const shoulder = new CANNON.Vec3(dx * .075, -.035, dz * .06);
-          const axis = shoulder.vsub(foot);
-          const orientation = new CANNON.Quaternion();
-          orientation.setFromVectors(new CANNON.Vec3(0, 1, 0), axis.unit());
-          top.addShape(new CANNON.Box(new CANNON.Vec3(.022, axis.length() / 2, .022)),
-            foot.vadd(shoulder).scale(.5), orientation);
-        }
-      } else {
-        top.addShape(new CANNON.Cylinder(.08, .09, .72, 12), new CANNON.Vec3(0, -.39, 0));
-        top.addShape(new CANNON.Cylinder(.26, .29, .04, 12), new CANNON.Vec3(0, -.7425, 0));
-      }
-    } else {
-      solidBox([1.28, .07, 1.02], [x, .75, z], wood);
-      cylinder([.11, .72, .11], [x, .36, z], metal);
-      cylinder([.31, .035, .31], [x, .024, z], brass);
-    }
-    if (venue.id === 'bistro') box([.24, .005, .78], [x, .789, z], mat(0xb16e66));
-    if (x) {
-      const candle = fitSourced(THREE, models.candle, [.060, .122, .060], [0, 0, 0]);
-      if (candle) {
-        const id = 'venue-candle-' + x + '/' + z;
-        const holder = new THREE.Group();
-        holder.name = id;
-        holder.add(candle);
-        holder.position.set(x, .846, z + .07);
-        tableProps.add(holder);
-        candleProps.push({ id, mesh: holder, position: [x, .846, z + .07], size: [.06, .122, .06],
-          body: physicsBox([.06, .122, .06], [x, .846, z + .07], .12), material: 'ceramic' });
-      }
-    }
-    for (const shift of [-.38, .38]) {
-      box([.29, .002, .35], [x + shift, .787, z], upholstery);
-    }
-  }
 
-  const seats = Object.fromEntries((bistroScene ? bistroScene.layout.seats : layout.seats)
-    .map(seat => [seat.id, seat]));
-  seats.entry_guest = { ...seats.entry_guest, position: routes.guest.at(-1) };
-  seats.restroom_guest = { ...seats.restroom_guest, position: routes.restroom[0] };
+  if (!authoredFurnitureScene) {
+    seats.entry_guest = { ...seats.entry_guest, position: routes.guest.at(-1) };
+    seats.restroom_guest = { ...seats.restroom_guest, position: routes.restroom[0] };
+  }
   if (picnic) {
     // The authored cushions define the real seats: Almofada_Jogador is exactly
     // the old player anchor (z .72); Almofada_Caio sits at z -.66, so the date
@@ -734,20 +481,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const playerPoint = new THREE.Vector3(...seats.player_seat.position);
   const chairProps = [];
   const chairRigs = new Map();
-  if (!picnic && !bistroScene) for (const { position: [x, , z], yaw, id } of Object.values(seats)) {
-    if (id === 'spare_3') continue;
-    let visual;
-    if (chairModel && id !== 'player_seat') {
-      visual = new THREE.Group();
-      visual.name = id;
-      visual.position.set(x, 0, z);
-      visual.rotation.y = yaw;
-      dynamicFurnishings.add(visual);
-      const fitted = fitSourced(THREE, chairModel, [.49, .87, .51], [0, .435, 0]);
-      if (fitted) visual.add(fitted);
-    } else visual = chair(x, z, yaw + Math.PI, id, dynamicFurnishings);
-    const padTop = !chairModel || id === 'player_seat' ? .5075 :
-      chairId === 'bar-stool' ? .595 : .435;
+  if (!picnic && !bistroScene) for (const { position: [x, , z], yaw, id, node, padTop: authoredPad } of Object.values(seats)) {
+    const visual = objectGroup(THREE, dynamicFurnishings, id);
+    visual.position.set(x, 0, z);
+    visual.rotation.y = yaw;
+    const aligned = new THREE.Group();
+    aligned.rotation.y = -yaw;
+    aligned.add(authoredFurnitureScene.nodes.get(node));
+    visual.add(aligned);
+    const padTop = authoredPad ?? .5075;
     const body = buildChairBody(CANNON, world, {
       position: [x, 0, z], yaw: visual.rotation.y, padTop, mass: 7.5
     });
@@ -806,7 +548,21 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   const props = [];
   props.push(...chairProps);
-  if (bistroScene) {
+  if (authoredFurnitureScene) {
+    const menuSize = layout.props.find(prop => prop.id === 'menu').size;
+    const menu = authoredFurnitureScene.layout.menu;
+    props.push({ id: 'menu', mesh: objectGroup(THREE, tableProps, 'menu'), position: menu,
+      size: menuSize, body: physicsBox(menuSize, menu, .24), material: 'paper' });
+    for (const def of authoredFurnitureScene.layout.props) {
+      const mesh = objectGroup(THREE, tableProps, def.id);
+      mesh.add(authoredFurnitureScene.nodes.get(def.node));
+      mesh.position.fromArray(def.position);
+      const body = physicsBox(def.size, def.position, def.mass);
+      body.sleep();
+      props.push({ ...def, mesh, body, graspCategory: def.grip,
+        grip_zones: tabletopGripZones(def.id, def.size) });
+    }
+  } else if (bistroScene) {
     // Isa's authored tableware is the interactive set.  Everything else has
     // already been merged into the static room.
     const anchor = bistroScene.layout.propAnchor;
@@ -839,61 +595,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (id !== 'menu') return ceramicProp(id, id, position, size, true);
       return { id, mesh: objectGroup(THREE, tableProps, id), position, size, body: physicsBox(size, position, .24), material: 'paper' };
     }));
-    if (!picnic) for (const [x, , z] of layout.tables.slice(1)) {
-      for (const side of [-1, 1]) {
-        const px = x + side * .36;
-        props.push(ceramicProp('plate', 'side-plate ' + x + '/' + z + '/' + side, [px, .80, z], [.205,.031,.205]));
-        if (side > 0) props.push(ceramicProp('cup', 'side-mug ' + x + '/' + z, [px, .848, z - .23], [.14,.124,.10]));
-      }
-    }
   }
-  props.push(...candleProps);
 
-  const foodStations = {
-    picnic: [['picnic-produce', [-.64, .08, -.11], [.28, .13, .23], .26]],
-    sushi: [['sushi-platter', [-.12, .845, -.52], [.40, .10, .26], .55, 'ceramic', 3.7],
-      ['sake-flask', [.40, .87, -.58], [.10, .28, .10], .38, 'ceramic', 3.3],
-      ['shoyu-dish', [-.48, .845, -.30], [.18, .05, .18], .30, 'ceramic', 3.25],
-      ['sushi-nigiri', [-.36, .82, -.08], [.05, .041, .095], .07],
-      ['sushi-onigiri', [-.38, .82, -.19], [.08, .069, .038], .11],
-      ['sushi-ramen', [.43, .845, -.08], [.19, .12, .19], .34, 'ceramic', 3.6],
-      ['sake-cup', [-.52, .845, -.56], [.065, .065, .065], .095, 'ceramic', 3],
-      ['chopsticks', [.20, .8, .08], [.04, .015, .23], .06, 'wood']],
-    bistro: [['cake-slice', [-.14, .845, -.60], [.24, .16, .18], .34],
-      ['coffee-cup', [.30, .86, -.56], [.16, .16, .16], .30, 'ceramic', 3.15],
-      ['bistro-towel', [-.43, .875, -.47], [.095, .18, .095], .13, 'cloth'],
-      ['bistro-sauce', [-.50, .875, -.13], [.072, .18, .072], .19, 'plastic'],
-      ['wine-glass', [.19, .89, -.18], [.089, .204, .092], .16, 'glass', 2.55],
-      ['water-glass', [.27, .85, .03], [.080, .112, .080], .19, 'glass', 2.8],
-      ['bar-bottle', [-.23, .95, .12], [.083, .25, .084], .31, 'glass', 3.05]],
-    bar: [['beer-mug', [-.30, .86, -.48], [.17, .25, .17], .62, 'glass', 3.45],
-      ['petiscos-bowl', [.16, .85, -.55], [.30, .06, .30], .42, 'ceramic', 3.4],
-      ['hot-sauce', [-.49, .89, -.29], [.075, .21, .075], .28, 'glass', 2.95],
-      ['bistro-mustard', [-.48, .875, -.12], [.065, .18, .065], .19, 'plastic'],
-      ['water-glass', [.20, .86, -.18], [.080, .103, .080], .17, 'glass', 2.7],
-      ['beer-bucket', [-.25, .90, .19], [.146, .157, .142], .31, 'metal'],
-      ['bar-bottle', [-.10, .94, -.49], [.065, .224, .065], .32, 'glass', 2.95]],
-    cafe: [['cake-slice', [-.14, .845, -.60], [.24, .16, .18], .34],
-      ['coffee-cup', [.30, .86, -.56], [.16, .16, .16], .30, 'ceramic', 3.15]]
-  };
+  // The sushi table keeps a sourced ramen bowl and onigiri beside Isa's
+  // authored sushi board; every other venue's tableware is authored.
+  const foodStations = sushi ? [['sushi-ramen', [-.34, .845, -.49], [.19, .12, .19], .34, 'ceramic', 3.6],
+    ['sushi-onigiri', [-.32, .82, -.30], [.08, .069, .038], .11]] : [];
   await breathe();
-  for (const [id, position, size, mass, material = 'cloth', breakSpeed] of
-    (bistroScene ? [] : foodStations[venue.sceneVariant ?? venue.id] ?? [])) {
+  for (const [id, position, size, mass, material = 'cloth', breakSpeed] of foodStations) {
     const visual = fitSourced(THREE, models[id], size, [0, 0, 0]);
     if (!visual) continue;
-    if (id === 'wine-glass' || id === 'water-glass') {
-      const crystal = new THREE.MeshPhysicalMaterial({ color: 0xcdffed, transparent: true,
-        opacity: .33, roughness: .16, metalness: .12, depthWrite: false });
-      visual.traverse(node => {
-        if (!node.isMesh) return;
-        node.material = crystal;
-        node.castShadow = false;
-      });
-    }
     const mesh = new THREE.Group();
     mesh.name = id;
     mesh.add(visual);
-    position[1] = (picnic ? .012 : .787) + size[1] / 2 + .003;
+    position[1] = surfaceHeight + size[1] / 2 + .003;
     mesh.position.fromArray(position);
     tableProps.add(mesh);
     props.push({ id, mesh, position, size, body: physicsBox(size, position, mass),
@@ -952,6 +667,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // contact friction are consistent across the whole venue).
   const missingProfiles = [];
   for (const prop of props) {
+    if (prop.profile) continue; // The chair compound is profiled when its rig is built.
     const profileId = prop.profileId ?? profileIdForSceneObject(prop.id);
     const profile = profileId ? profileRuntime.resolve(profileId) : null;
     if (!profile) {
@@ -1200,25 +916,27 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       resetProp(menuProp);
     }
   }
-  // Each teammate-made character belongs to one venue, like the dates do:
-  // the cowgirl is a bar regular, Topete eats at the bistro, Roxo hangs out
-  // in the park. Slot 1 is a woman, slot 2 a man; slot 5 is the waiter/vendor.
-  const regulars = { bar: [1, 'cowgirl'], bistro: [2, 'topete'], picnic: [2, 'roxo'] };
+  // Slots 4 and 5 are the counter attendant and the table server.
+  const cast = {
+    sushi: { 4: 'kenji', 5: 'yuki' },
+    bistro: { 2: 'topete', 4: 'tiago', 5: 'biawaitress' },
+    bar: { 1: 'cowgirl', 2: 'barguest', 3: 'barblond' },
+    picnic: { 1: 'parkredhead', 2: 'roxo', 3: 'parkcap' }
+  };
   const characterNames = [persona.id, 'playerwoman', 'playerman', 'jacketwoman', 'jacketman', 'formalman'];
-  const regular = regulars[venue.sceneVariant ?? venue.id] ?? regulars[venue.id];
-  if (regular) characterNames[regular[0]] = regular[1];
+  for (const [index, key] of Object.entries(cast[venue.sceneVariant ?? venue.id] ?? {}))
+    characterNames[index] = key;
   const visitorModel = persona.id === 'bia' ? 'jacketwoman' : 'jacketman';
   const modelledFaces = new Set(['cowgirl', 'roxo', 'topete']);
   const names = Object.fromEntries(['Caio', 'Rafa', 'Bia', 'Luiza', 'PlayerWoman', 'PlayerMan',
-    'JacketWoman', 'JacketMan', 'FormalMan', 'Cowgirl', 'Roxo', 'Topete'].map(name => [name.toLowerCase(), name]));
+    'JacketWoman', 'JacketMan', 'FormalMan', 'Cowgirl', 'Roxo', 'Topete',
+    'Tiago', 'BiaWaitress', 'Kenji', 'Yuki', 'BarGuest', 'BarBlond', 'ParkRedhead', 'ParkCap'].map(name => [name.toLowerCase(), name]));
   const loaded = await Promise.all([...characterNames, visitorModel].map(key => load('Characters/' + names[key] + '.glb')));
-  // The teammate characters have modelled eyes/lips, so they intentionally get
-  // no procedural face overlay. This no-op keeps the shared face contract.
-  const createModelledFace = () => ({
-    group: null, mesh: null, parts: {}, anchors: {}, head: null, visible: false, params: {},
-    set() {}, reset() {}, update() {}, setVisible() {}, setIdleBlink() {},
-    metrics: () => ({ triangles: 0, vertices: 0, drawCalls: 0, headBone: null }), dispose() {}
-  });
+  // The teammate characters have modelled eyes/lips, so they get no overlay:
+  // createModelledFaceRig blinks and opens their own sculpted features.
+  // Isa's Cantina chairs: the woven pad's top, from its gameplay collider.
+  const bistroPad = bistroScene?.layout.colliders.find(collider => collider.type === 'chair-pad');
+  const bistroPadTop = bistroPad ? bistroPad.position[1] + bistroPad.size[1] / 2 : null;
   const makeActor = ({ scene, animations }, index) => {
     const actor = new THREE.Group();
     actor.name = 'Venue actor ' + index;
@@ -1232,12 +950,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (clip) clips[key] = mixer.clipAction(clip);
     }
     const bones = Object.fromEntries(collectBones(scene).map(bone => [bone.name.replaceAll(/[^a-zA-Z0-9]/g, ''), bone]));
-    const seat = picnic && index === 0 ? { seatTop: .16, floorSeat: true } :
+    const seat = authoredFurnitureScene ? { seatTop: seats.date_seat.padTop } : bistroPadTop ? { seatTop: bistroPadTop } :
+      picnic && index === 0 ? { seatTop: .16, floorSeat: true } :
       picnic && index === 5 ? { seatTop: .04 } : undefined;
-    // Animatable face: one draw call per character, driven by the shared
-    // 18-parameter contract. It follows the Head bone and idles/blinks locally
-    // until the lip-sync engine writes params. The three modelled-face
-    // characters skip it so they never get a second face drawn over theirs.
+    // Animatable face, driven by the shared 18-parameter contract: an overlay
+    // on the Head bone, the authored Face* bones of Isa's sculpts, or the
+    // modelled features of the teammate characters. Each idles/blinks locally
+    // until the lip-sync engine writes params.
     const characterKey = characterNames[index] ?? visitorModel;
     // One Skeleton per bone set instead of one per piece (skeleton-share.mjs),
     // then one skinned draw call per character with the material colours baked
@@ -1245,7 +964,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // skin by region instead of by material name.
     shareSkeletons(scene);
     mergeCharacterSkins(THREE, scene, { name: `${characterKey} merged` });
-    const face = modelledFaces.has(characterKey) ? createModelledFace() : createFaceRig(THREE, scene, {
+    const face = modelledFaces.has(characterKey) ? createModelledFaceRig(THREE, scene) : createFaceRig(THREE, scene, {
       persona: characterKey.toLowerCase()
     });
     face.set(NEUTRAL_FACE_PARAMS);
@@ -1255,6 +974,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       animationInterval: index === 0 || index === 5 ? 0 : 1 / 30,
       animation: createNpcAnimation(THREE, actor, bones) };
   };
+  if (parkDog) {
+    parkDog.actor.traverse(node => { if (node.isMesh) borrow(node); });
+    parkDog.update(0);
+    people.add(parkDog.actor);
+  }
   const actors = [];
   for (let index = 0; index < characterNames.length; index++) {
     await breathe();
@@ -1271,7 +995,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const faces = new Map();
   for (let index = 0; index < actors.length; index++) faces.set(characterNames[index], actors[index].face);
   faces.set('visitor', eventVisitor.face);
-  const npcSolids = solids.filter(({ size, position }) => position[1] + size[1] / 2 > .30);
+  const npcSolids = solids.filter(({ size, position }) =>
+    position[1] + size[1] / 2 > .30 && (!authoredFurnitureScene || position[1] - size[1] / 2 < 1.65));
   if (!picnic) {
     for (const seat of [seats.spare_1, seats.spare_2]) {
       const [x, , z] = seat.position;
@@ -1290,7 +1015,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   const date = actors[0];
   const physicalScene = createPhysicalScene(THREE, { parent: tableProps, camera, date, props: propsById,
-    venueId: venue.id, audio: audioCue, isVr, surfaceHeight: bistroScene ? .767 : picnic ? .012 : .787,
+    venueId: venue.id, audio: audioCue, isVr, surfaceHeight,
     complete: (id, mechanical) => voice.physical(id, mechanical) });
   const npcPhysics = createNpcPhysicalSystem(THREE, {
     world, group, debugGroup: group, actors: [...actors, eventVisitor], date, props,
@@ -1505,7 +1230,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   qteCup.name = 'water-spill-qte-cup';
   // The cup must rest on the cloth/table surface; the old fixed heights left
   // it floating well above the picnic blanket and every restaurant table.
-  qteCup.position.set(...(bistroScene ? [-4.32, .84, 1.60] : [-.32, (picnic ? .012 : .787) + .073, -.20]));
+  qteCup.position.set(...(bistroScene ? [-4.32, .84, 1.60] :
+    sushi ? [.24, surfaceHeight + .073, -.09] : [-.32, surfaceHeight + .073, -.20]));
   qteCup.visible = false;
   const qteGlass = new THREE.MeshBasicMaterial({ color: 0xb9e4f5, transparent: true,
     opacity: .56, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
@@ -1850,12 +1576,18 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     updateCandyLighting();
     current = view;
+    if (streetFog && venueRenderScene && !streetFogMounted) {
+      venueRenderScene.fog = streetFog;
+      streetFogMounted = true;
+    }
+    dimDefaultFill();
     npcPhysics.restoreAnimation();
     tickSeconds = dt;
     const worldDt = view.worldDelta ?? dt;
     npcClock ??= createNpcClocks(view.session.eventSeed);
     const t = view.time;
     if (parkWind) updateParkWind(parkWind, t);
+    parkDog?.update(worldDt);
     if (bistroScene) bistroScene.update(t);
     const beat = view.beat;
     const eventVisual = beat?.definition.visual ?? beat?.definition.id;
@@ -1956,7 +1688,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     for (let i = 0; i < duties.length; i++) actors[i+1].actor.userData.need = duties[i];
     actors[0].actor.userData.activity = view.departureAt != null ? 'leaving' :
       view.session.phase === 'dialogue' ? 'seated' : 'walking';
-    actors[1].actor.userData.activity = duties[0].active ? 'restroom' : 'seated';
+    // The park guest stands beside the blanket (see the picnic branch below).
+    actors[1].actor.userData.activity = duties[0].active ? 'restroom' : picnic ? 'standing' : 'seated';
     actors[2].actor.userData.activity = duties[1].active ? 'eating' : 'seated';
     actors[3].actor.userData.activity = duties[2].active ? 'talking' : 'seated';
     actors[4].actor.userData.activity = !duties[3].active ? 'away' : duties[3].age < 5 || duties[3].age > 12 ? 'walking' : 'seated';
@@ -2089,16 +1822,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const entry = entryDuty.age;
     const guest = entry < 5 ? entry / 5 : entry > 12 ? Math.max(0, 1 - (entry - 12) / 6) : 1;
     const guestSit = THREE.MathUtils.clamp(Math.min(entry - 5, 12 - entry), 0, 1);
-    const staff = picnic ? parkVendor : venue.id === 'sushi' ? [-1.55, 0, -7.53] :
-      venue.id === 'bar' ? [4.65, 0, -4.88] : null;
+    const staff = picnic ? parkVendor : authoredFurnitureScene ? authoredFurnitureScene.layout.staff :
+      bistroScene ? [2.84, 0, -6.91] : venue.id === 'bar' ? [4.65, 0, -4.88] : null;
     actors[4].actor.visible = Boolean(staff) || entryDuty.active;
     if (staff) {
-      updateActor(actors[4], [staff], 0, false, 0, worldDt, picnic ? 0 : venue.id === 'bar' ? -.22 : 0);
+      updateActor(actors[4], [staff], 0, false, 0, worldDt, picnic ? 0 : boteco ? Math.PI / 2 : 0);
       const age = (t + 2.2) % 9;
       const work = THREE.MathUtils.smoothstep(age, .9, 1.4) *
         (1 - THREE.MathUtils.smoothstep(age, 4.2, 4.9));
       if (work) {
-        const height = picnic ? 1.08 : venue.id === 'bar' ? 1.19 : 1.04;
+        const height = picnic ? 1.08 : boteco ? 1.05 : sushi ? 1.29 : 1.04;
         const station = new THREE.Vector3(staff[0] - .14 + .14 * Math.sin(age * 3),
           height + .035 * Math.sin(age * 6), staff[2] + .36);
         actors[4].animation.lean(.12 * work);
@@ -2132,8 +1865,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         t >= beat.at + FRIEND_VISIT.arrivalSeconds)
         audioCue('friend_arrival', eventVisitor.actor.position);
     }
-    if (!picnic) {
-      const [entryX, entryZ] = bistroScene ? [2.6, 6.1] : [4.19, -7.72];
+    if (!picnic && !boteco) {
+      const [entryX, entryZ] = authoredFurnitureScene ? [entrance.position.x + .47, entrance.position.z] :
+        bistroScene ? [2.6, 6.1] : [4.19, -7.72];
       const doorProximity = Math.min(...[date, actors[4], eventVisitor].filter(({ actor }) => actor.visible)
         .map(({ actor }) => Math.hypot(actor.position.x - entryX, actor.position.z - entryZ)));
       const angle = -1.50 * (1 - THREE.MathUtils.smoothstep(doorProximity, .40, 1.42));
@@ -2259,6 +1993,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           at.z < PARK_RESET_BOUNDS.minZ || at.z > PARK_RESET_BOUNDS.maxZ ||
           at.y < PARK_RESET_BOUNDS.minY
         : bistroScene ? at.y < -.22 || Math.abs(at.x) > 5.25 || at.z < -8 || at.z > 6.55
+        : boteco ? at.y < -.35 || at.x < -5.7 || at.x > 4.3 || at.z < -12.65 || at.z > 3.5
+        : sushi ? at.y < -.22 || Math.abs(at.x) > 5.30 || at.z < -10.15 || at.z > 2.35
         : at.y < -.22 || Math.abs(at.x) > 6 || at.z > 2.2;
       if (outside) resetProp(prop);
       prop.mesh.position.copy(prop.body.position);
@@ -3215,12 +2951,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // when the prop is beyond the snap reach.
       return pose.handHeld && !held.heldBody ? { ...pose, heldBody: prop.body, preset: grip?.profile } : held;
     },
-    seatHeight: bistroScene ? 1.24 : picnic ? .96 : 1.43,
+    seatHeight: bistroScene ? 1.24 : picnic ? .96 : authoredFurnitureScene ? 1.24 : 1.43,
     player: playerPoint,
     mechanisms,
     chairRigs,
     dispose() {
       parkGrade?.();
+      dimDefaultFill(1);
+      if (streetFogMounted && venueRenderScene.fog === streetFog)
+        venueRenderScene.fog = previousFog;
       if (picnic && previousCameraFar != null && perspectiveCamera) {
         perspectiveCamera.far = previousCameraFar;
         perspectiveCamera.updateProjectionMatrix();
@@ -3228,6 +2967,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       speech.dispose();
       candyEffects.dispose();
       npcPhysics.dispose();
+      parkDog?.dispose();
       if (typeof window !== 'undefined') window.removeEventListener('pointerdown', unlockMusic);
       music.dispose();
       impacts.dispose();
