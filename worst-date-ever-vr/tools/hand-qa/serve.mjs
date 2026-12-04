@@ -96,7 +96,7 @@ const capture = {
 const server = await createServer({
   root, plugins: [capture],
   optimizeDeps: { include: ['three/addons/exporters/GLTFExporter.js'] },
-  server: { port: 4190, strictPort: true, host: '127.0.0.1', hmr: false }
+  server: { port: Number(process.env.WDE_QA_PORT ?? 4190), strictPort: true, host: '127.0.0.1', hmr: false }
 });
 await server.listen();
 server.printUrls();

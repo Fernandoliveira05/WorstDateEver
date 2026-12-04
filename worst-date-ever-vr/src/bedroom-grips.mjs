@@ -95,9 +95,15 @@ function acrossEdge(entry, palmNormal = [0, -1, 0]) {
 }
 
 export function wardrobeHandleZone(bounds, center) {
+  // The visible rail is as deep as it is wide. The rest of the handle
+  // bounds belong to its two mounts, leaving a gap to the door.
+  const half = (bounds.max[0] - bounds.min[0]) / 2;
+  const rail = [center[0], center[1], bounds.max[2] - half];
   return zone('handle', [center[0], center[1], bounds.max[2]], [0, 0, 1], [0, 1, 0],
-    'handle_hook', { reach_m: .133, clearance_m: .021, thumb_up: true,
-      contact_grip: { center_m: center, thumb_direction: [0, 0, 1], thumb_station_m: .034, finger_radius_m: .007 } });
+    'handle_hook', { reach_m: .135, clearance_m: .022, thumb_up: true, lateral_m: -.009,
+      contact_grip: { center_m: rail, bar_half_extents_m: [half, (bounds.max[1] - bounds.min[1]) / 2, half],
+        finger_direction: [0, 0, -1], finger_radius_m: .007,
+        thumb_station_m: .030, thumb_search: true } });
 }
 
 function cap(def, { position, normal, tangent = [1, 0, 0], finger_pose = 'power',
@@ -126,12 +132,13 @@ function sphereZones(def, { finger_pose = 'power', reach_m = .09, clearance_m = 
 function mugZones(def) {
   const half = boxHalf(def);
   const handle = zone('handle', [-half[0] - .022, -.006, 0], [-1, 0, 0], [0, 1, 0], 'handle_hook',
-    { reach_m: .179, clearance_m: .030, approach_half_angle_deg: 85, approach_weight: .004,
-      thumb_up: true, contact_grip: { thumb_center_m: [-.066, .039, 0],
-        thumb_direction: [-.25, 1, 0], thumb_axis: [1, 0, 0], thumb_station_m: 0 } });
+    { reach_m: .150, clearance_m: .026, approach_half_angle_deg: 85, approach_weight: .004,
+      thumb_up: true, lateral_m: -.010, contact_grip: { center_m: [-half[0] - .023, .005, 0],
+        finger_direction: [1, 0, 0], finger_radius_m: .007, thumb_direction: [-1, 0, 0],
+        thumb_station_m: .028, thumb_search: true } });
   return [handle, ...boxSides(def, { round: true, reach_m: .142, clearance_m: .023, tangent: 'edge', offset_y: -.024 })
     .map(entry => ({ ...entry, thumb_up: true, contact_grip: { center_m: [0, -.032, 0], axis: [0, 1, 0],
-      thumb_station_m: .010 } })),
+      thumb_station_m: .010, thumb_search: true } })),
     cap(def, { position: [0, half[1], 0], normal: [0, 1, 0], tangent: [1, 0, 0] })];
 }
 
@@ -161,7 +168,7 @@ function plateZones(def) {
       two_hand_role: 'either' }).map(entry => ({
       ...acrossEdge(entry), contact_grip: {
         center_m: entry.local_position_m.map((coordinate, i) => coordinate - entry.local_normal[i] * .012),
-        thumb_direction: [0, 1, 0], thumb_station_m: .0
+        thumb_direction: [0, 1, 0], thumb_station_m: 0, thumb_search: true
       }
     })),
     cap(def, { position: [0, half[1], 0], normal: [0, 1, 0], tangent: [0, 0, 1],
@@ -262,14 +269,14 @@ export function leverGripZone(z = 0, sign = -1) {
   return zone(sign < 0 ? 'lever-front' : 'lever-back', [-.024, 0, z + sign * .022],
     [0, 0, sign], [1, 0, 0], 'handle', { approach_half_angle_deg: 115, reach_m: .146,
       clearance_m: .019, local_wrist_direction: [0, 1, 0], lateral_m: -.022,
-      contact_grip: { center_m: [-.024, 0, z] } });
+      contact_grip: { center_m: [-.024, 0, z], thumb_direction: [0, 1, sign * .35], thumb_search: true } });
 }
 
 const grips = {
   wde_36: () => [leverGripZone()],
   wde_46: () => [zone('handle', [0, 0, -.0215], [0, 0, -1], [1, 0, 0], 'pinch',
     { reach_m: .118, clearance_m: .033, local_wrist_direction: [0, -1, 0],
-      contact_grip: { center_m: [0, 0, 0] } })],
+      contact_grip: { center_m: [0, 0, 0], thumb_direction: [0, -1, -.20], thumb_search: true, thumb_radius_m: .006 } })],
 
   // Telefone iClona: reuse the runtime rail zones authored for PROP-013 so the
   // bedroom and the date assets hold the phone by the same flat side edges.

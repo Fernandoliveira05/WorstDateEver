@@ -1,6 +1,6 @@
 import { grabPointScore } from './interaction/grab-motion.mjs';
 import { Box, Cylinder, Sphere } from 'cannon-es';
-import { contactSurface } from './interaction/finger-contact.mjs';
+import { contactSurface, fitThumb } from './interaction/finger-contact.mjs';
 
 // Hand basis: +X toward the thumb, +Z toward the wrist. +Y is palmar on
 // the right hand and dorsal on the left.
@@ -206,6 +206,101 @@ export function gripSurface(THREE, body) {
   return body ? contactSurface(THREE, [body]) : null;
 }
 
+// Find a pad contact along the opposing half of the feature. The nearest
+// geometric point can be beyond the thumb's reach or hidden behind a panel.
+export function fitOpposingThumb(THREE, root, segments, center, axis, direction, station, feature, surface, clearance, radius) {
+  const opposite = direction.clone().projectOnPlane(axis).normalize();
+  const reach = segments.reduce((length, segment) => length + segment.length(), 0);
+  const point = new THREE.Vector3(), ray = new THREE.Vector3();
+  const candidates = [];
+  for (const offset of [0, -.012, .012, -.024, .024, -.038, .038]) {
+    for (const angle of [0, -.38, .38, -.76, .76, -1.12, 1.12]) {
+      ray.copy(opposite).applyAxisAngle(axis, angle);
+      const base = point.copy(center).addScaledVector(axis, station + offset).clone();
+      let outside = .095;
+      for (let inside = .092; inside >= 0; inside -= .003) {
+        if (feature(point.copy(base).addScaledVector(ray, inside)) > radius + .0025) {
+          outside = inside;
+          continue;
+        }
+        for (let step = 0; step < 7; step++) {
+          const mid = (outside + inside) / 2;
+          if (feature(point.copy(base).addScaledVector(ray, mid)) > radius + .0025) outside = mid;
+          else inside = mid;
+        }
+        point.copy(base).addScaledVector(ray, outside);
+        const distance = point.distanceTo(root);
+        if (surface(point) >= radius + .002 && distance <= reach + .002) {
+          const preference = Math.abs(offset) * .19 + Math.abs(angle) * .010 +
+            Math.max(0, distance - reach * .93) * .35;
+          candidates.push({ point: point.clone(), preference });
+        }
+        break;
+      }
+    }
+  }
+
+  candidates.sort((a, b) => a.preference - b.preference);
+  let best, score = Infinity;
+  for (const candidate of candidates.slice(0, 16)) {
+    if (candidate.preference >= score) break;
+    const directions = fitThumb(THREE, root, segments, candidate.point, clearance, radius);
+    if (directions === segments) continue;
+    const tip = directions.reduce((position, segment) => position.add(segment), root.clone());
+    const error = tip.distanceTo(candidate.point);
+    const cost = error + candidate.preference;
+    if (cost < score) {
+      best = directions;
+      score = cost;
+    }
+  }
+  return best;
+}
+
+// Curl the whole digit around a narrow bar. Scoring the tip after all three
+// bends avoids using up the proximal segment's travel on the near face.
+export function wrapBarFinger(THREE, knuckle, segments, flexion, center, axis, behind, feature, surface, clearance, radius) {
+  const station = knuckle.clone().sub(center).dot(axis);
+  const targets = [];
+  for (const angle of [0, -.55, .55, -1.10, 1.10, -1.53, 1.53]) {
+    const direction = behind.clone().applyAxisAngle(axis, angle);
+    const target = center.clone().addScaledVector(axis, station);
+    for (let i = 0; i < 24 && feature(target) < radius + .003; i++) target.addScaledVector(direction, .003);
+    if (surface(target) < radius + .0015) continue;
+    targets.push(target);
+    if (!angle) break;
+  }
+  if (!targets.length) return null;
+  const bend = new THREE.Quaternion();
+  const vectors = segments.map(() => new THREE.Vector3());
+  const joints = segments.map(() => new THREE.Vector3());
+  let best, score = Infinity;
+  const options = [[-.20, 0, .18, .36, .54, .72, .90, 1.08, 1.26, 1.44],
+    [0, .20, .40, .60, .80, 1, 1.20, 1.40, 1.60, 1.78],
+    [0, .20, .40, .60, .80, 1, 1.20, 1.40, 1.60, 1.78]];
+
+  function search(index, origin, curl) {
+    for (const angle of options[index]) {
+      const total = curl + angle;
+      const vector = vectors[index].copy(segments[index]).applyQuaternion(bend.setFromAxisAngle(flexion, total));
+      if (clearance(origin, vector) < radius) continue;
+      const end = joints[index].copy(origin).add(vector);
+      if (index < 2) {
+        search(index + 1, end, total);
+      } else {
+        const contact = targets.reduce((min, target) => Math.min(min, end.distanceTo(target)), Infinity);
+        const cost = contact + .009 * Math.abs(total - 2.7);
+        if (cost >= score) continue;
+        best = vectors.map(vector => vector.clone());
+        score = cost;
+      }
+    }
+  }
+
+  search(0, knuckle, 0);
+  return best;
+}
+
 // Search close to the tracked or controller-driven joint, changing rotations only.
 export function conformJoint(THREE, origin, next, axis, rotation, surface, radius, minAngle = -Infinity, avoidOnly = false) {
   const direction = next.clone().sub(origin);
@@ -361,7 +456,11 @@ export function authoredGrip(THREE, body, zones, contact, from, basis, side, sec
       thumbStation: entry.contact_grip.thumb_station_m,
       thumbCenter: entry.contact_grip.thumb_center_m && new THREE.Vector3(...entry.contact_grip.thumb_center_m),
       thumbAxis: entry.contact_grip.thumb_axis && new THREE.Vector3(...entry.contact_grip.thumb_axis).normalize(),
-      fingerRadius: entry.contact_grip.finger_radius_m
+      fingerRadius: entry.contact_grip.finger_radius_m,
+      thumbSearch: entry.contact_grip.thumb_search,
+      thumbRadius: entry.contact_grip.thumb_radius_m,
+      fingerDirection: entry.contact_grip.finger_direction && new THREE.Vector3(...entry.contact_grip.finger_direction).normalize(),
+      barHalfExtents: entry.contact_grip.bar_half_extents_m
     };
     best = { anchor, orientation, contactGrip, profile: fingerProfiles[entry.finger_pose] ?? 'wrap', zone: entry.zone_id,
       position: anchor.clone().addScaledVector(backward, reach)
