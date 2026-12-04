@@ -1531,3 +1531,24 @@ Os testes usam o rig do `PlayerMan.glb` nas duas mãos. A
 [comparação de bancada](../evidence/interaction-framework/controller-fingers/README.md)
 mostra abertura, pinça, punho, indicador apontado e joia. No Quest, falta
 verificar as transições capacitivas e o enquadramento em primeira pessoa.
+
+## Puxador do armário · 4 de dezembro de 2026
+
+O puxador do armário era uma única malha do GLB com a face posterior a cerca
+de 1 mm da folha, sem espaço para as falanges. O `src/bedroom-wardrobe.js`
+agora remove essa malha e autora uma barra de 16 mm de diâmetro e 160 mm de
+comprimento com o eixo a 33 mm da folha: 25 mm de vão até a porta e 41 mm até
+a frente. Dois postes de 5 mm e dois pés de 11 mm ligam a barra à folha; eles
+ficam fora da hierarquia da porta e copiam a matriz do batente, para não
+reengrossar o colisor. O corpo de pega é só a barra (`contact_grip` centrado
+nela), então o vão atrás fica livre, e o hinge continua usando a folha fina.
+
+A bancada refez 12 capturas em `docs/evidence/interaction-framework/grips/wardrobe-handle/round5/`
+e os JSONs mostram os dedos atrás da barra e o polegar na frente: pontas entre
+-18,3 e -22,7 mm no eixo local (barra em -8..+8 mm, folha em -33 mm) e polegar
+em +18,5 mm. A folga mínima da falange é 7,7 mm no indicador; as demais ficam
+entre 8,5 e 9,0 mm. A matriz de QA registra as quatro células como
+**pending visual review**, porque a revisão das imagens ainda não foi feita.
+`tests/wardrobe-handle-standoff.test.mjs` fixa o vão de 25 mm, o diâmetro, o
+colisor da barra e o ponto de pega na face frontal. `npm test` (668 testes) e
+`npm run build` passaram.

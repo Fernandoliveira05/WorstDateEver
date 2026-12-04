@@ -9,6 +9,20 @@ const HEIGHT = 2.025;
 const DRAWER_TRAVEL = .46;
 const boxShape = (size, position) => ({ size, position, rotation: [0, 0, 0, 1], friction: .6, bounce: .02 });
 
+// The GLB ships a pull bar only 1 mm off the door leaf, so the fingers cannot
+// pass behind it. The authored replacement keeps the same X/Y station but
+// stands the bar 25 mm off the face, with two posts and feet back to the leaf.
+export const WARDROBE_HANDLE = Object.freeze({
+  gapM: .025,
+  radiusM: .008,
+  lengthM: .16,
+  centerZM: .033,
+  postOffsetM: .058,
+  postRadiusM: .005,
+  footRadiusM: .011,
+  footDepthM: .006
+});
+
 /**
  * Replace the room's anonymous wardrobe shell with the authored 2-door model,
  * give it a clean bottom drawer, and populate the interior with grabbable,
@@ -223,11 +237,52 @@ export function createWardrobe(THREE, root, data, gltf) {
   const doors = new Map();
   const doorLimit = THREE.MathUtils.degToRad(95);
   const doorPhysics = [];
+  const handleMounts = new THREE.Group();
+  handleMounts.name = 'Fixações dos puxadores';
+  model.add(handleMounts);
+  const handleMaterial = new THREE.MeshStandardMaterial({
+    color: PALETTE.brass, roughness: .4, metalness: .45
+  });
+  // Posts and feet stay outside the door hierarchy: the door body measures
+  // every descendant mesh, so bolting them to the leaf would rebuild the solid
+  // slab that closed the gap behind the bar. Their matrix follows the leaf.
+  function handleMount(door, geometry, local) {
+    const mesh = new THREE.Mesh(geometry, handleMaterial);
+    mesh.matrixAutoUpdate = false;
+    mesh.matrixWorldAutoUpdate = false;
+    mesh.frustumCulled = false;
+    mesh.matrix.copy(door.matrix).multiply(local);
+    mesh.matrixWorld.multiplyMatrices(door.matrixWorld, local);
+    mesh.onBeforeRender = () => mesh.matrixWorld.multiplyMatrices(door.matrixWorld, local);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.layers.enable(27);
+    handleMounts.add(mesh);
+    return mesh;
+  }
   for (const [side, nudge, direction] of [['door-left', -.0025, -1],
     ['door-right', .0025, 1]]) {
     const door = model.getObjectByName(side);
     if (!door) continue;
     door.position.x += nudge;
+    // The shipped handle is one mesh on each leaf. Measure its station in the
+    // door frame, then hide it: the procedural bar replaces it.
+    door.updateWorldMatrix(true, false);
+    const originalHandle = door.children.find(child => child.isMesh && child.name.endsWith('black'));
+    let handleX = side === 'door-left' ? .538 : -.538;
+    let handleY = .9425;
+    if (originalHandle) {
+      originalHandle.updateWorldMatrix(true, false);
+      const toDoor = door.matrixWorld.clone().invert().multiply(originalHandle.matrixWorld);
+      const box = new THREE.Box3();
+      const point = new THREE.Vector3();
+      const vertices = originalHandle.geometry.attributes.position;
+      for (let i = 0; i < vertices.count; i++)
+        box.expandByPoint(point.fromBufferAttribute(vertices, i).applyMatrix4(toDoor));
+      const center = box.getCenter(new THREE.Vector3());
+      handleX = center.x;
+      handleY = center.y;
+      originalHandle.removeFromParent();
+    }
     const state = { side, progress: 0, target: 0, dragging: false, startProgress: 0,
       startX: 0, velocity: 0, lastX: 0, lastAt: 0 };
     const doorHandle = {
@@ -263,19 +318,54 @@ export function createWardrobe(THREE, root, data, gltf) {
         else state.target = state.progress;
       }
     };
+    // Visible pull: the bar is the only child measured for the grip body, so
+    // the collider is the bar itself and the 25 mm behind it stays open.
+    const handle = new THREE.Group();
+    handle.name = side + '-handle';
+    handle.position.set(handleX, handleY, 0);
+    door.add(handle);
+    const bar = new THREE.Mesh(new THREE.CapsuleGeometry(WARDROBE_HANDLE.radiusM,
+      WARDROBE_HANDLE.lengthM - 2 * WARDROBE_HANDLE.radiusM, 6, 16), handleMaterial);
+    bar.name = side + '-handle-bar';
+    bar.position.set(0, 0, WARDROBE_HANDLE.centerZM);
+    bar.castShadow = bar.receiveShadow = true;
+    bar.layers.enable(27);
+    handle.add(bar);
+    const posts = [];
+    for (const sign of [-1, 1]) {
+      const post = new THREE.Vector3(handleX, handleY + sign * WARDROBE_HANDLE.postOffsetM,
+        WARDROBE_HANDLE.centerZM / 2);
+      const postGeometry = new THREE.CylinderGeometry(WARDROBE_HANDLE.postRadiusM,
+        WARDROBE_HANDLE.postRadiusM, WARDROBE_HANDLE.centerZM, 12);
+      posts.push(handleMount(door, postGeometry, new THREE.Matrix4().compose(post,
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)),
+        new THREE.Vector3(1, 1, 1))));
+      const foot = new THREE.Vector3(handleX, handleY + sign * WARDROBE_HANDLE.postOffsetM,
+        WARDROBE_HANDLE.footDepthM / 2);
+      const footGeometry = new THREE.CylinderGeometry(WARDROBE_HANDLE.footRadiusM,
+        WARDROBE_HANDLE.footRadiusM, WARDROBE_HANDLE.footDepthM, 16);
+      posts.push(handleMount(door, footGeometry, new THREE.Matrix4().compose(foot,
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)),
+        new THREE.Vector3(1, 1, 1))));
+    }
     const id = side === 'door-left' ? 'wardrobe-door-left' : 'wardrobe-door-right';
-    doors.set(side, { id, door, state, doorHandle });
+    doors.set(side, { id, door, handle, bar, state, doorHandle });
     door.traverse(object => {
       if (!object.isMesh) return;
       object.userData.wardrobeDoor = doorHandle;
       pickables.push(object);
     });
+    for (const mesh of posts) {
+      mesh.userData.wardrobeDoor = doorHandle;
+      pickables.push(mesh);
+    }
     door.updateMatrixWorld(true);
     const pivot = door.getWorldPosition(new THREE.Vector3()).toArray();
     const quat = door.getWorldQuaternion(new THREE.Quaternion()).toArray();
     doorPhysics.push({
       id,
-      handle: door.children.find(child => child.isMesh && child.name.endsWith('black')),
+      // The bar mesh itself is the one visual excluded from the door body.
+      handle: bar,
       object: door,
       axis: [0, 1, 0],
       pivot,

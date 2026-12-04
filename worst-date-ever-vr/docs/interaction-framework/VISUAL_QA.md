@@ -1,5 +1,27 @@
 # QA visual das pegas do quarto
 
+## Grip round 5 · 4 de dezembro de 2026
+
+**4 pendentes de revisão visual.** O puxador do armário deixou de ser a barra
+do GLB a 1 mm da folha e passou a ser uma barra procedural de 16 mm de diâmetro
+e 160 mm de comprimento, com o eixo a 33 mm da folha. A face posterior fica a
+25 mm da porta e a frontal a 41 mm; dois postes e dois pés ligam a barra à
+folha. O colisor é só a barra, então o vão atrás dela continua aberto e a porta
+segue no mesmo hinge. A captura foi refeita nas duas entradas e nas duas mãos,
+com três vistas por combinação em `round5`.
+
+| Objeto e pega | Controle E | Controle D | Tracking E | Tracking D |
+| --- | --- | --- | --- | --- |
+| [Puxador do armário](../evidence/interaction-framework/grips/wardrobe-handle/round5/controller_right_held_other-side.png) | pending visual review | pending visual review | pending visual review | pending visual review |
+
+Os 12 JSONs de `round5` mostram as pontas dos dedos atrás da barra: no eixo
+local do puxador, a barra ocupa z = -8..+8 mm e a folha fica em z = -33 mm; as
+pontas de indicador, médio, anelar e mínimo ficam entre -18,3 e -22,7 mm,
+enquanto a ponta do polegar fica em +18,5 mm, do lado da frente. A folga do
+centro da falange até a superfície fica entre 7,7 mm (indicador) e 9,0 mm
+(mínimo); polegar 8,6 mm, médio 8,5 mm e anelar 8,5 mm. Falta a revisão
+humana das imagens.
+
 ## Grip round 4 · 4 de dezembro de 2026
 
 **52 pass, 12 fixed, 4 fail.** Foram comparados os 216 PNGs da rodada com a
