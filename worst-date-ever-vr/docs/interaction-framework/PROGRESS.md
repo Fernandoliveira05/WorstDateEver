@@ -79,3 +79,79 @@ aviso já esperado de chunk maior que 500 kB (`index-*.js` ~1,47 MB, 466 kB gzip
 
 Executar o backlog na ordem: A1–A6, depois B1–B8, depois C1–C7. O primeiro marco é A2
 (corpo físico da mão) porque AT-01 e quase todos os testes de objeto dependem dele.
+
+## Fase 2 — Agente A · mãos físicas, grab e transporte (2026-12-04)
+
+O quarto e o corredor usam os perfis da Fase 1 nos corpos em Cannon. O boot
+valida os IDs e registra os `ContactMaterial` por par. Cada lado usa uma mão
+dinâmica de três caixas, com força e torque limitados, proteção contra
+atravessar geometria estática e recuperação por caminho desobstruído. A pose
+visual acompanha o corpo. Mãos abertas transferem impulso às peças soltas e
+o controle recebe pulsos de proximidade, impacto e esforço.
+
+O grab reutiliza zonas autorais e dedos adaptativos, com predição de dois
+frames, linha de visão e janela de 150 ms para capturas. O gesto de fechar a
+mão mantém também a tolerância existente de aproximação. O objeto continua
+dinâmico. Uma segunda mão dirige a mesma pose coordenada, cancela o
+temporizador e pode herdar a posse. O último release estima o arremesso com
+três amostras ao redor do pico em uma janela de dez. A massa e a força
+limitam o drive e o arremesso. O prato começa com três biscoitos e o cesto
+com seis blocos independentes.
+
+### Referências aplicadas
+
+- Godot XR Tools `physics_hand.gd` e `collision_hand.gd` orientaram a
+  separação entre tracking e corpo de colisão. `grab_point.gd`,
+  `grab_point_hand.gd` e `pickable.gd` orientaram o ranking das zonas.
+  `grab_driver.gd` orientou a transição para a pose e o alvo único de duas
+  mãos. `function_pickup.gd` orientou a janela de aquisição e o histórico
+  separado por mão.
+- HandsOnVR `Grabber.cs`, `GrabAnchor.cs` e `Grabbable.cs` orientaram a
+  aquisição pela âncora local e a promoção da segunda mão. `FollowJoint.cs`
+  e `GrabAttacher.cs` orientaram o acompanhamento com atraso e a transição
+  progressiva ao prender o objeto.
+- HPTK `Pheasy.cs`, `TargetConstraint.cs` e `PuppetController.cs`
+  orientaram molas amortecidas com limites e recuperação quando o proxy se
+  afasta do tracking. MinimalHandPhysics `ProxyHand.cs` e `SlaveBone.cs`
+  orientaram a separação entre rastreamento, colisores reduzidos e esqueleto.
+- adaptive-hands `FollowHand.cs` e `RiggedHand.cs` orientaram a verificação
+  de obstrução antes da recuperação e o limite visual de flexão no contato.
+- `research/alyx-commentary.md` orientou o pulso na entrada da zona de
+  captura e a média centrada no pico do arremesso.
+  `research/physics-joints-xr.md` e `research/physx-best-practices.md`
+  orientaram os limites do drive, as relações de massa abaixo de 10 nos
+  recipientes de demonstração e as iterações extras somente em transporte.
+
+### Arquivos e verificação
+
+- Módulos em `src/interaction/` com perfis de runtime, drive, mãos físicas,
+  histórico de movimento, recipientes e barramento. Integrados por
+  `bedroom-physics.js`, `bedroom-solid-contact.js`, `main.js`, `xr-input.js`,
+  `xr-hands.mjs` e `avatar-hands.js`.
+- Zonas e input em `bedroom-grips.mjs`, `grip-pose.mjs` e `hand-grab.mjs`.
+  Builders do quarto e corredor associam perfis aos corpos. Os IDs novos
+  estão em `interaction-profiles.json` e `OBJECT_INTERACTION_REGISTRY.md`.
+- `tests/bedroom-physical-runtime.test.mjs` cobre limites de força e torque,
+  oclusão e predição de captura, histórico de arremesso, 60 s no canto,
+  bloqueio de prop numa parede fina, impulso real, sobrecarga, transferência
+  de posse e transporte seguido de tombamento com três e seis peças.
+- O commit `1c89309` passou em `npm run build` e nos 454 testes de
+  `npm test` em uma cópia do commit. O build ainda avisa sobre chunks acima
+  de 500 kB. A execução no checkout compartilhado encontrou uma regressão
+  nos presets `continuous` da edição de áudio em andamento.
+
+### Headset e integração
+
+- Executar AT-01 a AT-08 no Quest com mãos e controles, inclusive entrada no
+  corredor, contato lateral e cantos. Medir o custo do sweep e do solver
+  com duas mãos, haptics e recipientes carregados para AT-21. Conferir
+  encaixe dos dedos, soltura suave, pulso de captura e sacudidas do cesto.
+- Agente B pode consultar `scenePhysics.physicalHands.get(id)` e a âncora
+  local do evento `grab` para dirigir articulações. Portas e gavetas
+  existentes continuam no caminho de interação anterior até a migração.
+  Ao substituir um colisor, manter o ID de perfil e registrar o corpo para
+  eventos de impacto. Testar oclusão com portas móveis, exclusão do par
+  segurado e as folgas de recipientes com tampa.
+- Agente C pode assinar `scenePhysics.events`. O contrato está em
+  [INTERACTION_EVENTS.md](INTERACTION_EVENTS.md). `slap` e `hand-impact`
+  representam o mesmo contato físico que já emitiu `impact`.

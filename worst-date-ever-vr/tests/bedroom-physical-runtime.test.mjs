@@ -199,6 +199,36 @@ test('heavy bedroom grab drops at the strength budget and stays dynamic', () => 
   assert.equal(events[0].reason, 'overload');
 });
 
+test('a second physical hand cancels the heavy countdown and inherits ownership', () => {
+  const { physics, prop } = bedroom('desk-monitor');
+  const left = vec(-.25, 1.08, -.10);
+  const right = vec(.25, 1.08, -.10);
+  const center = vec(0, 1.45, .10);
+  const gripEvents = [];
+  physics.events.on('grab', event => gripEvents.push([event.hand, event.hands]));
+  physics.events.on('release', event => gripEvents.push([event.hand, event.hands]));
+  function step(frame) {
+    for (const [id, wrist] of [['left', left], ['right', right]]) {
+      physics.physicalHands.setPose(id, wrist, rotation, frame * dt, center);
+      physics.updateGrab(id, wrist, rotation);
+    }
+    physics.tick(dt);
+  }
+  physics.physicalHands.setPose('right', right, rotation, 0, center);
+  assert.ok(physics.grab('right', right, rotation, prop));
+  for (let i = 1; i <= 100; i++) step(i);
+  assert.ok(physics.grab('left', left, rotation, prop));
+  for (let i = 101; i <= 350; i++) step(i);
+  assert.equal(prop.held, 'right');
+  assert.ok(physics.release('right', false));
+  for (let i = 351; i <= 588; i++) step(i);
+  assert.equal(prop.held, 'left');
+  step(589);
+  step(590);
+  assert.equal(prop.held, false);
+  assert.deepEqual(gripEvents, [['right', 1], ['left', 2], ['right', 1], ['left', 0]]);
+});
+
 test('holding a loose body against a thin wall keeps it on the wrist side', () => {
   const { physics, prop } = bedroom('basket-block-1', { wall: true, position: [0, 1, -.068] });
   const wrist = vec(0, 1, .12);
