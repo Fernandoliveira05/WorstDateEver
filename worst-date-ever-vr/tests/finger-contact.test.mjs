@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { Body, Box, ConvexPolyhedron, Cylinder, Quaternion, Sphere, Trimesh, Vec3 } from 'cannon-es';
 import {
-  closePhalanx, contactSurface, fitThumb, oppositionDirection, segmentClearance, thumbContact
+  clearPhalanx, closePhalanx, contactSurface, fitThumb, oppositionDirection, segmentClearance, thumbContact
 } from '../src/interaction/finger-contact.mjs';
 
 const vector = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -43,6 +43,17 @@ test('a bar grip respects the drawer panel across the full phalanx', () => {
   assert.ok(withPanel(origin, barTip) < 0);
   assert.ok(withPanel(origin, safeTip) >= .009);
   assert.ok(origin.clone().add(safeTip).z > -.018);
+});
+
+test('a blocked open phalanx can lift away from the panel without changing length', () => {
+  const surface = contactSurface(THREE, [box(.16, .16, .003)]);
+  const clearance = segmentClearance(THREE, surface);
+  const origin = vector(0, 0, .022), open = vector(.025, 0, -.035);
+  const adjusted = new THREE.Vector3();
+  assert.ok(clearance(origin, open) < 0);
+  assert.ok(clearPhalanx(THREE, origin, open, vector(0, 0, 1), clearance, .009, adjusted));
+  assert.ok(clearance(origin, adjusted) >= .009);
+  assert.ok(Math.abs(adjusted.length() - open.length()) < 1e-9);
 });
 
 test('thumb pad reaches the side of the bar opposite the finger contacts', () => {

@@ -1,4 +1,4 @@
-import { closePhalanx, contactSurface, fitThumb, oppositionDirection, segmentClearance, thumbContact } from './interaction/finger-contact.mjs';
+import { clearPhalanx, closePhalanx, contactSurface, fitThumb, oppositionDirection, segmentClearance, thumbContact } from './interaction/finger-contact.mjs';
 import { conformJoint, flexionAngle, gripSurface, palmSign, gripCurls, phoneFingerTarget, phoneFingerDirection, phoneRailPose } from './grip-pose.mjs';
 
 const pointingCurls = [.31, 0, .77, .83, .89];
@@ -202,7 +202,11 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
           axisTrial.copy(flexion).applyAxisAngle(straight, splay);
           if (closePhalanx(THREE, origin, open, axisTrial, limit, clearance, radius, result)) break;
         }
-        if (clearance(origin, result) < .007) clear = false;
+        if (clearance(origin, result) < .007) {
+          const lastPlacement = lift === lifts.at(-1);
+          if (!lastPlacement || !clearPhalanx(THREE, origin, open, outward, clearance, radius, result))
+            clear = false;
+        }
         turn(bone, open, result);
         if (i === 3 && finger < 4) {
           mean.add(getPosition(next));

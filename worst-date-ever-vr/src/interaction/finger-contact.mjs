@@ -159,6 +159,20 @@ export function closePhalanx(THREE, origin, open, axis, limit, clearance, radius
   return true;
 }
 
+// A phalanx blocked in every flexion plane can still lift away from a
+// close panel. Preserve its length and keep the smallest clear departure.
+export function clearPhalanx(THREE, origin, open, outward, clearance, radius, result) {
+  const away = outward.clone().normalize().multiplyScalar(open.length());
+  const trial = new THREE.Vector3();
+  for (const bend of [.20, .35, .50, .65, .80, 1]) {
+    trial.copy(open).lerp(away, bend).setLength(open.length());
+    if (clearance(origin, trial) < radius) continue;
+    result.copy(trial);
+    return true;
+  }
+  return false;
+}
+
 export function oppositionDirection(THREE, feature, fingerContact, featureAxis, fallback) {
   const direction = new THREE.Vector3().subVectors(feature, fingerContact).projectOnPlane(featureAxis);
   return direction.lengthSq() > 1e-6 ? direction.normalize() : direction.copy(fallback);
