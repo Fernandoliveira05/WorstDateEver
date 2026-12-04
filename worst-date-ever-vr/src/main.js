@@ -48,6 +48,9 @@ import { createHeightCheck } from './vr-height.mjs';
 import { createCrumbBurst, medianColor, mouthPoint, playEatSound } from './food-eating.js';
 import { freezeStaticTransforms } from './static-matrices.mjs';
 import { batchBedroomStatics, shareIdenticalMaterials, STATIC_BEDROOM_GROUPS } from './bedroom-batching.mjs';
+import { createPropBatches, BATCHED_SOURCE_LAYER } from './bedroom-prop-batching.mjs';
+import { createContainerHiding, containerOpening } from './bedroom-container-hiding.mjs';
+import { simplifyStreetGeometry } from './bedroom-street-lod.mjs';
 import { runtimeCounts } from './render-budget.mjs';
 import { precompileScene, warmVenue } from './date/venue-warmup.mjs';
 import { createLightBudget } from './light-budget.mjs';
@@ -131,7 +134,7 @@ AFRAME.registerComponent('wde-bedroom', {
         }
       }
       signal.throwIfAborted();
-      this.bedroom = setup(scene, model.scene, metadata, benchmark, wardrobe, imported);
+      this.bedroom = await setup(scene, model.scene, metadata, benchmark, wardrobe, imported);
       report('Preparando a imagem…');
       const firstFrame = new Promise(resolve => { this.firstFrame = resolve; });
       await Promise.race([firstFrame, timeout]);
@@ -166,7 +169,7 @@ AFRAME.registerComponent('wde-bedroom', {
   }
 });
 
-function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
+async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const room = document.getElementById('room');
   const camera = document.getElementById('camera');
   const rig = document.getElementById('rig');
@@ -262,11 +265,14 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const [kind, , tint, , , strength] = material.name.split('-');
       if (kind !== 'Surface' || !material.map) continue;
       material.color.set('#' + tint);
-      material.customProgramCacheKey = () => 'bedroomSurface:' + strength;
+      // One program for every surface strength: the amount moves to a uniform
+      // so the program cache key no longer forks per paint finish.
+      material.customProgramCacheKey = () => 'bedroomSurface';
       material.onBeforeCompile = program => {
-        program.fragmentShader = program.fragmentShader.replace('#include <map_fragment>', `
+        program.uniforms.wdeSurfaceStrength = { value: Number(strength) };
+        program.fragmentShader = 'uniform float wdeSurfaceStrength;\n' + program.fragmentShader.replace('#include <map_fragment>', `
           vec4 sampleColor = texture2D(map, vMapUv);
-          diffuseColor *= mix(vec4(1.), sampleColor, ${Number(strength).toFixed(4)});`);
+          diffuseColor *= mix(vec4(1.), sampleColor, wdeSurfaceStrength);`);
       };
     }
   });
@@ -341,14 +347,64 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const batched = batchBedroomStatics(THREE, root, keep);
     if (startupOptions.has('perf')) console.info('[wde perf] static batching', batched);
   }
+  // Closed containers: a drawer whose front moved less than ~3.5 cm and the
+  // wardrobe with both doors shut hide their contents. The props keep their
+  // bodies; only their meshes leave the render list (see bedroom-container-hiding).
+  const wardrobeInterior = root.getObjectByName('Interior do armário');
+  const wardrobeDoors = scenePhysics.wardrobeMechanisms.filter(item => item.kind === 'hinge');
+  const wardrobeOpen = () => wardrobeDoors.some(item => Math.abs(item.mech.open()) > .02);
+  const containers = [...scenePhysics.trays].map(([id, tray]) => ({
+    id, object: tray.object, isOpen: containerOpening('slider', tray.mechanism)
+  }));
+  if (wardrobeInterior) containers.push({ id: 'wardrobe', object: wardrobeInterior, isOpen: wardrobeOpen });
+  const containerHiding = createContainerHiding(THREE, {
+    containers,
+    objects: [...scenePhysics.props.values()].filter(prop => !prop.pull).map(prop => ({
+      object: prop.object, isActive: () => prop.active, isHeld: () => Boolean(prop.held)
+    })),
+    extras: wardrobeInterior ? [{ object: wardrobeInterior, isOpen: wardrobeOpen }] : []
+  });
+  if (startupOptions.has('perf')) console.info('[wde perf] closed containers hide', containerHiding.hidden, 'of', containerHiding.total);
+  // The window view draws the street; decimating its merged paint/facade meshes
+  // once at load is the cheapest way to buy triangles back on the Quest.
+  let streetLod = null;
+  try {
+    streetLod = await simplifyStreetGeometry(THREE, root);
+    if (startupOptions.has('perf')) console.info('[wde perf] street LOD', streetLod);
+  } catch (error) {
+    console.warn('[wde] street LOD unavailable', error);
+  }
+  // Opaque meshes are drawn through a BatchedMesh per material. The source
+  // meshes stay in the graph for physics, grasping and ray picking.
+  const excludeFromBatching = mesh => {
+    for (let object = mesh; object && object !== root; object = object.parent) {
+      const userData = object.userData;
+      if (userData?.screen || userData?.monitor || userData?.mirror || userData?.curtain) return true;
+      if (object.name === 'Dica do doce no corredor') return true;
+      // The corridor monster animates each material's opacity per frame, so it
+      // cannot share a canonical batched material.
+      if (object.name === 'Corredor' || object.name === 'Figura na curva' || object.name === 'Fallback da figura') return true;
+    }
+    return false;
+  };
+  const propBatches = compatibilityMode ? null
+    : createPropBatches(THREE, root, { exclude: excludeFromBatching });
+  if (propBatches && startupOptions.has('perf')) console.info('[wde perf] prop batches', {
+    batches: propBatches.batches, instances: propBatches.instances, meshes: propBatches.meshes
+  });
   const compatibility = compatibilityMode ? createVrCompatibilityMaterials(THREE) : null;
   // Constant per-kind light counts in the bedroom/corridor: day/night and
   // lamp switches never recompile programs (see light-budget.mjs). Venues pick
   // their own few lights, so the budget is off during a date.
   const lightBudget = createLightBudget({ enabled: () => !date?.active() });
+  // Own the per-frame render statistics: the desktop mirror performs a nested
+  // renderer.render(), and three resets renderer.info at every render call. A
+  // benchmark reading the counter after a frame would then only see the draws
+  // queued after the mirror. Reset once per frame in `tick` instead.
+  scene.renderer.info.autoReset = false;
   scene.object3D.onBeforeRender = (renderer, graph, view) => {
     // Three has updated both eye poses here, even on the first full XR frame.
-    scenery.updateExterior(renderer.xr.isPresenting ? view : null);
+    if (scenery.updateExterior(renderer.xr.isPresenting ? view : null)) propBatches?.syncVisibility();
     // Use the same materials in the pre-entry preview to warm their shaders
     // before the headset starts presenting at its full frame rate.
     if (compatibility && !date?.active()) compatibility.apply(graph, view);
@@ -667,6 +723,9 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   const ray = new THREE.Raycaster();
+  // Batched props keep their source meshes on a private layer: invisible to
+  // every camera but still hittable by the picker (see bedroom-prop-batching).
+  ray.layers.enable(BATCHED_SOURCE_LAYER);
   const plane = new THREE.Plane();
   function canTouchPhone(id) {
     const owner = scenePhysics.props.get(data.phone.id)?.held;
@@ -2017,6 +2076,7 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   function tick(delta) {
+    scene.renderer.info.reset();
     elapsed += delta;
     // One spatial pass per frame: desktop and XR both read the same camera/head
     // pose, so panners follow the ears exactly like the renderer follows the eyes.
@@ -2113,6 +2173,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       sound.buzz(lampLevel);
     }
     wardrobe.tick(delta);
+    containerHiding.update();
+    propBatches?.update();
     if (mirror) {
       mirrorTilt = THREE.MathUtils.damp(mirrorTilt, 0, 6, delta);
       mirror.rotation.z = mirrorBaseZ + mirrorTilt;
@@ -2514,7 +2576,8 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   if (startupOptions.has('perf')) logRuntimeBudget('bedroom');
   const precompile = () => precompileScene({ renderer: scene.renderer, scene: scene.object3D, camera: scene.camera,
     around: fn => lightBudget.around(scene.object3D, scene.camera, fn) });
-  return { tick, phone, scenery, scenePhysics, root, node, date, avatar, menu, benchmark, wardrobe, lightBudget, precompile };
+  return { tick, phone, scenery, scenePhysics, root, node, date, avatar, menu, benchmark, wardrobe, lightBudget, precompile,
+    propBatches, containerHiding, streetLod };
 }
 
 function makeCaption(THREE, camera) {

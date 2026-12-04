@@ -1,5 +1,6 @@
 import { candyAtmosphere } from './candies.mjs';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { selectNearestLights } from './render-budget.mjs';
 import { authoredWalkSpeed } from './walk-speed.mjs';
 import skyPalette from '../content/shared/sky.json' with { type: 'json' };
@@ -109,6 +110,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
       gl_FragColor=vec4(col,1.);
     }`, { side: THREE.BackSide });
   const atmosphere = [];
+  const mountainMeshes = [];
   for (const [id, effect] of Object.entries(data.specials)) {
     const meshes = [];
     node(id)?.traverse(object => { if (object.isMesh) meshes.push(object); });
@@ -121,23 +123,9 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
         sky.depthWrite = false;
         atmosphere.push(sky);
       } else if (effect === 'MountainHaze') {
-        const name = object.material.name;
-        const meadow = name.includes('Meadow');
-        const tint = new THREE.Color('#' + name.split('-').at(-1));
-        object.material = shader(`
-          uniform vec3 tint;
-          void main(){
-            vec3 norm=normalize(wnorm)*(gl_FrontFacing ? 1. : -1.);
-            float shade=dot(norm,vec3(.48,.78,-.39))*.25+.76;
-            float depth=clamp((distance(wpos,cameraPosition)-20.)*.016,0.,1.);
-            float haze=clamp(.16+depth*.4+.32*(1.-smoothstep(-.7,5.7,wpos.y)),0.,1.);
-            vec3 air=hour>1.5 ? vec3(.14,.19,.31) : hour>.5 ? vec3(.54,.65,.73) : vec3(.62,.64,.68);
-            vec3 rock=hour>1.5 ? vec3(.065,.083,.15) : tint;
-            gl_FragColor=vec4(mix(rock*shade,air,haze),1.);
-          }`, { side: THREE.DoubleSide, uniforms: {
-          tint: { value: new THREE.Vector3(...(meadow ? [.40, .49, .36] : [tint.r, tint.g, tint.b].map(c => c ** .48))) }
-        } });
-        atmosphere.push(object.material);
+        // Collected below into one vertex-tinted mesh (13 groups, ~3 meshes
+        // each, all sharing the same haze shader but a different tint).
+        mountainMeshes.push(object);
       } else if (effect === 'ShopGlass') {
         object.material = shader(`
           void main(){
@@ -190,11 +178,72 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
     }
   }
 
+  // One glacier-blue haze mesh for every mountain instead of one material per
+  // group: the tint moves to a vertex attribute, so the shader and its uniforms
+  // stay identical to before while 13 groups collapse into one draw.
+  let mountainBatch = null;
+  if (mountainMeshes.length) {
+    const mountainMaterial = shader(`
+      varying vec3 vTint;
+      void main(){
+        vec3 norm=normalize(wnorm)*(gl_FrontFacing ? 1. : -1.);
+        float shade=dot(norm,vec3(.48,.78,-.39))*.25+.76;
+        float depth=clamp((distance(wpos,cameraPosition)-20.)*.016,0.,1.);
+        float haze=clamp(.16+depth*.4+.32*(1.-smoothstep(-.7,5.7,wpos.y)),0.,1.);
+        vec3 air=hour>1.5 ? vec3(.14,.19,.31) : hour>.5 ? vec3(.54,.65,.73) : vec3(.62,.64,.68);
+        vec3 rock=hour>1.5 ? vec3(.065,.083,.15) : vTint;
+        gl_FragColor=vec4(mix(rock*shade,air,haze),1.);
+      }`, { side: THREE.DoubleSide, vertexShader: `
+        attribute vec3 tint;
+        varying vec3 wpos; varying vec3 wnorm; varying vec3 vTint; varying vec2 st;
+        void main(){
+          vTint=tint; st=vec2(0.);
+          wpos=(modelMatrix*vec4(position,1.)).xyz;
+          wnorm=normalize(mat3(modelMatrix)*normal);
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }` });
+    const copies = [];
+    const exteriorGroup = root.getObjectByName('Exterior effects');
+    root.updateMatrixWorld(true);
+    const inverseExterior = new THREE.Matrix4().copy(exteriorGroup?.matrixWorld ?? root.matrixWorld).invert();
+    const transform = new THREE.Matrix4();
+    for (const object of mountainMeshes) {
+      const name = object.material?.name ?? '';
+      const meadow = name.includes('Meadow');
+      const color = new THREE.Color('#' + (name.split('-').at(-1) || '9aa4a8'));
+      const tint = meadow ? [.40, .49, .36] : [color.r, color.g, color.b].map(value => value ** .48);
+      const source = object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone();
+      if (!source.attributes.normal) source.computeVertexNormals();
+      const count = source.attributes.position.count;
+      const colors = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) colors.set(tint, i * 3);
+      const copy = new THREE.BufferGeometry();
+      copy.setAttribute('position', source.attributes.position);
+      copy.setAttribute('normal', source.attributes.normal);
+      copy.setAttribute('tint', new THREE.BufferAttribute(colors, 3));
+      transform.multiplyMatrices(inverseExterior, object.matrixWorld);
+      copy.applyMatrix4(transform);
+      copies.push(copy);
+      object.visible = false;
+    }
+    const merged = mergeGeometries(copies, false);
+    if (merged) {
+      mountainBatch = new THREE.Mesh(merged, mountainMaterial);
+      mountainBatch.name = 'Montanhas em uma malha';
+      mountainBatch.castShadow = mountainBatch.receiveShadow = false;
+      mountainBatch.matrixAutoUpdate = false;
+      exteriorGroup?.add(mountainBatch);
+      atmosphere.push(mountainMaterial);
+    }
+    for (const copy of copies) { copy.dispose(); }
+  }
+
   // Render the bedroom and avatar in the mirror. The outdoor scene stays on the main camera.
   const outside = new Set([
     ...data.cars.map(car => car.id), ...data.signals.flat(), ...data.window.clouds,
     ...data.window.panes, ...data.window.mountains, ...data.window.birds.map(bird => bird.body),
-    data.window.sky, data.window.fixtures, ...Object.keys(data.specials).filter(id => data.specials[id] === 'ShopGlass')
+    data.window.sky, data.window.fixtures, ...Object.keys(data.specials).filter(id => data.specials[id] === 'ShopGlass'),
+    ...(mountainBatch ? [mountainBatch] : [])
   ].map(node));
   const addReflectionLayer = object => {
     if (outside.has(object) || object.name.startsWith('street_') || object.name === 'Neighborhood meshes') return;
@@ -290,9 +339,19 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
   let inCorridor = false;
   function updateExterior(xrCamera) {
     const visible = !inCorridor && windowInView(xrCamera?.cameras ?? []);
-    for (const part of outsideGroups) part.visible = visible;
+    let changed = false;
+    for (const part of outsideGroups) {
+      if (part.visible === visible) continue;
+      part.visible = visible;
+      changed = true;
+    }
+    return changed;
   }
-  const walkers = data.walkers.map(def => {
+  // Two walkers instead of four: each pedestrian is 14-15 skinned draw calls
+  // (one per body part/material) and all four routes are visible at once from
+  // the window. Keep the two nearest silhouettes; the rest of the street traffic
+  // (cars, signals, birds) still sells the neighbourhood through the glass.
+  const walkers = data.walkers.slice(0, 2).map(def => {
     const object = new THREE.Group();
     object.name = def.name;
     streetPeople.add(object);
