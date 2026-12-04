@@ -161,3 +161,34 @@ node --test tests/interaction-audio-bus.test.mjs
 O que só pode ser validado em headset: teste cego de material (8/10), sensação de peso pelo
 som, ausência de fadiga em loops longos, latência percebida do impacto e nível real de
 conforto do jumpscare. Ver AT-17, AT-18 e AT-19 em `ACCEPTANCE_TESTS.md`.
+
+## 6. Sons gravados e fallback procedural
+
+A partir desta entrega, impactos, quebras, raspagem/rolagem, tecido, papel,
+mecanismos e líquidos usam **amostras gravadas** como voz principal. O resolvedor
+puro continua devolvendo material, camada (`soft/medium/hard`), ganho, detune,
+filtro e variante; o runtime troca a síntese por um banco de arquivos:
+
+| Família | Banco | Seleção |
+| --- | --- | --- |
+| Impacto | `impact.<material>.<camada>` | material × camada de energia |
+| Quebra | `break.<material>` / `break.electronics` | material do objeto; notebook usa eletrônicos |
+| Arrasto | `continuous.scrape.<material>` | textura do objeto |
+| Rolagem | `continuous.rolling.<material>` | material do objeto |
+| Dobradiça | `continuous.hinge` / `continuous.wardrobe` | ID do mecanismo |
+| Gaveta / maçaneta / tampa | `continuous.slider` / `knob` / `lid` | tipo do joint |
+| Tecido / líquido | `continuous.cloth` / `continuous.liquid.<tipo>` | mapper contínuo |
+
+Cada banco tem 2–5 variações, escolhidas sem repetição imediata (janela 2). O
+runtime soma jitter de ±100 cents e ±2 dB, aplica o filtro/ganho da matriz e usa
+o mesmo panner HRTF, oclusão e reverb de sala. As camadas soft/medium/hard
+tocadas em crossfade usam no máximo duas vozes de amostra.
+
+O gerador procedural **continua como fallback** quando o banco não existe, o
+arquivo falhou ou o buffer ainda não terminou de decodificar. O pré-carregamento
+é por cena (`design.preloadSamples('bedroom')` no boot e `venue` ao montar o
+date), com concorrência limitada a 4 decodificações assíncronas.
+
+A lista completa classe → arquivos → fonte → licença → loudness está em
+[`SOUND_LIBRARY.md`](SOUND_LIBRARY.md). A validação é feita por
+`tools/audio/verify-samples.mjs` e `tests/audio-samples.test.mjs`.

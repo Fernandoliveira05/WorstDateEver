@@ -10,6 +10,11 @@
 import audioCatalog from '../content/shared/audio-design.json' with { type: 'json' };
 import { playPropSound } from './date/prop-audio.js';
 import { playEatSound } from './food-eating.js';
+import {
+  SAMPLE_BASE, SAMPLE_CATALOG, createSamplePicker, cueSampleBank,
+  sampleBankCrossfade, sampleBankFiles, sampleBankGainDb, sampleBankLoop,
+  sampleBanksForScope, sampleFileSource
+} from './interaction/sample-library.mjs';
 
 export const DEFAULT_AUDIO_CATALOG = audioCatalog;
 
@@ -35,6 +40,7 @@ const DISTANCE_DEFAULTS = Object.freeze({
 
 const busCache = new WeakMap();
 const bufferCache = new WeakMap();
+const decodedCache = new WeakMap();
 const spatialCache = new WeakMap();
 const listenerContexts = new Set();
 const loggedTodos = new Set();
@@ -54,6 +60,10 @@ export const SYNTH_PRESETS = Object.freeze([
 ]);
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const finiteValue = (value, fallback = 0) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+};
 
 function isDev() {
   try { return Boolean(import.meta.env?.DEV); } catch { return false; }
@@ -647,9 +657,49 @@ export function loadAudioBuffer(context, source, fetchImpl) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.arrayBuffer();
       })
-      .then(data => context.decodeAudioData(data)));
+      .then(data => context.decodeAudioData(data))
+      .then(buffer => { decodedFor(context).set(url, buffer); return buffer; }));
   }
   return cache.get(url);
+}
+
+/** Synchronous peek at an already-decoded buffer; null while still pending. */
+export function peekAudioBuffer(context, source) {
+  const url = assetUrl(source);
+  return decodedCache.get(context)?.get(url) ?? null;
+}
+
+function decodedFor(context) {
+  let cache = decodedCache.get(context);
+  if (!cache) { cache = new Map(); decodedCache.set(context, cache); }
+  return cache;
+}
+
+/**
+ * Eagerly fetches/decodes a list of `file:` sources with bounded concurrency.
+ * `decodeAudioData` is async, so the caller never blocks; failures are kept as
+ * rejected cache entries and simply leave the procedural fallback in place.
+ */
+export function preloadAudioBuffers(context, sources, { concurrency = 4, fetchImpl } = {}) {
+  if (!context) return Promise.resolve([]);
+  const list = [...new Set((sources ?? []).filter(source =>
+    typeof source === 'string' && source.startsWith('file:')))];
+  if (!list.length) return Promise.resolve([]);
+  const results = new Array(list.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < list.length) {
+      const index = next++;
+      const source = list[index];
+      try {
+        results[index] = await loadAudioBuffer(context, source, fetchImpl);
+      } catch (error) {
+        results[index] = null;
+      }
+    }
+  };
+  return Promise.all(Array.from({ length: Math.min(concurrency, list.length) }, worker))
+    .then(() => results);
 }
 
 // --- runtime --------------------------------------------------------------
@@ -661,13 +711,16 @@ export function loadAudioBuffer(context, source, fetchImpl) {
  */
 export function createAudioDesign({
   catalog = audioCatalog, context = null, fetchImpl,
-  reduced = false, echo = 0, debug, synths = {}
+  reduced = false, echo = 0, debug, synths = {},
+  samples = SAMPLE_CATALOG
 } = {}) {
   let ctx = context;
   if (ctx) registerSpatialContext(ctx);
   let isReduced = reduced;
   let metaEcho = echo;
   const handlers = { ...synths };
+  const sampleCatalog = samples ?? catalog?.samples ?? SAMPLE_CATALOG;
+  const samplePicker = createSamplePicker();
   const logger = debug === undefined ? (isDev() ? globalThis.console : null) : debug;
 
   function logTodo(key, cue) {
@@ -716,6 +769,96 @@ export function createAudioDesign({
     return true;
   }
 
+  /**
+   * Picks one file from a recorded bank and (re)starts its fetch. The buffer
+   * is returned only when it is already decoded; callers fall back to the
+   * procedural voice otherwise, so a cold cache never delays a physical hit.
+   */
+  function pickSample(bank) {
+    const files = sampleBankFiles(sampleCatalog, bank);
+    const file = samplePicker.pick(bank, files);
+    if (!file) return null;
+    const source = sampleFileSource(file);
+    const buffer = peekAudioBuffer(ctx, source);
+    if (!buffer) {
+      loadAudioBuffer(ctx, source, fetchImpl).catch(error => {
+        logger?.debug?.('[audio-design] falha ao carregar amostra', source, error?.message ?? error);
+      });
+    }
+    return {
+      bank, file, source, buffer,
+      loop: sampleBankLoop(sampleCatalog, bank),
+      crossfadeSeconds: sampleBankCrossfade(sampleCatalog, bank),
+      gainDb: sampleBankGainDb(sampleCatalog, bank)
+    };
+  }
+
+  /**
+   * Plays one recorded sample bank. Returns `false` when the bank is missing
+   * or the buffer is not decoded yet (caller keeps the synth fallback).
+   * A loop returns a handle with `stop()`.
+   */
+  function playSampleBank(bank, options = {}) {
+    if (!ctx || !bank) return false;
+    const pick = pickSample(bank);
+    if (pick?.buffer) {
+      const output = options.output ?? options.bus ?? layerBus(ctx, options.layer ?? 'diegetic') ?? ctx.destination;
+      const loop = options.loop !== undefined ? Boolean(options.loop) : pick.loop;
+      const gain = ctx.createGain();
+      const volume = clamp(Number(options.volume ?? 1), 0, 4);
+      const bankGain = 10 ** (clamp(finiteValue(options.gainDb, pick.gainDb), -12, 12) / 20);
+      // ±2 dB and ±100 cents, so repeated variations never sound identical.
+      const jitterDb = (Math.random() * 2 - 1) * 2;
+      const detune = finiteValue(options.detuneCents, 0) + (Math.random() * 2 - 1) * 100;
+      const rate = clamp(finiteValue(options.rate, 1) * 2 ** (detune / 1200), .25, 4);
+      const at = ctx.currentTime + .004;
+      gain.gain.setValueAtTime(.0001, at);
+      gain.gain.exponentialRampToValueAtTime(
+        Math.max(.0001, volume * bankGain * (10 ** (jitterDb / 20))), at + (loop ? .04 : .006));
+      const sourceNode = ctx.createBufferSource();
+      sourceNode.buffer = pick.buffer;
+      sourceNode.loop = loop;
+      sourceNode.playbackRate.setValueAtTime(rate, at);
+      sourceNode.connect(gain).connect(output);
+      sourceNode.start(at);
+      const cleanup = () => {
+        try { sourceNode.disconnect(); gain.disconnect(); } catch { /* noop */ }
+      };
+      if (loop) {
+        let stopped = false;
+        return {
+          bank, file: pick.file, loop: true,
+          stop(fadeS = .15) {
+            if (stopped) return;
+            stopped = true;
+            const now = ctx.currentTime;
+            const fade = clamp(finiteValue(fadeS, .15), .02, 1);
+            try {
+              gain.gain.setValueAtTime(gain.gain.value, now);
+              gain.gain.exponentialRampToValueAtTime(.0001, now + fade);
+              sourceNode.stop(now + fade + .02);
+            } catch { /* already stopped */ }
+            setTimeout(cleanup, (fade + .1) * 1000);
+          }
+        };
+      }
+      const tail = Math.max(.02, (pick.buffer.duration || 0) / Math.max(.25, rate));
+      sourceNode.stop(at + tail + .02);
+      sourceNode.onended = cleanup;
+      return true;
+    }
+    return false;
+  }
+
+  /** Fetches/decodes every bank of a scope without blocking the caller. */
+  function preloadSamples(scope = 'bedroom') {
+    if (!ctx) return Promise.resolve([]);
+    const banks = sampleBanksForScope(scope, sampleCatalog);
+    const sources = banks.flatMap(bank =>
+      sampleBankFiles(sampleCatalog, bank).map(sampleFileSource).filter(Boolean));
+    return preloadAudioBuffers(ctx, sources, { fetchImpl, concurrency: 4 });
+  }
+
   function playSynth(preset, cue, options) {
     if (preset === 'prop') {
       const surface = options.surfaceProfile;
@@ -759,10 +902,6 @@ export function createAudioDesign({
 
   function playCue(cue, options = {}) {
     if (!cue) return false;
-    if (cue.source === 'todo') {
-      logTodo(options.objectId ? `${options.objectId}:${options.event}` : (options.event ?? cue.notes), cue);
-      return false;
-    }
     if (!ctx) return false;
     const layer = LAYER_NAMES.includes(cue.layer) ? cue.layer : 'diegetic';
     const bus = options.bus ?? layerBus(ctx, layer);
@@ -806,6 +945,21 @@ export function createAudioDesign({
       reduced: options.reduced ?? isReduced,
       echo: options.echo ?? (layer === 'metadiegetic' ? metaEcho : 0)
     };
+    const sampleBank = cueSampleBank(cue);
+    if (sampleBank) {
+      const sampleLoop = cue.loop === true;
+      if (playSampleBank(sampleBank, {
+        ...resolved,
+        loop: sampleLoop,
+        volume,
+        detuneCents: options.detuneCents ?? 0,
+        rate: options.rate ?? 1
+      })) return true;
+    }
+    if (cue.source === 'todo') {
+      logTodo(options.objectId ? `${options.objectId}:${options.event}` : (options.event ?? cue.notes), cue);
+      return false;
+    }
     if (cue.source.startsWith('file:')) return playFile(cue, resolved);
     if (cue.source.startsWith('synth:'))
       return playSynth(cue.source.slice('synth:'.length), cue, resolved);
@@ -871,13 +1025,25 @@ export function createAudioDesign({
 
     const startCue = (cue, entry, position) => {
       if (!cue) return false;
-      if (cue.source === 'todo') {
+      // A recorded bank wins; `source` is only the procedural fallback.
+      let sourceCue = cue;
+      if (cue.sample) {
+        const files = sampleBankFiles(sampleCatalog, cue.sample);
+        const file = samplePicker.pick(cue.sample, files);
+        if (file) sourceCue = {
+          ...cue,
+          source: sampleFileSource(file),
+          loop: cue.loop !== false,
+          sample: undefined
+        };
+      }
+      if (sourceCue.source === 'todo') {
         logTodo(`ambience:${venueId}:${entry?.anchor ?? entry?.notes ?? cue.notes}`, cue);
         return false;
       }
-      if (!cue.source.startsWith('file:')) return false;
+      if (!sourceCue.source.startsWith('file:')) return false;
       // Per-emitter distance/cone fields override the container cue.
-      const config = { ...cue };
+      const config = { ...sourceCue };
       for (const key of ['refDistance', 'rolloff', 'maxDistance', 'directional', 'spatial'])
         if (entry?.[key] !== undefined) config[key] = entry[key];
       const layer = layers.includes(cue.layer) ? cue.layer : 'diegetic';
@@ -933,21 +1099,21 @@ export function createAudioDesign({
         };
       };
 
-      const crossfadeSeconds = Math.max(0, Number(cue.crossfadeSeconds ?? cue.crossfade ?? 0));
-      const record = { gain, voice, cue, stopLoop: null };
+      const crossfadeSeconds = Math.max(0, Number(sourceCue.crossfadeSeconds ?? sourceCue.crossfade ?? 0));
+      const record = { gain, voice, cue: sourceCue, stopLoop: null };
       sources.push(record);
       state.pending++;
-      loadAudioBuffer(ctx, cue.source, fetchImpl).then(buffer => {
+      loadAudioBuffer(ctx, sourceCue.source, fetchImpl).then(buffer => {
         state.pending--;
         if (state.stopped) {
           try { gain.disconnect(); } catch { /* stopped */ }
           return;
         }
-        if (crossfadeSeconds > 0 && cue.loop !== false && buffer.duration > crossfadeSeconds * 2.2) {
+        if (crossfadeSeconds > 0 && sourceCue.loop !== false && buffer.duration > crossfadeSeconds * 2.2) {
           record.stopLoop = startCrossfadeLoop(buffer, gain, crossfadeSeconds);
         } else {
           const source = ctx.createBufferSource();
-          source.loop = cue.loop !== false;
+          source.loop = sourceCue.loop !== false;
           source.buffer = buffer;
           source.connect(gain);
           source.start();
@@ -956,7 +1122,7 @@ export function createAudioDesign({
         state.started++;
       }).catch(error => {
         state.pending--;
-        logger?.debug?.('[audio-design] falha ao carregar ambiência', cue.source, error?.message ?? error);
+        logger?.debug?.('[audio-design] falha ao carregar ambiência', sourceCue.source, error?.message ?? error);
         try { gain.disconnect(); } catch { /* noop */ }
       });
       return true;
@@ -972,7 +1138,7 @@ export function createAudioDesign({
       }
       // A cue that also lists emitters is a container; its own source would be
       // the room-wide version of the same bed, so only play it when explicit.
-      if (emitters.length && entry.source !== 'file:') continue;
+      if (emitters.length && entry.source !== 'file:' && !entry.sample) continue;
       startCue(entry, entry, resolvePosition(entry));
     }
 
@@ -1018,6 +1184,11 @@ export function createAudioDesign({
     resolve(objectId, event, options) { return resolveCue(catalog, objectId, event, options); },
     spatialFor(cue, context) { return cueSpatial(cue, context); },
     playCue: (cue, options) => playCue(cue, options),
+    playSampleBank,
+    pickSample,
+    preloadSamples,
+    get samples() { return sampleCatalog; },
+    get samplePicker() { return samplePicker; },
     playObject,
     playEvent,
     playPropImpact,

@@ -18,7 +18,10 @@
  * - Half-Life: Alyx: heavy objects get a low sub layer; contents (liquid,
  *   loose items) are layered onto impacts/breaks.
  */
-import { createAudioDesign, layerBus } from '../audio-design.mjs';
+import { createAudioDesign, layerBus, peekAudioBuffer } from '../audio-design.mjs';
+import {
+  continuousSampleBank, horrorSampleBank, impactSampleBanks
+} from './sample-library.mjs';
 import {
   airAbsorption, computeOcclusion, reverbSpec, smoothOcclusionState
 } from './occlusion.mjs';
@@ -255,6 +258,31 @@ export function createPhysicsAudioRuntime({
     if (!resolved?.play) return false;
     const point = positionArray(position) ?? positionArray(resolved.point);
     const cue = resolved.cue ?? null;
+
+    // Recorded samples are the primary voice. They use the same HRTF chain,
+    // resolved EQ and occlusion; the synth below is only the fallback for a
+    // cold cache or a material with no bank.
+    const sampleBanks = impactSampleBanks(resolved, design?.samples ?? catalog?.samples ?? undefined);
+    if (sampleBanks.length && design?.playSampleBank) {
+      const chain = createChain({ position: point, occlusion, wet: .22 });
+      chain.filter.frequency.setValueAtTime(
+        clamp(finite(resolved.filter?.frequency, 12000), 300, 19000), now() + .004);
+      chain.filter.Q.value = clamp(finite(resolved.filter?.q, .7), .1, 8);
+      const level = clamp(finite(resolved.gain, .5) * volume * (reduced ? .7 : 1), 0, 1);
+      let played = false;
+      for (const entry of sampleBanks) {
+        if (design.playSampleBank(entry.bank, {
+          output: chain.input, volume: level * entry.gain,
+          detuneCents: finite(resolved.detune, 0), loop: false
+        })) played = true;
+      }
+      if (played) {
+        setTimeout(() => disposeChain(chain), 4200);
+        return true;
+      }
+      disposeChain(chain);
+    }
+
     if (cue?.source?.startsWith('file:') && design) {
       const chain = createChain({ position: point, occlusion, wet: .22 });
       design.playCue?.({ ...cue, spatial: 'head' }, {
@@ -351,31 +379,49 @@ export function createPhysicsAudioRuntime({
     return true;
   }
 
-  function createContinuousVoice(key, kind, position, occlusion) {
+  function createContinuousVoice(key, kind, position, occlusion, command = {}) {
     const chain = createChain({ position, occlusion, wet: .18 });
-    const noiseSource = ctx.createBufferSource();
-    noiseSource.buffer = noise;
-    noiseSource.loop = true;
-    const band = ctx.createBiquadFilter();
-    band.type = kind === 'liquid' ? 'bandpass' : 'bandpass';
-    band.frequency.value = kind === 'cloth' ? 1600 : 900;
-    band.Q.value = kind === 'metal' ? 1.8 : .9;
-    const textureGain = ctx.createGain();
-    textureGain.gain.value = 0;
-    noiseSource.connect(band).connect(textureGain).connect(chain.input);
+    const mapping = command.mapping ?? {};
+    const bank = continuousSampleBank(kind, mapping, command, design?.samples ?? catalog?.samples ?? undefined);
+    const pick = bank && design?.pickSample ? design.pickSample(bank) : null;
+    let sample = null;
+    if (pick?.buffer) {
+      const source = ctx.createBufferSource();
+      source.buffer = pick.buffer;
+      source.loop = true;
+      source.playbackRate.value = clamp(finite(mapping.rate, 1), .3, 3);
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      source.connect(gain).connect(chain.input);
+      source.start();
+      sample = { source, gain, bank, gainDb: pick.gainDb, file: pick.file };
+    }
+    let noiseSource = null, band = null, textureGain = null, oscillator = null, toneGain = null;
+    if (!sample) {
+      noiseSource = ctx.createBufferSource();
+      noiseSource.buffer = noise;
+      noiseSource.loop = true;
+      band = ctx.createBiquadFilter();
+      band.type = kind === 'liquid' ? 'bandpass' : 'bandpass';
+      band.frequency.value = kind === 'cloth' ? 1600 : 900;
+      band.Q.value = kind === 'metal' ? 1.8 : .9;
+      textureGain = ctx.createGain();
+      textureGain.gain.value = 0;
+      noiseSource.connect(band).connect(textureGain).connect(chain.input);
 
-    const oscillator = ctx.createOscillator();
-    oscillator.type = kind === 'hinge' || kind === 'lid' ? 'sawtooth' : 'sine';
-    oscillator.frequency.value = kind === 'hinge' ? 42 : 220;
-    const toneGain = ctx.createGain();
-    toneGain.gain.value = 0;
-    oscillator.connect(toneGain).connect(chain.input);
+      oscillator = ctx.createOscillator();
+      oscillator.type = kind === 'hinge' || kind === 'lid' ? 'sawtooth' : 'sine';
+      oscillator.frequency.value = kind === 'hinge' ? 42 : 220;
+      toneGain = ctx.createGain();
+      toneGain.gain.value = 0;
+      oscillator.connect(toneGain).connect(chain.input);
 
-    noiseSource.start();
-    oscillator.start();
+      noiseSource.start();
+      oscillator.start();
+    }
 
     const voice = {
-      key, kind, chain, noiseSource, band, textureGain, oscillator, toneGain,
+      key, kind, chain, noiseSource, band, textureGain, oscillator, toneGain, sample,
       startedAt: now(), target: 0, mapping: null
     };
     continuous.set(key, voice);
@@ -408,6 +454,13 @@ export function createPhysicsAudioRuntime({
       setParam(voice.band.frequency,
         clamp(finite(mapping.bandpassHz ?? mapping.rustleHz ?? mapping.railHz, 900), 120, 9000), .08);
     }
+    if (voice.sample) {
+      const bankGain = 10 ** (clamp(finite(voice.sample.gainDb, 0), -12, 12) / 20);
+      setParam(voice.sample.gain.gain, target * bankGain * .95, attack ?? .06);
+      setParam(voice.sample.source.playbackRate,
+        clamp(finite(mapping.rate, 1), .3, 3), .08);
+      return;
+    }
     // Split the mapping gain between noise texture and tonal body.
     const toneKind = ['hinge', 'lid', 'knob', 'rolling', 'liquid'].includes(mapping.kind);
     setParam(voice.textureGain.gain, target * (toneKind ? .55 : .9), attack ?? .06);
@@ -427,8 +480,9 @@ export function createPhysicsAudioRuntime({
     const fade = clamp(finite(fadeS, .15), .02, 1);
     setParam(voice.chain.input.gain, .0001, fade);
     setTimeout(() => {
-      try { voice.noiseSource.stop(); } catch { /* stopped */ }
-      try { voice.oscillator.stop(); } catch { /* stopped */ }
+      try { voice.noiseSource?.stop(); } catch { /* stopped */ }
+      try { voice.oscillator?.stop(); } catch { /* stopped */ }
+      try { voice.sample?.source.stop(); } catch { /* stopped */ }
       disposeChain(voice.chain);
     }, (fade + .12) * 1000);
     return true;
@@ -446,6 +500,17 @@ export function createPhysicsAudioRuntime({
       if (command.action === 'one-shot') {
         const { mapping } = command;
         const chain = createChain({ position, occlusion, wet: .18 });
+        const bank = continuousSampleBank(command.kind, mapping, command,
+          design?.samples ?? catalog?.samples ?? undefined);
+        if (bank && design?.playSampleBank &&
+            design.playSampleBank(bank, {
+              output: chain.input, volume: mapping.gain, loop: false,
+              detuneCents: mapping.detuneCents ?? 0, rate: mapping.rate ?? 1
+            })) {
+          disposeChain(chain, 3.5);
+          applied.push(command);
+          continue;
+        }
         playTone(chain.input, { at: now(), frequency: mapping.frequencyHz, gain: mapping.gain,
           duration: .22, type: 'sine' });
         disposeChain(chain, .4);
@@ -459,7 +524,7 @@ export function createPhysicsAudioRuntime({
       let voice = continuous.get(command.key);
       if (!voice) {
         if (finite(command.targetGain, 0) <= .001) continue;
-        voice = createContinuousVoice(command.key, command.kind, position, occlusion);
+        voice = createContinuousVoice(command.key, command.kind, position, occlusion, command);
         if (occlusion) occlusionStates.set(command.key, occlusion);
       }
       const point = positionArray(position);
@@ -552,6 +617,12 @@ export function createPhysicsAudioRuntime({
     const chain = createChain({ position, wet: .35 });
     const gain = clamp(finite(event.gain, .4) * (reduced ? .6 : 1), .02, 1);
     const sound = event.sound ?? 'creak';
+    const sample = horrorSampleBank(sound, 'ambient');
+    if (sample && design?.playSampleBank &&
+        design.playSampleBank(sample, { output: chain.input, volume: gain, loop: false })) {
+      setTimeout(() => disposeChain(chain), 4500);
+      return true;
+    }
     if (sound === 'knock') {
       for (let index = 0; index < 3; index++) {
         playTone(chain.input, {
@@ -596,6 +667,11 @@ export function createPhysicsAudioRuntime({
     const at = now() + clamp(finite(when, .05), 0, 8);
     const chain = createChain({ position: directionPosition('behind', 1.4), wet: .3 });
     const level = clamp(finite(gain, .8) * (reduced ? .55 : 1), .05, 1);
+    if (design?.playSampleBank &&
+        design.playSampleBank('horror.stinger', { output: chain.input, volume: level, loop: false })) {
+      setTimeout(() => disposeChain(chain), 9000);
+      return true;
+    }
     const notes = [65.41, 69.3, 138.59];
     notes.forEach((note, noteIndex) => {
       [1, 2.008, 3.028, 4.09].forEach((partial, index) => {
@@ -620,7 +696,15 @@ export function createPhysicsAudioRuntime({
     const at = now();
     if (at - lastScareAt < .5) return false;
     lastScareAt = at;
-    playStinger(scare.gain, 0);
+    const chain = createChain({ position: directionPosition(scare.localized ?? 'behind', 1.6), wet: .3 });
+    const level = clamp(finite(scare.gain, .8) * (reduced ? .55 : 1), .05, 1);
+    if (design?.playSampleBank &&
+        design.playSampleBank('horror.jumpscare', { output: chain.input, volume: level, loop: false })) {
+      setTimeout(() => disposeChain(chain), 9000);
+    } else {
+      disposeChain(chain);
+      playStinger(scare.gain, 0);
+    }
     const hitIn = finite(scare.musicHitAt, at) - at;
     if (hitIn > .02) playStinger(finite(scare.gain, .8) * .75, hitIn);
     return true;
@@ -630,6 +714,11 @@ export function createPhysicsAudioRuntime({
     const at = now();
     const chain = createChain({ position: directionPosition(tell.direction ?? 'behind', 2.4), wet: .3 });
     const gain = clamp(finite(tell.gain, .2) * (reduced ? .6 : 1), .02, .7);
+    if (design?.playSampleBank &&
+        design.playSampleBank('horror.tell', { output: chain.input, volume: gain, loop: false })) {
+      setTimeout(() => disposeChain(chain), 5000);
+      return true;
+    }
     playTone(chain.input, {
       at, frequency: 28, gain: gain * .5, duration: 1.2, type: 'sine', glide: 1.8
     });
@@ -660,6 +749,9 @@ export function createPhysicsAudioRuntime({
     ready: true,
     context: ctx,
     master,
+    // Exposed for QA: an analyser can tap the post-limiter output and verify
+    // that action peaks stay under the ceiling.
+    limiter,
     get room() { return activeRoom; },
     get voices() { return continuous.size; },
     playImpact,
@@ -688,7 +780,7 @@ export function createPhysicsAudioRuntime({
  * graph supplies the four beds and schedules transitions on the bar.
  */
 export function createHorrorScore({
-  context, catalog = null, output = null, listener = null, reduced = false
+  context, catalog = null, output = null, listener = null, reduced = false, design = null
 } = {}) {
   if (!context?.createGain) {
     return { ready: false, applyPlan: () => false, setIntensity: () => 0, dispose() {} };
@@ -761,6 +853,27 @@ export function createHorrorScore({
   let current = { roomTone: .8, drone: .08, dissonance: 0, stinger: 0 };
   let lastScare = null;
   let lastAmbient = null;
+  let sampleDrone = null;
+
+  // The recorded low drone replaces the oscillators as soon as its buffer is
+  // decoded. Until then the synth drone keeps the score alive (fallback).
+  function ensureDroneSample() {
+    if (sampleDrone || !design?.pickSample) return;
+    const pick = design.pickSample('horror.drone');
+    if (!pick?.buffer) return;
+    const source = ctx.createBufferSource();
+    source.buffer = pick.buffer;
+    source.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    source.connect(gain).connect(droneGain);
+    source.start();
+    const level = 10 ** (clamp(finite(pick.gainDb, 0), -12, 12) / 20);
+    gain.gain.setTargetAtTime(level * .8, ctx.currentTime, 1.2);
+    sampleDrone = { source, gain };
+    try { droneLevel.gain.setTargetAtTime(.0001, ctx.currentTime, 1.2); }
+    catch { /* detached */ }
+  }
 
   function applyLayers(target, at, seconds) {
     for (const [name, value] of Object.entries(target)) {
@@ -777,6 +890,7 @@ export function createHorrorScore({
 
   function applyPlan(plan) {
     if (!plan) return false;
+    ensureDroneSample();
     const transition = plan.transition;
     if (transition) {
       const when = ctx.currentTime + Math.max(0, finite(transition.at, 0) - finite(plan.now, 0));
@@ -852,6 +966,13 @@ export function createHorrorScore({
     const chain = scoreChain(positionForDirection(scare.localized ?? 'behind', scare.distanceM ?? 1.6));
     const when = ctx.currentTime + .01;
     const gain = clamp(finite(scare.gain, .8) * (reduced ? .55 : 1), .05, 1);
+    if (design?.playSampleBank &&
+        design.playSampleBank('horror.jumpscare', { output: chain.gain, volume: gain, loop: false })) {
+      setTimeout(() => {
+        try { chain.gain.disconnect(); chain.tail.disconnect(); } catch { /* noop */ }
+      }, 9000);
+      return;
+    }
     scoreTone(chain.gain, { at: when, frequency: 41, duration: .5, level: gain * .32, glide: .55 });
     scoreNoise(chain.gain, { at: when, frequency: 2400, duration: .14, level: gain * .24, q: .6 });
     for (const [index, note] of [65.41, 69.3, 138.59].entries())
@@ -886,6 +1007,14 @@ export function createHorrorScore({
     const chain = scoreChain(positionForDirection(event.direction ?? 'behind', 1.8));
     const gain = clamp(finite(event.gain, .4) * (reduced ? .6 : 1), .02, 1);
     const sound = event.sound ?? 'creak';
+    const sample = horrorSampleBank(sound, 'ambient');
+    if (sample && design?.playSampleBank &&
+        design.playSampleBank(sample, { output: chain.gain, volume: gain, loop: false })) {
+      setTimeout(() => {
+        try { chain.gain.disconnect(); chain.tail.disconnect(); } catch { /* noop */ }
+      }, 4500);
+      return;
+    }
     if (sound === 'knock') {
       for (let index = 0; index < 3; index++)
         scoreTone(chain.gain, {
@@ -912,6 +1041,13 @@ export function createHorrorScore({
     const at = ctx.currentTime + .02;
     const chain = scoreChain(positionForDirection(tell.direction ?? 'behind', 2.4));
     const gain = clamp(finite(tell.gain, .2) * (reduced ? .6 : 1), .02, .6);
+    if (design?.playSampleBank &&
+        design.playSampleBank('horror.tell', { output: chain.gain, volume: gain, loop: false })) {
+      setTimeout(() => {
+        try { chain.gain.disconnect(); chain.tail.disconnect(); } catch { /* noop */ }
+      }, 5000);
+      return;
+    }
     scoreTone(chain.gain, { at, frequency: 27, duration: 1.25, level: gain * .4, glide: 1.9 });
     scoreNoise(chain.gain, { at: at + .05, frequency: 380, duration: 1.15, level: gain * .1, q: 1.3 });
     setTimeout(() => {
@@ -958,6 +1094,8 @@ export function createHorrorScore({
         try { oscillator.stop(); oscillator.disconnect(); } catch { /* stopped */ }
       }
       try { roomSource.stop(); roomSource.disconnect(); } catch { /* stopped */ }
+      try { sampleDrone?.source.stop(); sampleDrone?.source.disconnect(); sampleDrone?.gain.disconnect(); }
+      catch { /* stopped */ }
       try { master.disconnect(); } catch { /* noop */ }
     }
   };

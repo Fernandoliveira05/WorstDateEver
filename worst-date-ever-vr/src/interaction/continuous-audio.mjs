@@ -52,7 +52,7 @@ export function mapScrape(params = {}, catalog = audioCatalog) {
   const material = params.material ?? 'wood';
   const grain = material === 'cloth' || material === 'paper' ? .55 : material === 'metal' ? 1.15 : 1;
   return {
-    kind: 'scrape', active,
+    kind: 'scrape', active, material, surface,
     gain: active ? round(clamp(drive * grain * (1 - damp * .55) * finite(config.maxGain, .52), 0, .9)) : 0,
     lowpassHz: round(clamp(
       finite(config.lowpassBaseHz, 850) + speed * finite(config.lowpassRangeHz, 6100) * (1 - damp),
@@ -78,7 +78,7 @@ export function mapRolling(params = {}, catalog = audioCatalog) {
   const active = angular > finite(config.deadzoneRadPerSec, .25);
   const speed = angular * radius;
   return {
-    kind: 'rolling', active,
+    kind: 'rolling', active, material: params.material ?? 'wood', surface,
     gain: active ? round(clamp((speed / 1.1) ** .7 * finite(config.maxGain, .38) * (1 - damp * .5), 0, .7)) : 0,
     bumpHz: round(clamp(angular * finite(config.bumpsPerRadianHz, 9.5), 3, 95), 2),
     lowpassHz: round(clamp(1500 + speed * 4200 * (1 - damp), 380, 14000), 1),
@@ -110,7 +110,7 @@ export function mapHinge(params = {}, catalog = audioCatalog) {
     : false;
   const endStop = Boolean(params.limitHit) || nearLimit;
   return {
-    kind: 'hinge', active,
+    kind: 'hinge', active, material: params.material ?? 'wood',
     gain: active ? round(clamp(speed * finite(config.gainPerRad, .22) *
       (finite(config.maxGain, .62)), 0, .8)) : 0,
     creakHz: round(clamp(finite(config.baseHz, 26) + along * finite(config.rangeHz, 64) +
@@ -142,7 +142,7 @@ export function mapSlider(params = {}, catalog = audioCatalog) {
     (position >= travel - finite(config.endStopBandM, .012) && velocity > 0);
   const endStop = Boolean(params.limitHit) || nearLimit;
   return {
-    kind: 'slider', active,
+    kind: 'slider', active, material: params.material ?? 'wood',
     gain: active ? round(clamp((velocity / 1.2) ** .72 * finite(config.maxGain, .32), 0, .55)) : 0,
     railHz: round(clamp(finite(config.baseHz, 120) + velocity * finite(config.rangeHz, 720), 90, 1250), 1),
     lowpassHz: round(clamp(700 + velocity * 3200, 450, 8000), 1),
@@ -172,7 +172,7 @@ export function mapKnob(params = {}, catalog = audioCatalog) {
   const crossed = Math.floor(angle / detent) !== Math.floor(previous / detent);
   const latchedNow = Boolean(params.latched);
   return {
-    kind: 'knob', active,
+    kind: 'knob', active, material: params.material ?? 'metal',
     gain: active ? round(clamp(Math.abs(velocity) * finite(config.gainPerRad, .19) *
       finite(config.maxGain, .34), 0, .4)) : 0,
     turnHz: round(clamp(finite(config.baseHz, 260) + Math.abs(velocity) * 90, 180, 900), 1),
@@ -204,7 +204,7 @@ export function mapLid(params = {}, catalog = audioCatalog) {
   const impulse = Math.abs(finite(params.closingImpulse, 0));
   const thud = closed || impulse > finite(config.impulseThreshold, .05);
   return {
-    kind: 'lid', active,
+    kind: 'lid', active, material: params.material ?? 'plastic',
     gain: active ? round(clamp(Math.abs(velocity) * finite(config.gainPerRad, .2), 0, .34)) : 0,
     creakHz: round(clamp(34 + angle * .35 + Math.abs(velocity) * 4, 26, 110), 2),
     lowpassHz: round(clamp(1200 + angle * 18, 700, 5200), 1),
@@ -226,7 +226,7 @@ export function mapCloth(params = {}, catalog = audioCatalog) {
   const mass = Math.max(.01, finite(params.massKg, .2));
   const active = speed > finite(config.deadzoneMps, .04);
   return {
-    kind: 'cloth', active,
+    kind: 'cloth', active, material: params.material ?? 'cloth',
     gain: active ? round(clamp((speed / 1.1) ** .75 * (.3 + deformation * .7) *
       clamp(1.3 - mass * .8, .4, 1.2) * finite(config.maxGain, .3), 0, .45)) : 0,
     rustleHz: round(clamp(900 + speed * 1800, 700, 4600), 1),
@@ -272,7 +272,7 @@ export function mapLiquid(params = {}, catalog = audioCatalog) {
   }
   const active = gain > finite(config.gainFloor, .008);
   return {
-    kind: 'liquid', liquidKind: kind, active,
+    kind: 'liquid', liquidKind: kind, active, material: params.material ?? 'glass',
     gain: round(active ? gain : 0),
     frequencyHz: round(frequency, 1),
     lowpassHz: round(lowpass, 1),

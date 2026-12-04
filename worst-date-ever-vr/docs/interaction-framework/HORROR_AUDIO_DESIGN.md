@@ -200,3 +200,26 @@ cooldown de evento, filtro por sala/fase, tell antes do susto, cooldown de 26 s,
 
 Só headset confirma: conforto do jumpscare, nível de 6 dB da porta, densidade percebida dos
 eventos ambientais e se a trilha “respira” sem loop audível (AT-19, AT-20, AT-21).
+
+## 13. Amostras gravadas no horror
+
+O diretor continua decidindo estados, tensão, silêncio, cooldown e direção. A
+partir desta entrega, os acentos e as camadas de horror tentam primeiro os bancos
+gravados:
+
+| Uso | Banco | Fallback |
+| --- | --- | --- |
+| Stinger musical | `horror.stinger` (3–4 variações) | `synth:horror-stinger` |
+| Jumpscare localizado | `horror.jumpscare` (3–4 variações) | stinger procedural + ruído |
+| Tell antes do susto | `horror.tell` (drone curto) | sub-baixo + respiração procedural |
+| Drone de tensão | `horror.drone` (loop) | osciladores 48/48,9 Hz |
+| Creak atrás / teto | `horror.creak` | serra + ruído procedural |
+| Batida no armário | `horror.knock` | três tons abafados |
+| Passo no corredor | `horror.step` | baque + ruído |
+| Arrasto sob a cama | `continuous.scrape.cloth` | ruído + sub |
+| Sussurro do monstro | `horror.whisper` | `todo`/synth existente |
+
+O drone gravado substitui os osciladores assim que o buffer decodifica; até lá o
+score vertical usa os osciladores. Stingers/jumpscares usam o panner HRTF e o
+ganho de contraste já calculados pelo diretor. Créditos e loudness:
+[`SOUND_LIBRARY.md`](SOUND_LIBRARY.md).

@@ -456,6 +456,8 @@ export function createImpactResolver({
       break: breaks,
       objectId: objectIdA,
       objectIdB,
+      component: event.component ?? null,
+      kind: event.kind ?? null,
       material: materialA,
       surface: materialB,
       energy: round(energy),

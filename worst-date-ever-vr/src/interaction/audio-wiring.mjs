@@ -64,7 +64,8 @@ export function installInteractionAudio({
   });
   // Generate the first room bed eagerly; later setRoom() calls crossfade.
   if (context && room) runtime.setRoom(room);
-  const score = createHorrorScore({ context, catalog, listener, reduced });
+  try { design?.preloadSamples?.('bedroom'); } catch { /* samples are optional */ }
+  const score = createHorrorScore({ context, catalog, listener, reduced, design });
   const director = createHorrorDirector({ catalog: catalog ?? undefined, intensity, reduced });
   let currentRoom = room;
   let currentDoorOpen = typeof doorOpen === 'function' ? doorOpen : () => doorOpen ?? 0;
@@ -117,7 +118,17 @@ export function installInteractionAudio({
     },
     onContinuous: playContinuous,
     onLiquid: playContinuous,
-    onGesture: gesture => {
+    onGesture: (gesture, payload) => {
+      // A key press has a dedicated recorded bank; the catalogue cue remains
+      // the fallback when the sample is not decoded.
+      if (gesture?.type === 'touch' && payload?.kind === 'key') {
+        try {
+          if (design?.playSampleBank?.('mechanism.key', {
+            volume: gesture.gain, loop: false,
+            position: gesture.position ?? payload.point ?? undefined
+          })) return;
+        } catch { /* fall back to the cue */ }
+      }
       // Grab/touch/throw one-shots use the catalogue when a design runtime is
       // available; a missing design is silent, never an exception.
       if (!gesture?.cue) return;
@@ -142,6 +153,9 @@ export function installInteractionAudio({
     subscriber.resetContinuous();
     currentRoom = next;
     runtime.setRoom(next);
+    if (next !== 'bedroom' && next !== 'corridor') {
+      try { design?.preloadSamples?.('venue'); } catch { /* samples are optional */ }
+    }
     return true;
   }
 
@@ -191,7 +205,7 @@ export function installInteractionAudio({
     runtime.dispose?.();
   }
 
-  return {
+  const controller = {
     runtime, score, director, subscriber,
     update, setRoom, setDoorOpen, setVenueMusic, occlusionFor, dispose,
     attachBus: subscriber.attach,
@@ -203,4 +217,8 @@ export function installInteractionAudio({
     get room() { return currentRoom; },
     get doorOpen() { return stateNumber(currentDoorOpen(), 0); }
   };
+  // QA/debug handle: tools/game-qa drives the *installed* graph from the live
+  // page instead of building a second one. Never used by gameplay code.
+  try { globalThis.__wdeInteractionAudio = controller; } catch { /* no global */ }
+  return controller;
 }
