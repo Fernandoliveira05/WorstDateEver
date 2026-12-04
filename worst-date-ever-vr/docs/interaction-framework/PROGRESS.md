@@ -289,3 +289,63 @@ corrigir a regressão que o Agente A tinha visto nos presets de scrape.
   Medir em Quest antes de aumentar `durationS`/`rt60`.
 - O volume final ainda precisa de mixagem no headset; os ganhos do resolvedor são
   normalizados por energia, não por LUFS.
+
+## Fase 2 — Agente B2 · notebook, quebra e líquidos
+
+- O notebook começa fechado no tapete da mesa principal ao lado do monitor.
+  A base de 0,78 kg e a tampa de 0,29 kg são corpos dinâmicos. A junta limita
+  a tampa a 0–125°, mantém o ângulo em repouso e transmite a força para a
+  base. A borda frontal abre por grab e as bordas laterais servem como pegas
+  da base. A tela exibe as notas ao abrir, e o toque nas teclas move a peça e
+  publica um evento.
+- O dano acumula pela energia normal de impacto ou pelo impulso. O perfil
+  controla os limiares, a tela racha e solta vidro, a carcaça perde peças
+  plásticas, o teclado solta teclas e a dobradiça afrouxa e se desprende.
+  Caneca e prato usam os recortes de cerâmica do cenário. O frasco de álcool
+  usa fragmentos procedurais. Os fragmentos dormem e expiram em dez segundos.
+- A caneca, a garrafa de água e o frasco de álcool têm volume em litros.
+  A linha de superfície acompanha a gravidade e oscila com a aceleração.
+  Gotas que cruzam a abertura de outro recipiente transferem volume.
+  Água e café podem ser bebidos, com eventos de gole. O recipiente vazio
+  publica um evento de ressonância ao sofrer impacto.
+
+### Referências aplicadas
+
+- `UnityShaders/Liquid.shader` e `research/liquid-and-audio.md` orientaram o
+  corte em espaço de mundo com espuma e cor nas faces de trás. A malha
+  interna tem uma tampa geométrica na interseção do plano. O runtime
+  integra as seções circulares por altura e ajusta o corte por bisseção.
+  A aceleração filtrada alimenta a mola amortecida e o ponto mais baixo
+  da borda determina o fluxo.
+- `research/alyx-commentary.md` orientou a rachadura no ponto do impacto,
+  estágios de dano, recortes pré-fraturados e feedback por tecla. O Blender
+  recorta células de Voronoi e exporta o GLB. O asset usa meshopt.
+- `research/physics-joints-xr.md` e `research/physx-best-practices.md`
+  orientaram os pivôs locais, a razão entre as massas de cerca de 2,7,
+  o motor de atrito e a leitura de carga no solver. O adaptador de Cannon
+  usa o módulo `MechanicalJoint` do perfil. A leitura do ângulo e o pacote
+  do evento seguem o contrato de `src/interaction/mechanisms.mjs`.
+
+### Verificação
+
+`tests/damage.test.mjs`, `tests/liquid.test.mjs` e
+`tests/laptop-hinge.test.mjs` cobrem os limiares, a acumulação, os estágios,
+a transferência, o consumo, a estabilidade de slosh, a abertura pelo
+caminho de grab desktop, a retenção do ângulo e a falha da dobradiça.
+O GLB foi inspecionado com glTF Transform e contém 12 peças de tela e
+5 de carcaça. Em uma extração do commit `58459e6`, o build passou e
+`npm test` passou com 518/518. No checkout compartilhado, o build passou
+e `npm test` registrou 536/539. As três falhas foram nos testes em
+andamento do Agente B1 para porta, maçaneta e gaveta.
+
+A integração com os helpers de `mechanisms.mjs` depende do commit do
+Agente B1. A interface da dobradiça do notebook mantém o corpo livre
+após falha e expõe os mesmos campos da implementação compartilhada.
+
+### Headset
+
+AT-12–AT-16 ainda precisam de validação em headset. Conferir a facilidade
+de pegar a borda frontal com mão rastreada, o push de mão aberta, a leitura
+das rachaduras em movimento, a aparência da superfície em visão estéreo,
+a distância da boca e os ganhos do áudio quando o subscriber do Agente C
+for conectado no boot.

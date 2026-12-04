@@ -59,7 +59,7 @@ Fonte: `scene.props`; carregados por `createBedroomPhysics`
 | `wde_56` | Gaveta da escrivaninha | mechanism | wood | 0.23 | handle | 1 | MJ slider (drawer); CT drawer/6 |
 | `wde_57`–`wde_76` | 20 bolinhas de borracha | toy | plastic | 0.035 | power | 1 | — |
 | `wde_77` | Mouse | device | plastic | 0.09 | palm_support | 1 | — |
-| `wde_78` | Caneca de cerâmica | cup | ceramic | 0.23 | handle | 1 | CT cup/1; LQ coffee 0/0.3 L; DP 3.1 m/s |
+| `wde_78` | Caneca de cerâmica | cup | ceramic | 0.23 | handle | 1 | CT cup/1; LQ coffee 0.16/0.3 L; DP acumulativo |
 | `wde_106` | Prato de sobremesa | plate | ceramic | 0.23 | support | 2 | CT support/5; DP 3.1 m/s |
 | `wde_128` | Lagarta de borracha | soft | cloth | 0.114 | wrap | 1 | — |
 | `wde_129` | Borda esquerda | soft | cloth | 0.042 | wrap | 1 | — |
@@ -70,7 +70,7 @@ Fonte: `scene.props`; carregados por `createBedroomPhysics`
 | `wde_134` | Lápis com borracha | writing | wood | 0.008 | precision | 1 | — |
 | `wde_135` | Maconha | consumable | paper | 0.01 | pinch | 1 | — |
 | `wde_136` | LSD | consumable | paper | 0.001 | pinch | 1 | — |
-| `wde_137` | Álcool | bottle | glass | 0.23 | power | 1 | LQ alcohol 0.1/0.12 L; DP 3.2 m/s |
+| `wde_137` | Álcool | bottle | glass | 0.23 | power | 1 | LQ alcohol 0.10/0.12 L, derramável; DP acumulativo |
 | `wde_138` | DMT | consumable | paper | 0.002 | pinch | 1 | — |
 | `wde_139` | Gaveta do armário | mechanism | wood | 0.23 | handle | 1 | MJ slider (drawer); CT drawer/8 |
 | `wde_140` | Camiseta de algodão | soft | cloth | 0.039 | wrap | 1 | — |
@@ -95,12 +95,13 @@ Os 20 IDs de bolinhas são `wde_57` a `wde_76`, todos com o template `rubber-bal
 | --- | --- | --- | ---: | --- | ---: | --- |
 | `bedside-clock` | Despertador | `src/bedroom-nightstand.js` | 0.31 | wrap | 1 | DP 4.5 m/s |
 | `Luminária de lava` | Luminária de lava | `src/bedroom-props.js` | 0.55 | wrap | 1 | LQ lava 0.28/0.35 L; DP 2.8 m/s |
-| `Notebook dobrável` | Notebook dobrável | `src/bedroom-props.js` | 0.78 | flat_edge | 2 | MJ hinge (laptop-lid); DP 4.2 m/s |
+| `Notebook dobrável` | Base do notebook | `src/bedroom-laptop.js` | 0.78 | bordas esquerda e direita | 1–2 | MJ hinge 0–125°; DP da tela, dobradiça, carcaça e teclado |
+| `laptop-lid` | Tampa do notebook | `src/bedroom-laptop.js` | 0.29 | pinça na borda frontal | 1 | Corpo dinâmico ligado à base até a quebra da dobradiça |
 | `wardrobe-box-plum` | Caixa de armazenamento | `src/bedroom-props.js` | 0.35 | wrap | 1 | CT box/4 |
 | `wardrobe-box-rose` | Caixa de armazenamento | `src/bedroom-props.js` | 0.35 | wrap | 1 | CT box/4 |
 | `laundry-basket` | Cesto de roupa | `src/bedroom-props.js` | 0.68 | handle | 1 | CT basket/8 |
 | `desk-headphones` | Fones de ouvido | `src/bedroom-props.js` | 0.21 | wrap | 1 | — |
-| `desk-water-bottle` | Garrafa térmica | `src/bedroom-props.js` | 0.29 | power | 1 | LQ water 0.45/0.5 L |
+| `desk-water-bottle` | Garrafa térmica | `src/bedroom-props.js` | 0.29 | power | 1 | LQ water 0.45/0.5 L, bebível e derramável |
 | `desk-chair` | Cadeira | `src/bedroom-furniture.js` | 8 | wrap | 2 | — |
 | `desk-monitor` | Monitor | `src/bedroom-furniture.js` | 4.5 | support | 2 | DP 5.2 m/s |
 | `shelf-book-1` | Livro da prateleira | `src/bedroom-style.js` | 0.14 | flat_edge | 1 | — |
