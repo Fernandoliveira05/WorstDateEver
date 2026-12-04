@@ -1276,3 +1276,120 @@ segura o pior caso), taxa de preenchimento/GPU com 5 luzes por fragmento e
 sombras desligadas, uso de memória de textura após o limite de 1024 px,
 throttling térmico num encontro de vários minutos, e se o fade preto mais
 longo (1–3 s) é confortável.
+
+## Bedroom draw calls (Quest 2) — 2026-12-04
+
+Rodada para tirar o quarto da casa dos 900 draw calls sem perder a
+interatividade: cada prop continua um corpo rígido próprio, quebrável, pegável e
+com física/áudio. Commit `c6aa0a7`.
+
+### O que mudou
+
+- **Gavetas e armário fechados escondem o conteúdo** (`src/bedroom-container-hiding.mjs`).
+  As seis gavetas e a cavidade do armário ganham uma caixa local; enquanto o
+  trilho não abre ~3,5 cm (ou as duas portas do armário não abrem ~2% do arco),
+  os props que começam dentro da caixa saem do render. O corpo continua
+  simulado; ao abrir, ao ser segurado ou ao ser tirado da caixa, o mesh volta.
+  Na inicialização, 46 props ficam ocultos (as 20 bolinhas, as roupas dobradas,
+  o sapo, a caixa de dentes, etc.) e o interior do armário não é desenhado.
+- **Batching dos opacos por material** (`src/bedroom-prop-batching.mjs`). Todo mesh
+  opaco, não-skinned e sem morph vira uma instância de um `THREE.BatchedMesh` por
+  assinatura de material; meshes multi-material são divididos por grupo. 683
+  meshes de origem saem das camadas de câmera e passam a viver na camada 30,
+  privada, onde o ray picker principal as enxerga. A matriz de cada instância é
+  copiada do `matrixWorld` do mesh de origem (só quando muda), então pegar,
+  arremessar, quebrar, teclar e abrir gaveta continuam funcionando. Meshes com
+  material trocado por mesh (tela do celular/monitor/LCD), cortinas com shader
+  próprio, vidro/transparente e o monstro do corredor (opacidade animada) ficam
+  de fora. Resultado: 95 batches, 988 instâncias.
+- **Um programa por acabamento `Surface`.** O `strength` do shader procedural
+  virou uniforme (`wdeSurfaceStrength`) e a `customProgramCacheKey` deixou de
+  incluir o valor; todos os acabamentos compartilham o mesmo programa.
+- **LOD da rua** (`src/bedroom-street-lod.mjs`). O mesh de tinta fundida da rua
+  (367.498 triângulos) é simplificado uma vez no carregamento com
+  `meshoptimizer` (attribute-aware em cor/UV/normal) para 73.490 triângulos
+  (~0,5–0,8 s no Chromium/SwiftShader desktop). A rua só é desenhada com a janela
+  em vista e é vista a 8–25 m através do vidro.
+- **Montanhas em uma malha.** Os 13 grupos de `MountainHaze` usavam um
+  `ShaderMaterial` com uniform de tint cada; o tint foi para um atributo de
+  vértice e as 39 peças estão em uma malha só.
+- **Dois pedestres em vez de quatro.** Cada pedestre é 14–15 draw calls
+  skinned; as quatro rotas apareciam ao mesmo tempo pela janela.
+
+### Números (mesma câmera, build de produção, Chromium headless)
+
+`renderer.info` limpo depois de um `renderer.render` manual (o benchmark antigo
+lia o contador no meio do passe aninhado do espelho, o que inflava/alterava a
+leitura). Modo XR: o `Reflector` desktop é desligado e o espelho estéreo plano
+entra, como no headset. Câmera inicial (voltada para a janela/escrivaninha):
+
+| | antes (`564c7be`) | depois (`c6aa0a7`) |
+|---|---|---|
+| draw calls | 854 | **184** |
+| triângulos renderizados | 832.700 | **447.352** |
+| programas | 74 | **59** |
+| geometrias | 356 | **202** |
+| meshes desenhadas | 855 | **262** |
+
+Outras duas câmeras fixas (mesmo harness):
+
+| câmera | draw calls antes → depois | triângulos antes → depois |
+|---|---|---|
+| janela, aproximada | 765 → 145 | 785.558 → 400.210 |
+| quarto (armário/cama) | 314 → 131 | 663.238 → 347.176 |
+| escrivaninha | 684 → 138 | 716.062 → 385.538 |
+
+### Verificação visual
+
+Capturas PNG do canvas nas três câmeras, com carros/pedestres/nuvens/pássaros
+ocultos para a cena ficar determinística, comparadas pixel a pixel (`sharp`):
+
+| câmera | diferença média /255 | pixels com delta > 8 | delta máximo |
+|---|---|---|---|
+| janela | 0,017 | 0,052% | 158 |
+| quarto | 0,008 | 0,018% | 168 |
+| escrivaninha | 0,032 | 0,086% | 161 |
+
+A diferença vem das bordas do LOD da rua e de normais de objetos com escala não
+uniforme ao virarem instâncias; nenhuma silhueta de prop sumiu e a comparação
+visual lado a lado não mostra mudança de layout.
+
+### Testes
+
+`npm test` em um worktree limpo com só esta mudança: 643 testes (642 passam, 1
+skip nativo), incluindo os novos:
+
+- `tests/bedroom-prop-batching.test.mjs`: o prop batido segue o corpo, continua
+  atingível pelo raio, some quando escondido, materiais idênticos compartilham
+  um batch com os mesmos parâmetros, multi-material vira uma instância por grupo,
+  material único/transparente/skinned ficam de fora.
+- `tests/bedroom-container-hiding.test.mjs`: gaveta fechada esconde, abrir mostra,
+  prop segurado/tirado da caixa aparece, e o interior do armário só aparece com
+  porta aberta.
+- `tests/bedroom-street-lod.test.mjs`: a decimação reduz triângulos de verdade,
+  preserva índice/mesh e reconstrói os bounds.
+
+`npm run build` passa.
+
+### Limites e o que precisa do Quest
+
+- **Folga pequena:** 184 draw calls / 447k triângulos na vista inicial. Em XR
+  cada olho é desenhado; se o renderer contar os dois olhos, o número do headset
+  dobra e a meta de 450k fica no limite. Validar `renderer.info` no Quest com
+  `?perf`.
+- **95 batches** ainda é muito para 72 Hz; os maiores grupos restantes são a
+  rua texturizada (16 materiais únicos), os shaders transparentes externos, os
+  dois pedestres e os acabamentos `Surface` do quarto.
+- **LOD da rua a 20%** precisa de conferência estereoscópica: a comparação
+  headless é 2D e a rua aparece pequena atrás do vidro. Verificar costuras entre
+  fachadas e o recorte da silhueta dos prédios.
+- **BatchedMesh em WebXR:** as instâncias foram mantidas na camada 27 do espelho
+  estéreo e as matrizes são atualizadas no tick; confirmar que o Quest não perde
+  instância entre os olhos e que a ordem de profundidade dos poucos transparentes
+  (vidro da garrafa/luminária) continua correta.
+- **Interação:** validar no headset que pegar/arremessar props batidos não tem
+  atraso perceptível, que o teclado do notebook ainda afunda tecla por tecla,
+  que quebrar cerâmica/teclado mostra os fragmentos e que abrir/fechar gaveta
+  com roupa na borda não faz o conteúdo piscar.
+- **Custo de carregamento:** a decimação da rua custa ~0,5 s no desktop; medir no
+  Quest (a tela de carregamento já cobre o trabalho, mas o tempo total importa).
