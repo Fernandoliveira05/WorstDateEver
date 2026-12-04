@@ -1,0 +1,2843 @@
+{
+  "schemaVersion": 1,
+  "notes": "Data-only interaction profiles. Runtime joins are intentionally thin; audit and registry in docs/interaction-framework/.",
+  "strength": {
+    "default": 1,
+    "oneHandCapacityKg": 4,
+    "heavyOneHandSeconds": 2
+  },
+  "materials": {
+    "ceramic": {
+      "label": "Cerâmica",
+      "density": 2300,
+      "staticFriction": 0.62,
+      "dynamicFriction": 0.48,
+      "restitution": 0.08,
+      "hardness": 0.72,
+      "brittleness": 0.92,
+      "acousticResonance": 0.78,
+      "impactSoundBank": "materials.ceramic.hit",
+      "scrapeSoundBank": "materials.ceramic.scrape",
+      "breakSoundBank": "materials.ceramic.break"
+    },
+    "glass": {
+      "label": "Vidro",
+      "density": 2500,
+      "staticFriction": 0.5,
+      "dynamicFriction": 0.36,
+      "restitution": 0.12,
+      "hardness": 0.78,
+      "brittleness": 0.98,
+      "acousticResonance": 0.88,
+      "impactSoundBank": "materials.glass.hit",
+      "scrapeSoundBank": "materials.glass.scrape",
+      "breakSoundBank": "materials.glass.break"
+    },
+    "wood": {
+      "label": "Madeira",
+      "density": 700,
+      "staticFriction": 0.55,
+      "dynamicFriction": 0.42,
+      "restitution": 0.18,
+      "hardness": 0.55,
+      "brittleness": 0.35,
+      "acousticResonance": 0.5,
+      "impactSoundBank": "materials.wood.hit",
+      "scrapeSoundBank": "materials.wood.scrape",
+      "breakSoundBank": "materials.wood.break"
+    },
+    "metal": {
+      "label": "Metal",
+      "density": 7800,
+      "staticFriction": 0.42,
+      "dynamicFriction": 0.3,
+      "restitution": 0.22,
+      "hardness": 0.86,
+      "brittleness": 0.2,
+      "acousticResonance": 0.82,
+      "impactSoundBank": "materials.metal.hit",
+      "scrapeSoundBank": "materials.metal.scrape",
+      "breakSoundBank": "materials.metal.break"
+    },
+    "plastic": {
+      "label": "Plástico",
+      "density": 1050,
+      "staticFriction": 0.38,
+      "dynamicFriction": 0.28,
+      "restitution": 0.35,
+      "hardness": 0.4,
+      "brittleness": 0.25,
+      "acousticResonance": 0.28,
+      "impactSoundBank": "materials.plastic.hit",
+      "scrapeSoundBank": "materials.plastic.scrape",
+      "breakSoundBank": "materials.plastic.break"
+    },
+    "paper": {
+      "label": "Papel",
+      "density": 800,
+      "staticFriction": 0.5,
+      "dynamicFriction": 0.4,
+      "restitution": 0.05,
+      "hardness": 0.12,
+      "brittleness": 0.55,
+      "acousticResonance": 0.18,
+      "impactSoundBank": "materials.paper.hit",
+      "scrapeSoundBank": "materials.paper.scrape",
+      "breakSoundBank": "materials.paper.break"
+    },
+    "cloth": {
+      "label": "Tecido",
+      "density": 250,
+      "staticFriction": 0.7,
+      "dynamicFriction": 0.6,
+      "restitution": 0.02,
+      "hardness": 0.08,
+      "brittleness": 0.1,
+      "acousticResonance": 0.06,
+      "impactSoundBank": "materials.cloth.hit",
+      "scrapeSoundBank": "materials.cloth.scrape",
+      "breakSoundBank": "materials.cloth.break"
+    },
+    "tile": {
+      "label": "Azulejo",
+      "density": 2400,
+      "staticFriction": 0.58,
+      "dynamicFriction": 0.44,
+      "restitution": 0.1,
+      "hardness": 0.7,
+      "brittleness": 0.8,
+      "acousticResonance": 0.6,
+      "impactSoundBank": "materials.tile.hit",
+      "scrapeSoundBank": "materials.tile.scrape",
+      "breakSoundBank": "materials.tile.break"
+    }
+  },
+  "defaults": {
+    "physics": {
+      "dynamic": true,
+      "kinematic": false,
+      "collider": "source",
+      "linearDamping": 0.14,
+      "angularDamping": 0.25,
+      "allowSleep": true,
+      "inertia": "auto"
+    },
+    "grab": {
+      "enabled": true,
+      "gripType": "wrap",
+      "hands": 1,
+      "assistRadiusM": 0.1,
+      "throwScale": 1,
+      "maxForceN": 220,
+      "maxTorqueNm": 28,
+      "twoHandedOnly": false
+    },
+    "haptic": {
+      "frequencyHz": 70,
+      "touch": 0.1,
+      "impact": 0.35,
+      "resistance": 0.1
+    }
+  },
+  "templates": {
+    "rubber-ball": {
+      "scene": "bedroom",
+      "category": "toy",
+      "material": "plastic",
+      "source": {
+        "kind": "scene-prop"
+      },
+      "physics": {
+        "mass": 0.035,
+        "dynamic": true,
+        "collider": "sphere"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "hands": 1,
+        "assistRadiusM": 0.13,
+        "throwScale": 1.05
+      },
+      "haptic": {
+        "impact": 0.34,
+        "frequencyHz": 84
+      },
+      "tags": [
+        "small",
+        "bouncy",
+        "rubber",
+        "toy"
+      ]
+    },
+    "soft-linen": {
+      "scene": "bedroom",
+      "category": "soft",
+      "material": "cloth",
+      "source": {
+        "kind": "scene-prop"
+      },
+      "physics": {
+        "mass": 0.126,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.11,
+        "throwScale": 0.72
+      },
+      "haptic": {
+        "touch": 0.07,
+        "impact": 0.16,
+        "resistance": 0.1,
+        "frequencyHz": 48
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "bedding",
+        "deformable"
+      ]
+    },
+    "soft-border": {
+      "scene": "bedroom",
+      "category": "soft",
+      "material": "cloth",
+      "source": {
+        "kind": "scene-prop"
+      },
+      "physics": {
+        "mass": 0.042,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.095,
+        "throwScale": 0.6
+      },
+      "haptic": {
+        "touch": 0.06,
+        "impact": 0.12,
+        "resistance": 0.05,
+        "frequencyHz": 46
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "trim",
+        "deformable"
+      ]
+    },
+    "folded-cloth": {
+      "scene": "bedroom",
+      "category": "soft",
+      "material": "cloth",
+      "source": {
+        "kind": "scene-prop"
+      },
+      "physics": {
+        "mass": 0.09,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.105,
+        "throwScale": 0.68
+      },
+      "haptic": {
+        "touch": 0.07,
+        "impact": 0.15,
+        "resistance": 0.08,
+        "frequencyHz": 50
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "folded"
+      ]
+    },
+    "drawer-front": {
+      "scene": "bedroom",
+      "category": "mechanism",
+      "material": "wood",
+      "source": {
+        "kind": "scene-prop"
+      },
+      "physics": {
+        "mass": 0.23,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0
+      },
+      "haptic": {
+        "touch": 0.1,
+        "impact": 0.24,
+        "resistance": 0.2,
+        "frequencyHz": 64
+      },
+      "tags": [
+        "drawer",
+        "handle",
+        "mechanical"
+      ]
+    },
+    "ceramic-breakable": {
+      "scene": "bedroom",
+      "category": "tableware",
+      "material": "ceramic",
+      "source": {
+        "kind": "scene-prop"
+      },
+      "physics": {
+        "mass": 0.23,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.11,
+        "throwScale": 0.92
+      },
+      "haptic": {
+        "touch": 0.12,
+        "impact": 0.46,
+        "resistance": 0.14,
+        "frequencyHz": 112
+      },
+      "tags": [
+        "ceramic",
+        "breakable",
+        "tableware"
+      ]
+    },
+    "book": {
+      "scene": "bedroom",
+      "category": "book",
+      "material": "paper",
+      "source": {
+        "kind": "scene-prop"
+      },
+      "physics": {
+        "mass": 0.18,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.78
+      },
+      "haptic": {
+        "touch": 0.06,
+        "impact": 0.2,
+        "resistance": 0.08,
+        "frequencyHz": 56
+      },
+      "tags": [
+        "book",
+        "paper",
+        "readable"
+      ]
+    },
+    "candy": {
+      "scene": "corridor",
+      "category": "consumable",
+      "material": "plastic",
+      "source": {
+        "kind": "code",
+        "file": "src/corridor-candy-shop.js",
+        "builder": "buildCandyShop"
+      },
+      "physics": {
+        "mass": 0.055,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.12,
+        "throwScale": 0.64
+      },
+      "haptic": {
+        "touch": 0.09,
+        "impact": 0.18,
+        "resistance": 0.06,
+        "frequencyHz": 80
+      },
+      "tags": [
+        "candy",
+        "food",
+        "tiny",
+        "consumable",
+        "starts-hidden"
+      ]
+    }
+  },
+  "objects": {
+    "wde_36": {
+      "extends": "drawer-front",
+      "name": "Maçaneta",
+      "category": "mechanism",
+      "material": "metal",
+      "physics": {
+        "mass": 0.23,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "assistRadiusM": 0.085,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "knob",
+        "role": "door-latch",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limitsDeg": [
+          -42,
+          42
+        ],
+        "travelM": null,
+        "latch": "spring",
+        "handleId": "wde_36",
+        "linkedId": "wde_187",
+        "damping": 0.22,
+        "breakTorqueNm": 9
+      },
+      "tags": [
+        "handle",
+        "knob",
+        "latch",
+        "metal",
+        "mechanical"
+      ]
+    },
+    "wde_37": {
+      "extends": "soft-linen",
+      "name": "Travesseiro de linho"
+    },
+    "wde_38": {
+      "extends": "soft-border",
+      "name": "Borda esquerda"
+    },
+    "wde_39": {
+      "extends": "soft-border",
+      "name": "Borda direita"
+    },
+    "wde_40": {
+      "extends": "soft-linen",
+      "name": "Travesseiro de linho"
+    },
+    "wde_41": {
+      "extends": "soft-border",
+      "name": "Borda esquerda"
+    },
+    "wde_42": {
+      "extends": "soft-border",
+      "name": "Borda direita"
+    },
+    "wde_43": {
+      "extends": "folded-cloth",
+      "name": "Moletom dobrado"
+    },
+    "wde_44": {
+      "extends": "soft-border",
+      "name": "Borda esquerda"
+    },
+    "wde_45": {
+      "extends": "soft-border",
+      "name": "Borda direita"
+    },
+    "wde_46": {
+      "extends": "drawer-front",
+      "name": "Gaveta do criado-mudo",
+      "joint": {
+        "type": "slider",
+        "role": "drawer",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limitsM": [
+          0,
+          0.31
+        ],
+        "travelM": 0.31,
+        "latch": "friction",
+        "handleId": "wde_46",
+        "linkedId": "wde_181",
+        "damping": 0.35
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 4,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "drawer",
+        "nightstand",
+        "storage",
+        "mechanical"
+      ]
+    },
+    "wde_47": {
+      "extends": "folded-cloth",
+      "name": "Meia sem par",
+      "physics": {
+        "mass": 0.039,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "folded"
+      ]
+    },
+    "wde_48": {
+      "extends": "soft-border",
+      "name": "Borda esquerda"
+    },
+    "wde_49": {
+      "extends": "soft-border",
+      "name": "Borda direita"
+    },
+    "wde_50": {
+      "extends": "drawer-front",
+      "name": "Ponta do cordão",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.23,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "assistRadiusM": 0.075,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "pull",
+        "role": "cord",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limitsM": [
+          0,
+          0.15
+        ],
+        "travelM": 0.15,
+        "latch": "spring",
+        "handleId": "wde_50",
+        "linkedId": "bedside-lamp",
+        "damping": 0.18
+      },
+      "tags": [
+        "cord",
+        "pull",
+        "lamp",
+        "mechanical"
+      ]
+    },
+    "wde_51": {
+      "extends": "book",
+      "name": "Telefone iClona",
+      "category": "device",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.19,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "assistRadiusM": 0.12,
+        "throwScale": 0.82
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 5.2,
+        "health": 1,
+        "components": [
+          {
+            "id": "screen",
+            "type": "crack",
+            "threshold": 3.1
+          }
+        ],
+        "fracturePieces": 2,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "phone",
+        "device",
+        "screen",
+        "breakable"
+      ]
+    },
+    "wde_52": {
+      "extends": "drawer-front",
+      "name": "Gaveta da escrivaninha",
+      "joint": {
+        "type": "slider",
+        "role": "drawer",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limitsM": [
+          0,
+          0.32
+        ],
+        "travelM": 0.32,
+        "latch": "friction",
+        "handleId": "wde_52",
+        "linkedId": "wde_182",
+        "damping": 0.35
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "drawer",
+        "desk",
+        "storage",
+        "mechanical"
+      ]
+    },
+    "wde_53": {
+      "extends": "rubber-ball",
+      "name": "Carimbo de emergência",
+      "category": "tool",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.04,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "assistRadiusM": 0.1,
+        "throwScale": 0.86
+      },
+      "tags": [
+        "stamp",
+        "tool",
+        "small"
+      ]
+    },
+    "wde_54": {
+      "extends": "drawer-front",
+      "name": "Gaveta da escrivaninha",
+      "joint": {
+        "type": "slider",
+        "role": "drawer",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limitsM": [
+          0,
+          0.32
+        ],
+        "travelM": 0.32,
+        "latch": "friction",
+        "handleId": "wde_54",
+        "linkedId": "wde_183",
+        "damping": 0.35
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "drawer",
+        "desk",
+        "storage",
+        "mechanical"
+      ]
+    },
+    "wde_55": {
+      "extends": "rubber-ball",
+      "name": "Caixa de dentes de mentira",
+      "category": "novelty",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.03,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "assistRadiusM": 0.09,
+        "throwScale": 0.82
+      },
+      "tags": [
+        "novelty",
+        "small",
+        "box"
+      ]
+    },
+    "wde_56": {
+      "extends": "drawer-front",
+      "name": "Gaveta da escrivaninha",
+      "joint": {
+        "type": "slider",
+        "role": "drawer",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limitsM": [
+          0,
+          0.32
+        ],
+        "travelM": 0.32,
+        "latch": "friction",
+        "handleId": "wde_56",
+        "linkedId": "wde_184",
+        "damping": 0.35
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "drawer",
+        "desk",
+        "storage",
+        "mechanical"
+      ]
+    },
+    "wde_77": {
+      "extends": "rubber-ball",
+      "name": "Mouse",
+      "category": "device",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.09,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "palm_support",
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "tags": [
+        "mouse",
+        "device",
+        "desk"
+      ]
+    },
+    "wde_78": {
+      "extends": "ceramic-breakable",
+      "name": "Caneca de cerâmica",
+      "category": "cup",
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "assistRadiusM": 0.12,
+        "throwScale": 0.94
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.1,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.1
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "container": {
+        "enabled": true,
+        "kind": "cup",
+        "capacity": 1,
+        "supportSurface": false,
+        "open": true,
+        "contents": [],
+        "hollow": true
+      },
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.3,
+        "fillL": 0,
+        "liquid": "coffee",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true
+      },
+      "tags": [
+        "mug",
+        "ceramic",
+        "breakable",
+        "liquid-container",
+        "handle"
+      ]
+    },
+    "wde_106": {
+      "extends": "ceramic-breakable",
+      "name": "Prato de sobremesa",
+      "category": "plate",
+      "grab": {
+        "enabled": true,
+        "gripType": "support",
+        "hands": 2,
+        "assistRadiusM": 0.13,
+        "throwScale": 0.96
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.1,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.1
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.ceramic.break"
+      },
+      "container": {
+        "enabled": true,
+        "kind": "support",
+        "capacity": 5,
+        "supportSurface": true,
+        "open": true,
+        "contents": [],
+        "hollow": false
+      },
+      "tags": [
+        "plate",
+        "ceramic",
+        "breakable",
+        "support-surface",
+        "two-hand"
+      ]
+    },
+    "wde_128": {
+      "extends": "soft-border",
+      "name": "Lagarta de borracha",
+      "physics": {
+        "mass": 0.114,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "assistRadiusM": 0.1,
+        "throwScale": 0.74
+      },
+      "tags": [
+        "soft",
+        "rubber",
+        "toy",
+        "deformable"
+      ]
+    },
+    "wde_129": {
+      "extends": "soft-border",
+      "name": "Borda esquerda"
+    },
+    "wde_130": {
+      "extends": "soft-border",
+      "name": "Borda direita"
+    },
+    "wde_131": {
+      "extends": "book",
+      "name": "Caderno de capa dura",
+      "physics": {
+        "mass": 0.42,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 2,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.8
+      },
+      "tags": [
+        "notebook",
+        "paper",
+        "readable",
+        "two-hand-optional"
+      ]
+    },
+    "wde_132": {
+      "extends": "book",
+      "name": "Teclado",
+      "category": "device",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.45,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 2,
+        "assistRadiusM": 0.11,
+        "throwScale": 0.82
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.9,
+        "health": 1,
+        "components": [
+          {
+            "id": "keys",
+            "type": "fracture",
+            "threshold": 3.9
+          }
+        ],
+        "fracturePieces": 8,
+        "soundBank": "materials.plastic.break"
+      },
+      "tags": [
+        "keyboard",
+        "device",
+        "keys",
+        "breakable"
+      ]
+    },
+    "wde_133": {
+      "extends": "rubber-ball",
+      "name": "Chaves e chaveiro",
+      "category": "key",
+      "material": "metal",
+      "physics": {
+        "mass": 0.06,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "precision",
+        "assistRadiusM": 0.1,
+        "throwScale": 0.68
+      },
+      "tags": [
+        "keys",
+        "keyring",
+        "metal",
+        "tiny",
+        "lock"
+      ]
+    },
+    "wde_134": {
+      "extends": "rubber-ball",
+      "name": "Lápis com borracha",
+      "category": "writing",
+      "material": "wood",
+      "physics": {
+        "mass": 0.008,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "precision",
+        "assistRadiusM": 0.105,
+        "throwScale": 0.58
+      },
+      "tags": [
+        "pencil",
+        "writing",
+        "wood",
+        "tiny"
+      ]
+    },
+    "wde_135": {
+      "extends": "book",
+      "name": "Maconha",
+      "category": "consumable",
+      "material": "paper",
+      "physics": {
+        "mass": 0.01,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "assistRadiusM": 0.09,
+        "throwScale": 0.55
+      },
+      "tags": [
+        "bag",
+        "paper",
+        "consumable"
+      ]
+    },
+    "wde_136": {
+      "extends": "book",
+      "name": "LSD",
+      "category": "consumable",
+      "material": "paper",
+      "physics": {
+        "mass": 0.001,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "assistRadiusM": 0.09,
+        "throwScale": 0.55
+      },
+      "tags": [
+        "blotter",
+        "paper",
+        "consumable",
+        "tiny"
+      ]
+    },
+    "wde_137": {
+      "extends": "book",
+      "name": "Álcool",
+      "category": "bottle",
+      "material": "glass",
+      "physics": {
+        "mass": 0.23,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "assistRadiusM": 0.09,
+        "throwScale": 0.9
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3.2,
+        "health": 1,
+        "components": [
+          {
+            "id": "body",
+            "type": "fracture",
+            "threshold": 3.2
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.12,
+        "fillL": 0.1,
+        "liquid": "alcohol",
+        "drinkable": false,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true
+      },
+      "tags": [
+        "bottle",
+        "glass",
+        "liquid-container",
+        "breakable"
+      ]
+    },
+    "wde_138": {
+      "extends": "book",
+      "name": "DMT",
+      "category": "consumable",
+      "material": "paper",
+      "physics": {
+        "mass": 0.002,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "assistRadiusM": 0.09,
+        "throwScale": 0.55
+      },
+      "tags": [
+        "vial",
+        "paper",
+        "consumable",
+        "tiny"
+      ]
+    },
+    "wde_139": {
+      "extends": "drawer-front",
+      "name": "Gaveta do armário",
+      "joint": {
+        "type": "slider",
+        "role": "drawer",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limitsM": [
+          0,
+          0.33
+        ],
+        "travelM": 0.33,
+        "latch": "friction",
+        "handleId": "wde_139",
+        "linkedId": "wde_185",
+        "damping": 0.35
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "drawer",
+        "wardrobe",
+        "storage",
+        "mechanical"
+      ]
+    },
+    "wde_140": {
+      "extends": "folded-cloth",
+      "name": "Camiseta de algodão",
+      "physics": {
+        "mass": 0.039,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "folded"
+      ]
+    },
+    "wde_141": {
+      "extends": "soft-border",
+      "name": "Borda esquerda"
+    },
+    "wde_142": {
+      "extends": "soft-border",
+      "name": "Borda direita"
+    },
+    "wde_143": {
+      "extends": "folded-cloth",
+      "name": "Jaqueta com zíper",
+      "physics": {
+        "mass": 0.039,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "folded"
+      ]
+    },
+    "wde_144": {
+      "extends": "soft-border",
+      "name": "Borda esquerda"
+    },
+    "wde_145": {
+      "extends": "soft-border",
+      "name": "Borda direita"
+    },
+    "wde_146": {
+      "extends": "folded-cloth",
+      "name": "Paletó com lapelas",
+      "physics": {
+        "mass": 0.039,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "tags": [
+        "soft",
+        "fabric",
+        "clothing",
+        "folded"
+      ]
+    },
+    "wde_147": {
+      "extends": "soft-border",
+      "name": "Borda esquerda"
+    },
+    "wde_148": {
+      "extends": "soft-border",
+      "name": "Borda direita"
+    },
+    "wde_149": {
+      "extends": "drawer-front",
+      "name": "Gaveta do armário",
+      "joint": {
+        "type": "slider",
+        "role": "drawer",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limitsM": [
+          0,
+          0.33
+        ],
+        "travelM": 0.33,
+        "latch": "friction",
+        "handleId": "wde_149",
+        "linkedId": "wde_186",
+        "damping": 0.35
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "drawer",
+        "wardrobe",
+        "storage",
+        "mechanical"
+      ]
+    },
+    "wde_150": {
+      "extends": "rubber-ball",
+      "name": "Sapo de mola",
+      "category": "toy",
+      "material": "metal",
+      "physics": {
+        "mass": 0.055,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "assistRadiusM": 0.1,
+        "throwScale": 0.74
+      },
+      "haptic": {
+        "impact": 0.48,
+        "frequencyHz": 140
+      },
+      "tags": [
+        "frog",
+        "spring",
+        "metal",
+        "toy"
+      ]
+    },
+    "wde_57": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_58": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_59": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_60": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_61": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_62": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_63": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_64": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_65": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_66": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_67": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_68": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_69": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_70": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_71": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_72": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_73": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_74": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_75": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "wde_76": {
+      "extends": "rubber-ball",
+      "name": "Bolinha de borracha"
+    },
+    "bedside-clock": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-nightstand.js",
+        "builder": "buildNightstandAccessories"
+      },
+      "name": "Despertador",
+      "scene": "bedroom",
+      "category": "device",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.31,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "assistRadiusM": 0.1,
+        "throwScale": 0.82
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 4.5,
+        "health": 1,
+        "components": [
+          {
+            "id": "housing",
+            "type": "crack",
+            "threshold": 4.5
+          }
+        ],
+        "fracturePieces": 3,
+        "soundBank": "materials.plastic.break"
+      },
+      "tags": [
+        "clock",
+        "device",
+        "buttons",
+        "bedside"
+      ]
+    },
+    "Luminária de lava": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-props.js",
+        "builder": "addBedroomProps"
+      },
+      "name": "Luminária de lava",
+      "scene": "bedroom",
+      "category": "lamp",
+      "material": "glass",
+      "physics": {
+        "mass": 0.55,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.78
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.8,
+        "health": 1,
+        "components": [
+          {
+            "id": "glass",
+            "type": "fracture",
+            "threshold": 2.8
+          }
+        ],
+        "fracturePieces": 5,
+        "soundBank": "materials.glass.break"
+      },
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.35,
+        "fillL": 0.28,
+        "liquid": "lava",
+        "drinkable": false,
+        "pourable": false,
+        "surface": "gravity",
+        "slosh": true
+      },
+      "tags": [
+        "lamp",
+        "glass",
+        "liquid-container",
+        "breakable",
+        "desk"
+      ]
+    },
+    "Notebook dobrável": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-props.js",
+        "builder": "addBedroomProps"
+      },
+      "name": "Notebook dobrável",
+      "scene": "bedroom",
+      "category": "laptop",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.78,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 2,
+        "assistRadiusM": 0.13,
+        "throwScale": 0.96
+      },
+      "joint": {
+        "type": "hinge",
+        "role": "laptop-lid",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "limitsDeg": [
+          0,
+          135
+        ],
+        "travelM": null,
+        "latch": "friction",
+        "handleId": "laptop-lid",
+        "linkedId": "Notebook dobrável",
+        "damping": 0.3,
+        "breakTorqueNm": 12
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 4.2,
+        "health": 1,
+        "components": [
+          {
+            "id": "screen",
+            "type": "crack",
+            "threshold": 2.8
+          },
+          {
+            "id": "hinge",
+            "type": "detach",
+            "threshold": 3.4
+          },
+          {
+            "id": "casing",
+            "type": "crack",
+            "threshold": 3.8
+          },
+          {
+            "id": "keyboard",
+            "type": "fracture",
+            "threshold": 4.2
+          }
+        ],
+        "fracturePieces": 6,
+        "soundBank": "materials.plastic.break"
+      },
+      "tags": [
+        "laptop",
+        "device",
+        "hinge",
+        "breakable",
+        "desk"
+      ]
+    },
+    "wardrobe-box-plum": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-props.js",
+        "builder": "addBedroomProps"
+      },
+      "name": "Caixa de armazenamento",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "physics": {
+        "mass": 0.35,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.82
+      },
+      "container": {
+        "enabled": true,
+        "kind": "box",
+        "capacity": 4,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "box",
+        "storage",
+        "wardrobe",
+        "container"
+      ]
+    },
+    "wardrobe-box-rose": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-props.js",
+        "builder": "addBedroomProps"
+      },
+      "name": "Caixa de armazenamento",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "physics": {
+        "mass": 0.35,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0.82
+      },
+      "container": {
+        "enabled": true,
+        "kind": "box",
+        "capacity": 4,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "box",
+        "storage",
+        "wardrobe",
+        "container"
+      ]
+    },
+    "laundry-basket": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-props.js",
+        "builder": "addBedroomProps"
+      },
+      "name": "Cesto de roupa",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "physics": {
+        "mass": 0.68,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.12,
+        "throwScale": 0.88
+      },
+      "container": {
+        "enabled": true,
+        "kind": "basket",
+        "capacity": 8,
+        "supportSurface": true,
+        "open": true,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "basket",
+        "laundry",
+        "container",
+        "hollow"
+      ]
+    },
+    "desk-headphones": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-props.js",
+        "builder": "addBedroomProps"
+      },
+      "name": "Fones de ouvido",
+      "scene": "bedroom",
+      "category": "device",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.21,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "assistRadiusM": 0.1,
+        "throwScale": 0.84
+      },
+      "tags": [
+        "headphones",
+        "device",
+        "audio",
+        "desk"
+      ]
+    },
+    "desk-water-bottle": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-props.js",
+        "builder": "addBedroomProps"
+      },
+      "name": "Garrafa térmica",
+      "scene": "bedroom",
+      "category": "bottle",
+      "material": "plastic",
+      "physics": {
+        "mass": 0.29,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "power",
+        "assistRadiusM": 0.1,
+        "throwScale": 0.9
+      },
+      "liquid": {
+        "enabled": true,
+        "capacityL": 0.5,
+        "fillL": 0.45,
+        "liquid": "water",
+        "drinkable": true,
+        "pourable": true,
+        "surface": "gravity",
+        "slosh": true
+      },
+      "tags": [
+        "bottle",
+        "thermos",
+        "liquid-container",
+        "desk",
+        "drinkable"
+      ]
+    },
+    "desk-chair": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-furniture.js",
+        "builder": "extractFurniture"
+      },
+      "name": "Cadeira",
+      "scene": "bedroom",
+      "category": "furniture",
+      "material": "wood",
+      "physics": {
+        "mass": 8,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 2,
+        "assistRadiusM": 0.16,
+        "throwScale": 1.15,
+        "maxForceN": 650,
+        "maxTorqueNm": 90
+      },
+      "haptic": {
+        "touch": 0.18,
+        "impact": 0.72,
+        "resistance": 0.85,
+        "frequencyHz": 58
+      },
+      "tags": [
+        "chair",
+        "furniture",
+        "heavy",
+        "two-hand"
+      ]
+    },
+    "desk-monitor": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-furniture.js",
+        "builder": "extractFurniture"
+      },
+      "name": "Monitor",
+      "scene": "bedroom",
+      "category": "device",
+      "material": "metal",
+      "physics": {
+        "mass": 4.5,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "support",
+        "hands": 2,
+        "assistRadiusM": 0.16,
+        "throwScale": 1.05,
+        "maxForceN": 460,
+        "maxTorqueNm": 58
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 5.2,
+        "health": 1,
+        "components": [
+          {
+            "id": "screen",
+            "type": "crack",
+            "threshold": 3.6
+          },
+          {
+            "id": "housing",
+            "type": "crack",
+            "threshold": 5.2
+          }
+        ],
+        "fracturePieces": 5,
+        "soundBank": "materials.glass.break"
+      },
+      "haptic": {
+        "touch": 0.14,
+        "impact": 0.62,
+        "resistance": 0.7,
+        "frequencyHz": 96
+      },
+      "tags": [
+        "monitor",
+        "device",
+        "screen",
+        "heavy",
+        "two-hand",
+        "breakable",
+        "desk"
+      ]
+    },
+    "shelf-plant": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-style.js",
+        "builder": "addBedAndShelf"
+      },
+      "name": "Vaso de planta",
+      "scene": "bedroom",
+      "category": "plant",
+      "material": "ceramic",
+      "physics": {
+        "mass": 0.37,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "assistRadiusM": 0.11,
+        "throwScale": 0.84
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 3,
+        "health": 1,
+        "components": [
+          {
+            "id": "pot",
+            "type": "fracture",
+            "threshold": 3
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.ceramic.break"
+      },
+      "tags": [
+        "plant",
+        "pot",
+        "ceramic",
+        "breakable",
+        "shelf"
+      ]
+    },
+    "wardrobe": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "name": "Armário",
+      "scene": "bedroom",
+      "category": "furniture",
+      "material": "wood",
+      "physics": {
+        "mass": 45,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "container": {
+        "enabled": true,
+        "kind": "cabinet",
+        "capacity": 12,
+        "supportSurface": true,
+        "open": false,
+        "contents": [
+          "wardrobe-box-plum",
+          "wardrobe-box-rose",
+          "wde_140",
+          "wde_143",
+          "wde_146"
+        ],
+        "hollow": true
+      },
+      "tags": [
+        "wardrobe",
+        "furniture",
+        "container",
+        "storage",
+        "static"
+      ]
+    },
+    "wardrobe-door-left": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "name": "Porta esquerda do armário",
+      "scene": "bedroom",
+      "category": "mechanism",
+      "material": "wood",
+      "physics": {
+        "mass": 2.4,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "hinge",
+        "role": "wardrobe-door",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limitsDeg": [
+          -95,
+          0
+        ],
+        "travelM": null,
+        "latch": "friction",
+        "handleId": "wardrobe-door-left",
+        "linkedId": "wardrobe",
+        "damping": 0.22,
+        "breakTorqueNm": 28
+      },
+      "tags": [
+        "wardrobe",
+        "door",
+        "hinge",
+        "mechanical"
+      ]
+    },
+    "wardrobe-door-right": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "name": "Porta direita do armário",
+      "scene": "bedroom",
+      "category": "mechanism",
+      "material": "wood",
+      "physics": {
+        "mass": 2.4,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "hinge",
+        "role": "wardrobe-door",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limitsDeg": [
+          0,
+          95
+        ],
+        "travelM": null,
+        "latch": "friction",
+        "handleId": "wardrobe-door-right",
+        "linkedId": "wardrobe",
+        "damping": 0.22,
+        "breakTorqueNm": 28
+      },
+      "tags": [
+        "wardrobe",
+        "door",
+        "hinge",
+        "mechanical"
+      ]
+    },
+    "wardrobe-drawer": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-wardrobe.js",
+        "builder": "createWardrobe"
+      },
+      "name": "Gaveta de base do armário",
+      "scene": "bedroom",
+      "category": "mechanism",
+      "material": "wood",
+      "physics": {
+        "mass": 1.6,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "handle",
+        "hands": 1,
+        "assistRadiusM": 0.1,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "slider",
+        "role": "drawer",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limitsM": [
+          0,
+          0.46
+        ],
+        "travelM": 0.46,
+        "latch": "friction",
+        "handleId": "wardrobe-drawer",
+        "linkedId": "wardrobe",
+        "damping": 0.32
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true
+      },
+      "tags": [
+        "wardrobe",
+        "drawer",
+        "slider",
+        "container",
+        "mechanical"
+      ]
+    },
+    "wde_187": {
+      "source": {
+        "kind": "scene",
+        "id": "wde_187"
+      },
+      "name": "Porta do quarto",
+      "scene": "bedroom",
+      "category": "mechanism",
+      "material": "wood",
+      "physics": {
+        "mass": 18,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "hinge",
+        "role": "door",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limitsDeg": [
+          -105,
+          5
+        ],
+        "travelM": null,
+        "latch": "knob",
+        "handleId": "wde_36",
+        "linkedId": "wde_36",
+        "damping": 0.2,
+        "breakTorqueNm": 45
+      },
+      "tags": [
+        "door",
+        "hinge",
+        "room",
+        "mechanical",
+        "static"
+      ]
+    },
+    "wde_32": {
+      "source": {
+        "kind": "scene",
+        "id": "wde_32"
+      },
+      "name": "Espelho",
+      "scene": "bedroom",
+      "category": "fixture",
+      "material": "glass",
+      "physics": {
+        "mass": 6,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.4,
+        "health": 1,
+        "components": [
+          {
+            "id": "glass",
+            "type": "fracture",
+            "threshold": 2.4
+          }
+        ],
+        "fracturePieces": 8,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "mirror",
+        "glass",
+        "fixture",
+        "breakable",
+        "static"
+      ]
+    },
+    "wde_34": {
+      "source": {
+        "kind": "scene",
+        "id": "wde_34"
+      },
+      "name": "Cortina esquerda",
+      "scene": "bedroom",
+      "category": "soft",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.9,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.11,
+        "throwScale": 0.55
+      },
+      "joint": {
+        "type": "slider",
+        "role": "curtain",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "limitsM": [
+          -1.05,
+          0
+        ],
+        "travelM": 1.05,
+        "latch": "friction",
+        "handleId": "wde_34",
+        "linkedId": null,
+        "damping": 0.4
+      },
+      "haptic": {
+        "touch": 0.06,
+        "impact": 0.12,
+        "resistance": 0.16,
+        "frequencyHz": 42
+      },
+      "tags": [
+        "curtain",
+        "cloth",
+        "window",
+        "soft",
+        "slider"
+      ]
+    },
+    "wde_35": {
+      "source": {
+        "kind": "scene",
+        "id": "wde_35"
+      },
+      "name": "Cortina direita",
+      "scene": "bedroom",
+      "category": "soft",
+      "material": "cloth",
+      "physics": {
+        "mass": 0.9,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "wrap",
+        "hands": 1,
+        "assistRadiusM": 0.11,
+        "throwScale": 0.55
+      },
+      "joint": {
+        "type": "slider",
+        "role": "curtain",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "limitsM": [
+          0,
+          1.05
+        ],
+        "travelM": 1.05,
+        "latch": "friction",
+        "handleId": "wde_35",
+        "linkedId": null,
+        "damping": 0.4
+      },
+      "haptic": {
+        "touch": 0.06,
+        "impact": 0.12,
+        "resistance": 0.16,
+        "frequencyHz": 42
+      },
+      "tags": [
+        "curtain",
+        "cloth",
+        "window",
+        "soft",
+        "slider"
+      ]
+    },
+    "picture-1": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-upgrade.js",
+        "builder": "upgradeBedroom"
+      },
+      "name": "Quadro do rio",
+      "scene": "bedroom",
+      "category": "fixture",
+      "material": "glass",
+      "physics": {
+        "mass": 1.1,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.12,
+        "throwScale": 0.84
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.6,
+        "health": 1,
+        "components": [
+          {
+            "id": "glass",
+            "type": "fracture",
+            "threshold": 2.6
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "picture",
+        "frame",
+        "glass",
+        "wall",
+        "breakable"
+      ]
+    },
+    "picture-2": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-upgrade.js",
+        "builder": "upgradeBedroom"
+      },
+      "name": "Quadro da costa",
+      "scene": "bedroom",
+      "category": "fixture",
+      "material": "glass",
+      "physics": {
+        "mass": 1.1,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.12,
+        "throwScale": 0.84
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.6,
+        "health": 1,
+        "components": [
+          {
+            "id": "glass",
+            "type": "fracture",
+            "threshold": 2.6
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "picture",
+        "frame",
+        "glass",
+        "wall",
+        "breakable"
+      ]
+    },
+    "picture-3": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-upgrade.js",
+        "builder": "upgradeBedroom"
+      },
+      "name": "Quadro do gato",
+      "scene": "bedroom",
+      "category": "fixture",
+      "material": "glass",
+      "physics": {
+        "mass": 1.1,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "flat_edge",
+        "hands": 1,
+        "assistRadiusM": 0.12,
+        "throwScale": 0.84
+      },
+      "damage": {
+        "enabled": true,
+        "breakSpeed": 2.6,
+        "health": 1,
+        "components": [
+          {
+            "id": "glass",
+            "type": "fracture",
+            "threshold": 2.6
+          }
+        ],
+        "fracturePieces": 4,
+        "soundBank": "materials.glass.break"
+      },
+      "tags": [
+        "picture",
+        "frame",
+        "glass",
+        "wall",
+        "breakable"
+      ]
+    },
+    "ceiling-fan": {
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-upgrade.js",
+        "builder": "upgradeBedroom"
+      },
+      "name": "Ventilador de teto",
+      "scene": "bedroom",
+      "category": "fixture",
+      "material": "metal",
+      "physics": {
+        "mass": 2.2,
+        "dynamic": false,
+        "kinematic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "joint": {
+        "type": "rotor",
+        "role": "fan-blades",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limitsDeg": [
+          0,
+          360
+        ],
+        "travelM": null,
+        "latch": "friction",
+        "handleId": "fan-rotor",
+        "linkedId": null,
+        "damping": 0.15
+      },
+      "tags": [
+        "fan",
+        "ceiling",
+        "fixture",
+        "rotor",
+        "static"
+      ]
+    },
+    "shelf-book-1": {
+      "extends": "book",
+      "name": "Livro da prateleira",
+      "physics": {
+        "mass": 0.14,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-style.js",
+        "builder": "addBedAndShelf"
+      },
+      "tags": [
+        "book",
+        "paper",
+        "shelf",
+        "readable"
+      ]
+    },
+    "shelf-book-2": {
+      "extends": "book",
+      "name": "Livro da prateleira",
+      "physics": {
+        "mass": 0.165,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-style.js",
+        "builder": "addBedAndShelf"
+      },
+      "tags": [
+        "book",
+        "paper",
+        "shelf",
+        "readable"
+      ]
+    },
+    "shelf-book-3": {
+      "extends": "book",
+      "name": "Livro da prateleira",
+      "physics": {
+        "mass": 0.19,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-style.js",
+        "builder": "addBedAndShelf"
+      },
+      "tags": [
+        "book",
+        "paper",
+        "shelf",
+        "readable"
+      ]
+    },
+    "shelf-book-4": {
+      "extends": "book",
+      "name": "Livro da prateleira",
+      "physics": {
+        "mass": 0.215,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-style.js",
+        "builder": "addBedAndShelf"
+      },
+      "tags": [
+        "book",
+        "paper",
+        "shelf",
+        "readable"
+      ]
+    },
+    "shelf-book-5": {
+      "extends": "book",
+      "name": "Livro da prateleira",
+      "physics": {
+        "mass": 0.24,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "source": {
+        "kind": "code",
+        "file": "src/bedroom-style.js",
+        "builder": "addBedAndShelf"
+      },
+      "tags": [
+        "book",
+        "paper",
+        "shelf",
+        "readable"
+      ]
+    },
+    "wde_181": {
+      "name": "Caixa interna da gaveta",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "source": {
+        "kind": "scene",
+        "id": "wde_181"
+      },
+      "physics": {
+        "mass": 1.1,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true,
+        "linkedFront": "wde_46"
+      },
+      "tags": [
+        "drawer",
+        "tray",
+        "storage",
+        "container",
+        "internal"
+      ]
+    },
+    "wde_182": {
+      "name": "Caixa interna da gaveta",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "source": {
+        "kind": "scene",
+        "id": "wde_182"
+      },
+      "physics": {
+        "mass": 1.1,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true,
+        "linkedFront": "wde_52"
+      },
+      "tags": [
+        "drawer",
+        "tray",
+        "storage",
+        "container",
+        "internal"
+      ]
+    },
+    "wde_183": {
+      "name": "Caixa interna da gaveta",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "source": {
+        "kind": "scene",
+        "id": "wde_183"
+      },
+      "physics": {
+        "mass": 1.1,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true,
+        "linkedFront": "wde_54"
+      },
+      "tags": [
+        "drawer",
+        "tray",
+        "storage",
+        "container",
+        "internal"
+      ]
+    },
+    "wde_184": {
+      "name": "Caixa interna da gaveta",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "source": {
+        "kind": "scene",
+        "id": "wde_184"
+      },
+      "physics": {
+        "mass": 1.1,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true,
+        "linkedFront": "wde_56"
+      },
+      "tags": [
+        "drawer",
+        "tray",
+        "storage",
+        "container",
+        "internal"
+      ]
+    },
+    "wde_185": {
+      "name": "Caixa interna da gaveta",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "source": {
+        "kind": "scene",
+        "id": "wde_185"
+      },
+      "physics": {
+        "mass": 1.1,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true,
+        "linkedFront": "wde_139"
+      },
+      "tags": [
+        "drawer",
+        "tray",
+        "storage",
+        "container",
+        "internal"
+      ]
+    },
+    "wde_186": {
+      "name": "Caixa interna da gaveta",
+      "scene": "bedroom",
+      "category": "container",
+      "material": "wood",
+      "source": {
+        "kind": "scene",
+        "id": "wde_186"
+      },
+      "physics": {
+        "mass": 1.1,
+        "dynamic": true,
+        "collider": "compound"
+      },
+      "grab": {
+        "enabled": false,
+        "gripType": "none",
+        "hands": 1,
+        "assistRadiusM": 0,
+        "throwScale": 0
+      },
+      "container": {
+        "enabled": true,
+        "kind": "drawer",
+        "capacity": 6,
+        "supportSurface": true,
+        "open": false,
+        "contents": [],
+        "hollow": true,
+        "linkedFront": "wde_149"
+      },
+      "tags": [
+        "drawer",
+        "tray",
+        "storage",
+        "container",
+        "internal"
+      ]
+    },
+    "candy-pacoca": {
+      "extends": "candy",
+      "name": "Paçoca",
+      "tags": [
+        "candy",
+        "food",
+        "tiny",
+        "consumable",
+        "starts-hidden",
+        "pacoca"
+      ]
+    },
+    "candy-tamarindo": {
+      "extends": "candy",
+      "name": "Bala de tamarindo",
+      "tags": [
+        "candy",
+        "food",
+        "tiny",
+        "consumable",
+        "starts-hidden",
+        "tamarindo"
+      ]
+    },
+    "candy-morango": {
+      "extends": "candy",
+      "name": "Pirulito de morango",
+      "tags": [
+        "candy",
+        "food",
+        "tiny",
+        "consumable",
+        "starts-hidden",
+        "morango"
+      ]
+    },
+    "candy-hortela": {
+      "extends": "candy",
+      "name": "Bala de hortelã",
+      "tags": [
+        "candy",
+        "food",
+        "tiny",
+        "consumable",
+        "starts-hidden",
+        "hortela"
+      ]
+    }
+  }
+}
