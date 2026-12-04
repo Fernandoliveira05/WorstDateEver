@@ -1,5 +1,7 @@
 import { createAvatarHand } from './avatar-hands.js';
 import { fitCharacter } from './bedroom-scenery.js';
+import { mergeCharacterSkins } from './date/character-merge.mjs';
+import { shareSkeletons } from './date/skeleton-share.mjs';
 
 export function createAvatar(THREE, root, load) {
   const avatar = new THREE.Group();
@@ -37,6 +39,13 @@ export function createAvatar(THREE, root, load) {
           object.layers.set(26);
           if (object.isBone) bones[object.name.replace(/([LR])$/, '.$1').replace(/\.\./g, '.')] = object;
         });
+        // The avatar body is a distant figure in the mirror, not a face-rigged
+        // date character: share the skeleton and merge its 12 flat-colour
+        // skinned pieces into one draw call (character-merge.mjs). The hands are
+        // still carved out of the merged geometry by createAvatarHand below.
+        shareSkeletons(model);
+        const mergedAvatar = mergeCharacterSkins(THREE, model, { name: `${key} merged` }).mesh;
+        mergedAvatar?.layers.set(26);
         const mixer = new THREE.AnimationMixer(model);
         const walk = animations.find(clip => /\|Walk$/.test(clip.name));
         const idle = animations.find(clip => /\|Idle$/.test(clip.name));
