@@ -17,6 +17,10 @@ export const installPageApi = String.raw`
   const CV = firstBody.position.constructor;
   const CQ = firstBody.quaternion.constructor;
   const camera = scene.camera;
+  const cameraEl = document.getElementById('camera');
+  cameraEl.setAttribute('look-controls', 'enabled', false);
+  cameraEl.setAttribute('wasd-controls', 'enabled', false);
+  bedroom.menu.close();
   const log = [];
   const consoleErrors = [];
   const watched = ['grab', 'release', 'throw', 'impact', 'strain', 'drop', 'catch',
@@ -299,12 +303,36 @@ export const installPageApi = String.raw`
       const hand = physics.physicalHands.get(id);
       return hand?.sample?.linear ? new THREE.Vector3().copy(hand.sample.linear) : null;
     },
-    /** Camera pose for the evidence screenshot. */
-    view(position, target) {
-      camera.position.set(position.x, position.y, position.z);
-      camera.lookAt(target.x, target.y, target.z);
+    frames: [],
+    /** Pose the rendered hands and capture this checkpoint from a world-space eye. */
+    capture(eye, target, { hands = [], mouseProp, mouseZone } = {}) {
+      camera.position.copy(camera.parent.worldToLocal(eye.clone()));
+      camera.lookAt(target);
       camera.updateMatrixWorld(true);
-      return camera.position.toArray();
+      const poses = {};
+      for (const id of hands) {
+        const physical = qa.physicalHand(id);
+        if (!physical) continue;
+        poses[id] = physics.handOnObject(id, {
+          position: new THREE.Vector3().copy(physical.body.position),
+          orientation: new THREE.Quaternion().copy(physical.body.quaternion),
+          squeeze: physics.hand.has(id) ? 1 : 0
+        });
+      }
+      if (mouseProp && qa.hold('mouse')) {
+        // The mouse has no wrist sample. Illustrate the hold at an authored
+        // zone without adding a collider or changing the measured simulation.
+        const grip = qa.gripPose(mouseProp, 'right', { zoneId: mouseZone });
+        if (grip) poses.right = { position: grip.wrist, orientation: grip.orientation,
+          heldBody: mouseProp.body, preset: grip.zone.finger_pose, squeeze: 1 };
+      }
+      bedroom.avatar.tick(camera, poses, 0, true);
+      bedroom.root.updateWorldMatrix(true, true);
+      bedroom.containerHiding.update();
+      bedroom.propBatches?.update();
+      // Render synchronously before advancing physics past this checkpoint.
+      scene.renderer.render(scene.object3D, camera);
+      qa.frames.push(scene.renderer.domElement.toDataURL('image/png').split(',')[1]);
     },
     /** Distance from a point to the nearest static box surface (negative inside). */
     wallDistance(point, wall) {

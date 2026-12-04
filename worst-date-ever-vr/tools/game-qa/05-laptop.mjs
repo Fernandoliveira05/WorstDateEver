@@ -3,7 +3,7 @@
 //
 // Verify it rests on the main desk (support gap < 1 cm), starts closed, opens
 // its lid when the top/front edge is grabbed and lifted, and breaks on a hard
-// impact with fragments while neighbouring props stay calm (no chain reaction).
+// desk impact with visible fragments and no secondary breaks.
 
 import { runScenario } from './lib/harness.mjs';
 import { installPageApi } from './lib/page-api.mjs';
@@ -57,43 +57,63 @@ await runScenario('5-laptop', async ({ evaluate, screenshot }) => {
     }
     result.detail.lid = { openedDeg: +maxAngle.toFixed(1), stillHeld: Boolean(q.hold('right')) };
     result.checks.lidOpensByGrab = maxAngle > 45;
+    const desktop = q.bodyPose(base).p;
+    const eye = desktop.clone().add(q.v3(-.27, .39, -.46));
+    q.capture(eye, desktop.clone().add(q.v3(0, .11, 0)), { hands: ['right'] });
     q.releaseHand('right', false, 'cancel');
     q.tick(10);
 
-    // --- Hard impact: drop the whole laptop on the open floor ---
+    // --- Hard impact: drive the laptop down onto the same desk ---
     q.clearLog();
     const from = new THREE.Vector3(base.body.position.x, base.body.position.y, base.body.position.z);
-    const target = new THREE.Vector3(-.20, 1.55, .40);
-    const delta = target.clone().sub(from);
-    q.place(base, target);
-    q.place(lid, new THREE.Vector3(lid.body.position.x, lid.body.position.y, lid.body.position.z).add(delta));
-    for (const body of [base.body, lid.body]) { body.velocity.set(0, -4, 0); body.angularVelocity.setZero(); body.wakeUp(); }
-    let broke = null;
+    // Clear the landing patch at the left end of the desk. The monitor
+    // and the other desk props remain in place.
+    const clear = ['wde_106', 'wde_131', 'plate-biscuit-1', 'plate-biscuit-2', 'plate-biscuit-3'];
+    for (const [index, id] of clear.entries()) q.place(q.prop(id), q.v3(1.8, .15, 1.8 - index * .2));
+    const landing = q.v3(1.81, .92, 2.79);
+    const target = landing.clone().add(q.v3(0, .18, 0));
+    const tip = new THREE.Quaternion().setFromAxisAngle(q.v3(1, 0, 0), 2.1);
+    const lidPose = q.bodyPose(lid);
+    q.place(base, target, tip.clone().multiply(q.bodyPose(base).q));
+    q.place(lid, lidPose.p.sub(from).applyQuaternion(tip).add(target), tip.clone().multiply(lidPose.q));
+    for (const body of [base.body, lid.body]) { body.velocity.set(0, -2.75, 0); body.angularVelocity.setZero(); body.wakeUp(); }
+    const laptopIds = new Set([base.def.id, lid.def.id]);
+    const debris = () => q.physics.fragments.filter(part => /^(glass-shard|keyboard-(case|key)-fragment)$/.test(part.body.userData.profileId));
+    let fragmentFrame = null, captured = false, debrisPeakSpeed = 0;
     for (let i = 0; i < 160; i++) {
       q.tick(1);
-      const breakEvent = q.events('break')[0];
-      if (breakEvent && broke === null) broke = breakEvent;
-      if (q.fragmentCount() > 0 && i > 60) break;
+      const pieces = debris();
+      debrisPeakSpeed = Math.max(debrisPeakSpeed, ...pieces.map(part => part.body.velocity.length()));
+      if (fragmentFrame === null && pieces.length) fragmentFrame = i;
+      if (fragmentFrame !== null && i === fragmentFrame + 6) {
+        const broken = q.bodyPose(base).p;
+        q.capture(landing.clone().add(q.v3(-.16, .34, -.38)), broken.clone().lerp(landing, .42));
+        captured = true;
+      }
+      if (i > 60 && captured) break;
     }
-    const others = new Set(['Notebook dobrável', 'laptop-lid']);
-    const otherSpeed = q.maxSpeed(others);
+    const breaks = q.events('break');
+    const broke = breaks.find(event => laptopIds.has(event.objectId));
+    const collateral = breaks.filter(event => !laptopIds.has(event.objectId));
+    const otherSpeed = q.maxSpeed(laptopIds);
     result.detail.impact = {
-      breakEvent: broke ? { objectId: broke.objectId, impact: broke.impact } : null,
-      fragments: q.fragmentCount(),
-      fragmentMaxSpeed: +q.fragmentMaxSpeed().toFixed(2),
-      otherMaxSpeed: +otherSpeed.speed.toFixed(3),
+      brokenComponents: [...new Set(breaks.filter(event => laptopIds.has(event.objectId)).map(event => event.component))],
+      fragments: debris().length,
+      fragmentPeakSpeed: +debrisPeakSpeed.toFixed(2),
+      collateralBreaks: collateral.map(event => event.objectId),
+      otherResidualSpeed: +otherSpeed.speed.toFixed(3),
       otherBody: otherSpeed.id
     };
-    result.checks.breaksOnHardImpact = Boolean(broke) || q.fragmentCount() > 0;
-    result.checks.fragmentsSpawn = q.fragmentCount() > 0;
-    result.checks.noChainReaction = otherSpeed.speed < 1;
+    result.checks.breaksOnHardImpact = Boolean(broke);
+    result.checks.fragmentsSpawn = debris().length > 0;
+    result.checks.capturedFracture = captured;
+    result.checks.noChainReaction = collateral.length === 0 && otherSpeed.speed < 1;
 
-    q.view(new THREE.Vector3(1.8, 1.55, 1.45), new THREE.Vector3(-.2, .65, .4));
     const failed = Object.entries(result.checks).filter(([, ok]) => !ok).map(([name]) => name);
     result.pass = failed.length === 0;
     result.failedChecks = failed;
     return JSON.parse(JSON.stringify(result));
   })()`);
-  await screenshot('05-laptop');
+  if (result.checks.capturedFracture) await screenshot('05-laptop');
   return result;
 });

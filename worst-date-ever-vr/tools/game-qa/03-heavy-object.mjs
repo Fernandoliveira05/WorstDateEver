@@ -2,8 +2,8 @@
 // Scenario 3 - a heavy prop (4.5 kg monitor, above the 4 kg one-hand budget).
 //
 // One physical hand can lift it only for the ~2 s grace period, then it must
-// drop (without the hand still claiming the hold). Two hands hold it
-// indefinitely. Both runs keep the tracked hand poses alive every frame.
+// drop and release the hold. Two hands keep the chair past the same time
+// limit and lift it off the floor. Both runs refresh the hand poses every frame.
 
 import { runScenario } from './lib/harness.mjs';
 import { installPageApi } from './lib/page-api.mjs';
@@ -86,25 +86,43 @@ await runScenario('3-heavy-object', async ({ evaluate, screenshot }) => {
       q.tick(1);
       if (lostAt === null && (!q.hold('right') || !q.hold('left'))) lostAt = +(i / 72).toFixed(2);
     }
+    const liftFrom = q.bodyPose(chair).p.y;
+    const grips = ['left', 'right'].map(side => ({
+      side, wrist: q.hands[side].wrist.clone(), orientation: q.hands[side].orientation.clone()
+    }));
+    for (let i = 1; i <= 72; i++) {
+      const lift = .40 * Math.min(i / 50, 1);
+      for (const { side, wrist, orientation } of grips) {
+        q.moveHand(side, wrist.clone().add(q.v3(0, lift, 0)), orientation);
+      }
+      q.tick(1);
+    }
+    const liftM = q.bodyPose(chair).p.y - liftFrom;
     const twoDrops = q.events('drop');
     result.detail.twoHands = {
       lostAt,
       stillHeld: Boolean(q.hold('right') && q.hold('left')),
       dropEvents: twoDrops.length,
       seconds: +(260 / 72).toFixed(2),
-      endY: +q.bodyPose(chair).p.y.toFixed(3)
+      liftM: +liftM.toFixed(3)
     };
-    result.checks.twoHandsHoldIndefinitely = lostAt === null && Boolean(q.hold('right') && q.hold('left'));
+    result.checks.twoHandsHoldPastGracePeriod = lostAt === null && Boolean(q.hold('right') && q.hold('left'));
     result.checks.twoHandsNoDropEvents = twoDrops.length === 0;
 
+    result.checks.twoHandsLiftChair = liftM > .25 && Boolean(q.hold('left') && q.hold('right'));
+
+    const gripCenter = q.hands.left.contact.clone().lerp(q.hands.right.contact, .5);
+    const wristCenter = q.hands.left.wrist.clone().lerp(q.hands.right.wrist, .5);
+    const behind = wristCenter.sub(gripCenter).setY(0).normalize();
+    q.capture(gripCenter.clone().addScaledVector(behind, .90).add(q.v3(-.24, .23, 0)),
+      gripCenter.clone().add(q.v3(0, -.24, 0)), { hands: ['left', 'right'] });
     if (q.hold('right')) q.releaseHand('right', false, 'cancel');
     if (q.hold('left')) q.releaseHand('left', false, 'cancel');
-    q.view(new THREE.Vector3(1.9, 1.85, 1.95), new THREE.Vector3(.8, .8, 1.1));
     const failed = Object.entries(result.checks).filter(([, ok]) => !ok).map(([name]) => name);
     result.pass = failed.length === 0;
     result.failedChecks = failed;
     return JSON.parse(JSON.stringify(result));
   })()`);
-  await screenshot('03-heavy-object');
+  if (!result.error) await screenshot('03-heavy-object');
   return result;
 });

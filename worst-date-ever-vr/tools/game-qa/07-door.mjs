@@ -59,7 +59,12 @@ await runScenario('7-door', async ({ evaluate, screenshot }) => {
       q.tick(1);
       maxOpen = Math.max(maxOpen, q.physics.doorOpenFraction());
     }
+    const door = q.physics.doorMechanism;
+    const handlePosition = q.bodyPose(knob).p;
+    q.capture(q.v3(-1.23, 1.45, 2.33), pivot.clone().lerp(handlePosition, .65).setY(1.19),
+      { hands: ['right'] });
     result.detail.door = { openFraction: +maxOpen.toFixed(3),
+      angleDeg: +THREE.MathUtils.radToDeg(Math.abs(door.value)).toFixed(1),
       holding: Boolean(q.hold('right')) };
     result.checks.doorSwingsOpen = maxOpen > .4;
     q.releaseHand('right', false, 'cancel');
@@ -88,12 +93,11 @@ await runScenario('7-door', async ({ evaluate, screenshot }) => {
     result.checks.handStaysOutsideWall = maxX < wallFace - .01;
     result.checks.handSurvivesPush = Boolean(q.physicalHand('right'));
 
-    q.view(new THREE.Vector3(.4, 1.6, 2.1), new THREE.Vector3(-1.7, 1.1, 3.3));
     const failed = Object.entries(result.checks).filter(([, ok]) => !ok).map(([name]) => name);
     result.pass = failed.length === 0;
     result.failedChecks = failed;
     return JSON.parse(JSON.stringify(result));
   })()`);
-  await screenshot('07-door');
+  if (!result.error) await screenshot('07-door');
   return result;
 });

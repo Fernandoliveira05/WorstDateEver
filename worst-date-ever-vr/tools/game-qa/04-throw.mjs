@@ -24,7 +24,7 @@ await runScenario('4-throw', async ({ evaluate, screenshot }) => {
       q.tick(1);
     }
 
-    function throwProp(prop, zoneId, speed, { holdFrames = 0 } = {}) {
+    function throwProp(prop, zoneId, speed, { holdFrames = 0, captureFlight = false } = {}) {
       const grabbed = q.grabHand('right', prop, { zoneId });
       if (!grabbed.ok) return { error: grabbed.error };
       const hand = q.hands.right;
@@ -47,7 +47,14 @@ await runScenario('4-throw', async ({ evaluate, screenshot }) => {
       const releaseFrom = q.bodyPose(prop).p.clone();
       q.releaseHand('right', true);
       const released = q.bodyPose(prop).v.length();
-      for (let i = 0; i < 32; i++) q.tick(1);
+      for (let i = 0; i < 32; i++) {
+        q.tick(1);
+        if (captureFlight && i === 7) {
+          const airborne = q.bodyPose(prop).p;
+          q.capture(releaseFrom.clone().add(q.v3(-.24,.25,.30)),
+            airborne.clone().lerp(releaseFrom,.25), { hands: ['right'] });
+        }
+      }
       const end = q.bodyPose(prop).p;
       return {
         handSpeed: +handSpeed.toFixed(2),
@@ -61,7 +68,7 @@ await runScenario('4-throw', async ({ evaluate, screenshot }) => {
     const slow = throwProp(ball, 'sphere-2', 3);
     result.detail.slow = slow;
     stage(ball, new THREE.Vector3(.40, 1.30, .80));
-    const fast = throwProp(ball, 'sphere-2', 6);
+    const fast = throwProp(ball, 'sphere-2', 6, { captureFlight: true });
     result.detail.fast = fast;
 
     const chair = q.prop('desk-chair');
@@ -76,12 +83,11 @@ await runScenario('4-throw', async ({ evaluate, screenshot }) => {
     result.checks.lightFliesFasterThanHeavy = fast.releaseSpeed > heavy.releaseSpeed * 1.2;
     result.checks.lightFliesFurtherThanHeavy = fast.horizontalDistance > heavy.horizontalDistance + .2;
 
-    q.view(new THREE.Vector3(2.25, 1.7, 1.75), new THREE.Vector3(.2, 1.0, -.6));
     const failed = Object.entries(result.checks).filter(([, ok]) => !ok).map(([name]) => name);
     result.pass = failed.length === 0;
     result.failedChecks = failed;
     return JSON.parse(JSON.stringify(result));
   })()`);
-  await screenshot('04-throw');
+  if (!result.error) await screenshot('04-throw');
   return result;
 });

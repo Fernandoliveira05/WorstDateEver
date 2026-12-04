@@ -13,6 +13,7 @@
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { serveDist, launchChromium, openPage, sleep } from '../../perf/cdp-session.mjs';
 
 const ROOT = new URL('../../../', import.meta.url).pathname;
@@ -34,17 +35,6 @@ export function ensureDist() {
   return access(join(DIST, 'index.html')).catch(() => {
     throw new Error(`${DIST}/index.html is missing. Run \`npx vite build --outDir dist-qa\` first.`);
   });
-}
-
-async function waitFor(check, { timeout = 30000, interval = 150, label = 'condition' } = {}) {
-  const started = Date.now();
-  let last;
-  while (Date.now() - started < timeout) {
-    last = await check();
-    if (last) return last;
-    await sleep(interval);
-  }
-  throw new Error(`Timed out waiting for ${label}${last === undefined ? '' : ': ' + String(last)}`);
 }
 
 /**
@@ -71,6 +61,9 @@ export async function withGame(scenario, { wait = 150000, viewport = { width: 12
       const bedroom = component && component.bedroom;
       return Boolean(bedroom && bedroom.scenePhysics && bedroom.scenePhysics.props && bedroom.scenePhysics.props.size);
     })()`, wait, 'the bedroom controller');
+    await page.waitFor('document.querySelector("#loading")?.hidden && ' +
+      'document.querySelector("a-scene").components["wde-bedroom"].bedroom.avatar.object.children.length',
+      wait, 'the first frame and avatar');
     // Stop A-Frame's bedroom tick; scenarios step scenePhysics themselves.
     await page.evaluate(`(() => {
       const scene = document.querySelector('a-scene');
@@ -78,11 +71,24 @@ export async function withGame(scenario, { wait = 150000, viewport = { width: 12
       component.tick = function () {};
       return true;
     })()`);
-    await sleep(300);
     const screenshot = async name => {
+      const frames = await page.evaluate('window.__qa.frames.splice(0)');
+      if (!frames.length) throw new Error('No render checkpoint for ' + name);
+      const images = frames.map(frame => Buffer.from(frame, 'base64'));
+      let png = images[0];
+      if (images.length > 1) {
+        const { width, height } = await sharp(png).metadata();
+        const gutter = 4;
+        png = await sharp({ create: {
+          width: (width + gutter) * images.length - gutter, height,
+          channels: 3, background: '#231f25'
+        } }).composite(images.map((input, index) => ({
+          input, left: index * (width + gutter), top: 0
+        }))).png().toBuffer();
+      }
       await mkdir(EVIDENCE, { recursive: true });
       const file = join(EVIDENCE, `${name}.png`);
-      await writeFile(file, await page.screenshot());
+      await writeFile(file, png);
       return file;
     };
     return await scenario({ evaluate: page.evaluate.bind(page), page, screenshot, pageErrors });

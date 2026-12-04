@@ -22,8 +22,10 @@ Nas 12 imagens revisadas, os dedos fecham no vão atrás da barra, o polegar
 faz oposição pela frente e a mão fica fora da folha. As entradas são sintéticas.
 
 A bancada voltou a desenhar os clones das malhas que o quarto envia aos lotes.
-No [build de produção](../evidence/interaction-framework/game-qa/06-wardrobe.png),
-barra, postes e pés acompanham a dobradiça com os lotes e o LOD da rua ativos.
+Os [detalhes do build de produção](../evidence/interaction-framework/wardrobe-hardware-production.png)
+mostram a folha esquerda acima e a direita abaixo, fechadas na primeira coluna
+e abertas pelos puxadores na segunda. Barra, postes e pés acompanham a
+dobradiça com os lotes e o LOD da rua ativos.
 Nas vistas conferidas, as junções das fixações não apresentaram sobreposição
 visível de faces.
 

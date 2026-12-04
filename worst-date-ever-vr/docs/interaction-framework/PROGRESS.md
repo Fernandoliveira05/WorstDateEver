@@ -1574,3 +1574,16 @@ também a massa dos conteúdos apoiados (`driveBody({ mass })` +
 `carriedContentMass` em `bedroom-physics.js`) e os conteúdos são acordados a
 cada passo enquanto o contêiner está na mão (antes dormiam e prendiam o corpo no
 solver). `npm test` (670) e `npm run build` passam.
+
+## Revisão visual do armário e do QA em jogo · 4 de dezembro de 2026
+
+Barra, postes e pés agora acompanham cada folha no lote de malhas. O colisor
+da folha ignora o conjunto do puxador e a pega continua na barra, com 25 mm
+de vão. A bancada passou a desenhar as malhas clonadas e as 12 vistas da
+rodada 5 foram revisadas. O build mostrou as duas folhas abertas pelos
+puxadores, com as roupas visíveis.
+
+Os oito PNGs foram refeitos no quarto com as câmeras em coordenadas de mundo.
+O tapa passou a exigir contato com a bola apoiada na mesa. No notebook, os
+colisores dos cacos agora usam a escala do GLB. Resultados e limites das
+medições em [GAME_QA.md](GAME_QA.md).

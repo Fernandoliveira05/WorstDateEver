@@ -92,7 +92,13 @@ await runScenario('1-drinking', async ({ evaluate, screenshot }) => {
     q.tick(20);
     const mugBefore = mug.liquid.fillL;
     q.clearLog();
-    const mugFailures = holdTilted('mouse', mug, mouth.clone(), mugTilt, 150);
+    const mugFailures = holdTilted('mouse', mug, mouth.clone(), mugTilt, 150, () => {
+      if (result.detail.drinkingFrame || !q.events('swallow').length || !mug.liquid.fillL) return;
+      const cup = q.bodyPose(mug).p;
+      result.detail.drinkingFrame = { fillL: +mug.liquid.fillL.toFixed(4),
+        swallowedSoFar: q.events('swallow').length };
+      q.capture(cup.clone().add(q.v3(-.24, .10, -.18)), cup, { mouseProp: mug, mouseZone: 'handle' });
+    });
     const mugAfter = mug.liquid.fillL;
     const mugEvents = q.events();
     const swallows = mugEvents.filter(e => e.name === 'swallow' && e.objectId === 'wde_78');
@@ -102,9 +108,9 @@ await runScenario('1-drinking', async ({ evaluate, screenshot }) => {
       swallowedMl: +(swallows.reduce((sum, e) => sum + (e.amount || 0), 0) * 1000).toFixed(1),
       swallowCount: swallows.length, liquidKinds: kinds,
       normalY: { min: Math.min(...normals), max: Math.max(...normals) },
-      maxBodyError: mugFailures };
+      framesOver8cmFromTarget: mugFailures };
     result.checks.mugFillDecreased = mugAfter < mugBefore - .005;
-    result.checks.mugSwallowed = swallows.length > 0;
+    result.checks.mugSwallowed = swallows.length > 0 && Boolean(result.detail.drinkingFrame);
     result.checks.mugDrinkKind = kinds.includes('drink');
     result.checks.mugLiquidHorizontal = Math.min(...normals) > .95;
     q.physics.release('mouse', false, 'input');
@@ -139,7 +145,7 @@ await runScenario('1-drinking', async ({ evaluate, screenshot }) => {
     const normalMin = bottleNormals.length ? Math.min(...bottleNormals) : 0;
     const normalMean = bottleNormals.length ? bottleNormals.reduce((a, b) => a + b, 0) / bottleNormals.length : 0;
     result.detail.bottle = { before: +bottleBefore.toFixed(4), after: +bottleAfter.toFixed(4),
-      kinds: bottleKinds, maxBodyError: bottleFailures,
+      kinds: bottleKinds, framesOver8cmFromTarget: bottleFailures,
       maxRate: +Math.max(0, ...pours.map(e => e.rate || 0)).toFixed(4),
       normalSamples: bottleNormals.length, normalMin, normalMean: +normalMean.toFixed(4) };
     result.checks.bottleFillDecreased = bottleAfter < bottleBefore - .005;
@@ -152,12 +158,11 @@ await runScenario('1-drinking', async ({ evaluate, screenshot }) => {
     result.detail.audio.soundCalls = soundCalls;
     result.checks.drinkSoundFired = !result.detail.audio.ready || soundCalls > 0;
 
-    q.view(new THREE.Vector3(.95, 1.62, 1.45), new THREE.Vector3(.05, 1.42, .55));
     const failed = Object.entries(result.checks).filter(([, ok]) => !ok).map(([name]) => name);
     result.pass = failed.length === 0;
     result.failedChecks = failed;
     return result;
   })()`);
-  await screenshot('01-drinking');
+  if (!result.error) await screenshot('01-drinking');
   return result;
 });

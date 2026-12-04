@@ -1,38 +1,49 @@
 # QA em jogo — interação física
 
-Harness headless que sobe o build de produção em `dist-qa/` e dirige a cena real
-com `?perf` (`window.__wde` e `scene.components['wde-bedroom'].bedroom`). Cada
-cenário é um processo separado, pausa o `tick` do A-Frame e avança a física em
-passos fixos de 1/120 s, para o resultado ser determinístico. Fora do headset,
-as mãos são proxies físicos (`physicalHands.setPose`) ou a alça de mouse
-(`scenePhysics.grab/updateGrab`), exatamente como o jogo faz.
+O harness roda o build de produção de `dist-qa/` no Chromium com `?perf`.
+O jogo monta o quarto com os lotes de malhas e o LOD da rua ativos. Depois do
+primeiro quadro, cada processo pausa o tick do quarto, envia poses sintéticas
+a 72 Hz e avança a física, que usa passos internos de 1/120 s.
+
+As câmeras de evidência usam coordenadas de mundo e os controles de câmera
+ficam desativados durante o teste. Cada captura usa o estado do cenário no
+momento da ação. O harness atualiza a visibilidade dos contêineres e os lotes
+para esse quadro. Caneca e prato usam a pega de mouse para as medições e uma
+pose ilustrativa da mão. Nas outras pegas, o avatar usa as poses sintéticas
+do próprio teste.
 
 ```bash
-npm run qa:game     # build em dist-qa/ + os 8 cenários
-npm test            # testes unitários (inclui as regressões dos fixes)
-npm run build       # build de produção normal
+npm run qa:game
+npm test
+npm run build
 ```
 
-Saída: um JSON por cenário (PASS/FAIL e números) e um PNG por cenário em
-`docs/evidence/interaction-framework/game-qa/`. `dist-qa/` é ignorado pelo git.
+O script emite um JSON por cenário e grava os oito PNGs na pasta
+[`game-qa`](../evidence/interaction-framework/game-qa/). Os PNGs do notebook e
+do armário têm dois quadros em ordem cronológica.
 
-## Resultado — 8/8 PASS
+## Resultado · 8/8 PASS
 
-| # | Cenário | Resultado | Números verificados |
-|---|---|---|---|
-| 1 | Beber / entornar | **PASS** | caneca 0,160 → 0 L, 7 `swallow` (127,8 mL), eventos `drink/pour/empty/spill`; superfície líquida com normal Y mín. 0,952 (caneca inclinada) e 0,981 (garrafa); garrafa 0,450 → 0,434 L; 55 chamadas de áudio do barramento de interação |
-| 2 | Prato com comida | **PASS** | 3/3 biscoitos antes e depois; deriva máx. 1,3 cm; nenhum abaixo do prato; velocidade máx. dos itens 1,05 m/s; prato 0,998 m/s; 0,845 m de deslocamento com curva de 20° |
-| 3 | Objeto pesado | **PASS** | monitor 4,5 kg (1 mão) solta em 1,99 s com `drop/overload`, 9 eventos `strain`; cadeira 8 kg com 2 mãos continua segura após 3,61 s, 0 drops |
-| 4 | Arremesso | **PASS** | mão 3 m/s → bola 3,15 m/s (1,29 m); mão 6 m/s → bola 6,30 m/s (1,59 m); cadeira 8 kg a 6 m/s → 3,45 m/s (0,99 m) |
-| 5 | Notebook | **PASS** | apoio no tampo com folga 0,00 cm (base 0,928 m = topo do móvel); tampa fechada 0,0°; abre 70,1° pela borda frontal; impacto forte gera 5 fragmentos (máx. 1,93 m/s) e os outros corpos ficam ≤ 0,03 m/s |
-| 6 | Armário | **PASS** | porta esquerda abre 62,7° (1,094 rad) pelo puxador; 13 itens/roupas com grip; camiseta retirada 1,25 m e arremessada a 0,87 m/s |
-| 7 | Porta e parede | **PASS** | maçaneta 33,3° (0,581 rad) destrava; porta abre 48,4%; mão aberta empurrada contra a parede para em x 2,085 (face 2,225; 13,97 cm de folga) |
-| 8 | Tapa | **PASS** | mão aberta a 2,5 m/s varre 0,90 m e empurra a bolinha 81,9 cm a 3,81 m/s, sem grab acidental |
+| # | Evidência | Medições |
+|---|---|---|
+| 1 | [Beber](../evidence/interaction-framework/game-qa/01-drinking.png) | Caneca de 160 mL esvazia em 7 eventos `swallow`, com 127,8 mL engolidos. A captura mostra o primeiro gole, com 105 mL na caneca. Normal Y mínima de 0,952 para a caneca e 0,981 para a garrafa. |
+| 2 | [Carregar o prato](../evidence/interaction-framework/game-qa/02-plate-carry.png) | 3/3 biscoitos após 0,845 m, com giro de 20° e deriva máxima de 1,3 cm. |
+| 3 | [Levantar a cadeira](../evidence/interaction-framework/game-qa/03-heavy-object.png) | Monitor de 4,5 kg solto por sobrecarga em 1,99 s com uma mão. Cadeira de 8 kg segura após 3,61 s e elevada 40 cm com duas mãos. |
+| 4 | [Arremessar a bola](../evidence/interaction-framework/game-qa/04-throw.png) | A bola sai a 3,15 e 6,30 m/s com a mão a 3 e 6 m/s. A cadeira sai a 3,45 m/s com a mão a 6 m/s. A captura mostra a bola do arremesso rápido em voo. |
+| 5 | [Abrir e quebrar o notebook](../evidence/interaction-framework/game-qa/05-laptop.png) | Base apoiada no tapete e tampa aberta a 70,1°. O impacto quebra a tela e a carcaça no trecho livre do tampo, com 17 fragmentos e pico de 1,51 m/s. Sem quebras secundárias, com velocidade residual máxima de 0,025 m/s nos outros corpos. |
+| 6 | [Abrir o armário e retirar a camiseta](../evidence/interaction-framework/game-qa/06-wardrobe.png) | Folhas abertas pelos puxadores a 56,3° e 56,4°, com 13 itens de pega. A camiseta sai 0,86 m antes da soltura e é arremessada a 0,87 m/s. |
+| 7 | [Destravar e abrir a porta](../evidence/interaction-framework/game-qa/07-door.png) | Maçaneta gira 33,3° e destrava. A porta gira 50,9° (48,4% dos 105° de curso da dobradiça). O centro do proxy da mão para 13,97 cm antes da face da parede. |
+| 8 | [Bater na bola](../evidence/interaction-framework/game-qa/08-slap.png) | A bola parte em repouso sobre o tampo. A mão aberta a 2,5 m/s desloca a bola 16,4 cm (15,4 cm na direção do golpe) e gera um evento `slap` com velocidade normal de 2,88 m/s. |
 
-Observação do cenário 8: o acento de áudio `slap` só dispara acima de
-0,75 m/s de velocidade normal de impacto; neste empurrão suave o impacto medido
-foi 0,57 m/s. O requisito (mão aberta, sem grip, empurra o objeto leve) foi
-verificado; o acento sonoro não é critério de PASS.
+O valor anterior de **0,00 cm** para o notebook é a diferença arredondada
+entre o limite inferior do colisor e o topo do colisor do tapete, ambos a
+0,928 m do piso. A medida descreve o apoio físico. No impacto sobre a região
+ocupada da mesa, objetos vizinhos se moveram e também houve quebras. A antiga
+medição de vizinhança calma foi feita com uma queda isolada no piso.
+
+Os **81,9 cm** do tapa anterior vinham quase inteiramente da queda vertical
+da bola, que começava fora do tampo. O teste agora exige apoio em repouso, deslocamento na direção da varredura e um
+`slap` identificado pelo ID da própria bola.
 
 ## Bugs encontrados e corrigidos
 
@@ -63,13 +74,25 @@ ficava preso no lugar (o cenário 2 congelava com a mão subindo).
   *lifting a resting container wakes its sleeping contents* (cesto com 6 blocos
   dormindo sobe > 15 cm com a mão).
 
-Nenhum outro cenário exigiu mudança de código; os oito passaram com os dois
-fixes.
+### 3. Os colisores do notebook quebrado ignoravam a escala do GLB
+
+O impacto sobre a mesa expôs que as caixas físicas dos cacos usavam as
+dimensões da geometria quantizada antes da escala do nó. Caixas muito maiores
+que os cacos visíveis entravam nos objetos próximos. O spawn agora aplica a
+escala de mundo da malha ao medir cada colisor. O teste em
+`tests/laptop-hinge.test.mjs` quebra o notebook com o GLB do jogo e confere o
+tamanho dos colisores.
+
+O PNG usa uma queda inclinada no trecho livre da mesa para expor a fratura
+da tela. O prato e o livro foram afastados da área de impacto para esse
+ensaio. O critério de vizinhança exige ausência de quebras secundárias e
+velocidade residual abaixo de 1 m/s nos outros corpos.
 
 ## O que ainda precisa do Quest 2
 
 - Sensação de pega/soltagem com tracking real: os proxies medem posição e
-  colisão, não o tremor, o atraso de tracking nem a pose da mão renderizada.
+  colisão, e as capturas mostram as mãos sintéticas. Ainda faltam o tremor, o atraso e
+  as poses geradas pelo tracking real.
 - Peso e força percebidos no braço (monitor de 4,5 kg e cadeira de 8 kg): o
   harness confirma os tempos de 2 s/duas mãos, não o esforço subjetivo.
 - Líquido: a superfície fica nivelada nos uniforms e o som dispara no
@@ -79,4 +102,4 @@ fixes.
   invadem a mão/câmera em VR.
 - Portas/armário: o teste abre por script; validar alcance, atrito e o gesto
   natural de girar a maçaneta com a mão rastreada.
-- Tapa: o empurrão é físico; validar o haptic e o som de impacto no controle.
+- Tapa: o empurrão é físico; validar a vibração do controle e o som de impacto.

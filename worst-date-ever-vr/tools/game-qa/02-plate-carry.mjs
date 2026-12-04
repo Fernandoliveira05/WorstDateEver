@@ -121,13 +121,14 @@ await runScenario('2-plate-carry', async ({ evaluate, screenshot }) => {
     result.checks.carriedAboutOneMetre = carriedDistance > .8 && carriedDistance < 1.2;
     result.checks.gentleRotation = maxTiltDeg <= 25;
 
+    const dish = q.bodyPose(plate).p;
+    q.capture(dish.clone().add(q.v3(-.15, .23, .26)), dish, { mouseProp: plate, mouseZone: 'side-0' });
     q.physics.release('mouse', false, 'cancel');
-    q.view(new THREE.Vector3(2.55, 2.0, 1.35), new THREE.Vector3(1.2, 1.5, .0));
     const failed = Object.entries(result.checks).filter(([, ok]) => !ok).map(([name]) => name);
     result.pass = failed.length === 0;
     result.failedChecks = failed;
     return result;
   })()`);
-  await screenshot('02-plate-carry');
+  if (!result.error) await screenshot('02-plate-carry');
   return result;
 });
