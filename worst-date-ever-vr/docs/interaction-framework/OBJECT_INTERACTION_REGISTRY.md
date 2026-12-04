@@ -114,6 +114,12 @@ Os 20 IDs de bolinhas são `wde_57` a `wde_76`, todos com o template `rubber-bal
 | `wardrobe-door-left` | Porta esquerda do armário | `src/bedroom-wardrobe.js` | 2.4 | handle | 1 | MJ hinge (wardrobe-door) |
 | `wardrobe-door-right` | Porta direita do armário | `src/bedroom-wardrobe.js` | 2.4 | handle | 1 | MJ hinge (wardrobe-door) |
 | `wardrobe-drawer` | Gaveta de base do armário | `src/bedroom-wardrobe.js` | 1.6 | handle | 1 | MJ slider (drawer); CT drawer/6 |
+| `wardrobe-shirt-1`–`wardrobe-shirt-3` | Camisetas dobradas do armário | `src/bedroom-wardrobe.js` | 0.09 | wrap | 1 | — |
+| `wardrobe-hanging-shirt-1`–`wardrobe-hanging-shirt-3` | Camisas penduradas em cabides | `src/bedroom-wardrobe.js` | 0.16 | wrap | 1 | — |
+| `wardrobe-shoe-box` | Caixa de sapatos | `src/bedroom-wardrobe.js` | 0.22 | wrap | 1 | CT box/2 |
+| `wardrobe-hat` | Chapéu | `src/bedroom-wardrobe.js` | 0.08 | wrap | 1 | — |
+| `wardrobe-scarf` | Cachecol | `src/bedroom-wardrobe.js` | 0.06 | wrap | 1 | — |
+| `wardrobe-storage-box-1`–`wardrobe-storage-box-2` | Caixas de armazenamento | `src/bedroom-wardrobe.js` | 0.35 | wrap | 1 | CT box/4 |
 | `wde_187` | Porta do quarto | `scene.json` | 18 | — | — | MJ hinge (door) |
 | `wde_32` | Espelho | `scene.json` | 6 | — | — | DP 2.4 m/s |
 | `wde_34` | Cortina esquerda | `scene.json` | 0.9 | wrap | 1 | MJ slider (curtain) |
@@ -142,7 +148,7 @@ Os 20 IDs de bolinhas são `wde_57` a `wde_76`, todos com o template `rubber-bal
 | Espelho | Quebra por impacto via `dropFrame` | `bedroom-physics.js:841` |
 | Cordão da lâmpada | Puxar dispara `triggerPull` | `bedroom-physics.js:421` |
 | Cama/colchão | Superfície macia/colisão estática | `src/bedroom-garment.js`, `bedroom-soft-materials.js` |
-| Roupas do armário | Malhas estáticas decorativas | `src/bedroom-wardrobe.js:88` |
+| Roupas e objetos do armário | Corpos dinâmicos grabbable/arremessáveis | `src/bedroom-wardrobe.js` |
 | Sapo de mola | Salto automático (`frogLaunch`) | `bedroom-physics.js:947` |
 | Doces do corredor | Dispensa e consumo | `src/main.js:519`–`568` |
 
@@ -158,9 +164,9 @@ Os 20 IDs de bolinhas são `wde_57` a `wde_76`, todos com o template `rubber-bal
 | Gaveta 3 da escrivaninha | `wde_56` | −Z, 0,32 m | `wde_184` | Cinemático |
 | Gaveta 1 do armário | `wde_139` | −Z, 0,33 m | `wde_185` | Cinemático |
 | Gaveta 2 do armário | `wde_149` | −Z, 0,33 m | `wde_186` | Cinemático |
-| Gaveta de base do armário | `wardrobe-drawer` | +Z, 0,24 m | — | Animada por damp |
-| Porta do quarto | `wde_187` | Hinge Y, −105°..5° | — | Cinemática + latch |
-| Portas do armário | `wardrobe-door-*` | Hinge Y, 0..95° | Roupas estáticas | Arrasto animado |
+| Gaveta de base do armário | `wardrobe-drawer` | +Z, 0,46 m | — | Slider físico |
+| Porta do quarto | `wde_187` | Hinge Y, −105°..5° | — | Hinge física + maçaneta (knob) |
+| Portas do armário | `wardrobe-door-*` | Hinge Y, 0..95° | 11 peças grabbable | Hinge física |
 
 ---
 

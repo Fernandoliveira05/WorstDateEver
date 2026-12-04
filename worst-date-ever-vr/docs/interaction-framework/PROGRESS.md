@@ -349,3 +349,113 @@ de pegar a borda frontal com mão rastreada, o push de mão aberta, a leitura
 das rachaduras em movimento, a aparência da superfície em visão estéreo,
 a distância da boca e os ganhos do áudio quando o subscriber do Agente C
 for conectado no boot.
+
+## Fase 2 — Agente B1 · mecanismos, porta, gavetas e armário
+
+**Objetivo:** entregar o framework reutilizável de mecanismos de 1 grau de
+liberdade (hinge/slider/knob) e aplicá-lo à porta do quarto (maçaneta → trinco
+→ hinge), às gavetas (slider) e ao armário (hinges + gaveta + conteúdo
+grabbable). Nenhum mecanismo é mais uma animação de botão; todos são corpos
+dinâmicos conduzidos pela mão (projeção de Alyx) e empurráveis por mão aberta.
+
+### O que foi feito
+
+- **`src/interaction/mechanisms.mjs`** (puro, sem cannon/three): projeção do
+  ponto da mão na reta (slider) e no arco (hinge), torção ao redor do eixo
+  (knob), integrador 1-DOF com inércia, damping, atrito, mola para fechar,
+  batentes macios, limites duros, limite de velocidade, trinco (`createLatch`),
+  `openFraction` (0..1) e payload do evento `joint`.
+- **`src/interaction/mechanism-runtime.mjs`** (cannon-es): hinge/slider/knob
+  sobre corpos dinâmicos, com projeção da velocidade do solver no grau de
+  liberdade (porta empurrada continua girando), drive da mão limitado por
+  força/torque, trinco que segura a folha e re-engata no fechar, e quebra por
+  `breakForceN`/`breakTorqueNm`.
+- **Porta do quarto** (`wde_187`): a folha deixa de ser cinemática e vira hinge
+  física (limite −105°..5°). A maçaneta (`wde_36`) destrava o trinco; puxar a
+  maçaneta também abre/fecha a folha; `pushDoor` (mão aberta) aplica impulso;
+  ao voltar para o fechado o trinco re-engata com clique. `doorOpenFraction()`
+  e `doorMechanism` ficam expostos para a oclusão (AT-19).
+- **Gavetas** (`wde_46/52/54/56/139/149`): migradas para slider físico; arrastar
+  o puxador move a bandeja, clique alterna, o conteúdo é acordado ao mover e a
+  bandeja continua física para empurrão/batida.
+- **Armário**: as duas portas viram hinges e a gaveta de base vira slider,
+  ambos com alvo dirigível pelo arrasto de mouse (desktop) e pela mão (XR). O
+  interior agora é povoado com 11 peças grabbable/arremessáveis: 3 camisetas
+  dobradas, 3 camisas em cabides no varão (cabides levantam do varão), caixa de
+  sapatos, chapéu, cachecol e 2 caixas de armazenamento. Perfis novos em
+  `interaction-profiles.json` e no registro; `wardrobe.container.contents`
+  lista as 11 peças.
+- **Eventos** `joint` (`kind: hinge|slider|knob`, `value`, `velocity`, `latched`,
+  `limitHit`, `moment: latch|unlatch`) publicados no barramento para o Agente C,
+  com seção nova em `INTERACTION_EVENTS.md`.
+
+### Referências aplicadas (arquivo → ideia)
+
+- `godot-xr-tools/.../interactable_hinge.gd` e `interactable_slider.gd` → valor
+  escalar 1-DOF derivado do ponto da mão, limites e `default_on_release`
+  (nossa mola para fechar).
+- `godot-xr-tools/.../interactable_handle.gd` e `interactable_handle_driven.gd`
+  → cabo conduzido pela mão que projeta no caminho e snap ao soltar.
+- `adaptive-hands/.../XRKnob.cs` → torção da maçaneta por ângulo ao redor do
+  eixo (`angleAroundAxis`), com acúmulo e limite.
+- `HandsOnVR/.../AngularLimits.cs` → faixa angular com mínimo/máximo e clamp.
+- `HPTK/.../AngularConstraint.cs` e `LinealConstraint.cs` → revolute/prismatic
+  por bloqueio dos demais eixos e projeção no eixo livre.
+- `research/alyx-commentary.md` (`a4_01_anim_interactables`) → projetar a mão no
+  caminho de 1 grau de liberdade e escolher a direção que aproxima do controlador.
+- `research/physics-joints-xr.md` e `research/physx-best-practices.md` → mola de
+  trinco, batentes macios, razão de massa <10, corpos dinâmicos conduzidos por
+  velocidade (nunca teleporte), projeção manual no eixo do slider.
+
+### Arquivos criados/alterados
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `src/interaction/mechanisms.mjs` | lógica pura 1-DOF (novo) |
+| `src/interaction/mechanism-runtime.mjs` | glue cannon-es hinge/slider/knob (novo) |
+| `src/interaction/profiles.mjs` | `composeJoint` expõe spring/friction/softStop/unlatch/relatch |
+| `src/bedroom-physics.js` | porta (hinge+maçaneta), gavetas (slider), consumo do armário, eventos `joint` |
+| `src/bedroom-wardrobe.js` | portas/gaveta físicas + 11 conteúdos grabbable + descritor de física |
+| `src/main.js` | passa `wardrobe` e religa arrasto/clique desktop aos alvos dos mecanismos |
+| `content/shared/interaction-profiles.json` | 11 perfis novos + `wardrobe.container.contents` |
+| `tests/mechanisms.test.mjs` | 14 testes puros |
+| `tests/mechanism-runtime.test.mjs` | 7 testes de simulação cannon-es |
+| `tests/wardrobe-mechanisms.test.mjs` | 2 testes de integração do armário |
+| `tests/bedroom-drawers.test.mjs` | tolerância física no deslocamento da gaveta |
+| `tests/physics-audio.test.mjs` | `wardrobe.contents.count` 5 → 11 |
+| `docs/interaction-framework/INTERACTION_EVENTS.md` | seção de mecanismos + `doorOpenFraction` |
+| `docs/interaction-framework/OBJECT_INTERACTION_REGISTRY.md` | 11 peças e estados físicos |
+
+### Verificação
+
+```bash
+node --test tests/mechanisms.test.mjs tests/mechanism-runtime.test.mjs \
+  tests/wardrobe-mechanisms.test.mjs          # 23/23
+npm test                                      # 541/541
+npm run build                                 # passa; aviso de chunk >500 kB
+```
+
+Os testes de simulação cobrem: porta presa pelo trinco sob empurrão até girar a
+maçaneta, destravar além do ângulo, balanço com inércia e re-tranca no fechar;
+limites do slider e da hinge; conteúdo do armário assenta sem tunneling em 10 s;
+gaveta carrega o conteúdo sem deixá-lo escapar; e quebra por torque.
+
+### O que não foi validado (headset) / riscos
+
+- O sinal de abertura/fechamento da porta (`pushDoor`, `triggerPull`) e o
+  destravar pela torção da maçaneta foram verificados por teste de unidade, mas
+  a sensação do trinco, o clique ao fechar e a direção do empurrão precisam de
+  AT-09 no Quest.
+- A maçaneta é uma alavanca (puxar para baixo gira e destrava), não um botão
+  redondo: o "twist" do XRKnob foi mapeado para a rotação da alavanca. Se o
+  design quiser um botão giratório real, trocar o driver da maçaneta em
+  `bedroom-physics.js` (a lógica de trinco já é independente).
+- Os drives da mão usam ganhos e limites (força/torque) estimados; calibrar
+  `maxDriveTorque`/`maxDriveSpeed` e as molas de trinco por sensação no Quest.
+- O armário não é testado com o GLB real (o teste usa descritores mínimos);
+  conferir a geometria das portas/pivôs e o encaixe dos cabides no varão em
+  headset (AT-10/AT-11).
+- As peças do armário são caixas simples (tecido simplificado, sem o sistema
+  de 9 nós do `bedroom-garment.js`); a maciez visual de camisas/cabides fica
+  para um refinamento futuro.
+

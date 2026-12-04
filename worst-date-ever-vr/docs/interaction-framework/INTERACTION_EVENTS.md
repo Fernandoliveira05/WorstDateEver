@@ -62,3 +62,32 @@ Os dois corpos do notebook publicam dano sob o ID `Notebook dobrável`.
 A tampa tem seu próprio ID de grab, `laptop-lid`. Os eventos de líquido e
 tecla usam `THREE.Vector3` para o ponto em coordenadas de mundo. Os eventos
 de dano, quebra e dobradiça usam `CANNON.Vec3`.
+
+## Mecanismos: porta, gavetas e armário
+
+Os mecanismos ambientais (porta do quarto, gavetas da escrivaninha/criado‑mudo
+e portas/gaveta do armário) publicam eventos `joint` no mesmo barramento
+`scenePhysics.events`, produzidos pelo framework reutilizável
+`src/interaction/mechanisms.mjs` + `mechanism-runtime.mjs`.
+
+| Evento | Payload | Momento |
+| --- | --- | --- |
+| `joint` | `{ objectId, kind: 'hinge' \| 'slider' \| 'knob', value, velocity, latched, limitHit, moment }` | O valor (`value`) mudou, a velocidade (`velocity`) é relevante ou um batente (`limitHit`) foi tocado. Ângulo em rad (hinge/knob) e distância em m (slider); velocidade em rad/s ou m/s. |
+| `joint` (momento) | Campos de `joint` com `moment: 'latch' \| 'unlatch'` | A dobradiça da porta engatou/destravou o trinco (o clique de fechar e a liberação da maçaneta). |
+
+`latched` só é significativo para a porta (`kind: 'hinge'`, `latch: 'knob'`):
+fica `true` enquanto a folha está presa pelo trinco e `false` depois que a
+maçaneta destrava, até a folha fechar de novo. O `moment` é emitido uma vez por
+transição; o evento `joint` comum é emitido a cada subpasso em que o mecanismo
+se move, para o áudio contínuo de dobradiça/trilho.
+
+### Fração de abertura para oclusão
+
+`scenePhysics.doorOpenFraction()` devolve um número de 0 a 1 (0 = fechada,
+1 = totalmente aberta), calculado por `openFraction(value, { min, max,
+closed })` de `mechanisms.mjs`. O Agente C pode assinar `joint` da porta
+(`objectId: 'wde_187'`) ou ler `doorOpenFraction()` para interpolar a
+oclusão/transmissão entre quarto e corredor (AT‑19), inclusive o estado
+entreaberto. O estado da porta também é exposto em `scenePhysics.doorMechanism`
+(`value`, `velocity`, `latched`).
+
