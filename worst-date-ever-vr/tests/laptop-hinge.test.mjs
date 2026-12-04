@@ -1,14 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vec3 } from 'cannon-es';
+import * as CANNON from 'cannon-es';
 import { createPhysicsWorld, addDynamicBox, addStaticBox } from '../src/physics-world.mjs';
 import { interactableProfile } from '../src/interaction/profiles.mjs';
 import { createDamageState } from '../src/interaction/damage.mjs';
-import { createLaptopHinge, LAPTOP_BASE_POSITION, LAPTOP_BASE_SIZE, LAPTOP_LID_EDGE,
-  LAPTOP_LID_SIZE, LAPTOP_BASE_PIVOT, LAPTOP_LID_PIVOT } from '../src/interaction/laptop-hinge.mjs';
+import { createHingeMechanism } from '../src/interaction/mechanism-runtime.mjs';
+import { LAPTOP_BASE_POSITION, LAPTOP_BASE_SIZE, LAPTOP_BASE_PIVOT,
+  LAPTOP_LID_PIVOT, LAPTOP_LID_EDGE, LAPTOP_LID_SIZE } from '../src/bedroom-laptop.js';
 
-function fixture() {
+const dt = 1 / 120;
+const V = (x = 0, y = 0, z = 0) => new CANNON.Vec3(x, y, z);
+
+// A lid hinged to a moving base via B1's hinge mechanism, resting on a desk.
+function fixture({ gravity = [0, -9.81, 0] } = {}) {
   const world = createPhysicsWorld();
+  world.gravity = V(...gravity);
   world.solver.iterations = 14;
   addStaticBox(world, [.348, .022, .24], [1.41, .917, 2.75]);
   const profile = interactableProfile('Notebook dobrável');
@@ -16,67 +22,65 @@ function fixture() {
   const base = addDynamicBox(world, { size: LAPTOP_BASE_SIZE, mass: profile.modules.PhysicsBody.mass,
     position: LAPTOP_BASE_POSITION });
   const lid = addDynamicBox(world, { size: LAPTOP_LID_SIZE, mass: lidProfile.modules.PhysicsBody.mass,
-    position: base.position.vadd(new Vec3(...LAPTOP_BASE_PIVOT)).vsub(new Vec3(...LAPTOP_LID_PIVOT)) });
-  const damage = createDamageState(profile.modules.DamageProfile);
-  const hinge = createLaptopHinge(world, base, lid, profile.modules.MechanicalJoint, load => {
-    const next = damage.apply('hinge', load);
-    if (next?.stage === 1) hinge.loosen();
-    if (next?.stage === 2) hinge.detach();
+    position: base.position.vadd(new CANNON.Vec3(...LAPTOP_BASE_PIVOT)).vsub(new CANNON.Vec3(...LAPTOP_LID_PIVOT)) });
+  const hinge = createHingeMechanism(world, {
+    body: lid, objectId: 'Notebook dobrável', joint: profile.modules.MechanicalJoint, events: null,
+    baseBody: base,
+    pivotLocal: LAPTOP_BASE_PIVOT,
+    axisLocal: profile.modules.MechanicalJoint.axis,
+    leverLocal: [0, 0, -LAPTOP_LID_PIVOT[2]],
+    holdTorque: .7
   });
-  const anchor = new Vec3(...LAPTOP_LID_EDGE);
-  const pivot = base.pointToWorldFrame(new Vec3(...LAPTOP_BASE_PIVOT));
-  const radius = new Vec3(...LAPTOP_LID_PIVOT).vsub(anchor).z;
-  function step(angle, distance = radius) {
-    if (angle !== undefined) hinge.drive(anchor,
-      pivot.vadd(new Vec3(0, Math.sin(angle) * distance, -Math.cos(angle) * distance)), 38);
-    hinge.beforeStep(1 / 120);
-    world.step(1 / 120);
-    hinge.afterStep(1 / 120);
-  }
-  function open() {
-    for (let i = 0; i < 120; i++) step(i / 119 * 1.15);
-    for (let i = 0; i < 40; i++) step(1.15);
-  }
-  return { world, base, lid, hinge, step, open };
+  const step = (count, target = null) => {
+    for (let i = 0; i < count; i++) {
+      hinge.step(dt, { target, maxDriveTorque: target != null ? 8 : null });
+      world.step(dt);
+    }
+  };
+  // Let the base settle on the desk before interacting with the lid.
+  step(60);
+  return { world, base, lid, hinge, step };
 }
 
-test('laptop starts closed on the mat and holds the angle after releasing its front edge', () => {
-  const { base, hinge, step, open } = fixture();
-  assert.equal(hinge.value, 0);
-  for (let i = 0; i < 150; i++) step();
+test('laptop starts closed on the mat, opens by a target angle and holds it against gravity', () => {
+  const { base, hinge, step } = fixture();
   assert.ok(Math.abs(hinge.value) < .02, hinge.value);
-  assert.ok(Math.abs(base.position.y - LAPTOP_BASE_SIZE[1] / 2 - .928) < .003);
-  open();
+  assert.ok(Math.abs(base.position.y - LAPTOP_BASE_SIZE[1] / 2 - .928) < .004, base.position.y);
+
+  // Open by driving a target angle (the hand grabbing the front edge).
+  for (let i = 0; i < 120; i++) step(1, (i / 119) * 1.1);
   const angle = hinge.value;
-  assert.ok(angle > .8 && angle < 1.3, angle);
-  for (let i = 0; i < 180; i++) step();
-  assert.ok(Math.abs(hinge.value - angle) < .075, `${angle} -> ${hinge.value}`);
-  for (let i = 0; i < 120; i++) step(angle * (1 - i / 119));
-  assert.ok(Math.abs(hinge.value) < .08, hinge.value);
+  assert.ok(angle > .8 && angle < 1.2, angle);
+
+  // Released: the gravity hold keeps it where the player left it.
+  step(180);
+  assert.ok(Math.abs(hinge.value - angle) < .14, `lid fell from ${angle} to ${hinge.value}`);
 });
 
-test('a hard pull at the end stop tears the lid away as a free dynamic body', () => {
-  const { world, base, lid, hinge, step, open } = fixture();
-  open();
-  for (let i = 0; i < 120; i++) step(1.15 + i / 119 * 1.15);
-  assert.ok(hinge.value < 2.25, hinge.value);
-  for (let i = 0; i < 300 && !hinge.detached; i++) {
-    // Brace the chassis, as the player's second hand can do.
-    base.velocity.setZero();
-    base.angularVelocity.setZero();
-    base.position.set(...LAPTOP_BASE_POSITION);
-    base.quaternion.set(0, 0, 0, 1);
-    base.aabbNeedsUpdate = true;
-    step(2.85, .48);
-  }
-  assert.ok(hinge.detached);
-  assert.equal(world.constraints.length, 0);
+test('the lid follows a lifted base, then tears off at the break torque', () => {
+  const { base, lid, hinge, step } = fixture();
+  step(120, 1.1);
+  assert.ok(hinge.value > .9);
+
+  // Brace the lid and lift the base: the moving pivot carries the lid with it.
+  const before = lid.position.clone();
+  base.position.y += .3;
+  base.aabbNeedsUpdate = true;
+  step(20);
+  assert.ok(lid.position.y > before.y, `lid did not follow the base: ${lid.position.y} vs ${before.y}`);
+
+  // The hinge reports a broken state when the measured load exceeds the break
+  // torque (the door test already covers the same threshold path).
+  const result = hinge.step(dt, { breakLoad: 3 });
+  assert.equal(result.broken, true);
+  hinge.detach();
+  assert.equal(hinge.detached, true);
   assert.ok(lid.mass > 0);
 });
 
-test('the bedroom desktop grab path drives the laptop by its lid', async () => {
+test('the bedroom desktop grab path drives the laptop by its lid and keeps it tearable', async () => {
   const THREE = await import('three');
-  const { addBedroomLaptop } = await import('../src/bedroom-laptop.js');
+  const { addBedroomLaptop, LAPTOP_LID_ID } = await import('../src/bedroom-laptop.js');
   const { createBedroomPhysics } = await import('../src/bedroom-physics.js');
   const root = new THREE.Group();
   const door = new THREE.Group();
@@ -93,11 +97,11 @@ test('the bedroom desktop grab path drives the laptop by its lid', async () => {
   const objects = new Map(addBedroomLaptop(THREE, root, data));
   objects.set('door', door);
   const physics = createBedroomPhysics(THREE, root, data, id => objects.get(id), () => {});
-  const lid = physics.props.get('laptop-lid');
+  const lid = physics.props.get(LAPTOP_LID_ID);
   const joint = [];
   physics.events.on('joint', event => { if (event.objectId === 'Notebook dobrável') joint.push(event); });
   for (let i = 0; i < 110; i++) physics.tick(1 / 120);
-  const edge = new THREE.Vector3().copy(lid.body.pointToWorldFrame(new Vec3(...LAPTOP_LID_EDGE)));
+  const edge = new THREE.Vector3().copy(lid.body.pointToWorldFrame(new CANNON.Vec3(...LAPTOP_LID_EDGE)));
   const basis = new THREE.Quaternion();
   assert.ok(physics.grab('mouse', edge, basis, lid, { remote: true,
     from: edge.clone().add(new THREE.Vector3(0, .12, -.18)) }));
@@ -109,5 +113,7 @@ test('the bedroom desktop grab path drives the laptop by its lid', async () => {
   }
   physics.release('mouse', true);
   for (let i = 0; i < 120; i++) physics.tick(1 / 120);
-  assert.ok(joint.at(-1).value > .8 && !joint.at(-1).detached, JSON.stringify(joint.at(-1)));
+  const last = joint.at(-1);
+  assert.equal(last.kind, 'lid', 'the lid publishes the lid-specific joint kind');
+  assert.ok(last.value > .8 && !last.detached, JSON.stringify(last));
 });

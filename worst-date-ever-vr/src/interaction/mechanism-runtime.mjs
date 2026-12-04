@@ -31,6 +31,12 @@ const Q = (x = 0, y = 0, z = 0, w = 1) => new CANNON.Quaternion(x, y, z, w);
 // runtime, so these gains only shape the response, not the effort.
 const DRIVE_STIFFNESS = 320;
 const DRIVE_DAMPING = 34;
+// Gravity-hold gains for horizontal-axis hinges (laptop lids, chest lids).
+// The hold is a torque-clamped PD toward the last released angle, so a lid
+// stays put against its own weight but still yields to a harder pull. The
+// damping is critically damped for the stiffness (2 * sqrt(stiffness)).
+const HOLD_STIFFNESS = 900;
+const HOLD_DAMPING = 60;
 
 /** Moment of inertia of `body` about `axis` (world), in kg·m². */
 function inertiaAbout(body, axis, scratch) {
@@ -55,6 +61,17 @@ export function createHingeMechanism(world, {
   axis = [0, 1, 0],
   pivot = null,
   baseQuaternion = null,
+  // Moving-link support (laptop lid ↔ base): when `baseBody` is set the hinge
+  // frame derives from that body every step instead of a fixed world pivot.
+  // `pivotLocal` / `axisLocal` / `leverLocal` are all in the base body frame.
+  baseBody = null,
+  pivotLocal = null,
+  axisLocal = null,
+  leverLocal = null,
+  // When set (Nm) and the hand is not driving, the hinge holds its last angle
+  // against external torque (a horizontal-axis lid's own weight) up to this
+  // limit. Zero/omitted keeps the passive door behaviour.
+  holdTorque = null,
   closedValue = 0,
   maxDriveTorque = 6,
   maxDriveSpeed = 4.5,
@@ -64,17 +81,61 @@ export function createHingeMechanism(world, {
 } = {}) {
   const options = jointOptions(joint, { strength });
   const state = createMechanismState(closedValue, 0);
-  const axisVec = V(...axis);
-  axisVec.normalize();
-  const baseQuat = baseQuaternion ? Q(...baseQuaternion) : body.quaternion.clone();
-  const pivotVec = pivot ? V(...pivot) : body.position.clone();
-  const lever = new CANNON.Vec3();
-  body.position.vsub(pivotVec, lever);
+
+  // Static frame (wall-hinged door/wardrobe).
+  const staticAxis = V(...axis);
+  staticAxis.normalize();
+  const staticQuat = baseQuaternion ? Q(...baseQuaternion) : body.quaternion.clone();
+  const staticPivot = pivot ? V(...pivot) : body.position.clone();
+  const staticLever = new CANNON.Vec3();
+  body.position.vsub(staticPivot, staticLever);
+
+  // Moving frame (laptop lid): local offsets in the base body's frame.
+  const hasBase = Boolean(baseBody);
+  const pivotLocalVec = pivotLocal ? V(...pivotLocal) : new CANNON.Vec3();
+  const axisLocalVec = axisLocal ? V(...axisLocal) : V(1, 0, 0);
+  const leverLocalVec = leverLocal ? V(...leverLocal) : new CANNON.Vec3();
+
+  // Per-step frame, resolved from the static or moving source. The moving link
+  // also contributes its own motion so the lid follows a lifted base.
+  const frameAxis = new CANNON.Vec3();
+  const frameQuat = new CANNON.Quaternion();
+  const framePivot = new CANNON.Vec3();
+  const frameLever = new CANNON.Vec3();
+  const baseAngular = new CANNON.Vec3();
+  const basePivotVel = new CANNON.Vec3();
+
+  function resolveFrame() {
+    if (hasBase) {
+      baseBody.quaternion.vmult(axisLocalVec, frameAxis);
+      frameAxis.normalize();
+      baseBody.quaternion.vmult(pivotLocalVec, framePivot);
+      baseBody.position.vadd(framePivot, framePivot);
+      baseBody.quaternion.vmult(leverLocalVec, frameLever);
+      frameQuat.copy(baseBody.quaternion);
+      // Velocity of the pivot point carried by the moving base.
+      framePivot.vsub(baseBody.position, basePivotVel);
+      baseBody.angularVelocity.cross(basePivotVel, basePivotVel);
+      basePivotVel.vadd(baseBody.velocity, basePivotVel);
+      baseAngular.copy(baseBody.angularVelocity);
+    } else {
+      frameAxis.copy(staticAxis);
+      frameQuat.copy(staticQuat);
+      framePivot.copy(staticPivot);
+      frameLever.copy(staticLever);
+      baseAngular.setZero();
+      basePivotVel.setZero();
+    }
+  }
 
   // A knob-latch door is held shut until its knob unlatches it; the bolt
   // re-engages when the leaf swings back to the closed value. A `friction` /
   // `spring` / `none` mechanism has no bolt and starts free.
   let latched = options.latch === 'knob';
+  let detached = false;
+  let holdValue = null;
+  let holdTorqueValue = holdTorque;
+  let appliedTorque = 0;
   const relatchRad = Math.abs(options.relatchDeg != null ? options.relatchDeg : 2) * RAD;
 
   const rotatedLever = new CANNON.Vec3();
@@ -82,35 +143,60 @@ export function createHingeMechanism(world, {
   const radius = new CANNON.Vec3();
   const tangent = new CANNON.Vec3();
   const inertiaScratch = new CANNON.Vec3();
+  const relativeAngular = new CANNON.Vec3();
 
   function writePose() {
-    deltaQuat.setFromAxisAngle(axisVec, state.value);
-    deltaQuat.mult(baseQuat, body.quaternion);
-    deltaQuat.vmult(lever, rotatedLever);
-    pivotVec.vadd(rotatedLever, body.position);
-    body.angularVelocity.copy(axisVec).scale(state.velocity, body.angularVelocity);
-    body.position.vsub(pivotVec, radius);
-    axisVec.cross(radius, tangent);
-    body.velocity.copy(tangent).scale(state.velocity, body.velocity);
+    if (detached) return;
+    deltaQuat.setFromAxisAngle(frameAxis, state.value);
+    deltaQuat.mult(frameQuat, body.quaternion);
+    deltaQuat.vmult(frameLever, rotatedLever);
+    framePivot.vadd(rotatedLever, body.position);
+    // Angular velocity = base link spin + the hinge's own rotation.
+    body.angularVelocity.copy(baseAngular).addScaledVector(state.velocity, frameAxis, body.angularVelocity);
+    body.position.vsub(framePivot, radius);
+    frameAxis.cross(radius, tangent);
+    // Linear velocity = pivot point velocity + the hinge's tangential motion.
+    body.velocity.copy(basePivotVel).addScaledVector(state.velocity, tangent, body.velocity);
     body.aabbNeedsUpdate = true;
   }
 
-  function step(dt, { target = null, breakLoad = 0 } = {}) {
-    const physicsVelocity = body.angularVelocity.dot(axisVec);
-    state.velocity = physicsVelocity;
+  function step(dt, { target = null, breakLoad = 0, maxDriveTorque: stepTorque = null } = {}) {
+    if (detached) return { broken: false, detached: true };
+    resolveFrame();
+    relativeAngular.copy(body.angularVelocity).vsub(baseAngular, relativeAngular);
+    state.velocity = relativeAngular.dot(frameAxis);
 
+    const torqueCap = Number.isFinite(stepTorque) ? Math.max(0, stepTorque) : maxDriveTorque;
     let extraAcceleration = 0;
+    let driveTorque = 0;
+    let effectiveTarget = target;
+    let effectiveStiffness = DRIVE_STIFFNESS;
+    let effectiveDamping = DRIVE_DAMPING;
+    let effectiveTorque = torqueCap;
     if (target != null) {
-      const error = target - state.value;
-      const inertia = inertiaAbout(body, axisVec, inertiaScratch);
-      let torque = inertia * (DRIVE_STIFFNESS * error - DRIVE_DAMPING * state.velocity);
-      torque = clamp(torque, -maxDriveTorque, maxDriveTorque);
-      extraAcceleration = torque / inertia;
+      holdValue = state.value;
+    } else if (holdTorqueValue != null) {
+      // Gravity hold: a torque-clamped PD toward the last released angle.
+      if (holdValue == null) holdValue = state.value;
+      effectiveTarget = holdValue;
+      effectiveStiffness = HOLD_STIFFNESS;
+      effectiveDamping = HOLD_DAMPING;
+      effectiveTorque = holdTorqueValue;
     }
+    if (effectiveTarget != null) {
+      const error = effectiveTarget - state.value;
+      const inertia = inertiaAbout(body, frameAxis, inertiaScratch);
+      driveTorque = clamp(
+        inertia * (effectiveStiffness * error - effectiveDamping * state.velocity),
+        -effectiveTorque, effectiveTorque);
+      extraAcceleration = driveTorque / inertia;
+    }
+    appliedTorque = Math.abs(driveTorque);
 
     // While latched, a stiff spring holds the leaf shut (the latch bolt). Once
     // unlatched the leaf is free, plus whatever passive spring the profile
-    // describes (spring-to-closed).
+    // describes (spring-to-closed). The gravity hold and the latch bolt are
+    // mutually exclusive: a held lid has no bolt.
     const hold = latched ? latchHoldStiffness : options.springStiffness;
     const holdDamping = latched ? latchHoldDamping : options.springDamping;
 
@@ -159,8 +245,16 @@ export function createHingeMechanism(world, {
     get value() { return state.value; },
     get velocity() { return state.velocity; },
     get latched() { return latched; },
+    get detached() { return detached; },
+    get load() { return appliedTorque; },
     unlatch() { if (latched) { latched = false; emitJoint(events, objectId, 'hinge', state, { latched, moment: 'unlatch' }); onMoment?.('unlatch', { latched }); } },
     relatch() { if (!latched) { latched = true; emitJoint(events, objectId, 'hinge', state, { latched, moment: 'latch' }); onMoment?.('latch', { latched }); } },
+    detach() {
+      if (detached) return;
+      detached = true;
+      body.wakeUp();
+    },
+    setHoldTorque(value) { holdTorqueValue = value; },
     open() { return openFraction(state.value, { min: options.min, max: options.max, closed: closedValue }); },
     step
   };

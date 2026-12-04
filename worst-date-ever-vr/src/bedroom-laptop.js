@@ -3,18 +3,31 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createDamageState } from './interaction/damage.mjs';
-import { createLaptopHinge, LAPTOP_BASE_POSITION, LAPTOP_BASE_SIZE, LAPTOP_LID_SIZE,
-  LAPTOP_BASE_PIVOT, LAPTOP_LID_PIVOT } from './interaction/laptop-hinge.mjs';
+import { createHingeMechanism } from './interaction/mechanism-runtime.mjs';
+import { projectOnArc, RAD } from './interaction/mechanisms.mjs';
 
 export const LAPTOP_ID = 'Notebook dobrável';
-const LID_ID = 'laptop-lid';
+export const LAPTOP_LID_ID = 'laptop-lid';
+export const LAPTOP_BASE_SIZE = [.308, .026, .194];
+export const LAPTOP_LID_SIZE = [.308, .017, .188];
+export const LAPTOP_BASE_POSITION = [1.41, .941, 2.75];
+export const LAPTOP_BASE_PIVOT = [0, .032, .091];
+export const LAPTOP_LID_PIVOT = [0, 0, .091];
+export const LAPTOP_LID_EDGE = [0, 0, -.094];
+// Lid center offset from the hinge pivot in the base frame at value 0 (closed).
+const LAPTOP_LID_LEVER = [0, 0, -LAPTOP_LID_PIVOT[2]];
+// Lever arm from the hinge pivot to the front edge (the grab point), in metres.
+const LAPTOP_LID_ARM = LAPTOP_LID_PIVOT[2] - LAPTOP_LID_EDGE[2];
+// Radians of overshoot past the end stop at which a yank reaches full torque.
+const OVERSHOOT_FULL = .25;
+
 const screenSize = [.262, .155];
 const keySize = [.018, .0035, .014];
 
 export function addBedroomLaptop(THREE, parent, data) {
   const base = new THREE.Group(), lid = new THREE.Group();
   base.name = LAPTOP_ID;
-  lid.name = LID_ID;
+  lid.name = LAPTOP_LID_ID;
   base.position.fromArray(LAPTOP_BASE_POSITION);
   lid.position.copy(base.position).add(new THREE.Vector3(...LAPTOP_BASE_PIVOT)).sub(new THREE.Vector3(...LAPTOP_LID_PIVOT));
   parent.add(base, lid);
@@ -77,8 +90,8 @@ export function addBedroomLaptop(THREE, parent, data) {
   const panel = box(lid, [.264, .002, .157], [0, -.0085, 0], deck, .001);
   panel.castShadow = false;
 
-  for (const [id, size, object] of [[LAPTOP_ID, LAPTOP_BASE_SIZE, base], [LID_ID, LAPTOP_LID_SIZE, lid]]) {
-    data.props.push({ id, name: id === LID_ID ? 'Tampa do notebook' : LAPTOP_ID, shapes: [{
+  for (const [id, size, object] of [[LAPTOP_ID, LAPTOP_BASE_SIZE, base], [LAPTOP_LID_ID, LAPTOP_LID_SIZE, lid]]) {
+    data.props.push({ id, name: id === LAPTOP_LID_ID ? 'Tampa do notebook' : LAPTOP_ID, shapes: [{
       position: [0, 0, 0], rotation: [0, 0, 0, 1], size, friction: .6, bounce: .03
     }] });
   }
@@ -89,7 +102,7 @@ export function addBedroomLaptop(THREE, parent, data) {
     .loadAsync('/assets/bedroom/laptop-fracture.glb').then(gltf => { fractureAsset = gltf.scene; }, () => {});
   base.userData.laptop = { base, lid, keys, skirts, plastic, hingeBarrels, lcd, panel, screenOff, screenOn,
     fractureAsset: () => fractureAsset };
-  return [[LAPTOP_ID, base], [LID_ID, lid]];
+  return [[LAPTOP_ID, base], [LAPTOP_LID_ID, lid]];
 }
 
 function crack(THREE, mesh, x, z, width, depth, y, color) {
@@ -111,15 +124,85 @@ function crack(THREE, mesh, x, z, width, depth, y, color) {
 }
 
 export function connectBedroomLaptop(THREE, { world, events, props, breakables, spawn, syncPose }) {
-  const base = props.get(LAPTOP_ID), lid = props.get(LID_ID);
+  const base = props.get(LAPTOP_ID), lid = props.get(LAPTOP_LID_ID);
   if (!base || !lid) return null;
   const visual = base.object.userData.laptop;
   const { MechanicalJoint, DamageProfile } = base.profile.modules;
   const state = createDamageState(DamageProfile);
+  const limitsRad = (MechanicalJoint.limitsDeg ?? [0, 125]).map(degrees => degrees * RAD);
+  const breakTorqueNm = MechanicalJoint.breakTorqueNm ?? 2.2;
   let screenCrack, lastJoint;
-  const hinge = createLaptopHinge(world, base.body, lid.body, MechanicalJoint, (load, point) => {
-    damageLid('hinge', load, { point, normalSpeed: Math.abs(hinge.velocity) * (LAPTOP_LID_PIVOT[2] + LAPTOP_LID_SIZE[2] / 2) });
+
+  // The lid is B1's reusable hinge mechanism, with a moving pivot that follows
+  // the base and a gravity hold (stiction) so it stays where the player leaves
+  // it. `events` is left null: the laptop publishes its own `joint` events
+  // (kind `lid`) below, with the payload the audio bus expects.
+  const hinge = createHingeMechanism(world, {
+    body: lid.body, objectId: LAPTOP_ID, joint: MechanicalJoint, events: null,
+    baseBody: base.body,
+    pivotLocal: LAPTOP_BASE_PIVOT,
+    axisLocal: MechanicalJoint.axis ?? [1, 0, 0],
+    leverLocal: LAPTOP_LID_LEVER,
+    closedValue: 0,
+    maxDriveTorque: 8,
+    maxDriveSpeed: 6,
+    holdTorque: .7
   });
+
+  let driven = false;
+  let driveTarget = 0;
+  let driveTorque = 0;
+  let tearOffLoad = 0;
+
+  function drive(localAnchor, target, maxForce) {
+    if (hinge.detached) return;
+    // Project the hand's target for the front edge onto the hinge arc, exactly
+    // like the door/wardrobe handles (Alyx "project the hand onto the 1-DOF
+    // path"). The lever arm turns the hand's force into the drive torque.
+    const pivot = base.body.pointToWorldFrame(new Vec3(...LAPTOP_BASE_PIVOT));
+    const axis = base.body.quaternion.vmult(new Vec3(...(MechanicalJoint.axis ?? [1, 0, 0])));
+    const reference = base.body.quaternion.vmult(new Vec3(0, 0, -1));
+    driveTarget = projectOnArc([target.x, target.y, target.z],
+      [pivot.x, pivot.y, pivot.z], [axis.x, axis.y, axis.z],
+      [reference.x, reference.y, reference.z]);
+    driveTorque = Math.max(0, maxForce) * LAPTOP_LID_ARM;
+    driven = true;
+  }
+
+  function beforeStep(dt) {
+    hinge.step(dt, { target: driven ? driveTarget : null, maxDriveTorque: driven ? driveTorque : null });
+    // The tear-off load is the hand forcing the lid past its end stop: the
+    // hand's torque, ramped by how far the target overshoots the limit. A
+    // gentle stop reads as resistance, a hard yank rips the lid off.
+    tearOffLoad = 0;
+    if (driven && !hinge.detached) {
+      const overshoot = Math.max(0, driveTarget - limitsRad[1], limitsRad[0] - driveTarget);
+      if (overshoot > .02) tearOffLoad = driveTorque * Math.min(1, overshoot / OVERSHOOT_FULL);
+    }
+    driven = false;
+  }
+
+  function afterStep(dt) {
+    if (!hinge.detached && tearOffLoad > 0) {
+      const limit = tearOffLoad / Math.max(breakTorqueNm, 1e-6);
+      if (limit > .64) {
+        const point = base.body.pointToWorldFrame(new Vec3(...LAPTOP_BASE_PIVOT));
+        damageLid('hinge', limit >= 1.35 ? 1 : (limit - .64) * dt * 7,
+          { point, normalSpeed: Math.abs(hinge.velocity) * (LAPTOP_LID_PIVOT[2] + LAPTOP_LID_SIZE[2] / 2) });
+      }
+    }
+    if (hinge.detached && lastJoint?.detached) return;
+    const point = base.body.pointToWorldFrame(new Vec3(...LAPTOP_BASE_PIVOT));
+    const detail = { objectId: LAPTOP_ID, kind: 'lid', value: hinge.value, latched: false,
+      limitHit: hinge.state.limitHit && !hinge.detached, velocity: hinge.detached ? 0 : hinge.velocity,
+      detached: hinge.detached, point, material: 'plastic' };
+    if (!lastJoint || Math.abs(detail.value - lastJoint.value) > .002 ||
+        Math.abs(detail.velocity - lastJoint.velocity) > .035 || detail.limitHit !== lastJoint.limitHit ||
+        detail.detached !== lastJoint.detached) {
+      events.emit('joint', detail);
+      lastJoint = detail;
+    }
+  }
 
   function detachedPieces(name, parent, body, impact, offset = new THREE.Vector3(), maximum = Infinity) {
     const asset = visual.fractureAsset();
@@ -156,7 +239,7 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
     syncPose(prop.object, prop.body.position, prop.body.quaternion);
     const local = prop.body.pointToLocalFrame(new Vec3().copy(point));
     if (component === 'hinge') {
-      hinge.loosen();
+      hinge.setHoldTorque(.24);
       visual.hingeBarrels[local.x < 0 ? 0 : 1].rotation.z = .19;
       if (stage === 2) {
         hinge.detach();
@@ -200,7 +283,7 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
   return {
     base, lid,
     get connected() { return !hinge.detached; },
-    drive: hinge.drive,
+    drive,
     tick(delta) {
       for (const key of visual.keys) {
         if (key.parent !== base.object || !key.userData.pressed) continue;
@@ -227,20 +310,7 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
         Math.abs(point.z - key.position.z) < keySize[2] / 2);
       return this.pressKey(key);
     },
-    beforeStep(dt) { hinge.beforeStep(dt); },
-    afterStep(dt) {
-      hinge.afterStep(dt);
-      if (hinge.detached && lastJoint?.detached) return;
-      const point = base.body.pointToWorldFrame(new Vec3(...LAPTOP_BASE_PIVOT));
-      const detail = { objectId: LAPTOP_ID, kind: 'hinge', value: hinge.value, latched: false,
-        limitHit: hinge.limitHit && !hinge.detached, velocity: hinge.detached ? 0 : hinge.velocity,
-        detached: hinge.detached, point, material: 'plastic' };
-      if (!lastJoint || Math.abs(detail.value - lastJoint.value) > .002 ||
-          Math.abs(detail.velocity - lastJoint.velocity) > .035 || detail.limitHit !== lastJoint.limitHit ||
-          detail.detached !== lastJoint.detached) {
-        events.emit('joint', detail);
-        lastJoint = detail;
-      }
-    }
+    beforeStep,
+    afterStep
   };
 }
