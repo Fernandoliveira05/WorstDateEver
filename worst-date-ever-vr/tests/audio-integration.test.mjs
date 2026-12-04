@@ -258,3 +258,45 @@ test('the bedroom portal attenuates corridor impacts and updates the actual cont
   assert.ok(played[0].lowpassHz < played[1].lowpassHz);
   assert.ok(closed.gain < targets.get(key).gain);
 });
+
+test('the impact graph applies portal gain and low-pass to the dry path and reverb send', async () => {
+  const { createPhysicsAudioRuntime, runtimeOcclusion } = await import('../src/interaction/audio-runtime.mjs');
+  const parameter = () => ({
+    value: 0,
+    setValueAtTime(value) { this.value = value; },
+    setTargetAtTime(value) { this.value = value; },
+    linearRampToValueAtTime() {},
+    exponentialRampToValueAtTime() {}
+  });
+  const node = () => ({
+    connections: [],
+    gain: parameter(), frequency: parameter(), Q: parameter(),
+    threshold: parameter(), knee: parameter(), ratio: parameter(), attack: parameter(), release: parameter(),
+    connect(target) { this.connections.push(target); return target; },
+    disconnect() {}, start() {}, stop() {}
+  });
+  const panners = [], filters = [], gains = [];
+  const context = {
+    currentTime: 0, sampleRate: 256,
+    createGain: () => { const gain = node(); gains.push(gain); return gain; },
+    createPanner: () => { const panner = node(); panners.push(panner); return panner; },
+    createBiquadFilter: () => { const filter = node(); filters.push(filter); return filter; },
+    createDynamicsCompressor: node, createConvolver: node, createOscillator: node, createBufferSource: node,
+    createBuffer: (_, length) => ({ getChannelData: () => new Float32Array(length) })
+  };
+  const runtime = createPhysicsAudioRuntime({ context, output: node() });
+  runtime.setRoom('bedroom');
+  const gainsAndCutoffs = [0, 1].map(doorOpen => {
+    const occlusion = runtimeOcclusion({ sourceRoom: 'corridor', listenerRoom: 'bedroom', doorOpen });
+    runtime.playImpact({ play: true, filter: { frequency: 11000 }, character: { decay: .08 } }, { occlusion });
+    const panner = panners.at(-1);
+    const transmission = gains.find(gain => gain.connections.includes(panner));
+    const lowpass = filters.find(filter => filter.connections.includes(transmission));
+    assert.ok(transmission.connections.length > 1, 'reverb send receives the attenuated signal');
+    return { gain: transmission.gain.value, cutoff: lowpass.frequency.value };
+  });
+  const [closed, open] = gainsAndCutoffs;
+  assert.ok(20 * Math.log10(open.gain / closed.gain) >= 6);
+  assert.ok(closed.cutoff < open.cutoff);
+  runtime.dispose();
+});

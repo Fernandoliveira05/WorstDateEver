@@ -125,6 +125,8 @@ test('the two mouse handles bind by authored ID and start at the current hinge a
     assert.ok(Math.abs(entry.target - direction * .4) < 1e-6);
     doorHandle.drag({ x: direction * .2 });
     assert.ok(direction * entry.target > .4);
+    for (let i = 0; i < 90; i++) physics.tick(1 / 120);
+    assert.ok(direction * entry.mech.value > .55, 'the drag moves the leaf');
     doorHandle.end();
     assert.equal(entry.target, null);
   }

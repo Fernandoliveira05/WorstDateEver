@@ -98,7 +98,7 @@ test('pouring conserves volume beyond the particle budget, including receiver ov
     return prop;
   }
   const receivers = [vessel('full', 0, .01, .5, true), vessel('partial', 1, .01, .48, true),
-    vessel('empty', 2, .01, 0, true)];
+    vessel('empty', 49, .01, 0, true)];
   const sources = Array.from({ length: 50 }, (_, i) => {
     const source = vessel('source-' + i, i, .38, .17, false);
     source.object.rotation.x = Math.PI;

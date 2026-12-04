@@ -64,8 +64,9 @@ test('a glass over the profile threshold shatters into pieces and publishes even
   const seen = [];
   events.on('damage', payload => seen.push({ type: 'damage', ...payload }));
   events.on('break', payload => seen.push({ type: 'break', ...payload }));
+  const legacySounds = [];
   const impacts = createVenueImpacts(THREE, { world, parent, defaultSurface: 'tile',
-    sound() {}, broken() {}, events });
+    sound: cue => legacySounds.push(cue), broken() {}, events });
 
   const size = [.089, .204, .092];
   const body = addDynamicBox(world, { size, position: [0, 1.35, 0], mass: .16 });
@@ -92,6 +93,7 @@ test('a glass over the profile threshold shatters into pieces and publishes even
   assert.ok(seen.some(event => event.type === 'break' && event.objectId === 'wine-glass' &&
     event.material === 'glass'), 'shared break event');
   assert.ok(seen.some(event => event.type === 'damage' && event.stage === 2), 'damage event');
+  assert.deepEqual(legacySounds, [], 'the shared bus replaces legacy prop playback');
   impacts.dispose();
 });
 

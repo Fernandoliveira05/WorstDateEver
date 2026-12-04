@@ -1927,8 +1927,6 @@ function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       unrest: unrestLevel,
       narrativePhase: horrorPhase(phase)
     });
-    // Keep the cross-room continuous occlusion tracking the physical door.
-    horror.setDoorOpen(doorOpen);
   }
 
   function venueSound(kind, from, effect = {}) {
