@@ -207,3 +207,101 @@ test('tracked avatar uses the collision wrist and clips its retargeted fingertip
   assert.ok(model.wrist.getWorldPosition(new THREE.Vector3()).distanceTo(position) < 1e-6);
   assert.equal(tracked.worldMatrices[9].elements[14], -.18, 'gesture data stays in tracking space');
 });
+
+// An open tube skinned entirely to the wrist stands in for the cut the
+// character GLB leaves at the wrist: one open ring (the cut) and one capped
+// end (the fingertips). closeWristCut must cap the open ring so the extracted
+// avatar hand is a closed surface instead of a jagged open edge.
+function makeTubeHandModel(side = 'L') {
+  const root = new THREE.Group();
+  const bones = [];
+  const named = new Map();
+  function bone(name, parent, position) {
+    const item = new THREE.Bone();
+    item.name = name;
+    item.position.copy(position);
+    (parent ?? root).add(item);
+    bones.push(item);
+    named.set(name, item);
+    return item;
+  }
+  const wrist = bone('Wrist' + side, null, new THREE.Vector3(0, 1.5, 0));
+  const digits = [
+    ['Index', new THREE.Vector3(0, 1.5, -.08), -.08],
+    ['Middle', new THREE.Vector3(.02, 1.5, -.085), -.085],
+    ['Ring', new THREE.Vector3(.04, 1.5, -.075), -.075],
+    ['Pinky', new THREE.Vector3(.06, 1.5, -.06), -.06],
+    ['Thumb', new THREE.Vector3(-.04, 1.5, -.02), -.02]
+  ];
+  for (const [name, world, z] of digits) {
+    const count = name === 'Thumb' ? 3 : 4;
+    let parent = wrist;
+    for (let i = 1; i <= count; i++) {
+      const at = i === 1 ? world.clone().sub(wrist.getWorldPosition(new THREE.Vector3()))
+        : new THREE.Vector3(0, 0, i === 2 ? z * .5 : -.03);
+      parent = bone(name + i + side, parent, at);
+    }
+    const end = new THREE.Bone();
+    end.name = name + count + side + '_end';
+    end.position.set(0, 0, -.02);
+    parent.add(end);
+    bones.push(end);
+  }
+  const skeleton = new THREE.Skeleton(bones);
+  const segments = 8, radius = .03, height = .06;
+  const positions = [];
+  for (let i = 0; i < segments; i++) {
+    const angle = i / segments * Math.PI * 2;
+    positions.push(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+  }
+  for (let i = 0; i < segments; i++) {
+    const angle = i / segments * Math.PI * 2;
+    positions.push(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+  }
+  positions.push(0, height, 0); // cap centre
+  const indices = [];
+  for (let i = 0; i < segments; i++) {
+    const next = (i + 1) % segments;
+    const b0 = i, b1 = next, t0 = segments + i, t1 = segments + next;
+    indices.push(b0, b1, t1, b0, t1, t0);
+    indices.push(segments * 2, segments + i, segments + next);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  const wristIndex = bones.indexOf(wrist);
+  const count = positions.length / 3;
+  const skinIndex = new Uint16Array(count * 4);
+  const skinWeight = new Float32Array(count * 4);
+  for (let vertex = 0; vertex < count; vertex++) {
+    skinIndex[vertex * 4] = wristIndex;
+    skinWeight[vertex * 4] = 1;
+  }
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndex, 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeight, 4));
+  const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial());
+  mesh.bind(skeleton);
+  root.add(mesh);
+  root.updateMatrixWorld(true);
+  const lookup = (name, side) => named.get(name + side) ?? named.get(name + '.' + side);
+  return { root, wrist, bones, lookup, mesh, named };
+}
+
+test('closeWristCut caps the wrist cut so the avatar hand is a closed surface', () => {
+  const model = makeTubeHandModel();
+  const hand = createAvatarHand(THREE, model.root, model.lookup, 'L', model.wrist);
+  assert.ok(hand, 'avatar hand created from the open tube');
+  const mesh = model.root.getObjectByName('First-person hand L');
+  assert.ok(mesh, 'first-person hand mesh extracted');
+  const index = mesh.geometry.index;
+  const edges = new Map();
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+    for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+      const key = u < v ? u + ':' + v : v + ':' + u;
+      edges.set(key, (edges.get(key) ?? 0) + 1);
+    }
+  }
+  const boundary = [...edges.values()].filter(uses => uses === 1).length;
+  assert.equal(boundary, 0, 'no open boundary edges remain at the wrist');
+});
