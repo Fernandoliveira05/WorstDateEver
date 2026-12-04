@@ -459,3 +459,118 @@ gaveta carrega o conteúdo sem deixá-lo escapar; e quebra por torque.
   de 9 nós do `bedroom-garment.js`); a maciez visual de camisas/cabides fica
   para um refinamento futuro.
 
+
+## Agente D — interatividade das cenas restantes (2026-12-04)
+
+**Objetivo:** levar venue, cantina, parque e os objetos do corredor para o mesmo
+catálogo/runtime do quarto, sem criar um segundo sistema de física, áudio ou dano.
+Toda mesa de bar, prato de massa, copo de limonada, fruta do piquenique e item de
+vitrine agora resolve um perfil com massa, material, grab, container/líquido/quebra
+quando faz sentido.
+
+### O que foi feito
+
+- **Cobertura de dados.** 116 objetos de cena e 26 templates novos no catálogo
+  (253 perfis no total): 34 do venue, 33 + menu da cantina, 46 do parque, famílias
+  `venue-side-plate`/`venue-side-mug`, mobiliário estático, velas, porta/maçaneta do
+  venue e porta/maçaneta/luminária da máquina do corredor. IDs de instância
+  (`park-strawberry-00..22`, `park-banana-0..3`, `side-mug <x>/<z>`) resolvem por
+  perfil de família sem duplicar tabela de massa.
+- **`src/interaction/scene-coverage.mjs`** mapeia id de cena → id de perfil, valida
+  com `profileProblems()` e concentra a lista que os testes percorrem.
+- **`src/date/scene-profile-runtime.js`** (novo, glue cannon-es):
+  `createCannonMaterialSet` instala os mesmos 8 materiais e todos os
+  `ContactMaterial` por par; `applyScenePropProfile` aplica perfil, material,
+  damping, sono e `dynamicMass` ao corpo; `applyContainerShapes` troca a caixa
+  única por `plateShapes`/`hollowBoxShapes` de `containers.mjs`;
+  `createSceneLiquids` adapta os props do venue ao `liquid-runtime.mjs` sem
+  duplicar shader/slosh; `createSceneEvents` liga `observeImpacts` ao barramento
+  `events.mjs`.
+- **Venue (`src/date/venue.js`).** Cada prop do layout, comida, spread do parque e
+  prop procedural recebe perfil antes de criar o `createGraspProxy`; corpos
+  estáticos de mesa/cadeira/estrutura recebem perfil de madeira/tile; a mesa e as
+  cadeiras têm `sceneProfileId` explícito. Velas de mesa viraram props dinâmicos
+  grabbable. Pratos/tigelas/balde/cesto/caixa recebem colisores compostos. Copos,
+  taças, garrafas, xícaras, jarras e vasos têm superfície de líquido, slosh, beber e
+  derramar. `viewerPosition`/`viewerDirection` calculam a boca para o gole.
+  `createVenueImpacts` recebe o barramento e publica `damage`/`break` (o `impact`
+  já vem de `observeImpacts`), então o áudio por material do Agente C funciona no
+  venue como no quarto.
+- **Cantina e parque** reutilizam o mesmo caminho: talheres/guardanapos/tábua/cesto/
+  tigela/caixa, frutas comestíveis e garrafas/copos com líquido. Nada de tabela de
+  massa paralela: os testes comparam layout × perfil.
+- **Corredor:** a máquina, a estrutura, as 6 portas, a maçaneta e a luminária têm
+  perfis; doces já tinham. Os perfis de porta/maçaneta carregam `hinge`/`knob` e
+  limites, mas a folha trancada continua visual porque o corpo dela é criado em
+  `bedroom-physics.js` (arquivo compartilhado), não em `src/corridor-*.js`.
+
+### Referências aplicadas (arquivo → ideia)
+
+- `references/godot-xr-tools/addons/godot-xr-tools/objects/pickable.gd` e
+  `objects/grab_points/grab_point.gd` → reaproveitar as zonas de grab autorais
+  (`tabletopGripZones`, `grip_zones` do parque) e resolver massa/material pelo
+  perfil, sem reposicionar âncoras manualmente.
+- `references/UnityShaders/Liquid.shader` + `research/liquid-and-audio.md` →
+  reutilizar o runtime existente (`liquid-runtime.mjs`/`liquid-shader.mjs`) para
+  copos, taças, garrafas e jarras do venue/cantina/parque; a superfície continua no
+  espaço de mundo e o slosh vem da aceleração do corpo.
+- `research/physx-best-practices.md` → colliders compostos e conteúdo como corpos
+  independentes (prato com aro, cesto/tigela/caixa ocos), razão de massa baixa e
+  sono para mesa de bar; nada de attach rígido no conteúdo.
+- `research/alyx-commentary.md` (`a3_02_physics_sounds`, `a3_02_liquid_bottles`) →
+  impacto por material/objeto e camada de líquido separada; o venue publica no
+  mesmo barramento do quarto em vez de um cue genérico.
+- `references/godot-xr-tools/addons/godot-xr-tools/interactables/interactable_hinge.gd`
+  → metadados de hinge/knob e limites nos perfis de porta; a integração física
+  reutiliza `mechanism-runtime.mjs` onde já existe corpo (quarto/armário).
+
+### Arquivos criados/alterados
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `content/shared/interaction-profiles.json` | +116 objetos e 26 templates de cena (append) |
+| `src/interaction/scene-coverage.mjs` | mapa id de cena → perfil + validação de cobertura |
+| `src/date/scene-profile-runtime.js` | materiais/contatos, apply de perfil, containers, líquidos, eventos |
+| `src/date/venue.js` | perfil em todos os props, velas dinâmicas, líquidos, perfis estáticos, eventos |
+| `src/date/venue-impacts.js` | emite `damage`/`break` no barramento compartilhado |
+| `tests/scene-coverage.test.mjs` | 6 testes de cobertura por cena, massa/material, módulos |
+| `tests/scene-interaction.test.mjs` | 3 testes de prato carregado, vidro quebrado e líquidos |
+| `docs/interaction-framework/OBJECT_INTERACTION_REGISTRY.md` | status venue/cantina/parque/corredor |
+
+### Verificação
+
+```bash
+node --test tests/scene-coverage.test.mjs tests/scene-interaction.test.mjs   # 9/9
+npm test                                                                     # 550/550
+npm run build                                                                # passa; aviso de chunk >500 kB
+```
+
+O teste de cobertura percorre os layouts reais (`venue-layout.json`,
+`cantina-layout.json`, `park-layout.json`), as 6 portas do corredor e os 4 doces, e
+falha se um id não resolver ou se massa/material/breakSpeed divergirem do layout. O
+teste de container carrega um prato com um corpo de comida por 2 s em cannon-es e
+confere que ele continua acima do prato. O teste de vidro derruba uma taça com o
+`breakSpeed` do perfil e confere que o corpo sai do mundo, os fragmentos entram e os
+eventos `damage`/`break` são publicados.
+
+### O que falta / riscos
+
+- **Portas e armários físicos:** as portas do venue são coreografia de evento
+  (`bathroom_mishap`) e a porta da cozinha da cantina é malha estática; as portas do
+  corredor são folhas trancadas criadas em `bedroom-physics.js`. Os perfis têm
+  `MechanicalJoint`, mas ligar `mechanism-runtime.mjs` a elas pede mudança no core
+  compartilhado. Não foi feito para não quebrar o evento de banheiro nem o fluxo
+  trancado do corredor.
+- **Cadeiras:** recebem perfil estático pesado para não desmontar assento, ragdoll e
+  QTE. Empurrar uma cadeira de verdade exige corpo dinâmico separado do assento do
+  NPC (documentado no registro).
+- **Custo no Quest:** cada líquido cria superfície/cap; um cenário de cantina pode
+  ter ~10 vasos com líquido. O orçamento de 72 Hz precisa ser medido em headset;
+  `reducedEffects()` ainda não reduz o número de vasos.
+- **Validação headset-only:** aparência estéreo da superfície do líquido, gole por
+  proximidade da boca, prato com comida sem jitter ao inclinar, leitura dos cacos de
+  vidro do venue, sensação de peso dos copos/garrafas e o mix do áudio de impacto
+  no venue (quando o instalador do Agente C estiver ligado no `main.js`).
+- O `venue.js` não é instanciado nos testes Node (depende de three/DOM/GLB); a
+  integração é coberta por build + módulos puros + simulação cannon-es. Testar o
+  venue real no browser/Quest é obrigatório antes de fechar AT-07/08/15/17.

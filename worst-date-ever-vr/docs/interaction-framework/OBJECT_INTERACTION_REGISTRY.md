@@ -19,13 +19,15 @@ opcionais.
 | Quarto — props de `scene.json` | 67 | 67 | Tabela §2 |
 | Quarto — construídos por código | 34 | 34 | Tabela §3 |
 | Corredor — doces | 4 | 4 | `candy-*` |
-| Corredor — máquina, portas, lâmpadas | 10 | 0 | Runtime; §5 |
-| Venue — base e variantes | ~40 | 0 | Runtime; §6 |
-| Cantina (bistro autoral) | 33 + menu | 0 | Runtime; §7 |
-| Parque | 46 | 0 | Runtime; §8 |
+| Corredor — máquina, portas, lâmpadas | 10 | 5 | Famílias de perfil; §5 |
+| Venue — base e variantes | ~40 | 34 | Runtime com perfis; §6 |
+| Cantina (bistro autoral) | 33 + menu | 33 + menu | Runtime com perfis; §7 |
+| Parque | 46 | 46 | Runtime com perfis; §8 |
 
-**Total de perfis nesta fase:** 105 (`67 + 34 + 4`). O catálogo cobre todo o quarto e os
-doces do corredor; venue, cantina e parque entram no backlog dos Agentes B/C.
+**Total de perfis no catálogo:** 253. O catálogo cobre todo o quarto, os doces do
+corredor, o venue procedural, os 33 props + menu da cantina, os 46 props do parque e
+as famílias da máquina/portas/lâmpadas do corredor. A cobertura é verificada por
+`tests/scene-coverage.test.mjs`.
 
 ---
 
@@ -200,7 +202,11 @@ Fonte: `src/corridor-layout.js`, `src/corridor-shell.js`, `src/corridor-candy-sh
 | Porta do quarto | 1 | Transição para o quarto (`wde_187`) |
 
 As 6 portas são bloqueadas; `corridor-shell.js:376`–`432` constrói folha, maçaneta e
-estado. Não há perfil de interação para elas nesta fase.
+estado. Os perfis `corridor-door`, `corridor-door-handle`, `corridor-lamp`,
+`corridor-machine` e `corridor-structure` resolvem os corpos/fixtures; a folha e a
+maçaneta carregam metadados `hinge`/`knob` prontos para o runtime de mecanismos.
+Transformar a porta trancada em hinge física exige editar `bedroom-physics.js`
+(arquivo compartilhado), então ficou registrado no `PROGRESS.md` para o integrador.
 
 ---
 
@@ -228,11 +234,18 @@ Em mesas extras, `venue.js:725`–`731` cria `side-plate` e `side-mug` por lado.
 | `bar` | `beer-mug` (0,62), `petiscos-bowl` (0,42), `hot-sauce` (0,28), `bistro-mustard` (0,19), `water-glass` (0,17), `beer-bucket` (0,31), `bar-bottle` (0,32) | ver IDs | glass/ceramic/plastic/metal | 2,7–3,45 |
 | `cafe` (parque) | `cake-slice`, `coffee-cup` | 0,34 / 0,30 | ceramic | 3,15 |
 
-- `beer-bucket` é o único container metálico do venue; hoje é um corpo único, sem
-  colliders ocos.
-- `wine-glass` e `water-glass` recebem material vítreo transparente
-  (`venue.js:765`–`773`).
-- Pratos e tigelas não têm conteúdo físico independente.
+- `beer-bucket`, `petiscos-bowl`, `sushi-platter`, `sushi-ramen`, pratos e a cesta de
+  pão usam `Container` com colliders compostos (fundo + paredes/aro) do módulo
+  `containers.mjs`; o conteúdo continua sendo corpos independentes.
+- `wine-glass`, `water-glass`, `bar-bottle`, canecas, xícaras e copos usam
+  `LiquidContainer` + `liquid-runtime.mjs`: superfície alinhada à gravidade, slosh,
+  derramar, beber e transferência para outro recipiente.
+- Pratos e tigelas aceitam conteúdo físico independente; o prato do minigame de
+  comida continua carregando o modelo servido como filho visual (o mesmo caminho que
+  já movia a refeição com o prato).
+- Cadeiras e mesas recebem perfis estáticos (`venue-table`, `venue-chair`) com massa
+  declarada; continuam fixas para não quebrar assentos, ragdoll e QTEs. Empurrar uma
+  cadeira exigiria um corpo dinâmico separado do assento do NPC (backlog).
 
 ### 6.3 Mesas, cadeiras e portas
 
@@ -244,7 +257,9 @@ Em mesas extras, `venue.js:725`–`731` cria `side-plate` e `side-mug` por lado.
 | Assentos/NPCs | 5–6 | `seats` + `routes` |
 | Luzes | 3 mantidas | `venue.js:1496`–`1502` |
 
-Portas do venue são visuais/scripted; não têm hinge física nem perfil.
+Portas do venue são visuais/scripted para o evento de banheiro; os perfis
+`venue-door`/`venue-door-handle` carregam metadados hinge/knob, mas o runtime físico
+delas depende do caminho compartilhado de mecanismos e ficou documentado como risco.
 
 ---
 
@@ -290,6 +305,12 @@ em `venue.js:700`–`718`.
 | `cantina-olive-oil` | 0.2 | glass | power | não | 3 |
 | `cantina-vinegar` | 0.2 | glass | power | não | 3 |
 
+Todos os 33 props têm perfil resolvido (`venue-glass`, `venue-bottle`, `venue-food`,
+`venue-utensil`, `venue-napkin`, `venue-container`). Garrafas, taças, jarras, copos e
+vasos com água carregam `LiquidContainer`; pratos de massa usam `Container` com aro;
+talheres e guardanapos continuam grabbable. O dano por impacto usa o `breakSpeed` do
+perfil e os recortes procedurais de `venue-impacts.js`.
+
 ### 7.1 Cena e mecanismos da cantina
 
 | Objeto | Tipo | Observação |
@@ -308,8 +329,9 @@ em `venue.js:700`–`718`.
 | `Relogio_Parede` | âncora | Relógio |
 | `Radio_Cantina` | âncora | Rádio |
 
-As âncoras são criadas em `src/date/cantina.js:136`–`152` para o áudio espacial. Não há
-perfil de interação para mobília/portas da cantina nesta fase.
+As âncoras são criadas em `src/date/cantina.js:136`–`152` para o áudio espacial. A
+porta da cozinha e os armários fazem parte da malha estática autoral; não há folha
+separada para dirigir um hinge físico, então o perfil de mobiliário é estático.
 
 ---
 
@@ -341,6 +363,11 @@ Os 46 props são carregados por `loadPicnicSpread` (`src/date/picnic.js:88`).
 | `park-book-manual` | 1 | 0.18 | paper | park-book | não | — |
 | `park-book-poems` | 1 | 0.18 | paper | park-book | não | — |
 
+Todos os 46 props resolvem perfis (`park-produce`, `park-book`, `park-plate`,
+`park-container`, `park-basket`, `park-cloth`, `park-cup`, `venue-glass`,
+`venue-bottle`). O cesto, a tigela, a caixa de morangos e a tábua usam `Container`;
+a kombucha e os copos usam `LiquidContainer`; frutas e sanduíche são comestíveis.
+
 ### 8.1 Cena e mecanismos do parque
 
 | Objeto | Comportamento | Fonte |
@@ -353,11 +380,16 @@ Os 46 props são carregados por `loadPicnicSpread` (`src/date/picnic.js:88`).
 | Âncoras de ambiência | 7 | `park-layout.json` |
 
 Os props do parque usam o mesmo pipeline de `gripZones` e `createGraspProxy` do venue
-(`picnic.js:114`–`126`). Não há perfis no catálogo desta fase.
+(`picnic.js:114`–`126`) e agora resolvem o perfil do catálogo no mesmo ponto em que o
+corpo é criado. O cesto continua com tampas `front/back` (abrem juntas pelo handle).
 
 ---
 
 ## 9. Prioridade de perfis para a próxima fase
+
+> **Status (Agente D):** itens 1–3 concluídos no runtime das cenas. O item 4
+> (duas mãos/conteúdo oco) reutiliza `containers.mjs` e os perfis de mesa/cesto;
+> a validação de sensação continua dependente de headset.
 
 1. **Agente B:** cantina (33) e parque (46), porque já têm layout JSON e materiais
    consistentes; reutilizam os templates `ceramic-breakable`, `book`, `soft-linen` e
