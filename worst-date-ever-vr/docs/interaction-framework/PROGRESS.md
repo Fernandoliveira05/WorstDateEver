@@ -1018,3 +1018,134 @@ borda do prato (fixed), puxador do armário (fixed), puxador da gaveta
 - O `closeWristCut` foi verificado por teste de fechamento de borda; a aparência
   do tampo em estéreo no Quest (e se o pulso fica oculto pelo antebraço) ainda
   não foi conferida.
+
+## Physics feel + bedroom performance (playtest round) — 2026-12-04
+
+Rodada a partir do playtest no Quest 2: objetos segurados atrasavam em relação
+à mão, a pega ficava na pose arbitrária do momento do agarre, arremessar era
+difícil, uma quebra podia "explodir" o quarto, e o quarto pesava demais para
+72 Hz. Commits: `f1d8d05` (feel), `916b2c7` (física/sono), `eaa72ad`
+(batching de cenário).
+
+### Sensação física (`f1d8d05`)
+
+- **Seguir a mão 1:1.** O drive de segurar (`holdDriveOptions`) é normalizado
+  por massa (mesma aceleração para todo objeto até a capacidade de uma mão) e
+  recebe a velocidade da mão rastreada como feedforward. Só objetos acima do
+  orçamento de força ficam para trás/cedem; a regra do objeto pesado (uma mão
+  ~2 s e cai, duas mãos seguram) não mudou. A causa principal do atraso era uma
+  realimentação: a mão física era puxada para o objeto e o alvo do objeto usava
+  o desvio da mão (`gap * .65`), então o atraso se multiplicava (~3×). Agora a
+  mão só cede ao objeto, e o desvio só entra no alvo, além de uma zona morta de
+  3 cm (`HAND_YIELD_DEADZONE`): parede e peso continuam valendo.
+- **Mão física.** Drive linear criticamente amortecido (ganho 25/s, damping
+  100/s) com feedforward e termo de correção limitado a 0,5 m/s
+  (`maxCorrection`), para não vibrar apertada contra a parede. O drive angular
+  manteve os ganhos suaves: com ganhos altos a mão vazia tremia ~1,5 mm contra
+  a parede (medido a 72 Hz).
+- **Pega autoral por padrão.** No agarre com a mão, um objeto com zonas de
+  pega autorais desliza/gira inteiro para a pose autoral em ~120 ms (antes:
+  girava, mas deslizava no máximo 4,5 cm). O encaixe dinâmico fica para objetos
+  sem zonas e para agarres remotos (raio).
+- **Arremesso.** Amostras da mão rastreada, média de 3 em torno do pico numa
+  janela de 10 (estilo Alyx); velocidade cheia até a capacidade da mão e queda
+  linear acima dela, teto de 9 m/s (antes 6 m/s, com o peso contando desde
+  1 kg).
+- **Fragmentos.** Nascem com a velocidade do objeto pai + pequena dispersão (antes:
+  até 2,2 m/s do impacto), são empurrados para fora de qualquer sólido que
+  sobreponham, têm a velocidade limitada por 0,25 s e uma janela sem dano de
+  0,3 s em que não quebram outros objetos.
+
+Medido (`tests/physics-feel.test.mjs`, pipeline completo do quarto, mão
+rastreada com perfil suave):
+
+| | antes | depois |
+|---|---|---|
+| desvio garrafa 0,29 kg a 0,6 m/s | 134 mm | 0,3 mm |
+| desvio garrafa a 2,5 m/s | 354 mm | 5,2 mm |
+| desvio quadro 1,1 kg a 2,5 m/s | 366 mm | 5,2 mm |
+| rotação até a pega autoral após 125 ms | 20,9° restantes | < 6° |
+| arremesso por cima, 0,3 kg | 3,1 m/s | ≥ 6,5 m/s (~5–8 m) |
+| velocidade de nascimento de fragmento | 2,2 m/s | < 1,5 m/s |
+
+Os testes 1–8 de `physics-feel.test.mjs` falham no código anterior (rodados
+contra `762bb8e` num worktree separado). Os testes de vizinho intacto e de mão
+contra a parede são guardas de regressão (já passavam antes).
+
+### Física do quarto (`916b2c7`)
+
+Causas encontradas com `tools/benchmark-perf.mjs --probe`:
+
+- **Gavetas fora do trilho dentro do passo.** As bandejas são corpos dinâmicos
+  cuja pose o slider reescreve a cada passo; dentro do solver, gravidade e
+  conteúdo as derrubavam ~1 mm (0,08–0,13 m/s) e a reescrita as levantava de
+  volta sob o conteúdo, chutando as 20 bolinhas (restituição 0,77) e as roupas.
+  O slider agora trava todos os eixos exceto o do trilho (e o trilho também
+  enquanto nada de fora empurra).
+- **Gaveta do guarda-roupa dentro da estrutura.** `wde_185` sobrepunha a
+  carcaça estática em 7,5 mm; cada passo a empurrava a 0,42 m/s contra as
+  roupas. Bandejas deixam de colidir com a estrutura em que estão montadas
+  (restrição vazia por par, como as mãos físicas); o trilho segura os limites.
+- **Critério de sono do cannon.** Soma |ω| (rad/s) com |v| (m/s): uma bolinha de
+  2,6 cm precisava rolar a menos de ~4 mm/s para dormir. Agora o objeto dorme
+  por velocidade de superfície (|v| e |ω|·r abaixo de metade do limite durante
+  o tempo de sono) ou após três tempos de sono sem transladar (bolinhas presas
+  num canto continuavam girando no lugar). Roupas dormem em grupo após 0,85 s
+  paradas.
+- Iterações do solver 14/18 → 10/12; no máximo 2 subpassos por frame e o
+  atraso além de um passo é descartado após um engasgo.
+
+Testes novos (`tests/bedroom-physics-sleep.test.mjs`, os 4 falham em
+`f1d8d05`): 20 bolinhas da cena dormem em 3 s, roupa solta assenta e dorme,
+bandeja em repouso não sai do trilho no solver, limite de subpassos.
+
+### Renderização (`eaa72ad`)
+
+O export dá um material por cor de tinta: a rua tinha 128 materiais em 140
+meshes. Depois do setup, os grupos estáticos (rua, casca do quarto,
+acabamentos) compartilham materiais idênticos, fundem as tintas sem textura em
+uma malha por rugosidade/metalicidade com a cor em vertex color e juntam o que
+sobra por material (`src/bedroom-batching.mjs`). Tudo que se move, alterna
+visibilidade, brilha ou é pegável fica intacto.
+
+### Números (build de produção, Chromium headless/SwiftShader, mesma câmera)
+
+`npm run build && node tools/benchmark-perf.mjs`
+
+| | antes (`762bb8e`) | depois (`eaa72ad`) |
+|---|---|---|
+| draw calls | 985–1007 | 947 |
+| triângulos renderizados | 828–838k | 574k |
+| programas | 71 | 74 |
+| geometrias | 392–414 | 353 |
+| corpos / iterações do solver | 166 / 14 | 166 / 10 |
+| tick de física por frame de 72 Hz | 3,0 ms | 1,7 ms |
+| `world.step` (1/120 s) | 1,5 ms | 0,9 ms |
+| dinâmicos acordados após 4 s | 36 de 95 | 2 (lápis e outro objeto ainda assentando) |
+| acordados 6 s após acordar tudo | — | 0 |
+
+As capturas antes/depois do quarto são iguais (diferença média 0,05/255; o
+máximo vem do tráfego animado).
+
+### Limites e o que precisa do Quest
+
+- **Draw calls continuam longe da meta (~150–200).** O que sobra é dominado por
+  objetos individualmente móveis: 153 meshes de props soltos, 123 dos objetos do
+  guia, 73 de roupas/cama (skinned), 56 de porta/gavetas, ~50 de pedestres e 71
+  de efeitos externos (shaders transparentes). O próximo passo é `BatchedMesh`
+  por material para os props (pose escrita por instância a partir da física) e
+  esconder conteúdo de gavetas e interior do guarda-roupa quando fechados; não
+  coube nesta rodada.
+- **Dizimação da rua.** As malhas de tinta da rua têm até 62k triângulos cada,
+  mas o GLB-fonte intocado (`assets/source/bedroom/scene.glb.gz`) não está no
+  repositório, então `scripts/optimize-assets.mjs scene` não pode ser rodado de
+  novo sem simplificar duas vezes. A rua só é desenhada com a janela em vista.
+- **Validar no Quest 2:** sensação de segurar/arremessar (ganhos medidos só em
+  simulação), estabilidade da mão apertada contra parede/mesa a 72 Hz com
+  1–2 subpassos alternados, a pega autoral deslizando objetos grandes (o
+  caderno chega a mover ~21 cm o centro ao girar para a pega), quebra de
+  cerâmica sobre a mesa ao lado de outros objetos, e o tempo real de física por
+  frame (o benchmark é desktop/SwiftShader).
+- `tools/benchmark-perf.mjs` ganhou uma fase "acordar tudo e reassentar" e o
+  modo `--probe <arquivo>`; `?perf`/`?benchmark` expõem `window.__wde` no build
+  de produção.
