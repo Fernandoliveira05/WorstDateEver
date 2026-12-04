@@ -237,27 +237,17 @@ export function createWardrobe(THREE, root, data, gltf) {
   const doors = new Map();
   const doorLimit = THREE.MathUtils.degToRad(95);
   const doorPhysics = [];
-  const handleMounts = new THREE.Group();
-  handleMounts.name = 'Fixações dos puxadores';
-  model.add(handleMounts);
   const handleMaterial = new THREE.MeshStandardMaterial({
     color: PALETTE.brass, roughness: .4, metalness: .45
   });
-  // Posts and feet stay outside the door hierarchy: the door body measures
-  // every descendant mesh, so bolting them to the leaf would rebuild the solid
-  // slab that closed the gap behind the bar. Their matrix follows the leaf.
-  function handleMount(door, geometry, local) {
-    const mesh = new THREE.Mesh(geometry, handleMaterial);
-    mesh.matrixAutoUpdate = false;
-    mesh.matrixWorldAutoUpdate = false;
-    mesh.frustumCulled = false;
-    mesh.matrix.copy(door.matrix).multiply(local);
-    mesh.matrixWorld.multiplyMatrices(door.matrixWorld, local);
-    mesh.onBeforeRender = () => mesh.matrixWorld.multiplyMatrices(door.matrixWorld, local);
+  function handleMount(handle, name, radius, depth, y, z, segments) {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, depth, segments), handleMaterial);
+    mesh.name = name;
+    mesh.position.set(0, y, z);
+    mesh.rotation.x = Math.PI / 2;
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.layers.enable(27);
-    handleMounts.add(mesh);
-    return mesh;
+    handle.add(mesh);
   }
   for (const [side, nudge, direction] of [['door-left', -.0025, -1],
     ['door-right', .0025, 1]]) {
@@ -318,8 +308,7 @@ export function createWardrobe(THREE, root, data, gltf) {
         else state.target = state.progress;
       }
     };
-    // Visible pull: the bar is the only child measured for the grip body, so
-    // the collider is the bar itself and the 25 mm behind it stays open.
+    // The leaf collider skips this entire group. The grip measures only the bar.
     const handle = new THREE.Group();
     handle.name = side + '-handle';
     handle.position.set(handleX, handleY, 0);
@@ -331,22 +320,13 @@ export function createWardrobe(THREE, root, data, gltf) {
     bar.castShadow = bar.receiveShadow = true;
     bar.layers.enable(27);
     handle.add(bar);
-    const posts = [];
+    const postDepth = WARDROBE_HANDLE.centerZM - WARDROBE_HANDLE.footDepthM;
     for (const sign of [-1, 1]) {
-      const post = new THREE.Vector3(handleX, handleY + sign * WARDROBE_HANDLE.postOffsetM,
-        WARDROBE_HANDLE.centerZM / 2);
-      const postGeometry = new THREE.CylinderGeometry(WARDROBE_HANDLE.postRadiusM,
-        WARDROBE_HANDLE.postRadiusM, WARDROBE_HANDLE.centerZM, 12);
-      posts.push(handleMount(door, postGeometry, new THREE.Matrix4().compose(post,
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)),
-        new THREE.Vector3(1, 1, 1))));
-      const foot = new THREE.Vector3(handleX, handleY + sign * WARDROBE_HANDLE.postOffsetM,
-        WARDROBE_HANDLE.footDepthM / 2);
-      const footGeometry = new THREE.CylinderGeometry(WARDROBE_HANDLE.footRadiusM,
-        WARDROBE_HANDLE.footRadiusM, WARDROBE_HANDLE.footDepthM, 16);
-      posts.push(handleMount(door, footGeometry, new THREE.Matrix4().compose(foot,
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)),
-        new THREE.Vector3(1, 1, 1))));
+      const y = sign * WARDROBE_HANDLE.postOffsetM;
+      handleMount(handle, side + '-handle-post', WARDROBE_HANDLE.postRadiusM,
+        postDepth, y, WARDROBE_HANDLE.footDepthM + postDepth / 2, 12);
+      handleMount(handle, side + '-handle-foot', WARDROBE_HANDLE.footRadiusM,
+        WARDROBE_HANDLE.footDepthM, y, WARDROBE_HANDLE.footDepthM / 2, 16);
     }
     const id = side === 'door-left' ? 'wardrobe-door-left' : 'wardrobe-door-right';
     doors.set(side, { id, door, handle, bar, state, doorHandle });
@@ -355,16 +335,12 @@ export function createWardrobe(THREE, root, data, gltf) {
       object.userData.wardrobeDoor = doorHandle;
       pickables.push(object);
     });
-    for (const mesh of posts) {
-      mesh.userData.wardrobeDoor = doorHandle;
-      pickables.push(mesh);
-    }
     door.updateMatrixWorld(true);
     const pivot = door.getWorldPosition(new THREE.Vector3()).toArray();
     const quat = door.getWorldQuaternion(new THREE.Quaternion()).toArray();
     doorPhysics.push({
       id,
-      // The bar mesh itself is the one visual excluded from the door body.
+      hardware: handle,
       handle: bar,
       object: door,
       axis: [0, 1, 0],

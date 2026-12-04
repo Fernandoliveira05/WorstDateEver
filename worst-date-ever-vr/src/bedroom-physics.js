@@ -48,14 +48,18 @@ function visualBounds(THREE, object, pose, except = null) {
   const inverse = new THREE.Quaternion(...pose.rotation).invert();
   const origin = new THREE.Vector3(...pose.position);
   object.updateWorldMatrix(true, true);
-  object.traverse(child => {
-    const vertices = child !== except && child.isMesh && child.geometry?.attributes?.position;
-    if (!vertices) return;
-    for (let i = 0; i < vertices.count; i++) {
-      point.fromBufferAttribute(vertices, i).applyMatrix4(child.matrixWorld);
-      bounds.expandByPoint(point.sub(origin).applyQuaternion(inverse));
+  function include(node) {
+    if (node === except) return;
+    const vertices = node.isMesh && node.geometry?.attributes?.position;
+    if (vertices) {
+      for (let i = 0; i < vertices.count; i++) {
+        point.fromBufferAttribute(vertices, i).applyMatrix4(node.matrixWorld);
+        bounds.expandByPoint(point.sub(origin).applyQuaternion(inverse));
+      }
     }
-  });
+    for (const child of node.children) include(child);
+  }
+  include(object);
   return bounds.isEmpty() ? null : { min: bounds.min.toArray(), max: bounds.max.toArray() };
 }
 
@@ -543,7 +547,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     for (const spec of wardrobePhysics.doors) {
       const doorObject = spec.object;
       const pose = poseOf(doorObject);
-      const bounds = visualBounds(THREE, doorObject, pose, spec.handle);
+      const bounds = visualBounds(THREE, doorObject, pose, spec.hardware ?? spec.handle);
       const size = bounds ? bounds.max.map((hi, axis) => hi - bounds.min[axis]) : [.02, .02, .02];
       const position = bounds ? bounds.max.map((hi, axis) => (hi + bounds.min[axis]) / 2) : [0, 0, 0];
       const body = bodyAt({ profileId: spec.id, shapes: [{ size, position, rotation: [0, 0, 0, 1], friction: .55, bounce: .03 }] }, pose, types.DYNAMIC);

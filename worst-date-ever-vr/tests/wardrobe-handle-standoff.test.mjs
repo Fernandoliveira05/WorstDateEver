@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createBedroomPhysics } from '../src/bedroom-physics.js';
+import { BATCHED_SOURCE_LAYER, createPropBatches } from '../src/bedroom-prop-batching.mjs';
 import { createWardrobe, WARDROBE_HANDLE } from '../src/bedroom-wardrobe.js';
 
 const shape = size => ({ position: [0, 0, 0], rotation: [0, 0, 0, 1], size, sphere: false,
@@ -24,19 +25,21 @@ async function shippedWardrobe() {
   };
   const wardrobe = createWardrobe(THREE, root, data, gltf);
   const physics = createBedroomPhysics(THREE, root, data, () => roomDoor, () => {}, undefined, { wardrobe });
-  return { wardrobe, physics };
+  return { wardrobe, physics, root };
 }
 
 // The visible bar must stand clear of the leaf and the collider must be the
 // bar alone; a box spanning posts and leaf would put a wall behind the bar.
 test('the wardrobe pull bar stands 25 mm off the leaf with an open finger gap', async () => {
   const { wardrobe } = await shippedWardrobe();
-  const mounts = wardrobe.model.getObjectByName('Fixações dos puxadores');
-  assert.ok(mounts, 'posts and feet are authored');
-  assert.equal(mounts.children.length, 8, 'two posts and two feet on each leaf');
-
   for (const [side, entry] of wardrobe.doors) {
     const { door, handle, bar } = entry;
+    assert.equal(handle.parent, door, side + ' hardware belongs to the hinged leaf');
+    const posts = handle.children.filter(mesh => mesh.name.endsWith('-post'));
+    const feet = handle.children.filter(mesh => mesh.name.endsWith('-foot'));
+    assert.equal(posts.length, 2, side + ' has two posts');
+    assert.equal(feet.length, 2, side + ' has two feet');
+    assert.equal(handle.children.length, 5, side + ' all five hardware meshes share the door transform');
     door.updateWorldMatrix(true, true);
     handle.updateWorldMatrix(true, true);
     assert.equal(handle.position.z, 0, side + ' handle station is on the door face');
@@ -97,4 +100,33 @@ test('the wardrobe grip anchor and collider sit on the standoff bar', async () =
   // The leaf itself still collides as a thin panel, not the old solid slab.
   for (const item of physics.wardrobeMechanisms.filter(step => step.kind === 'hinge'))
     assert.ok(item.body.shapes[0].halfExtents.z < .012, item.id + ' leaf collider stays thin');
+});
+
+test('the batched wardrobe hardware moves with the hinge before any draw', async () => {
+  const { wardrobe, physics, root } = await shippedWardrobe();
+  const { handle } = wardrobe.doors.get('door-left');
+  const batches = createPropBatches(THREE, root);
+  const hinge = physics.wardrobeMechanisms.find(item => item.id === 'wardrobe-door-left');
+  const brass = batches.meshList.filter(batch => batch.material === handle.children[0].material);
+  const actual = new THREE.Matrix4();
+  const worldPosition = new THREE.Vector3();
+  const closed = handle.children.map(mesh => mesh.getWorldPosition(new THREE.Vector3()));
+
+  hinge.target = -.9;
+  for (let i = 0; i < 120; i++) physics.tick(1 / 120);
+  assert.ok(hinge.mech.value < -.8);
+  root.updateMatrixWorld(true);
+  batches.update();
+  for (const [index, mesh] of handle.children.entries()) {
+    assert.ok(mesh.layers.isEnabled(BATCHED_SOURCE_LAYER), mesh.name + ' is batched');
+    assert.ok(mesh.getWorldPosition(worldPosition).distanceTo(closed[index]) > .25, mesh.name + ' swung');
+    assert.ok(brass.some(batch => {
+      for (let i = 0; i < batch.instanceCount; i++) {
+        batch.getMatrixAt(i, actual);
+        if (batch.getVisibleAt(i) && actual.elements.every((value, j) =>
+          Math.abs(value - mesh.matrixWorld.elements[j]) < 1e-6)) return true;
+      }
+      return false;
+    }), mesh.name + ' has a visible instance at the new transform');
+  }
 });

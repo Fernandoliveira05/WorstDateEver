@@ -1,3 +1,4 @@
+import { BATCHED_SOURCE_LAYER } from '../../src/bedroom-prop-batching.mjs';
 import { authoredGrip, objectGrip, palmSign, phoneGrip } from '../../src/grip-pose.mjs';
 import { contactSurface, segmentClearance } from '../../src/interaction/finger-contact.mjs';
 import { approachPoint } from '../../src/hand-grab.mjs';
@@ -133,13 +134,18 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
     for (const { object } of shotProps) object.updateWorldMatrix(true, true);
     const copyAtWorld = object => {
       const copy = copyModel(object);
+      // The studio has no bedroom batches, so draw their cloned sources directly.
+      copy.traverse(node => {
+        if (node.isMesh && node.layers.isEnabled(BATCHED_SOURCE_LAYER)) node.layers.enable(0);
+      });
       copy.matrixAutoUpdate = false;
       copy.matrix.copy(object.matrixWorld);
       studio.add(copy);
       return copy;
     };
     const models = state === 'free' ? [] : spec.runtime === 'wde_36' ? [copyAtWorld(physics.doorObject)] :
-      shotProps.filter(({ object }) => object.parent !== companion?.object).map(({ object }) => copyAtWorld(object));
+      shotProps.filter(item => item === companion ||
+        !companion?.object.getObjectById(item.object.id)).map(({ object }) => copyAtWorld(object));
     const hands = [];
     const joints = {};
     game.avatar.object.traverse(node => {
@@ -281,7 +287,8 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
         const shoot = async state => {
           const poses = poseHands(samples);
           const angles = prop.pull?.wardrobe ? [
-            ['above', [.47, .41, .78]], ['below', [-.42, -.33, .85]], ['other-side', [-.78, .18, .58]]
+            ['above', [.47, .41, .78]], ['below', [-.42, -.33, .85]],
+            ['other-side', [primary === 'right' ? .86 : -.78, .18, .58]]
           ] : spec.runtime === 'wde_36' ? [
             ...views.slice(0, 2), ['other-side', [-.88, .13, -.46]]
           ] : prop.pull?.tray ? [
