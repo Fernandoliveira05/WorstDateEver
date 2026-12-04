@@ -1393,3 +1393,29 @@ skip nativo), incluindo os novos:
   com roupa na borda não faz o conteúdo piscar.
 - **Custo de carregamento:** a decimação da rua custa ~0,5 s no desktop; medir no
   Quest (a tela de carregamento já cobre o trabalho, mas o tempo total importa).
+
+## Grip round 4 · 4 de dezembro de 2026
+
+O solver procura uma superfície alcançável para o polegar no lado oposto
+aos dedos e avalia as três falanges juntas nas barras estreitas. A alça e
+o corpo da caneca, o puxador da gaveta e a maçaneta direita receberam poses
+corrigidas. O polegar do prato voltou a apoiar a borda. O fechamento do
+pulso passou a usar um teste de área relativo às dimensões do corte.
+Implementação e evidência no commit `ea9d8e7`.
+
+A revisão comparou 216 vistas da bancada com a rodada anterior. Nas 68
+combinações, foram **52 pass, 12 fixed e 4 fail**. As quatro falhas estão
+no puxador do armário. Há oposição do polegar e fechamento lateral, mas
+o vão de cerca de 1 mm entre o puxador e a folha impede a passagem completa
+dos dedos. A matriz e as capturas estão na [QA visual](VISUAL_QA.md#grip-round-4--4-de-dezembro-de-2026).
+
+Os 16 testes de QA passaram. Eles cobrem o solver, a oposição nas capturas
+das duas entradas e a malha fechada das duas mãos dos seis avatares.
+`npm test` e `npm run build` passaram na cópia isolada do commit
+`564c7be` com as mudanças de pega. No checkout compartilhado, o build
+passou e `tests/audio-design.test.mjs` falhou no nível de volume de uma
+faixa pendente da ambiência do quarto.
+
+A validação no Quest deve conferir controles e tracking nativos, incluindo
+a aquisição, a soltura, a continuidade ao mover os mecanismos, a torção do
+pulso e o tempo para resolver o contato no primeiro quadro da pega.
