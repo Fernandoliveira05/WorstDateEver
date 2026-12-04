@@ -4,6 +4,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { selectNearestLights } from './render-budget.mjs';
 import { MIRROR_TEXTURE_SIZE, mirrorFacing, mirrorFrameDue, mirrorRenderInterval } from './mirror-budget.mjs';
 import { authoredWalkSpeed } from './walk-speed.mjs';
+import { mergeCharacterSkins } from './date/character-merge.mjs';
+import { shareSkeletons } from './date/skeleton-share.mjs';
+import { walkerAnimationInterval, walkerUpdateDue } from './street-walker-lod.mjs';
 import skyPalette from '../content/shared/sky.json' with { type: 'json' };
 
 function meshOf(object) {
@@ -11,7 +14,7 @@ function meshOf(object) {
   return object?.children.find(child => child.isMesh);
 }
 
-export function createScenery(THREE, root, data, node, loadModel, streetLights) {
+export function createScenery(THREE, root, data, node, loadModel, streetLights, getViewer = null) {
   const rgb = hex => { const c = new THREE.Color(hex);
     return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
   const afternoon = new THREE.Color('#d9bcac');
@@ -383,12 +386,18 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
       walkScale: def.Speed / authoredWalkSpeed(def.model) };
     loadModel(`Characters/${def.model}`).then(({ scene: model, animations }) => {
       fitCharacter(THREE, object, model, def.height);
+      if (def.Postal) postalAccessories(THREE, model);
+      // A street walker is a distant silhouette through the window (8-25 m),
+      // so its 14-15 flat-colour skinned pieces become one skinned draw call,
+      // exactly like the venue characters (character-merge.mjs). The skeleton
+      // is shared first, then the material colours are baked per vertex.
+      shareSkeletons(model);
+      mergeCharacterSkins(THREE, model, { name: `${def.name} merged` });
       model.traverse(part => {
         if (!part.isMesh) return;
         part.castShadow = true;
         part.receiveShadow = true;
       });
-      if (def.Postal) postalAccessories(THREE, model);
       const walk = animations.find(clip => clip.name.endsWith('|Walk') || clip.name === 'Walk');
       if (walk) {
         pedestrian.mixer = new THREE.AnimationMixer(model);
@@ -474,7 +483,13 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights) 
       const pathForward = after.sub(before);
       walker.object.position.copy(point);
       walker.object.rotation.y = Math.atan2(pathForward.x, pathForward.z);
-      walker.mixer?.setTime(along * walker.walkScale);
+      // Distant silhouettes: throttle the walk cycle (see street-walker-lod.mjs).
+      const viewer = getViewer?.();
+      const gap = walkerAnimationInterval(viewer ? viewer.position.distanceTo(point) : 16);
+      if (walkerUpdateDue(clock, walker.lastWalkAt, gap)) {
+        walker.mixer?.setTime(along * walker.walkScale);
+        walker.lastWalkAt = clock;
+      }
     }
     clouds.forEach(({ object, origin }, i) => {
       object.position.x = origin.x - 12 + wrap(12 + clock * (.24 + i % 3 * .035), 32);

@@ -335,7 +335,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   pickable.push(scenePhysics.doorObject, upgrade.bedside.switchMesh, ...upgrade.frames,
     ...upgrade.additions.switches, ...upgrade.shop.buttons, ...upgrade.lockedHandles);
 
-  const scenery = createScenery(THREE, root, data, node, loaderModels, streetLights);
+  const scenery = createScenery(THREE, root, data, node, loaderModels, streetLights, viewer);
   // The story loop and saved-state restores both call `scenery.setTime`
   // directly, so the recorded night bed follows the scenery, not only the
   // frame loop's `applyRoomTime`.
