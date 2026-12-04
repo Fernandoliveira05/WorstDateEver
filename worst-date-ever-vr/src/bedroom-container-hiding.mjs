@@ -66,10 +66,11 @@ export function createContainerHiding(THREE, {
 
   function update() {
     let nextHidden = 0;
+    let changed = false;
     for (const entry of members) {
       if (!active(entry)) continue;
       const object = entry.object;
-      if (held(entry)) { if (!object.visible) object.visible = true; continue; }
+      if (held(entry)) { if (!object.visible) { object.visible = true; changed = true; } continue; }
       object.getWorldPosition(position);
       let inside = false;
       let open = false;
@@ -79,14 +80,15 @@ export function createContainerHiding(THREE, {
         else if (container.isOpen()) open = true;
       }
       const visible = !inside || open;
-      if (object.visible !== visible) object.visible = visible;
+      if (object.visible !== visible) { object.visible = visible; changed = true; }
       if (!visible) nextHidden++;
     }
     for (const extra of extras) {
       const visible = Boolean(extra.isOpen());
-      if (extra.object.visible !== visible) extra.object.visible = visible;
+      if (extra.object.visible !== visible) { extra.object.visible = visible; changed = true; }
     }
     hidden = nextHidden;
+    return changed;
   }
 
   update();

@@ -506,7 +506,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
 
   setTime(0, false);
   return {
-    tick, setTime, setImmersive, updateExterior, cars, walkers,
+    tick, setTime, setImmersive, updateExterior, cars, walkers, birds, clouds,
     setCorridor(active) { inCorridor = active; },
     setCandy(next) {
       if (candy === next) return;

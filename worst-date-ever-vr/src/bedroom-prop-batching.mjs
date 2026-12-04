@@ -271,6 +271,57 @@ export function createPropBatches(THREE, root, {
 
   let visibleInstances = 0;
 
+  // Reverse index: source object -> the records whose mesh is that object or a
+  // descendant. The physics tick reports the objects whose matrixWorld changed
+  // this frame, and syncObjects re-syncs exactly those instances instead of
+  // walking all of them.
+  const recordsByObject = new Map();
+  for (const record of records) {
+    if (!record.batched) continue;
+    for (let object = record.mesh; object; object = object.parent) {
+      let list = recordsByObject.get(object);
+      if (!list) { list = []; recordsByObject.set(object, list); }
+      list.push(record);
+      if (object === root) break;
+    }
+  }
+
+  function refreshRoot() {
+    // The bedroom root moves only when the whole room is re-staged; keep the
+    // batch local frame in sync if it did.
+    if (!lastRoot.equals(root.matrixWorld)) {
+      lastRoot.copy(root.matrixWorld);
+      inverseRoot.copy(root.matrixWorld).invert();
+    }
+  }
+
+  function syncRecord(record) {
+    if (!record.batched) return;
+    local.multiplyMatrices(inverseRoot, record.mesh.matrixWorld);
+    record.batch.setMatrixAt(record.instanceId, local);
+    if (record.last === undefined) record.last = new Float32Array(local.elements);
+    else record.last.set(local.elements);
+  }
+
+  /**
+   * Re-sync only the instances under the given objects (the awake/moved set).
+   * Visibility is deliberately left to `syncVisibility`, which the container
+   * hiding and exterior toggles call when something actually shows or hides.
+   */
+  function syncObjects(objects) {
+    refreshRoot();
+    const touched = new Set();
+    for (const object of objects ?? []) {
+      const list = recordsByObject.get(object);
+      if (!list) continue;
+      for (const record of list) {
+        if (touched.has(record)) continue;
+        touched.add(record);
+        syncRecord(record);
+      }
+    }
+  }
+
   function syncVisibility() {
     const visibleBatches = new Set();
     visibleInstances = 0;
@@ -287,12 +338,7 @@ export function createPropBatches(THREE, root, {
   }
 
   function update() {
-    // The bedroom root moves only when the whole room is re-staged; keep the
-    // batch local frame in sync if it did.
-    if (!lastRoot.equals(root.matrixWorld)) {
-      lastRoot.copy(root.matrixWorld);
-      inverseRoot.copy(root.matrixWorld).invert();
-    }
+    refreshRoot();
     for (const record of records) {
       if (!record.batched) continue;
       const source = record.mesh.matrixWorld.elements;
@@ -323,6 +369,7 @@ export function createPropBatches(THREE, root, {
     materials: new Set(items.map(item => item.signature)).size,
     get visibleInstances() { return visibleInstances; },
     update,
+    syncObjects,
     syncVisibility,
     dispose,
     meshList: batches

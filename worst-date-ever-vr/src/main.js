@@ -2199,6 +2199,18 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     scenePhysics.tick(delta, mouth);
     benchmark?.tick?.(scenePhysics, delta);
     scenery.tick(delta);
+    // Street actors (cars, birds, clouds) move every frame outside the physics
+    // world; their batched source meshes must be re-synced too.
+    for (const car of scenery.cars) {
+      scenePhysics.movedObjects.add(car.object);
+      for (const wheel of car.wheels) scenePhysics.movedObjects.add(wheel);
+    }
+    for (const bird of scenery.birds) {
+      scenePhysics.movedObjects.add(bird.object);
+      scenePhysics.movedObjects.add(bird.left);
+      scenePhysics.movedObjects.add(bird.right);
+    }
+    for (const cloud of scenery.clouds) scenePhysics.movedObjects.add(cloud.object);
     const position = viewer().getWorldPosition(new THREE.Vector3());
     // Always reconcile: crossing the corridor boundary and the story reaching
     // night must both open the door immediately, wherever the player stands.
@@ -2215,8 +2227,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       sound.buzz(lampLevel);
     }
     wardrobe.tick(delta);
-    containerHiding.update();
-    propBatches?.update();
+    if (containerHiding.update()) propBatches?.syncVisibility();
+    propBatches?.syncObjects(scenePhysics.movedObjects);
     if (mirror) {
       mirrorTilt = THREE.MathUtils.damp(mirrorTilt, 0, 6, delta);
       mirror.rotation.z = mirrorBaseZ + mirrorTilt;
