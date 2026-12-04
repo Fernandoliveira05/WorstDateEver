@@ -876,12 +876,15 @@ está pendente.
   colisores cilíndricos ajustados ao corpo visível.
 - Os casos de regressão cobrem o primeiro contato no arco de fechamento,
   a oposição do polegar, o segmento bloqueado por um painel atrás da
-  barra e as formas do Cannon rotacionadas. `npm test` passou com 580
-  testes. `npm run build` passou com o aviso de tamanho de chunk do Vite.
+  barra, o afastamento de uma falange bloqueada e as formas do Cannon
+  rotacionadas. As três verificações principais falharam quando suas
+  correções foram desativadas isoladamente. `npm test` passou com 597 testes.
+  `npm run build` passou com o aviso de tamanho de chunk do Vite.
   [Testes de contato](../../tests/finger-contact.test.mjs)
 - A revisão de bancada, as falhas que restaram e os links para as 216
-  capturas estão em [VISUAL_QA.md](VISUAL_QA.md). O desempenho em headset e
-  o gesto nativo de tracking ainda exigem validação.
+  capturas estão em [VISUAL_QA.md](VISUAL_QA.md). A rodada teve 26 pass,
+  20 fixed e 22 fail. O desempenho em headset e o gesto nativo de tracking
+  ainda exigem validação.
 
 ### Referências consultadas
 
