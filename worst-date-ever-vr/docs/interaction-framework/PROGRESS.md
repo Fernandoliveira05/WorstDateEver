@@ -787,3 +787,52 @@ parede e occupancy alternando kinematic/dinâmico.
   quiser; o evento já carrega `finish: 'scrape'`.
 - **`handContact` do venue** usa o ponto anterior por mão; se um hand tracking pular
   mais de 35 cm em um frame, o push é descartado (anti-teleporte).
+
+## Review fixes
+
+A revisão da branch `feat/physical-interaction-framework` ganhou regressões
+headless que falhavam antes das correções. A revisão também percorreu os
+mecanismos e cadeiras adicionados entre `eb999a1` e `7868577`.
+
+| Achado | Correção e verificação |
+| --- | --- |
+| 1. Armário expulsa conteúdo | `bedroom-wardrobe.js` e `bedroom-physics.js` usam paredes, prateleiras e varão separados, com colisores móveis no referencial das peças e itens apoiados, inicialmente em repouso. O GLB distribuído preserva as 11 posições em até 2 cm durante 5 s, com portas e gaveta fechadas. As peças continuam apoiadas após acordar. |
+| 2. Mouse nas portas do armário | O binding usa os IDs dos mecanismos e parte do ângulo físico no início do arrasto. O teste aciona e move as duas folhas. |
+| 3. Dedos atravessam parede | `physical-hands.mjs`, `bedroom-solid-contact.js`, `xr-input.js` e `xr-hands.mjs` varrem posições dos dedos e dos pontos de toque a partir do pulso físico. O teste cobre uma ponta a 18 cm do pulso contra uma parede de 22 mm. |
+| 4. Dobradiça do notebook | `bedroom-laptop.js` usa a reação angular calculada no batente de abertura. O batente fechado absorve a pressão normal. O teste distingue pressão lenta de 24 mm e arrancamento rápido no limite de abertura. |
+| 5. Relógio de áudio | Cada despacho lê o relógio de áudio corrente. `update()` expira vozes de impacto, e dois impactos iguais separados por 310 ms são reproduzidos. |
+| 6. Loops órfãos | O copo vazio toca uma ressonância curta. Soltura e queda liberam a voz, emissores inativos começam a desvanecer após 250 ms e a troca de sala ou cena encerra os loops. |
+| 7. Áudio das cenas | O mundo do venue registra corpos iniciais e posteriores. O coordenador passa o controlador com o barramento e a trilha, e a desmontagem cancela a assinatura. Impacto e quebra usam o barramento compartilhado. Dobradiças e raspagens das cadeiras usam o mesmo áudio, com cadência individual por cadeira. |
+| 8. Porta e transmissão | A origem vem da posição de mundo e dos limites do corredor. O ganho e o passa-baixas seguem a abertura da porta em cada voz, incluindo o envio ao reverb. O teste verifica pelo menos 6 dB de diferença e o corte de agudos no grafo. |
+| 9. Maçanetas | Quarto e venue usam torção relativa desde a pega, projetada no eixo da maçaneta. O ferrolho volta a engatar com a maçaneta em repouso e a folha fechada. O movimento da folha vem do arrasto físico. Os testes também cobrem portas e cadeiras do venue fora do alcance da mão. |
+| 10. Balde deslocado | `scene-profile-runtime.js` usa centro, orientação e dimensões da caixa autoral para montar o colisor oco. Há casos de corpo centrado e de origem na base. |
+| 11. Volume de líquido | `liquid-runtime.mjs` separa as transferências do limite de 48 malhas. A mistura recebe somente o que cabe e o restante publica `liquid` com `kind: 'spill'` e `amount` em litros. O teste conserva o volume com 50 fontes e recipientes vazio, parcial e cheio. |
+
+### Referências aplicadas
+
+- `adaptive-hands/Assets/VRTemplateAssets/Scripts/XRKnob.cs` orientou
+  a referência capturada no grab e a torção em um eixo local. O runtime calcula
+  a torção a partir do quaternion relativo e entrega o ângulo ao mecanismo de
+  retorno. `research/alyx-commentary.md` e os interactables do Godot XR Tools
+  orientaram a projeção da trajetória da mão no arco da folha.
+- `godot-xr-tools/addons/godot-xr-tools/hands/collision_hand.gd` e
+  `adaptive-hands/.../RiggedHand.cs` orientaram a separação da pose rastreada
+  e da pose de contato. A varredura de sondas reaproveita a consulta de colisão
+  do quarto no Cannon.
+- `research/physics-joints-xr.md` e `research/physx-best-practices.md`
+  orientaram folgas, apoio e repouso inicial, além da carga de ruptura por
+  reação. A dobradiça escalar calcula o impulso angular absorvido pelo batente
+  e converte o impulso em torque por subpasso.
+- `steam-audio/core/src/core/direct_effect.cpp` e
+  `research/liquid-and-audio.md` orientaram o ganho e o filtro de transmissão
+  separados no Web Audio, com ataque de 100 ms e liberação de 300 ms. A ideia
+  de partículas separadas do volume preserva a superfície inclinada que veio
+  de `UnityShaders/Liquid.shader`. O relógio do `AudioContext` dirige os
+  intervalos de áudio e a limpeza por frame.
+
+### Verificação e validação restante
+
+`npm test` passou com 571 testes. `npm run build` passou com 165 módulos e
+avisos de tamanho de chunk do Vite e compatibilidade entre as versões locais
+de npm e Node. No Quest ainda faltam a avaliação visual dos dedos encostados,
+a sensação dos mecanismos e a medição do mix, da oclusão e do custo por frame.
