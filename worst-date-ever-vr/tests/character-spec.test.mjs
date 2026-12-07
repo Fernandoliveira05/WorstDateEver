@@ -83,3 +83,12 @@ test('the waiter hand can be aligned to a tray on every staff rig', async () => 
     animation.reset();
   }
 });
+
+test('the NPC clip table names exactly the spec clip set, and every human resolves it', async () => {
+  const { NPC_CLIPS, findClip } = await import('../src/date/npc-animation.js');
+  assert.deepEqual(new Set(Object.values(NPC_CLIPS)), new Set(SPEC.human.requiredClips));
+  for (const entry of SPEC.characters.filter(item => item.kind === 'human')) {
+    const { animations } = await loadGlb(entry.file);
+    for (const key of Object.keys(NPC_CLIPS)) assert.ok(findClip(animations, key), `${entry.file}: ${key}`);
+  }
+});
