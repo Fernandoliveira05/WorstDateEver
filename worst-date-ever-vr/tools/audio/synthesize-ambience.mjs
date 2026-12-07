@@ -103,9 +103,10 @@ function pluck(buf, rng, at, freq, durationS, decay, level) {
 
 // --- individual beds --------------------------------------------------------
 
-// The crowd/murmur/cutlery/clink/knife generators below are retained for
-// reference only. The shipped versions of those beds are real field recordings
-// and are not rendered by the BEDS table.
+// The crowd/murmur/cutlery/clink/knife generators below, plus the bistro fan,
+// kitchen, kitchen-door, register, clock and NPC-murmur generators, are kept
+// for reference only. The shipped versions of every one of those beds are real
+// recordings and are not rendered by the empty BEDS table.
 
 /** Outdoor crowd murmur with slow movement and occasional laughs (bar). */
 function barCrowd(rng, length) {

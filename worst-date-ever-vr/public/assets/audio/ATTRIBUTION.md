@@ -29,14 +29,16 @@ acima no repositório e em qualquer build público.
 
 ## Ambiência de salão gravada (bar / bistrô / sushi)
 
-Os leitos de multidão, murmúrio, louça e vidro dos três salões vêm de gravações
-de campo reais do Wikimedia Commons, sob **CC0 1.0**, **domínio público** ou
-**CC BY 3.0** (com atribuição).
-Cada arquivo foi recortado em uma janela de 30–60 s (os leitos de sala, em até
-24 s), filtrado (passa-alta/passa-baixa), casado de loudness com o leito
-anterior e convertido para OGG Vorbis mono 48 kHz (64 kbps) com ffmpeg; a
-emenda de loop usa crossfade curto. Cada leito fica abaixo das vozes do encontro
-e passa pelo mesmo barramento de ducking do catálogo.
+Os leitos de multidão, murmúrio, louça e vidro dos três salões — e também os
+emissores do bistrô (ventilador, cozinha, porta vaivém, caixa registradora e
+relógio) e as vozes curtas de NPCs — vêm de gravações de campo reais do
+Wikimedia Commons, sob **CC0 1.0**, **domínio público**, **CC BY 3.0** ou
+**CC BY 4.0** (com atribuição).
+Cada arquivo foi recortado (os leitos de sala e emissores, em até 24 s; as vozes
+de NPC, em 1,5 s), filtrado (passa-alta/passa-baixa), casado de loudness com o
+arquivo anterior e convertido para OGG Vorbis mono 48 kHz (64 kbps) com ffmpeg;
+a emenda de loop usa crossfade curto. Cada leito fica abaixo das vozes do
+encontro e passa pelo mesmo barramento de ducking do catálogo.
 
 As duas camadas de música diegética também são gravações livres: o rádio do
 boteco (`bar-radio-01.ogg`) usa um choro de 1913 em domínio público e o koto do
@@ -55,6 +57,11 @@ omakase (`sushi-koto-01.ogg`) uma performance de "Sakura" em CC BY 3.0. A rua
   - uso: leito de sala do omakase (`ambience.sushi-room-tone`), 24 s, trecho de 27–53 s, passa-baixa em 2 kHz, -41.9 LUFS
   - gravação: fundo suave de café com pessoas conversando, reduzido a um tom de sala distante
 
+- **Ambient Kitchen Sounds by Wilfredo Rodríguez (Wilfredor) — https://commons.wikimedia.org/wiki/File:Ambient_Kitchen_Sounds.wav — CC0 1.0**
+  - arquivo: `sfx/ambience/bistro-kitchen-01.ogg`
+  - uso: cozinha da cantina (`bistro-kitchen`), 20 s, trecho de 169,5–190 s, passa-baixa duplo em 1 kHz e leve eco, -30.0 LUFS
+  - gravação: cozinha em atividade com panelas, louça e água; edição (loop/equalização/normalização) por Worst Date Ever
+
 ### Wikimedia Commons — CC BY 3.0
 
 - **Restaurant in Leeuwarden at grachten leeuwarden - SoundCloud - lottebelice by lottebelice — https://commons.wikimedia.org/wiki/File:Restaurant_in_Leeuwarden_at_grachten_leeuwarden_-_SoundCloud_-_lottebelice.ogg — CC BY 3.0**
@@ -66,6 +73,23 @@ omakase (`sushi-koto-01.ogg`) uma performance de "Sakura" em CC BY 3.0. A rua
   - arquivo: `sfx/ambience/sushi-koto-01.ogg`
   - uso: cozinha do omakase (`ambience.sushi-koto`), 30 s, "Sakura Sakura" em koto de 13 cordas, esticado em 3% e com crossfade de 0,6 s, passa-baixa em 9 kHz, -33.9 LUFS
   - gravação: mulher tocando koto de 13 cordas; edição (loop/equalização/normalização) por Worst Date Ever
+
+### Wikimedia Commons — CC BY 4.0
+
+- **Fan (Gravity Sound) by Gravity Sound — https://commons.wikimedia.org/wiki/File:Fan_(Gravity_Sound).wav — CC BY 4.0**
+  - arquivo: `sfx/ambience/bistro-fan-01.ogg`
+  - uso: ventiladores de teto da cantina (`bistro-fan`), 20 s, trecho de 1–21,5 s, passa-baixa em 1,1 kHz, -41.2 LUFS
+  - gravação: ventilador em funcionamento (motor e ar das pás); edição (loop/equalização/normalização) por Worst Date Ever
+
+- **Cash register by Work With Sounds / Sami Laaksonen — https://commons.wikimedia.org/wiki/File:WWS_Cashregister.ogg — CC BY 4.0**
+  - arquivo: `sfx/ambience/bistro-register-01.ogg`
+  - uso: caixa registradora do balcão (`bistro-register`), 24 s em três eventos com intervalos; teclas e gaveta; sino de `Cash register` (SoundBible, domínio público, abaixo); -28.2 LUFS
+  - gravação: caixa registradora em uso numa floricultura, gravada por Sami Laaksonen; edição (loop/equalização/normalização) por Worst Date Ever
+
+- **Kyoto women conversation in 1964 by National Institute for Japanese Language (Yukio Uemura, Munemasa Tokugawa) — https://commons.wikimedia.org/wiki/File:Kyoto_women_conversation_in_1964.ogg — CC BY 4.0**
+  - arquivo: `sfx/ambience/diner-murmur-01.ogg`
+  - uso: cliente falando alto na mesa ao lado (`events.loud_guest`), 1,5 s, trecho de ~9,5 s, passa-baixa em 5,5 kHz, -28.9 LUFS
+  - gravação: conversa de duas mulheres jovens de Kyoto, dialeto de Kyoto, junho de 1964 (série de materiais de gravação dialetal 11)
 
 ### Wikimedia Commons — domínio público
 
@@ -88,6 +112,26 @@ omakase (`sushi-koto-01.ogg`) uma performance de "Sakura" em CC BY 3.0. A rua
   - arquivo: `sfx/ambience/bar-radio-01.ogg`
   - uso: rádio atrás da jukebox do boteco (`ambience.bar-radio`), 44 s, choro de 1913 (Odeon R 108791), passa-banda em 300 Hz–4 kHz com leve saturação, -28.9 LUFS
   - gravação: Ernesto Nazareth ao piano e Pedro de Alcântara ao flautim; gravadora Odeon, 1913
+
+- **Squeaky door by leonmire — https://commons.wikimedia.org/wiki/File:Squeaky_door.ogg — domínio público**
+  - arquivo: `sfx/ambience/bistro-kitchen-door-01.ogg`
+  - uso: porta vaivém da cozinha (`bistro-kitchen-door`), 20 s com dois ciclos e intervalos, trecho de 3,7 s a partir de 4,28 s, passa-baixa duplo em 900 Hz, -26.8 LUFS
+  - gravação: abertura e fechamento de uma porta com dobradiça rangendo (PDSounds 505); edição (loop/compressão/equalização/normalização) por Worst Date Ever
+
+- **LA2 kitchen clock by LA2 — https://commons.wikimedia.org/wiki/File:LA2_kitchen_clock.ogg — domínio público**
+  - arquivo: `sfx/ambience/bistro-clock-01.ogg`
+  - uso: relógio de parede da cantina (`bistro-clock`), 20 s, trecho de 0,3–20,3 s com emenda de 0,2 s, passa-alta em 300 Hz e passa-baixa em 6,5 kHz, -36.3 LUFS
+  - gravação: tique-taque de um relógio de parede de plástico barato
+
+- **Cash register by SoundBible — https://commons.wikimedia.org/wiki/File:Cash_register.ogg — domínio público**
+  - arquivo: `sfx/ambience/bistro-register-01.ogg`
+  - uso: camada de sino da caixa registradora (`bistro-register`), 0,95 s a partir de 1,30 s, -28.2 LUFS no arquivo final
+  - gravação: efeito "cha-ching" de caixa registradora do SoundBible
+
+- **American English Dialect Recordings - Smith Island - 18 year old male - selection by Library of Congress, Archive of Folk Culture — https://commons.wikimedia.org/wiki/File:American_English_Dialect_Recordings_-_Smith_Island_-_18_year_old_male_-_selection.ogg — domínio público**
+  - arquivo: `sfx/ambience/waiter-murmur-01.ogg`
+  - uso: garçom falando (`events.wrong_order`), 1,5 s, trecho de ~4,72 s, passa-baixa em 3,5 kHz e redução de ruído, -26.1 LUFS
+  - gravação: entrevista com um jovem de 18 anos em Rhodes Point, Maryland (American Folklife Center, Library of Congress)
 
 ## Efeitos sonoros gravados (novos)
 
