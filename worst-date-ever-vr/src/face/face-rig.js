@@ -44,16 +44,7 @@ const ANATOMY = {
 // auto-calibrated from the loaded head. Keys are lowercase GLB/persona names.
 // Values are in head-bone-local metres.
 export const FACE_OVERRIDES = Object.freeze({
-  bia: { mouthWidth: 0.048, mouthZOffset: 0.0008 },
-  caio: { mouthWidth: 0.053 },
-  rafa: { mouthWidth: 0.051 },
-  luiza: { mouthWidth: 0.046, mouthZOffset: 0.0008 },
-  playerwoman: { mouthWidth: 0.047 },
-  playerman: { mouthWidth: 0.052 },
-  jacketwoman: { mouthWidth: 0.046 },
-  jacketman: { mouthWidth: 0.051 },
-  formalman: { mouthWidth: 0.052 },
-  formalwoman: { mouthWidth: 0.047 }
+  bia: { mouthWidth: 0.048, mouthZOffset: 0.0008 }
 });
 
 function boneLike(object) {
@@ -236,7 +227,7 @@ function findOverlay(sources, matcher) {
 }
 
 function styleForName(name) {
-  return /^(bia|luiza|playerwoman|jacketwoman|formalwoman)$/i.test(name ?? '')
+  return /^(bia|cowgirl|parkredhead|barblond|biawaitress|yuki)$/i.test(name ?? '')
     ? 'female' : 'male';
 }
 

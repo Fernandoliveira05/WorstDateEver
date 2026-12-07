@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createFaceRig, FACE_PARAMS } from './face-rig.js';
 
-const CHARACTERS = ['Bia', 'Caio', 'Rafa', 'Luiza', 'PlayerMan', 'PlayerWoman',
-  'JacketMan', 'JacketWoman', 'FormalMan', 'FormalWoman'];
+const CHARACTERS = ['Bia', 'Cowgirl', 'Roxo', 'Topete', 'Kenji', 'Yuki',
+  'Tiago', 'BiaWaitress', 'BarGuest', 'BarBlond', 'ParkRedhead', 'ParkCap'];
 
 const PRESETS = {
   neutral: {},

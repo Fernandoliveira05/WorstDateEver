@@ -11,16 +11,7 @@ export const AUTHORED_WALK_SPEED = Object.freeze({
   cowgirl: 1.154,
   roxo: 1.143,
   topete: 1.148,
-  caio: 1.197,
-  bia: 0.978,
-  rafa: 1.206,
-  luiza: 0.985,
-  playerwoman: 0.973,
-  playerman: 1.197,
-  jacketwoman: 0.918,
-  jacketman: 1.136,
-  formalwoman: 0.977,
-  formalman: 1.205
+  bia: 0.978
 });
 
 export const DEFAULT_WALK_SPEED = 1.15;

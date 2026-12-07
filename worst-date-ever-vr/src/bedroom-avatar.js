@@ -7,9 +7,12 @@ export function createAvatar(THREE, root, load) {
   const avatar = new THREE.Group();
   avatar.name = 'Avatar do jogador';
   root.add(avatar);
+  // Teammate-authored bodies only. Each identity has three outfit options,
+  // drawn from the non-date team models so the mirror reflection never clones
+  // one of the four dates.
   const outfits = {
-    male: ['PlayerMan', 'JacketMan', 'FormalMan'],
-    female: ['PlayerWoman', 'JacketWoman', 'FormalWoman']
+    male: ['ParkCap', 'BarGuest', 'Tiago'],
+    female: ['ParkRedhead', 'BarBlond', 'Yuki']
   };
   const models = new Map();
   const headPosition = new THREE.Vector3();

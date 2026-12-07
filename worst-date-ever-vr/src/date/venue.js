@@ -917,20 +917,28 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   }
   // Slots 4 and 5 are the counter attendant and the table server.
+  // Every character in a date is now a teammate-authored model. The date
+  // (index 0) is the best-quality team model for the persona; the extras and
+  // the event visitor are re-cast from the remaining team models, never
+  // showing the same model twice in one scene.
+  const DATE_MODEL = { rafa: 'topete', bia: 'bia', luiza: 'cowgirl', caio: 'roxo' };
   const cast = {
-    sushi: { 4: 'kenji', 5: 'yuki' },
-    bistro: { 2: 'topete', 4: 'tiago', 5: 'biawaitress' },
-    bar: { 1: 'cowgirl', 2: 'barguest', 3: 'barblond' },
-    picnic: { 1: 'parkredhead', 2: 'roxo', 3: 'parkcap' }
+    sushi:  { 1: 'parkredhead', 2: 'barguest', 3: 'barblond', 4: 'kenji', 5: 'yuki', visitor: 'parkcap' },
+    bistro: { 1: 'roxo', 2: 'topete', 3: 'cowgirl', 4: 'tiago', 5: 'biawaitress', visitor: 'kenji' },
+    bar:    { 1: 'parkredhead', 2: 'barguest', 3: 'barblond', 4: 'kenji', 5: 'tiago', visitor: 'yuki' },
+    picnic: { 1: 'parkredhead', 2: 'barguest', 3: 'parkcap', 4: 'biawaitress', 5: 'yuki', visitor: 'kenji' }
   };
-  const characterNames = [persona.id, 'playerwoman', 'playerman', 'jacketwoman', 'jacketman', 'formalman'];
-  for (const [index, key] of Object.entries(cast[venue.sceneVariant ?? venue.id] ?? {}))
+  const venueCast = cast[venue.sceneVariant ?? venue.id] ?? {};
+  const characterNames = [DATE_MODEL[persona.id] ?? persona.id,
+    'parkredhead', 'barguest', 'barblond', 'kenji', 'yuki'];
+  for (const [index, key] of Object.entries(venueCast)) {
+    if (index === 'visitor') continue;
     characterNames[index] = key;
-  const visitorModel = persona.id === 'bia' ? 'jacketwoman' : 'jacketman';
+  }
+  const visitorModel = venueCast.visitor ?? 'kenji';
   const modelledFaces = new Set(['cowgirl', 'roxo', 'topete']);
-  const names = Object.fromEntries(['Caio', 'Rafa', 'Bia', 'Luiza', 'PlayerWoman', 'PlayerMan',
-    'JacketWoman', 'JacketMan', 'FormalMan', 'Cowgirl', 'Roxo', 'Topete',
-    'Tiago', 'BiaWaitress', 'Kenji', 'Yuki', 'BarGuest', 'BarBlond', 'ParkRedhead', 'ParkCap'].map(name => [name.toLowerCase(), name]));
+  const names = Object.fromEntries(['Bia', 'Cowgirl', 'Roxo', 'Topete', 'Tiago', 'BiaWaitress',
+    'Kenji', 'Yuki', 'BarGuest', 'BarBlond', 'ParkRedhead', 'ParkCap'].map(name => [name.toLowerCase(), name]));
   const loaded = await Promise.all([...characterNames, visitorModel].map(key => load('Characters/' + names[key] + '.glb')));
   // The teammate characters have modelled eyes/lips, so they get no overlay:
   // createModelledFaceRig blinks and opens their own sculpted features.

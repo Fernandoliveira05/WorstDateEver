@@ -51,7 +51,7 @@ export function stylePhoneCase(THREE, model, data) {
 }
 
 const outfits = ['Camiseta', 'Jaqueta', 'Traje social'];
-const portrait = { caio: 'Caio', rafa: 'Rafa', bia: 'Bia', luiza: 'Luiza' };
+const portrait = { caio: 'Roxo', rafa: 'Topete', bia: 'Bia', luiza: 'Cowgirl' };
 const replies = {
   caio: 'Uma coisa antes: você prefere café ou debater o conceito de café?',
   rafa: 'Show. Reservei duas cadeiras. Três, se a minha ex aparecer.',

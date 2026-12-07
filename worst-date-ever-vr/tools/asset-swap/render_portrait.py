@@ -14,7 +14,14 @@ from mathutils import Vector
 
 out, colour = sys.argv[sys.argv.index('--') + 1:][:2]
 colour = [float(c) for c in colour.split(',')]
-scene = bpy.context.scene
+# Some teammate .blend files are saved with a movie output format (FFMPEG);
+# Blender 5.x then restricts the image-format enum and refuses to switch back
+# to PNG. Render into a fresh scene with the default still-image settings.
+src_scene = bpy.context.scene
+scene = bpy.data.scenes.new('PortraitScene')
+bpy.context.window.scene = scene
+for obj in list(src_scene.objects):
+    scene.collection.objects.link(obj)
 for obj in list(scene.objects):
     if obj.type == 'MESH' and max(obj.dimensions) >= 20:
         obj.hide_render = True

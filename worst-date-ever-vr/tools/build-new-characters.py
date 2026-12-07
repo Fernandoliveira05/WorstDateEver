@@ -267,6 +267,31 @@ def author_idle(rig, name):
     return action
 
 
+def subdivide_for_closeup(mesh, level=1):
+    """Catmull-Clark the faceted sculpt into a close-up-quality date (< 30k tris).
+
+    Subdivision interpolates the armature weights, UVs and vertex colours, so
+    the shared rig, the Walk/Idle clips and the material-named face regions
+    (createModelledFaceRig reads `*_escuro` / `*_boca` / `*_lingua` materials)
+    all keep working after the edit. The modifier is applied so the exported
+    GLB carries the rounded geometry, and the normals are smoothed.
+    """
+    mesh.modifiers.new('CloseupSubdiv', 'SUBSURF')
+    subdiv = mesh.modifiers['CloseupSubdiv']
+    subdiv.levels = level
+    subdiv.render_levels = level
+    subdiv.subdivision_type = 'CATMULL_CLARK'
+    # Subsurf must sit above the armature (subdivide the base, then deform).
+    # `modifiers.new` appends at the bottom, so move it to index 0 first.
+    bpy.context.view_layer.objects.active = mesh
+    bpy.ops.object.modifier_move_to_index(modifier='CloseupSubdiv', index=0)
+    log('modifier stack:', [(m.name, m.type) for m in mesh.modifiers])
+    bpy.ops.object.modifier_apply(modifier='CloseupSubdiv')
+    for polygon in mesh.data.polygons:
+        polygon.use_smooth = True
+    log('subdivided', mesh.name, '->', len(mesh.data.polygons), 'faces')
+
+
 def export_glb(rig, mesh, output):
     bpy.ops.object.select_all(action='DESELECT')
     rig.select_set(True)
@@ -343,6 +368,7 @@ def main():
     author_idle(rig, 'Idle_Neutral')
     # Leave the armature on Walk so a re-export/frame preview is predictable.
     rig.animation_data.action = bpy.data.actions['Walk']
+    subdivide_for_closeup(mesh)
     export_glb(rig, mesh, output)
     verify_glb(output)
 

@@ -1,11 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Body, Box, Vec3, World } from 'cannon-es';
 import { createSolidContact } from '../src/bedroom-solid-contact.js';
-import { controllerFingerTargets } from '../src/controller-fingers.mjs';
 import { createPhysicalHands } from '../src/interaction/physical-hands.mjs';
 import { createXrHands } from '../src/xr-hands.mjs';
 import { createAvatarHand } from '../src/avatar-hands.js';
@@ -171,51 +168,6 @@ test('a free controller hand follows the Alyx finger curls and thumb raise', () 
   const resting = bone('Thumb2');
   hand.update(pose([.06, 0, 0, 0, 0], 1), true);
   assert.ok(resting.angleTo(bone('Thumb2')) > .05, 'lifting the thumb abducts it away from the palm');
-});
-
-test('both PlayerMan controller thumbs extend beside the index and oppose the closed fingers', async () => {
-  const asset = new URL('../public/assets/bedroom/Characters/PlayerMan.glb', import.meta.url);
-  const bytes = Uint8Array.from(readFileSync(asset));
-  const { scene } = await new GLTFLoader().parseAsync(bytes.buffer, '');
-  scene.updateMatrixWorld(true);
-  const position = new THREE.Vector3(.2, 1.35, -.4);
-  const orientation = new THREE.Quaternion().setFromEuler(new THREE.Euler(.25, -.81, .77));
-  const inverse = orientation.clone().invert();
-  for (const [side, dorsal] of [['L', 1], ['R', -1]]) {
-    // GLTFLoader strips the period before the hand suffix.
-    const named = (name, hand = side) => scene.getObjectByName(name + hand);
-    const avatar = createAvatarHand(THREE, scene, named, side, named('Wrist'));
-    const local = bone => bone.getWorldPosition(new THREE.Vector3()).sub(position).applyQuaternion(inverse);
-    const thumbTip = () => local(named('Thumb3').children[0]);
-    const update = input => {
-      const { curls, thumbRaise } = controllerFingerTargets(input);
-      avatar.update({ position, orientation, fingerCurls: curls, thumbRaise }, true);
-    };
-    const closed = { grip: 1, trigger: 1 };
-    for (const input of [{}, closed]) {
-      update(input);
-      const raised = thumbTip();
-      const knuckle = local(named('Index2'));
-      assert.ok(raised.x > knuckle.x && raised.y * dorsal > 0, `${side} extends radially and dorsally`);
-      assert.ok(raised.z < knuckle.z * .92 && raised.y * dorsal < raised.x * .5,
-        `${side} reaches alongside the knuckle without folding back toward the wrist`);
-    }
-
-    update({ ...closed, thumbTouch: true });
-    const fist = thumbTip();
-    const knuckle = local(named('Index2'));
-    const middlePhalanx = finger => new THREE.Line3(local(named(finger + '3')), local(named(finger + '4')))
-      .closestPointToPoint(fist, true, new THREE.Vector3()).distanceTo(fist);
-    assert.ok(fist.y * dorsal < 0 && fist.z < knuckle.z * .92,
-      `${side} wraps on the finger side of the palm plane, near the knuckles`);
-    assert.ok(Math.min(middlePhalanx('Index'), middlePhalanx('Middle')) < knuckle.length() * .14,
-      `${side} rests near the middle phalanges`);
-
-    update({ ...closed, thumbPress: 1 });
-    const pressed = thumbTip();
-    assert.ok(pressed.x < fist.x && (pressed.y - fist.y) * dorsal < 0,
-      `${side} flexes further toward the palm and other fingers when pressed`);
-  }
 });
 
 test('a free tracked hand renders the avatar and keeps the WebXR model disabled by default', async () => {
