@@ -335,11 +335,15 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
     object?.traverse(child => {
       if (!child.isMesh || Array.isArray(child.material)) return;
       child.material = child.material.clone();
+      // These clones are animated per frame (traffic signals, car lamps,
+      // clouds, window panes). Mark them so the material-merge pass leaves
+      // their colour alone instead of folding them into a shared palette.
+      child.material.wdeAnimated = true;
       if (child.material.color) meshes.push(child);
     });
     return meshes;
   }
-  for (const pane of paneColors) pane.material = pane.material.clone();
+  for (const pane of paneColors) { pane.material = pane.material.clone(); pane.material.wdeAnimated = true; }
 
   const cars = data.cars.map(car => ({
     ...car, object: node(car.id), path: route(THREE, car.route, true), distance: car.Initial,

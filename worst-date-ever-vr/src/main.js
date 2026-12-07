@@ -49,6 +49,7 @@ import { createCrumbBurst, medianColor, mouthPoint, playEatSound } from './food-
 import { freezeStaticTransforms } from './static-matrices.mjs';
 import { batchBedroomStatics, shareIdenticalMaterials, STATIC_BEDROOM_GROUPS } from './bedroom-batching.mjs';
 import { createPropBatches, BATCHED_SOURCE_LAYER } from './bedroom-prop-batching.mjs';
+import { mergePropMaterials } from './bedroom-material-merge.mjs';
 import { createContainerHiding, containerOpening } from './bedroom-container-hiding.mjs';
 import { simplifyStreetGeometry } from './bedroom-street-lod.mjs';
 import { runtimeCounts } from './render-budget.mjs';
@@ -412,7 +413,13 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return false;
   };
   const propBatches = compatibilityMode ? null
-    : createPropBatches(THREE, root, { exclude: excludeFromBatching });
+    : (() => {
+      // Fold the many single-colour prop materials into a vertex-colour palette
+      // before batching, so the per-material batches collapse to a handful.
+      const merged = mergePropMaterials(THREE, root, { exclude: excludeFromBatching });
+      if (startupOptions.has('perf')) console.info('[wde perf] prop material merge', merged);
+      return createPropBatches(THREE, root, { exclude: excludeFromBatching });
+    })();
   if (propBatches && startupOptions.has('perf')) console.info('[wde perf] prop batches', {
     batches: propBatches.batches, instances: propBatches.instances, meshes: propBatches.meshes
   });

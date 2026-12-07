@@ -74,8 +74,10 @@ export function materialSignature(material) {
 
 const attributeKey = geometry => {
   const names = Object.keys(geometry.attributes).sort();
-  return names.map(name => `${name}:${geometry.attributes[name].itemSize}`).join(',') +
-    (geometry.index ? '|indexed' : '|raw');
+  return names.map(name => {
+    const attribute = geometry.attributes[name];
+    return `${name}:${attribute.itemSize}:${attribute.normalized ? 1 : 0}`;
+  }).join(',') + (geometry.index ? '|indexed' : '|raw');
 };
 
 const verticesOf = geometry => {
