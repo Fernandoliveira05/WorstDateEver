@@ -27,25 +27,67 @@ acima no repositório e em qualquer build público.
   - arquivo: `ambience/park-spring-newlocknew.ogg`
   - uso: leito do parque/piquenique (`ambience.picnic` e `ambience.cafe`), loop com crossfade de 2 s
 
-## Ambiência de salão sintetizada (bar / bistrô / sushi)
+## Ambiência de salão gravada (bar / bistrô / sushi)
 
-Os leitos de ambiente dos três salões (boteco, Cantina da Nonna e omakase) são
-**sintetizados proceduralmente** — ruído filtrado, transientes envelopados e um
-dedilhado Karplus-Strong — e renderizados para OGG Vorbis mono 48 kHz (64 kbps)
-com ffmpeg, pelo gerador `tools/audio/synthesize-ambience.mjs`. Não há gravação
-externa; o conteúdo é **CC0 1.0 (domínio público)** e pode ser regravado a
-qualquer momento reproduzindo o script. Cada leito fica abaixo das vozes do
-encontro e passa pelo mesmo barramento de ducking do catálogo.
+Os leitos de multidão, murmúrio, louça e vidro dos três salões vêm de gravações
+de campo reais do Wikimedia Commons, sob **CC0 1.0**, **domínio público** ou
+**CC BY 3.0** (com atribuição).
+Cada arquivo foi recortado para no máximo 24 s, filtrado (passa-alta/passa-baixa),
+casado de loudness com o leito anterior e convertido para OGG Vorbis mono 48 kHz
+(64 kbps) com ffmpeg; a emenda de loop usa crossfade de 2 s. Cada leito fica
+abaixo das vozes do encontro e passa pelo mesmo barramento de ducking do
+catálogo.
+
+Duas camadas de música diegética continuam procedurais: `bar-radio-01.ogg`
+(pagode/rádio distante) e `sushi-koto-01.ogg` (koto/shamisen), porque não havia
+gravação livre adequada sem letra ou ruído de fundo. A rua (`ambience.street`)
+já usava gravações CC0 do Freesound e não foi alterada.
+
+### Wikimedia Commons — CC0 1.0
+
+- **360703 eguobyte large-crowd-medium-distance-stereo.wav by eguobyte — https://commons.wikimedia.org/wiki/File:360703_eguobyte_large-crowd-medium-distance-stereo.wav — CC0 1.0**
+  - arquivo: `sfx/ambience/bar-crowd-murmur-01.ogg`
+  - uso: leito de sala do boteco (`ambience.bar-crowd`), 24 s, trecho de 2–28 s, -34.5 LUFS
+  - gravação: multidão de ~1000 pessoas conversando, quase sem diálogo distinto
+
+- **Cafe ambiance by Marble Toast — https://commons.wikimedia.org/wiki/File:Cafe_ambiance.ogg — CC0 1.0**
+  - arquivo: `sfx/ambience/sushi-room-tone-01.ogg`
+  - uso: leito de sala do omakase (`ambience.sushi-room-tone`), 24 s, trecho de 27–53 s, passa-baixa em 2 kHz, -41.9 LUFS
+  - gravação: fundo suave de café com pessoas conversando, reduzido a um tom de sala distante
+
+### Wikimedia Commons — CC BY 3.0
+
+- **Restaurant in Leeuwarden at grachten leeuwarden - SoundCloud - lottebelice by lottebelice — https://commons.wikimedia.org/wiki/File:Restaurant_in_Leeuwarden_at_grachten_leeuwarden_-_SoundCloud_-_lottebelice.ogg — CC BY 3.0**
+  - arquivo: `sfx/ambience/bar-clinks-01.ogg`
+  - uso: balcão do boteco (`ambience.bar-clinks`), 20 s, trecho de 44–64 s, passa-alta em 900 Hz, -26.2 LUFS
+  - gravação: fundo de restaurante com pessoas conversando e louça/talheres tilintando; a passa-alta realça o clatter do balcão
+
+### Wikimedia Commons — domínio público
+
+- **Restaurant ambience by stephan — https://commons.wikimedia.org/wiki/File:Restaurant_ambience.ogg — domínio público**
+  - arquivo: `sfx/ambience/bistro-murmur-01.ogg`
+  - uso: leito de sala da cantina (`ambience.bistro-murmur`), 24 s, trecho de 15–41 s, -35.9 LUFS
+  - gravação: restaurante chinês alemão movimentado; walla/murmúrio de refeitório (PDSounds 274)
+
+- **Kitchen tidy up by starlite — https://commons.wikimedia.org/wiki/File:Kitchen_tidy_up.ogg — domínio público**
+  - arquivo: `sfx/ambience/bistro-cutlery-01.ogg`
+  - uso: passa-pratos da cantina (`ambience.bistro-cutlery`), 20 s, trecho de 10–32 s, -24.7 LUFS
+  - gravação: louça e panelas sendo guardadas (PDSounds 545)
+
+- **Chopping leeks by hugh — https://commons.wikimedia.org/wiki/File:Chopping_leeks.ogg — domínio público**
+  - arquivo: `sfx/ambience/sushi-knife-board-01.ogg`
+  - uso: balcão do omakase (`ambience.sushi-knife-board`), 20 s, trecho de 10–32 s, -28.8 LUFS
+  - gravação: faca cortando em tábua de madeira (PDSounds 572)
+
+### Síntese procedural (mantida)
+
+Os dois leitos abaixo seguem no gerador `tools/audio/synthesize-ambience.mjs`
+(CC0 1.0, sem gravação externa), pois são música diegética e não havia fonte
+livre adequada sem letra/ruído:
 
 | Arquivo | Leito | Uso |
 | --- | --- | --- |
-| `sfx/ambience/bar-crowd-murmur-01.ogg` | murmúrio de rua + risadas | leito de sala do boteco (`ambience.bar-crowd`) |
-| `sfx/ambience/bar-clinks-01.ogg` | copos/garrafas se tocando | balcão do boteco (`ambience.bar-clinks`) |
 | `sfx/ambience/bar-radio-01.ogg` | pagode/rádio distante abafado | atrás da jukebox do boteco (`ambience.bar-radio`) |
-| `sfx/ambience/bistro-murmur-01.ogg` | murmúrio interno de restaurante | leito de sala da cantina (`ambience.bistro-murmur`) |
-| `sfx/ambience/bistro-cutlery-01.ogg` | talheres na louça + barulho de cozinha | passa-pratos da cantina (`ambience.bistro-cutlery`) |
-| `sfx/ambience/sushi-room-tone-01.ogg` | tom de sala silencioso + murmúrio baixo | leito de sala do omakase (`ambience.sushi-room-tone`) |
-| `sfx/ambience/sushi-knife-board-01.ogg` | faca batendo na tábua | balcão do omakase (`ambience.sushi-knife-board`) |
 | `sfx/ambience/sushi-koto-01.ogg` | koto/shamisen suave | cozinha do omakase (`ambience.sushi-koto`) |
 
 ## Efeitos sonoros gravados (novos)

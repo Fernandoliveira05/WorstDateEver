@@ -38,8 +38,8 @@ for (const [file, meta] of Object.entries(samples?.files ?? {})) {
   if (size < 1024) problems.push(`suspiciously small file: ${file} (${size} B)`);
   for (const key of ['source', 'author', 'license', 'url'])
     if (!meta[key]) problems.push(`${file}: missing ${key}`);
-  if (!/CC0|Creative Commons 0|Public Domain/i.test(meta.license ?? ''))
-    problems.push(`${file}: license is not CC0/public domain: ${meta.license}`);
+  if (!/CC0|Creative Commons 0|Public Domain|CC BY/i.test(meta.license ?? ''))
+    problems.push(`${file}: license is not CC0/public domain/CC BY: ${meta.license}`);
   if (!attribution.includes(`sfx/${file}`)) problems.push(`${file}: missing from ATTRIBUTION.md`);
   if (meta.loop) stats.loops++;
   if (measure) {
