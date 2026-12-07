@@ -61,23 +61,6 @@ function blanketZones([width, height, depth]) {
   ];
 }
 
-function basketZones([width, height, depth]) {
-  const top = height / 2 - .025;
-  const zone = (zone_id, anchor, normal, tangent, finger_pose) => ({
-    zone_id, bone_or_mesh: 'park-basket', type: 'surface',
-    left_hand_allowed: true, right_hand_allowed: true,
-    local_position_m: anchor, local_normal: normal, local_tangent: tangent,
-    approach_half_angle_deg: 120, finger_pose, two_hand_role: 'either'
-  });
-  return [
-    zone('handle', [0, top, 0], [0, 1, 0], [1, 0, 0], 'handle_hook'),
-    zone('left-side', [-width * .48, -.02, 0], [-1, 0, 0], [0, 1, 0], 'power'),
-    zone('right-side', [width * .48, -.02, 0], [1, 0, 0], [0, 1, 0], 'power'),
-    zone('front', [0, -.02, depth * .48], [0, 0, 1], [0, 1, 0], 'power'),
-    zone('back', [0, -.02, -depth * .48], [0, 0, -1], [0, 1, 0], 'power')
-  ];
-}
-
 /**
  * Load the authored interactive objects from the park GLB and turn each layout
  * row into the same spread entry shape the venue already understands:
@@ -112,8 +95,7 @@ export async function loadPicnicSpread(THREE) {
       });
     }
     const grip_zones = entry.cloth ? blanketZones(entry.size) :
-      entry.id === 'picnic_basket' ? basketZones(entry.size) :
-        tabletopGripZones(entry.grip, entry.size);
+      tabletopGripZones(entry.id, entry.size, { grip: entry.grip });
 
     return {
       ...entry,

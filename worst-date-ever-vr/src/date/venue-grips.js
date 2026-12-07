@@ -11,6 +11,7 @@
 const APPROACH = 105;
 
 const tabletopGrips = {
+  'cantina-spaghetti': { pose: 'flat_edge', side: .97, height: -.137, reach: .112, clearance: .045, sides: 8, bottom: 'palm_support' },
   'sushi-platter': { pose: 'flat_edge', side: .96, height: 0, reach: .095, clearance: .035, sides: 4 },
   'sake-flask': { pose: 'power', side: .88, height: -.21, reach: .095, clearance: .042, sides: 4, round: false },
   'sake-cup': { pose: 'power', side: .90, height: -.05, reach: .077, clearance: .026, sides: 6 },
@@ -113,6 +114,39 @@ function capZone(id, pose, [width, height, depth], top = true) {
   };
 }
 
+const handles = {
+  'cantina-lemonade-jug': { center: [-.009, .01, .087], normal: [0, 0, 1], axis: [0, 1, 0] },
+  'sake-flask': { center: [.017, .097, 0], normal: [0, 1, 0], axis: [0, 0, 1] },
+  picnic_basket: { center: [-.039, .209, -.006], normal: [0, 1, 0], axis: [.40, 0, -.9165] }
+};
+
+// Wrist offsets measured in the grip basis after fitting the visible mesh.
+const wristOffsets = {
+  'sake-cup': { power: [-.023, -.023, -.023] },
+  'sake-flask': { handle_hook: [0, 0, -.023] },
+  'sushi-nigiri': { precision: [-.023, 0, -.023] },
+  'water-glass': { power: [0, .023, -.023] },
+  'cantina-lemonade-jug': { handle_hook: [0, 0, -.023] },
+  'cantina-spaghetti': { flat_edge: [.023, .036, -.023] },
+  'cantina-bread-basket': { power: [-.023, 0, .023] }
+};
+
+function handleZone(id) {
+  const { center, normal, axis } = handles[id];
+  return {
+    zone_id: id + '-handle',
+    left_hand_allowed: true, right_hand_allowed: true, two_hand_role: 'either',
+    local_position_m: center, local_normal: normal, local_tangent: axis,
+    approach_half_angle_deg: APPROACH, finger_pose: 'handle_hook',
+    reach_m: .148, clearance_m: .025,
+    contact_grip: {
+      center_m: center, axis, finger_direction: normal.map(value => -value),
+      thumb_direction: normal, finger_radius_m: .007, thumb_radius_m: .007,
+      thumb_search: true
+    }
+  };
+}
+
 export function tabletopGripZones(id, size, hint = null) {
   const [width, height, depth] = size;
   const profile = tabletopGrips[id] ?? tabletopGrips[classifyTabletop(id, hint, size)];
@@ -162,5 +196,63 @@ export function tabletopGripZones(id, size, hint = null) {
   }
   if (profile.cap) zones.push(capZone(id ?? 'prop', profile.cap, size, true));
   if (profile.bottom) zones.push(capZone(id ?? 'prop', profile.bottom, size, false));
-  return zones;
+  if (profile.pose === 'precision') {
+    zones.unshift({
+      ...capZone(id, 'precision', size),
+      local_palm_normal: [0, 1, 0],
+      local_wrist_direction: [id === 'chopsticks' ? 0 : 1, 0, id === 'chopsticks' ? 1 : 0],
+      reach_m: id === 'chopsticks' ? .096 : .104,
+      clearance_m: .025
+    });
+  }
+  if (handles[id]) zones.unshift(handleZone(id));
+  return zones.map(zone => {
+    const wristOffset = wristOffsets[id]?.[zone.finger_pose];
+    return wristOffset ? { ...zone, wrist_offset_m: wristOffset } : zone;
+  });
+}
+
+// Resolve the radial profiles against visual geometry in the physics body's
+// frame. Cast from outside so the anchor lands on the outer wall of a cup.
+export function seatVenueGripZones(THREE, zones, surface) {
+  if (!surface) return zones;
+  const center = surface.bounds.getCenter(new THREE.Vector3());
+  const span = surface.bounds.getSize(new THREE.Vector3()).length();
+  return zones.flatMap(zone => {
+    const normal = new THREE.Vector3(...zone.local_normal);
+    const target = new THREE.Vector3(...zone.local_position_m);
+    const handle = zone.finger_pose === 'handle_hook';
+    if (!handle && Math.abs(normal.y) > .5) {
+      target.x = center.x;
+      target.z = center.z;
+    } else if (!handle) {
+      target.x = center.x;
+      target.z = center.z;
+      target.y = THREE.MathUtils.clamp(target.y, surface.bounds.min.y + .001, surface.bounds.max.y - .001);
+    }
+    const origin = target.clone().addScaledVector(normal, span);
+    const inward = normal.clone().negate();
+    const hit = surface.hit(origin, inward) ??
+      (zone.finger_pose === 'precision' && normal.y > .5
+        ? surface.hit(origin.add(new THREE.Vector3(0, 0, .012)), inward)
+        : null);
+    if (!hit) return [];
+    const rim = zone.finger_pose === 'flat_edge';
+    const pinch = zone.finger_pose === 'precision';
+    const wrap = zone.finger_pose === 'power' && Math.abs(normal.y) < .5;
+    return [{
+      ...zone,
+      local_position_m: hit.toArray(),
+      ...(rim ? { reach_m: .126, clearance_m: .025 } : {}),
+      ...(wrap ? { reach_m: .120, clearance_m: .019, thumb_up: true,
+        local_tangent: [0, 1, 0], local_wrist_direction: zone.local_tangent } : {}),
+      contact_grip: zone.contact_grip ?? {
+        center_m: rim ? hit.clone().addScaledVector(normal, -.010).toArray() : pinch ? hit.toArray() : [center.x, hit.y, center.z],
+        axis: rim || pinch ? zone.local_tangent : [0, 1, 0],
+        thumb_direction: rim ? [0, 1, 0] : pinch ? [0, -.5, -1] : undefined,
+        thumb_station_m: rim ? 0 : undefined,
+        thumb_search: rim || pinch
+      }
+    }];
+  });
 }

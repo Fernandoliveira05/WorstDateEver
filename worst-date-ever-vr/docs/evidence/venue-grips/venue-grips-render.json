@@ -13,13 +13,29 @@
         "sake-cup-side-0"
       ],
       "metrics": {
-        "min": 0.007073383263378329,
+        "min": 0.00999999857461908,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 5,
+        "maxGap": 0.01099672088959588,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.007073383263378329,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.010000000495183327,
+              "Index": 0.010936974686054843,
+              "Middle": 0.010541326329034992,
+              "Ring": 0.01099672088959588,
+              "Pinky": 0.00999999857461908
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.01099672088959588,
+            "contacting": 5
           }
         }
       },
@@ -38,13 +54,29 @@
         "sake-cup-side-0"
       ],
       "metrics": {
-        "min": 0.007073383263378329,
+        "min": 0.00999999857461908,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 5,
+        "maxGap": 0.01099672088959588,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.007073383263378329,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.010000000495183327,
+              "Index": 0.010936974686054843,
+              "Middle": 0.010541326329034992,
+              "Ring": 0.01099672088959588,
+              "Pinky": 0.00999999857461908
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.01099672088959588,
+            "contacting": 5
           }
         }
       },
@@ -60,16 +92,32 @@
         "right"
       ],
       "zones": [
-        "sake-flask-side-0"
+        "sake-flask-handle"
       ],
       "metrics": {
-        "min": -0.013983304224357548,
-        "penetration": 0.013983304224357548,
-        "contacting": 3,
+        "min": 0.0090228915589771,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010000001372359948,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.013983304224357548,
-            "contacting": 3
+            "gaps": {
+              "Thumb": 0.009503473817843961,
+              "Index": 0.009999999901079708,
+              "Middle": 0.010000001372359948,
+              "Ring": 0.0090228915589771,
+              "Pinky": 0.01000000064542567
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.010000001372359948,
+            "contacting": 5
           }
         }
       },
@@ -85,16 +133,32 @@
         "right"
       ],
       "zones": [
-        "sake-flask-side-0"
+        "sake-flask-handle"
       ],
       "metrics": {
-        "min": -0.013983304224357548,
-        "penetration": 0.013983304224357548,
-        "contacting": 3,
+        "min": 0.0090228915589771,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010000001372359948,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.013983304224357548,
-            "contacting": 3
+            "gaps": {
+              "Thumb": 0.009503473817843961,
+              "Index": 0.009999999901079708,
+              "Middle": 0.010000001372359948,
+              "Ring": 0.0090228915589771,
+              "Pinky": 0.01000000064542567
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.010000001372359948,
+            "contacting": 5
           }
         }
       },
@@ -110,16 +174,29 @@
         "right"
       ],
       "zones": [
-        "chopsticks-side-1"
+        "chopsticks-top"
       ],
       "metrics": {
-        "min": 0.020793664984065808,
+        "min": 0.0105105156543266,
         "penetration": 0,
-        "contacting": 5,
+        "contacting": 3,
+        "maxGap": 0.01330270128743439,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.020793664984065808,
-            "contacting": 5
+            "gaps": {
+              "Thumb": 0.0105105156543266,
+              "Index": 0.01330270128743439,
+              "Middle": 0.017248003836992824,
+              "Ring": 0.01592656341103545,
+              "Pinky": 0.011003938614246799
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.01330270128743439,
+            "contacting": 3
           }
         }
       },
@@ -135,16 +212,29 @@
         "right"
       ],
       "zones": [
-        "chopsticks-side-1"
+        "chopsticks-top"
       ],
       "metrics": {
-        "min": 0.020793664984065808,
+        "min": 0.0105105156543266,
         "penetration": 0,
-        "contacting": 5,
+        "contacting": 3,
+        "maxGap": 0.01330270128743439,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.020793664984065808,
-            "contacting": 5
+            "gaps": {
+              "Thumb": 0.0105105156543266,
+              "Index": 0.01330270128743439,
+              "Middle": 0.017248003836992824,
+              "Ring": 0.01592656341103545,
+              "Pinky": 0.011003938614246799
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.01330270128743439,
+            "contacting": 3
           }
         }
       },
@@ -160,16 +250,29 @@
         "right"
       ],
       "zones": [
-        "sushi-nigiri-side-2"
+        "sushi-nigiri-top"
       ],
       "metrics": {
-        "min": 0.011528863961519635,
+        "min": 0.009999999994868272,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 3,
+        "maxGap": 0.010521464167898923,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.011528863961519635,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.010521464167898923,
+              "Index": 0.009999999994868272,
+              "Middle": 0.015355704283101542,
+              "Ring": 0.01314379760595352,
+              "Pinky": 0.019406624499132906
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010521464167898923,
+            "contacting": 3
           }
         }
       },
@@ -185,16 +288,29 @@
         "right"
       ],
       "zones": [
-        "sushi-nigiri-side-2"
+        "sushi-nigiri-top"
       ],
       "metrics": {
-        "min": 0.011528863961519635,
+        "min": 0.009999999994868272,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 3,
+        "maxGap": 0.010521464167898923,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.011528863961519635,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.010521464167898923,
+              "Index": 0.009999999994868272,
+              "Middle": 0.015355704283101542,
+              "Ring": 0.01314379760595352,
+              "Pinky": 0.019406624499132906
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010521464167898923,
+            "contacting": 3
           }
         }
       },
@@ -213,12 +329,28 @@
         "bar-bottle-side-0"
       ],
       "metrics": {
-        "min": -0.001191411619029123,
-        "penetration": 0.001191411619029123,
+        "min": 0.010526398377486465,
+        "penetration": 0,
         "contacting": 5,
+        "maxGap": 0.013030456830597994,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.001191411619029123,
+            "gaps": {
+              "Thumb": 0.013030456830597994,
+              "Index": 0.010933904071504479,
+              "Middle": 0.010526398377486465,
+              "Ring": 0.011005268613947329,
+              "Pinky": 0.011799980920885885
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013030456830597994,
             "contacting": 5
           }
         }
@@ -238,12 +370,28 @@
         "bar-bottle-side-0"
       ],
       "metrics": {
-        "min": -0.001191411619029123,
-        "penetration": 0.001191411619029123,
+        "min": 0.010526398377486465,
+        "penetration": 0,
         "contacting": 5,
+        "maxGap": 0.013030456830597994,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.001191411619029123,
+            "gaps": {
+              "Thumb": 0.013030456830597994,
+              "Index": 0.010933904071504479,
+              "Middle": 0.010526398377486465,
+              "Ring": 0.011005268613947329,
+              "Pinky": 0.011799980920885885
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013030456830597994,
             "contacting": 5
           }
         }
@@ -265,17 +413,47 @@
         "beer-bucket-side-2"
       ],
       "metrics": {
-        "min": -0.011346695068792184,
-        "penetration": 0.011346695068792184,
-        "contacting": 8,
+        "min": 0.009285049671096697,
+        "penetration": 0,
+        "contacting": 10,
+        "maxGap": 0.013514593283000998,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.011166921739951388,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.010563700132540562,
+              "Index": 0.011797248935852387,
+              "Middle": 0.01054022220054281,
+              "Ring": 0.011003894492119588,
+              "Pinky": 0.010879734289839463
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011797248935852387,
+            "contacting": 5
           },
           "left": {
-            "min": -0.011346695068792184,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.012353237397563301,
+              "Index": 0.009285049671096697,
+              "Middle": 0.01052977040017204,
+              "Ring": 0.013514593283000998,
+              "Pinky": 0.011148573984615592
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013514593283000998,
+            "contacting": 5
           }
         }
       },
@@ -296,17 +474,47 @@
         "beer-bucket-side-2"
       ],
       "metrics": {
-        "min": -0.011346695068792184,
-        "penetration": 0.011346695068792184,
-        "contacting": 8,
+        "min": 0.009285049671096697,
+        "penetration": 0,
+        "contacting": 10,
+        "maxGap": 0.013514593283000998,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.011166921739951388,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.010563700132540562,
+              "Index": 0.011797248935852387,
+              "Middle": 0.01054022220054281,
+              "Ring": 0.011003894492119588,
+              "Pinky": 0.010879734289839463
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011797248935852387,
+            "contacting": 5
           },
           "left": {
-            "min": -0.011346695068792184,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.012353237397563301,
+              "Index": 0.009285049671096697,
+              "Middle": 0.01052977040017204,
+              "Ring": 0.013514593283000998,
+              "Pinky": 0.011148573984615592
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013514593283000998,
+            "contacting": 5
           }
         }
       },
@@ -322,16 +530,29 @@
         "right"
       ],
       "zones": [
-        "boteco-coxinha-1-side-0"
+        "boteco-coxinha-1-top"
       ],
       "metrics": {
-        "min": 0.012430707855284922,
+        "min": 0.00999956158231495,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 5,
+        "maxGap": 0.010503461421891064,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.012430707855284922,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.010503461421891064,
+              "Index": 0.00999956158231495,
+              "Middle": 0.0119816945773719,
+              "Ring": 0.010993687665360815,
+              "Pinky": 0.01100095074867452
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010503461421891064,
+            "contacting": 5
           }
         }
       },
@@ -347,16 +568,29 @@
         "right"
       ],
       "zones": [
-        "boteco-coxinha-1-side-0"
+        "boteco-coxinha-1-top"
       ],
       "metrics": {
-        "min": 0.012430707855284922,
+        "min": 0.00999956158231495,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 5,
+        "maxGap": 0.010503461421891064,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.012430707855284922,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.010503461421891064,
+              "Index": 0.00999956158231495,
+              "Middle": 0.0119816945773719,
+              "Ring": 0.010993687665360815,
+              "Pinky": 0.01100095074867452
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010503461421891064,
+            "contacting": 5
           }
         }
       },
@@ -375,12 +609,28 @@
         "water-glass-side-0"
       ],
       "metrics": {
-        "min": 0.00460016660646214,
+        "min": 0.010000000203340877,
         "penetration": 0,
         "contacting": 5,
+        "maxGap": 0.011721528846581059,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.00460016660646214,
+            "gaps": {
+              "Thumb": 0.01000000091806932,
+              "Index": 0.010000000203340877,
+              "Middle": 0.010946484166109525,
+              "Ring": 0.01169655261721255,
+              "Pinky": 0.011721528846581059
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011721528846581059,
             "contacting": 5
           }
         }
@@ -400,12 +650,28 @@
         "water-glass-side-0"
       ],
       "metrics": {
-        "min": 0.00460016660646214,
+        "min": 0.010000000203340877,
         "penetration": 0,
         "contacting": 5,
+        "maxGap": 0.011721528846581059,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.00460016660646214,
+            "gaps": {
+              "Thumb": 0.01000000091806932,
+              "Index": 0.010000000203340877,
+              "Middle": 0.010946484166109525,
+              "Ring": 0.01169655261721255,
+              "Pinky": 0.011721528846581059
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011721528846581059,
             "contacting": 5
           }
         }
@@ -422,16 +688,32 @@
         "right"
       ],
       "zones": [
-        "cantina-lemonade-jug-side-0"
+        "cantina-lemonade-jug-handle"
       ],
       "metrics": {
-        "min": -0.01846992484158952,
-        "penetration": 0.01846992484158952,
-        "contacting": 2,
+        "min": 0.009367760025112765,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.011756646757187307,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.01846992484158952,
-            "contacting": 2
+            "gaps": {
+              "Thumb": 0.011157914857582153,
+              "Index": 0.010000000010853048,
+              "Middle": 0.009915320595811622,
+              "Ring": 0.009367760025112765,
+              "Pinky": 0.011756646757187307
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011756646757187307,
+            "contacting": 5
           }
         }
       },
@@ -447,16 +729,32 @@
         "right"
       ],
       "zones": [
-        "cantina-lemonade-jug-side-0"
+        "cantina-lemonade-jug-handle"
       ],
       "metrics": {
-        "min": -0.01846992484158952,
-        "penetration": 0.01846992484158952,
-        "contacting": 2,
+        "min": 0.009367760025112765,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.011756646757187307,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.01846992484158952,
-            "contacting": 2
+            "gaps": {
+              "Thumb": 0.011157914857582153,
+              "Index": 0.010000000010853048,
+              "Middle": 0.009915320595811622,
+              "Ring": 0.009367760025112765,
+              "Pinky": 0.011756646757187307
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011756646757187307,
+            "contacting": 5
           }
         }
       },
@@ -475,12 +773,28 @@
         "cantina-wine-glass-side-0"
       ],
       "metrics": {
-        "min": 0.007249076867306838,
+        "min": 0.010000000201545636,
         "penetration": 0,
         "contacting": 5,
+        "maxGap": 0.012840744512928777,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.007249076867306838,
+            "gaps": {
+              "Thumb": 0.010000000201545636,
+              "Index": 0.01155704842862001,
+              "Middle": 0.01056811251697177,
+              "Ring": 0.012840744512928777,
+              "Pinky": 0.01099010338327788
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.012840744512928777,
             "contacting": 5
           }
         }
@@ -500,12 +814,28 @@
         "cantina-wine-glass-side-0"
       ],
       "metrics": {
-        "min": 0.007249076867306838,
+        "min": 0.010000000201545636,
         "penetration": 0,
         "contacting": 5,
+        "maxGap": 0.012840744512928777,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.007249076867306838,
+            "gaps": {
+              "Thumb": 0.010000000201545636,
+              "Index": 0.01155704842862001,
+              "Middle": 0.01056811251697177,
+              "Ring": 0.012840744512928777,
+              "Pinky": 0.01099010338327788
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.012840744512928777,
             "contacting": 5
           }
         }
@@ -525,13 +855,26 @@
         "cantina-spaghetti-side-0"
       ],
       "metrics": {
-        "min": -0.0010138158239819117,
-        "penetration": 0.0010138158239819117,
-        "contacting": 5,
+        "min": 0.009999999459562373,
+        "penetration": 0,
+        "contacting": 4,
+        "maxGap": 0.010930569448879891,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.0010138158239819117,
-            "contacting": 5
+            "gaps": {
+              "Thumb": 0.009999999459562373,
+              "Index": 0.010930569448879891,
+              "Middle": 0.010533369530319588,
+              "Ring": 0.010992739590041755,
+              "Pinky": 0.024870677079476607
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010930569448879891,
+            "contacting": 4
           }
         }
       },
@@ -550,13 +893,26 @@
         "cantina-spaghetti-side-0"
       ],
       "metrics": {
-        "min": -0.0010138158239819117,
-        "penetration": 0.0010138158239819117,
-        "contacting": 5,
+        "min": 0.009999999459562373,
+        "penetration": 0,
+        "contacting": 4,
+        "maxGap": 0.010930569448879891,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.0010138158239819117,
-            "contacting": 5
+            "gaps": {
+              "Thumb": 0.009999999459562373,
+              "Index": 0.010930569448879891,
+              "Middle": 0.010533369530319588,
+              "Ring": 0.010992739590041755,
+              "Pinky": 0.024870677079476607
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010930569448879891,
+            "contacting": 4
           }
         }
       },
@@ -575,13 +931,29 @@
         "cantina-bread-basket-side-0"
       ],
       "metrics": {
-        "min": 0.008028244131739748,
+        "min": 0.009306487614251532,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 5,
+        "maxGap": 0.01093178171529326,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.008028244131739748,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.009999997881986796,
+              "Index": 0.01093178171529326,
+              "Middle": 0.01054002965302301,
+              "Ring": 0.009831906462474678,
+              "Pinky": 0.009306487614251532
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.01093178171529326,
+            "contacting": 5
           }
         }
       },
@@ -600,13 +972,29 @@
         "cantina-bread-basket-side-0"
       ],
       "metrics": {
-        "min": 0.008028244131739748,
+        "min": 0.009306487614251532,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 5,
+        "maxGap": 0.01093178171529326,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.008028244131739748,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.009999997881986796,
+              "Index": 0.01093178171529326,
+              "Middle": 0.01054002965302301,
+              "Ring": 0.009831906462474678,
+              "Pinky": 0.009306487614251532
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.01093178171529326,
+            "contacting": 5
           }
         }
       },
@@ -625,13 +1013,26 @@
         "menu-side-0"
       ],
       "metrics": {
-        "min": 0.030124153333063407,
+        "min": 0.010534310808808182,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 5,
+        "maxGap": 0.011950652835902964,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.030124153333063407,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.011950652835902964,
+              "Index": 0.011439188534096315,
+              "Middle": 0.010534310808808182,
+              "Ring": 0.010619106066418364,
+              "Pinky": 0.010966897557805225
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.011950652835902964,
+            "contacting": 5
           }
         }
       },
@@ -650,13 +1051,26 @@
         "menu-side-0"
       ],
       "metrics": {
-        "min": 0.030124153333063407,
+        "min": 0.010534310808808182,
         "penetration": 0,
-        "contacting": 4,
+        "contacting": 5,
+        "maxGap": 0.011950652835902964,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.030124153333063407,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.011950652835902964,
+              "Index": 0.011439188534096315,
+              "Middle": 0.010534310808808182,
+              "Ring": 0.010619106066418364,
+              "Pinky": 0.010966897557805225
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.011950652835902964,
+            "contacting": 5
           }
         }
       },
@@ -672,16 +1086,32 @@
         "right"
       ],
       "zones": [
-        "handle"
+        "picnic_basket-handle"
       ],
       "metrics": {
-        "min": -0.009708555184428591,
-        "penetration": 0.009708555184428591,
-        "contacting": 2,
+        "min": 0.009296011762753863,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010101492332477816,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.009708555184428591,
-            "contacting": 2
+            "gaps": {
+              "Thumb": 0.009510877576643878,
+              "Index": 0.010000000049957287,
+              "Middle": 0.00979132349677114,
+              "Ring": 0.009296011762753863,
+              "Pinky": 0.010101492332477816
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.010101492332477816,
+            "contacting": 5
           }
         }
       },
@@ -697,16 +1127,32 @@
         "right"
       ],
       "zones": [
-        "handle"
+        "picnic_basket-handle"
       ],
       "metrics": {
-        "min": -0.009708555184428591,
-        "penetration": 0.009708555184428591,
-        "contacting": 2,
+        "min": 0.009296011762753863,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010101492332477816,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": -0.009708555184428591,
-            "contacting": 2
+            "gaps": {
+              "Thumb": 0.009510877576643878,
+              "Index": 0.010000000049957287,
+              "Middle": 0.00979132349677114,
+              "Ring": 0.009296011762753863,
+              "Pinky": 0.010101492332477816
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.010101492332477816,
+            "contacting": 5
           }
         }
       },
@@ -727,17 +1173,47 @@
         "chair-seat-left"
       ],
       "metrics": {
-        "min": 0.004733773674658104,
+        "min": 0.009399833323239867,
         "penetration": 0,
-        "contacting": 8,
+        "contacting": 10,
+        "maxGap": 0.013848314017949512,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.004954058408643464,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.011175275608424018,
+              "Index": 0.010000000220586261,
+              "Middle": 0.011126453025059822,
+              "Ring": 0.010995574818103194,
+              "Pinky": 0.01100220464472143
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011175275608424018,
+            "contacting": 5
           },
           "left": {
-            "min": 0.004733773674658104,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.009999999766372296,
+              "Index": 0.013229188279232622,
+              "Middle": 0.013848314017949512,
+              "Ring": 0.010929469022426697,
+              "Pinky": 0.009399833323239867
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013848314017949512,
+            "contacting": 5
           }
         }
       },
@@ -758,17 +1234,47 @@
         "chair-seat-left"
       ],
       "metrics": {
-        "min": 0.004733773674658104,
+        "min": 0.009399833323239867,
         "penetration": 0,
-        "contacting": 8,
+        "contacting": 10,
+        "maxGap": 0.013848314017949512,
+        "pass": true,
         "byHand": {
           "right": {
-            "min": 0.004954058408643464,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.011175275608424018,
+              "Index": 0.010000000220586261,
+              "Middle": 0.011126453025059822,
+              "Ring": 0.010995574818103194,
+              "Pinky": 0.01100220464472143
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011175275608424018,
+            "contacting": 5
           },
           "left": {
-            "min": 0.004733773674658104,
-            "contacting": 4
+            "gaps": {
+              "Thumb": 0.009999999766372296,
+              "Index": 0.013229188279232622,
+              "Middle": 0.013848314017949512,
+              "Ring": 0.010929469022426697,
+              "Pinky": 0.009399833323239867
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013848314017949512,
+            "contacting": 5
           }
         }
       },

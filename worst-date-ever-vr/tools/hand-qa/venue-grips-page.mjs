@@ -5,15 +5,16 @@
 // first-person hand rig is posed on the real venue prop through the same
 // `authoredGrip` / `createStandaloneHand` path the game uses, and the studio
 // renderer below photographs it from two angles. Every shot also reports the
-// signed fingertip-to-collider distance so the image and the geometry can be
+// signed fingertip-to-mesh distance so the image and the geometry can be
 // checked together.
 import * as THREE from 'three';
 import { Box, Vec3 } from 'cannon-es';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createStandaloneHand } from '../../src/avatar-hands.js';
-import { authoredGrip, gripSurface } from '../../src/grip-pose.mjs';
-import { tabletopGripZones } from '../../src/date/venue-grips.js';
+import { authoredGrip, heldGripPose } from '../../src/grip-pose.mjs';
+import { seatVenueGripZones, tabletopGripZones } from '../../src/date/venue-grips.js';
+import { venueGripSurface } from '../../src/date/venue-grip-surface.js';
 
 const APPROACH = {
   side: new THREE.Vector3(1, .08, .12).normalize(),
@@ -25,23 +26,6 @@ const VIEWS = [
   { id: 'a', direction: new THREE.Vector3(.92, .54, .80).normalize() },
   { id: 'b', direction: new THREE.Vector3(-.58, .88, .74).normalize() }
 ];
-
-function basketZones([width, height, depth]) {
-  const top = height / 2 - .025;
-  const zone = (zone_id, anchor, normal, tangent, finger_pose) => ({
-    zone_id, bone_or_mesh: 'park-basket', type: 'surface',
-    left_hand_allowed: true, right_hand_allowed: true,
-    local_position_m: anchor, local_normal: normal, local_tangent: tangent,
-    approach_half_angle_deg: 120, finger_pose, two_hand_role: 'either'
-  });
-  return [
-    zone('handle', [0, top, 0], [0, 1, 0], [1, 0, 0], 'handle_hook'),
-    zone('left-side', [-width * .48, -.02, 0], [-1, 0, 0], [0, 1, 0], 'power'),
-    zone('right-side', [width * .48, -.02, 0], [1, 0, 0], [0, 1, 0], 'power'),
-    zone('front', [0, -.02, depth * .48], [0, 0, 1], [0, 1, 0], 'power'),
-    zone('back', [0, -.02, -depth * .48], [0, 0, -1], [0, 1, 0], 'power')
-  ];
-}
 
 // The authored chair has no grip zones (the game grabs the compound body
 // directly). Anchor both hands on the two sides of the real backrest; this is
@@ -66,6 +50,7 @@ function chairZones(body) {
       finger_pose: 'power',
       reach_m: .076,
       clearance_m: .024,
+      wrist_offset_m: [sign > 0 ? .023 : 0, 0, -.023],
       fixed_wrist_tangent: false
     });
   }
@@ -73,7 +58,6 @@ function chairZones(body) {
 }
 
 function zonesFor(def) {
-  if (def.id === 'picnic_basket') return basketZones(def.size);
   return tabletopGripZones(def.id, def.size, def.hint ?? {});
 }
 
@@ -86,42 +70,39 @@ function handBasis(direction, hand = 'right') {
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(thumb, y, wrist));
 }
 
-// Ray from the box centre along a world direction, stopped on the first face.
-function boxContact(body, direction) {
-  const local = direction.clone().applyQuaternion(body.quaternion.clone().invert());
-  const axes = [
-    [local.x, body.half.x], [local.y, body.half.y], [local.z, body.half.z]
-  ].filter(([value]) => Math.abs(value) > 1e-6);
-  let distance = Infinity;
-  for (const [value, half] of axes) distance = Math.min(distance, half / Math.abs(value));
-  if (!Number.isFinite(distance)) distance = 0;
-  return local.multiplyScalar(distance).applyQuaternion(body.quaternion).add(body.position);
-}
-
-function tipGaps(handScenes, handSides, surface) {
+function tipGaps(handScenes, poses, surface, body) {
   const gaps = [];
   const byHand = {};
-  for (const side of handSides) {
+  const inverse = body.quaternion.clone().invert();
+  for (const { side, pose } of poses) {
     const suffix = side[0].toUpperCase();
-    const handGaps = [];
+    const handGaps = {};
+    const required = pose.profile === 'pinch' || pose.profile === 'precision' || pose.profile === 'rim'
+      ? ['Thumb', 'Index'] : ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
     for (const digit of TIP_BONES) {
       const bone = handScenes[side].getObjectByName(
         digit + (digit === 'Thumb' ? 3 : 4) + suffix + '_end');
       if (!bone) continue;
-      const gap = surface(bone.getWorldPosition(new THREE.Vector3()));
+      const point = bone.getWorldPosition(new THREE.Vector3()).sub(body.position).applyQuaternion(inverse);
+      const gap = surface.signedDistance(point);
       gaps.push(gap);
-      handGaps.push(gap);
+      handGaps[digit] = gap;
     }
     byHand[side] = {
-      min: handGaps.length ? Math.min(...handGaps) : null,
-      contacting: handGaps.filter(gap => gap > -.005 && gap < .045).length
+      gaps: handGaps,
+      required,
+      maxGap: Math.max(...required.map(digit => handGaps[digit] ?? Infinity)),
+      contacting: Object.values(handGaps).filter(gap => gap >= -.005 && gap <= .015).length
     };
   }
   const deepest = gaps.length ? Math.min(...gaps) : null;
+  const maxGap = Math.max(...Object.values(byHand).map(hand => hand.maxGap));
   return {
     min: deepest,
     penetration: deepest == null ? null : Math.max(0, -deepest),
-    contacting: gaps.filter(gap => gap > -.005 && gap < .045).length,
+    contacting: gaps.filter(gap => gap >= -.005 && gap <= .015).length,
+    maxGap,
+    pass: deepest !== null && deepest >= -.005 && maxGap <= .015,
     byHand
   };
 }
@@ -205,24 +186,34 @@ export async function captureVenue({ venue, label, props }) {
         shapeOrientations: [new THREE.Quaternion()]
       };
     })();
-    const surface = gripSurface(THREE, body);
-    const zones = def.chair ? chairZones(body) : zonesFor(def);
+    const surface = venueGripSurface(THREE, model, body);
+    if (!surface) throw new Error('No visible mesh for ' + def.id);
+    const zones = seatVenueGripZones(THREE, def.chair ? chairZones(body) : zonesFor(def), surface);
     if (!zones?.length) throw new Error('No grip zones for ' + def.id);
 
+    body.venueGripSurface = surface;
     const poses = [];
     const directions = def.twoHanded
       ? ['right', 'left'].map(side => [side, new THREE.Vector3(side === 'right' ? 1 : -1,
         APPROACH[def.approach ?? 'side'].y, APPROACH[def.approach ?? 'side'].z)])
       : [['right', APPROACH[def.approach ?? 'side']]];
     for (const [side, rawDirection] of directions) {
-      const direction = def.chair
+      const handleZone = zones.find(zone => zone.finger_pose === 'handle_hook');
+      const direction = handleZone ? new THREE.Vector3(...handleZone.local_normal).applyQuaternion(body.quaternion) : def.chair
         ? new THREE.Vector3(side === 'right' ? 1 : -1, 0, 0).applyQuaternion(body.quaternion).normalize()
         : rawDirection.clone().normalize();
       const chairZone = def.chair ? zones[side === 'right' ? 1 : 0] : null;
-      const contact = chairZone
-        ? new THREE.Vector3(...chairZone.local_position_m).applyQuaternion(body.quaternion)
+      const topZone = def.approach === 'top' && zones.find(zone => zone.zone_id === def.id + '-top');
+      const preferredZone = chairZone ?? handleZone ?? (topZone || null);
+      const inverse = body.quaternion.clone().invert();
+      const localDirection = direction.clone().applyQuaternion(inverse);
+      const center = surface.bounds.getCenter(new THREE.Vector3());
+      const origin = center.clone().addScaledVector(localDirection, surface.bounds.getSize(new THREE.Vector3()).length());
+      const hit = surface.hit(origin, localDirection.negate());
+      const contact = preferredZone
+        ? new THREE.Vector3(...preferredZone.local_position_m).applyQuaternion(body.quaternion)
           .add(body.position).addScaledVector(direction, .002)
-        : boxContact(body, direction);
+        : (hit ?? center).applyQuaternion(body.quaternion).add(body.position);
       const from = contact.clone().addScaledVector(direction, .04);
       const basis = handBasis(direction, side);
       const pose = authoredGrip(THREE, body, zones, contact, from, basis, side);
@@ -231,8 +222,7 @@ export async function captureVenue({ venue, label, props }) {
       // applies the body transform in heldGripPose before drawing the hand.
       poses.push({ side, pose: {
         ...pose,
-        position: pose.position.clone().applyQuaternion(body.quaternion).add(body.position),
-        orientation: body.quaternion.clone().multiply(pose.orientation)
+        ...heldGripPose(THREE, body, pose, { position: body.position }, Infinity)
       } });
     }
     for (const { side, pose } of poses)
@@ -254,7 +244,7 @@ export async function captureVenue({ venue, label, props }) {
     const size = frameBounds.getSize(new THREE.Vector3()).length();
     const camera = new THREE.PerspectiveCamera(38, 1, .005, 25);
 
-    const metrics = tipGaps(handScenes, poses.map(pose => pose.side), surface);
+    const metrics = tipGaps(handScenes, poses, surface, body);
     for (const view of VIEWS) {
       const distance = Math.max(size * 1.55, .34);
       camera.position.copy(target).addScaledVector(view.direction, distance);

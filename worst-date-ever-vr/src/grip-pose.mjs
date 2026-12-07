@@ -381,9 +381,16 @@ export function heldGripPose(THREE, body, grip, pose, maxReach = .19) {
   if (pose.tracked || pose.anchored) return { ...pose, heldBody: body };
   const rotation = new THREE.Quaternion().copy(body.quaternion);
   const wrist = grip.position.clone().applyQuaternion(rotation).add(body.position);
+  const orientation = rotation.multiply(grip.orientation);
+  if (grip.wristOffset) {
+    for (const axis of [2, 0, 1]) {
+      const offset = new THREE.Vector3().setComponent(axis, grip.wristOffset[axis]);
+      wrist.add(offset.applyQuaternion(orientation));
+    }
+  }
   if (wrist.distanceToSquared(pose.position) > maxReach ** 2) return pose;
-  return { ...pose, heldBody: body, preset: grip.profile,
-    position: wrist, orientation: rotation.multiply(grip.orientation) };
+  return { ...pose, heldBody: body, preset: grip.profile, contactGrip: grip.contactGrip,
+    position: wrist, orientation };
 }
 
 export function twoHandPose(THREE, first, second, orientation) {
@@ -462,7 +469,7 @@ export function authoredGrip(THREE, body, zones, contact, from, basis, side, sec
       fingerDirection: entry.contact_grip.finger_direction && new THREE.Vector3(...entry.contact_grip.finger_direction).normalize(),
       barHalfExtents: entry.contact_grip.bar_half_extents_m
     };
-    best = { anchor, orientation, contactGrip, profile: fingerProfiles[entry.finger_pose] ?? 'wrap', zone: entry.zone_id,
+    best = { anchor, orientation, contactGrip, wristOffset: entry.wrist_offset_m, profile: fingerProfiles[entry.finger_pose] ?? 'wrap', zone: entry.zone_id,
       position: anchor.clone().addScaledVector(backward, reach)
         .addScaledVector(outward, clearance)
         .addScaledVector(thumb, entry.lateral_m ?? 0) };

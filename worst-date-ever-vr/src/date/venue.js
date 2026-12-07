@@ -20,7 +20,8 @@ import { objectGroup } from '../scene-objects.js';
 import { INTERACTION_STYLE, arcSlots, cardWidth, cardCorners, gazeShowsMenu } from './interaction-arc.mjs';
 import { authoredGrip, heldGripPose, gripSurface, objectGrip } from '../grip-pose.mjs';
 import { GRASP, GRIP_PROFILE, createGraspHoldState, createGraspProxy, evaluateGrips, updateGraspHold } from '../grasp.mjs';
-import { tabletopGripZones } from './venue-grips.js';
+import { seatVenueGripZones, tabletopGripZones } from './venue-grips.js';
+import { venueGripSurface } from './venue-grip-surface.js';
 import { fitCrockery } from './crockery.js';
 import { createVenueImpacts } from './venue-impacts.js';
 import { drawVenueMark, venueBrands } from './venue-brand.js';
@@ -667,7 +668,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     body.angularVelocity.setZero();
     body.aabbNeedsUpdate = true;
     body.sleep();
-    props.push({ ...def, mesh, body, grip_zones: tabletopGripZones(def.grip, def.size) });
+    props.push({ ...def, mesh, body, grip_zones: tabletopGripZones(def.id, def.size, { grip: def.grip }) });
   }
   // Resolve the interaction catalog for every authored/realtime prop, then give
   // the static furniture the same material vocabulary (so impact audio and
@@ -2510,6 +2511,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const side = id.endsWith('left') ? 'left' : 'right';
     const shape = prop.kind === 'plate' ? 'plate' : prop.kind === 'cup' || ['coffee-cup', 'beer-mug'].includes(prop.id) ? 'mug' :
       Math.min(...prop.size) < .05 ? 'pinch' : 'wrap';
+    if (!adaptive && prop.grip_zones && !prop.cloth && !prop.body.venueGripSurface) {
+      const surface = venueGripSurface(THREE, prop.mesh, prop.body);
+      const zones = seatVenueGripZones(THREE, prop.grip_zones, surface);
+      if (surface && zones.length) {
+        prop.body.venueGripSurface = surface;
+        prop.grip_zones = zones;
+      }
+    }
     const grip = adaptive ? {
       anchor: point.clone().sub(new THREE.Vector3().copy(prop.body.position))
         .applyQuaternion(new THREE.Quaternion().copy(prop.body.quaternion).invert()),

@@ -285,9 +285,14 @@ function poseHand(THREE, meshes, named, side, wrist) {
       shapeOffsets: [contactGrip.center],
       shapeOrientations: [new THREE.Quaternion()]
     } : heldBody;
-    const surface = contactSurface(THREE, [gripBody, ...contactGrip.obstacles]);
+    const meshSurface = heldBody.venueGripSurface;
+    const localPoint = new THREE.Vector3();
+    const inverseShape = shapePose.clone().invert();
+    const surface = meshSurface
+      ? point => meshSurface.signedDistance(localPoint.copy(point).sub(heldBody.position).applyQuaternion(inverseShape))
+      : contactSurface(THREE, [gripBody, ...(contactGrip.obstacles ?? [])]);
     const fingerDirection = contactGrip.fingerDirection?.clone().applyQuaternion(shapePose);
-    const featureSurface = fingerDirection && contactSurface(THREE, [gripBody], center);
+    const featureSurface = fingerDirection && (meshSurface ? surface : contactSurface(THREE, [gripBody], center));
     const clearance = segmentClearance(THREE, surface);
     const result = new THREE.Vector3(), mean = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
@@ -359,7 +364,7 @@ function poseHand(THREE, meshes, named, side, wrist) {
         (indexBase ? THREE.MathUtils.clamp(getPosition(indexBase.bone).sub(center).dot(axis), -.05, .05) : 0);
       const thumbCenter = contactGrip.thumbCenter?.clone().applyQuaternion(shapePose).add(heldBody.position) ?? center;
       const thumbAxis = contactGrip.thumbAxis?.clone().applyQuaternion(shapePose) ?? axis;
-      const feature = contactSurface(THREE, [gripBody], thumbCenter);
+      const feature = meshSurface ? surface : contactSurface(THREE, [gripBody], thumbCenter);
       const segments = thumb.map(({ bone, next }) => getPosition(next).sub(getPosition(bone)));
       let directions = contactGrip.thumbSearch && fitOpposingThumb(THREE, thumbRoot, segments,
         thumbCenter, thumbAxis, opposite, station, feature, surface, clearance, contactGrip.thumbRadius ?? .008);
@@ -369,6 +374,36 @@ function poseHand(THREE, meshes, named, side, wrist) {
       }
       for (const { bone, next, i } of thumb)
         turn(bone, getPosition(next).sub(getPosition(bone)), directions[i]);
+    }
+    if (meshSurface) {
+      // The first pass closes along each digit's natural curl. On a tapered
+      // or curved visual that arc can finish beside the surface. Give the
+      // distal pad a reachable target and keep the result only if its whole
+      // chain clears the mesh.
+      const pad = new THREE.Vector3();
+      const fingerChains = [thumb, ...railSegments];
+      const pinch = ['precision', 'pinch', 'rim'].includes(pose.preset);
+      for (const chain of pinch ? fingerChains.slice(0, 2) : fingerChains) {
+        if (chain.length !== 3) continue;
+        const tip = getPosition(chain[2].next);
+        const gap = meshSurface.signedDistance(
+          localPoint.copy(tip).sub(heldBody.position).applyQuaternion(inverseShape), pad);
+        if (gap >= -.005 && gap <= .015) continue;
+        pad.applyQuaternion(shapePose).add(heldBody.position);
+        const root = getPosition(chain[0].bone);
+        const segments = chain.map(({ bone, next }) => getPosition(next).sub(getPosition(bone)));
+        const directions = fitThumb(THREE, root, segments, pad, clearance, .007);
+        const joint = root.clone();
+        let clear = true;
+        for (const direction of directions) {
+          if (clearance(joint, direction) < .006) clear = false;
+          joint.add(direction);
+        }
+        const fittedGap = surface(joint);
+        if (!clear || fittedGap < -.005 || Math.abs(fittedGap) >= Math.abs(gap)) continue;
+        for (const [index, { bone, next }] of chain.entries())
+          turn(bone, getPosition(next).sub(getPosition(bone)), directions[index]);
+      }
     }
     for (const [i, { bone }] of fingers.entries()) contactRotations[i].copy(bone.quaternion);
   }

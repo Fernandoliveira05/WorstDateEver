@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { tabletopGripZones } from '../src/date/venue-grips.js';
+import * as THREE from 'three';
+import { venueGripSurface } from '../src/date/venue-grip-surface.js';
+import { seatVenueGripZones, tabletopGripZones } from '../src/date/venue-grips.js';
 import { HEAVY_ONE_HAND_SECONDS, interactableProfile } from '../src/interaction/profiles.mjs';
 import { advanceGripLoad } from '../src/interaction/body-drive.mjs';
 
@@ -56,8 +58,8 @@ test('the base cup/plate/menu props have grip zones', () => {
 
 test('every authored park prop has at least one grip zone', () => {
   for (const prop of park.props) {
-    if (prop.cloth || prop.id === 'picnic_basket') continue; // bespoke blanket/basket zones
-    assertZones(prop.id, tabletopGripZones(prop.grip, prop.size));
+    if (prop.cloth) continue;
+    assertZones(prop.id, zoneForVenueProp(prop.id, prop.size, prop.kind, prop.grip));
   }
 });
 
@@ -119,4 +121,18 @@ test('venue chairs drop one-handed at ~2 s and hold with two hands', () => {
     assert.equal(profile.modules.GrabProfile.heavy, false, `${id} stays one-hand`);
     assert.equal(advanceGripLoad(10, dt, 1, profile).drop, false, `${id} never overloads`);
   }
+});
+
+test('mesh-seated grips follow a transformed visual smaller than its collider', () => {
+  const prop = new THREE.Group();
+  prop.position.set(1, 2, 3);
+  prop.rotation.y = Math.PI / 3;
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(.04, .08, .04));
+  wall.position.x = .015;
+  prop.add(wall);
+  const surface = venueGripSurface(THREE, prop, { position: prop.position, quaternion: prop.quaternion });
+  const zones = seatVenueGripZones(THREE, tabletopGripZones('cup', [.2, .2, .2]), surface);
+  assert.ok(Math.abs(zones[0].local_position_m[0] - .035) < 1e-6);
+  assert.ok(Math.abs(surface.signedDistance(new THREE.Vector3(.05, 0, 0)) - .015) < 1e-6);
+  assert.ok(Math.abs(surface.signedDistance(new THREE.Vector3(.03, 0, 0)) + .005) < 1e-6);
 });
