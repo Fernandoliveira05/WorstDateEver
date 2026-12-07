@@ -263,7 +263,10 @@ test('ambience groups fade independently so night can crossfade over day', async
   assert.ok(handle);
   await new Promise(resolve => setTimeout(resolve, 10));
   // busesFor creates five gains, then the cue gain, then the room gain.
-  const cueGain = ctx.gains[before + 5];
+  // The category bus is created lazily, so locate the cue gain by its value
+  // instead of relying on an absolute offset in the fake context.
+  const cueGain = ctx.gains.slice(before).filter(gain => gain.gain.value === 0).at(-1);
+  assert.ok(cueGain, 'ambience cue gain exists');
   assert.equal(cueGain.gain.value, 0);
   assert.equal(handle.setGroupScale('ambience.night', 1, .4), 1);
   assert.ok(Math.abs(cueGain.gain.value - .4) < 1e-9);

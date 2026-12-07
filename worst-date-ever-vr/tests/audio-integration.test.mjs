@@ -307,7 +307,7 @@ test('the impact graph applies portal gain and low-pass to the dry path and reve
   runtime.setRoom('bedroom');
   const gainsAndCutoffs = [0, 1].map(doorOpen => {
     const occlusion = runtimeOcclusion({ sourceRoom: 'corridor', listenerRoom: 'bedroom', doorOpen });
-    runtime.playImpact({ play: true, filter: { frequency: 11000 }, character: { decay: .08 } }, { occlusion });
+    runtime.playImpact({ play: true, filter: { frequency: 11000 }, character: { decay: .08 } }, { occlusion, position: [1, 0, 0] });
     const panner = panners.at(-1);
     const transmission = gains.find(gain => gain.connections.includes(panner));
     const lowpass = filters.find(filter => filter.connections.includes(transmission));
