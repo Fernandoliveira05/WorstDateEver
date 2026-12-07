@@ -10,6 +10,7 @@ import { extractFurniture } from './bedroom-furniture.js';
 import { createGarment } from './bedroom-garment.js';
 import { bakeSkinnedGeometry } from './garment-bake.mjs';
 import { createFragmentBatching } from './fragment-batching.mjs';
+import { createGarmentBatching } from './garment-batching.mjs';
 import { bedroomGripZones, leverGripZone, wardrobeHandleZone } from './bedroom-grips.mjs';
 import { createRuntimeProfiles, sceneProfileIds } from './interaction/runtime-profiles.mjs';
 import { advanceGripLoad, clampMagnitude, driveBody, guardMotion, holdDriveOptions } from './interaction/body-drive.mjs';
@@ -115,6 +116,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const props = new Map();
   const fragments = [];
   const fragmentBatches = createFragmentBatching(THREE, worldRoot);
+  const garmentBatches = createGarmentBatching(THREE, worldRoot);
   const runtime = createRuntimeProfiles(CANNON, world, options);
   for (const id of sceneProfileIds(data)) runtime.resolve(id);
   const events = createInteractionEvents();
@@ -442,6 +444,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       statik.layers.mask = skinned.layers.mask;
       statik.userData.prop = skinned.userData.prop;
       skinned.parent.add(statik);
+      garmentBatches.add(statik);
       skinned.visible = false;
       skin.statics.push(statik);
     }
@@ -452,6 +455,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const skin = group.skin;
     if (!skin.baked) return;
     for (const statik of skin.statics) {
+      garmentBatches.remove(statik);
       statik.removeFromParent();
       statik.geometry.dispose();
     }
@@ -2179,5 +2183,5 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   });
 
   const consumeVisibilityChange = () => { const changed = visibilityChanged; visibilityChanged = false; return changed; };
-  return { consumeVisibilityChange, world, events, physicalHands, catchTarget, props, trays, fragments, hand, movedObjects, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms };
+  return { consumeVisibilityChange, world, events, physicalHands, catchTarget, props, trays, fragments, hand, movedObjects, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms, garmentBatches };
 }

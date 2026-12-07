@@ -272,6 +272,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // so the program cache key no longer forks per paint finish. The value is
       // updated per material in `onBeforeRender` (see also applySurfaceTexture).
       const value = Number(strength);
+      material.wdeSurfaceStrength = value;
       let strengthUniform = null;
       material.customProgramCacheKey = () => 'bedroomSurface';
       material.onBeforeCompile = program => {
@@ -2282,7 +2283,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     wardrobe.tick(delta);
     const containerChanged = containerHiding.update();
-    if (scenePhysics.consumeVisibilityChange?.() | containerChanged) propBatches?.syncVisibility();
+    if (scenePhysics.consumeVisibilityChange?.() | containerChanged) {
+      propBatches?.syncVisibility();
+      scenePhysics.garmentBatches?.syncVisibility();
+    }
     propBatches?.syncObjects(scenePhysics.movedObjects);
     if (mirror) {
       mirrorTilt = THREE.MathUtils.damp(mirrorTilt, 0, 6, delta);
