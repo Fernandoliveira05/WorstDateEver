@@ -38,7 +38,7 @@ function snapshotHand(THREE, source) {
 async function ready(scene) {
   for (let i = 0; i < 120; i++) {
     const game = scene?.components?.['wde-bedroom']?.bedroom;
-    if (game?.benchmark && game.avatar.object.children.length) return game;
+    if (game?.benchmark && game.avatar.object.children.length > 1) return game;
     await new Promise(resolve => setTimeout(resolve, 250));
   }
   throw new Error('The benchmark and avatar did not load');

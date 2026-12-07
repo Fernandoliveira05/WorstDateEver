@@ -1,12 +1,24 @@
-import { createAvatarHand } from './avatar-hands.js';
+import { createStandaloneHand } from './avatar-hands.js';
 import { fitCharacter } from './bedroom-scenery.js';
 import { mergeCharacterSkins } from './date/character-merge.mjs';
 import { shareSkeletons } from './date/skeleton-share.mjs';
 
-export function createAvatar(THREE, root, load) {
+export function createAvatar(THREE, root, load, loadHand) {
   const avatar = new THREE.Group();
   avatar.name = 'Avatar do jogador';
   root.add(avatar);
+  const handRig = new THREE.Group();
+  avatar.add(handRig);
+  const hands = [];
+  const ready = Promise.all(['left', 'right'].map(async (side, index) => {
+    const { scene } = await loadHand(side);
+    const hand = createStandaloneHand(THREE, scene, index ? 'R' : 'L');
+    scene.traverse(mesh => {
+      if (mesh.isSkinnedMesh) mesh.material.color.set(0xd7a57e);
+    });
+    handRig.add(scene);
+    hands[index] = hand;
+  })).catch(console.error);
   // Teammate-authored bodies only. Each identity has three outfit options,
   // drawn from the non-date team models so the mirror reflection never clones
   // one of the four dates.
@@ -44,8 +56,7 @@ export function createAvatar(THREE, root, load) {
         });
         // The avatar body is a distant figure in the mirror, not a face-rigged
         // date character: share the skeleton and merge its 12 flat-colour
-        // skinned pieces into one draw call (character-merge.mjs). The hands are
-        // still carved out of the merged geometry by createAvatarHand below.
+        // skinned pieces into one draw call (character-merge.mjs).
         shareSkeletons(model);
         const mergedAvatar = mergeCharacterSkins(THREE, model, { name: `${key} merged` }).mesh;
         mergedAvatar?.layers.set(26);
@@ -59,9 +70,8 @@ export function createAvatar(THREE, root, load) {
           upper: named('UpperArm', side), lower: named('LowerArm', side), wrist: named('Wrist', side),
           pole: new THREE.Vector3(side === 'L' ? -.34 : .34, -.64, .12)
         }));
-        const hands = arms.map((arm, index) => createAvatarHand(THREE, model, named, index ? 'R' : 'L', arm.wrist));
         const skull = bones.Head;
-        return { group, mixer, clips, skull, arms, hands };
+        return { group, mixer, clips, skull, arms };
       });
       models.set(key, pending);
     }
@@ -69,7 +79,6 @@ export function createAvatar(THREE, root, load) {
       if (activeKey !== key || current === model) return;
       if (current) {
         current.group.visible = false;
-        for (const hand of current.hands) hand?.update(null, false);
       }
       current = model;
       model.group.visible = true;
@@ -123,7 +132,6 @@ export function createAvatar(THREE, root, load) {
       (moving ? current.clips.walk : current.clips.idle)?.reset().fadeIn(.12).play();
       walking = moving;
     }
-    for (const hand of current.hands) hand?.reset();
     current.mixer.update(delta * (walking ? THREE.MathUtils.clamp(threshold, .55, 1.65) : 1));
     avatar.position.copy(floor);
     heading.copy(eyeVector).setY(0).normalize();
@@ -137,15 +145,15 @@ export function createAvatar(THREE, root, load) {
       const pose = grips[side];
       bendArm(current.arms[index], pose?.position);
       const visible = showHand(side) && pose && headPosition.distanceToSquared(pose.position) >= .13 ** 2;
-      fingertips[side] = current.hands[index]?.update(pose, visible);
+      fingertips[side] = hands[index]?.update(pose, visible);
     }
     return fingertips;
   }
 
   function setImmersive(enabled) {
     immersive = enabled;
-    if (!enabled) for (const hand of current?.hands ?? []) hand?.update(null, false);
+    if (!enabled) for (const hand of hands) hand?.update(null, false);
   }
 
-  return { activate, tick, setImmersive, object: avatar };
+  return { activate, tick, setImmersive, ready, handRig, object: avatar };
 }

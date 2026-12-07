@@ -21,6 +21,7 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
     return result;
   }
   game.menu.close();
+  await game.avatar.ready;
   game.avatar.setImmersive(true);
   scene.pause();
   scene.renderer.setAnimationLoop(null);
@@ -148,7 +149,7 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
         !companion?.object.getObjectById(item.object.id)).map(({ object }) => copyAtWorld(object));
     const hands = [];
     const joints = {};
-    game.avatar.object.traverse(node => {
+    game.avatar.handRig.traverse(node => {
       const side = node.name.replace(/_end$/i, '').endsWith('L') ? 'left' : 'right';
       if (!poses[side]) return;
       if (node.name === 'First-person hand ' + (side === 'left' ? 'L' : 'R') && node.visible) {
@@ -250,7 +251,7 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
         const end = part[0] === 'tip';
         const index = end ? order.length : order.indexOf(part.join('-')) + 1;
         const name = names[digit] + (digit === 'wrist' ? '' : index) + 'R' + (end ? '_end' : '');
-        const bone = game.avatar.object.getObjectByName(name);
+        const bone = game.avatar.handRig.getObjectByName(name);
         if (!bone) throw new Error('Missing avatar joint ' + name);
         return bone.matrixWorld.clone();
       });

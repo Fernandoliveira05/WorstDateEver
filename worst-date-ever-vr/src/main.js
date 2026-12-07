@@ -451,7 +451,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       source.intensity = visible ? source.userData.fillIntensity : 0;
     }
   }
-  const avatar = createAvatar(THREE, scene.object3D, loaderModels);
+  const avatar = createAvatar(THREE, scene.object3D, loaderModels,
+    side => loader.loadAsync(`${import.meta.env.BASE_URL}assets/hand/${side}.glb`));
   const xrHands = createXrHands(THREE, loader, rig.object3D,
     `${import.meta.env.BASE_URL}assets/hand/`, { enabled: startupOptions.get('hands') === 'xr', uniformSkinning: compatibilityMode, trace: vrTrace });
   const phone = createPhone(THREE, node(data.phone.id), data.phone, assets, updateStory, brandArt, state => { void date?.start(state); });
