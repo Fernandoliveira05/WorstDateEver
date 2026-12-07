@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createSeatPose } from '../src/date/seat-ik.js';
 import { createNpcAnimation } from '../src/date/npc-animation.js';
 
@@ -14,7 +15,7 @@ const TARGET_HEIGHT = 1.68;
 async function loadCharacter(name) {
   const buffer = readFileSync(`${ROOT}/public/assets/bedroom/Characters/${name}.glb`);
   const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
-  return new Promise((resolve, reject) => new GLTFLoader().parse(arrayBuffer, '', resolve, reject));
+  return new Promise((resolve, reject) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(arrayBuffer, '', resolve, reject));
 }
 
 function sanitizedBones(root) {

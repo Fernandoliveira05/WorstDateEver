@@ -10,8 +10,9 @@ let sceneryPromise;
 let propsPromise;
 let dogPromise;
 
-export const PARK_SCENERY_URL = base + 'park-scenery.glb';
-export const PARK_PROPS_URL = base + 'park-props.glb';
+// ?v busts the headset cache after `npm run assets:optimize:venues`.
+export const PARK_SCENERY_URL = base + 'park-scenery.glb?v=2';
+export const PARK_PROPS_URL = base + 'park-props.glb?v=2';
 
 /**
  * Palette sampled from the authored dusk world in parque.blend. Kept local to
@@ -46,7 +47,7 @@ export function loadParkProps() {
 
 /** One quadruped skinned draw, independent of the humanoid NPC solver. */
 export async function loadParkDog(THREE) {
-  dogPromise ??= loader.loadAsync(base + 'dalmatian.glb').catch(error => {
+  dogPromise ??= loader.loadAsync(base + 'dalmatian.glb?v=2').catch(error => {
     dogPromise = null;
     throw error;
   });

@@ -109,13 +109,16 @@ export function lightFreeChunks(root, out = []) {
  *   - wait for the driver to finish linking without blocking;
  *   - run each program's "first use" (uniform/attribute lookup, info logs).
  * `around(fn)` wraps each compile call (e.g. to apply a light budget).
+ * `chunks` overrides which subtrees are compiled (default: the whole scene).
  * Resolves once the next normal frame can render without a compile stall, or
  * after `timeoutMs` (a driver that never reports completion cannot block the
  * date). Camera layers are always restored.
  */
 export async function warmVenue({
   renderer, scene, camera, fade, stage = scene, timeoutMs = 15000, sliceMs = 4,
-  now = defaultNow, nextSlice = defaultYield, around = fn => fn(), hold = true, maxTextureSize = MAX_TEXTURE_SIZE
+  // Textures ship at their authored resolution (lossless asset policy), so
+  // the runtime cap is off unless a caller opts in.
+  now = defaultNow, nextSlice = defaultYield, around = fn => fn(), hold = true, maxTextureSize = 0, chunks = null
 }) {
   if (!renderer || !scene || !camera) return { compiled: false, textures: 0, programs: 0, ms: 0 };
   const started = now();
@@ -166,7 +169,7 @@ export async function warmVenue({
     // Light counts are part of every program's cache key: gather them with the
     // camera's real layers, then go back to the fade-only mask.
     camera.layers.mask = savedMask;
-    for (const chunk of lightFreeChunks(scene)) {
+    for (const chunk of chunks ?? lightFreeChunks(scene)) {
       // `around` applies the same per-frame light selection the real frames
       // use (light-budget.mjs), so the compiled cache keys match them.
       try { around(() => renderer.compile?.(chunk, camera, scene)); } catch (error) { console.warn('Venue warm-up: compile failed', error); }

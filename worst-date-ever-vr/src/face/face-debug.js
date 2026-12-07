@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createFaceRig, FACE_PARAMS } from './face-rig.js';
 
 const CHARACTERS = ['Bia', 'Caio', 'Rafa', 'Luiza', 'PlayerMan', 'PlayerWoman',
@@ -100,7 +101,7 @@ function clearModel() {
 
 async function loadCharacter(name) {
   clearModel();
-  const gltf = await new GLTFLoader().loadAsync(`/assets/bedroom/Characters/${name}.glb`);
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/assets/bedroom/Characters/${name}.glb`);
   model = gltf.scene;
   scene.add(model);
   fitCharacter(model);

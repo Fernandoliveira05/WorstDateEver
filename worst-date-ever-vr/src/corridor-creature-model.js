@@ -162,8 +162,9 @@ export async function loadCorridorMonster(THREE, {
   onProgress = null
 } = {}) {
   try {
-    const [{ GLTFLoader }, texture] = await Promise.all([
+    const [{ GLTFLoader }, { MeshoptDecoder }, texture] = await Promise.all([
       import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/libs/meshopt_decoder.module.js'),
       new THREE.TextureLoader().loadAsync(faceUrl).then(value => {
         value.colorSpace = THREE.SRGBColorSpace;
         value.anisotropy = 2;
@@ -171,7 +172,7 @@ export async function loadCorridorMonster(THREE, {
         return value;
       })
     ]);
-    const gltf = await new GLTFLoader().loadAsync(url, event => {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url, event => {
       if (onProgress && event.total) onProgress(event.loaded / event.total);
     });
     const model = gltf.scene;

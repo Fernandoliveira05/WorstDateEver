@@ -2,7 +2,7 @@
 
 blender --factory-startup -b assets/source/characters/japones-01-kenji-garcom.blend \
   --python tools/build-venue-npc.py -- Kenji
-node tools/optimize-cantina.mjs --keep-floats public/assets/bedroom/Characters/Kenji.glb
+node scripts/optimize-assets.mjs characters
 """
 
 import math

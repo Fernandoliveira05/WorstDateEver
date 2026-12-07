@@ -28,7 +28,8 @@ const steady = {
   drawCalls: 200,
   triangles: 500_000,
   programs: 40,
-  lights: 4,
+  // Real-time (per-fragment) lights; the rest are vertex lights.
+  lights: 1,
   skinnedMeshes: 24
 };
 
@@ -37,7 +38,7 @@ export const BUDGETS = {
   // A burst of 30+ thrown/broken props: frames may spike while everything
   // is in the air, but the world must go back to sleep.
   'bedroom-stress': { ...steady, frameCpuAvgMs: 4, frameCpuP95Ms: 8, totalBlockingMs: 150, awakeBodiesAfterSettle: 4 },
-  'night': { ...steady, lights: 4 },
+  'night': { ...steady },
   'night-switch': { maxLongTaskMs: 50, totalBlockingMs: 50 },
   // The transition is judged on blocking only: no single task may freeze the
   // headset; the fade keeps head tracking alive meanwhile.

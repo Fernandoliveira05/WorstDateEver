@@ -17,7 +17,8 @@ let roomPromise;
 let propPromise;
 
 function load(file) {
-  return loader.loadAsync(base + file + '.glb').then(gltf => gltf.scene);
+  // ?v busts the headset cache after the lossless rebuild.
+  return loader.loadAsync(base + file + '.glb?v=2').then(gltf => gltf.scene);
 }
 
 export function cantinaLayout() {

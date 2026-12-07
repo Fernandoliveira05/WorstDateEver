@@ -49,6 +49,7 @@ STATIC_COLLECTIONS = {"01_Salao", "02_Luz_e_Exterior", "03_Moveis",
                       "04_Bar_e_Cozinha", "05_Decoracao", "06_Pegaveis"}
 
 # Textured faces keep their authored image.  All small enough for a Quest.
+LOSSLESS_TEXTURES = True
 TEXTURE_LIMITS = {
     "ladrilho_unico.png": 512,
     "tijolo.png": 1024,
@@ -246,13 +247,10 @@ def game_pos(x, y, z):
 
 
 def decimate(obj, ratio):
-    if ratio >= 0.999:
-        return
-    mod = obj.modifiers.new("Quest decimate", "DECIMATE")
-    mod.ratio = ratio
-    mod.use_collapse_triangulate = True
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.modifier_apply(modifier=mod.name)
+    # Lossless asset policy (docs/perf-lossless-2026-12-07.md): no decimation,
+    # no texture downscaling. Geometry ships exactly as authored.
+    # Kept as a no-op so the per-category ratios stay documented below.
+    return obj
 
 
 def link_object(name, mesh):
@@ -396,6 +394,8 @@ def texture_material_from_source(mat, max_size):
             limit = TEXTURE_LIMITS.get(image.name, max_size)
             width, height = image.size
             scale = min(1.0, limit / max(width, height))
+            if LOSSLESS_TEXTURES:
+                continue  # ship the authored resolution
             if scale < 0.999:
                 image.scale(max(1, round(width * scale)), max(1, round(height * scale)))
                 image.pack()
@@ -892,8 +892,7 @@ def export_glb(path, objects, name):
         export_materials="EXPORT",
         export_vertex_color="MATERIAL",
         export_all_vertex_colors=False,
-        export_image_format="WEBP",
-        export_image_quality=78,
+        export_image_format="AUTO",
         export_texcoords=True,
         export_normals=True,
         export_tangents=False,
@@ -1110,9 +1109,9 @@ def main():
     }
     CONTENT.write_text(json.dumps(layout, indent=2) + "\n")
     print("LAYOUT", CONTENT)
-    # The raw Blender GLBs are ~6 MB; the shipped files are meshopt/WebP packed.
+    # Lossless packing (dedup/prune/weld/reorder + meshopt codec, no quantization).
     import subprocess
-    subprocess.run(["node", str(ROOT / "tools" / "optimize-cantina.mjs")], check=False)
+    subprocess.run(["node", str(ROOT / "scripts" / "optimize-assets.mjs"), "venues"], check=False)
 
 
 if __name__ == "__main__":

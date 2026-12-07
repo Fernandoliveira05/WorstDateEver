@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Body, Box, Vec3, World } from 'cannon-es';
 import { createSolidContact } from '../src/bedroom-solid-contact.js';
 import { controllerFingerTargets } from '../src/controller-fingers.mjs';
@@ -176,7 +177,7 @@ test('a free controller hand follows the Alyx finger curls and thumb raise', () 
 test('both PlayerMan controller thumbs extend beside the index and oppose the closed fingers', async () => {
   const asset = new URL('../public/assets/bedroom/Characters/PlayerMan.glb', import.meta.url);
   const bytes = Uint8Array.from(readFileSync(asset));
-  const { scene } = await new GLTFLoader().parseAsync(bytes.buffer, '');
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer, '');
   scene.updateMatrixWorld(true);
   const position = new THREE.Vector3(.2, 1.35, -.4);
   const orientation = new THREE.Quaternion().setFromEuler(new THREE.Euler(.25, -.81, .77));

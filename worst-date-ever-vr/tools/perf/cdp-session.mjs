@@ -53,7 +53,8 @@ export async function serveDist(dist, port) {
 // renderer counters (draw calls, triangles, programs), which do not depend on
 // the backend.
 const GPU_FLAGS = {
-  gl: ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu'],
+  // Draft/privileged extensions expose EXT_disjoint_timer_query_webgl2 for GPU frame times.
+  gl: ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu', '--enable-webgl-draft-extensions', '--enable-privileged-webgl-extensions'],
   vulkan: ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist'],
   swiftshader: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 };

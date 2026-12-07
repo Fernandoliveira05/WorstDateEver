@@ -29,7 +29,8 @@ test('park GLBs exist, stayed inside the load budget and keep their node names',
 
   const scenerySize = statSync(new URL('public/' + layout.scenery.file, root)).size;
   const propsSize = statSync(new URL('public/' + layout.propsFile.file, root)).size;
-  assert.ok(scenerySize < 2.5e6, `scenery GLB ${(scenerySize / 1e6).toFixed(2)} MB`);
+  // Lossless (float32 + meshopt, no decimation): a download budget, not a quality cap.
+  assert.ok(scenerySize < 8e6, `scenery GLB ${(scenerySize / 1e6).toFixed(2)} MB`);
   assert.ok(propsSize < 2.5e6, `props GLB ${(propsSize / 1e6).toFixed(2)} MB`);
 
   const sceneryNodes = new Set((scenery.nodes ?? []).map(node => node.name));

@@ -15,7 +15,11 @@
     "assets:optimize:scene": "node scripts/optimize-assets.mjs scene",
     "assets:optimize:sourced": "node scripts/optimize-assets.mjs sourced",
     "assets:optimize:characters": "node scripts/optimize-assets.mjs characters",
-    "date:voice": "node server/start.mjs"
+    "date:voice": "node server/start.mjs",
+    "assets:optimize:venues": "node scripts/optimize-assets.mjs venues",
+    "assets:audit": "node scripts/optimize-assets.mjs audit",
+    "perf:visual": "node tools/perf/visual-ab.mjs",
+    "perf:backfaces": "node tools/perf/backface-audit.mjs"
   },
   "dependencies": {
     "aframe": "1.8.0",

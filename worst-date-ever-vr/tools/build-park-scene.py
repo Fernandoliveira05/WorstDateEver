@@ -144,13 +144,9 @@ def apply_transform(obj):
 
 
 def apply_decimate(obj, ratio):
-    if ratio >= 0.999:
-        return
-    activate(obj)
-    mod = obj.modifiers.new('quest-decimate', 'DECIMATE')
-    mod.ratio = max(0.02, min(1.0, ratio))
-    mod.use_collapse_triangulate = True
-    bpy.ops.object.modifier_apply(modifier=mod.name)
+    # Lossless asset policy (docs/perf-lossless-2026-12-07.md): no decimation,
+    # no texture downscaling. Geometry ships exactly as authored.
+    return obj
 
 
 def duplicate_object(obj):
@@ -468,7 +464,7 @@ def scale_images(max_size=512):
         if image.name in ('Render Result', 'Viewer Node'):
             continue
         width, height = image.size
-        if max(width, height) <= max_size:
+        if max_size is None or max(width, height) <= max_size:
             continue
         ratio = max_size / max(width, height)
         image.scale(max(1, round(width * ratio)), max(1, round(height * ratio)))
@@ -477,7 +473,7 @@ def scale_images(max_size=512):
 
 
 def build_props():
-    scale_images(512)
+    scale_images(None)  # lossless policy: keep authored resolution
     built = []
     for spec in PROP_SPECS:
         source = bpy.data.objects.get(spec['source'])
@@ -734,26 +730,22 @@ def main():
         export_cameras=False, export_lights=False, export_animations=False,
         export_materials='EXPORT', export_vertex_color='ACTIVE',
         export_active_vertex_color_when_no_material=True, export_attributes=False,
-        export_extras=False, export_image_format='JPEG', export_image_quality=82,
-        export_jpeg_quality=82, export_keep_originals=False
+        export_extras=False, export_image_format='AUTO'
     )
     log('wrote', props_path)
 
-    # Meshopt is the project's standard shipping compression (main.js sets
-    # MeshoptDecoder). Quantization also lets the 41k-tri scenery fit in <1 MB.
+    # Lossless shipping step (scripts/optimize-assets.mjs): dedup/prune/weld/
+    # reorder + EXT_meshopt_compression without quantization. Its guards
+    # (dropped geometry or names) must fail the build, not ship the raw GLB.
+    if not shutil.which('node'):
+        raise RuntimeError('node not found: cannot run scripts/optimize-assets.mjs')
     for path in (scenery_path, props_path):
-        if not shutil.which('npx'):
-            log('npx not found, keeping uncompressed GLB', path)
-            continue
         temp = path + '.optimized.glb'
         try:
-            subprocess.run(['npx', 'gltf-transform', 'meshopt', path, temp, '--level', 'high',
-                            '--quantize-position', '16'],
-                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(['node', os.path.join(ROOT, 'scripts', 'optimize-assets.mjs'), 'file', path, temp], check=True)
             os.replace(temp, path)
             log('meshopt', path, os.path.getsize(path))
-        except Exception as error:
-            log('meshopt failed, keeping source GLB', path, repr(error))
+        finally:
             if os.path.exists(temp):
                 os.remove(temp)
 
