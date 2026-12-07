@@ -2067,7 +2067,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       playerIsolation: inCorridor ? 1 : doorOpen * .4,
       darkness,
       unrest: unrestLevel,
-      narrativePhase: horrorPhase(phase)
+      narrativePhase: horrorPhase(phase),
+      relationship: date?.getView()?.session?.relationship ?? null
     });
   }
 
@@ -2609,6 +2610,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         bedroom: () => bedroomAudio,
         bedroomAmbience: () => bedroomAmbience,
         ambience: () => venueAmbience,
+        music: () => mountedVenueController?.music,
         impact: position => venueAudio?.playLegacy('prop_impact',
           viewer().worldToLocal(position.clone()), {
             objectId: 'wine-glass', material: 'glass', speed: 2.2, surface: 'wood', position

@@ -259,6 +259,25 @@ test('the bedroom portal attenuates corridor impacts and updates the actual cont
   assert.ok(closed.gain < targets.get(key).gain);
 });
 
+test('the date relationship state drives the venue music emotion layers', async () => {
+  const { installInteractionAudio } = await import('../src/interaction/audio-wiring.mjs');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const events = createInteractionEvents();
+  const relationships = [];
+  const audio = installInteractionAudio({
+    events, context: { currentTime: 1 },
+    venueMusic: { setFeeling() {}, setRelationship: relationship => relationships.push(relationship) }
+  });
+  audio.update(1 / 72, { relationship: { interest: 90, awkwardness: 5, patience: 90, safety: 90 } });
+  assert.equal(relationships.length, 1, 'relationship reaches the venue music');
+  assert.equal(relationships[0].interest, 90);
+  audio.update(1 / 72, { relationship: { interest: 5, awkwardness: 95, patience: 10, safety: 10 } });
+  assert.equal(relationships.at(-1).awkwardness, 95);
+  // No relationship on the frame -> no call, no throw.
+  audio.update(1 / 72, {});
+  assert.equal(relationships.length, 2);
+});
+
 test('the impact graph applies portal gain and low-pass to the dry path and reverb send', async () => {
   const { createPhysicsAudioRuntime, runtimeOcclusion } = await import('../src/interaction/audio-runtime.mjs');
   const parameter = () => ({

@@ -185,6 +185,9 @@ export function installInteractionAudio({
     const feeling = FEELING[plan.level] ?? FEELING.calm;
     try { currentVenueMusic?.setFeeling?.(feeling); } catch { /* optional */ }
     try { bedroomAudio?.setTension?.(plan); } catch { /* optional */ }
+    if (state.relationship) {
+      try { currentVenueMusic?.setRelationship?.(state.relationship); } catch { /* optional */ }
+    }
     if (plan.scare && plan.scare.at !== lastScareAt) {
       lastScareAt = plan.scare.at;
       try { currentVenueMusic?.setFeeling?.({ cutoff: 3200, level: .55 }); } catch { /* optional */ }

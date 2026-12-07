@@ -295,9 +295,9 @@ Cada ambiente combina um **leito de sala** (`room`) com alguns **emissores**
 | --- | --- | --- | --- | --- |
 | Quarto (`bedroom`) | AC/room tone (synth) | pássaros e rua na janela (`wde_196`), cachorro, ventilador, geladeira | sem música | — |
 | Corredor (`corridor`) | drone do corredor (synth) | zumbido da lâmpada em `[-3.25, 2.2, 5.04]`, cidade no fim | sem música | — |
-| Bistrô (`bistro`) | — | murmúrio das mesas, cozinha, café, rua, `Ventilador_1_Pas` / `Ventilador_2_Pas` | `bistro` | `emitter` no rádio `[4.76, 1.15, -3.57]` |
-| Sushi (`sushi`) | — | conversa do balcão, faca, chef, avenida | `sushi` | `emitter` na caixa `[0, 2.0, -6.6]` |
-| Bar (`bar`) | — | mesas, copos, porta de vaivém, cozinha, `jukebox`, máquina de gelo | `bar` | `emitter` na âncora `jukebox` |
+| Bistrô (`bistro`) | murmúrio de clientes (`ambience.bistro-murmur`) | talheres/louça no `Passa_Pratos`, máquina de café, rua em `Janela_Oeste_2`, ventiladores | `bistro` | `emitter` no rádio `[4.76, 1.15, -3.57]` |
+| Sushi (`sushi`) | tom de sala + sopro de conversa (`ambience.sushi-room-tone`) | faca na tábua no `sushi-counter`, koto na `sushi-kitchen`, avenida em `sushi-entry` | `sushi` | `emitter` na caixa `[0, 2.0, -6.6]` |
+| Bar (`bar`) | murmúrio de rua + risadas (`ambience.bar-crowd`) | copos/garrafas no `boteco-counter`, pagode/rádio na `jukebox`, rua em `boteco-street` | `bar` | `emitter` na âncora `jukebox` |
 | Piquenique (`picnic`) | leito do parque licenciado (`file:` com crossfade) + vento | pássaros em 3 árvores, crianças, trânsito do lado da cidade | `picnic` | `head` (sem fonte na cena) |
 | Café (`cafe`, variante picnic) | leito do parque licenciado (`file:` com crossfade) | pássaros, espresso, mesas | `picnic` | `head` (sem fonte na cena) |
 
@@ -310,6 +310,32 @@ O bistrô e o sushi usam **faixas licenciadas** (`music.<ambiente>.files`, dois
 arquivos alternados), não mais só a síntese procedural. O parque usa o leito
 licenciado `park-spring-newlocknew.ogg` em `room`, em loop com crossfade de 2 s.
 Créditos e licenças: [`public/assets/audio/ATTRIBUTION.md`](../public/assets/audio/ATTRIBUTION.md).
+
+Os leitos de bar/bistrô/sushi (`ambience.bar-*`, `ambience.bistro-*`,
+`ambience.sushi-*`) são **sintetizados proceduralmente** por
+[`tools/audio/synthesize-ambience.mjs`](../../tools/audio/synthesize-ambience.mjs)
+(CC0, sem gravação externa); ver a seção “Ambiência de salão sintetizada” do
+`ATTRIBUTION.md`.
+
+### 5.1 Música dirigida pelo estado do encontro
+
+Além do escurecimento do HorrorAudioDirector (`venueMusic.setFeeling`, tensão),
+o motor agora recebe o **estado do encontro** (`interest` / `awkwardness` /
+`patience` / `safety`, de `src/date/session-core.mjs`) via
+`venueMusic.setRelationship`, mapeado em `relationshipToFeeling`
+(`src/date/venue-music.js`):
+
+| Dimensão | Camada | Efeito audível |
+| --- | --- | --- |
+| `interest` alto | `warmth` | pad suave e cheio, mais brilho (cutoff sobe) |
+| `awkwardness` alto | `dissonance` | rub dissonante esparso, nível cai |
+| `patience` baixo | `tension` | pulso rítmico fora do tempo |
+| `safety` baixo | `drone` | drone grave e inquieto |
+
+As quatro camadas têm ganho contínuo (sem alocação por passo) e sobem/descem
+com `setTargetAtTime` (~0,6 s), sem pops. O `main.js` lê
+`date.getView().session.relationship` a cada frame e o repassa por
+`audio-wiring.update` → `setRelationship`.
 
 ---
 
