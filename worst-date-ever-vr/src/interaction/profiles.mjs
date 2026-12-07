@@ -364,6 +364,7 @@ function composeLiquid(entry) {
       ? clone(liquid.rotation) : null,
     color: liquid.color,
     flowLps: liquid.flowLps,
+    outlet: Array.isArray(liquid.outlet) ? clone(liquid.outlet) : undefined,
     openingCover: Array.isArray(liquid.openingCover) ? clone(liquid.openingCover) : liquid.openingCover,
     shellOpacity: liquid.shellOpacity,
     shellColor: liquid.shellColor,
@@ -518,6 +519,8 @@ function profileModuleProblems(profile) {
       problems.push('LiquidContainer.fillL must be within capacity');
     if (!['gravity', 'local', 'none'].includes(liquid.surface))
       problems.push(`LiquidContainer.surface unknown: ${liquid.surface}`);
+    if (liquid.outlet && (liquid.outlet.length !== 3 || !liquid.outlet.every(Number.isFinite)))
+      problems.push('LiquidContainer.outlet must contain three finite coordinates');
   }
 
   const haptic = modules.HapticProfile;
