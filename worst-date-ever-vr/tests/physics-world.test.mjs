@@ -195,3 +195,25 @@ test('a chair returns to its authored compound inertia after changing occupancy 
   assert.equal(body.invMass, 1 / 8.1);
   assert.deepEqual(body.inertia.toArray(), inertia);
 });
+
+test('a released small prop hits a thin table at speed and honors collision masks', () => {
+  function fire(disabled) {
+    const world = createPhysicsWorld();
+    world.gravity.setZero();
+    const table = addStaticBox(world, [1, .01, 1], [0, 0, 0]);
+    const prop = addDynamicBox(world, { size: [.02, .02, .02], mass: .1, position: [0, .06, 0] });
+    if (disabled) table.collisionFilterMask = 0;
+    let impact = 0;
+    prop.addEventListener('collide', ({ contact }) => { impact = Math.abs(contact.getImpactVelocityAlongNormal()); });
+    releaseProp(prop, { throwIt: true, velocity: { x: 0, y: -6, z: 0 } });
+    for (let step = 0; step < 4; step++) stepPhysics(world, 1 / 72);
+    return { impact, y: prop.position.y };
+  }
+
+  const solid = fire(false);
+  assert.ok(solid.y > 0, 'the projectile did not reach the opposite side of the tabletop');
+  assert.ok(solid.impact > 5, 'the sweep preserved the speed until contact');
+  const filtered = fire(true);
+  assert.equal(filtered.impact, 0);
+  assert.ok(filtered.y < 0, 'the filtered tabletop does not block the projectile');
+});
