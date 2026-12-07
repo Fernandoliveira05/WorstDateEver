@@ -1331,7 +1331,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     // flag a no-damage window so it cannot break neighbours on the way out.
     seatFragment(body, size, outward, parentBody);
     body.userData = { ...body.userData, fragment: true, noDamage: true };
-    fragments.at(-1).life = 10;
+    // Debris settles in well under a second, so a short lifetime is enough for
+    // the scatter to read; capping it keeps the night bedroom from carrying a
+    // pile of long-dead shards (and their batched draws) into the steady state.
+    fragments.at(-1).life = 5;
   }
 
   /** Move a freshly spawned fragment out of anything solid it overlaps
