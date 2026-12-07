@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { shareSkeletons } from '/src/date/skeleton-share.mjs';
 import { mergeCharacterSkins } from '/src/date/character-merge.mjs';
+import { createNpcAnimation } from '/src/date/npc-animation.js';
 
 const query = new URLSearchParams(location.search);
 const mode = query.get('mode') ?? 'lineup';
@@ -149,8 +150,49 @@ async function walk() {
   }
 }
 
+async function tray() {
+  // venue.js poseWaiter's carry pose, reproduced per staff rig: reach the left
+  // wrist to (.27, 1.06, .28) in actor space, align the hand palm-up with the
+  // fingers forward (unless &align=0), and hang the 0.176 m tray off the wrist.
+  const align = query.get('align') !== '0';
+  const spacing = .9;
+  for (const [index, name] of names.entries()) {
+    const { scene: model, animations } = await load(name);
+    place(model);
+    const actor = new THREE.Group();
+    actor.position.x = (index - (names.length - 1) / 2) * spacing;
+    actor.add(model);
+    scene.add(actor);
+    shareSkeletons(model);
+    mergeCharacterSkins(THREE, model, { name });
+    const mixer = new THREE.AnimationMixer(model);
+    const idle = animations.find(clip => clip.name.split('|').at(-1) === 'Idle');
+    mixer.clipAction(idle).play();
+    mixer.setTime(0);
+    actor.updateMatrixWorld(true);
+    const bones = {};
+    model.traverse(node => { if (node.isBone) bones[node.name.replace(/[^a-zA-Z0-9]/g, '')] = node; });
+    const animation = createNpcAnimation(THREE, actor, bones);
+    animation.reach('L', actor.localToWorld(new THREE.Vector3(.27, 1.06, .28)));
+    if (align) animation.alignHand('L', new THREE.Vector3(.02, 0, 1), new THREE.Vector3(0, 1, 0));
+    actor.updateMatrixWorld(true);
+    const wrist = actor.worldToLocal(bones.WristL.getWorldPosition(new THREE.Vector3()));
+    const trayDisc = new THREE.Mesh(new THREE.CylinderGeometry(.176, .176, .022, 28),
+      new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: .6, roughness: .35 }));
+    trayDisc.position.copy(wrist).add(new THREE.Vector3(0, .036, .105));
+    actor.add(trayDisc);
+    label(name, actor.position.x, -.12);
+  }
+  // Three-quarter view from the front-left, framing the upper bodies.
+  const camera = new THREE.PerspectiveCamera(30, width / height, .05, 50);
+  // Slightly below the tray, from the character's left, so the palm shows.
+  camera.position.set(3.2, .85, 3.0);
+  camera.lookAt(0, 1.0, .2);
+  renderer.render(scene, camera);
+}
+
 try {
-  await (mode === 'walk' ? walk() : lineup());
+  await (mode === 'walk' ? walk() : mode === 'tray' ? tray() : lineup());
   window.__ready = true;
 } catch (error) {
   window.__error = String(error.stack ?? error);
