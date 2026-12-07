@@ -32,16 +32,16 @@ acima no repositório e em qualquer build público.
 Os leitos de multidão, murmúrio, louça e vidro dos três salões vêm de gravações
 de campo reais do Wikimedia Commons, sob **CC0 1.0**, **domínio público** ou
 **CC BY 3.0** (com atribuição).
-Cada arquivo foi recortado para no máximo 24 s, filtrado (passa-alta/passa-baixa),
-casado de loudness com o leito anterior e convertido para OGG Vorbis mono 48 kHz
-(64 kbps) com ffmpeg; a emenda de loop usa crossfade de 2 s. Cada leito fica
-abaixo das vozes do encontro e passa pelo mesmo barramento de ducking do
-catálogo.
+Cada arquivo foi recortado em uma janela de 30–60 s (os leitos de sala, em até
+24 s), filtrado (passa-alta/passa-baixa), casado de loudness com o leito
+anterior e convertido para OGG Vorbis mono 48 kHz (64 kbps) com ffmpeg; a
+emenda de loop usa crossfade curto. Cada leito fica abaixo das vozes do encontro
+e passa pelo mesmo barramento de ducking do catálogo.
 
-Duas camadas de música diegética continuam procedurais: `bar-radio-01.ogg`
-(pagode/rádio distante) e `sushi-koto-01.ogg` (koto/shamisen), porque não havia
-gravação livre adequada sem letra ou ruído de fundo. A rua (`ambience.street`)
-já usava gravações CC0 do Freesound e não foi alterada.
+As duas camadas de música diegética também são gravações livres: o rádio do
+boteco (`bar-radio-01.ogg`) usa um choro de 1913 em domínio público e o koto do
+omakase (`sushi-koto-01.ogg`) uma performance de "Sakura" em CC BY 3.0. A rua
+(`ambience.street`) já usava gravações CC0 do Freesound e não foi alterada.
 
 ### Wikimedia Commons — CC0 1.0
 
@@ -62,6 +62,11 @@ já usava gravações CC0 do Freesound e não foi alterada.
   - uso: balcão do boteco (`ambience.bar-clinks`), 20 s, trecho de 44–64 s, passa-alta em 900 Hz, -26.2 LUFS
   - gravação: fundo de restaurante com pessoas conversando e louça/talheres tilintando; a passa-alta realça o clatter do balcão
 
+- **Koto performance by Torsodog — https://commons.wikimedia.org/wiki/File:Koto_performance.ogg — CC BY 3.0**
+  - arquivo: `sfx/ambience/sushi-koto-01.ogg`
+  - uso: cozinha do omakase (`ambience.sushi-koto`), 30 s, "Sakura Sakura" em koto de 13 cordas, esticado em 3% e com crossfade de 0,6 s, passa-baixa em 9 kHz, -33.9 LUFS
+  - gravação: mulher tocando koto de 13 cordas; edição (loop/equalização/normalização) por Worst Date Ever
+
 ### Wikimedia Commons — domínio público
 
 - **Restaurant ambience by stephan — https://commons.wikimedia.org/wiki/File:Restaurant_ambience.ogg — domínio público**
@@ -79,16 +84,10 @@ já usava gravações CC0 do Freesound e não foi alterada.
   - uso: balcão do omakase (`ambience.sushi-knife-board`), 20 s, trecho de 10–32 s, -28.8 LUFS
   - gravação: faca cortando em tábua de madeira (PDSounds 572)
 
-### Síntese procedural (mantida)
-
-Os dois leitos abaixo seguem no gerador `tools/audio/synthesize-ambience.mjs`
-(CC0 1.0, sem gravação externa), pois são música diegética e não havia fonte
-livre adequada sem letra/ruído:
-
-| Arquivo | Leito | Uso |
-| --- | --- | --- |
-| `sfx/ambience/bar-radio-01.ogg` | pagode/rádio distante abafado | atrás da jukebox do boteco (`ambience.bar-radio`) |
-| `sfx/ambience/sushi-koto-01.ogg` | koto/shamisen suave | cozinha do omakase (`ambience.sushi-koto`) |
+- **Odeon by Ernesto Nazareth / Pedro de Alcântara — https://commons.wikimedia.org/wiki/File:Odeon.ogg — domínio público**
+  - arquivo: `sfx/ambience/bar-radio-01.ogg`
+  - uso: rádio atrás da jukebox do boteco (`ambience.bar-radio`), 44 s, choro de 1913 (Odeon R 108791), passa-banda em 300 Hz–4 kHz com leve saturação, -28.9 LUFS
+  - gravação: Ernesto Nazareth ao piano e Pedro de Alcântara ao flautim; gravadora Odeon, 1913
 
 ## Efeitos sonoros gravados (novos)
 

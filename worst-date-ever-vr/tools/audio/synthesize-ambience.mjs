@@ -1,26 +1,15 @@
 #!/usr/bin/env node
 /**
- * Procedural generator for the two remaining venue music beds:
- * `bar-radio-01` (distant pagode/radio) and `sushi-koto-01` (koto plucks).
+ * Legacy procedural generator for the venue ambience beds.
  *
- * The crowd, murmur, cutlery, clink and knife beds are real Wikimedia Commons
- * field recordings (see public/assets/audio/ATTRIBUTION.md). Their earlier
- * procedural generators are kept below for reference, but are no longer
- * rendered by default; running this script must not overwrite the recorded
- * beds in public/assets/audio/sfx/ambience/.
- *
- * The two generated beds are diegetic music, so they are synthesised offline:
- * filtered noise, enveloped transients and a Karplus-Strong pluck, rendered to
- * mono 48 kHz OGG Vorbis (64 kbps) with ffmpeg, exactly like the rest of the
- * recorded library. Each sits *under* the date's voice: loops are normalised to
- * a low RMS and the runtime fades them through the catalog's ducking bus.
+ * Every shipped ambience bed is now a real recording (Wikimedia Commons /
+ * Freesound; see public/assets/audio/ATTRIBUTION.md), including the bar radio
+ * (`bar-radio-01`, a 1913 choro) and the sushi koto (`sushi-koto-01`, a CC BY
+ * 3.0 koto performance). The earlier procedural generators are kept below for
+ * reference only: BEDS is empty, so running this script renders nothing and
+ * never overwrites the recorded files in public/assets/audio/sfx/ambience/.
  *
  *   node tools/audio/synthesize-ambience.mjs
- *
- * Output: public/assets/audio/sfx/ambience/bar-radio-01.ogg and
- * sushi-koto-01.ogg plus a summary line per file. These two files are CC0 /
- * public domain — they are generated from first principles and carry no
- * external recording.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -315,18 +304,19 @@ function render(name, gen, { rng, seconds: secs, rms }) {
   return { file: `ambience/${name}.ogg`, durationS: secs, rmsDb: +toDb(rmsAfter).toFixed(3), peakDb: +toDb(peak).toFixed(3) };
 }
 
-// Only these two beds remain procedural: both are diegetic music, and no
-// suitable free recording without lyrics was found. The other venue beds are
-// Wikimedia Commons field recordings and must not be overwritten here.
-const BEDS = [
-  { name: 'bar-radio-01', gen: barRadio, seconds: 20, rms: 0.040, seed: 13 },
-  { name: 'sushi-koto-01', gen: sushiKoto, seconds: 24, rms: 0.040, seed: 33 }
-];
+// No procedural beds remain: every venue bed is a real recording now. The
+// generators above are kept for reference only, and running this script must
+// never overwrite the shipped OGG files.
+const BEDS = [];
 
-console.log('name\tdurationS\trmsDb\tpeakDb');
-for (const bed of BEDS) {
-  const result = render(bed.name, bed.gen, { rng: mulberry32(bed.seed), seconds: bed.seconds, rms: bed.rms });
-  console.log([bed.name, result.durationS, result.rmsDb, result.peakDb].join('\t'));
+if (BEDS.length) {
+  console.log('name\tdurationS\trmsDb\tpeakDb');
+  for (const bed of BEDS) {
+    const result = render(bed.name, bed.gen, { rng: mulberry32(bed.seed), seconds: bed.seconds, rms: bed.rms });
+    console.log([bed.name, result.durationS, result.rmsDb, result.peakDb].join('\t'));
+  }
+  console.log('wrote', BEDS.length, 'beds to', OUT);
+} else {
+  console.log('no procedural beds remain; nothing written to', OUT);
 }
 rmSync(TMP, { recursive: true, force: true });
-console.log('wrote', BEDS.length, 'beds to', OUT);
