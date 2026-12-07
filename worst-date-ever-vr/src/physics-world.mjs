@@ -18,6 +18,54 @@ function toQuaternion(value) {
   return new CANNON.Quaternion();
 }
 
+const authoredMass = new WeakMap();
+
+/** Record the mass and local inertia after the authored collider is built. */
+export function authorBodyMass(body, mass = body.mass, allowSleep = body.allowSleep) {
+  const local = new CANNON.AABB();
+  const shapeBounds = new CANNON.AABB();
+  body.shapes.forEach((shape, index) => {
+    shape.calculateWorldAABB(body.shapeOffsets[index], body.shapeOrientations[index],
+      shapeBounds.lowerBound, shapeBounds.upperBound);
+    if (index === 0) local.copy(shapeBounds);
+    else local.extend(shapeBounds);
+  });
+  const half = local.upperBound.vsub(local.lowerBound).scale(.5);
+  const inertia = new CANNON.Vec3();
+  CANNON.Box.calculateInertia(half, mass, inertia);
+  const values = Object.freeze({
+    mass,
+    invMass: mass > 0 ? 1 / mass : 0,
+    inertia: Object.freeze(inertia),
+    invInertia: Object.freeze(new CANNON.Vec3(...inertia.toArray().map(
+      value => value > 0 && !body.fixedRotation ? 1 / value : 0))),
+    allowSleep
+  });
+  authoredMass.set(body, values);
+  applyMass(body, body.type === CANNON.Body.DYNAMIC ? values : null);
+  return values;
+}
+
+function bodyMass(body) {
+  return authoredMass.get(body) ??
+    authorBodyMass(body, body.mass || body.userData?.dynamicMass || 0);
+}
+
+function applyMass(body, values) {
+  body.mass = values?.mass ?? 0;
+  body.invMass = values?.invMass ?? 0;
+  if (values) {
+    body.inertia.copy(values.inertia);
+    body.invInertia.copy(values.invInertia);
+  } else {
+    body.inertia.setZero();
+    body.invInertia.setZero();
+  }
+  body.updateInertiaWorld(true);
+  body.updateSolveMassProperties();
+  body.aabbNeedsUpdate = true;
+}
+
 export function createPhysicsWorld() {
   const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
   world.broadphase = new CANNON.SAPBroadphase(world);
@@ -54,28 +102,27 @@ export function addDynamicBox(world, { size, mass, position, quaternion = null, 
   body.allowSleep = true;
   body.sleepSpeedLimit = 0.12;
   body.sleepTimeLimit = 0.7;
-  body.userData = { dynamicMass: mass, size: size.slice() };
+  body.userData = { size: size.slice() };
+  authorBodyMass(body);
   world.addBody(body);
   return body;
 }
 
 export function makeStatic(body) {
+  bodyMass(body);
   body.type = CANNON.Body.STATIC;
-  body.mass = 0;
   body.velocity.setZero();
   body.angularVelocity.setZero();
-  body.updateMassProperties();
-  body.aabbNeedsUpdate = true;
   body.sleep();
+  applyMass(body, null);
 }
 
 export function makeKinematic(body) {
+  bodyMass(body);
   body.type = CANNON.Body.KINEMATIC;
-  body.mass = 0;
   body.allowSleep = false;
   body.wakeUp();
-  body.updateMassProperties();
-  body.aabbNeedsUpdate = true;
+  applyMass(body, null);
 }
 
 /**
@@ -99,12 +146,11 @@ export function releaseProp(body, {
 }
 
 export function releaseDynamic(body, { maxLinearSpeed = 6, maxAngularSpeed = 20 } = {}) {
+  const values = bodyMass(body);
   body.type = CANNON.Body.DYNAMIC;
-  body.mass = body.userData?.dynamicMass ?? 0.25;
-  body.allowSleep = true;
-  body.updateMassProperties();
+  body.allowSleep = values.allowSleep;
   body.wakeUp();
-  body.aabbNeedsUpdate = true;
+  applyMass(body, values);
 
   const linearSpeed = body.velocity.length();
   if (linearSpeed > maxLinearSpeed) {

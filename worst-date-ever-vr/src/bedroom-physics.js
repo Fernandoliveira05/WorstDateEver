@@ -1,5 +1,5 @@
 import * as CANNON from 'cannon-es';
-import { createPhysicsWorld, driveHeldBody, releaseDynamic } from './physics-world.mjs';
+import { authorBodyMass, createPhysicsWorld, driveHeldBody, makeStatic, releaseDynamic } from './physics-world.mjs';
 import { softMaterial } from './bedroom-soft-materials.js';
 import { createSolidContact } from './bedroom-solid-contact.js';
 import { authoredGrip, objectGrip, gripSurface, twoHandPose } from './grip-pose.mjs';
@@ -167,7 +167,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       position: v(pose.position), quaternion: q(pose.rotation),
       linearDamping: .14, angularDamping: .25, material: profile ? runtime.materials[profile.modules.PhysicsBody.material] : material(first)
     });
-    runtime.apply(body, profile, mass, config.id ?? profile?.id);
     const shapes = profile?.modules.Container?.kind === 'support' && profile.modules.PhysicsBody.collider === 'compound'
       ? plateShapes(first) : config.shapes;
     for (const shape of shapes) {
@@ -177,6 +176,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (!profile) solid.material = material(shape);
       body.addShape(solid, v(shape.position), q(shape.rotation));
     }
+    runtime.apply(body, profile, mass, config.id ?? profile?.id);
     world.addBody(body);
     watchImpacts(body);
     return body;
@@ -305,7 +305,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
           shape.material = prop.body.material;
           prop.body.addShape(shape, v(center));
         }
-        prop.body.updateMassProperties();
+        authorBodyMass(prop.body);
       }
     }
     // The visual grasp proxy is measured from the real model geometry and
@@ -1127,12 +1127,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     body.velocity.setZero();
     body.angularVelocity.setZero();
     body.aabbNeedsUpdate = true;
-    if (prop.def.isKinematic) {
-      body.type = types.STATIC;
-      body.mass = 0;
-      body.updateMassProperties();
-    }
-    body.wakeUp();
+    if (prop.def.isKinematic) makeStatic(body);
+    else body.wakeUp();
     if (frozenSubtrees.has(prop)) { setSubtreeAutoUpdate(prop.object, true); frozenSubtrees.delete(prop); }
     setPose(prop.object, body.position, body.quaternion);
   }

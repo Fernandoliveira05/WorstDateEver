@@ -22,6 +22,7 @@
  * resolved profile itself is never mutated.
  */
 import * as CANNON from 'cannon-es';
+import { authorBodyMass } from '../physics-world.mjs';
 import { createCannonMaterialSet, hasInteractable, interactableProfile } from '../interaction/profiles.mjs';
 import { observeImpacts } from '../interaction/events.mjs';
 import { hollowBoxShapes, plateShapes } from '../interaction/containers.mjs';
@@ -44,16 +45,13 @@ export function createSceneProfileRuntime(CANNON_NS = CANNON, world, { strength 
     body.linearDamping = physics.linearDamping;
     body.angularDamping = physics.angularDamping;
     body.allowSleep = body.type === CANNON_NS.Body.DYNAMIC && physics.allowSleep;
-    if (body.type === CANNON_NS.Body.DYNAMIC && physics.mass > 0 && body.mass !== physics.mass) {
-      body.mass = physics.mass;
-      body.updateMassProperties();
-    }
+    const mass = physics.mass > 0 ? physics.mass : body.mass;
+    authorBodyMass(body, mass, physics.allowSleep);
     body.userData = {
       ...body.userData,
       profile,
       profileId: profile.id,
       interactionId: profile.id,
-      dynamicMass: physics.mass,
       soundMaterial: physics.material
     };
     return body;
@@ -111,7 +109,6 @@ export function applyContainerShapes(CANNON_NS, body, size, container) {
     });
   }
   body.updateBoundingRadius();
-  body.updateMassProperties();
   body.aabbNeedsUpdate = true;
   return true;
 }
@@ -127,9 +124,6 @@ export function applyScenePropProfile(prop, profile, runtime, { CANNON_NS = CANN
   prop.profile = profile;
   prop.profileId = profile.id;
   prop.material = physics?.material ?? prop.material;
-  runtime.apply(prop.body, profile);
-  prop.body.userData.soundMaterial = prop.material;
-  prop.body.userData.interactionId = prop.id;
   const damage = profile.modules.DamageProfile;
   if (damage) prop.breakSpeed = damage.breakSpeed;
   const container = profile.modules.Container;
@@ -138,6 +132,9 @@ export function applyScenePropProfile(prop, profile, runtime, { CANNON_NS = CANN
     if (prop.size && !prop.cloth && (container.supportSurface || container.hollow))
       applyContainerShapes(CANNON_NS, prop.body, prop.size, container);
   }
+  runtime.apply(prop.body, profile);
+  prop.body.userData.soundMaterial = prop.material;
+  prop.body.userData.interactionId = prop.id;
   return true;
 }
 
