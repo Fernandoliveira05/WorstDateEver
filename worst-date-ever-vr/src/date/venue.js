@@ -37,6 +37,7 @@ import { SKILL_UI, actionCategories, availablePhysicalActions, fixedSkillAnchor 
 import { createPhysicalScene } from './physical-scene.js';
 import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
+import { menuInReadingRange } from './menu-reading.mjs';
 import { seededRandom } from './event-core.mjs';
 import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mjs';
 import { shareSkeletons } from './skeleton-share.mjs';
@@ -769,59 +770,48 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const menuOriginRotation = new THREE.Quaternion();
   let menuProgress = 0;
   let menuReturning = false;
+  let menuPhysical = false;
+  let menuReading = false;
+  let menuOpening = 0;
   const menuHinge = new THREE.Group();
   menuBook.add(menuHinge);
-  menuHinge.position.y = .004;
-  menuHinge.rotation.z = -Math.PI;
+  const [menuWidth, menuThickness, menuHeight] = menuProp.size;
+  const halfMenuWidth = menuWidth / 2;
+  const halfMenuThickness = menuThickness / 2;
+  const coverThickness = menuThickness / 4;
+  menuHinge.name = 'Menu cover hinge';
+  menuHinge.position.set(-halfMenuWidth, halfMenuThickness - coverThickness, 0);
   const binding = mat(brand ? new THREE.Color(brand.base) : 0x582840);
   const paper = mat(0xe2cdbb);
-  box([.012,.015,.30], [0,0,0], binding, menuBook);
-  box([.108,.006,.30], [.054,-.006,0], binding, menuBook);
-  box([.100,.009,.279], [.053,-.001,0], paper, menuBook);
-  box([.108,.006,.30], [-.054,-.003,0], binding, menuHinge);
+  box([.008, menuThickness, menuHeight], [-halfMenuWidth + .004, 0, 0], binding, menuBook);
+  box([menuWidth, coverThickness, menuHeight], [0, -halfMenuThickness + coverThickness / 2, 0], binding, menuBook);
+  box([menuWidth - .012, menuThickness / 2, menuHeight - .018], [0, 0, 0], paper, menuBook);
+  box([menuWidth, coverThickness, menuHeight], [-halfMenuWidth, -coverThickness / 2, 0], binding, menuHinge);
   await breathe();
-  const cover = textPlane(THREE, .096, .270, 'Cardápio', 384, 1080);
+  const cover = textPlane(THREE, menuWidth, menuHeight, 'Cardápio', 432, 620);
   cover.rotation.x = Math.PI / 2;
-  cover.position.set(-.054,-.0064,0);
+  cover.rotateZ(Math.PI);
+  cover.position.set(-halfMenuWidth, -coverThickness - .0005, 0);
   const coverCanvas = cover.material.map.image;
   const coverInk = coverCanvas.getContext('2d');
+  const { width: coverWidth, height: coverHeight } = coverCanvas;
   if (cardapioCover) {
-    // Crop the authored 720x1040 cover to the menu book's tall half-page.
-    const width = 1040 * (384 / 1080);
-    const sx = (cardapioCover.naturalWidth - width) / 2;
-    coverInk.drawImage(cardapioCover, sx, 0, width, cardapioCover.naturalHeight, 0, 0, 384, 1080);
-    coverInk.fillStyle = 'rgba(56, 24, 20, .55)'; coverInk.fillRect(0, 1006, 384, 74);
-    coverInk.textAlign = 'center';
-    coverInk.fillStyle = '#fff1dc'; coverInk.font = '23px Georgia';
-    coverInk.fillText('Segure para abrir', 192, 1042);
-    coverInk.fillText('e ativar a voz', 192, 1070);
+    coverInk.drawImage(cardapioCover, 0, 0, coverWidth, coverHeight);
+    coverInk.fillStyle = 'rgba(56, 24, 20, .72)'; coverInk.fillRect(0, 554, coverWidth, 66);
   } else {
-    coverInk.fillStyle = brand?.base ?? '#582840'; coverInk.fillRect(0, 0, 384, 1080);
-    coverInk.strokeStyle = brand?.accent ?? '#c994a7'; coverInk.lineWidth = 4; coverInk.strokeRect(16, 16, 352, 1048);
+    coverInk.fillStyle = brand?.base ?? '#582840'; coverInk.fillRect(0, 0, coverWidth, coverHeight);
+    coverInk.strokeStyle = brand?.accent ?? '#c994a7';
+    coverInk.lineWidth = 4; coverInk.strokeRect(16, 16, coverWidth - 32, coverHeight - 32);
     coverInk.textAlign = 'center';
-    coverInk.fillStyle = '#fff1dc'; coverInk.font = '42px Georgia'; coverInk.fillText('Cardápio', 192, 495);
-    coverInk.font = '23px Georgia'; coverInk.fillText('Segure para abrir', 192, 560);
-    coverInk.fillText('e ativar a voz', 192, 598);
-    if (brand) drawVenueMark(coverInk, venue.id, 192, 303, 243);
+    coverInk.fillStyle = '#fff1dc'; coverInk.font = '48px Georgia';
+    coverInk.fillText('Cardápio', coverWidth / 2, 390);
+    if (brand) drawVenueMark(coverInk, venue.id, coverWidth / 2, 230, 243);
   }
+  coverInk.textAlign = 'center';
+  coverInk.fillStyle = '#fff1dc'; coverInk.font = '28px Georgia';
+  coverInk.fillText('Pegue para abrir', coverWidth / 2, 581);
   cover.material.map.needsUpdate = true;
   menuHinge.add(cover);
-  let closedCover = null;
-  if (bistroScene && cardapioCover) {
-    const closedCanvas = document.createElement('canvas');
-    closedCanvas.width = 432; closedCanvas.height = 620;
-    const closedInk = closedCanvas.getContext('2d');
-    closedInk.drawImage(cardapioCover, 0, 0, closedCanvas.width, closedCanvas.height);
-    const closedTexture = new THREE.CanvasTexture(closedCanvas);
-    closedTexture.colorSpace = THREE.SRGBColorSpace;
-    closedTexture.anisotropy = 4;
-    closedCover = new THREE.Mesh(new THREE.PlaneGeometry(.212, .302),
-      new THREE.MeshBasicMaterial({ map: closedTexture, side: THREE.DoubleSide, toneMapped: false }));
-    closedCover.rotation.x = -Math.PI / 2;
-    closedCover.position.set(0, .012, 0);
-    closedCover.renderOrder = 5;
-    menuBook.add(closedCover);
-  }
   const menuPages = [];
   for (const side of [-1, 1]) {
     const canvas = document.createElement('canvas');
@@ -829,12 +819,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
-    const page = new THREE.Mesh(new THREE.PlaneGeometry(.097, .265), new THREE.MeshBasicMaterial({
-      map: texture, side: THREE.DoubleSide, toneMapped: false, depthWrite: false
+    const page = new THREE.Mesh(new THREE.PlaneGeometry(menuWidth - .02, menuHeight - .024), new THREE.MeshBasicMaterial({
+      map: texture, toneMapped: false
     }));
+    page.name = side < 0 ? 'Menu left page' : 'Menu right page';
     page.rotation.x = -Math.PI / 2;
-    page.position.set(side * .052, .005, 0);
-    page.renderOrder = 20;
+    page.position.set(side < 0 ? -halfMenuWidth : 0, side < 0 ? .0005 : halfMenuThickness - coverThickness + .0005, 0);
     (side < 0 ? menuHinge : menuBook).add(page);
     menuPages.push({ canvas, texture, page, side });
   }
@@ -882,9 +872,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       texture.needsUpdate = true;
     });
   }
+  function setMenuOpening(opening) {
+    menuOpening = opening;
+    menuHinge.rotation.z = -Math.PI * (1 - opening);
+    // Keep the inner pages out of the closed stack, where the cover and page
+    // planes are separated by less than the depth buffer can reliably show.
+    for (const { page } of menuPages) page.visible = opening > .03;
+  }
+  setMenuOpening(0);
   renderMenuPages();
   function turnMenuPage(direction) {
-    if (!menuState.held || menuProgress < .80) return false;
+    if (!menuState.held || menuOpening < .80) return false;
     menuState.page = (menuState.page + direction + menuCatalog.spreads.length) % menuCatalog.spreads.length;
     renderMenuPages();
     audioCue('menu_page', menuBook.position, { objectId: 'menu' });
@@ -902,11 +900,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     menuReadPosition.y -= .25;
     menuFacing.lookAt(eye, menuReadPosition, new THREE.Vector3(0, 1, 0));
     menuReadRotation.setFromRotationMatrix(menuFacing).multiply(menuPageRotation);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(menuReadRotation);
+    menuReadPosition.addScaledVector(right, halfMenuWidth * 1.4);
     menuReturning = false;
   }
 
   function animateMenu(dt) {
-    if (closedCover) closedCover.visible = !menuState.held && !menuReturning && menuProgress < .02;
+    if (menuPhysical || (!menuState.held && !menuReturning && menuOpening > 0)) {
+      const eye = viewerPosition?.() ?? camera.getWorldPosition(menuReadPosition);
+      const forward = viewerDirection?.() ?? camera.getWorldDirection(menuOrigin);
+      menuReading = menuState.held && menuInReadingRange(eye, forward, menuBook.position, menuReading);
+      setMenuOpening(THREE.MathUtils.clamp(menuOpening + (menuReading ? 1 : -1) * dt / .24, 0, 1));
+      return;
+    }
     if (!menuState.held && !menuReturning) return;
     const direction = menuState.held ? 1 : -1;
     menuProgress = THREE.MathUtils.clamp(menuProgress + direction * dt / .72, 0, 1);
@@ -916,7 +922,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     menuBook.position.copy(start).lerp(menuReadPosition, lift);
     menuBook.position.y += .10 * Math.sin(Math.PI * lift);
     menuBook.quaternion.copy(menuReturning ? menuFlat : menuOriginRotation).slerp(menuReadRotation, lift);
-    menuHinge.rotation.z = -Math.PI * (1 - opening);
+    setMenuOpening(opening);
     menuBook.scale.setScalar(1 + .40 * opening);
     menuProp.body.position.copy(menuBook.position);
     menuProp.body.quaternion.copy(menuBook.quaternion);
@@ -2551,10 +2557,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     else releaseDynamic(prop.body);
     if (prop.id === 'menu') {
       menuState.held = true;
+      menuPhysical = isVr();
+      menuReading = false;
       prop.body.velocity.setZero();
       prop.body.angularVelocity.setZero();
       renderMenuPages();
-      presentMenu();
+      if (!menuPhysical) presentMenu();
       beginTableService();
     }
     if (current?.beat && ['qte', 'animate', 'choice_window'].includes(current.beat.phase) &&
@@ -2835,12 +2843,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     const { prop, offset, q, distance } = held;
     if (prop === menuProp) {
-      const point = directPoint ?? ray.ray.at(.65, new THREE.Vector3());
-      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(menuReadRotation);
+      const point = distance || !directPoint ? ray.ray.at(distance || .65, new THREE.Vector3()) : directPoint;
+      if (menuPhysical) {
+        held.target = offset.clone().applyQuaternion(rotation).add(point);
+        held.rotation = rotation.clone().multiply(q);
+      }
+      const forward = viewerDirection?.() ?? camera.getWorldDirection(new THREE.Vector3());
+      const right = new THREE.Vector3(-forward.z, 0, forward.x).normalize();
       const horizontal = point.dot(right);
       const dx = horizontal - (held.menuLastX ?? horizontal);
       held.menuTravel = Math.abs(dx) < .002 ? 0 : (held.menuTravel ?? 0) + dx;
-      if (Math.abs(held.menuTravel) >= .14 && current.time >= (held.nextFlipAt ?? 0) &&
+      if (Math.abs(held.menuTravel) >= .14 && (current?.time ?? 0) >= (held.nextFlipAt ?? 0) &&
         turnMenuPage(-Math.sign(held.menuTravel))) {
         held.nextFlipAt = current.time + .65;
         held.menuTravel = 0;
@@ -2887,9 +2900,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (held.prop.id === 'menu') {
       voice.setMenuHeld(false);
       menuState.held = false;
-      menuReturning = true;
-      held.prop.owner = null;
-      return;
+      if (!menuPhysical) {
+        menuReturning = true;
+        held.prop.owner = null;
+        return;
+      }
+      menuPhysical = false;
     }
     held.prop.owner = null;
     if (held.prop.cloth) return;
@@ -2947,10 +2963,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function menuHands() {
-    if (!menuState.held && !menuReturning) return null;
-    const opening = THREE.MathUtils.smoothstep(menuProgress, .30, .91);
+    if (isVr() || (!menuState.held && !menuReturning)) return null;
     return Object.fromEntries(['left', 'right'].map(side => {
-      const x = side === 'left' ? .025 - .12 * opening : .098;
+      const x = side === 'left' ? -halfMenuWidth * (1 + 1.8 * menuOpening) : .92 * halfMenuWidth;
       const position = menuBook.localToWorld(new THREE.Vector3(x, -.030, .113));
       const orientation = menuBook.getWorldQuaternion(new THREE.Quaternion())
         .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
