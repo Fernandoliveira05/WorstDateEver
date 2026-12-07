@@ -1,0 +1,810 @@
+{
+  "shots": [
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sake-cup",
+      "propLabel": "sake cup",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sake-cup-side-0"
+      ],
+      "metrics": {
+        "min": 0.007073383263378329,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.007073383263378329,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "sake-cup-a.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sake-cup",
+      "propLabel": "sake cup",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sake-cup-side-0"
+      ],
+      "metrics": {
+        "min": 0.007073383263378329,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.007073383263378329,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "sake-cup-b.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sake-flask",
+      "propLabel": "sake flask",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sake-flask-side-0"
+      ],
+      "metrics": {
+        "min": -0.013983304224357548,
+        "penetration": 0.013983304224357548,
+        "contacting": 3,
+        "byHand": {
+          "right": {
+            "min": -0.013983304224357548,
+            "contacting": 3
+          }
+        }
+      },
+      "file": "sake-flask-a.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sake-flask",
+      "propLabel": "sake flask",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sake-flask-side-0"
+      ],
+      "metrics": {
+        "min": -0.013983304224357548,
+        "penetration": 0.013983304224357548,
+        "contacting": 3,
+        "byHand": {
+          "right": {
+            "min": -0.013983304224357548,
+            "contacting": 3
+          }
+        }
+      },
+      "file": "sake-flask-b.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "chopsticks",
+      "propLabel": "chopsticks",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "chopsticks-side-1"
+      ],
+      "metrics": {
+        "min": 0.020793664984065808,
+        "penetration": 0,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": 0.020793664984065808,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "chopsticks-a.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "chopsticks",
+      "propLabel": "chopsticks",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "chopsticks-side-1"
+      ],
+      "metrics": {
+        "min": 0.020793664984065808,
+        "penetration": 0,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": 0.020793664984065808,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "chopsticks-b.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sushi-nigiri",
+      "propLabel": "nigiri",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sushi-nigiri-side-2"
+      ],
+      "metrics": {
+        "min": 0.011528863961519635,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.011528863961519635,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "nigiri-a.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sushi-nigiri",
+      "propLabel": "nigiri",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sushi-nigiri-side-2"
+      ],
+      "metrics": {
+        "min": 0.011528863961519635,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.011528863961519635,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "nigiri-b.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "bar-bottle",
+      "propLabel": "beer bottle",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "bar-bottle-side-0"
+      ],
+      "metrics": {
+        "min": -0.001191411619029123,
+        "penetration": 0.001191411619029123,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": -0.001191411619029123,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "beer-bottle-a.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "bar-bottle",
+      "propLabel": "beer bottle",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "bar-bottle-side-0"
+      ],
+      "metrics": {
+        "min": -0.001191411619029123,
+        "penetration": 0.001191411619029123,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": -0.001191411619029123,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "beer-bottle-b.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "beer-bucket",
+      "propLabel": "beer bucket (two hands)",
+      "angle": "a",
+      "hands": [
+        "right",
+        "left"
+      ],
+      "zones": [
+        "beer-bucket-side-0",
+        "beer-bucket-side-2"
+      ],
+      "metrics": {
+        "min": -0.011346695068792184,
+        "penetration": 0.011346695068792184,
+        "contacting": 8,
+        "byHand": {
+          "right": {
+            "min": -0.011166921739951388,
+            "contacting": 4
+          },
+          "left": {
+            "min": -0.011346695068792184,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "beer-bucket-a.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "beer-bucket",
+      "propLabel": "beer bucket (two hands)",
+      "angle": "b",
+      "hands": [
+        "right",
+        "left"
+      ],
+      "zones": [
+        "beer-bucket-side-0",
+        "beer-bucket-side-2"
+      ],
+      "metrics": {
+        "min": -0.011346695068792184,
+        "penetration": 0.011346695068792184,
+        "contacting": 8,
+        "byHand": {
+          "right": {
+            "min": -0.011166921739951388,
+            "contacting": 4
+          },
+          "left": {
+            "min": -0.011346695068792184,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "beer-bucket-b.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "boteco-coxinha-1",
+      "propLabel": "coxinha",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "boteco-coxinha-1-side-0"
+      ],
+      "metrics": {
+        "min": 0.012430707855284922,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.012430707855284922,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "coxinha-a.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "boteco-coxinha-1",
+      "propLabel": "coxinha",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "boteco-coxinha-1-side-0"
+      ],
+      "metrics": {
+        "min": 0.012430707855284922,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.012430707855284922,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "coxinha-b.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "water-glass",
+      "propLabel": "water glass",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "water-glass-side-0"
+      ],
+      "metrics": {
+        "min": 0.00460016660646214,
+        "penetration": 0,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": 0.00460016660646214,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "water-glass-a.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "water-glass",
+      "propLabel": "water glass",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "water-glass-side-0"
+      ],
+      "metrics": {
+        "min": 0.00460016660646214,
+        "penetration": 0,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": 0.00460016660646214,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "water-glass-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-lemonade-jug",
+      "propLabel": "lemonade jug",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-lemonade-jug-side-0"
+      ],
+      "metrics": {
+        "min": -0.01846992484158952,
+        "penetration": 0.01846992484158952,
+        "contacting": 2,
+        "byHand": {
+          "right": {
+            "min": -0.01846992484158952,
+            "contacting": 2
+          }
+        }
+      },
+      "file": "lemonade-jug-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-lemonade-jug",
+      "propLabel": "lemonade jug",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-lemonade-jug-side-0"
+      ],
+      "metrics": {
+        "min": -0.01846992484158952,
+        "penetration": 0.01846992484158952,
+        "contacting": 2,
+        "byHand": {
+          "right": {
+            "min": -0.01846992484158952,
+            "contacting": 2
+          }
+        }
+      },
+      "file": "lemonade-jug-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-wine-glass",
+      "propLabel": "wine glass",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-wine-glass-side-0"
+      ],
+      "metrics": {
+        "min": 0.007249076867306838,
+        "penetration": 0,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": 0.007249076867306838,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "wine-glass-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-wine-glass",
+      "propLabel": "wine glass",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-wine-glass-side-0"
+      ],
+      "metrics": {
+        "min": 0.007249076867306838,
+        "penetration": 0,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": 0.007249076867306838,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "wine-glass-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-spaghetti",
+      "propLabel": "plate (rim pinch)",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-spaghetti-side-0"
+      ],
+      "metrics": {
+        "min": -0.0010138158239819117,
+        "penetration": 0.0010138158239819117,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": -0.0010138158239819117,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "plate-rim-pinch-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-spaghetti",
+      "propLabel": "plate (rim pinch)",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-spaghetti-side-0"
+      ],
+      "metrics": {
+        "min": -0.0010138158239819117,
+        "penetration": 0.0010138158239819117,
+        "contacting": 5,
+        "byHand": {
+          "right": {
+            "min": -0.0010138158239819117,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "plate-rim-pinch-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-bread-basket",
+      "propLabel": "bread basket",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-bread-basket-side-0"
+      ],
+      "metrics": {
+        "min": 0.008028244131739748,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.008028244131739748,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "bread-basket-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-bread-basket",
+      "propLabel": "bread basket",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-bread-basket-side-0"
+      ],
+      "metrics": {
+        "min": 0.008028244131739748,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.008028244131739748,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "bread-basket-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "menu",
+      "propLabel": "menu",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "menu-side-0"
+      ],
+      "metrics": {
+        "min": 0.030124153333063407,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.030124153333063407,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "menu-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "menu",
+      "propLabel": "menu",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "menu-side-0"
+      ],
+      "metrics": {
+        "min": 0.030124153333063407,
+        "penetration": 0,
+        "contacting": 4,
+        "byHand": {
+          "right": {
+            "min": 0.030124153333063407,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "menu-b.png"
+    },
+    {
+      "venue": "picnic",
+      "venueLabel": "Picnic · Parque",
+      "prop": "picnic_basket",
+      "propLabel": "picnic basket",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "handle"
+      ],
+      "metrics": {
+        "min": -0.009708555184428591,
+        "penetration": 0.009708555184428591,
+        "contacting": 2,
+        "byHand": {
+          "right": {
+            "min": -0.009708555184428591,
+            "contacting": 2
+          }
+        }
+      },
+      "file": "picnic-basket-a.png"
+    },
+    {
+      "venue": "picnic",
+      "venueLabel": "Picnic · Parque",
+      "prop": "picnic_basket",
+      "propLabel": "picnic basket",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "handle"
+      ],
+      "metrics": {
+        "min": -0.009708555184428591,
+        "penetration": 0.009708555184428591,
+        "contacting": 2,
+        "byHand": {
+          "right": {
+            "min": -0.009708555184428591,
+            "contacting": 2
+          }
+        }
+      },
+      "file": "picnic-basket-b.png"
+    },
+    {
+      "venue": "chair",
+      "venueLabel": "Venue chair · two hands",
+      "prop": "spare_1",
+      "propLabel": "venue chair (two hands)",
+      "angle": "a",
+      "hands": [
+        "right",
+        "left"
+      ],
+      "zones": [
+        "chair-seat-right",
+        "chair-seat-left"
+      ],
+      "metrics": {
+        "min": 0.004733773674658104,
+        "penetration": 0,
+        "contacting": 8,
+        "byHand": {
+          "right": {
+            "min": 0.004954058408643464,
+            "contacting": 4
+          },
+          "left": {
+            "min": 0.004733773674658104,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "venue-chair-a.png"
+    },
+    {
+      "venue": "chair",
+      "venueLabel": "Venue chair · two hands",
+      "prop": "spare_1",
+      "propLabel": "venue chair (two hands)",
+      "angle": "b",
+      "hands": [
+        "right",
+        "left"
+      ],
+      "zones": [
+        "chair-seat-right",
+        "chair-seat-left"
+      ],
+      "metrics": {
+        "min": 0.004733773674658104,
+        "penetration": 0,
+        "contacting": 8,
+        "byHand": {
+          "right": {
+            "min": 0.004954058408643464,
+            "contacting": 4
+          },
+          "left": {
+            "min": 0.004733773674658104,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "venue-chair-b.png"
+    }
+  ],
+  "sheets": [
+    {
+      "venue": "sushi",
+      "label": "Sushi · Koi Torto",
+      "file": "sushi-contact-sheet.png",
+      "shots": 8
+    },
+    {
+      "venue": "bar",
+      "label": "Bar · Boteco da Esquina",
+      "file": "bar-contact-sheet.png",
+      "shots": 8
+    },
+    {
+      "venue": "bistro",
+      "label": "Bistro · Cantina",
+      "file": "bistro-contact-sheet.png",
+      "shots": 10
+    },
+    {
+      "venue": "picnic",
+      "label": "Picnic · Parque",
+      "file": "picnic-contact-sheet.png",
+      "shots": 2
+    },
+    {
+      "venue": "chair",
+      "label": "Venue chair · two hands",
+      "file": "chair-contact-sheet.png",
+      "shots": 2
+    }
+  ]
+}
