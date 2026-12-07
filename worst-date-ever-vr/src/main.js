@@ -5,6 +5,7 @@ import { currentXrFrame, controllerSpaces, nativeControllerButtons, physicalProb
 import { wireVrEntry } from './vr-entry.js';
 import { wireMicPermission } from './mic-permission.js';
 import { createVrLoadingScreen } from './vr-loading.js';
+import { UI_LAYER } from './ui-layout.mjs';
 import { createVrCompatibilityMaterials } from './vr-compat.js';
 import { createVrTrace } from './vr-trace.js';
 import AFRAME from 'aframe';
@@ -2661,7 +2662,7 @@ function makeCaption(THREE, camera) {
     map: texture, transparent: true, depthTest: false, depthWrite: false
   }));
   caption.position.set(0, -.35, -1.25);
-  caption.renderOrder = 33;
+  caption.renderOrder = UI_LAYER.hudText;
   caption.visible = false;
   camera.add(caption);
   return {
@@ -2674,7 +2675,7 @@ function makeCaption(THREE, camera) {
       ctx.roundRect(16, 18, 1168, 152, 25);
       ctx.fill();
       ctx.fillStyle = '#fff4ea';
-      ctx.font = '600 35px system-ui, sans-serif';
+      ctx.font = '600 39px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       let line = '', y = 60;

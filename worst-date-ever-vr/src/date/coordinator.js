@@ -7,6 +7,7 @@ import { createDateDirector } from './director.mjs';
 import { validateSceneHandoff } from './session-core.mjs';
 import { createVenue } from './venue.js';
 import { createDateVoice } from './voice.js';
+import { UI_LAYER } from '../ui-layout.mjs';
 
 const draftKey = 'worst-date-ever-first-date-progress-v1';
 
@@ -15,7 +16,7 @@ export function createDateCoordinator(THREE, io) {
     color: 0x160f1a, depthTest: false, depthWrite: false, transparent: true, opacity: 0, toneMapped: false
   }));
   fade.position.z = -.19;
-  fade.renderOrder = 10000;
+  fade.renderOrder = UI_LAYER.transition;
   fade.visible = false;
   fade.frustumCulled = false;
   io.camera.add(fade);

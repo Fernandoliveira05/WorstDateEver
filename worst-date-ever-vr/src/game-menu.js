@@ -1,9 +1,11 @@
+import { MENU_UI, UI_LAYER, createPanelFollow } from './ui-layout.mjs';
+
 const cream = '#f7efdf';
 const dark = '#271836';
 const rose = '#c77c93';
 const teal = '#476f73';
 const amber = '#a97f43';
-const distance = 1.45;
+const distance = MENU_UI.distance;
 
 function logoOutline(canvas) {
   const { width, height } = canvas;
@@ -54,8 +56,10 @@ export function createGameMenu(THREE, scene, artwork, options) {
   const viewPosition = new THREE.Vector3();
   const offset = new THREE.Vector3();
   const viewRotation = new THREE.Quaternion();
-  const gazeAnchor = new THREE.Quaternion();
   const gazeRay = new THREE.Raycaster();
+  // The menu is a modal panel: it stays level with the head's yaw at a fixed
+  // viewing distance instead of tilting with the headset's pitch and roll.
+  const follow = createPanelFollow(THREE, { distance });
   const gazeDirection = new THREE.Vector3();
   let gazeMode = false, untracked = 0, dwell = 0, gazeIndex = -1;
   const width = .69;
@@ -66,7 +70,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
   function surface(w, h, texture, order) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
-    mesh.renderOrder = order;
+    mesh.renderOrder = UI_LAYER.modal + order;
     return mesh;
   }
 
@@ -117,7 +121,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
       const sides = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: .06, bevelEnabled: false }),
         new THREE.MeshBasicMaterial({ color: '#512f4d', toneMapped: false, depthTest: false, depthWrite: false }));
       sides.position.z = -.062;
-      sides.renderOrder = 101;
+      sides.renderOrder = UI_LAYER.modal + 1;
       logo.add(sides);
     }
     placeholder.mesh.removeFromParent();
@@ -145,7 +149,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
   group.add(gazeHint.mesh);
   const reticle = new THREE.Mesh(new THREE.RingGeometry(.004, .007, 24),
     new THREE.MeshBasicMaterial({ color: cream, transparent: true, depthTest: false, depthWrite: false }));
-  reticle.renderOrder = 106;
+  reticle.renderOrder = UI_LAYER.modal + 6;
   reticle.visible = false;
   group.add(reticle);
 
@@ -184,6 +188,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
     gazeHint.mesh.visible = reticle.visible = gazeMode = false;
     dwell = untracked = 0;
     gazeIndex = -1;
+    follow.reset();
   }
 
   function close() {
@@ -206,16 +211,11 @@ export function createGameMenu(THREE, scene, artwork, options) {
     status.textContent = rows.map(row => row[0]).join(', ');
   }
 
-  function follow(camera, immersive) {
+  function followMenu(camera, immersive) {
     if (!group.visible || !camera) return;
     camera.getWorldPosition(viewPosition);
     camera.getWorldQuaternion(viewRotation);
-    group.quaternion.copy(viewRotation);
-    if (immersive && gazeMode) {
-      if (gazeAnchor.angleTo(viewRotation) > .48) gazeAnchor.copy(viewRotation);
-      group.quaternion.copy(gazeAnchor).slerp(viewRotation, .40);
-    }
-    group.position.copy(viewPosition).add(offset.set(0, 0, -distance).applyQuaternion(group.quaternion));
+    follow.update(group, viewPosition, viewRotation);
     const aspect = scene.camera?.aspect ?? 1;
     group.scale.setScalar(immersive ? 1 : Math.min(1.43, aspect * 2.3));
     group.updateMatrixWorld(true);
@@ -243,11 +243,11 @@ export function createGameMenu(THREE, scene, artwork, options) {
       return null;
     }
     if ((untracked += delta) < .45) return null;
+    camera.getWorldPosition(viewPosition);
     if (!gazeMode) {
-      camera.getWorldQuaternion(gazeAnchor);
+      follow.snap(viewPosition, camera.getWorldQuaternion(viewRotation));
       gazeMode = gazeHint.mesh.visible = reticle.visible = true;
     }
-    camera.getWorldPosition(viewPosition);
     camera.getWorldDirection(gazeDirection);
     gazeRay.set(viewPosition, gazeDirection);
     const target = hit(gazeRay);
@@ -287,6 +287,6 @@ export function createGameMenu(THREE, scene, artwork, options) {
     event.preventDefault();
   });
 
-  return { show, close, follow, hit, hover, activate, gaze, resetGaze, get visible() { return group.visible; },
+  return { show, close, follow: followMenu, hit, hover, activate, gaze, resetGaze, get visible() { return group.visible; },
     settings(value) { preferences = value; if (group.visible) draw(); } };
 }
