@@ -1,0 +1,90 @@
+{
+  "$comment": "One spec for every character GLB. tools/character-audit.mjs measures each file against it and tests/character-spec.test.mjs enforces it. Heights are native GLB metres; the venue still fits humans to fitHeight at runtime (bedroom-scenery.js fitCharacter).",
+  "runtimeFit": { "mode": "bbox", "height": 1.68 },
+  "$runtimeFit": "How the venue places a human GLB: 'bbox' scales the bounding box to height (the old fitCharacter call), 'native' keeps the GLB's own real-world scale. Float, sink and walk speed are reported in that runtime frame.",
+  "human": {
+    "nativeHeight": [1.55, 1.85],
+    "neckHeight": { "male": 1.08, "female": 1.01 },
+    "$neckHeight": "Real-world scale is set by the skeleton, not by the bounding box: hair, hats and buns must not shrink the body. Every human GLB is scaled so its Neck joint sits at this height above the soles (stylised big-head proportions: neck at ~0.61 of stature, giving statures of ~1.63-1.77 m for men and ~1.60-1.66 m for women).",
+    "neckTolerance": 0.01,
+    "footToOrigin": 0.01,
+    "hipsToOrigin": 0.01,
+    "facing": "+Z",
+    "uniformRootScale": true,
+    "requiredBones": [
+      "Root", "Hips", "Abdomen", "Torso", "Chest", "Neck", "Head",
+      "Shoulder.L", "UpperArm.L", "LowerArm.L", "Wrist.L",
+      "Shoulder.R", "UpperArm.R", "LowerArm.R", "Wrist.R",
+      "UpperLeg.L", "LowerLeg.L", "Foot.L", "Toe.L",
+      "UpperLeg.R", "LowerLeg.R", "Foot.R", "Toe.R"
+    ],
+    "$requiredBonesConsumers": "seat-ik.js (UpperLeg/LowerLeg/Foot), npc-animation.js (Head, Abdomen/Torso/Chest, UpperArm/LowerArm/Wrist), npc-ragdoll.mjs (Hips, Chest, Neck, Head, limbs), bedroom-avatar.js (arms).",
+    "handBones": ["Middle2.L", "Index2.L", "Pinky2.L", "Middle2.R", "Index2.R", "Pinky2.R"],
+    "$handBonesConsumers": "npc-animation.js alignHand (waiter tray and delivery hand) and the ragdoll hand capsule (Wrist -> Middle2).",
+    "requiredClips": ["Idle", "Walk", "Sit", "Talk", "Wave", "Eat", "Drink", "React"],
+    "loopClips": ["Idle", "Walk", "Talk"],
+    "groundedClips": ["Idle", "Walk", "Talk", "Wave", "Eat", "Drink", "React"],
+    "$groundedClips": "Clips played while standing. Their lowest vertex must stay within groundTolerance of the rest floor that fitCharacter pins to y=0; Sit is excluded because seat-ik.js owns seated legs.",
+    "groundTolerance": 0.02,
+    "walkSpeed": [0.85, 1.4],
+    "materials": {
+      "shading": "pbr",
+      "maxMaterials": 20,
+      "maxTextureSize": 1024,
+      "metalness": [0, 0],
+      "roughness": [0.45, 0.75]
+    },
+    "triangles": { "date": 32000, "staff": 12000, "guest": 12000 },
+    "face": ["authored", "modelled"]
+  },
+  "hand": {
+    "requiredBones": [
+      "wrist", "thumb-metacarpal", "thumb-phalanx-proximal", "thumb-phalanx-distal", "thumb-tip",
+      "index-finger-metacarpal", "index-finger-phalanx-proximal", "index-finger-phalanx-intermediate",
+      "index-finger-phalanx-distal", "index-finger-tip",
+      "middle-finger-metacarpal", "middle-finger-phalanx-proximal", "middle-finger-phalanx-intermediate",
+      "middle-finger-phalanx-distal", "middle-finger-tip",
+      "ring-finger-metacarpal", "ring-finger-phalanx-proximal", "ring-finger-phalanx-intermediate",
+      "ring-finger-phalanx-distal", "ring-finger-tip",
+      "pinky-finger-metacarpal", "pinky-finger-phalanx-proximal", "pinky-finger-phalanx-intermediate",
+      "pinky-finger-phalanx-distal", "pinky-finger-tip"
+    ],
+    "length": [0.16, 0.22],
+    "triangles": 6000,
+    "materials": { "shading": "pbr", "maxMaterials": 1, "maxTextureSize": 1024 }
+  },
+  "creature": {
+    "nativeHeight": [2.05, 2.45],
+    "footToOrigin": 0.02,
+    "requiredClips": ["Idle"],
+    "triangles": 12000,
+    "materials": { "shading": "pbr", "maxMaterials": 1, "maxTextureSize": 1024 }
+  },
+  "animal": {
+    "nativeHeight": [0.45, 0.75],
+    "footToOrigin": 0.01,
+    "requiredClips": ["Idle", "Walk", "Sit", "Wag"],
+    "groundedClips": ["Idle", "Walk", "Wag"],
+    "groundTolerance": 0.02,
+    "triangles": 24000,
+    "materials": { "shading": "pbr", "maxMaterials": 1, "maxTextureSize": 1024 }
+  },
+  "characters": [
+    { "file": "public/assets/bedroom/Characters/Topete.glb", "kind": "human", "role": "date", "persona": "rafa", "gender": "male", "face": "modelled" },
+    { "file": "public/assets/bedroom/Characters/Bia.glb", "kind": "human", "role": "date", "persona": "bia", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/Cowgirl.glb", "kind": "human", "role": "date", "persona": "luiza", "gender": "female", "face": "modelled" },
+    { "file": "public/assets/bedroom/Characters/Roxo.glb", "kind": "human", "role": "date", "persona": "caio", "gender": "male", "face": "modelled" },
+    { "file": "public/assets/bedroom/Characters/Tiago.glb", "kind": "human", "role": "staff", "gender": "male", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/BiaWaitress.glb", "kind": "human", "role": "staff", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/Kenji.glb", "kind": "human", "role": "staff", "gender": "male", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/Yuki.glb", "kind": "human", "role": "staff", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/BarGuest.glb", "kind": "human", "role": "guest", "gender": "male", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/BarBlond.glb", "kind": "human", "role": "guest", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/ParkRedhead.glb", "kind": "human", "role": "guest", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/ParkCap.glb", "kind": "human", "role": "guest", "gender": "male", "face": "authored" },
+    { "file": "public/assets/hand/left.glb", "kind": "hand", "role": "player" },
+    { "file": "public/assets/hand/right.glb", "kind": "hand", "role": "player" },
+    { "file": "public/assets/bedroom/monster/corridor-monster.glb", "kind": "creature", "role": "corridor" },
+    { "file": "public/assets/park/dalmatian.glb", "kind": "animal", "role": "park" }
+  ]
+}
