@@ -110,7 +110,18 @@ try {
     await page.waitFor("__wde.audio.design().mixReport().find(row => row.active && row.category === 'music' && row.layer === 'diegetic').gain < .4",
       5000, 'dialogue duck attack');
   }
+  // Sustained room emitters: one live panner per positioned ambience emitter.
+  // One-shot cues (impacts, sporadic street sounds) come and go, so the total
+  // panner count is not stable between two runs and is not compared.
+  const roomPanners = `(() => {
+    const context = __wde.audio.design().context;
+    const emitters = __wde.audio.ambience().emitters.filter(emitter => emitter.position);
+    const panners = audioQA.current(context).filter(([node]) => node instanceof PannerNode).map(([node]) => audioQA.position(node));
+    return { emitters: emitters.length, matched: emitters.filter(emitter => panners.some(pos =>
+      pos.every((value, i) => Math.abs(value - emitter.position[i]) < .001))).length };
+  })()`;
   await hearOpening();
+  const roomBefore = await page.evaluate(roomPanners);
   const before = await page.evaluate(`(() => {
     const { audio, date } = __wde;
     const context = audio.design().context;
@@ -162,10 +173,12 @@ try {
       hasNewSpeechPanner: Boolean(audioQA.speechPanner() && audioQA.speechPanner() !== firstSpeechPanner) };
   })()`);
   assert.ok(afterRemount.hasNewSpeechPanner);
-  assert.equal(afterRemount.panners, before.panners);
+  const roomAfter = await page.evaluate(roomPanners);
+  assert.equal(roomBefore.matched, roomBefore.emitters, 'every room emitter is spatialized');
+  assert.deepEqual(roomAfter, roomBefore, 'a remount restores exactly the same room emitters');
   assert.equal(afterRemount.connectedOldVenuePanners, 0);
   assert.deepEqual(page.logs.filter(line => line.startsWith('EXCEPTION ')), []);
-  console.log(JSON.stringify({ before, movedHead: during, afterTeardown, afterRemount }, null, 2));
+  console.log(JSON.stringify({ roomBefore, roomAfter, before, movedHead: during, afterTeardown, afterRemount }, null, 2));
 } finally {
   try { await page?.close(); }
   finally { browser?.close(); server.close(); }
