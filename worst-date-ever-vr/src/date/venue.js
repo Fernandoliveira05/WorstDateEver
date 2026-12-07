@@ -37,6 +37,7 @@ import { SKILL_UI, actionCategories, availablePhysicalActions, fixedSkillAnchor 
 import { createPhysicalScene } from './physical-scene.js';
 import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
+import { menuInReadingRange } from './menu-reading.mjs';
 import { seededRandom } from './event-core.mjs';
 import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mjs';
 import { shareSkeletons } from './skeleton-share.mjs';
@@ -390,22 +391,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     pivot.userData.handle = handle;
     return pivot;
   };
-  const restroomYaw = bistroScene ? -Math.PI / 2 : picnic ? 0 : Math.PI / 2;
-  // The park has no authored building to hold the bathroom door. Keep the
-  // bathroom-event target on the track/path edge instead of leaving a door
-  // standing in the middle of the open lawn (the old procedural kiosk is gone).
-  const restroom = picnic ? door(-6.35, -2.62, 0x695263) :
-    bistroScene ? door(5.12, 5.7, 0x5e3947, restroomYaw) :
+  const restroomYaw = bistroScene ? -Math.PI / 2 : Math.PI / 2;
+  // The cantina's east wall has no opening. Mount the scripted door on its
+  // room-facing side with the leaf centred at the end of the guest route.
+  const restroom = picnic ? null :
+    bistroScene ? door(4.89, routes.restroom.at(-1)[2] - .47, 0x5e3947, restroomYaw) :
       authoredFurnitureScene ? door(authoredFurnitureScene.layout.restroom[0], authoredFurnitureScene.layout.restroom[2], 0x695263, restroomYaw) :
         door(-5.35, -6.03, 0x695263, restroomYaw);
-  if (picnic) restroom.scale.setScalar(.82);
+  const restroomTarget = restroom
+    ? new THREE.Vector3(.47, 0, 0).applyQuaternion(restroom.quaternion).add(restroom.position)
+    : new THREE.Vector3(...routes.restroom.at(-1));
   // The cantina's entrance is part of the static shell; the empty pivot keeps
   // the arrival animation and proximity hooks without a second door mesh.
   const entrance = picnic || boteco ? new THREE.Group() :
     bistroScene ? new THREE.Group().translateX(2.6).translateZ(6.1) :
       authoredFurnitureScene ? door(authoredFurnitureScene.layout.entrance[0], authoredFurnitureScene.layout.entrance[2], 0x70434b) :
         door(3.72, -7.72, 0x70434b);
-  const roomDoors = picnic || boteco ? [restroom] : [restroom, entrance];
+  const roomDoors = [restroom, entrance].filter(pivot => pivot?.userData.handle);
   const venueDoorProfile = sceneProfile('venue-door');
   const venueHandleProfile = sceneProfile('venue-door-handle');
   const baseDoorJoint = venueDoorProfile?.modules.MechanicalJoint ?? {
@@ -460,11 +462,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return true;
   }
   await breathe();
-  const switchSign = textPlane(THREE, .40, .15, 'WC', 208, 72);
-  switchSign.position.set(...(picnic ? [-5.99, 1.80, -2.55] :
-    bistroScene ? [5.01, 2.34, 6.02] : sushi ? [-4.95, 2.34, -7.51] : boteco ? [-2.59, 2.34, -4.55] : [-5.18, 2.34, -6.51]));
-  switchSign.rotation.y = restroomYaw;
-  group.add(switchSign);
+  if (restroom) {
+    const switchSign = textPlane(THREE, .40, .15, 'WC', 208, 72);
+    switchSign.position.set(...(bistroScene ? [restroom.position.x, 2.34, routes.restroom.at(-1)[2]] :
+      sushi ? [-4.95, 2.34, -7.51] : boteco ? [-2.59, 2.34, -4.55] : [-5.18, 2.34, -6.51]));
+    switchSign.rotation.y = restroomYaw;
+    group.add(switchSign);
+  }
 
   await breathe();
 
@@ -539,9 +543,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
 
-  // The generic toast cup, serving plate and Cardápio stay reachable but sit in
-  // the clear corners of Isadora's blanket, away from the authored tableware.
-  const picnicStations = { cup: [-.95,-.15], plate: [.95,-.75], menu: [-.95,.75] };
+  // The toast cup and serving plate use the blanket's clear corners; the
+  // cardápio sits beside the player's cushion, out of the fruit bowl's footprint.
+  const picnicStations = { cup: [-.95,-.15], plate: [.95,-.75], menu: [-.50,.75] };
   const onSurface = (position, size, top = surfaceHeight) => [
     position[0], top + size[1] / 2, position[2]
   ];
@@ -573,10 +577,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   props.push(...chairProps);
   if (authoredFurnitureScene) {
     const menuSize = layout.props.find(prop => prop.id === 'menu').size;
-    const menu = onSurface(authoredFurnitureScene.layout.menu, menuSize);
+    const { menu: menuAnchor, menuYaw = 0 } = authoredFurnitureScene.layout;
+    const menu = onSurface(menuAnchor, menuSize);
     const surfaces = authoredFurnitureScene.layout.colliders.filter(collider => collider.profile === 'venue-table');
-    props.push({ id: 'menu', mesh: objectGroup(THREE, tableProps, 'menu'), position: menu,
-      size: menuSize, body: physicsBox(menuSize, menu, .24), material: 'paper',
+    const menuMesh = objectGroup(THREE, tableProps, 'menu');
+    menuMesh.position.fromArray(menu);
+    menuMesh.rotation.y = menuYaw;
+    const menuBody = physicsBox(menuSize, menu, .24);
+    menuBody.quaternion.copy(menuMesh.quaternion);
+    menuBody.aabbNeedsUpdate = true;
+    props.push({ id: 'menu', mesh: menuMesh, position: menu, homeQuaternion: menuMesh.quaternion.clone(),
+      size: menuSize, body: menuBody, material: 'paper',
       grip_zones: tabletopGripZones('menu', menuSize, { kind: 'menu' }) });
     for (const def of authoredFurnitureScene.layout.props) {
       const mesh = objectGroup(THREE, tableProps, def.id);
@@ -796,59 +807,49 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const menuOriginRotation = new THREE.Quaternion();
   let menuProgress = 0;
   let menuReturning = false;
+  let menuPhysical = false;
+  let menuReading = false;
+  let menuOpening = 0;
+  let menuPickupHeight = 0;
   const menuHinge = new THREE.Group();
   menuBook.add(menuHinge);
-  menuHinge.position.y = .004;
-  menuHinge.rotation.z = -Math.PI;
+  const [menuWidth, menuThickness, menuHeight] = menuProp.size;
+  const halfMenuWidth = menuWidth / 2;
+  const halfMenuThickness = menuThickness / 2;
+  const coverThickness = menuThickness / 4;
+  menuHinge.name = 'Menu cover hinge';
+  menuHinge.position.set(-halfMenuWidth, halfMenuThickness - coverThickness, 0);
   const binding = mat(brand ? new THREE.Color(brand.base) : 0x582840);
   const paper = mat(0xe2cdbb);
-  box([.012,.015,.30], [0,0,0], binding, menuBook);
-  box([.108,.006,.30], [.054,-.006,0], binding, menuBook);
-  box([.100,.009,.279], [.053,-.001,0], paper, menuBook);
-  box([.108,.006,.30], [-.054,-.003,0], binding, menuHinge);
+  box([.008, menuThickness, menuHeight], [-halfMenuWidth + .004, 0, 0], binding, menuBook);
+  box([menuWidth, coverThickness, menuHeight], [0, -halfMenuThickness + coverThickness / 2, 0], binding, menuBook);
+  box([menuWidth - .012, menuThickness / 2, menuHeight - .018], [0, 0, 0], paper, menuBook);
+  box([menuWidth, coverThickness, menuHeight], [-halfMenuWidth, -coverThickness / 2, 0], binding, menuHinge);
   await breathe();
-  const cover = textPlane(THREE, .096, .270, 'Cardápio', 384, 1080);
+  const cover = textPlane(THREE, menuWidth, menuHeight, 'Cardápio', 432, 620);
   cover.rotation.x = Math.PI / 2;
-  cover.position.set(-.054,-.0064,0);
+  cover.rotateZ(Math.PI);
+  cover.position.set(-halfMenuWidth, -coverThickness - .0005, 0);
   const coverCanvas = cover.material.map.image;
   const coverInk = coverCanvas.getContext('2d');
+  const { width: coverWidth, height: coverHeight } = coverCanvas;
   if (cardapioCover) {
-    // Crop the authored 720x1040 cover to the menu book's tall half-page.
-    const width = 1040 * (384 / 1080);
-    const sx = (cardapioCover.naturalWidth - width) / 2;
-    coverInk.drawImage(cardapioCover, sx, 0, width, cardapioCover.naturalHeight, 0, 0, 384, 1080);
-    coverInk.fillStyle = 'rgba(56, 24, 20, .55)'; coverInk.fillRect(0, 1006, 384, 74);
-    coverInk.textAlign = 'center';
-    coverInk.fillStyle = '#fff1dc'; coverInk.font = '23px Georgia';
-    coverInk.fillText('Segure para abrir', 192, 1042);
-    coverInk.fillText('e ativar a voz', 192, 1070);
+    coverInk.drawImage(cardapioCover, 0, 0, coverWidth, coverHeight);
+    coverInk.fillStyle = 'rgba(56, 24, 20, .72)'; coverInk.fillRect(0, 554, coverWidth, 66);
   } else {
-    coverInk.fillStyle = brand?.base ?? '#582840'; coverInk.fillRect(0, 0, 384, 1080);
-    coverInk.strokeStyle = brand?.accent ?? '#c994a7'; coverInk.lineWidth = 4; coverInk.strokeRect(16, 16, 352, 1048);
+    coverInk.fillStyle = brand?.base ?? '#582840'; coverInk.fillRect(0, 0, coverWidth, coverHeight);
+    coverInk.strokeStyle = brand?.accent ?? '#c994a7';
+    coverInk.lineWidth = 4; coverInk.strokeRect(16, 16, coverWidth - 32, coverHeight - 32);
     coverInk.textAlign = 'center';
-    coverInk.fillStyle = '#fff1dc'; coverInk.font = '42px Georgia'; coverInk.fillText('Cardápio', 192, 495);
-    coverInk.font = '23px Georgia'; coverInk.fillText('Segure para abrir', 192, 560);
-    coverInk.fillText('e ativar a voz', 192, 598);
-    if (brand) drawVenueMark(coverInk, venue.id, 192, 303, 243);
+    coverInk.fillStyle = '#fff1dc'; coverInk.font = '48px Georgia';
+    coverInk.fillText('Cardápio', coverWidth / 2, 390);
+    if (brand) drawVenueMark(coverInk, venue.id, coverWidth / 2, 230, 243);
   }
+  coverInk.textAlign = 'center';
+  coverInk.fillStyle = '#fff1dc'; coverInk.font = '28px Georgia';
+  coverInk.fillText('Pegue para abrir', coverWidth / 2, 581);
   cover.material.map.needsUpdate = true;
   menuHinge.add(cover);
-  let closedCover = null;
-  if (bistroScene && cardapioCover) {
-    const closedCanvas = document.createElement('canvas');
-    closedCanvas.width = 432; closedCanvas.height = 620;
-    const closedInk = closedCanvas.getContext('2d');
-    closedInk.drawImage(cardapioCover, 0, 0, closedCanvas.width, closedCanvas.height);
-    const closedTexture = new THREE.CanvasTexture(closedCanvas);
-    closedTexture.colorSpace = THREE.SRGBColorSpace;
-    closedTexture.anisotropy = 4;
-    closedCover = new THREE.Mesh(new THREE.PlaneGeometry(.212, .302),
-      new THREE.MeshBasicMaterial({ map: closedTexture, side: THREE.DoubleSide, toneMapped: false }));
-    closedCover.rotation.x = -Math.PI / 2;
-    closedCover.position.set(0, .012, 0);
-    closedCover.renderOrder = 5;
-    menuBook.add(closedCover);
-  }
   const menuPages = [];
   for (const side of [-1, 1]) {
     const canvas = document.createElement('canvas');
@@ -856,12 +857,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
-    const page = new THREE.Mesh(new THREE.PlaneGeometry(.097, .265), new THREE.MeshBasicMaterial({
-      map: texture, side: THREE.DoubleSide, toneMapped: false, depthWrite: false
+    const page = new THREE.Mesh(new THREE.PlaneGeometry(menuWidth - .02, menuHeight - .024), new THREE.MeshBasicMaterial({
+      map: texture, toneMapped: false
     }));
+    page.name = side < 0 ? 'Menu left page' : 'Menu right page';
     page.rotation.x = -Math.PI / 2;
-    page.position.set(side * .052, .005, 0);
-    page.renderOrder = 20;
+    page.position.set(side < 0 ? -halfMenuWidth : 0, side < 0 ? .0005 : halfMenuThickness - coverThickness + .0005, 0);
     (side < 0 ? menuHinge : menuBook).add(page);
     menuPages.push({ canvas, texture, page, side });
   }
@@ -909,9 +910,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       texture.needsUpdate = true;
     });
   }
+  function setMenuOpening(opening) {
+    menuOpening = opening;
+    menuHinge.rotation.z = -Math.PI * (1 - opening);
+    // Keep the inner pages out of the closed stack, where the cover and page
+    // planes are separated by less than the depth buffer can reliably show.
+    for (const { page } of menuPages) page.visible = opening > .03;
+  }
+  setMenuOpening(0);
   renderMenuPages();
   function turnMenuPage(direction) {
-    if (!menuState.held || menuProgress < .80) return false;
+    if (!menuState.held || menuOpening < .80) return false;
     menuState.page = (menuState.page + direction + menuCatalog.spreads.length) % menuCatalog.spreads.length;
     renderMenuPages();
     audioCue('menu_page', menuBook.position, { objectId: 'menu' });
@@ -929,11 +938,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     menuReadPosition.y -= .25;
     menuFacing.lookAt(eye, menuReadPosition, new THREE.Vector3(0, 1, 0));
     menuReadRotation.setFromRotationMatrix(menuFacing).multiply(menuPageRotation);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(menuReadRotation);
+    menuReadPosition.addScaledVector(right, halfMenuWidth * 1.4);
     menuReturning = false;
   }
 
   function animateMenu(dt) {
-    if (closedCover) closedCover.visible = !menuState.held && !menuReturning && menuProgress < .02;
+    if (menuPhysical || (!menuState.held && !menuReturning && menuOpening > 0)) {
+      const eye = viewerPosition?.() ?? camera.getWorldPosition(menuReadPosition);
+      const forward = viewerDirection?.() ?? camera.getWorldDirection(menuOrigin);
+      menuReading = menuState.held && menuInReadingRange(eye, forward, menuBook.position, menuPickupHeight, menuReading);
+      setMenuOpening(THREE.MathUtils.clamp(menuOpening + (menuReading ? 1 : -1) * dt / .24, 0, 1));
+      return;
+    }
     if (!menuState.held && !menuReturning) return;
     const direction = menuState.held ? 1 : -1;
     menuProgress = THREE.MathUtils.clamp(menuProgress + direction * dt / .72, 0, 1);
@@ -942,8 +959,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const start = menuReturning ? menuHome : menuOrigin;
     menuBook.position.copy(start).lerp(menuReadPosition, lift);
     menuBook.position.y += .10 * Math.sin(Math.PI * lift);
-    menuBook.quaternion.copy(menuReturning ? menuFlat : menuOriginRotation).slerp(menuReadRotation, lift);
-    menuHinge.rotation.z = -Math.PI * (1 - opening);
+    menuBook.quaternion.copy(menuReturning ? menuProp.homeQuaternion ?? menuFlat : menuOriginRotation)
+      .slerp(menuReadRotation, lift);
+    setMenuOpening(opening);
     menuBook.scale.setScalar(1 + .40 * opening);
     menuProp.body.position.copy(menuBook.position);
     menuProp.body.quaternion.copy(menuBook.quaternion);
@@ -1222,6 +1240,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   feelingBars.position.set(.78, -.18, -1.48);
   const eventCue = textPlane(THREE, EVENT_VISUAL_STYLE.cueWidth, EVENT_VISUAL_STYLE.cueHeight,
     '', 1152, 368, { kind: 'event-cue', hud: true });
+  eventCue.name = 'Venue event marker';
   eventCue.renderOrder = 10016;
   eventCue.visible = false;
   interfaces.add(eventCue);
@@ -1642,8 +1661,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const qte = view.qte;
     const qteSettings = qteConfig(beat?.definition.id);
     const qteActive = Boolean(qte);
+    if (qteActive) {
+      qteFocusPoint.fromArray(qteSettings.focus);
+      if (eventVisual === 'bathroom_mishap')
+        qteFocusPoint.set(restroomTarget.x, qteFocusPoint.y, restroomTarget.z);
+    }
     if (qteActive !== lastQteActive) {
-      audioCue(qteActive ? 'qte_start' : 'qte_end', new THREE.Vector3(...(qteSettings?.focus ?? [-.32, 1.18, -.24])));
+      audioCue(qteActive ? 'qte_start' : 'qte_end', qteFocusPoint);
       lastQteActive = qteActive;
       qteMenuLocked = false;
     }
@@ -1657,14 +1681,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const rounded = Math.ceil(qte.remaining * 20) / 20;
       const second = Math.ceil(qte.remaining);
       if (second < lastQteSecond && second > 0)
-        audioCue('qte_tick', qteFocusPoint.fromArray(qteSettings.focus));
+        audioCue('qte_tick', qteFocusPoint);
       lastQteSecond = second;
       if (rounded !== lastQteTimerDrawn) {
         lastQteTimerDrawn = rounded;
         qteTimer.userData.color = '#' + qteSettings.color.toString(16).padStart(6, '0');
         qteTimer.userData.draw(rounded, qte.duration, eventState?.title);
       }
-      qteFocusPoint.fromArray(qteSettings.focus);
       qteSourcePoint.copy(qteFocusPoint);
       if (beat.definition.id === 'water_spill') qteSourcePoint.copy(qteCup.position).addScaledVector(worldUp, .07);
       if (beat.definition.id === 'dropped_menu')
@@ -1707,7 +1730,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     eventCue.visible = Boolean(eventState && eventState.opacity > .01 && !qteActive);
     if (eventState) {
       if (eventVisual === 'bathroom_mishap')
-        eventCue.position.set(restroom.position.x, 2.48, restroom.position.z);
+        eventCue.position.set(restroomTarget.x, 2.48, restroomTarget.z);
       else eventCue.position.fromArray(eventState.anchor);
       eventCue.position.y += eventState.lift;
       if (viewerPosition) playerPosition.copy(viewerPosition());
@@ -1837,8 +1860,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // The QTE and the guest's bathroom trip drive the same physical hinge the
     // player pushes. This keeps the scripted beat but leaves the leaf a real
     // dynamic body afterwards: no direct rotation is applied.
-    const restroomDrive = Math.min(bathroomAngle || 0, manualDoorAngle(restroom, t));
     if (restroomMechanism) {
+      const restroomDrive = Math.min(bathroomAngle || 0, manualDoorAngle(restroom, t));
       if (restroomDrive < -.01) restroomMechanism.drive(restroomDrive, { force: true });
       else restroomMechanism.releaseDrive();
     }
@@ -1957,7 +1980,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       lastBeat = beat.definition.id;
       const emitter = picnic && eventVisual === 'water_spill' ? propsById.picnic_kombucha.mesh.position :
         eventVisual === 'loud_guest' ? actors[2].actor.position :
-        eventVisual === 'bathroom_mishap' ? restroom.position :
+        eventVisual === 'bathroom_mishap' ? restroomTarget :
           eventVisual === 'awkward_friend' ? eventVisitor.actor.position : actors[5].actor.position;
       audioCue(eventVisual, emitter);
       if (beat.presentation.prop) {
@@ -2576,10 +2599,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     else releaseDynamic(prop.body);
     if (prop.id === 'menu') {
       menuState.held = true;
+      menuPhysical = isVr();
+      menuReading = false;
+      menuPickupHeight = prop.body.position.y;
       prop.body.velocity.setZero();
       prop.body.angularVelocity.setZero();
       renderMenuPages();
-      presentMenu();
+      if (!menuPhysical) presentMenu();
       beginTableService();
     }
     if (current?.beat && ['qte', 'animate', 'choice_window'].includes(current.beat.phase) &&
@@ -2860,14 +2886,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     const { prop, offset, q, distance } = held;
     if (prop === menuProp) {
-      const point = directPoint ?? ray.ray.at(.65, new THREE.Vector3());
-      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(menuReadRotation);
+      const point = distance || !directPoint ? ray.ray.at(distance || .65, new THREE.Vector3()) : directPoint;
+      if (menuPhysical) {
+        held.target = offset.clone().applyQuaternion(rotation).add(point);
+        held.rotation = rotation.clone().multiply(q);
+      }
+      const forward = viewerDirection?.() ?? camera.getWorldDirection(new THREE.Vector3());
+      const right = new THREE.Vector3(-forward.z, 0, forward.x).normalize();
       const horizontal = point.dot(right);
       const dx = horizontal - (held.menuLastX ?? horizontal);
-      held.menuTravel = Math.abs(dx) < .002 ? 0 : (held.menuTravel ?? 0) + dx;
-      if (Math.abs(held.menuTravel) >= .14 && current.time >= (held.nextFlipAt ?? 0) &&
+      const time = current?.time ?? 0;
+      held.menuTravel = menuOpening < .80 || Math.abs(dx) < .002 ? 0 : (held.menuTravel ?? 0) + dx;
+      if (Math.abs(held.menuTravel) >= .14 && time >= (held.nextFlipAt ?? 0) &&
         turnMenuPage(-Math.sign(held.menuTravel))) {
-        held.nextFlipAt = current.time + .65;
+        held.nextFlipAt = time + .65;
         held.menuTravel = 0;
       }
       held.menuLastX = horizontal;
@@ -2912,9 +2944,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (held.prop.id === 'menu') {
       voice.setMenuHeld(false);
       menuState.held = false;
-      menuReturning = true;
-      held.prop.owner = null;
-      return;
+      if (!menuPhysical) {
+        menuReturning = true;
+        held.prop.owner = null;
+        return;
+      }
+      menuPhysical = false;
     }
     held.prop.owner = null;
     if (held.prop.cloth) return;
@@ -2972,10 +3007,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function menuHands() {
-    if (!menuState.held && !menuReturning) return null;
-    const opening = THREE.MathUtils.smoothstep(menuProgress, .30, .91);
+    if (isVr() || (!menuState.held && !menuReturning)) return null;
     return Object.fromEntries(['left', 'right'].map(side => {
-      const x = side === 'left' ? .025 - .12 * opening : .098;
+      const x = side === 'left' ? -halfMenuWidth * (1 + 1.8 * menuOpening) : .92 * halfMenuWidth;
       const position = menuBook.localToWorld(new THREE.Vector3(x, -.030, .113));
       const orientation = menuBook.getWorldQuaternion(new THREE.Quaternion())
         .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));

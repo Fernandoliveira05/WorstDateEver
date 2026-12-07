@@ -4,7 +4,9 @@ import { readFileSync, statSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
+import * as THREE from 'three';
 import { DEFAULT_AUDIO_CATALOG } from '../src/audio-design.mjs';
+import { prepareCantinaRoom } from '../src/date/cantina.js';
 import { EDIBLE_PROPS } from '../src/food-eating.js';
 
 const root = new URL('..', import.meta.url);
@@ -181,6 +183,52 @@ test('bistro ambience lists the cantina room anchors as emitters', () => {
     assert.equal(emitter.cue.source, 'todo', emitter.anchor + ' has a TODO cue');
     assert.equal(emitter.cue.volume, 0);
   }
+});
+
+test('packed cantina fan rotors spin around their authored vertical axes', async () => {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
+    .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const doc = await io.readBinary(readFileSync(new URL('public/assets/cantina/cantina-room.glb', root)));
+  const source = new THREE.Group();
+  const cluster = new THREE.Group();
+  cluster.position.set(1, 0, 1);
+  cluster.rotation.y = Math.PI / 6;
+  source.add(cluster);
+  const expected = [];
+  const point = new THREE.Vector3();
+  for (const id of [1, 2]) {
+    const asset = doc.getRoot().listNodes().find(node => node.getName() === 'CantinaFan_' + id);
+    const hub = new THREE.Vector3(...asset.getExtras().rotationHub);
+    const packedOrigin = new THREE.Vector3(...asset.getTranslation());
+    assert.ok(Math.abs(packedOrigin.y - hub.y) > .001, 'packed node has a different origin');
+    const rotor = new THREE.Group();
+    rotor.name = asset.getName();
+    rotor.userData = asset.getExtras();
+    rotor.position.copy(packedOrigin);
+    rotor.scale.fromArray(asset.getScale());
+    source.add(rotor);
+    cluster.attach(rotor);
+    const roomShift = new THREE.Vector3(0, 0, layout.transform.z);
+    expected.push({ hub: hub.add(roomShift), packedOrigin: packedOrigin.add(roomShift) });
+  }
+  const { fans, update } = prepareCantinaRoom(THREE, source);
+  fans.children.forEach((pivot, index) => {
+    const { hub, packedOrigin } = expected[index];
+    assert.ok(pivot.position.distanceTo(hub) < 1e-6);
+    const rotor = pivot.children[0];
+    assert.ok(rotor.getWorldPosition(point).distanceTo(packedOrigin) < 1e-6);
+  });
+  fans.children.forEach((pivot, index) => {
+    const { hub } = expected[index];
+    const rotor = pivot.children[0];
+    update(0);
+    const tip = rotor.localToWorld(new THREE.Vector3(.5, .02, .3));
+    update(Math.PI / 2 / 1.25);
+    const turned = rotor.localToWorld(new THREE.Vector3(.5, .02, .3));
+    const expectedTip = tip.sub(hub).applyAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2).add(hub);
+    assert.ok(turned.distanceTo(expectedTip) < 1e-6);
+  });
 });
 
 test('cantina GLBs are small, named and inside the Quest budgets', async () => {

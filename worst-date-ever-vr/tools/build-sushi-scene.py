@@ -358,7 +358,7 @@ def main():
     (ROOT / 'content/shared/sushi-layout.json').write_text(json.dumps(dict(
         tableHeight=TOP,
         tables=[position(table.matrix_world.translation) for table in tables],
-        seats=seats, colliders=colliders, props=props, menu=[0, TOP + .011, -.035],
+        seats=seats, colliders=colliders, props=props, menu=[.01, TOP + .011, .02], menuYaw=math.pi / 2,
         entrance=[2.70, 0, 2.055], restroom=[-5.0, 0, -7.04],
         staff=[-1.55, 0, -9.12],
         lights=[dict(position=[0, 2.10, -.27], color=0xffb586, intensity=5, distance=4.0),

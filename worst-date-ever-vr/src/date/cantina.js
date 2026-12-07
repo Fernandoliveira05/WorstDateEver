@@ -84,7 +84,7 @@ function swayAttributes(THREE, mesh, kind, amplitude) {
   geometry.userData.cantinaSway = true;
 }
 
-function prepareRoom(THREE, source) {
+export function prepareCantinaRoom(THREE, source) {
   const uniform = { value: 0 };
   const fans = [];
   const room = source.clone(true);
@@ -123,13 +123,19 @@ function prepareRoom(THREE, source) {
 
   // Fans rotate as objects; keep them out of the frozen room hierarchy.  The
   // authored node names stay stable for the spatial audio emitter table.
+  const fanGroup = new THREE.Group();
+  fanGroup.name = 'Cantina ceiling fans';
   for (const [index, name] of ['Ventilador_1_Pas', 'Ventilador_2_Pas'].entries()) {
     const fan = room.getObjectByName('CantinaFan_' + (index + 1));
     if (!fan) continue;
-    fan.removeFromParent();
-    fan.name = name;
-    fan.castShadow = false;
-    fans.push(fan);
+    const pivot = new THREE.Group();
+    pivot.name = name;
+    const hub = fan.userData.rotationHub;
+    if (hub) room.localToWorld(pivot.position.fromArray(hub));
+    else new THREE.Box3().setFromObject(fan, true).getCenter(pivot.position);
+    fanGroup.add(pivot);
+    pivot.attach(fan);
+    fans.push(pivot);
   }
   // Stable, invisible anchors for the room's diegetic emitters.  The audio
   // system can look these up by name and read their world transform.
@@ -150,11 +156,6 @@ function prepareRoom(THREE, source) {
     anchor.position.set(x, y, z - layout.transform.z);
     room.add(anchor);
   }
-  const fanGroup = new THREE.Group();
-  fanGroup.name = 'Cantina ceiling fans';
-  fanGroup.position.set(0, 0, layout.transform.z);
-  for (const fan of fans) fanGroup.add(fan);
-
   return {
     room,
     fans: fanGroup,
@@ -196,7 +197,7 @@ export async function loadCantina(THREE) {
   const [roomSource, propSource] = await Promise.all([loadCantinaRoom(), loadCantinaProps()]);
   return {
     layout,
-    ...prepareRoom(THREE, roomSource),
+    ...prepareCantinaRoom(THREE, roomSource),
     ...prepareProps(THREE, propSource)
   };
 }
