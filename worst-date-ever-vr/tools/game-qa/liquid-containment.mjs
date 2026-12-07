@@ -103,7 +103,7 @@ async function withVenue(venue, run) {
   }
 }
 
-async function captureObject({ evaluate, page }, objectName, label, side = [.28, .13, .06]) {
+async function captureObject({ evaluate, page }, objectName, label, side = [.28, .13, .06], closed = false) {
   await evaluate(String.raw`(() => {
     const THREE = window.AFRAME.THREE;
     const wde = window.__wde;
@@ -150,6 +150,20 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
           offset: shader.uniforms.liquidOffset.value
         };
       },
+      rimClearance(surface) {
+        if (!surface || ${closed}) return null;
+        const rim = this.surfaceMesh.geometry.parameters.points.at(-1);
+        const point = new THREE.Vector3();
+        let clearance = Infinity;
+        for (let i = 0; i < 72; i++) {
+          const angle = i * Math.PI / 36;
+          point.set(rim.x * Math.sin(angle), rim.y, rim.x * Math.cos(angle));
+          this.surfaceMesh.localToWorld(point);
+          clearance = Math.min(clearance,
+            surface.normal.dot(point.sub(surface.center)) - surface.offset);
+        }
+        return clearance;
+      },
       capture() {
         const surface = this.surface();
         const water = surface
@@ -178,11 +192,18 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
   for (const [angle, tilt] of [['upright', 0], ['60', 60]]) {
     await evaluate(`window.__vq.tick(120, ${tilt})`);
     await evaluate('window.__vq.capture()');
-    const pose = await evaluate(`({
-      position: window.__vq.object.position.toArray(),
-      quaternion: window.__vq.object.quaternion.toArray(),
-      liquidVisible: Boolean(window.__vq.surface())
-    })`);
+    const pose = await evaluate(`(() => {
+      const vessel = window.__vq;
+      const surface = vessel.surface();
+      const clearance = vessel.rimClearance(surface);
+      return {
+        position: vessel.object.position.toArray(),
+        quaternion: vessel.object.quaternion.toArray(),
+        liquidVisible: Boolean(surface),
+        clearanceMm: clearance === null ? null : +(clearance * 1000).toFixed(3)
+      };
+    })()`);
+    if (pose.clearanceMm !== null && pose.clearanceMm < -.1) failures.push(`${label}-${angle}-rim`);
     console.log(JSON.stringify({ label, angle, pose }));
     await page.screenshot(); // flush the frozen frame to the canvas
     await save(await page.screenshot(), `${label}-${angle}`);
@@ -196,7 +217,7 @@ if (wanted('bedroom')) await captureBedroom();
 if (wanted('sushi')) await withVenue('sushi', async context => {
   await captureObject(context, 'sushi-ramen', 'ramen', [.28, .13, .06]);
   await captureObject(context, 'flower-vase', 'flower-vase-sushi', [.26, .13, .05]);
-  await captureObject(context, 'sake-flask', 'teapot-sushi', [.28, .13, .05]);
+  await captureObject(context, 'sake-flask', 'teapot-sushi', [.28, .13, .05], true);
 });
 if (wanted('bistro')) await withVenue('bistro', async context => {
   await captureObject(context, 'cantina-flower-vase', 'flower-vase-cantina', [.26, .13, .05]);
