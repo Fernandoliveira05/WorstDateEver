@@ -208,8 +208,9 @@ test('NPC needs and clocks vary by role and stay reproducible', () => {
   assert.notDeepEqual(createNpcClocks(1)(8),createNpcClocks(2)(8));
 });
 
-test('free conversation is primary and can resolve a concrete event action', () => {
-  const date = setup(undefined, content('events').events.filter(event => event.id === 'wrong_order'));
+test('a spoken event choice and its dialogue are applied at most once, including after restore', () => {
+  const catalog = content('events').events.filter(event => event.id === 'wrong_order');
+  const date = setup(undefined, catalog);
   date.tick(7.5);
   assert.equal(date.view().choices.length, 0);
   assert.equal(date.view().fallbackChoices.length, 3);
@@ -221,10 +222,43 @@ test('free conversation is primary and can resolve a concrete event action', () 
   const event = date.view().beat;
   assert.equal(event.phase, 'choice_window');
   assert.ok(date.view().canSpeak);
-  assert.ok(date.remote(1, { text: 'Boa, você ajudou sem fazer cena.', gesture: 'nod',
-    eventActionId: event.definition.choices[0].id,
-    relationshipDelta: { interest: 1, awkwardness: 0, patience: 0, safety: 0 } }));
+  const choice = event.definition.choices[0];
+  const reply = { text: 'Boa, você ajudou sem fazer cena.', gesture: 'nod',
+    sessionId: 'voice-session', turnId: 4, personaId: 'rafa', eventActionId: choice.id,
+    relationshipDelta: { interest: 1, awkwardness: 0, patience: 0, safety: 0 } };
+  assert.equal(date.remote(1, { ...reply, relationshipDelta: { interest: 11 } }), false);
+  assert.equal(date.view().beat.phase, 'choice_window');
+  assert.equal(date.view().session.relationship.interest, 44);
+  assert.ok(date.remote(1, reply));
+  const after = date.view().session.relationship;
+  assert.equal(after.interest, 44 + choice.relationshipDelta.interest + 1);
   assert.deepEqual(date.view().session.completedEventIds, [event.definition.id]);
+  assert.equal(date.remote(1, reply), false);
+  const resumed = setup(JSON.parse(JSON.stringify(date.snapshot())), catalog);
+  resumed.tick(5.6);
+  assert.equal(resumed.remote(2, reply), false);
+  assert.deepEqual(resumed.view().session.relationship, after);
+  assert.equal(resumed.view().actions.filter(action => action.eventId === event.definition.id).length, 1);
+  assert.ok(resumed.remote(2, { ...reply, sessionId: 'new-voice-session', turnId: 1, eventActionId: null }));
+  assert.equal(resumed.view().session.relationship.interest, after.interest + 1);
+});
+
+test('maximum interest respects the other ending thresholds and explicit departure', () => {
+  const date = setup();
+  date.tick(7.5);
+  const checkpoint = date.snapshot();
+  checkpoint.session.relationship = { interest: 99, awkwardness: 24, patience: 58, safety: 55 };
+  const uncomfortable = setup(checkpoint);
+  const positive = { text: 'Gostei.', gesture: 'nod', relationshipDelta: { interest: 1 } };
+  assert.ok(uncomfortable.remote(0, positive));
+  assert.equal(uncomfortable.view().session.phase, 'dialogue');
+  assert.equal(uncomfortable.view().session.relationship.interest, 100);
+
+  const comfortable = setup({ ...checkpoint, session: { ...checkpoint.session,
+    relationship: { ...checkpoint.session.relationship, safety: 65 } } });
+  assert.ok(comfortable.remote(0, { ...positive, intent: 'end_date', text: 'Vou embora.' }));
+  assert.equal(comfortable.view().result, 'disaster');
+  assert.equal(comfortable.view().finalFeedback, 'Vou embora.');
 });
 
 test('a spoken boundary changes demeanor and ending the date starts a real departure', () => {
