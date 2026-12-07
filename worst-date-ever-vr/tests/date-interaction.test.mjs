@@ -46,6 +46,35 @@ test('event clock pauses for speech and times out into a bounded response', () =
   assert.ok(date.view().session.completedEventIds.length);
 });
 
+test('ignoring a loud guest leaves the relationship unchanged when the event expires', () => {
+  const date = setup(undefined, content('events').events.filter(event => event.id === 'loud_guest'));
+  date.tick(7.5);
+  for (let i = 0; i < 2; i++) {
+    assert.ok(date.remote(i, { text: 'Entendi.', gesture: 'nod' }));
+    date.tick(5.6);
+  }
+  const before = date.view().session.relationship;
+  date.tick(75);
+  date.tick(3.3);
+  assert.equal(date.view().beat.phase, 'choice_window');
+  date.tick(15.1);
+  assert.equal(date.view().beat.choiceId, 'ignore');
+  assert.deepEqual(date.view().session.relationship, before);
+});
+
+test('authored fallback lines stop awarding rapport after the scripted conversation is exhausted', () => {
+  const date = setup(undefined, []);
+  date.tick(7.5);
+  for (let i = 0; i < 4; i++) {
+    assert.ok(date.choose('honest'));
+    date.tick(5.6);
+  }
+  const before = date.view().session.relationship;
+  const restored = setup(JSON.parse(JSON.stringify(date.snapshot())), []);
+  assert.ok(restored.choose('honest'));
+  assert.deepEqual(restored.view().session.relationship, before);
+});
+
 test('fallen menu offers an immediate choice, reacts to pickup, and changes the relationship', () => {
   const event = content('events').events.find(item => item.id === 'dropped_menu');
   const makeDate = () => createDateDirector({ schemaVersion: 1, phase: 'exit', avatarGender: 'female',
