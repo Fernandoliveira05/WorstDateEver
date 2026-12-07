@@ -1,0 +1,110 @@
+{
+  "venue": "sushi",
+  "browser": "Chrome/156.0.8078.79",
+  "frames": [
+    {
+      "turn": 0,
+      "caption": "Aí, chegou! Eu tava tentando parecer tranquilo escolhendo o que pedir, mas omakase tira essa responsabilidade da minha mão. Você confia no chef ou já quer negociar o cardápio?",
+      "rows": [
+        {
+          "key": "interest",
+          "value": 42,
+          "width": 197
+        },
+        {
+          "key": "awkwardness",
+          "value": 24,
+          "width": 112
+        },
+        {
+          "key": "patience",
+          "value": 58,
+          "width": 272
+        },
+        {
+          "key": "safety",
+          "value": 65,
+          "width": 305
+        }
+      ]
+    },
+    {
+      "turn": 1,
+      "caption": "Sério? Eu dei três voltas no quarteirão antes de entrar. Primeiro encontro sempre te deixa assim?",
+      "rows": [
+        {
+          "key": "interest",
+          "value": 51,
+          "width": 239
+        },
+        {
+          "key": "awkwardness",
+          "value": 18,
+          "width": 84
+        },
+        {
+          "key": "patience",
+          "value": 63,
+          "width": 296
+        },
+        {
+          "key": "safety",
+          "value": 67,
+          "width": 314
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "caption": "Isso parece menos energia e mais fuga com agenda cheia. Você consegue ter um sábado sem plano?",
+      "rows": [
+        {
+          "key": "interest",
+          "value": 43,
+          "width": 202
+        },
+        {
+          "key": "awkwardness",
+          "value": 28,
+          "width": 131
+        },
+        {
+          "key": "patience",
+          "value": 54,
+          "width": 253
+        },
+        {
+          "key": "safety",
+          "value": 63,
+          "width": 296
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "caption": "Decisão de alto risco. Se escolher mal, perde a noite inteira. Até agora sua escolha de lugar foi boa.",
+      "rows": [
+        {
+          "key": "interest",
+          "value": 49,
+          "width": 230
+        },
+        {
+          "key": "awkwardness",
+          "value": 26,
+          "width": 122
+        },
+        {
+          "key": "patience",
+          "value": 57,
+          "width": 267
+        },
+        {
+          "key": "safety",
+          "value": 64,
+          "width": 300
+        }
+      ]
+    }
+  ]
+}

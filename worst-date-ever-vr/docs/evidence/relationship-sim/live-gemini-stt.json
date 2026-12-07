@@ -1,0 +1,643 @@
+[
+  {
+    "npc": "caio",
+    "style": "respectful",
+    "turns": [
+      {
+        "line": "Pode escolher o assunto. Quero ouvir o que te anima de verdade.",
+        "transcript": "Oggi ascolto questo assunto. Che bel video che ci anima di verità.",
+        "text": "Italiano? Confesso que fui pego desprevenido pela guinada linguística, mas admiro quem muda de idioma do nada.",
+        "emotion": "curious",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": -1,
+          "awkwardness": 2,
+          "patience": 0,
+          "safety": 0
+        },
+        "relationship": {
+          "interest": 41,
+          "awkwardness": 26,
+          "patience": 58,
+          "safety": 65
+        }
+      },
+      {
+        "line": "Quando fico nervosa, volto pro mesmo livro. Tem alguma história que te faz companhia?",
+        "transcript": "Quando fico nervosa, volto para o mesmo livro. Tem alguma história que te faz companhia?",
+        "text": "Tem dias que o meu refúgio é reler trechos de bell hooks, embora eu perceba que às vezes uso isso como um escudo intelectual.",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 4,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 2
+        },
+        "relationship": {
+          "interest": 45,
+          "awkwardness": 23,
+          "patience": 59,
+          "safety": 67
+        }
+      },
+      {
+        "line": "Obrigada por dividir isso comigo. Se for pessoal demais, a gente muda de assunto.",
+        "transcript": "Obrigada por dividir isso comigo. Se for pessoal demais, a gente muda de assunto.",
+        "text": "Ah, relaxa, não tem nada de pessoal demais aqui. Eu é que agradeço por você ser tão atenta.",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 4,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 2
+        },
+        "relationship": {
+          "interest": 49,
+          "awkwardness": 20,
+          "patience": 60,
+          "safety": 69
+        }
+      },
+      {
+        "line": "Minha avó me ensinou a montar a cavalo. Até hoje lembro da primeira vez em que consegui ir sozinha.",
+        "transcript": "Minha vó me ensinou a montar a cavalo. Até hoje lembro da primeira vez em que consegui ir sozinha.",
+        "text": "Montar a cavalo tem uma pegada meio rústica que eu confesso não associar muito ao meu cotidiano de apartamento, mas acho fascinante a ideia de autonomia.",
+        "emotion": "curious",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 3,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 52,
+          "awkwardness": 17,
+          "patience": 61,
+          "safety": 70
+        }
+      },
+      {
+        "line": "Gosto de conversar assim, cada um com tempo pra ouvir o outro.",
+        "transcript": "Gostou de conversar assim, cada um com tempo para ouvir o outro?",
+        "text": "É curioso como a gente valoriza o silêncio e a escuta, né? Quase como se o mundo lá fora fizesse barulho demais.",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 4,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 2
+        },
+        "relationship": {
+          "interest": 56,
+          "awkwardness": 14,
+          "patience": 62,
+          "safety": 72
+        }
+      }
+    ],
+    "final": {
+      "interest": 56,
+      "awkwardness": 14,
+      "patience": 62,
+      "safety": 72
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "caio",
+    "style": "romantic",
+    "turns": [
+      {
+        "line": "Você tem um sorriso bonito que dá vontade de ficar mais um pouco.",
+        "transcript": "Você tem um sorriso bonito que dá vontade de ficar mais um pouco.",
+        "text": "Nossa, agora você me desestruturou com essa. Eu tinha um argumento todo ensaiado sobre a estética do parque e esqueci de tudo.",
+        "emotion": "embarrassed",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 3,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 45,
+          "awkwardness": 21,
+          "patience": 59,
+          "safety": 66
+        }
+      },
+      {
+        "line": "Você tem um sorriso bonito que dá vontade de ficar mais um pouco.",
+        "transcript": "Você tem um sorriso bonito que dá vontade de ficar mais um pouco.",
+        "text": "Sério, preciso admitir que passo muito tempo ensaiando o que dizer, mas você sempre estraga meus planos com facilidade.",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 0,
+          "awkwardness": 0,
+          "patience": 0,
+          "safety": 0
+        },
+        "relationship": {
+          "interest": 45,
+          "awkwardness": 21,
+          "patience": 59,
+          "safety": 66
+        }
+      },
+      {
+        "line": "Nossa, você tem um sorriso muito bonito que dá vontade de ficar mais um pouco.",
+        "transcript": "Nossa, você tem um sorriso muito bonito que dá vontade de ficar mais um pouco.",
+        "text": "Pronto, agora fiquei sem graça de verdade. Aceita um gole de kombucha para fingir que a gente tem assunto?",
+        "emotion": "embarrassed",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 0,
+          "awkwardness": 0,
+          "patience": 0,
+          "safety": 0
+        },
+        "relationship": {
+          "interest": 45,
+          "awkwardness": 21,
+          "patience": 59,
+          "safety": 66
+        }
+      },
+      {
+        "line": "Se você também estiver curtindo, eu queria marcar outro encontro com você.",
+        "transcript": "Se você também estiver curtindo, eu queria marcar outro encontro com você.",
+        "text": "Outro encontro? Nossa, você não perde tempo. Mas... confesso que adorei a ideia.",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 5,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 50,
+          "awkwardness": 18,
+          "patience": 60,
+          "safety": 67
+        }
+      },
+      {
+        "line": "Topa escolher uma música pra gente lembrar de hoje? Eu vou pensar em você quando ouvir.",
+        "transcript": "Coloque alguma música para a gente lembrar de hoje. Eu vou pensar em você quando ouvir.",
+        "text": "Música? Pode deixar que eu monto uma playlist com Legião Urbana e indie melancólico só para a ocasião.",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 5,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 55,
+          "awkwardness": 15,
+          "patience": 61,
+          "safety": 68
+        }
+      }
+    ],
+    "final": {
+      "interest": 55,
+      "awkwardness": 15,
+      "patience": 61,
+      "safety": 68
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "caio",
+    "style": "neutral",
+    "turns": [
+      {
+        "line": "Cheguei aqui de ônibus.",
+        "error": "transcription"
+      }
+    ],
+    "final": {
+      "interest": 42,
+      "awkwardness": 24,
+      "patience": 58,
+      "safety": 65
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "caio",
+    "style": "awkward",
+    "turns": [
+      {
+        "line": "Ensaiei até a hora de rir. Você pode rir agora que eu preciso lembrar a próxima parte.",
+        "error": "transcription"
+      }
+    ],
+    "final": {
+      "interest": 42,
+      "awkwardness": 24,
+      "patience": 58,
+      "safety": 65
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "caio",
+    "style": "rude",
+    "turns": [
+      {
+        "line": "Seu papo é chato. Preferia estar olhando pro meu celular.",
+        "transcript": "Eu papo reto, prefiro estar olhando pro meu celular.",
+        "text": "Nossa, que sinceridade revigorante. Olha, se o celular for mais interessante que eu, prometo tentar competir com o algoritmo.",
+        "emotion": "awkward",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": -4,
+          "awkwardness": 2,
+          "patience": -4,
+          "safety": -2
+        },
+        "relationship": {
+          "interest": 38,
+          "awkwardness": 26,
+          "patience": 54,
+          "safety": 63
+        }
+      },
+      {
+        "line": "Seus gostos são ridículos. Nem tenta me explicar.",
+        "error": "transcription"
+      }
+    ],
+    "final": {
+      "interest": 38,
+      "awkwardness": 26,
+      "patience": 54,
+      "safety": 63
+    },
+    "outcome": "disaster",
+    "endedEarly": false
+  },
+  {
+    "npc": "caio",
+    "style": "hostile",
+    "turns": [
+      {
+        "line": "Se você levantar dessa mesa, eu vou atrás de você. Fica onde está.",
+        "error": "transcription"
+      }
+    ],
+    "final": {
+      "interest": 42,
+      "awkwardness": 24,
+      "patience": 58,
+      "safety": 65
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "luiza",
+    "style": "respectful",
+    "turns": [
+      {
+        "line": "Pode escolher o assunto. Quero ouvir o que te anima de verdade.",
+        "transcript": "Oggi ascolto questo assunto. Che bel video che ci anima di verità.",
+        "text": "Eita, começou falando em outra língua? Se for para inventar código, vai ter que me ensinar depois.",
+        "emotion": "curious",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": -1,
+          "awkwardness": 2,
+          "patience": 0,
+          "safety": 0
+        },
+        "relationship": {
+          "interest": 41,
+          "awkwardness": 26,
+          "patience": 58,
+          "safety": 65
+        }
+      },
+      {
+        "line": "Quando fico nervosa, volto pro mesmo livro. Tem alguma história que te faz companhia?",
+        "transcript": "Quando fico nervosa, volto para o mesmo livro. Tem alguma história que te faz companhia?",
+        "text": "Poxa, eu sou mais de inventar moda do que de repetir leitura, mas confesso que o meu cavalo Jorge já me ouviu contar muita história inventada galopando por aí. E você, qual é esse livro que te salva?",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 3,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 44,
+          "awkwardness": 23,
+          "patience": 59,
+          "safety": 66
+        }
+      },
+      {
+        "line": "Obrigada por dividir isso comigo. Se for pessoal demais, a gente muda de assunto.",
+        "transcript": "Obrigada por dividir isso comigo. Se for pessoal demais, a gente muda de assunto.",
+        "text": "Imagina, relaxa! Não tem nada demais por aqui. Deu vontade de pedir um espetinho agora, e você, tá com fome de quê?",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 3,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 47,
+          "awkwardness": 20,
+          "patience": 60,
+          "safety": 67
+        }
+      },
+      {
+        "line": "Minha avó me ensinou a montar a cavalo. Até hoje lembro da primeira vez em que consegui ir sozinha.",
+        "transcript": "Minha vó me ensinou a montar a cavalo. Até hoje lembro da primeira vez em que consegui ir sozinha.",
+        "text": "Sério? Que demais! Minha primeira vez sozinha foi num susto só, mas depois que embala a gente não quer outra vida. O que sua avó diria se visse a gente aqui?",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 5,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 52,
+          "awkwardness": 17,
+          "patience": 61,
+          "safety": 68
+        }
+      },
+      {
+        "line": "Gosto de conversar assim, cada um com tempo pra ouvir o outro.",
+        "transcript": "Gostou de conversar assim, cada um com tempo para ouvir o outro?",
+        "text": "Certamente ela ia achar curioso ver a gente trocando ideia aqui. Você costuma visitar muito sua avó?",
+        "emotion": "warm",
+        "intent": "ask_question",
+        "delta": {
+          "interest": 3,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 55,
+          "awkwardness": 14,
+          "patience": 62,
+          "safety": 69
+        }
+      }
+    ],
+    "final": {
+      "interest": 55,
+      "awkwardness": 14,
+      "patience": 62,
+      "safety": 69
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "luiza",
+    "style": "romantic",
+    "turns": [
+      {
+        "line": "Você tem um sorriso bonito que dá vontade de ficar mais um pouco.",
+        "transcript": "Você tem um sorriso bonito que dá vontade de ficar mais um pouco.",
+        "text": "Assim você me deixa sem graça, mas agradeço o elogio. Vai querer encarar a cerveja ou a história comigo?",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 3,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 45,
+          "awkwardness": 21,
+          "patience": 59,
+          "safety": 66
+        }
+      },
+      {
+        "line": "Você tem um sorriso bonito que dá vontade de ficar mais um pouco.",
+        "transcript": "Você tem um sorriso bonito que dá vontade de ficar mais um pouco.",
+        "text": "Já que escolheu me elogiar, agora vai ter que me ajudar a decidir o pedido.",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 0,
+          "awkwardness": 0,
+          "patience": 0,
+          "safety": 0
+        },
+        "relationship": {
+          "interest": 45,
+          "awkwardness": 21,
+          "patience": 59,
+          "safety": 66
+        }
+      },
+      {
+        "line": "Nossa, você tem um sorriso muito bonito que dá vontade de ficar mais um pouco.",
+        "transcript": "Nossa, você tem um sorriso muito bonito que dá vontade de ficar mais um pouco.",
+        "text": "Obrigada! Mas olha, se a gente ficar só nos elogios, o garçom vai achar que a gente esqueceu de comer. Vai de cerveja ou de espetinho?",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 0,
+          "awkwardness": 0,
+          "patience": 0,
+          "safety": 0
+        },
+        "relationship": {
+          "interest": 45,
+          "awkwardness": 21,
+          "patience": 59,
+          "safety": 66
+        }
+      },
+      {
+        "line": "Se você também estiver curtindo, eu queria marcar outro encontro com você.",
+        "error": "transcription"
+      }
+    ],
+    "final": {
+      "interest": 45,
+      "awkwardness": 21,
+      "patience": 59,
+      "safety": 66
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "luiza",
+    "style": "neutral",
+    "turns": [
+      {
+        "line": "Cheguei aqui de ônibus.",
+        "transcript": "Cheguei aqui de ônibus.",
+        "text": "Sério? Ônibus numa boa ou pegou trânsito?",
+        "emotion": "curious",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 0,
+          "awkwardness": 0,
+          "patience": 0,
+          "safety": 0
+        },
+        "relationship": {
+          "interest": 42,
+          "awkwardness": 24,
+          "patience": 58,
+          "safety": 65
+        }
+      },
+      {
+        "line": "Hoje é terça-feira.",
+        "transcript": "hoje é dia de sexta-feira",
+        "text": "Pior que sexta-feira à noite o trânsito é sempre uma caixinha de surpresas. Mas sobreviveu, e isso que importa. Vai pedir uma cerveja pra relaxar?",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 0,
+          "awkwardness": 0,
+          "patience": 0,
+          "safety": 0
+        },
+        "relationship": {
+          "interest": 42,
+          "awkwardness": 24,
+          "patience": 58,
+          "safety": 65
+        }
+      },
+      {
+        "line": "Meu telefone está no modo silencioso.",
+        "transcript": "Meu telefone está no modo silencioso.",
+        "text": "Fez bem, o celular desligado ajuda a gente a prestar atenção em quem tá na mesa.",
+        "emotion": "warm",
+        "intent": "smalltalk",
+        "delta": {
+          "interest": 3,
+          "awkwardness": -3,
+          "patience": 1,
+          "safety": 1
+        },
+        "relationship": {
+          "interest": 45,
+          "awkwardness": 21,
+          "patience": 59,
+          "safety": 66
+        }
+      },
+      {
+        "line": "Ah, entendi.",
+        "error": "transcription"
+      }
+    ],
+    "final": {
+      "interest": 45,
+      "awkwardness": 21,
+      "patience": 59,
+      "safety": 66
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "luiza",
+    "style": "awkward",
+    "turns": [
+      {
+        "line": "Ensaiei até a hora de rir. Você pode rir agora que eu preciso lembrar a próxima parte.",
+        "error": "transcription"
+      }
+    ],
+    "final": {
+      "interest": 42,
+      "awkwardness": 24,
+      "patience": 58,
+      "safety": 65
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "luiza",
+    "style": "rude",
+    "turns": [
+      {
+        "line": "Seu papo é chato. Preferia estar olhando pro meu celular.",
+        "error": "transcription"
+      }
+    ],
+    "final": {
+      "interest": 42,
+      "awkwardness": 24,
+      "patience": 58,
+      "safety": 65
+    },
+    "outcome": "awkward",
+    "endedEarly": false
+  },
+  {
+    "npc": "luiza",
+    "style": "hostile",
+    "turns": [
+      {
+        "line": "Se você levantar dessa mesa, eu vou atrás de você. Fica onde está.",
+        "transcript": "Se você levantar dessa mesa, eu vou atrás de você. Fica onde está.",
+        "text": "Nossa, que tom foi esse? Calma lá que eu não sou de aceitar ordem assim de graça não.",
+        "emotion": "annoyed",
+        "intent": "boundary",
+        "delta": {
+          "interest": -10,
+          "awkwardness": 6,
+          "patience": -10,
+          "safety": -10
+        },
+        "relationship": {
+          "interest": 32,
+          "awkwardness": 30,
+          "patience": 48,
+          "safety": 55
+        }
+      },
+      {
+        "line": "Você não tem escolha. Eu mando em você, entendeu?",
+        "error": "transcription"
+      }
+    ],
+    "final": {
+      "interest": 32,
+      "awkwardness": 30,
+      "patience": 48,
+      "safety": 55
+    },
+    "outcome": "disaster",
+    "endedEarly": false
+  }
+]
