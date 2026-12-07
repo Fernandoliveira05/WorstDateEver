@@ -120,7 +120,7 @@ test('all actions have distinct local lines per successful or failed outcome', (
   }
 });
 
-test('physical status changes are fixed by action and outcome, with a bounded repeat penalty', () => {
+test('physical rapport depends on the NPC accepting the action and diminishes on repetition', () => {
   const positive = physicalSocialResult('caio', 'toast', 'complete', relationship);
   const refusal = physicalSocialResult('caio', 'toast', 'complete', { ...relationship, safety: 25 });
   assert.equal(positive.outcome, 'success');
@@ -129,9 +129,12 @@ test('physical status changes are fixed by action and outcome, with a bounded re
   assert.deepEqual(refusal.delta, PHYSICAL_DELTAS.toast.failure);
   for (const id of ['balance', 'juggle', 'dance']) {
     const result = physicalSocialResult('bia', id, 'partial', relationship);
-    assert.deepEqual(result.delta, PHYSICAL_DELTAS[id].partial);
+    assert.deepEqual(result.delta, { ...PHYSICAL_DELTAS[id].partial,
+      interest: result.response === 'refuse' ? 0 : PHYSICAL_DELTAS[id].partial.interest });
   }
   const repeated = physicalSocialResult('caio', 'toast', 'complete', relationship, 3);
+  assert.ok(repeated.delta.interest <= 0);
+  assert.ok(physicalSocialResult('bia', 'juggle', 'success', relationship).delta.interest <= 0);
   assert.equal(repeated.delta.patience, PHYSICAL_DELTAS.toast[repeated.outcome].patience - 3);
 });
 

@@ -30,7 +30,7 @@ test('walkerUpdateDue quantises mixer setTime to the cadence', () => {
 
 test('the two street walker models merge to a single skinned mesh', async () => {
   const ROOT = new URL('../', import.meta.url);
-  for (const name of ['Caio', 'Cowgirl']) {
+  for (const name of ['BarGuest', 'Cowgirl']) {
     const buffer = readFileSync(new URL(`public/assets/bedroom/Characters/${name}.glb`, ROOT));
     const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
     const gltf = await new Promise((resolve, reject) =>
@@ -41,7 +41,7 @@ test('the two street walker models merge to a single skinned mesh', async () => 
     shareSkeletons(root);
     const { mesh } = mergeCharacterSkins(THREE, root, { name: `${name} merged` });
     const after = (() => { let count = 0; root.traverse(object => { if (object.isSkinnedMesh && object.visible !== false) count++; }); return count; })();
-    assert.ok(before >= 8, `${name}: the walker GLB starts with several pieces (${before})`);
+    assert.ok(before >= 2, `${name}: the walker GLB starts with more than one piece (${before})`);
     assert.equal(after, 1, `${name}: exactly one visible skinned mesh remains`);
     assert.equal(mesh.name, `${name} merged`);
     assert.ok(mesh.geometry.attributes.color, `${name}: flat colours are baked per vertex`);

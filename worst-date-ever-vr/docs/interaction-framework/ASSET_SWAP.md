@@ -26,25 +26,39 @@ cachorro e os NPCs novos.
 
 | Fonte (Blender) | Personagem no jogo | Onde aparece | Triângulos | Script |
 |---|---|---|---|---|
-| `paty-suavizada.blend` | `Bia.glb` (a date do bistrô, persona Amanda/TikTok, celular na mão) | bistrô, índice 0 | 29 896 | `tools/build-paty-date.py` |
-| `japones-01-kenji-garcom.blend` | `Kenji.glb` | sushi, garçom (índice 4) | 5 208 | `tools/build-venue-npc.py` |
-| `japones-02-yuki-garconete.blend` | `Yuki.glb` | sushi, garçonete (índice 5) | 5 900 | idem |
-| `almoco-01-tiago-garcom.blend` | `Tiago.glb` | bistrô, garçom (índice 4) | 6 570 | idem |
-| `almoco-02-bia-garconete.blend` | `BiaWaitress.glb` | bistrô, garçonete (índice 5) | 7 276 | idem |
-| `bar-01-cliente.blend` | `BarGuest.glb` | bar, cliente (índice 2) | 4 764 | idem |
-| `bar-02-cliente-loira.blend` | `BarBlond.glb` | bar, cliente (índice 3) | 5 128 | idem |
-| `parque-01-garota-ruiva.blend` | `ParkRedhead.glb` | parque (índice 1) | 7 304 | idem |
-| `parque-02-rapaz-bone.blend` | `ParkCap.glb` | parque (índice 3) | 5 900 | idem |
+| `paty-suavizada.blend` | `Bia.glb` (a date do bistrô, persona Pathy/Amanda, celular na mão) | bistrô, índice 0 | 29 896 | `tools/build-paty-date.py` |
+| `cowgirl.blend` | `Cowgirl.glb` (a date do bar, persona Boiadeira) | bar, índice 0 (e pedestre do quarto) | 18 236 | `tools/build-new-characters.py` |
+| `roxo.blend` | `Roxo.glb` (o date do piquenique, persona Esquerdomacho) | piquenique, índice 0 | 21 896 | idem |
+| `topete.blend` | `Topete.glb` (o date do sushi, persona Menzinho) | sushi, índice 0 (e pedestre do quarto) | 21 096 | idem |
+| `japones-01-kenji-garcom.blend` | `Kenji.glb` | sushi (índice 4) e figurante | 5 208 | `tools/build-venue-npc.py` |
+| `japones-02-yuki-garconete.blend` | `Yuki.glb` | sushi (índice 5) e figurante | 5 900 | idem |
+| `almoco-01-tiago-garcom.blend` | `Tiago.glb` | bistrô/bar (índice 4/5) e avatar | 6 570 | idem |
+| `almoco-02-bia-garconete.blend` | `BiaWaitress.glb` | bistrô/piquenique (índice 5/4) | 7 276 | idem |
+| `bar-01-cliente.blend` | `BarGuest.glb` | bar e pedestre do quarto | 4 764 | idem |
+| `bar-02-cliente-loira.blend` | `BarBlond.glb` | bar (índice 3) e avatar | 5 128 | idem |
+| `parque-01-garota-ruiva.blend` | `ParkRedhead.glb` | piquenique (índice 1) e avatar | 7 304 | idem |
+| `parque-02-rapaz-bone.blend` | `ParkCap.glb` | piquenique (índice 3) e avatar | 5 900 | idem |
 | `cachorro-parque-npc.blend` | `public/assets/park/dalmatian.glb` | parque, dálmata com roteiro | 21 038 | `tools/build-park-dog.py` |
-| `cowgirl.blend`, `roxo.blend`, `topete.blend` | `Cowgirl`, `Roxo`, `Topete` (já integrados) | bar / parque / bistrô | 4–5 k | — |
 
-Elenco por venue (`src/date/venue.js`, `cast`): sushi `{4: kenji, 5: yuki}`,
-bistrô `{2: topete, 4: tiago, 5: biawaitress}`, bar `{1: cowgirl, 2: barguest,
-3: barblond}`, piquenique `{1: parkredhead, 2: roxo, 3: parkcap}`.
+As quatro dates são agora os modelos da equipe com melhor qualidade. Cowgirl,
+Roxo e Topete (4–5 k na fonte, facetados demais para close-up) foram
+Catmull-Clark subdivididos em `tools/build-new-characters.py` (~18–22 k
+triângulos, abaixo do teto de 30 k), mantendo rig, clipes e face rig.
 
-Os NPCs são esculturas de peças rígidas de 4,7–7,4 k triângulos na fonte; saem
-**sem decimação** (o alvo de 15–30 k não se aplica: subdividir peças facetadas
-só arredondaria o visual). A Paty é a única fonte densa (144 k) e sai com ~30 k.
+Elenco por venue (`src/date/venue.js`, `cast`), só modelos da equipe e sem
+repetição dentro da cena (índice 0 = date, 1–5 = figurantes/atendente/garçom,
+`visitor` = visita do evento):
+
+- sushi: `{0 topete, 1 parkredhead, 2 barguest, 3 barblond, 4 kenji, 5 yuki, visitor parkcap}`
+- bistrô: `{0 bia, 1 roxo, 2 topete, 3 cowgirl, 4 tiago, 5 biawaitress, visitor kenji}`
+- bar: `{0 cowgirl, 1 parkredhead, 2 barguest, 3 barblond, 4 kenji, 5 tiago, visitor yuki}`
+- piquenique: `{0 roxo, 1 parkredhead, 2 barguest, 3 parkcap, 4 biawaitress, 5 yuki, visitor kenji}`
+
+O corpo do jogador (avatar no espelho) usa `ParkCap`/`BarGuest`/`Tiago`
+(masculino) e `ParkRedhead`/`BarBlond`/`Yuki` (feminino). Os pedestres da rua
+usam `BarGuest` e `Cowgirl` (a Cowgirl continua como pedestre "com bolsa").
+Os NPCs de peças rígidas saem **sem decimação**; a Paty é a única fonte densa
+(144 k) e sai com ~30 k.
 
 ## Integração por tecnologia
 
@@ -57,13 +71,13 @@ só arredondaria o visual). A Paty é a única fonte densa (144 k) e sai com ~30
 - **character-merge / skeleton-share:** todos passam pelo merge (uma
   `SkinnedMesh` por ator).
 - **Face rig:** `createFaceRig` escolhe sozinho:
-  - personagens Quaternius → malha de rosto procedural no osso `Head`;
   - esculturas da Isa → `createAuthoredFaceRig` (piscar = escala Y de
     `FaceEye`, boca = escala Y de `FaceMouth`);
-  - Cowgirl/Roxo/Topete (olhos e boca modelados) → **novo**
-    `createModelledFaceRig`: move os próprios vértices `*_escuro` (olhos) e
-    `*_boca`/`*_lingua` (boca; no Topete, a parte escura abaixo dos olhos). Antes
-    era um no-op e esses três nunca piscavam nem falavam.
+  - Cowgirl/Roxo/Topete (olhos e boca modelados) → `createModelledFaceRig`:
+    move os próprios vértices `*_escuro` (olhos) e `*_boca`/`*_lingua` (boca;
+    no Topete, a parte escura abaixo dos olhos);
+  - (a malha de rosto procedural no osso `Head`, usada pelos personagens
+    Quaternius, saiu junto com eles — nenhum personagem do jogo usa mais).
 - **IK de assento:** pernas curtas (Paty: 0,52 m de perna para um quadril
   sentado a 0,54 m) chegavam no pé plantado com a perna reta. `seat-ik.js` agora
   limita o alcance a 88 % da perna e recolhe o pé em direção à cadeira, mantendo
@@ -135,6 +149,14 @@ nós; `shellMaterials` (novo) limita o casco translúcido aos materiais de vidro
   `sourced-assets.json`.
 - O `Bia.glb` antigo (Quaternius) → Paty; `Bia-Portrait.png` refeito a partir
   da Paty.
+- Os personagens de banco de assets (Quaternius, CC0) saíram do jogo e seus
+  GLBs foram apagados de `public/assets/bedroom/Characters/`: `Caio.glb`,
+  `Rafa.glb`, `Luiza.glb`, `PlayerMan.glb`, `PlayerWoman.glb`, `JacketMan.glb`,
+  `JacketWoman.glb`, `FormalMan.glb`, `FormalWoman.glb` (e os retratos
+  `Caio/Rafa/Luiza-Portrait.png`). As dates e os figurantes agora são só os
+  modelos da equipe (Isa/Pietra); `Roxo/Topete/Cowgirl-Portrait.png` novos.
+  O `CorridorCreature.glb` (monstro do corredor) permanece: nenhum modelo da
+  equipe cabe no papel de monstro de horror.
 - Código morto da casca procedural (todos os salões agora são autorais):
   `dressVenueShell`, `ROOM_MODELS`, `BISTRO_MODELS` (`venue-architecture.js`),
   `makeVenueSign`, `drawVenuePrint` (`venue-brand.js`), `VENUE_MODELS`

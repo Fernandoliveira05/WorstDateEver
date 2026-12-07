@@ -27,6 +27,68 @@ acima no repositório e em qualquer build público.
   - arquivo: `ambience/park-spring-newlocknew.ogg`
   - uso: leito do parque/piquenique (`ambience.picnic` e `ambience.cafe`), loop com crossfade de 2 s
 
+## Ambiência de salão gravada (bar / bistrô / sushi)
+
+Os leitos de multidão, murmúrio, louça e vidro dos três salões vêm de gravações
+de campo reais do Wikimedia Commons, sob **CC0 1.0**, **domínio público** ou
+**CC BY 3.0** (com atribuição).
+Cada arquivo foi recortado em uma janela de 30–60 s (os leitos de sala, em até
+24 s), filtrado (passa-alta/passa-baixa), casado de loudness com o leito
+anterior e convertido para OGG Vorbis mono 48 kHz (64 kbps) com ffmpeg; a
+emenda de loop usa crossfade curto. Cada leito fica abaixo das vozes do encontro
+e passa pelo mesmo barramento de ducking do catálogo.
+
+As duas camadas de música diegética também são gravações livres: o rádio do
+boteco (`bar-radio-01.ogg`) usa um choro de 1913 em domínio público e o koto do
+omakase (`sushi-koto-01.ogg`) uma performance de "Sakura" em CC BY 3.0. A rua
+(`ambience.street`) já usava gravações CC0 do Freesound e não foi alterada.
+
+### Wikimedia Commons — CC0 1.0
+
+- **360703 eguobyte large-crowd-medium-distance-stereo.wav by eguobyte — https://commons.wikimedia.org/wiki/File:360703_eguobyte_large-crowd-medium-distance-stereo.wav — CC0 1.0**
+  - arquivo: `sfx/ambience/bar-crowd-murmur-01.ogg`
+  - uso: leito de sala do boteco (`ambience.bar-crowd`), 24 s, trecho de 2–28 s, -34.5 LUFS
+  - gravação: multidão de ~1000 pessoas conversando, quase sem diálogo distinto
+
+- **Cafe ambiance by Marble Toast — https://commons.wikimedia.org/wiki/File:Cafe_ambiance.ogg — CC0 1.0**
+  - arquivo: `sfx/ambience/sushi-room-tone-01.ogg`
+  - uso: leito de sala do omakase (`ambience.sushi-room-tone`), 24 s, trecho de 27–53 s, passa-baixa em 2 kHz, -41.9 LUFS
+  - gravação: fundo suave de café com pessoas conversando, reduzido a um tom de sala distante
+
+### Wikimedia Commons — CC BY 3.0
+
+- **Restaurant in Leeuwarden at grachten leeuwarden - SoundCloud - lottebelice by lottebelice — https://commons.wikimedia.org/wiki/File:Restaurant_in_Leeuwarden_at_grachten_leeuwarden_-_SoundCloud_-_lottebelice.ogg — CC BY 3.0**
+  - arquivo: `sfx/ambience/bar-clinks-01.ogg`
+  - uso: balcão do boteco (`ambience.bar-clinks`), 20 s, trecho de 44–64 s, passa-alta em 900 Hz, -26.2 LUFS
+  - gravação: fundo de restaurante com pessoas conversando e louça/talheres tilintando; a passa-alta realça o clatter do balcão
+
+- **Koto performance by Torsodog — https://commons.wikimedia.org/wiki/File:Koto_performance.ogg — CC BY 3.0**
+  - arquivo: `sfx/ambience/sushi-koto-01.ogg`
+  - uso: cozinha do omakase (`ambience.sushi-koto`), 30 s, "Sakura Sakura" em koto de 13 cordas, esticado em 3% e com crossfade de 0,6 s, passa-baixa em 9 kHz, -33.9 LUFS
+  - gravação: mulher tocando koto de 13 cordas; edição (loop/equalização/normalização) por Worst Date Ever
+
+### Wikimedia Commons — domínio público
+
+- **Restaurant ambience by stephan — https://commons.wikimedia.org/wiki/File:Restaurant_ambience.ogg — domínio público**
+  - arquivo: `sfx/ambience/bistro-murmur-01.ogg`
+  - uso: leito de sala da cantina (`ambience.bistro-murmur`), 24 s, trecho de 15–41 s, -35.9 LUFS
+  - gravação: restaurante chinês alemão movimentado; walla/murmúrio de refeitório (PDSounds 274)
+
+- **Kitchen tidy up by starlite — https://commons.wikimedia.org/wiki/File:Kitchen_tidy_up.ogg — domínio público**
+  - arquivo: `sfx/ambience/bistro-cutlery-01.ogg`
+  - uso: passa-pratos da cantina (`ambience.bistro-cutlery`), 20 s, trecho de 10–32 s, -24.7 LUFS
+  - gravação: louça e panelas sendo guardadas (PDSounds 545)
+
+- **Chopping leeks by hugh — https://commons.wikimedia.org/wiki/File:Chopping_leeks.ogg — domínio público**
+  - arquivo: `sfx/ambience/sushi-knife-board-01.ogg`
+  - uso: balcão do omakase (`ambience.sushi-knife-board`), 20 s, trecho de 10–32 s, -28.8 LUFS
+  - gravação: faca cortando em tábua de madeira (PDSounds 572)
+
+- **Odeon by Ernesto Nazareth / Pedro de Alcântara — https://commons.wikimedia.org/wiki/File:Odeon.ogg — domínio público**
+  - arquivo: `sfx/ambience/bar-radio-01.ogg`
+  - uso: rádio atrás da jukebox do boteco (`ambience.bar-radio`), 44 s, choro de 1913 (Odeon R 108791), passa-banda em 300 Hz–4 kHz com leve saturação, -28.9 LUFS
+  - gravação: Ernesto Nazareth ao piano e Pedro de Alcântara ao flautim; gravadora Odeon, 1913
+
 ## Efeitos sonoros gravados (novos)
 
 Todos os arquivos abaixo ficam em `public/assets/audio/sfx/` e foram cortados,

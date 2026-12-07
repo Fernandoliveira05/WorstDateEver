@@ -113,7 +113,7 @@ export function installInteractionAudio({
       const position = payload.point ?? payload.position ?? null;
       const sourceRoom = sourceRoomFor(payload, position);
       const occlusion = occlusionFor(sourceRoom, position);
-      runtime.playImpact(resolved, { position, room: sourceRoom, occlusion });
+      runtime.playImpact(resolved, { position, occlusion, emitterId: payload.objectIdA ?? payload.objectIdB });
       onImpact?.(resolved, payload);
     },
     onContinuous: playContinuous,
@@ -123,9 +123,9 @@ export function installInteractionAudio({
       // the fallback when the sample is not decoded.
       if (gesture?.type === 'touch' && payload?.kind === 'key') {
         try {
-          if (design?.playSampleBank?.('mechanism.key', {
-            volume: gesture.gain, loop: false,
-            position: gesture.position ?? payload.point ?? undefined
+          if (design?.playCue?.({ layer: 'diegetic', source: 'todo', sample: 'mechanism.key' }, {
+            objectId: gesture.objectId, event: 'key', section: 'objects', volume: gesture.gain,
+            position: gesture.position ?? payload.point ?? payload.body?.position
           })) return;
         } catch { /* fall back to the cue */ }
       }
@@ -138,7 +138,7 @@ export function installInteractionAudio({
         try {
           design.playCue(cue, {
             objectId: gesture.objectId, event: 'hit', volume: gesture.gain,
-            position: gesture.position ?? undefined, section: 'objects'
+            position: gesture.position ?? payload.point ?? payload.position ?? payload.body?.position, section: 'objects'
           });
         } catch { /* audio is optional */ }
       }
@@ -185,6 +185,9 @@ export function installInteractionAudio({
     const feeling = FEELING[plan.level] ?? FEELING.calm;
     try { currentVenueMusic?.setFeeling?.(feeling); } catch { /* optional */ }
     try { bedroomAudio?.setTension?.(plan); } catch { /* optional */ }
+    if (state.relationship) {
+      try { currentVenueMusic?.setRelationship?.(state.relationship); } catch { /* optional */ }
+    }
     if (plan.scare && plan.scare.at !== lastScareAt) {
       lastScareAt = plan.scare.at;
       try { currentVenueMusic?.setFeeling?.({ cutoff: 3200, level: .55 }); } catch { /* optional */ }
@@ -212,7 +215,9 @@ export function installInteractionAudio({
     detachBus(bus) {
       if (!bus) return;
       subscriber.detach(bus);
-      subscriber.resetContinuous();
+      subscriber.reset();
+      runtime.resetVoices?.();
+      voiceSources.clear();
     },
     get room() { return currentRoom; },
     get doorOpen() { return stateNumber(currentDoorOpen(), 0); }

@@ -44,16 +44,7 @@ const ANATOMY = {
 // auto-calibrated from the loaded head. Keys are lowercase GLB/persona names.
 // Values are in head-bone-local metres.
 export const FACE_OVERRIDES = Object.freeze({
-  bia: { mouthWidth: 0.048, mouthZOffset: 0.0008 },
-  caio: { mouthWidth: 0.053 },
-  rafa: { mouthWidth: 0.051 },
-  luiza: { mouthWidth: 0.046, mouthZOffset: 0.0008 },
-  playerwoman: { mouthWidth: 0.047 },
-  playerman: { mouthWidth: 0.052 },
-  jacketwoman: { mouthWidth: 0.046 },
-  jacketman: { mouthWidth: 0.051 },
-  formalman: { mouthWidth: 0.052 },
-  formalwoman: { mouthWidth: 0.047 }
+  bia: { mouthWidth: 0.048, mouthZOffset: 0.0008 }
 });
 
 function boneLike(object) {
@@ -236,8 +227,23 @@ function findOverlay(sources, matcher) {
 }
 
 function styleForName(name) {
-  return /^(bia|luiza|playerwoman|jacketwoman|formalwoman)$/i.test(name ?? '')
+  return /^(bia|cowgirl|parkredhead|barblond|biawaitress|yuki)$/i.test(name ?? '')
     ? 'female' : 'male';
+}
+
+const clamp01 = value => Math.min(1, Math.max(0, value ?? 0));
+
+/** Mouth opening and width factor (1 = rest) from the shared contract. */
+export function mouthShape(params) {
+  const open = clamp01(Math.max(params.jaw ?? 0, params.lipOpen ?? 0)) * (1 - .5 * clamp01(params.lipPress));
+  const width = 1 + .2 * clamp01(params.smile) + .12 * clamp01(params.lipWidth) - .3 * clamp01(params.lipRound) -
+    .08 * clamp01(params.lipPress);
+  return { open, width };
+}
+
+/** Brow lift in -1..1 from the shared contract (sad lifts the inner brow). */
+export function browLift(params) {
+  return clamp01(params.browRaise) + .5 * clamp01(params.browSad) - clamp01(params.browFurrow);
 }
 
 /**
@@ -290,13 +296,15 @@ function createAuthoredFaceRig(THREE, root, options) {
         eye.rotation.y += gazeX;
         eye.rotation.x -= gazeY;
       });
-      brows.forEach((brow, index) => {
-        brow.position.copy(rest[index + 2][1]).y += .027 * ((params.browInnerUp ?? 0) - (params['browDown' + sides[index]] ?? 0));
-      });
+      // The shared 17-parameter contract (face-params.mjs). This rig used to
+      // read browInnerUp/browDown*/smileL/R, which nothing emits, so brows
+      // and smile never moved and visemes only opened the jaw.
+      const brow = browLift(params);
+      brows.forEach((bone, index) => { bone.position.copy(rest[index + 2][1]).y += .027 * brow; });
       mouth.scale.copy(rest[4][3]);
-      const open = clamp(Math.max(params.jaw, params.lipOpen), 0, 1);
+      const { open, width } = mouthShape(params);
       mouth.scale.y *= .55 + .95 * open;
-      mouth.scale.x *= .86 + .17 * Math.max(params.smileL ?? 0, params.smileR ?? 0);
+      mouth.scale.x *= .86 * width;
       return rig;
     },
     metrics: () => ({ triangles: 0, vertices: 0, drawCalls: 0, headBone: head.name, open: params.jaw }),
@@ -341,11 +349,12 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
   const sides = [eyes.filter(i => position.getX(i) >= centreX), eyes.filter(i => position.getX(i) < centreX)]
     .map(list => ({ list, y: list.reduce((sum, i) => sum + rest[i * 3 + 1], 0) / Math.max(1, list.length) }));
   const mouthTop = mouth.reduce((top, i) => Math.max(top, rest[i * 3 + 1]), -Infinity);
+  const mouthCentreX = mouth.length ? mouth.reduce((sum, i) => sum + rest[i * 3], 0) / mouth.length : 0;
   let params = neutralFace();
   let visible = true;
   let idleBlink = options.idleBlink !== false;
   let clock = 0;
-  const shown = { blinkL: 0, blinkR: 0, open: 0 };
+  const shown = { blinkL: 0, blinkR: 0, open: 0, width: 1 };
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
   function write(next) {
@@ -355,7 +364,10 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
       for (const i of list) position.array[i * 3 + 1] = centre + (rest[i * 3 + 1] - centre) * squash;
     });
     const drop = 1 + 1.1 * next.open;
-    for (const i of mouth) position.array[i * 3 + 1] = mouthTop - (mouthTop - rest[i * 3 + 1]) * drop;
+    for (const i of mouth) {
+      position.array[i * 3 + 1] = mouthTop - (mouthTop - rest[i * 3 + 1]) * drop;
+      position.array[i * 3] = mouthCentreX + (rest[i * 3] - mouthCentreX) * next.width;
+    }
     position.needsUpdate = true;
     Object.assign(shown, next);
   }
@@ -375,11 +387,11 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
       const next = {
         blinkL: clamp(Math.max(blink, params.blinkL ?? 0), 0, 1),
         blinkR: clamp(Math.max(blink, params.blinkR ?? 0), 0, 1),
-        open: clamp(Math.max(params.jaw ?? 0, params.lipOpen ?? 0), 0, 1)
+        ...mouthShape(params)
       };
       // Re-upload only when the face actually changes (most frames it rests).
       if (Math.abs(next.blinkL - shown.blinkL) + Math.abs(next.blinkR - shown.blinkR) +
-        Math.abs(next.open - shown.open) > .002) write(next);
+        Math.abs(next.open - shown.open) + Math.abs(next.width - shown.width) > .002) write(next);
       return rig;
     },
     metrics: () => ({ triangles: 0, vertices: eyes.length + mouth.length, drawCalls: 0, headBone: null,

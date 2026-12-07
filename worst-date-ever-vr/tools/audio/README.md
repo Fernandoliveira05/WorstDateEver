@@ -24,14 +24,17 @@ partir de `ffmpeg`/`ffprobe` durante a produção dos arquivos. `SOUND_LIBRARY.m
 
 ## Fontes e licenças
 
-Todas as amostras são **CC0 / domínio público** (sem obrigação de atribuição; os
-créditos são mantidos por transparência):
+Quase todas as amostras são **CC0 / domínio público** (sem obrigação de
+atribuição; os créditos são mantidos por transparência). A exceção é o leito
+`ambience/bar-clinks-01.ogg`, gravado por lottebelice e licenciado em **CC BY
+3.0**, com atribuição no `ATTRIBUTION.md`:
 
 | Fonte | Pacote / licença | Uso |
 | --- | --- | --- |
 | Kenney | [Impact Sounds](https://kenney.nl/assets/impact-sounds) — CC0 1.0 | impactos de cerâmica, vidro, madeira, metal, ladrilho; passos |
 | Kenney | [RPG Audio](https://kenney.nl/assets/rpg-audio) — CC0 1.0 | fechamento de porta |
 | Freesound | sons individuais CC0 1.0 (autor e URL por arquivo no ATTRIBUTION) | plástico, papel, tecido, quebras, loops, mecanismos, líquidos, ambiência, horror, UI |
+| Wikimedia Commons | gravações CC0, domínio público ou CC BY 3.0 (autor e URL por arquivo no ATTRIBUTION) | leitos de salão: multidão, murmúrio, louça e vidro |
 
 Não foram usados packs sem licença clara. O script não baixa bundles grandes:
 apenas os arquivos necessários foram extraídos/baixados.

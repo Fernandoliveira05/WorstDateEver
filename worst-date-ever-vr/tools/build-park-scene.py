@@ -37,12 +37,15 @@ import sys
 from collections import Counter, defaultdict
 
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(bpy.data.filepath), '..', '..', '..'))
 OUT_DIR = os.path.join(ROOT, 'public', 'assets', 'park')
 LAYOUT_PATH = os.path.join(ROOT, 'content', 'shared', 'park-layout.json')
 SCENERY_NAME = 'park-scenery.glb'
 PROPS_NAME = 'park-props.glb'
+WALKER_LANES = [[[-11, 0, -3.08], [11, 0, -3.08]], [[11, 0, -3.72], [-11, 0, -3.72]]]
+WALKER_RADIUS = .235
 
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -580,6 +583,46 @@ def trunk_bounds(obj):
     }
 
 
+def fit_park_furniture():
+    vertices, faces = [], []
+    for name in ('Gramado', 'Pista_Corrida'):
+        surface = bpy.data.objects[name]
+        offset = len(vertices)
+        vertices.extend(surface.matrix_world @ v.co for v in surface.data.vertices)
+        faces.extend([offset + i for i in face.vertices] for face in surface.data.polygons)
+    terrain = BVHTree.FromPolygons(vertices, faces)
+    for obj in mesh_objects():
+        if collection_name(obj) == '00_Modelos_Base':
+            continue
+        if obj.name.startswith(('Banco_Parque', 'Lixeira_Parque', 'Poste_Parque')):
+            points = [obj.matrix_world @ v.co for v in obj.data.vertices]
+            base = min(v.z for v in points)
+            feet = [v for v in points if v.z < base + .01]
+            hits = [terrain.ray_cast(v + Vector((0, 0, 1)), Vector((0, 0, -1)), 2)[0] for v in feet]
+            ground = [hit.z for hit in hits if hit is not None]
+            if ground:
+                # Lower each fixture until all feet meet the uneven terrain.
+                matrix = obj.matrix_world.copy()
+                matrix.translation.z += min(ground) - base
+                obj.matrix_world = matrix
+        elif obj.name.startswith('Pedras_'):
+            bounds = bbox_world(obj)
+            for (start, end) in WALKER_LANES:
+                x0, x1 = sorted((start[0], end[0]))
+                if bounds['min'][0] > x1 + WALKER_RADIUS or bounds['max'][0] < x0 - WALKER_RADIUS:
+                    continue
+                y = -start[2]
+                lo, hi = bounds['min'][1], bounds['max'][1]
+                if lo < y + WALKER_RADIUS and hi > y - WALKER_RADIUS:
+                    shift = (y - WALKER_RADIUS - hi if (lo + hi) / 2 < y
+                             else y + WALKER_RADIUS - lo)
+                    matrix = obj.matrix_world.copy()
+                    matrix.translation.y += shift
+                    obj.matrix_world = matrix
+                    bounds = bbox_world(obj)
+    bpy.context.view_layer.update()
+
+
 def build_colliders(tree_objects):
     colliders = []
     index = 0
@@ -684,6 +727,7 @@ def main():
             collection.hide_render = True
             collection.hide_viewport = True
 
+    fit_park_furniture()
     tree_objects = [o for o in mesh_objects() if collection_name(o) == '03_Arvores'
                     and o.name.startswith('Arvore_')]
     colliders = build_colliders(tree_objects)
@@ -784,8 +828,8 @@ def main():
             'size': blanket['size'],
         },
         'routes': {
-            'walkerLanes': [[-11, 0, -3.08], [11, 0, -3.08]],
-            'walkerReturn': [[11, 0, -3.72], [-11, 0, -3.72]],
+            'walkerLanes': WALKER_LANES[0],
+            'walkerReturn': WALKER_LANES[1],
             'vendor': [4.40, 0, -3.10],
             'guest': [-5.10, 0, -2.80],
             'serviceHome': [4.30, 0, -3.10],

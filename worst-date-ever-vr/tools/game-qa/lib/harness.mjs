@@ -18,7 +18,7 @@ import { serveDist, launchChromium, openPage, sleep } from '../../perf/cdp-sessi
 
 const ROOT = new URL('../../../', import.meta.url).pathname;
 export const DIST = process.env.WDE_QA_DIST || join(ROOT, 'dist-qa');
-export const EVIDENCE = join(ROOT, 'docs/evidence/interaction-framework/game-qa');
+export const EVIDENCE = process.env.WDE_QA_EVIDENCE || join(ROOT, 'docs/evidence/interaction-framework/game-qa');
 
 export async function freePort() {
   const server = createServer();
@@ -62,7 +62,7 @@ export async function withGame(scenario, { wait = 150000, viewport = { width: 12
       return Boolean(bedroom && bedroom.scenePhysics && bedroom.scenePhysics.props && bedroom.scenePhysics.props.size);
     })()`, wait, 'the bedroom controller');
     await page.waitFor('document.querySelector("#loading")?.hidden && ' +
-      'document.querySelector("a-scene").components["wde-bedroom"].bedroom.avatar.object.children.length',
+      'document.querySelector("a-scene").components["wde-bedroom"].bedroom.avatar.object.children.length > 1',
       wait, 'the first frame and avatar');
     // Stop A-Frame's bedroom tick; scenarios step scenePhysics themselves.
     await page.evaluate(`(() => {

@@ -1,26 +1,27 @@
 /**
  * Authored ground speed of each character's Walk clip, in metres per second.
  *
- * Measured from the GLB by evaluating the clip on the fitted skeleton and
- * taking the backward velocity of the planted foot relative to the hips (the
- * same metric used to audit the old 1.28 divisor). The clips are authored for
- * different sizes, so one shared constant makes some characters slide. Keep
- * this list next to the character loader and extend it when a model is added.
+ * Measured by tools/character-audit.mjs on the shipped GLBs, which are at
+ * real-world scale (tools/character-spec.json): the median backward speed of
+ * the planted foot relative to the hips over one in-place cycle.
+ * tests/character-spec.test.mjs re-measures every entry, so keep this list in
+ * step with the GLBs when a model or its Walk clip changes. The venue-rig
+ * characters share the teammate gait mapped onto their skeleton, so their
+ * speed follows their leg length.
  */
 export const AUTHORED_WALK_SPEED = Object.freeze({
-  cowgirl: 1.154,
-  roxo: 1.143,
-  topete: 1.148,
-  caio: 1.197,
-  bia: 0.978,
-  rafa: 1.206,
-  luiza: 0.985,
-  playerwoman: 0.973,
-  playerman: 1.197,
-  jacketwoman: 0.918,
-  jacketman: 1.136,
-  formalwoman: 0.977,
-  formalman: 1.205
+  topete: 1.274,
+  roxo: 1.274,
+  cowgirl: 1.192,
+  bia: 0.932,
+  tiago: 1.001,
+  kenji: 1.001,
+  barguest: 1.001,
+  parkcap: 1.001,
+  biawaitress: 0.936,
+  yuki: 0.936,
+  barblond: 0.936,
+  parkredhead: 0.94
 });
 
 export const DEFAULT_WALK_SPEED = 1.15;

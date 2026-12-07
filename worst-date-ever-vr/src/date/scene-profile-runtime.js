@@ -22,6 +22,7 @@
  * resolved profile itself is never mutated.
  */
 import * as CANNON from 'cannon-es';
+import { authorBodyMass } from '../physics-world.mjs';
 import { createCannonMaterialSet, hasInteractable, interactableProfile } from '../interaction/profiles.mjs';
 import { observeImpacts } from '../interaction/events.mjs';
 import { hollowBoxShapes, plateShapes } from '../interaction/containers.mjs';
@@ -44,16 +45,13 @@ export function createSceneProfileRuntime(CANNON_NS = CANNON, world, { strength 
     body.linearDamping = physics.linearDamping;
     body.angularDamping = physics.angularDamping;
     body.allowSleep = body.type === CANNON_NS.Body.DYNAMIC && physics.allowSleep;
-    if (body.type === CANNON_NS.Body.DYNAMIC && physics.mass > 0 && body.mass !== physics.mass) {
-      body.mass = physics.mass;
-      body.updateMassProperties();
-    }
+    const mass = physics.mass > 0 ? physics.mass : body.mass;
+    authorBodyMass(body, mass, physics.allowSleep);
     body.userData = {
       ...body.userData,
       profile,
       profileId: profile.id,
       interactionId: profile.id,
-      dynamicMass: physics.mass,
       soundMaterial: physics.material
     };
     return body;
@@ -111,7 +109,6 @@ export function applyContainerShapes(CANNON_NS, body, size, container) {
     });
   }
   body.updateBoundingRadius();
-  body.updateMassProperties();
   body.aabbNeedsUpdate = true;
   return true;
 }
@@ -127,9 +124,6 @@ export function applyScenePropProfile(prop, profile, runtime, { CANNON_NS = CANN
   prop.profile = profile;
   prop.profileId = profile.id;
   prop.material = physics?.material ?? prop.material;
-  runtime.apply(prop.body, profile);
-  prop.body.userData.soundMaterial = prop.material;
-  prop.body.userData.interactionId = prop.id;
   const damage = profile.modules.DamageProfile;
   if (damage) prop.breakSpeed = damage.breakSpeed;
   const container = profile.modules.Container;
@@ -138,6 +132,9 @@ export function applyScenePropProfile(prop, profile, runtime, { CANNON_NS = CANN
     if (prop.size && !prop.cloth && (container.supportSurface || container.hollow))
       applyContainerShapes(CANNON_NS, prop.body, prop.size, container);
   }
+  runtime.apply(prop.body, profile);
+  prop.body.userData.soundMaterial = prop.material;
+  prop.body.userData.interactionId = prop.id;
   return true;
 }
 
@@ -196,4 +193,81 @@ export function createSceneEvents(world, events, options) {
   const watch = observeImpacts(world, events, options);
   for (const body of world.bodies) watch(body);
   world.addEventListener('addBody', ({ body }) => watch(body));
+}
+
+/** Find the nearest non-overlapping placement of a loose prop on a table. */
+export function tabletopPlacement(wanted, size, table, props) {
+  const half = size.map(n => n / 2);
+  const surface = table.position[1] + table.size[1] / 2;
+  const y = surface + half[1];
+  const axes = [0, 2].map(axis => {
+    const reach = table.size[axis] / 2 - half[axis];
+    return [table.position[axis] - reach, table.position[axis] + reach];
+  });
+  if (axes.some(([min, max]) => min > max)) return null;
+  // The closest free point lies on a footprint edge, the table boundary,
+  // or at the requested coordinates.
+  const clearance = .002;
+  const blockers = props.filter(prop => prop.size &&
+    prop.position[1] + prop.size[1] / 2 > surface &&
+    prop.position[1] - prop.size[1] / 2 < y + half[1]).map(prop =>
+    [0, 2].map(axis => {
+      const reach = (prop.size[axis] + size[axis]) / 2 + clearance;
+      return [prop.position[axis] - reach, prop.position[axis] + reach];
+    }));
+  const candidates = axes.map(([min, max], i) => [
+    Math.min(max, Math.max(min, wanted[i * 2])),
+    min, max, ...blockers.flatMap(bounds => bounds[i]).filter(edge => edge >= min && edge <= max)
+  ]);
+  let best = null, nearest = Infinity;
+  for (const x of candidates[0]) {
+    for (const z of candidates[1]) {
+      if (blockers.some(([[left, right], [near, far]]) => x > left && x < right && z > near && z < far))
+        continue;
+      const distance = (x - wanted[0]) ** 2 + (z - wanted[2]) ** 2;
+      if (distance < nearest) {
+        best = [x, y, z];
+        nearest = distance;
+      }
+    }
+  }
+  return best;
+}
+
+/** Fit the Cantina's prop supports to the exported counter and cruet tray. */
+export function fitCantinaSupports(THREE, { room, layout }) {
+  const ray = new THREE.Raycaster(undefined, new THREE.Vector3(0, -1, 0), 0, .04);
+  const sample = (mesh, [x, y, z]) => {
+    ray.ray.origin.set(x, y + ray.far / 2, z);
+    return ray.intersectObject(mesh, true)[0]?.point.y;
+  };
+  const colliders = layout.colliders.map(collider => {
+    if (collider.type !== 'bar') return collider;
+    const [cx, cy, cz] = collider.position;
+    const [width, height, depth] = collider.size;
+    const top = cy + height / 2;
+    const bottom = cy - height / 2;
+    const rest = layout.props.find(({ position: [x, y, z] }) =>
+      Math.abs(x - cx) <= width / 2 && Math.abs(z - cz) <= depth / 2 &&
+      Math.abs(y - top) <= height * .05);
+    const fitted = rest && sample(room, rest.position);
+    return fitted === undefined ? collider : {
+      ...collider, position: [cx, (bottom + fitted) / 2, cz],
+      size: [width, fitted - bottom, depth]
+    };
+  });
+
+  const holder = room.getObjectByName('CantinaCruetHold');
+  if (holder) {
+    const bounds = new THREE.Box3().setFromObject(holder, true);
+    const { min, max } = bounds;
+    const rest = layout.props.find(({ position: [x, y, z] }) =>
+      x >= min.x && x <= max.x && z >= min.z && z <= max.z && y >= min.y && y <= max.y);
+    const top = rest && sample(holder, rest.position);
+    if (top > min.y) colliders.push({
+      type: 'cruet-tray', position: [(min.x + max.x) / 2, (min.y + top) / 2, (min.z + max.z) / 2],
+      size: [max.x - min.x, top - min.y, max.z - min.z]
+    });
+  }
+  return colliders;
 }

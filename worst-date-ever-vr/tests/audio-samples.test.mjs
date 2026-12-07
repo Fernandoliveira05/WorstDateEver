@@ -29,7 +29,7 @@ test('sample catalog maps every file inside public/assets/audio/sfx', () => {
     const disk = root + 'public/assets/audio/sfx/' + file;
     assert.ok(existsSync(disk), `${file} must exist`);
     assert.ok(meta.source && meta.author && meta.license, `${file} source metadata`);
-    assert.match(meta.license, /CC0|Creative Commons 0|Public Domain/i, `${file} license`);
+    assert.match(meta.license, /CC0|Creative Commons 0|Public Domain|CC BY/i, `${file} license`);
     assert.ok(meta.url && meta.url.startsWith('http'), `${file} source URL`);
     assert.ok(meta.durationS > 0, `${file} duration`);
     assert.ok(Number.isFinite(meta.lufs) || Number.isFinite(meta.rmsDb), `${file} loudness`);

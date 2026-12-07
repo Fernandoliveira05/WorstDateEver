@@ -66,6 +66,7 @@ test('the same candy respects cautious speech and only remembers an actual momen
   const d = createDateDirector({ ...entry, candy: 'pacoca' }, options);
   d.tick(7.5);
   const reply = text => localSpokenReply('pacoca', 'rafa', d.view().session.relationship, text, d.view().memorable);
+  const startingRelationship = d.view().session.relationship;
   const cautious = 'Eu prefiro ir com calma, ainda não te conheço.';
   assert.ok(d.remote(0, reply(cautious), cautious));
   assert.equal(d.view().memorable, null);
@@ -73,6 +74,9 @@ test('the same candy respects cautious speech and only remembers an actual momen
   const compliment = 'Gostei de você. Tinha que dizer.';
   assert.ok(d.remote(1, reply(compliment), compliment));
   assert.equal(d.view().memorable, 'aquele elogio direto');
+  d.tick(5.6);
+  assert.ok(d.remote(2, reply(compliment), compliment));
+  assert.deepEqual(d.view().session.relationship, startingRelationship);
   assert.equal(candyMoment('tamarindo', 'E se a mesa falasse?', 'Que piada!'), 'aquela piada que a gente inventou');
   assert.equal(candyMoment('tamarindo', 'E se a mesa falasse?', 'Prefiro mudar de assunto.'), null);
 });

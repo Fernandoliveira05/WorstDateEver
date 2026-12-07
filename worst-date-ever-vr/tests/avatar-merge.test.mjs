@@ -1,5 +1,7 @@
-// The first-person avatar body is also merged to one skinned draw call, but
-// the hands are still carved out of it afterwards. This pins both facts.
+// The first-person avatar body is also merged to one skinned draw call. The
+// teammate models have a simplified hand (Wrist/Middle2) rather than the old
+// Quaternius finger rig, so the body is merged and its hand-bound triangles
+// survive, but createAvatarHand no longer animates fingers.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,7 +15,7 @@ import { handTriangles } from '../src/avatar-hands.js';
 const ROOT = new URL('../', import.meta.url);
 
 async function loadPlayer() {
-  const buffer = readFileSync(new URL('public/assets/bedroom/Characters/PlayerMan.glb', ROOT));
+  const buffer = readFileSync(new URL('public/assets/bedroom/Characters/ParkCap.glb', ROOT));
   const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
   const gltf = await new Promise((resolve, reject) =>
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(arrayBuffer, '', resolve, reject));
@@ -29,7 +31,7 @@ function skinCount(root) {
 test('the avatar body merges to one skinned mesh and still yields hand triangles', async () => {
   const root = await loadPlayer();
   root.updateMatrixWorld(true);
-  assert.ok(skinCount(root) >= 8, 'the avatar GLB starts with several pieces');
+  assert.ok(skinCount(root) >= 2, 'the avatar GLB starts with more than one piece');
 
   // Collect the wrist bones the way bedroom-avatar.js does.
   const bones = {};
@@ -37,14 +39,14 @@ test('the avatar body merges to one skinned mesh and still yields hand triangles
   const wrist = bones['Wrist.L'] || bones['Wrist.R'];
 
   shareSkeletons(root);
-  const { mesh } = mergeCharacterSkins(THREE, root, { name: 'PlayerMan merged' });
+  const { mesh } = mergeCharacterSkins(THREE, root, { name: 'ParkCap merged' });
   assert.equal(skinCount(root), 1, 'exactly one visible skinned mesh remains');
-  assert.equal(mesh.name, 'PlayerMan merged');
+  assert.equal(mesh.name, 'ParkCap merged');
   assert.ok(mesh.geometry.attributes.color, 'flat colours are baked per vertex');
   assert.equal(mesh.material.vertexColors, true);
 
-  // The hands are carved out of the merged geometry: the merged skin still
-  // contains triangles bound to the hand bones, so createAvatarHand works.
+  // The hand geometry is bound to the wrist, so the merged skin still contains
+  // hand triangles after the merge.
   assert.ok(wrist, 'a wrist bone is found by name');
   const triangles = handTriangles(mesh.geometry, mesh.skeleton.bones, wrist);
   assert.ok(triangles.length >= 3, `hand triangles remain after the merge (${triangles.length / 3} tris)`);

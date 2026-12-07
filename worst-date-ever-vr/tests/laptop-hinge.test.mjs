@@ -6,7 +6,7 @@ import { interactableProfile } from '../src/interaction/profiles.mjs';
 import { createDamageState } from '../src/interaction/damage.mjs';
 import { createHingeMechanism } from '../src/interaction/mechanism-runtime.mjs';
 import { LAPTOP_BASE_POSITION, LAPTOP_BASE_SIZE, LAPTOP_BASE_PIVOT,
-  LAPTOP_LID_PIVOT, LAPTOP_LID_EDGE, LAPTOP_LID_SIZE } from '../src/bedroom-laptop.js';
+  LAPTOP_LATCH_DEG, LAPTOP_LID_EDGE, LAPTOP_LID_PIVOT, LAPTOP_LID_SIZE } from '../src/bedroom-laptop.js';
 
 const dt = 1 / 120;
 const V = (x = 0, y = 0, z = 0) => new CANNON.Vec3(x, y, z);
@@ -141,6 +141,101 @@ test('slow pressure on the closed laptop leaves the hinge intact, but a yank pas
   for (let i = 0; i < 24; i++) drive(3.05);
   assert.ok(broken.some(event => event.component === 'hinge'), JSON.stringify(joint.at(-1)));
   assert.equal(joint.at(-1).detached, true);
+});
+
+test('a lid pushed past the closed catch re-latches and the audio bus gets a closing cue', async () => {
+  const { physics, basis, joint, THREE } = await bedroomLaptop();
+  const lid = physics.props.get('laptop-lid');
+  const base = physics.props.get('Notebook dobrável');
+  // The clamshell ships caught shut.
+  assert.equal(joint.at(-1).latched, true, JSON.stringify(joint.at(-1)));
+  assert.ok(Math.abs(joint.at(-1).value) < .02, joint.at(-1).value);
+
+  const pivot = new THREE.Vector3().copy(
+    base.body.pointToWorldFrame(new CANNON.Vec3(...LAPTOP_BASE_PIVOT)));
+  const arc = angle => pivot.clone().add(
+    new THREE.Vector3(0, Math.sin(angle) * .185, -Math.cos(angle) * .185));
+  const drive = angle => {
+    physics.updateGrab('mouse', arc(angle), basis);
+    physics.tick(dt);
+  };
+
+  // Open by grabbing the front edge, then let go: the lid holds its angle.
+  for (let i = 0; i < 150; i++) drive(Math.min(1.1, i * .01));
+  physics.release('mouse', false, 'cancel');
+  for (let i = 0; i < 90; i++) physics.tick(dt);
+  const opened = joint.at(-1);
+  assert.ok(opened.value > .8 && opened.latched === false, JSON.stringify(opened));
+
+  // Grab the lid again at the open pose and push it shut along the hinge arc.
+  const closeStart = joint.length;
+  const edge = new THREE.Vector3().copy(lid.body.pointToWorldFrame(new CANNON.Vec3(...LAPTOP_LID_EDGE)));
+  assert.ok(physics.grab('mouse', edge, basis, lid, { remote: true,
+    from: edge.clone().add(new THREE.Vector3(0, .12, -.18)) }));
+  for (let i = 1; i <= 160; i++) drive(opened.value * (1 - i / 160));
+  for (let i = 0; i < 60; i++) drive(0);
+
+  const closing = joint.slice(closeStart);
+  const latch = closing.find(event => event.moment === 'latch');
+  assert.ok(latch, 'pushing the lid shut publishes a latch moment');
+  assert.equal(latch.latched, true);
+  assert.ok(latch.direction === 'close' && latch.impulse >= .15,
+    `the catch reports a closing impulse: ${JSON.stringify(latch)}`);
+  const last = joint.at(-1);
+  assert.equal(last.latched, true, JSON.stringify(last));
+  assert.ok(Math.abs(last.value) < LAPTOP_LATCH_DEG * Math.PI / 180 + .01,
+    `lid did not settle closed: ${last.value}`);
+
+  // The audio bus derives a lid-close one-shot from the closing joint stream.
+  const { createInteractionAudioSubscriber } = await import('../src/interaction/interaction-audio-bus.mjs');
+  let clock = 0;
+  const impacts = [];
+  const subscriber = createInteractionAudioSubscriber({ now: () => clock,
+    onImpact: (resolved, payload) => impacts.push({ kind: payload?.kind, normalSpeed: payload?.normalSpeed }) });
+  let closeCue = null;
+  for (const event of closing) {
+    subscriber.setNow(clock += .02);
+    const mapping = subscriber.joint(event);
+    if (mapping?.close?.active) closeCue = mapping.close;
+  }
+  assert.ok(closeCue, 'the closing joint events map to a lid-close cue');
+  assert.ok(closeCue.gain > 0, JSON.stringify(closeCue));
+  assert.ok(impacts.some(impact => impact.kind === 'lid-close'),
+    'the closing cue reaches the impact resolver: ' + JSON.stringify(impacts));
+});
+
+test('a released closed lid stays latched, and a pull past the detent unlatches it again', async () => {
+  const { physics, basis, joint, THREE } = await bedroomLaptop();
+  const lid = physics.props.get('laptop-lid');
+  const base = physics.props.get('Notebook dobrável');
+  const pivot = new THREE.Vector3().copy(
+    base.body.pointToWorldFrame(new CANNON.Vec3(...LAPTOP_BASE_PIVOT)));
+  const arc = angle => pivot.clone().add(
+    new THREE.Vector3(0, Math.sin(angle) * .185, -Math.cos(angle) * .185));
+  const drive = angle => {
+    physics.updateGrab('mouse', arc(angle), basis);
+    physics.tick(dt);
+  };
+
+  // Open, close and release: the magnet keeps the lid shut on its own.
+  for (let i = 0; i < 150; i++) drive(Math.min(1.1, i * .01));
+  for (let i = 1; i <= 160; i++) drive(1.1 * (1 - i / 160));
+  for (let i = 0; i < 30; i++) drive(0);
+  physics.release('mouse', false, 'cancel');
+  for (let i = 0; i < 120; i++) physics.tick(dt);
+  assert.equal(joint.at(-1).latched, true, JSON.stringify(joint.at(-1)));
+  assert.ok(Math.abs(joint.at(-1).value) < .02, joint.at(-1).value);
+
+  // Re-grab and pull: the catch releases only after the detent.
+  const edge = new THREE.Vector3().copy(lid.body.pointToWorldFrame(new CANNON.Vec3(...LAPTOP_LID_EDGE)));
+  assert.ok(physics.grab('mouse', edge, basis, lid, { remote: true,
+    from: edge.clone().add(new THREE.Vector3(0, .12, -.18)) }));
+  const reopenStart = joint.length;
+  for (let i = 0; i < 150; i++) drive(Math.min(1.1, i * .01));
+  const reopened = joint.slice(reopenStart);
+  assert.ok(reopened.some(event => event.moment === 'unlatch'), 'pulling past the detent unlatches');
+  assert.ok(joint.at(-1).value > .8, joint.at(-1).value);
+  assert.equal(joint.at(-1).latched, false);
 });
 
 test('laptop fracture colliders respect the scale of the shipped shards', async () => {

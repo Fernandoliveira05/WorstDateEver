@@ -1,5 +1,7 @@
 // Small, reusable world-space effects for the three voluntary skill scenes.
 // Geometry is shared, particles are pooled, and nothing moves the player's camera.
+import { UI_LAYER } from '../ui-layout.mjs';
+
 export function createMinigameVisuals(THREE, { parent, camera, fruits, date, audio }) {
   const root = new THREE.Group();
   root.name = 'Minigame stage';
@@ -15,8 +17,8 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
   balance.position.set(.50, -.27, -1.02);
   balance.scale.setScalar(.85);
   const palette = [0xf472b6, 0xb995ff];
-  const mat = (color, opacity = 1, emissive = color, intensity = .7) => new THREE.MeshBasicMaterial({
-    color, transparent: opacity < 1, opacity, depthWrite: false, depthTest: false,
+  const mat = (color, opacity = 1) => new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity, depthWrite: false, depthTest: false, fog: false,
     toneMapped: false, side: THREE.DoubleSide, blending: opacity < .7 ? THREE.AdditiveBlending : THREE.NormalBlending
   });
   const material = { pink: mat(palette[0], .8), violet: mat(palette[1], .8),
@@ -26,7 +28,7 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
     const mesh = new THREE.Mesh(ringGeometry, mat(color, opacity));
     mesh.scale.setScalar(radius);
     mesh.position.z = z;
-    mesh.renderOrder = 10009;
+    mesh.renderOrder = UI_LAYER.worldEffect;
     host.add(mesh);
     return mesh;
   };
@@ -72,24 +74,24 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
   });
   const danceHitline = new THREE.Mesh(new THREE.PlaneGeometry(1.12, .012), mat(0xfff5fa, .64));
   danceHitline.position.set(0, -.03, -.56);
-  danceHitline.renderOrder = 10012;
+  danceHitline.renderOrder = UI_LAYER.worldEffect + 12;
   dance.add(danceHitline);
   const danceNotes = Array.from({ length: 9 }, (_, index) => {
     const group = new THREE.Group();
     group.name = 'rhythm-note-' + index;
     const side = index % 2;
     const core = new THREE.Mesh(blockGeometry, mat(palette[side], .89));
-    core.renderOrder = 10010;
+    core.renderOrder = UI_LAYER.worldEffect + 10;
     const rim = new THREE.LineSegments(new THREE.EdgesGeometry(blockGeometry),
       new THREE.LineBasicMaterial({ color: 0xfff5fa, transparent: true, opacity: .72,
         depthTest: false, depthWrite: false, toneMapped: false }));
-    rim.renderOrder = 10011;
+    rim.renderOrder = UI_LAYER.worldEffect + 11;
     const arrow = new THREE.Mesh(arrowGeometry, mat(0xfff5fa, .94));
     arrow.position.z = .081;
-    arrow.renderOrder = 10013;
+    arrow.renderOrder = UI_LAYER.worldEffect + 13;
     const trail = new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.42), mat(palette[side], .13));
     trail.position.z = -.21;
-    trail.renderOrder = 10009;
+    trail.renderOrder = UI_LAYER.worldEffect;
     group.add(trail, core, rim, arrow);
     dance.add(group);
     return group;
@@ -116,7 +118,7 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
         .96 + Math.sin(Math.PI * u) * .34, -.14 - Math.sin(Math.PI * u) * .10);
     });
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), arcMaterial);
-    line.renderOrder = 10008;
+    line.renderOrder = UI_LAYER.worldEffect - 2;
     juggle.add(line);
     return line;
   });
@@ -128,7 +130,7 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
       color: [0xffb979, 0xffe291, 0xbfe89a][index], transparent: true, opacity: .62,
       depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending
     }));
-    line.renderOrder = 10012;
+    line.renderOrder = UI_LAYER.worldEffect + 12;
     juggle.add(line);
     return { line, history: [] };
   });
@@ -160,9 +162,19 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
   const particles = Array.from({ length: 72 }, (_, index) => {
     const mesh = new THREE.Mesh(particleGeometry, mat([0xf472b6,0xb995ff,0xffe291,0xfff5fa][index % 4], .84));
     mesh.visible = false;
-    mesh.renderOrder = 10014;
+    mesh.renderOrder = UI_LAYER.worldEffect + 14;
     root.add(mesh);
     return { mesh, velocity: new THREE.Vector3(), life: 0 };
+  });
+  // Juggle markers and particles live inside the environment. Dance and
+  // balance are camera-mounted controls and stay readable over the room.
+  root.traverse(object => {
+    if (!object.material) return;
+    object.material.depthTest = true;
+    if (!object.renderOrder) object.renderOrder = UI_LAYER.worldEffect;
+  });
+  for (const host of [dance, balance]) host.traverse(object => {
+    if (object.material && !object.renderOrder) object.renderOrder = UI_LAYER.worldEffect;
   });
   const cameraPosition = new THREE.Vector3(), cameraForward = new THREE.Vector3();
   const unitZ = new THREE.Vector3(0, 0, 1), worldUp = new THREE.Vector3(0, 1, 0);
@@ -312,13 +324,14 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
     stop();
     camera.remove(dance, balance);
     root.removeFromParent();
-    for (const host of [root, balance]) host.traverse(object => {
-      object.geometry?.dispose();
-      if (object.material) for (const item of Array.isArray(object.material) ? object.material : [object.material])
-        if (![...Object.values(material), arcMaterial].includes(item)) item.dispose();
+    const geometries = new Set();
+    const materials = new Set([...Object.values(material), arcMaterial]);
+    for (const host of [root, dance, balance]) host.traverse(object => {
+      if (object.geometry) geometries.add(object.geometry);
+      if (object.material) materials.add(object.material);
     });
-    for (const item of Object.values(material)) item.dispose();
-    arcMaterial.dispose();
+    for (const geometry of geometries) geometry.dispose();
+    for (const item of materials) item.dispose();
   }
   stop();
   return { start, stop, update, dispose, feedback: () => lastFeedback };

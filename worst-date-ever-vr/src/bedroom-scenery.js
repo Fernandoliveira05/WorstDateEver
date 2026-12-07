@@ -294,10 +294,20 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
     const mirrorCameraPosition = new THREE.Vector3();
     const mirrorViewDirection = new THREE.Vector3();
     const mirrorWorldPosition = new THREE.Vector3();
+    const mirrorBounds = new THREE.Box3();
+    const mirrorFrustum = new THREE.Frustum();
+    const mirrorClip = new THREE.Matrix4();
+    const mirrorInverse = new THREE.Matrix4();
     reflection.onBeforeRender = function (renderer, sceneGraph, camera) {
       // Reflector changes the active framebuffer and viewport. Keep that
       // nested render outside the headset's stereo render pass.
       if (renderer.xr.isPresenting || (frame === lastFrame && camera === lastCamera)) return;
+      // The reflection is pure waste while the glass is off-screen: only start
+      // the nested render when the mirror actually intersects the view frustum.
+      mirror.updateMatrixWorld();
+      mirrorBounds.copy(mirror.geometry.boundingBox).applyMatrix4(mirror.matrixWorld);
+      mirrorClip.multiplyMatrices(camera.projectionMatrix, mirrorInverse.copy(camera.matrixWorld).invert());
+      if (!mirrorFrustum.setFromProjectionMatrix(mirrorClip).intersectsBox(mirrorBounds)) return;
       camera.getWorldPosition(mirrorCameraPosition);
       camera.getWorldDirection(mirrorViewDirection);
       reflection.getWorldPosition(mirrorWorldPosition);
@@ -335,11 +345,15 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
     object?.traverse(child => {
       if (!child.isMesh || Array.isArray(child.material)) return;
       child.material = child.material.clone();
+      // These clones are animated per frame (traffic signals, car lamps,
+      // clouds, window panes). Mark them so the material-merge pass leaves
+      // their colour alone instead of folding them into a shared palette.
+      child.material.wdeAnimated = true;
       if (child.material.color) meshes.push(child);
     });
     return meshes;
   }
-  for (const pane of paneColors) pane.material = pane.material.clone();
+  for (const pane of paneColors) { pane.material = pane.material.clone(); pane.material.wdeAnimated = true; }
 
   const cars = data.cars.map(car => ({
     ...car, object: node(car.id), path: route(THREE, car.route, true), distance: car.Initial,
@@ -361,8 +375,10 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
   windowBounds.expandByScalar(.25);
   const windowInView = createWindowVisibility(THREE, windowBounds);
   let inCorridor = false;
+  let exteriorVisible = true;
   function updateExterior(xrCamera) {
     const visible = !inCorridor && windowInView(xrCamera?.cameras ?? []);
+    exteriorVisible = visible;
     let changed = false;
     for (const part of outsideGroups) {
       if (part.visible === visible) continue;
@@ -435,7 +451,12 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
         light.color.set(night ? '#b1c4ff' : day ? '#ffefcc' : '#ffd499');
         light.intensity = night ? 2.5 : day ? 12 : 23.8;
       }
-      if (def.name === 'Preenchimento do quarto') light.intensity = night ? .28 : .66;
+      if (def.name === 'Preenchimento do quarto') {
+        // A-Frame's injected daylight directional is muted in the bedroom (see
+        // setDefaultFill), so the authored room fill carries its diffuse to
+        // keep the day from visibly darkening.
+        light.intensity = night ? .28 : 2.3;
+      }
     }
     for (const cloud of clouds) for (const mesh of cloud.meshes)
       mesh.material.color.set(night ? '#343e60' : day ? '#f0eee2' : '#edd0b2');
@@ -484,6 +505,10 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
       walker.object.position.copy(point);
       walker.object.rotation.y = Math.atan2(pathForward.x, pathForward.z);
       // Distant silhouettes: throttle the walk cycle (see street-walker-lod.mjs).
+      // When the whole exterior is out of view (the player has turned away from
+      // the window or mirror) there is no render pass to skin the walkers, so
+      // skip the mixer/bone update entirely until the street is seen again.
+      if (!exteriorVisible) continue;
       const viewer = getViewer?.();
       const gap = walkerAnimationInterval(viewer ? viewer.position.distanceTo(point) : 16);
       if (walkerUpdateDue(clock, walker.lastWalkAt, gap)) {

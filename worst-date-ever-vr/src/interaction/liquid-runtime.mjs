@@ -45,10 +45,8 @@ export function createLiquidRuntime(THREE, root, props, events) {
     const state = { fillL: profile.fillL };
     prop.liquid = state;
     vessels.push({ prop, profile, surface, model, state, slosh: createSlosh(),
-      surfaceQuaternion: surface.group.quaternion.clone(),
-      surfaceInverse: surface.group.quaternion.clone().invert(),
       normal: new THREE.Vector3(), lastNormal: new THREE.Vector3(),
-      center: new THREE.Vector3(), rotation: new THREE.Quaternion(),
+      center: new THREE.Vector3(),
       velocity: new THREE.Vector3().copy(prop.body.velocity), angle: new THREE.Vector3(0, 1, 0),
       opening: new THREE.Vector3(), time: 0, carry: 0, flowTime: 0 });
   }
@@ -58,7 +56,8 @@ export function createLiquidRuntime(THREE, root, props, events) {
   const materials = new Map();
   let visibleDrops = 0;
   const offset = new THREE.Vector3(), outlet = new THREE.Vector3(), worldNormal = new THREE.Vector3();
-  const inverse = new THREE.Quaternion(), previous = new THREE.Vector3(), relative = new THREE.Vector3();
+  const normalMatrix = new THREE.Matrix3();
+  const previous = new THREE.Vector3(), relative = new THREE.Vector3();
   const to = new THREE.Vector3();
 
   function emit(vessel, kind, rate, point, extra = {}) {
@@ -95,12 +94,13 @@ export function createLiquidRuntime(THREE, root, props, events) {
 
   function capture(drop) {
     for (const other of vessels) {
-      if (drop.vessel === other || !other.prop.active || other.angle.y < .45) continue;
+      if (drop.vessel === other || !other.prop.active || other.profile.outlet || other.angle.y < .45) continue;
       const start = relative.copy(previous).sub(other.opening).dot(other.angle);
       const end = relative.copy(drop.position).sub(other.opening).dot(other.angle);
       if (start <= 0 || end > 0) continue;
       const crossing = to.copy(previous).lerp(drop.position, start / (start - end));
-      if (crossing.distanceToSquared(other.opening) > other.model.rim[1] ** 2) continue;
+      const local = other.surface.group.worldToLocal(offset.copy(crossing));
+      if (local.x ** 2 + local.z ** 2 > other.model.rim[1] ** 2) continue;
       const held = other.state.fillL;
       const accepted = Math.max(0, Math.min(drop.amount, other.profile.capacityL - held));
       if (accepted > 0) {
@@ -130,8 +130,7 @@ export function createLiquidRuntime(THREE, root, props, events) {
       const dt = Math.min(.05, delta);
       if (!(dt > 0)) return;
       for (const vessel of vessels) {
-        const { prop, model, profile, state, rotation, center, normal, surface,
-          surfaceQuaternion, surfaceInverse } = vessel;
+        const { prop, model, profile, state, center, normal, surface } = vessel;
         vessel.time += dt;
         if (!prop.active) {
           spill(vessel, state.fillL + vessel.carry, prop.object.getWorldPosition(center));
@@ -142,12 +141,12 @@ export function createLiquidRuntime(THREE, root, props, events) {
           surface.group.visible = false;
           continue;
         }
-        prop.object.localToWorld(center.copy(surface.group.position));
-        prop.object.getWorldQuaternion(rotation);
-        inverse.copy(rotation).invert();
-        vessel.angle.set(0, 1, 0).applyQuaternion(surfaceQuaternion).applyQuaternion(rotation);
-        offset.set(0, model.rim[0], 0).applyQuaternion(surfaceQuaternion).applyQuaternion(rotation);
-        vessel.opening.copy(center).add(offset);
+        const frame = surface.group;
+        frame.updateWorldMatrix(true, false);
+        center.setFromMatrixPosition(frame.matrixWorld);
+        normalMatrix.getNormalMatrix(frame.matrixWorld);
+        vessel.angle.set(0, 1, 0).applyMatrix3(normalMatrix).normalize();
+        vessel.opening.set(0, model.rim[0], 0).applyMatrix4(frame.matrixWorld);
         surface.group.visible = state.fillL > 0;
         if (state.fillL <= 0) {
           vessel.velocity.copy(prop.body.velocity);
@@ -159,15 +158,26 @@ export function createLiquidRuntime(THREE, root, props, events) {
         const agitation = profile.slosh ? vessel.slosh.step(offset.toArray(), dt) : 0;
         const [sx, sz] = vessel.slosh.slope;
         worldNormal.set(-sx, 1, -sz).normalize();
-        normal.copy(worldNormal).applyQuaternion(inverse).applyQuaternion(surfaceInverse);
+        // A plane normal is a covector. Pull the world normal back through the
+        // vessel's full linear transform so scaling keeps the shader and cap
+        // on the same plane as the local volume calculation.
+        const matrix = frame.matrixWorld.elements;
+        normal.set(
+          worldNormal.x * matrix[0] + worldNormal.y * matrix[1] + worldNormal.z * matrix[2],
+          worldNormal.x * matrix[4] + worldNormal.y * matrix[5] + worldNormal.z * matrix[6],
+          worldNormal.x * matrix[8] + worldNormal.y * matrix[9] + worldNormal.z * matrix[10]
+        );
+        const planeScale = normal.length();
+        if (!(planeScale > 0)) continue;
+        normal.divideScalar(planeScale);
         const coefficients = normal.toArray();
         const moved = vessel.lastNormal.distanceToSquared(normal) > 1e-8;
         const section = model.section(coefficients);
         if (moved || vessel.lastVolume !== state.fillL) vessel.height = section.offsetFor(state.fillL);
         vessel.lastNormal.copy(normal);
         vessel.lastVolume = state.fillL;
-        const rim = rimOutlet(model.rim, coefficients);
-        outlet.fromArray(rim).applyQuaternion(surfaceQuaternion).applyQuaternion(rotation).add(center);
+        const rim = profile.outlet ?? rimOutlet(model.rim, coefficients);
+        outlet.fromArray(rim).applyMatrix4(frame.matrixWorld);
         const drinkable = state.drinkable ?? profile.drinkable;
         const flow = liquidFlow({ ...profile, drinkable }, state.fillL, vessel.height, coefficients, rim, {
           delta: dt, up: vessel.angle.y, mouthDistance: mouth?.distanceTo(outlet)
@@ -204,7 +214,15 @@ export function createLiquidRuntime(THREE, root, props, events) {
           }
         }
         surface.group.visible = state.fillL > 0;
-        if (state.fillL) surface.update(center, worldNormal, normal, vessel.height, agitation);
+        if (state.fillL) {
+          // Pending outflow can leave a transient volume above the lowest lip.
+          // Show that volume in the stream while the visible surface stays
+          // inside the opening. A lidded vessel retains liquid above its spout.
+          const visibleHeight = profile.pourable && !profile.outlet
+            ? Math.min(vessel.height, normal.dot(offset.fromArray(rim)) - .0001)
+            : vessel.height;
+          surface.update(center, worldNormal, normal, visibleHeight, agitation, planeScale);
+        }
       }
 
       for (let i = drops.length - 1; i >= 0; i--) {

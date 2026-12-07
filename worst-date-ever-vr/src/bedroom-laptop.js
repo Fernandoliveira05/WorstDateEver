@@ -16,6 +16,22 @@ export const LAPTOP_LID_PIVOT = [0, 0, .091];
 export const LAPTOP_LID_EDGE = [0, 0, -.094];
 // Lid center offset from the hinge pivot in the base frame at value 0 (closed).
 const LAPTOP_LID_LEVER = [0, 0, -LAPTOP_LID_PIVOT[2]];
+// A closed clamshell is caught by its magnetic latch: the lid must be pulled
+// past the detent to open, and pushing it below the catch angle re-latches it
+// with a click (the audio bus plays the `lid-close` one-shot from the joint
+// event). The gap between the two angles is the hysteresis that stops a lid
+// resting on the catch from chattering open/closed.
+export const LAPTOP_LATCH_DEG = 2;
+export const LAPTOP_UNLATCH_DEG = 5;
+const LAPTOP_LATCH_RAD = LAPTOP_LATCH_DEG * RAD;
+const LAPTOP_UNLATCH_RAD = LAPTOP_UNLATCH_DEG * RAD;
+// Below this angular speed the lid counts as "pushed shut" rather than still
+// swinging, so the catch may re-engage.
+const LAPTOP_LATCH_SPEED = .05;
+// Tangential impact of the magnetic catch snapping shut. A slow, careful close
+// still makes an audible click, and the impact resolver's resting-speed gate
+// would otherwise swallow a lid that arrives with almost no speed.
+const LAPTOP_CATCH_IMPULSE = .15;
 // Lever arm from the hinge pivot to the front edge (the grab point), in metres.
 // Radians of overshoot past the end stop at which a yank reaches full torque.
 
@@ -130,6 +146,7 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
   const limitsRad = (MechanicalJoint.limitsDeg ?? [0, 125]).map(degrees => degrees * RAD);
   const breakTorqueNm = MechanicalJoint.breakTorqueNm ?? 2.2;
   let screenCrack, lastJoint;
+  let lastDirection = 'close';
 
   // The lid is B1's reusable hinge mechanism, with a moving pivot that follows
   // the base and a gravity hold (stiction) so it stays where the player leaves
@@ -146,12 +163,22 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
     maxDriveSpeed: 6,
     holdTorque: .7
   });
+  // The lid ships closed and caught; the joint profile is a friction hinge
+  // (no knob bolt), so the catch is modelled here instead. Opening still
+  // works exactly as before: the hand drive unlatches it past the detent.
+  hinge.relatch();
 
   let driven = false;
   let driveTarget = 0;
   let driveTorque = 0;
   let tearOffLoad = 0;
   let stopSpeed = 0;
+  let moment = null;
+  // Tangential speed the lid had just before the catch arrested it. The audio
+  // bus needs an impact speed for the closing thunk; the frame that reaches the
+  // stop already carries velocity 0.
+  let approachSpeed = 0;
+  const LID_LEVER_ARM = LAPTOP_LID_PIVOT[2] + LAPTOP_LID_SIZE[2] / 2;
 
   function drive(localAnchor, target, maxForce) {
     if (hinge.detached) return;
@@ -167,9 +194,16 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
     const arm = new Vec3().copy(localAnchor).vsub(new Vec3(...LAPTOP_LID_PIVOT));
     driveTorque = Math.max(0, maxForce) * Math.hypot(arm.y, arm.z);
     driven = true;
+    // A pull past the detent releases the catch; anything less is just the
+    // closed lid resisting being nudged.
+    if (hinge.latched && driveTarget > LAPTOP_UNLATCH_RAD) {
+      hinge.unlatch();
+      moment = 'unlatch';
+    }
   }
 
   function beforeStep(dt) {
+    if (!hinge.detached && !hinge.latched && hinge.velocity < 0) approachSpeed = -hinge.velocity;
     const result = hinge.step(dt, {
       target: driven ? Math.max(limitsRad[0], driveTarget) : null,
       maxDriveTorque: driven ? driveTorque : null
@@ -179,6 +213,14 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
     tearOffLoad = result.upperStopTorque ?? 0;
     stopSpeed = result.upperStopSpeed ?? 0;
     driven = false;
+    // Pushed back through the catch: the magnet grabs the lid shut. Requiring
+    // a near-zero closing speed keeps the lid from re-latching as it starts
+    // to open from a standstill.
+    if (!hinge.detached && !hinge.latched && hinge.value <= LAPTOP_LATCH_RAD &&
+        hinge.velocity <= LAPTOP_LATCH_SPEED) {
+      hinge.relatch();
+      moment = 'latch';
+    }
   }
 
   function afterStep() {
@@ -189,16 +231,27 @@ export function connectBedroomLaptop(THREE, { world, events, props, breakables, 
       });
     }
     if (hinge.detached && lastJoint?.detached) return;
+    // The audio bus needs to know which way the lid was travelling at an end
+    // stop: the frame that reaches 0° has its velocity already arrested, so a
+    // remembered direction is what turns that frame into the closing thunk.
+    const velocity = hinge.detached ? 0 : hinge.velocity;
+    if (velocity > .02) lastDirection = 'open';
+    else if (velocity < -.02) lastDirection = 'close';
     const point = base.body.pointToWorldFrame(new Vec3(...LAPTOP_BASE_PIVOT));
-    const detail = { objectId: LAPTOP_ID, kind: 'lid', value: hinge.value, latched: false,
-      limitHit: hinge.state.limitHit && !hinge.detached, velocity: hinge.detached ? 0 : hinge.velocity,
+    const limitHit = hinge.state.limitHit && !hinge.detached;
+    const nearClosed = hinge.value <= LAPTOP_LATCH_RAD * 2 && lastDirection === 'close';
+    const detail = { objectId: LAPTOP_ID, kind: 'lid', value: hinge.value, latched: hinge.latched,
+      moment, direction: lastDirection, limitHit, velocity,
+      impulse: nearClosed ? Math.max(approachSpeed * LID_LEVER_ARM, LAPTOP_CATCH_IMPULSE) : 0,
       detached: hinge.detached, point, material: 'plastic' };
     if (!lastJoint || Math.abs(detail.value - lastJoint.value) > .002 ||
         Math.abs(detail.velocity - lastJoint.velocity) > .035 || detail.limitHit !== lastJoint.limitHit ||
-        detail.detached !== lastJoint.detached) {
+        detail.latched !== lastJoint.latched || detail.detached !== lastJoint.detached || moment) {
       events.emit('joint', detail);
-      lastJoint = detail;
+      lastJoint = { ...detail, moment: null };
     }
+    moment = null;
+    if (lastDirection === 'close' && hinge.latched) approachSpeed = 0;
   }
 
   function detachedPieces(name, parent, body, impact, offset = new THREE.Vector3(), maximum = Infinity) {

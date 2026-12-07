@@ -339,3 +339,24 @@ test('updateImpact accepts scalar and vector impulses without producing NaN', ()
   assert.equal(state.rig.state, 'ragdoll');
   assert.ok(RAGDOLL_LIMITS.ragdollImpulse > RAGDOLL_LIMITS.staggerImpulse);
 });
+
+test('ragdoll contact jitter cannot hold a body in the settling transition forever', () => {
+  const { rig } = makeRig();
+  rig.setState('ragdoll');
+  rig.stateTime = RAGDOLL_LIMITS.settleTimeout;
+  rig.smoothFastest = 2;
+  rig.byKey.get('pelvis').body.position.x += 2;
+  rig.commit(1 / 60);
+  assert.equal(rig.snapshot().downed, true);
+  assert.equal(rig.state, 'ragdoll');
+});
+
+test('a get-up that cannot reach its reference becomes downed at the recovery deadline', () => {
+  const { rig } = makeRig();
+  rig.enterState('recovery');
+  rig.stateTime = RAGDOLL_LIMITS.recoveryTimeout;
+  rig.byKey.get('pelvis').body.position.x += 2;
+  rig.commit(1 / 60);
+  assert.equal(rig.snapshot().downed, true);
+  assert.equal(rig.state, 'ragdoll');
+});

@@ -16,6 +16,7 @@
  * test suite simulates the same bodies headlessly.
  */
 
+import { authorBodyMass, makeKinematic, releaseDynamic } from '../physics-world.mjs';
 import { touchesBody } from './scene-contact.mjs';
 
 export const CHAIR_MASS = 7.5;
@@ -51,11 +52,16 @@ export function buildChairBody(CANNON, world, {
   body.sleepTimeLimit = .6;
   body.userData = {
     ...(body.userData ?? {}),
-    dynamicMass: mass,
     soundMaterial: 'wood',
     profileId: 'venue-chair-dynamic',
-    interactionId: 'chair'
+    interactionId: 'chair',
+    // A settled, seated NPC rests *through* its own chair; the ragdoll's
+    // muscle controller and the seat collider must not fight each other. The
+    // broadphase filter in npc-physical.mjs skips this pair while the actor is
+    // seated (state active/seated) and re-enables it on ragdoll/recovery.
+    seatCollider: true
   };
+  authorBodyMass(body);
   world.addBody(body);
   return body;
 }
@@ -74,19 +80,12 @@ export function createChairRig({ body, seat, object = null, seatId = 'chair', ma
     if (value === occupied) return false;
     occupied = value;
     if (occupied) {
-      body.type = CANNON.Body.KINEMATIC;
-      body.mass = 0;
+      makeKinematic(body);
       body.velocity.setZero();
       body.angularVelocity.setZero();
-      body.allowSleep = false;
     } else {
-      body.type = CANNON.Body.DYNAMIC;
-      body.mass = mass;
-      body.allowSleep = true;
+      releaseDynamic(body);
     }
-    body.updateMassProperties();
-    body.wakeUp();
-    body.aabbNeedsUpdate = true;
     return true;
   }
 

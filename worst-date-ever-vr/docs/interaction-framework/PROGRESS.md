@@ -1976,3 +1976,122 @@ desta rodada. Ele é ortogonal (mexe em `liquid-runtime`/`liquid-shader`/perfis)
 as medições acima isolam esta rodada em `7b318be`; re-medindo o código entregue
 (`a096636` + esta rodada), a noite sobe ~2 ms (10,8 avg) por causa dos anéis de
 líquido, sem relação com as mudanças de matriz/batch.
+
+## Quarto e noite — rodada 3 (skinned, corpos, programas, triângulos, fragmentos) — 2026-12-07
+
+Branch `feat/new-maps-characters`. A rodada 2 congelou matrizes e trocou a sync
+dos batches por lista suja, mas o perfil ainda apontava: ~4,7% de upload de
+textura de ossos (76 skinned), 7 corpos acordados em repouso, 47+ programas à
+noite e 655k triângulos. Esta rodada ataca esses números diretamente e deixa os
+fragmentos de quebra desenhados por lote.
+
+### O que mudou
+
+- **Roupas skinned assadas ao repousar** (`garment-bake.mjs` +
+  `bedroom-physics.js`). Cada peça de roupa (moletom, meia, camiseta, jaqueta,
+  paletó, travesseiros, lagarta) é uma malha skinned para 3/9 ossos simulados
+  pelo corpo macio. Quando o grupo dorme, a pose atual dos ossos é assada nas
+  geometrias (via `SkinnedMesh.applyBoneTransform`, a mesma matemática do shader)
+  e a malha skinned é trocada por uma estática; ao pegar/empurrar, o skinning
+  volta. Assar é barato (~1 ms por peça) e uma vez por repouso. Skinned: 76 → 3
+  (2 pedestres + avatar) e o upload de ossos (`texSubImage2D`) cai de ~2,3% para
+  ~1,2% do quadro.
+
+- **Corpos macios dormem de verdade** (`bedroom-physics.js`). O torque de
+  dobra/drape e a restrição point-to-point rígida mantinham as 6 partes de roupa
+  + o paletó em "sleepy" (velocidade ~0) sem nunca dormir. O critério de
+  "parado" passou a ser deslocamento (todas as partes dentro de uma esfera de
+  3 cm por 1,6 s), e as gavetas deslizantes (que reescrevem a velocidade a cada
+  passo) usam o mesmo dwell. Corpos acordados em repouso: 7 → 0; pegar continua
+  acordando.
+
+- **Um programa para todos os acabamentos** (`bedroom-style.js` + `main.js`).
+  O `applySurfaceTexture` assava a intensidade no fonte do shader e criava um
+  `customProgramCacheKey` por intensidade (`bedroomSurfaceFinish:0.82` etc.).
+  A intensidade virou uniforme (`wdeSurfaceStrength`) com o valor por material
+  atualizado em `onBeforeRender`, e a chave é uma só (`bedroomSurface`). Programas
+  à noite: 55 → 30; custo do `onBeforeRender` ~1,4% do quadro.
+
+- **Rua decimada mais agressivamente** (`bedroom-street-lod.mjs`). As fachadas
+  `Surface-*-Projected` resistiam à simplificação com atributos (o UV projetado
+  muda sob colapso de aresta e o simplificador não descia de ~99%). Para essas,
+  cai num `simplify` só de posição com erro maior (8 cm, invisível a 8–25 m pelo
+  vidro), que só re-indexa os vértices (normais/UVs intactos). Rua de ~202k para
+  ~130k; quarto parado de 655k para 547k triângulos.
+
+- **Fragmentos de quebra por lote** (`fragment-batching.mjs` +
+  `bedroom-physics.js`). Cada caco/vidro/tecla era uma draw call própria. As
+  malhas-fonte ficam na camada 30 e renderizam por um `BatchedMesh` por material
+  (a assinatura agrupa os materiais compartilhados); a matriz é copiada do corpo
+  só enquanto acordado, e remover/assentar esconde a instância. Uma caneca
+  quebrada passa de ~31 para 5 draw calls.
+
+- **Pedestres da rua** (`bedroom-scenery.js`): quando o exterior some da vista
+  (janela/espelho fora do enquadramento), o `mixer` dos pedestres não roda, então
+  não há trabalho de ossos para eles.
+
+### Antes → depois (mesma máquina; antes = `b0cb54b`; depois = load 2,2–2,8)
+
+Os contadores (draw calls, triângulos, programas, skinned, acordados) não
+dependem de carga; o tempo de CPU oscila com a carga da máquina (navegador
+LibreWolf do usuário, ~40% de CPU no host).
+
+| cenário | CPU avg/p95 antes | depois | draw calls | triângulos | programas | skinned | awake |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| bedroom-idle | 8,8/15,4 | 6,7/10,0 | 209 → 209 | 655k → 547k | 40 → 26 | 21 → 3 | 7 → 0 |
+| bedroom-stress | 11,6/17,1 | 12,2/20,4 | 345 → 351 | 808k → 703k | 41 → 28 | 76 → 3 | 10 → 3 |
+| night | 9,0/13,8 | 8,7/15,3 | 364 → 364 | 797k → 689k | 47–55 → 34 | 76 → 3 | 6 → 0 |
+| date-running/rafa | 3,5/5,7 | 6,0/11,1 | 124 → 124 | 296k → 296k | 15 → 15 | 6 → 6 | — |
+
+\* O `night` roda depois do stress; os contadores variam com os fragmentos e
+roupas arremessadas. A redução confiável é a de skinned (−73), acordados (−7),
+programas (−21 na noite) e triângulos (−108k no parado). O `date-running` medido
+varia com a carga (o venue não mudou nesta rodada).
+
+### Verificação visual
+
+Screenshots determinísticos (tráfego e avatar ocultos) de `bedroom-idle`,
+`night`, armário aberto com roupas arremessadas e fragmentos após quebrar uma
+caneca, comparados pixel a pixel antes/depois (`tools/shot-scenes.mjs` +
+`tools/diff-shots.mjs`):
+
+| cena | diferença média /255 | pixels >8 |
+| --- | --- | --- |
+| bedroom-idle | 0,18 | 0,30% |
+| night | 1,25 | 3,08% |
+| armário aberto | 0,28 | 0,16% |
+| fragmentos | 1,03 | 1,88% |
+
+Todas abaixo de 2/255. O `night` vem da silhueta da rua decimada (e da
+intensidade do acabamento, agora correta por material); `fragmentos` vem do lote
++ do tempo de física levemente diferente. Nenhuma silhueta sumiu; as roupas
+assadas ficam idênticas ao skinning original (armário aberto 0,28/255).
+
+### Verificação
+
+`npm test` 738/738, `npm run build`, `npm run qa:game` 8/8 (pegar/arremessar
+roupa assada e cacos caindo/colidindo continuam funcionando).
+
+### O que ainda estoura o orçamento (e por quê)
+
+- **Draw calls (209 parado, 364 noite, orçamento 200)**: os ~95 lotes de props
+  (um por material `Surface`/`Paint` único) e a rua texturizada continuam sendo
+  o grosso. Fundir exigiria atlas de textura das fachadas e cor por vértice nos
+  props, fora do escopo desta rodada. Os fragmentos já são por lote.
+- **Triângulos (547k parado, 689k noite, orçamento 500k)**: os props soltos
+  (238k batidos) e os 80k da cama/armário são o resto; a rua já foi decimada até
+  o piso do simplificador (~25k na fachada de concreto). Reduzir exigiria decimar
+  props interativos próximos.
+- **CPU (~6,7–12 ms, orçamento 2,5)**: dominada pela submissão de render
+  (draw calls × 209–364) e pelas matrizes; o ganho de skinned/upload de ossos já
+  foi colhido. O `onBeforeRender` dos acabamentos soma ~1,4%.
+- **Luzes (5 no parado, orçamento 4)**: o sol/lua pela janela é um spot com
+  sombra, fora do teto do `light-budget` (removê-lo escurece o quarto de dia).
+
+### Validar no Quest 2
+
+- Malhas assadas em estereoscopia: conferir que a costura das emendas não muda
+  entre os olhos e que pegar uma roupa em repouso restaura o skinning sem "pop".
+- BatchedMesh dos fragmentos em WebXR: ordem de profundidade dos cacos e
+  visibilidade entre os dois olhos.
+- A decimação da rua a ~30%: silhueta dos prédios e costuras das fachadas.

@@ -1,5 +1,5 @@
 import * as CANNON from 'cannon-es';
-import { createPhysicsWorld, driveHeldBody, releaseDynamic } from './physics-world.mjs';
+import { authorBodyMass, createPhysicsWorld, driveHeldBody, makeStatic, releaseDynamic, releaseProp } from './physics-world.mjs';
 import { softMaterial } from './bedroom-soft-materials.js';
 import { createSolidContact } from './bedroom-solid-contact.js';
 import { authoredGrip, objectGrip, gripSurface, twoHandPose } from './grip-pose.mjs';
@@ -10,6 +10,7 @@ import { extractFurniture } from './bedroom-furniture.js';
 import { createGarment } from './bedroom-garment.js';
 import { bakeSkinnedGeometry } from './garment-bake.mjs';
 import { createFragmentBatching } from './fragment-batching.mjs';
+import { createGarmentBatching } from './garment-batching.mjs';
 import { bedroomGripZones, leverGripZone, wardrobeHandleZone } from './bedroom-grips.mjs';
 import { createRuntimeProfiles, sceneProfileIds } from './interaction/runtime-profiles.mjs';
 import { advanceGripLoad, clampMagnitude, driveBody, guardMotion, holdDriveOptions } from './interaction/body-drive.mjs';
@@ -115,6 +116,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const props = new Map();
   const fragments = [];
   const fragmentBatches = createFragmentBatching(THREE, worldRoot);
+  const garmentBatches = createGarmentBatching(THREE, worldRoot);
   const runtime = createRuntimeProfiles(CANNON, world, options);
   for (const id of sceneProfileIds(data)) runtime.resolve(id);
   const events = createInteractionEvents();
@@ -145,6 +147,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   // re-syncs only these (see bedroom-prop-batching.mjs) instead of every one
   // of its ~1000 instances on every frame.
   const movedObjects = new Set();
+  // Set whenever a prop/part is shown or hidden at runtime (break, respawn,
+  // falling frame). The renderer's prop batches keep their own copy of every
+  // resting mesh, so they must re-sync visibility or the intact object stays
+  // drawn, frozen in the air, next to its own fragments.
+  let visibilityChanged = false;
   let accumulated = 0;
 
   function material({ friction, bounce }) {
@@ -167,7 +174,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       position: v(pose.position), quaternion: q(pose.rotation),
       linearDamping: .14, angularDamping: .25, material: profile ? runtime.materials[profile.modules.PhysicsBody.material] : material(first)
     });
-    runtime.apply(body, profile, mass, config.id ?? profile?.id);
     const shapes = profile?.modules.Container?.kind === 'support' && profile.modules.PhysicsBody.collider === 'compound'
       ? plateShapes(first) : config.shapes;
     for (const shape of shapes) {
@@ -177,6 +183,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (!profile) solid.material = material(shape);
       body.addShape(solid, v(shape.position), q(shape.rotation));
     }
+    runtime.apply(body, profile, mass, config.id ?? profile?.id);
     world.addBody(body);
     watchImpacts(body);
     return body;
@@ -305,7 +312,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
           shape.material = prop.body.material;
           prop.body.addShape(shape, v(center));
         }
-        prop.body.updateMassProperties();
+        authorBodyMass(prop.body);
       }
     }
     // The visual grasp proxy is measured from the real model geometry and
@@ -437,6 +444,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       statik.layers.mask = skinned.layers.mask;
       statik.userData.prop = skinned.userData.prop;
       skinned.parent.add(statik);
+      garmentBatches.add(statik);
       skinned.visible = false;
       skin.statics.push(statik);
     }
@@ -447,6 +455,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const skin = group.skin;
     if (!skin.baked) return;
     for (const statik of skin.statics) {
+      garmentBatches.remove(statik);
       statik.removeFromParent();
       statik.geometry.dispose();
     }
@@ -925,8 +934,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       }
     }
     if (!prop.pull) {
-      if (prop.body.type !== types.DYNAMIC) releaseDynamic(prop.body);
-      else prop.body.wakeUp();
+      releaseDynamic(prop.body, { maxLinearSpeed: 9, maxAngularSpeed: 24 });
       if (prop.profile?.modules.Container) wakeContainerContents(prop.body, world.bodies);
     }
     emitGrip('grab', held, { hands: 1 });
@@ -1066,6 +1074,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     if (prop.pull?.wardrobe) prop.pull.wardrobe.target = null;
     if (prop.pull || (laptop?.connected && prop === laptop.lid)) return true;
     const body = prop.body;
+    let launch;
     if (throwObject) {
       sampleThrow(held);
       const grab = prop.profile?.modules.GrabProfile;
@@ -1078,16 +1087,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         const inward = sample.linear.dot(contact.ni);
         if (sign * inward > 0) sample.linear.addScaledVector(-inward, contact.ni, sample.linear);
       }
-      if (sample.linear.length() > .55 || sample.angular.length() > 3) {
-        body.velocity.copy(sample.linear);
-        body.angularVelocity.copy(sample.angular);
-        emitGrip('throw', held, { velocity: sample.linear, angularVelocity: sample.angular });
-      }
-    } else if (reason === 'cancel') {
-      body.velocity.setZero();
-      body.angularVelocity.setZero();
+      if (sample.linear.length() > .55 || sample.angular.length() > 3) launch = sample;
     }
-    body.wakeUp();
+    releaseProp(body, { throwIt: Boolean(launch), velocity: launch?.linear, angularVelocity: launch?.angular,
+      preserveMotion: !throwObject && reason !== 'cancel',
+      maxLinearSpeed: 9, maxAngularSpeed: 24 });
+    if (launch) emitGrip('throw', held, { velocity: launch.linear, angularVelocity: launch.angular });
     if (reason === 'overload' || reason === 'tracking-lost' || reason === 'slip') {
       body.force.setZero();
       body.torque.setZero();
@@ -1110,6 +1115,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       world.removeBody(prop.body);
     }
     prop.active = prop.object.visible = active;
+    visibilityChanged = true;
   }
 
   function recover(prop) {
@@ -1127,12 +1133,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     body.velocity.setZero();
     body.angularVelocity.setZero();
     body.aabbNeedsUpdate = true;
-    if (prop.def.isKinematic) {
-      body.type = types.STATIC;
-      body.mass = 0;
-      body.updateMassProperties();
-    }
-    body.wakeUp();
+    if (prop.def.isKinematic) makeStatic(body);
+    else body.wakeUp();
     if (frozenSubtrees.has(prop)) { setSubtreeAutoUpdate(prop.object, true); frozenSubtrees.delete(prop); }
     setPose(prop.object, body.position, body.quaternion);
   }
@@ -1273,6 +1275,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         const piece = node(fragment.id);
         if (!piece) continue;
         piece.visible = true;
+        visibilityChanged = true;
         const offset = fragment.shapes[0].position;
         spawnDebris(piece, fragment.shapes[0].size, 'ceramic-shard', body, impact, offset);
       }
@@ -1324,7 +1327,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     // flag a no-damage window so it cannot break neighbours on the way out.
     seatFragment(body, size, outward, parentBody);
     body.userData = { ...body.userData, fragment: true, noDamage: true };
-    fragments.at(-1).life = 10;
+    // Debris settles in well under a second, so a short lifetime is enough for
+    // the scatter to read; capping it keeps the night bedroom from carrying a
+    // pile of long-dead shards (and their batched draws) into the steady state.
+    fragments.at(-1).life = 5;
   }
 
   /** Move a freshly spawned fragment out of anything solid it overlaps
@@ -1387,6 +1393,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         shard.angularVelocity.set(2 + index, 1, 3 - index);
       }
       item.pane.visible = false;
+      visibilityChanged = true;
       for (let i = 0; i < 9; i++) {
         const geometry = new THREE.BufferGeometry().setFromPoints([
           new THREE.Vector3(-.018, -.011, 0), new THREE.Vector3(.026, -.008, 0),
@@ -1452,6 +1459,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     prop.active = false;
     object.visible = false;
+    visibilityChanged = true;
     world.removeBody(body);
     // The standalone keyboard is not a registered breakable, so route its
     // break sound through the material resolver (plastic) here.
@@ -2000,6 +2008,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         world.removeBody(part.body);
         fragmentBatches.remove(part.object);
         part.object.removeFromParent();
+        visibilityChanged = true;
         fragments.splice(i, 1);
       }
     }
@@ -2165,5 +2174,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
   });
 
-  return { world, events, physicalHands, catchTarget, props, trays, fragments, hand, movedObjects, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms };
+  const consumeVisibilityChange = () => { const changed = visibilityChanged; visibilityChanged = false; return changed; };
+  return { consumeVisibilityChange, world, events, physicalHands, catchTarget, props, trays, fragments, hand, movedObjects, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms, garmentBatches };
 }

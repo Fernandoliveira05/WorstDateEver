@@ -1,3 +1,4 @@
+import { HAND_JOINTS } from './hand-pose.mjs';
 import { Box, Vec3 } from 'cannon-es';
 import { clearPhalanx, closePhalanx, contactSurface, fitThumb, oppositionDirection, segmentClearance, thumbContact } from './interaction/finger-contact.mjs';
 import { conformJoint, flexionAngle, gripSurface, palmSign, gripCurls, phoneFingerTarget, phoneFingerDirection, phoneRailPose, fitOpposingThumb, wrapBarFinger } from './grip-pose.mjs';
@@ -133,13 +134,7 @@ function closeWristCut(THREE, source, geometry, triangles, wrist) {
 }
 
 export function createAvatarHand(THREE, model, named, side, wrist) {
-  if (!wrist) return null;
-  const index = named('Index2', side), little = named('Pinky2', side);
-  if (!index || !little) return null;
-  const getPosition = bone => bone.getWorldPosition(new THREE.Vector3());
-  const rest = handBasis(THREE, getPosition(wrist), getPosition(index), getPosition(little));
-  if (!rest) return null;
-  const offset = rest.clone().invert().multiply(wrist.getWorldQuaternion(new THREE.Quaternion()));
+  if (!wrist || !named('Index2', side) || !named('Pinky2', side)) return null;
   const sourceMeshes = [];
   model.traverse(mesh => { if (mesh.isSkinnedMesh) sourceMeshes.push(mesh); });
   const meshes = [];
@@ -176,6 +171,47 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
     source.parent.add(mesh);
     meshes.push(mesh);
   }
+  return poseHand(THREE, meshes, named, side, wrist);
+}
+
+export function createStandaloneHand(THREE, model, side) {
+  const joint = HAND_JOINTS.map(name => model.getObjectByName(name));
+  const wrist = joint[0];
+  const meshes = [];
+  model.traverse(mesh => {
+    if (!mesh.isSkinnedMesh) return;
+    mesh.name = 'First-person hand ' + side;
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    meshes.push(mesh);
+  });
+  if (joint.some(bone => !bone) || !meshes.length) throw new Error('Incomplete hand rig: ' + side);
+
+  // The WebXR asset uses sibling joints for direct tracking. Preserve each
+  // joint's bind transform while building chains for procedural flexion.
+  const named = new Map();
+  wrist.name = 'Wrist' + side;
+  for (const [digit, indices] of digits) {
+    let parent = wrist;
+    for (const [i, index] of indices.entries()) {
+      const bone = joint[index];
+      parent.attach(bone);
+      const tip = i === indices.length - 1;
+      bone.name = digit + (tip ? i : i + 1) + side + (tip ? '_end' : '');
+      named.set(digit + (i + 1), bone);
+      parent = bone;
+    }
+  }
+  return poseHand(THREE, meshes, name => named.get(name), side, wrist);
+}
+
+function poseHand(THREE, meshes, named, side, wrist) {
+  const index = named('Index2', side), little = named('Pinky2', side);
+  if (!index || !little) return null;
+  const getPosition = bone => bone.getWorldPosition(new THREE.Vector3());
+  const rest = handBasis(THREE, getPosition(wrist), getPosition(index), getPosition(little));
+  if (!rest) return null;
+  const offset = rest.clone().invert().multiply(wrist.getWorldQuaternion(new THREE.Quaternion()));
   const fingers = digits.flatMap(([name, joints], finger) => joints.slice(0, -1).flatMap((joint, i) => {
     const bone = named(name + (i + 1), side);
     // glTF end markers are ordinary Object3Ds when they carry no skin weights.
@@ -219,6 +255,7 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
   // The thumb bends from that diagonal toward the palm and the other digits.
   const thumbExtension = new THREE.Vector3(.72, -.22 * palmSign(side), -.76).normalize();
   const thumbOpposition = new THREE.Vector3(-.25, palmSign(side), -.38);
+  const thumbLiftAxis = new THREE.Vector3(-palmSign(side), 0, 0);
   const thumbFlexionAxis = new THREE.Vector3().crossVectors(thumbExtension, thumbOpposition).normalize();
   const thumbDirection = new THREE.Vector3();
   let solvedGrip, contactLift = 0;
@@ -248,9 +285,14 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
       shapeOffsets: [contactGrip.center],
       shapeOrientations: [new THREE.Quaternion()]
     } : heldBody;
-    const surface = contactSurface(THREE, [gripBody, ...contactGrip.obstacles]);
+    const meshSurface = heldBody.venueGripSurface;
+    const localPoint = new THREE.Vector3();
+    const inverseShape = shapePose.clone().invert();
+    const surface = meshSurface
+      ? point => meshSurface.signedDistance(localPoint.copy(point).sub(heldBody.position).applyQuaternion(inverseShape))
+      : contactSurface(THREE, [gripBody, ...(contactGrip.obstacles ?? [])]);
     const fingerDirection = contactGrip.fingerDirection?.clone().applyQuaternion(shapePose);
-    const featureSurface = fingerDirection && contactSurface(THREE, [gripBody], center);
+    const featureSurface = fingerDirection && (meshSurface ? surface : contactSurface(THREE, [gripBody], center));
     const clearance = segmentClearance(THREE, surface);
     const result = new THREE.Vector3(), mean = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
@@ -322,7 +364,7 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
         (indexBase ? THREE.MathUtils.clamp(getPosition(indexBase.bone).sub(center).dot(axis), -.05, .05) : 0);
       const thumbCenter = contactGrip.thumbCenter?.clone().applyQuaternion(shapePose).add(heldBody.position) ?? center;
       const thumbAxis = contactGrip.thumbAxis?.clone().applyQuaternion(shapePose) ?? axis;
-      const feature = contactSurface(THREE, [gripBody], thumbCenter);
+      const feature = meshSurface ? surface : contactSurface(THREE, [gripBody], thumbCenter);
       const segments = thumb.map(({ bone, next }) => getPosition(next).sub(getPosition(bone)));
       let directions = contactGrip.thumbSearch && fitOpposingThumb(THREE, thumbRoot, segments,
         thumbCenter, thumbAxis, opposite, station, feature, surface, clearance, contactGrip.thumbRadius ?? .008);
@@ -333,12 +375,43 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
       for (const { bone, next, i } of thumb)
         turn(bone, getPosition(next).sub(getPosition(bone)), directions[i]);
     }
+    if (meshSurface) {
+      // The first pass closes along each digit's natural curl. On a tapered
+      // or curved visual that arc can finish beside the surface. Give the
+      // distal pad a reachable target and keep the result only if its whole
+      // chain clears the mesh.
+      const pad = new THREE.Vector3();
+      const fingerChains = [thumb, ...railSegments];
+      const pinch = ['precision', 'pinch', 'rim'].includes(pose.preset);
+      for (const chain of pinch ? fingerChains.slice(0, 2) : fingerChains) {
+        if (chain.length !== 3) continue;
+        const tip = getPosition(chain[2].next);
+        const gap = meshSurface.signedDistance(
+          localPoint.copy(tip).sub(heldBody.position).applyQuaternion(inverseShape), pad);
+        if (gap >= -.005 && gap <= .015) continue;
+        pad.applyQuaternion(shapePose).add(heldBody.position);
+        const root = getPosition(chain[0].bone);
+        const segments = chain.map(({ bone, next }) => getPosition(next).sub(getPosition(bone)));
+        const directions = fitThumb(THREE, root, segments, pad, clearance, .007);
+        const joint = root.clone();
+        let clear = true;
+        for (const direction of directions) {
+          if (clearance(joint, direction) < .006) clear = false;
+          joint.add(direction);
+        }
+        const fittedGap = surface(joint);
+        if (!clear || fittedGap < -.005 || Math.abs(fittedGap) >= Math.abs(gap)) continue;
+        for (const [index, { bone, next }] of chain.entries())
+          turn(bone, getPosition(next).sub(getPosition(bone)), directions[index]);
+      }
+    }
     for (const [i, { bone }] of fingers.entries()) contactRotations[i].copy(bone.quaternion);
   }
 
   function update(pose, visible) {
+    reset();
     for (const mesh of meshes) mesh.visible = Boolean(pose && visible);
-    if (!pose) { reset(); trackedBasis = null; return; }
+    if (!pose) { trackedBasis = null; solvedGrip = null; return; }
     for (const { bone, position, rotation } of saved) {
       position.copy(bone.position);
       rotation.copy(bone.quaternion);
@@ -439,6 +512,7 @@ export function createAvatarHand(THREE, model, named, side, wrist) {
         if (mapped && finger === 0) {
           const flexion = pose.fingerCurls[0] + .2 * (1 - (pose.thumbRaise ?? 0));
           thumbDirection.copy(thumbExtension).applyAxisAngle(thumbFlexionAxis, THUMB_FLEX[i] * flexion)
+            .applyAxisAngle(thumbLiftAxis, .18 * (pose.thumbRaise ?? 0))
             .applyQuaternion(basis);
           rotation.premultiply(mappedRotation.setFromUnitVectors(along, thumbDirection));
         } else {

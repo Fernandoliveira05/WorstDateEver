@@ -1,4 +1,4 @@
-import { materialSignature } from './bedroom-prop-batching.mjs';
+import { materialSignature, attributeKey } from './bedroom-prop-batching.mjs';
 
 /**
  * Batched rendering for the breakable debris fragments.
@@ -40,9 +40,10 @@ export function createFragmentBatching(THREE, root) {
     batch.matrixAutoUpdate = false;
     batch.updateMatrix();
     batch.layers.enable(0);
-    batch.layers.enable(27);
     batch.receiveShadow = true;
-    batch.castShadow = true;
+    // Debris never casts a shadow (it is tiny and off the mirror layer): keep it
+    // out of both the shadow pass and the mirror's reduced reflection set.
+    batch.castShadow = false;
     root.add(batch);
     entry = { batch, byMesh: new Map() };
     batches.set(signature, entry);
@@ -56,7 +57,12 @@ export function createFragmentBatching(THREE, root) {
       if (!mesh.isMesh || records.has(mesh)) return;
       const signature = materialSignature(mesh.material);
       if (signature === null) return;
-      const entry = batchFor(signature, mesh.material);
+      // Key by geometry layout as well as material: the material-merge pass
+      // bakes flat colours into a `color` attribute on *shared* geometries,
+      // so two fragments with the same material signature can still carry
+      // different attribute sets. BatchedMesh refuses to mix them, so give
+      // each layout its own batch (mirrors `createPropBatches`).
+      const entry = batchFor(`${signature}|${attributeKey(mesh.geometry)}`, mesh.material);
       const geometryId = entry.batch.addGeometry(mesh.geometry);
       const instanceId = entry.batch.addInstance(geometryId);
       matrix.multiplyMatrices(inverseRoot, mesh.matrixWorld);
@@ -64,7 +70,11 @@ export function createFragmentBatching(THREE, root) {
       entry.batch.setVisibleAt(instanceId, true);
       entry.byMesh.set(mesh, instanceId);
       records.set(mesh, { entry, instanceId });
+      entry.batch.visible = true;
       mesh.layers.set(FRAGMENT_LAYER);
+      // The bedroom prop batches skip meshes owned here, so a fracture piece
+      // that used to be a resting part of its prop is never drawn twice.
+      mesh.userData.fragmentBatched = true;
     });
   }
 
@@ -90,6 +100,10 @@ export function createFragmentBatching(THREE, root) {
       record.entry.batch.setVisibleAt(record.instanceId, false);
       records.delete(mesh);
       record.entry.byMesh.delete(mesh);
+      mesh.userData.fragmentBatched = false;
+      // An emptied batch is one more draw call for zero triangles; hide it so
+      // the renderer skips it until a new fragment reuses the material.
+      if (record.entry.byMesh.size === 0) record.entry.batch.visible = false;
     });
   }
 

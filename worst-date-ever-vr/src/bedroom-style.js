@@ -18,6 +18,7 @@ function bedroomTextures(root) {
 export function applySurfaceTexture(material, texture, strength) {
   if (!texture) return;
   material.map = texture;
+  material.wdeSurfaceStrength = strength;
   // Every surface finish shares one program (main.js uses the same key and
   // shader body). The per-material strength lives in a uniform updated from
   // `onBeforeRender`, so the program cache key no longer forks per finish.
@@ -53,6 +54,7 @@ export function styleBedroom(THREE, root, data, node) {
       material.roughness = roughness;
       material.onBeforeCompile = original.onBeforeCompile;
       material.customProgramCacheKey = original.customProgramCacheKey;
+      material.wdeSurfaceStrength = original.wdeSurfaceStrength;
       const strength = { wood: .82, weave: .77, wall: .57, painted: .34, floor: 1 };
       const map = original.map ?? surfaces[terrain === 'wall' || terrain === 'painted' ? 'powdercoat' : terrain];
       if (terrain) applySurfaceTexture(material, map, strength[terrain]);

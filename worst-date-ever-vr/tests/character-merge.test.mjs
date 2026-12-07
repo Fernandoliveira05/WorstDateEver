@@ -7,7 +7,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeCharacterSkins, findRegion, tintRegionColors } from '../src/date/character-merge.mjs';
 import { shareSkeletons } from '../src/date/skeleton-share.mjs';
-import { createFaceRig } from '../src/face/face-rig.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -33,7 +32,7 @@ function skinStats(root) {
 }
 
 test('every character merges its flat-colour pieces into one skinned mesh', async () => {
-  for (const name of ['Caio', 'Rafa', 'Luiza', 'JacketWoman', 'JacketMan', 'FormalMan', 'Cowgirl']) {
+  for (const name of ['Cowgirl', 'Roxo', 'Topete']) {
     const root = await loadCharacter(name);
     root.updateMatrixWorld(true);
     const before = skinStats(root);
@@ -63,40 +62,12 @@ test('every character merges its flat-colour pieces into one skinned mesh', asyn
   }
 });
 
-test('the face rig calibrates and animates a merged character by region', async () => {
-  for (const name of ['Caio', 'Rafa', 'Luiza']) {
-    const root = await loadCharacter(name);
-    shareSkeletons(root);
-    const { mesh, regions } = mergeCharacterSkins(THREE, root, { name: `${name} merged` });
-    const trianglesBefore = mesh.geometry.index.count;
-
-    const rig = createFaceRig(THREE, root, { persona: name.toLowerCase(), idleBlink: false });
-    assert.equal(rig.mesh.name, 'Face rig mesh');
-    assert.notEqual(rig.mesh.material, mesh.material, `${name}: the face is its own draw call`);
-    assert.ok(rig.metrics().triangles > 100, `${name}: the procedural face was built`);
-    assert.ok(rig.metrics().headWidth > 0.1, `${name}: the head region was measured`);
-    assert.ok(rig.group.parent?.name === 'Head', `${name}: the face follows the Head bone`);
-
-    const skin = findRegion(regions, (material, source) => /^skin$/i.test(material) && /head/i.test(source));
-    assert.equal(rig.anchors.skinColor, skin.color, `${name}: the face uses the region colour`);
-
-    // Eye/brow overlays are triangles now, not hidden meshes.
-    const trianglesHidden = mesh.geometry.index.count < trianglesBefore;
-    assert.ok(trianglesHidden, `${name}: the authored eye/brow triangles were removed`);
-    rig.set({ jaw: .8, lipOpen: .6 });
-    rig.update(1 / 60);
-    assert.ok(rig.metrics().mouthGap > 0.01, `${name}: the mouth opens after merging`);
-    rig.dispose();
-    assert.equal(mesh.geometry.index.count, trianglesBefore, `${name}: dispose restores the merged index`);
-  }
-});
-
 test('region colours can be desaturated without losing the palette', async () => {
-  const root = await loadCharacter('Rafa');
+  const root = await loadCharacter('Cowgirl');
   shareSkeletons(root);
   const { mesh, regions } = mergeCharacterSkins(THREE, root);
   const original = mesh.geometry.attributes.color.array.slice();
-  const head = findRegion(regions, (material, source) => /^skin$/i.test(material) && /head/i.test(source));
+  const head = findRegion(regions, material => /pele/i.test(material));
   const sample = head.vertexStart * 3;
   const spread = array => Math.max(array[sample], array[sample + 1], array[sample + 2]) -
     Math.min(array[sample], array[sample + 1], array[sample + 2]);

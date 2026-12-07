@@ -72,10 +72,12 @@ export function materialSignature(material) {
   return parts.join('|');
 }
 
-const attributeKey = geometry => {
+export const attributeKey = geometry => {
   const names = Object.keys(geometry.attributes).sort();
-  return names.map(name => `${name}:${geometry.attributes[name].itemSize}`).join(',') +
-    (geometry.index ? '|indexed' : '|raw');
+  return names.map(name => {
+    const attribute = geometry.attributes[name];
+    return `${name}:${attribute.itemSize}:${attribute.normalized ? 1 : 0}`;
+  }).join(',') + (geometry.index ? '|indexed' : '|raw');
 };
 
 const verticesOf = geometry => {
@@ -266,6 +268,8 @@ export function createPropBatches(THREE, root, {
   for (const batch of batches) root.add(batch);
 
   function isVisible(mesh) {
+    // A fracture piece handed to the fragment batches is drawn there.
+    if (mesh.userData.fragmentBatched) return false;
     return visibleUnder(mesh, root);
   }
 
@@ -371,6 +375,11 @@ export function createPropBatches(THREE, root, {
     update,
     syncObjects,
     syncVisibility,
+    /** Whether `mesh` is currently drawn through a batch instance (QA). */
+    isDrawn: mesh => records.some(record => record.mesh === mesh && record.batched
+      && record.batch.getVisibleAt(record.instanceId)),
+    /** Whether `mesh` has a batch instance at all (QA). */
+    isBatched: mesh => records.some(record => record.mesh === mesh && record.batched),
     dispose,
     meshList: batches
   };
