@@ -54,7 +54,12 @@ export function buildChairBody(CANNON, world, {
     dynamicMass: mass,
     soundMaterial: 'wood',
     profileId: 'venue-chair-dynamic',
-    interactionId: 'chair'
+    interactionId: 'chair',
+    // A settled, seated NPC rests *through* its own chair; the ragdoll's
+    // muscle controller and the seat collider must not fight each other. The
+    // broadphase filter in npc-physical.mjs skips this pair while the actor is
+    // seated (state active/seated) and re-enables it on ragdoll/recovery.
+    seatCollider: true
   };
   world.addBody(body);
   return body;

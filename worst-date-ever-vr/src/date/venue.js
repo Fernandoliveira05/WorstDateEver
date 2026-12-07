@@ -521,7 +521,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       position: new CANNON.Vec3(x, padTop - .025, z),
       shape: new CANNON.Box(new CANNON.Vec3(.245, .025, .235))
     });
-    pad.userData = { soundMaterial: 'wood', sceneProfileId: 'venue-chair' };
+    pad.userData = { soundMaterial: 'wood', sceneProfileId: 'venue-chair', seatCollider: true };
     world.addBody(pad);
     const backX = x - Math.sin(yaw) * .215;
     const backZ = z - Math.cos(yaw) * .215;
@@ -530,7 +530,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       position: new CANNON.Vec3(backX, .76, backZ),
       shape: new CANNON.Box(new CANNON.Vec3(.245, .195, .040))
     });
-    back.userData = { soundMaterial: 'wood', sceneProfileId: 'venue-chair' };
+    back.userData = { soundMaterial: 'wood', sceneProfileId: 'venue-chair', seatCollider: true };
     world.addBody(back);
   }
 

@@ -92,6 +92,21 @@ export function createNpcPhysicalSystem(THREE, {
       if (rigA && rigA === rigB && (rigA.state === 'active' || rigA.state === 'seated')) {
         return false;
       }
+      // A seated actor rests *through* its own chair: the muscle controller
+      // pulls the thigh/pelvis bodies to the seated reference (which sits just
+      // inside the seat pad) while the pad's collider pushes them back out, a
+      // fight that jitters the body and used to trip the ragdoll instability
+      // threshold on the sit transition. Skip the pair while the actor is
+      // seated and settled; collision resumes as soon as it ragdolls (a slap
+      // or a thrown prop), so a knocked-over body still lands on the chair.
+      const rig = rigA ?? rigB;
+      const seat = rigA ? b.userData : a.userData;
+      if (rig && seat?.seatCollider && rig.seated &&
+        (rig.state === 'active' || rig.state === 'seated')) {
+        // A live thrown chair is still a weapon: only a resting/occupied seat
+        // is ignored, never a released prop flying at the NPC.
+        if (!seat.prop || seat.prop.releasedAt == null) return false;
+      }
       return original(a, b);
     };
     world.userData.ragdollSelfFilter = true;
