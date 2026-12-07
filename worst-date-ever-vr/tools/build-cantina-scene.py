@@ -35,6 +35,7 @@ from pathlib import Path
 
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "public" / "assets" / "cantina"
@@ -582,8 +583,52 @@ def fix_rack_bottles():
     print("[cantina] rack cells", len(cells), "bottles seated", count)
 
 
+def fit_room_dressing():
+    ceiling = bpy.data.objects["Teto_e_Vigas"]
+    roof = BVHTree.FromPolygons(
+        [ceiling.matrix_world @ vertex.co for vertex in ceiling.data.vertices],
+        [list(face.vertices) for face in ceiling.data.polygons])
+    # Keep the lower end and fixture at the authored height. Fit each cable
+    # or downrod to the first ceiling surface above it, including beams.
+    for obj in bpy.data.objects:
+        if not (obj.name.startswith("Luminaria_Mesa_") or
+                obj.name.startswith("Ventilador_") and obj.name.endswith("_Haste")):
+            continue
+        apply_world(obj)
+        low, high = world_bbox(obj)
+        top = [v.co for v in obj.data.vertices if v.co.z >= high[2] - .001]
+        mount = sum(top, Vector()) / len(top)
+        mount.z = low[2]
+        hit, _, _, _ = roof.ray_cast(mount, Vector((0, 0, 1)))
+        if hit is not None:
+            # Preserve the lampshade and stretch only the drop above it.
+            fixed_top = low[2] if obj.name.endswith("_Haste") else high[2] - .55
+            scale = (hit.z - fixed_top) / (high[2] - fixed_top)
+            for vertex in obj.data.vertices:
+                if vertex.co.z > fixed_top:
+                    vertex.co.z = fixed_top + scale * (vertex.co.z - fixed_top)
+
+    room_min = [world_bbox(bpy.data.objects[name])[1][axis]
+                for axis, name in enumerate(("Parede_Oeste", "Parede_Sul"))]
+    room_max = [world_bbox(bpy.data.objects[name])[0][axis]
+                for axis, name in enumerate(("Parede_Leste", "Parede_Norte"))]
+    # Move floor planters as a whole so leaves stay inside the room.
+    for obj in bpy.data.objects:
+        if not obj.name.startswith("Planta_") or not is_static_source(obj):
+            continue
+        low, high = world_bbox(obj)
+        if abs(low[2]) > .005:
+            continue
+        matrix = obj.matrix_world.copy()
+        for axis in range(2):
+            matrix.translation[axis] += max(0, room_min[axis] - low[axis]) - max(0, high[axis] - room_max[axis])
+        obj.matrix_world = matrix
+    bpy.context.view_layer.update()
+
+
 def build_static():
     fix_rack_bottles()
+    fit_room_dressing()
     flat = new_material("Cantina flat", roughness=.85, vertex_color=True)
     metal = new_material("Cantina metal", roughness=.36, metallic=.78, vertex_color=True)
     glass = new_material("Cantina glass", color=(0.72, 0.82, 0.83, 1), roughness=.09,
@@ -597,6 +642,7 @@ def build_static():
     buckets = {}
     textures = {}
 
+    fan_hubs = {}
     for obj in list(bpy.data.objects):
         if not is_static_source(obj):
             continue
@@ -607,6 +653,8 @@ def build_static():
             continue
         is_curtain = obj.name.startswith("Cortina_")
         is_fan = obj.name.startswith("Ventilador_") and obj.name.endswith("_Pas")
+        if is_fan:
+            fan_hubs[obj.name] = obj.matrix_world.translation.copy()
         apply_world(obj)
         if is_curtain or is_fan:
             buckets.setdefault("curtain" if is_curtain else "fan:" + obj.name, []).append(obj)
@@ -637,6 +685,10 @@ def build_static():
         for obj in buckets.pop(key):
             baked = bake_special(obj, fan, 1.0)
             baked.name = "CantinaFan_" + obj.name.replace("Ventilador_", "").replace("_Pas", "")
+            # Keep the authored pivot independent of mesh quantization, which
+            # is free to change the rotor node's origin and scale.
+            hub = fan_hubs[obj.name]
+            baked["rotationHub"] = [hub.x, hub.z, -hub.y]
             fan_objects.append(baked)
     for obj in buckets.pop("curtain", []):
         pass
@@ -899,6 +951,7 @@ def export_glb(path, objects, name):
         export_tangents=False,
         export_unused_images=False,
         export_unused_textures=False,
+        export_extras=True,
     )
     size = os.path.getsize(path)
     print(f"EXPORT {name}: {path} {size} bytes")
