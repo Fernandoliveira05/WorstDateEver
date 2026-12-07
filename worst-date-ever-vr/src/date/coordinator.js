@@ -12,10 +12,10 @@ import { UI_LAYER } from '../ui-layout.mjs';
 const draftKey = 'worst-date-ever-first-date-progress-v1';
 
 export function createDateCoordinator(THREE, io) {
-  const fade = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({
-    color: 0x160f1a, depthTest: false, depthWrite: false, transparent: true, opacity: 0, toneMapped: false
+  const fade = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({
+    color: 0x160f1a, depthTest: false, depthWrite: false, transparent: true, opacity: 0, toneMapped: false, fog: false
   }));
-  fade.position.z = -.19;
+  fade.position.z = -.55;
   fade.renderOrder = UI_LAYER.transition;
   fade.visible = false;
   fade.frustumCulled = false;

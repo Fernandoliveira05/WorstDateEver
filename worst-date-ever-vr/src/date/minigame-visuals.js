@@ -17,8 +17,8 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
   balance.position.set(.50, -.27, -1.02);
   balance.scale.setScalar(.85);
   const palette = [0xf472b6, 0xb995ff];
-  const mat = (color, opacity = 1, emissive = color, intensity = .7) => new THREE.MeshBasicMaterial({
-    color, transparent: opacity < 1, opacity, depthWrite: false, depthTest: false,
+  const mat = (color, opacity = 1) => new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity, depthWrite: false, depthTest: false, fog: false,
     toneMapped: false, side: THREE.DoubleSide, blending: opacity < .7 ? THREE.AdditiveBlending : THREE.NormalBlending
   });
   const material = { pink: mat(palette[0], .8), violet: mat(palette[1], .8),
@@ -165,6 +165,16 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
     mesh.renderOrder = UI_LAYER.worldEffect + 14;
     root.add(mesh);
     return { mesh, velocity: new THREE.Vector3(), life: 0 };
+  });
+  // Juggle markers and particles live inside the environment. Dance and
+  // balance are camera-mounted controls and stay readable over the room.
+  root.traverse(object => {
+    if (!object.material) return;
+    object.material.depthTest = true;
+    if (!object.renderOrder) object.renderOrder = UI_LAYER.worldEffect;
+  });
+  for (const host of [dance, balance]) host.traverse(object => {
+    if (object.material && !object.renderOrder) object.renderOrder = UI_LAYER.worldEffect;
   });
   const cameraPosition = new THREE.Vector3(), cameraForward = new THREE.Vector3();
   const unitZ = new THREE.Vector3(0, 0, 1), worldUp = new THREE.Vector3(0, 1, 0);
@@ -314,13 +324,14 @@ export function createMinigameVisuals(THREE, { parent, camera, fruits, date, aud
     stop();
     camera.remove(dance, balance);
     root.removeFromParent();
-    for (const host of [root, balance]) host.traverse(object => {
-      object.geometry?.dispose();
-      if (object.material) for (const item of Array.isArray(object.material) ? object.material : [object.material])
-        if (![...Object.values(material), arcMaterial].includes(item)) item.dispose();
+    const geometries = new Set();
+    const materials = new Set([...Object.values(material), arcMaterial]);
+    for (const host of [root, dance, balance]) host.traverse(object => {
+      if (object.geometry) geometries.add(object.geometry);
+      if (object.material) materials.add(object.material);
     });
-    for (const item of Object.values(material)) item.dispose();
-    arcMaterial.dispose();
+    for (const geometry of geometries) geometry.dispose();
+    for (const item of materials) item.dispose();
   }
   stop();
   return { start, stop, update, dispose, feedback: () => lastFeedback };

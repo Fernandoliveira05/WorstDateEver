@@ -1,4 +1,4 @@
-import { MENU_UI, UI_LAYER, createPanelFollow } from './ui-layout.mjs';
+import { MENU_UI, UI_LAYER, applyUiLayer, createPanelFollow } from './ui-layout.mjs';
 
 const cream = '#f7efdf';
 const dark = '#271836';
@@ -62,7 +62,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
   const follow = createPanelFollow(THREE, { distance });
   const gazeDirection = new THREE.Vector3();
   let gazeMode = false, untracked = 0, dwell = 0, gazeIndex = -1;
-  const width = .69;
+  const width = MENU_UI.width;
   let view = 'main', selected = -1, hovered = -1, keyboard = false;
   let rows = [];
   let preferences = { windowTime: 0, reducedIntensity: false };
@@ -70,8 +70,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
   function surface(w, h, texture, order) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
-    mesh.renderOrder = UI_LAYER.modal + order;
-    return mesh;
+    return applyUiLayer(mesh, UI_LAYER.menu + order);
   }
 
   function labelSurface(w, h, px, py, order) {
@@ -105,7 +104,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
     texture.needsUpdate = true;
   }
 
-  const placeholder = labelSurface(width, .14, 640, 128, 102);
+  const placeholder = labelSurface(width, .14, 640, 128, 2);
   label(placeholder, 'Worst Date Ever', dark, cream, false);
   logo.add(placeholder.mesh);
   artwork.then(({ logo: canvas }) => {
@@ -113,7 +112,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
     texture.colorSpace = THREE.SRGBColorSpace;
     const scale = width / canvas.width;
     const height = canvas.height * scale;
-    const front = surface(width, height, texture, 102);
+    const front = surface(width, height, texture, 2);
     const points = logoOutline(canvas).filter((_, i) => i % 3 === 0);
     if (points.length >= 3) {
       const shape = new THREE.Shape(points.map(([x, y]) =>
@@ -121,7 +120,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
       const sides = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: .06, bevelEnabled: false }),
         new THREE.MeshBasicMaterial({ color: '#512f4d', toneMapped: false, depthTest: false, depthWrite: false }));
       sides.position.z = -.062;
-      sides.renderOrder = UI_LAYER.modal + 1;
+      applyUiLayer(sides, UI_LAYER.menu + 1);
       logo.add(sides);
     }
     placeholder.mesh.removeFromParent();
@@ -131,25 +130,25 @@ export function createGameMenu(THREE, scene, artwork, options) {
     logo.add(front);
   }).catch(console.warn);
 
-  const heading = labelSurface(.38, .063, 510, 84, 103);
+  const heading = labelSurface(.38, .063, 510, 84, 3);
   heading.mesh.position.y = -.085;
   group.add(heading.mesh);
   const buttons = Array.from({ length: 3 }, (_, index) => {
-    const layer = labelSurface(.39, .075, 520, 100, 103);
+    const layer = labelSurface(.39, .075, 520, 100, 3);
     layer.mesh.position.set(0, -.116 - .083 * index, .018);
     layer.mesh.userData.menuIndex = index;
     group.add(layer.mesh);
     return layer;
   });
 
-  const gazeHint = labelSurface(.59, .048, 676, 58, 103);
-  gazeHint.mesh.position.set(0, -.391, .025);
+  const gazeHint = labelSurface(.59, .059, 586, 58, 3);
+  gazeHint.mesh.position.set(0, -.418, .025);
   gazeHint.mesh.visible = false;
   label(gazeHint, 'Olhe para uma opção e mantenha o olhar', dark, cream, false);
   group.add(gazeHint.mesh);
   const reticle = new THREE.Mesh(new THREE.RingGeometry(.004, .007, 24),
     new THREE.MeshBasicMaterial({ color: cream, transparent: true, depthTest: false, depthWrite: false }));
-  reticle.renderOrder = UI_LAYER.modal + 6;
+  applyUiLayer(reticle, UI_LAYER.menu + 6);
   reticle.visible = false;
   group.add(reticle);
 
@@ -188,11 +187,11 @@ export function createGameMenu(THREE, scene, artwork, options) {
     gazeHint.mesh.visible = reticle.visible = gazeMode = false;
     dwell = untracked = 0;
     gazeIndex = -1;
-    follow.reset();
   }
 
   function close() {
     resetGaze();
+    follow.reset();
     group.visible = false;
     document.body.classList.remove('menu-open');
     status.textContent = '';
@@ -211,11 +210,17 @@ export function createGameMenu(THREE, scene, artwork, options) {
     status.textContent = rows.map(row => row[0]).join(', ');
   }
 
-  function followMenu(camera, immersive) {
+  function followMenu(camera, immersive, dt = 0) {
     if (!group.visible || !camera) return;
     camera.getWorldPosition(viewPosition);
     camera.getWorldQuaternion(viewRotation);
-    follow.update(group, viewPosition, viewRotation);
+    if (immersive) {
+      follow.update(group, viewPosition, viewRotation, dt);
+    } else {
+      follow.reset();
+      group.quaternion.copy(viewRotation);
+      group.position.copy(viewPosition).add(offset.set(0, 0, -distance).applyQuaternion(viewRotation));
+    }
     const aspect = scene.camera?.aspect ?? 1;
     group.scale.setScalar(immersive ? 1 : Math.min(1.43, aspect * 2.3));
     group.updateMatrixWorld(true);
@@ -245,7 +250,6 @@ export function createGameMenu(THREE, scene, artwork, options) {
     if ((untracked += delta) < .45) return null;
     camera.getWorldPosition(viewPosition);
     if (!gazeMode) {
-      follow.snap(viewPosition, camera.getWorldQuaternion(viewRotation));
       gazeMode = gazeHint.mesh.visible = reticle.visible = true;
     }
     camera.getWorldDirection(gazeDirection);
