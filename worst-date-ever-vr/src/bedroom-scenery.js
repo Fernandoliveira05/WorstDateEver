@@ -441,7 +441,12 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
         light.color.set(night ? '#b1c4ff' : day ? '#ffefcc' : '#ffd499');
         light.intensity = night ? 2.5 : day ? 12 : 23.8;
       }
-      if (def.name === 'Preenchimento do quarto') light.intensity = night ? .28 : .66;
+      if (def.name === 'Preenchimento do quarto') {
+        // A-Frame's injected daylight directional is muted in the bedroom (see
+        // setDefaultFill), so the authored room fill carries its diffuse to
+        // keep the day from visibly darkening.
+        light.intensity = night ? .28 : 2.3;
+      }
     }
     for (const cloud of clouds) for (const mesh of cloud.meshes)
       mesh.material.color.set(night ? '#343e60' : day ? '#f0eee2' : '#edd0b2');

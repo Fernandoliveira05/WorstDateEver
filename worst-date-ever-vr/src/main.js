@@ -468,13 +468,31 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   // program's cache key.
   const defaultFill = scene.querySelectorAll('[data-aframe-default-light]');
   function setDefaultFill(visible) {
+    // Mute only the injected DIRECTIONAL daylight: it pushes the bedroom over
+    // the 4-light budget and is redundant with the authored sun + room fill.
+    // The injected ambient is free (not counted) and left to setDefaultAmbient.
     for (const light of defaultFill) {
       const source = light.getObject3D?.('light');
       if (!source) { light.object3D.visible = visible; continue; }
+      if (source.isAmbientLight) continue;
       source.userData.fillIntensity ??= source.intensity;
       source.intensity = visible ? source.userData.fillIntensity : 0;
     }
   }
+  function setDefaultAmbient(visible) {
+    for (const light of defaultFill) {
+      const source = light.getObject3D?.('light');
+      if (!source) continue;
+      if (!source.isAmbientLight) continue;
+      source.userData.ambientIntensity ??= source.intensity;
+      source.intensity = visible ? source.userData.ambientIntensity : 0;
+    }
+  }
+  // The bedroom's authored lights carry the room; mute the injected daylight
+  // from frame one (`applyRoomTime` re-enables the directional while a date is
+  // up, and the ambient only at night).
+  setDefaultFill(false);
+  setDefaultAmbient(true);
   const avatar = createAvatar(THREE, scene.object3D, loaderModels,
     side => loader.loadAsync(`${import.meta.env.BASE_URL}assets/hand/${side}.glb`));
   const xrHands = createXrHands(THREE, loader, rig.object3D,
@@ -612,7 +630,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const next = requestedTime !== 2 && upgrade.corridorContains(position) ? 2 : requestedTime;
     if (scenery.time !== next || scenery.reduced !== requestedReduced) {
       scenery.setTime(next, requestedReduced);
-      setDefaultFill(next !== 2 || Boolean(date?.active()));
+      setDefaultFill(Boolean(date?.active()));
+      setDefaultAmbient(next !== 2 || Boolean(date?.active()));
     }
     if (appliedTime !== next) {
       upgrade.bedside.setClockTime(next);
@@ -2555,7 +2574,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (stage) setTimeout(() => {
         if (mountedVenue === stage && !venueAmbience) venueAmbience = beginVenueAmbience(stage, date?.getView()?.session?.venueId);
       }, 0);
-      setDefaultFill(Boolean(stage) || scenery.time !== 2);
+      setDefaultFill(Boolean(stage));
+      setDefaultAmbient(Boolean(stage) || scenery.time !== 2);
       if (stage) {
         leavePhone();
         for (const id of [...scenePhysics.hand.keys()]) scenePhysics.release(id, false);
