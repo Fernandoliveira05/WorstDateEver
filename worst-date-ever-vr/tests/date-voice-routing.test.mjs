@@ -2,19 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDateVoice } from '../src/date/voice.js';
 
-test('manual speech recognition orders from the venue catalog and drops a stale transcript', async t => {
-  let recognition;
-  class Recognition {
-    constructor() { recognition = this; }
-    start() {}
-    abort() {}
-  }
-  for (const [key, value] of Object.entries({
-    window: { isSecureContext: true, SpeechRecognition: Recognition },
-    location: new URL('https://game.test/'),
-    navigator: {},
-    WebSocket: { OPEN: 1, CLOSING: 2 }
-  })) {
+function mockBrowser(t, globals) {
+  for (const [key, value] of Object.entries({ location: new URL('https://game.test/'), ...globals })) {
     const original = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { configurable: true, value });
     t.after(() => {
@@ -22,6 +11,20 @@ test('manual speech recognition orders from the venue catalog and drops a stale 
       else delete globalThis[key];
     });
   }
+}
+
+test('manual speech recognition orders from the venue catalog and drops a stale transcript', async t => {
+  let recognition;
+  class Recognition {
+    constructor() { recognition = this; }
+    start() {}
+    abort() {}
+  }
+  mockBrowser(t, {
+    window: { isSecureContext: true, SpeechRecognition: Recognition },
+    navigator: {},
+    WebSocket: { OPEN: 1, CLOSING: 2 }
+  });
   const view = { canSpeak: false, session: { phase: 'dialogue', venueId: 'bistro', turnSequence: 3 }, actions: [] };
   const accepted = [];
   const date = createDateVoice({
@@ -50,4 +53,43 @@ test('manual speech recognition orders from the venue catalog and drops a stale 
   recognition.onresult({ results: [[{ transcript: 'Risoto' }]] });
   assert.equal(date.state().busy, false);
   assert.equal(accepted.length, 1);
+});
+
+test('microphone acquisition and release do not depend on resuming an audio context', async t => {
+  let tracksStopped = 0, resumeCalls = 0;
+  const connect = target => target;
+  class AudioContext {
+    state = 'suspended';
+    destination = {};
+    audioWorklet = { addModule: async () => {} };
+    resume() {
+      resumeCalls++;
+      return new Promise(() => {});
+    }
+    close() { return Promise.resolve(); }
+    createGain() { return { gain: {}, connect }; }
+    createMediaStreamSource() { return { connect, disconnect() {} }; }
+  }
+  class AudioWorkletNode {
+    port = {};
+    connect = connect;
+    disconnect() {}
+  }
+  mockBrowser(t, {
+    window: { isSecureContext: true, AudioWorkletNode },
+    AudioContext, AudioWorkletNode,
+    navigator: { mediaDevices: { getUserMedia: async () => ({
+      getTracks: () => [{ stop: () => tracksStopped++, addEventListener() {} }]
+    }) } }
+  });
+  const voice = createDateVoice({ handoff: {}, director: {} });
+  voice.tick();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(voice.state().listening, true);
+  voice.tick();
+  voice.tick();
+  assert.equal(resumeCalls, 1);
+  const released = voice.release();
+  assert.equal(tracksStopped, 1);
+  await released;
 });

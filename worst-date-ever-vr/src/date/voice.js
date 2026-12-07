@@ -36,6 +36,7 @@ export function createDateVoice({ handoff, director, observe }) {
   let menuHeld = false;
   let capture = null, captureStarting = false, captureFailed = false;
   let captureAttempt = -Infinity, captureToken = 0;
+  let resumingContext;
   let ring = [], ringMs = 0;
   const vad = createVoiceActivity();
   let activity = { speaking: false, end: null, start: false };
@@ -127,6 +128,7 @@ export function createDateVoice({ handoff, director, observe }) {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(handoff), signal: turn.abort.signal
         });
+        if (active !== turn) return;
         if (!response.ok) {
           if (Recognition && (response.status === 404 || response.status >= 500)) {
             browserVoice = true;
@@ -295,13 +297,21 @@ export function createDateVoice({ handoff, director, observe }) {
     ring = [];
     ringMs = 0;
     if (!old) return;
+    old.stream.getTracks().forEach(track => track.stop());
     try {
       old.processor.port.onmessage = null;
       old.processor.disconnect();
       old.source?.disconnect();
       await old.context.close();
     } catch { /* already closed */ }
-    old.stream.getTracks().forEach(track => track.stop());
+  }
+
+  function resumeContext(context) {
+    if (!context || context.state !== 'suspended' || resumingContext === context) return;
+    resumingContext = context;
+    void context.resume().catch(() => {}).finally(() => {
+      if (resumingContext === context) resumingContext = null;
+    });
   }
 
   function ensureCapture() {
@@ -314,7 +324,9 @@ export function createDateVoice({ handoff, director, observe }) {
       let context, stream;
       try {
         context = new AudioContext();
-        await context.resume().catch(() => {});
+        // A suspended context can wait for a browser gesture. Keep the
+        // microphone permission and worklet setup independent of that promise.
+        resumeContext(context);
         stream = await navigator.mediaDevices.getUserMedia({ audio: {
           channelCount: 1, echoCancellation: true, noiseSuppression: true,
           autoGainControl: true
@@ -350,6 +362,7 @@ export function createDateVoice({ handoff, director, observe }) {
       } catch (error) {
         stream?.getTracks().forEach(track => track.stop());
         if (context && context.state !== 'closed') void context.close().catch(() => {});
+        if (token !== captureToken) return;
         captureFailed = true;
         message = error?.name === 'NotAllowedError' ? messages.permission : messages.device;
       } finally {
@@ -473,7 +486,7 @@ export function createDateVoice({ handoff, director, observe }) {
     tick(venueBlocked = false) {
       blocked = Boolean(venueBlocked);
       if (active && (!turnIsCurrent(active, director.view()) || blocked && recording)) endTurn();
-      if (capture?.context.state === 'suspended') void capture.context.resume().catch(() => {});
+      resumeContext(capture?.context);
       if (!stopped) ensureCapture();
     },
     setMenuHeld, resumeMenu, setMuted, toggleMute,
