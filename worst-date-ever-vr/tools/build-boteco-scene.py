@@ -263,7 +263,7 @@ def main():
     export('props', live)
     (ROOT / 'content/shared/boteco-layout.json').write_text(json.dumps(dict(
         tableHeight=.75, tables=[xyz(table.matrix_world.translation) for table in tables],
-        seats=seats, props=props, colliders=colliders, menu=[-.22, .762, -.155],
+        seats=seats, props=props, colliders=colliders, menu=[-.16, .761, -.035], menuYaw=math.pi / 2,
         entrance=[-1.40, 0, 1.6], restroom=[-2.64, 0, -4.08],
         staff=[-3.26, 0, -7.75],
         lights=[dict(position=[-.45, 2.85, -.64], color=0xffb475, intensity=6, distance=5),

@@ -541,9 +541,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
 
-  // The generic toast cup, serving plate and Cardápio stay reachable but sit in
-  // the clear corners of Isadora's blanket, away from the authored tableware.
-  const picnicStations = { cup: [-.95,.11,-.15], plate: [.95,.045,-.75], menu: [-.95,.043,.75] };
+  // Keep the cardápio beside the player's cushion and out of the fruit bowl's
+  // footprint. The serving props use the blanket's clear corners.
+  const picnicStations = { cup: [-.95,.11,-.15], plate: [.95,.045,-.75], menu: [-.50,.043,.75] };
   function ceramicProp(kind, id, position, size, restock = false) {
     const { intact, shards, breakSpeed } = fitCrockery(THREE, crockery[kind], size, borrow);
     const mesh = objectGroup(THREE, tableProps, id);
@@ -557,9 +557,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   props.push(...chairProps);
   if (authoredFurnitureScene) {
     const menuSize = layout.props.find(prop => prop.id === 'menu').size;
-    const menu = authoredFurnitureScene.layout.menu;
-    props.push({ id: 'menu', mesh: objectGroup(THREE, tableProps, 'menu'), position: menu,
-      size: menuSize, body: physicsBox(menuSize, menu, .24), material: 'paper',
+    const { menu, menuYaw = 0 } = authoredFurnitureScene.layout;
+    const menuMesh = objectGroup(THREE, tableProps, 'menu');
+    menuMesh.position.fromArray(menu);
+    menuMesh.rotation.y = menuYaw;
+    const menuBody = physicsBox(menuSize, menu, .24);
+    menuBody.quaternion.copy(menuMesh.quaternion);
+    menuBody.aabbNeedsUpdate = true;
+    props.push({ id: 'menu', mesh: menuMesh, position: menu, homeQuaternion: menuMesh.quaternion.clone(),
+      size: menuSize, body: menuBody, material: 'paper',
       grip_zones: tabletopGripZones('menu', menuSize, { kind: 'menu' }) });
     for (const def of authoredFurnitureScene.layout.props) {
       const mesh = objectGroup(THREE, tableProps, def.id);
@@ -773,6 +779,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let menuPhysical = false;
   let menuReading = false;
   let menuOpening = 0;
+  let menuPickupHeight = 0;
   const menuHinge = new THREE.Group();
   menuBook.add(menuHinge);
   const [menuWidth, menuThickness, menuHeight] = menuProp.size;
@@ -909,7 +916,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (menuPhysical || (!menuState.held && !menuReturning && menuOpening > 0)) {
       const eye = viewerPosition?.() ?? camera.getWorldPosition(menuReadPosition);
       const forward = viewerDirection?.() ?? camera.getWorldDirection(menuOrigin);
-      menuReading = menuState.held && menuInReadingRange(eye, forward, menuBook.position, menuReading);
+      menuReading = menuState.held && menuInReadingRange(eye, forward, menuBook.position, menuPickupHeight, menuReading);
       setMenuOpening(THREE.MathUtils.clamp(menuOpening + (menuReading ? 1 : -1) * dt / .24, 0, 1));
       return;
     }
@@ -921,7 +928,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const start = menuReturning ? menuHome : menuOrigin;
     menuBook.position.copy(start).lerp(menuReadPosition, lift);
     menuBook.position.y += .10 * Math.sin(Math.PI * lift);
-    menuBook.quaternion.copy(menuReturning ? menuFlat : menuOriginRotation).slerp(menuReadRotation, lift);
+    menuBook.quaternion.copy(menuReturning ? menuProp.homeQuaternion ?? menuFlat : menuOriginRotation)
+      .slerp(menuReadRotation, lift);
     setMenuOpening(opening);
     menuBook.scale.setScalar(1 + .40 * opening);
     menuProp.body.position.copy(menuBook.position);
@@ -1201,6 +1209,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   feelingBars.position.set(.78, -.18, -1.48);
   const eventCue = textPlane(THREE, EVENT_VISUAL_STYLE.cueWidth, EVENT_VISUAL_STYLE.cueHeight,
     '', 1152, 368, { kind: 'event-cue', hud: true });
+  eventCue.name = 'Venue event marker';
   eventCue.renderOrder = 10016;
   eventCue.visible = false;
   interfaces.add(eventCue);
@@ -1621,8 +1630,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const qte = view.qte;
     const qteSettings = qteConfig(beat?.definition.id);
     const qteActive = Boolean(qte);
+    if (qteActive) {
+      qteFocusPoint.fromArray(qteSettings.focus);
+      if (eventVisual === 'bathroom_mishap')
+        qteFocusPoint.set(restroomTarget.x, qteFocusPoint.y, restroomTarget.z);
+    }
     if (qteActive !== lastQteActive) {
-      audioCue(qteActive ? 'qte_start' : 'qte_end', new THREE.Vector3(...(qteSettings?.focus ?? [-.32, 1.18, -.24])));
+      audioCue(qteActive ? 'qte_start' : 'qte_end', qteFocusPoint);
       lastQteActive = qteActive;
       qteMenuLocked = false;
     }
@@ -1636,16 +1650,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const rounded = Math.ceil(qte.remaining * 20) / 20;
       const second = Math.ceil(qte.remaining);
       if (second < lastQteSecond && second > 0)
-        audioCue('qte_tick', qteFocusPoint.fromArray(qteSettings.focus));
+        audioCue('qte_tick', qteFocusPoint);
       lastQteSecond = second;
       if (rounded !== lastQteTimerDrawn) {
         lastQteTimerDrawn = rounded;
         qteTimer.userData.color = '#' + qteSettings.color.toString(16).padStart(6, '0');
         qteTimer.userData.draw(rounded, qte.duration, eventState?.title);
       }
-      qteFocusPoint.fromArray(qteSettings.focus);
-      if (beat.definition.id === 'bathroom_mishap')
-        qteFocusPoint.set(restroomTarget.x, qteSettings.focus[1], restroomTarget.z);
       qteSourcePoint.copy(qteFocusPoint);
       if (beat.definition.id === 'water_spill') qteSourcePoint.copy(qteCup.position).addScaledVector(worldUp, .07);
       if (beat.definition.id === 'dropped_menu')
@@ -2559,6 +2570,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       menuState.held = true;
       menuPhysical = isVr();
       menuReading = false;
+      menuPickupHeight = prop.body.position.y;
       prop.body.velocity.setZero();
       prop.body.angularVelocity.setZero();
       renderMenuPages();
@@ -2852,10 +2864,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const right = new THREE.Vector3(-forward.z, 0, forward.x).normalize();
       const horizontal = point.dot(right);
       const dx = horizontal - (held.menuLastX ?? horizontal);
-      held.menuTravel = Math.abs(dx) < .002 ? 0 : (held.menuTravel ?? 0) + dx;
-      if (Math.abs(held.menuTravel) >= .14 && (current?.time ?? 0) >= (held.nextFlipAt ?? 0) &&
+      const time = current?.time ?? 0;
+      held.menuTravel = menuOpening < .80 || Math.abs(dx) < .002 ? 0 : (held.menuTravel ?? 0) + dx;
+      if (Math.abs(held.menuTravel) >= .14 && time >= (held.nextFlipAt ?? 0) &&
         turnMenuPage(-Math.sign(held.menuTravel))) {
-        held.nextFlipAt = current.time + .65;
+        held.nextFlipAt = time + .65;
         held.menuTravel = 0;
       }
       held.menuLastX = horizontal;
