@@ -1,6 +1,6 @@
 {
   "$comment": "One spec for every character GLB. tools/character-audit.mjs measures each file against it and tests/character-spec.test.mjs enforces it. Heights are native GLB metres; the venue still fits humans to fitHeight at runtime (bedroom-scenery.js fitCharacter).",
-  "runtimeFit": { "mode": "bbox", "height": 1.68 },
+  "runtimeFit": { "mode": "native" },
   "$runtimeFit": "How the venue places a human GLB: 'bbox' scales the bounding box to height (the old fitCharacter call), 'native' keeps the GLB's own real-world scale. Float, sink and walk speed are reported in that runtime frame.",
   "human": {
     "nativeHeight": [1.55, 1.85],
@@ -20,8 +20,20 @@
     ],
     "$requiredBonesConsumers": "seat-ik.js (UpperLeg/LowerLeg/Foot), npc-animation.js (Head, Abdomen/Torso/Chest, UpperArm/LowerArm/Wrist), npc-ragdoll.mjs (Hips, Chest, Neck, Head, limbs), bedroom-avatar.js (arms).",
     "handBones": ["Middle2.L", "Index2.L", "Pinky2.L", "Middle2.R", "Index2.R", "Pinky2.R"],
+    "leafBones": ["Head_end"],
+    "$leafBonesConsumers": "npc-ragdoll.mjs sizes the head body from Head to Head_end (it fell back to the first child bone, FaceBrow.L, on the venue rig).",
     "$handBonesConsumers": "npc-animation.js alignHand (waiter tray and delivery hand) and the ragdoll hand capsule (Wrist -> Middle2).",
     "requiredClips": ["Idle", "Walk", "Sit", "Talk", "Wave", "Eat", "Drink", "React"],
+    "clipSources": {
+      "Walk": { "from": "Roxo", "to": "venue" },
+      "Sit": { "from": "Kenji", "to": "teammate" },
+      "Talk": { "from": "Kenji", "to": "teammate" },
+      "Wave": { "from": "Kenji", "to": "teammate" },
+      "Eat": { "from": "Kenji", "to": "teammate" },
+      "Drink": { "from": "Kenji", "to": "teammate" },
+      "React": { "from": "Kenji", "to": "teammate" }
+    },
+    "$clipSources": "tools/normalize-characters.mjs maps these clips between the two rig families (teammate = tools/build-new-characters.py, venue = tools/build-venue-npc.py / build-paty-date.py) as armature-space rotation deltas from each rig's Idle pose. The venue rig's procedural Walk never planted a foot, so every venue-rig character walks with the teammate-authored gait; the teammate rigs only had Idle/Walk.",
     "loopClips": ["Idle", "Walk", "Talk"],
     "groundedClips": ["Idle", "Walk", "Talk", "Wave", "Eat", "Drink", "React"],
     "$groundedClips": "Clips played while standing. Their lowest vertex must stay within groundTolerance of the rest floor that fitCharacter pins to y=0; Sit is excluded because seat-ik.js owns seated legs.",
@@ -32,7 +44,7 @@
       "maxMaterials": 20,
       "maxTextureSize": 1024,
       "metalness": [0, 0],
-      "roughness": [0.45, 0.75]
+      "roughness": [0.6, 0.6]
     },
     "triangles": { "date": 32000, "staff": 12000, "guest": 12000 },
     "face": ["authored", "modelled"]
@@ -61,7 +73,7 @@
     "materials": { "shading": "pbr", "maxMaterials": 1, "maxTextureSize": 1024 }
   },
   "animal": {
-    "nativeHeight": [0.45, 0.75],
+    "nativeHeight": [0.7, 0.95],
     "footToOrigin": 0.01,
     "requiredClips": ["Idle", "Walk", "Sit", "Wag"],
     "groundedClips": ["Idle", "Walk", "Wag"],
@@ -69,19 +81,24 @@
     "triangles": 24000,
     "materials": { "shading": "pbr", "maxMaterials": 1, "maxTextureSize": 1024 }
   },
+  "waivers": {
+    "dalmatian": {
+      "scale": "The GLB is 1.54x real size and src/date/park-scene.js (loadParkDog) compensates with actor.scale 0.74. Baking the scale needs that runtime line removed in the same change; requested from the park/environment workstream."
+    }
+  },
   "characters": [
-    { "file": "public/assets/bedroom/Characters/Topete.glb", "kind": "human", "role": "date", "persona": "rafa", "gender": "male", "face": "modelled" },
-    { "file": "public/assets/bedroom/Characters/Bia.glb", "kind": "human", "role": "date", "persona": "bia", "gender": "female", "face": "authored" },
-    { "file": "public/assets/bedroom/Characters/Cowgirl.glb", "kind": "human", "role": "date", "persona": "luiza", "gender": "female", "face": "modelled" },
-    { "file": "public/assets/bedroom/Characters/Roxo.glb", "kind": "human", "role": "date", "persona": "caio", "gender": "male", "face": "modelled" },
-    { "file": "public/assets/bedroom/Characters/Tiago.glb", "kind": "human", "role": "staff", "gender": "male", "face": "authored" },
-    { "file": "public/assets/bedroom/Characters/BiaWaitress.glb", "kind": "human", "role": "staff", "gender": "female", "face": "authored" },
-    { "file": "public/assets/bedroom/Characters/Kenji.glb", "kind": "human", "role": "staff", "gender": "male", "face": "authored" },
-    { "file": "public/assets/bedroom/Characters/Yuki.glb", "kind": "human", "role": "staff", "gender": "female", "face": "authored" },
-    { "file": "public/assets/bedroom/Characters/BarGuest.glb", "kind": "human", "role": "guest", "gender": "male", "face": "authored" },
-    { "file": "public/assets/bedroom/Characters/BarBlond.glb", "kind": "human", "role": "guest", "gender": "female", "face": "authored" },
-    { "file": "public/assets/bedroom/Characters/ParkRedhead.glb", "kind": "human", "role": "guest", "gender": "female", "face": "authored" },
-    { "file": "public/assets/bedroom/Characters/ParkCap.glb", "kind": "human", "role": "guest", "gender": "male", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/Topete.glb", "kind": "human", "rig": "teammate", "role": "date", "persona": "rafa", "gender": "male", "face": "modelled" },
+    { "file": "public/assets/bedroom/Characters/Bia.glb", "kind": "human", "rig": "venue", "role": "date", "persona": "bia", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/Cowgirl.glb", "kind": "human", "rig": "teammate", "role": "date", "persona": "luiza", "gender": "female", "face": "modelled" },
+    { "file": "public/assets/bedroom/Characters/Roxo.glb", "kind": "human", "rig": "teammate", "role": "date", "persona": "caio", "gender": "male", "face": "modelled" },
+    { "file": "public/assets/bedroom/Characters/Tiago.glb", "kind": "human", "rig": "venue", "role": "staff", "gender": "male", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/BiaWaitress.glb", "kind": "human", "rig": "venue", "role": "staff", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/Kenji.glb", "kind": "human", "rig": "venue", "role": "staff", "gender": "male", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/Yuki.glb", "kind": "human", "rig": "venue", "role": "staff", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/BarGuest.glb", "kind": "human", "rig": "venue", "role": "guest", "gender": "male", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/BarBlond.glb", "kind": "human", "rig": "venue", "role": "guest", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/ParkRedhead.glb", "kind": "human", "rig": "venue", "role": "guest", "gender": "female", "face": "authored" },
+    { "file": "public/assets/bedroom/Characters/ParkCap.glb", "kind": "human", "rig": "venue", "role": "guest", "gender": "male", "face": "authored" },
     { "file": "public/assets/hand/left.glb", "kind": "hand", "role": "player" },
     { "file": "public/assets/hand/right.glb", "kind": "hand", "role": "player" },
     { "file": "public/assets/bedroom/monster/corridor-monster.glb", "kind": "creature", "role": "corridor" },

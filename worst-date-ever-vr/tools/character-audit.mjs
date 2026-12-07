@@ -40,12 +40,13 @@ const textureStub = parser => ({
   }
 });
 
-export async function loadGlb(file) {
-  const buffer = readFileSync(join(ROOT, file));
-  const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+export function parseGlb(bytes) {
+  const arrayBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   return new Promise((resolve, reject) =>
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(textureStub).parse(arrayBuffer, '', resolve, reject));
 }
+
+export const loadGlb = file => parseGlb(readFileSync(join(ROOT, file)));
 
 let io;
 async function textureTable(file) {
@@ -256,7 +257,9 @@ export async function auditCharacter(entry, spec = SPEC) {
     ...triangles(list),
     ...materialSummary(list, await textureTable(entry.file))
   };
-  report.issues = check(report, entry, rules);
+  const waived = spec.waivers?.[report.name] ?? {};
+  report.issues = check(report, entry, rules).map(issue =>
+    waived[issue.area] ? { ...issue, waived: waived[issue.area] } : issue);
   return report;
 }
 
@@ -282,7 +285,7 @@ export function check(report, entry, rules) {
   if (rules.facing && report.facing && report.facing !== rules.facing)
     add('origin', `faces ${report.facing}, spec ${rules.facing}`);
   const have = new Set(report.bones.map(strip));
-  const missing = [...(rules.requiredBones ?? []), ...(rules.handBones ?? [])].filter(bone => !have.has(strip(bone)));
+  const missing = [...(rules.requiredBones ?? []), ...(rules.handBones ?? []), ...(rules.leafBones ?? [])].filter(bone => !have.has(strip(bone)));
   if (missing.length) add('skeleton', `missing bones ${missing.join(' ')}`);
   const clipNames = new Set(report.clips.map(clip => clip.name));
   const absent = (rules.requiredClips ?? []).filter(name => !clipNames.has(name));
@@ -346,16 +349,18 @@ export function markdown(reports, title = 'Character audit') {
       : 'none (vertex/flat colour)';
     lines.push(`| ${r.name} | ${r.kind}/${r.role} | ${(r.bytes / 1024).toFixed(0)} | ${r.height.toFixed(3)} | ${r.neckHeight?.toFixed(3) ?? '-'} | ${cm(r.footY)} | ${
       r.rootScale.join(',')} | ${r.bones.length} | ${r.clips.map(c => c.name).join(' ') || '-'} | ${fs('Idle')} | ${fs('Walk')} | ${
-      r.walkSpeed ?? '-'} | ${r.rootMotion ?? '-'} | ${r.face ?? '-'} | ${r.triangles} | ${r.drawCalls} | ${r.materials.length} ${materialKinds} | ${textureText} | ${r.issues.length} |`);
+      r.walkSpeed ?? '-'} | ${r.rootMotion ?? '-'} | ${r.face ?? '-'} | ${r.triangles} | ${r.drawCalls} | ${r.materials.length} ${materialKinds} | ${textureText} | ${r.issues.filter(issue => !issue.waived).length} |`);
   }
   lines.push('', '## Issues by character', '');
   for (const r of reports) {
     lines.push(`### ${r.name}${r.issues.length ? '' : ' - passes'}`);
-    for (const issue of r.issues) lines.push(`- **${issue.area}**: ${issue.message}`);
+    for (const issue of r.issues)
+      lines.push(`- **${issue.area}**: ${issue.message}${issue.waived ? ` _(waived: ${issue.waived})_` : ''}`);
     lines.push('');
   }
-  const total = reports.reduce((sum, r) => sum + r.issues.length, 0);
-  lines.push(`**${total} issue(s) across ${reports.length} characters.**`, '');
+  const total = reports.reduce((sum, r) => sum + r.issues.filter(issue => !issue.waived).length, 0);
+  const waived = reports.reduce((sum, r) => sum + r.issues.filter(issue => issue.waived).length, 0);
+  lines.push(`**${total} open issue(s)${waived ? ` and ${waived} waived` : ''} across ${reports.length} characters.**`, '');
   return lines.join('\n');
 }
 

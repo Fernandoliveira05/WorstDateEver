@@ -17,7 +17,7 @@ test('each character model has its own measured authored walk speed', () => {
 test('a 1 m/s venue walk plays at the authored rate instead of 0.78x', () => {
   const scale = walkTimeScale(1.0, 1.15);
   assert.ok(Math.abs(scale - .8696) < .001, `timeScale ${scale}`);
-  assert.ok(Math.abs(walkTimeScale(1.0, AUTHORED_WALK_SPEED.roxo) - .875) < .01);
+  assert.ok(Math.abs(walkTimeScale(1.0, AUTHORED_WALK_SPEED.roxo) - 1 / AUTHORED_WALK_SPEED.roxo) < .001);
 });
 
 test('NPC catch-up steps reach their real speed instead of clamping at 1.4x', () => {
