@@ -925,8 +925,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       }
     }
     if (!prop.pull) {
-      if (prop.body.type !== types.DYNAMIC) releaseDynamic(prop.body);
-      else prop.body.wakeUp();
+      releaseDynamic(prop.body, { maxLinearSpeed: 9, maxAngularSpeed: 24 });
       if (prop.profile?.modules.Container) wakeContainerContents(prop.body, world.bodies);
     }
     emitGrip('grab', held, { hands: 1 });
