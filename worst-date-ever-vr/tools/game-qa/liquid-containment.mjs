@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Close-up evidence for the six vessels with the worst measured penetration
-// before the containment fix: upright and tilted 60°, from ~30 cm.
+// Inspect vessel rims upright and at 60° using the production scene and shaders.
 //
 // Usage:
 //   npx vite build --outDir dist-liq2
@@ -8,6 +7,9 @@
 //   Set WDE_QA_NUMBERS_ONLY=1 to check containment without taking screenshots.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import cantina from '../../content/shared/cantina-layout.json' with { type: 'json' };
+import { sceneProfile } from '../../src/interaction/scene-coverage.mjs';
+import { loadGlb } from '../liquid-audit/_glb.mjs';
 import { freePort, withGame } from './lib/harness.mjs';
 import { installPageApi } from './lib/page-api.mjs';
 import { launchChromium, openPage, serveDist, sleep } from '../perf/cdp-session.mjs';
@@ -211,6 +213,8 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
       };
     })()`);
     if (minClearanceMm !== null && minClearanceMm < -.1) failures.push(`${label}-${angle}-rim`);
+    if (angle === 'upright' && pose.position[1] - initial.position[1] < .1)
+      failures.push(`${label}-lift`);
     console.log(JSON.stringify({ label, angle, pose, minClearanceMm }));
     if (screenshots) {
       await evaluate('window.__vq.capture()');
@@ -230,7 +234,54 @@ if (wanted('sushi')) await withVenue('sushi', async context => {
   await captureObject(context, 'sake-flask', 'teapot-sushi', [.28, .13, .05], true);
 });
 if (wanted('bistro')) await withVenue('bistro', async context => {
-  await captureObject(context, 'cantina-flower-vase', 'flower-vase-cantina', [.26, .13, .05]);
+  const THREE = await import('three');
+  const { scene: room } = await loadGlb(join(ROOT, 'public/assets/cantina/cantina-room.glb'));
+  room.position.z = cantina.transform.z;
+  room.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(undefined, new THREE.Vector3(0, -1, 0), 0, .06);
+  const vessels = cantina.props.flatMap(prop => {
+    const liquid = sceneProfile(prop.profileId ?? prop.id)?.modules.LiquidContainer;
+    if (!liquid?.interior?.length) return [];
+    const [x, y, z] = prop.position;
+    ray.ray.origin.set(x, y + ray.far / 2, z);
+    const meshTop = ray.intersectObject(room, true)[0]?.point.y ?? null;
+    return [{ id: prop.id, meshTop, closed: Boolean(liquid.outlet) }];
+  });
+  // Sample every home position before the first grab can disturb neighbouring props.
+  const spawns = await context.evaluate(`(() => {
+    const stage = window.__wde.date.active();
+    const props = stage.group.getObjectByName('Table props');
+    const size = value => +(value * 1000).toFixed(3);
+    return ${JSON.stringify(vessels)}.map(({ id, meshTop }) => {
+      const object = props.children.find(child => child.name === id);
+      const prop = object && stage.nearestGrabbable(object.position);
+      if (meshTop === null || !prop || prop.mesh !== object)
+        return { id, visible: Boolean(object?.visible), missingSupport: true };
+      const body = prop.body;
+      body.updateAABB();
+      const bottom = body.aabb.lowerBound.y;
+      const { x, z } = body.position;
+      let colliderTop = -Infinity;
+      for (const candidate of body.world.bodies) {
+        if (candidate.type !== candidate.constructor.STATIC || !candidate.collisionResponse) continue;
+        candidate.updateAABB();
+        const { lowerBound: min, upperBound: max } = candidate.aabb;
+        if (x >= min.x && x <= max.x && z >= min.z && z <= max.z && Math.abs(max.y - meshTop) < .05)
+          colliderTop = Math.max(colliderTop, max.y);
+      }
+      return { id, visible: object.visible, meshOffsetMm: size(bottom - meshTop),
+        colliderOffsetMm: Number.isFinite(colliderTop) ? size(bottom - colliderTop) : null };
+    });
+  })()`);
+  for (const spawn of spawns) {
+    console.log(JSON.stringify({ spawn }));
+    if (!spawn.visible || spawn.missingSupport || spawn.colliderOffsetMm === null ||
+        Math.max(Math.abs(spawn.meshOffsetMm), Math.abs(spawn.colliderOffsetMm)) > 3)
+      failures.push(`${spawn.id}-spawn`);
+  }
+  for (const vessel of vessels) {
+    await captureObject(context, vessel.id, vessel.id, [.26, .13, .05], vessel.closed);
+  }
 });
 if (wanted('bar')) await withVenue('bar', async context => {
   await captureObject(context, 'bar-bottle', 'beer-bottle', [.28, .13, .05]);

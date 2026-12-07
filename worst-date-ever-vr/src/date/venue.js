@@ -50,7 +50,7 @@ import { loadParkDog } from './park-scene.js';
 import { loadAuthoredVenue, sushiRoutes, botecoRoutes, botecoSky } from './authored-venue.js';
 import {
   applyScenePropProfile, applyStaticSceneProfiles, createSceneEvents, createSceneLiquids,
-  createSceneProfileRuntime, tabletopPlacement
+  createSceneProfileRuntime, fitCantinaSupports, tabletopPlacement
 } from './scene-profile-runtime.js';
 import { profileIdForSceneObject, sceneProfile } from '../interaction/scene-coverage.mjs';
 import { createInteractionEvents } from '../interaction/events.mjs';
@@ -332,6 +332,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   const lampFill = [];
   let picnicPark = null;
+  let cantinaColliders = [];
   if (picnic) {
     // Isa's park runs out to the authored city backdrop (z ~ -250 m); the
     // bedroom camera's 170 m far plane clipped the skyline and the outer lawn.
@@ -359,7 +360,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // only the gameplay colliders are rebuilt here.
       architecture.add(bistroScene.room);
       group.add(bistroScene.fans);
-      for (const collider of bistroScene.layout.colliders) {
+      cantinaColliders = fitCantinaSupports(THREE, bistroScene);
+      for (const collider of cantinaColliders) {
         if (collider.type.startsWith('chair-')) continue;
         physicsBox(collider.size, collider.position);
       }
@@ -545,10 +547,18 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   ];
   const snapSupport = (position, size, surfaces) => {
     const bottom = position[1] - size[1] / 2;
-    const support = surfaces.find(({ position: [x, y, z], size: [w, h, d] }) =>
-      Math.abs(position[0] - x) <= w / 2 && Math.abs(position[2] - z) <= d / 2 &&
-      Math.abs(bottom - (y + h / 2)) <= .02);
-    return support ? onSurface(position, size, support.position[1] + support.size[1] / 2) : position;
+    let closest = .02;
+    let support;
+    for (const { position: [x, y, z], size: [w, h, d] } of surfaces) {
+      if (Math.abs(position[0] - x) > w / 2 || Math.abs(position[2] - z) > d / 2) continue;
+      const top = y + h / 2;
+      const distance = Math.abs(bottom - top);
+      if (distance <= closest) {
+        support = top;
+        closest = distance;
+      }
+    }
+    return support === undefined ? position : onSurface(position, size, support);
   };
   function ceramicProp(kind, id, position, size, restock = false) {
     const { intact, shards, breakSpeed } = fitCrockery(THREE, crockery[kind], size, borrow);
@@ -584,7 +594,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const anchor = bistroScene.layout.propAnchor;
     const menuGroup = objectGroup(THREE, tableProps, 'menu');
     const menuPosition = onSurface(anchor.menu, anchor.menuSize, anchor.top);
-    const surfaces = bistroScene.layout.colliders.filter(collider => collider.type === 'table-top');
+    const surfaces = cantinaColliders.filter(collider => ['table-top', 'bar', 'cruet-tray'].includes(collider.type));
     menuGroup.position.fromArray(menuPosition);
     props.push({ id: 'menu', mesh: menuGroup, position: menuPosition, size: [...anchor.menuSize],
       body: physicsBox(anchor.menuSize, menuPosition, .24), material: 'paper',

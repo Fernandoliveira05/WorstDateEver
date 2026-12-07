@@ -233,3 +233,41 @@ export function tabletopPlacement(wanted, size, table, props) {
   }
   return best;
 }
+
+/** Fit the Cantina's prop supports to the exported counter and cruet tray. */
+export function fitCantinaSupports(THREE, { room, layout }) {
+  const ray = new THREE.Raycaster(undefined, new THREE.Vector3(0, -1, 0), 0, .04);
+  const sample = (mesh, [x, y, z]) => {
+    ray.ray.origin.set(x, y + ray.far / 2, z);
+    return ray.intersectObject(mesh, true)[0]?.point.y;
+  };
+  const colliders = layout.colliders.map(collider => {
+    if (collider.type !== 'bar') return collider;
+    const [cx, cy, cz] = collider.position;
+    const [width, height, depth] = collider.size;
+    const top = cy + height / 2;
+    const bottom = cy - height / 2;
+    const rest = layout.props.find(({ position: [x, y, z] }) =>
+      Math.abs(x - cx) <= width / 2 && Math.abs(z - cz) <= depth / 2 &&
+      Math.abs(y - top) <= height * .05);
+    const fitted = rest && sample(room, rest.position);
+    return fitted === undefined ? collider : {
+      ...collider, position: [cx, (bottom + fitted) / 2, cz],
+      size: [width, fitted - bottom, depth]
+    };
+  });
+
+  const holder = room.getObjectByName('CantinaCruetHold');
+  if (holder) {
+    const bounds = new THREE.Box3().setFromObject(holder, true);
+    const { min, max } = bounds;
+    const rest = layout.props.find(({ position: [x, y, z] }) =>
+      x >= min.x && x <= max.x && z >= min.z && z <= max.z && y >= min.y && y <= max.y);
+    const top = rest && sample(holder, rest.position);
+    if (top > min.y) colliders.push({
+      type: 'cruet-tray', position: [(min.x + max.x) / 2, (min.y + top) / 2, (min.z + max.z) / 2],
+      size: [max.x - min.x, top - min.y, max.z - min.z]
+    });
+  }
+  return colliders;
+}
