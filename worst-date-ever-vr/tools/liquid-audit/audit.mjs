@@ -872,7 +872,7 @@ export async function auditAll({ verbose = false } = {}) {
     const { profile, module, meshes, source } = entry;
     if (!meshes.length) throw new Error('no meshes for ' + id);
     const allTriangles = triangles(meshes);
-    const original = ['sushi-ramen', 'flower-vase', 'sushi-teapot'].includes(id)
+    const original = ['sushi-ramen', 'flower-vase', 'cantina-flower-vase', 'sushi-teapot'].includes(id)
       ? baseShell(allTriangles) : allTriangles;
     const originalBox = bounds(original);
     const frame = axisFrame(original, originalBox);
