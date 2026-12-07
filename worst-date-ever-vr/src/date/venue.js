@@ -55,6 +55,7 @@ import { profileIdForSceneObject, sceneProfile } from '../interaction/scene-cove
 import { createInteractionEvents } from '../interaction/events.mjs';
 import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene-mechanisms.mjs';
 import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs';
+import { advanceGripLoad } from '../interaction/body-drive.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
@@ -544,7 +545,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     mesh.add(intact);
     mesh.position.fromArray(position);
     return { id, mesh, position, size, body: physicsBox(size, position, kind === 'plate' ? .34 : .24),
-      material: 'ceramic', shards, breakSpeed, kind, restock };
+      material: 'ceramic', shards, breakSpeed, kind, restock,
+      grip_zones: tabletopGripZones(id, size, { kind }) };
   }
   const props = [];
   props.push(...chairProps);
@@ -552,7 +554,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const menuSize = layout.props.find(prop => prop.id === 'menu').size;
     const menu = authoredFurnitureScene.layout.menu;
     props.push({ id: 'menu', mesh: objectGroup(THREE, tableProps, 'menu'), position: menu,
-      size: menuSize, body: physicsBox(menuSize, menu, .24), material: 'paper' });
+      size: menuSize, body: physicsBox(menuSize, menu, .24), material: 'paper',
+      grip_zones: tabletopGripZones('menu', menuSize, { kind: 'menu' }) });
     for (const def of authoredFurnitureScene.layout.props) {
       const mesh = objectGroup(THREE, tableProps, def.id);
       mesh.add(authoredFurnitureScene.nodes.get(def.node));
@@ -560,7 +563,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const body = physicsBox(def.size, def.position, def.mass);
       body.sleep();
       props.push({ ...def, mesh, body, graspCategory: def.grip,
-        grip_zones: tabletopGripZones(def.id, def.size) });
+        grip_zones: tabletopGripZones(def.id, def.size, { kind: def.kind, grip: def.grip }) });
     }
   } else if (bistroScene) {
     // Isa's authored tableware is the interactive set.  Everything else has
@@ -569,7 +572,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const menuGroup = objectGroup(THREE, tableProps, 'menu');
     menuGroup.position.fromArray(anchor.menu);
     props.push({ id: 'menu', mesh: menuGroup, position: [...anchor.menu], size: [...anchor.menuSize],
-      body: physicsBox(anchor.menuSize, anchor.menu, .24), material: 'paper' });
+      body: physicsBox(anchor.menuSize, anchor.menu, .24), material: 'paper',
+      grip_zones: tabletopGripZones('menu', anchor.menuSize, { kind: 'menu' }) });
     for (const def of bistroScene.layout.props) {
       const visual = bistroScene.nodes.get(def.id);
       if (!visual) continue;
@@ -587,13 +591,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       body.sleep();
       props.push({ id: def.id, mesh: propGroup, position: propGroup.position.toArray(),
         size: def.size, body, material: def.material, breakSpeed: def.breakSpeed ?? undefined,
-        kind: def.kind, graspCategory: def.grip, grip_zones: null, edible: def.edible });
+        kind: def.kind, graspCategory: def.grip,
+        grip_zones: tabletopGripZones(def.id, def.size, { kind: def.kind, grip: def.grip }),
+        edible: def.edible });
     }
   } else {
     props.push(...layout.props.map(({ id, position: tablePosition, size }) => {
       const position = picnic ? picnicStations[id] ?? tablePosition : id === 'plate' ? [.46, .805, -.32] : tablePosition;
       if (id !== 'menu') return ceramicProp(id, id, position, size, true);
-      return { id, mesh: objectGroup(THREE, tableProps, id), position, size, body: physicsBox(size, position, .24), material: 'paper' };
+      return { id, mesh: objectGroup(THREE, tableProps, id), position, size, body: physicsBox(size, position, .24), material: 'paper',
+        grip_zones: tabletopGripZones('menu', size, { kind: 'menu' }) };
     }));
   }
 
@@ -1974,8 +1981,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // The headset presents at 72 Hz, so simulate at that cadence instead of
     // oversampling at 90 Hz. Three substeps cover a slow frame; the director's
     // clock is already clamped by the caller.
-    for (const held of holds.values()) {
+    for (const [id, held] of holds) {
       if (!held.target) continue;
+      // Heavy props (venue chairs) reuse the bedroom's overload timer: one hand
+      // sags and drops after ~2 s, a second hand clears the countdown.
+      const hands = held.prop.twoHanded ? 2 : 1;
+      const load = advanceGripLoad(held.load ?? 0, worldDt, hands, held.prop.profile);
+      held.load = load.seconds;
+      if (load.drop) { release(id, false); continue; }
       driveHeldBody(held.prop.body, held.target, held.rotation, world.contacts);
       held.speed = new THREE.Vector3().copy(held.prop.body.velocity);
     }
@@ -2504,7 +2517,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       profile: GRIP_PROFILE[gripType] ?? 'wrap', zone: 'adaptive', type: gripType
     } : (prop.grip_zones && authoredGrip(THREE, prop.body, prop.grip_zones, point, from, rotation, side)) ||
       (!prop.cloth && objectGrip(THREE, prop.body, shape, point, rotation, side));
-    const hold = { prop, offset, q, distance, grip, start: point.clone(), adaptive, gripType,
+    const hold = { prop, offset, q, distance, grip, start: point.clone(), adaptive, gripType, load: 0,
       ...(adaptive ? createGraspHoldState(gripType, gripThickness) : {}) };
     // A tracked hand seats the prop in its grip, as in the bedroom: it turns
     // fully into the grip and slides at most a few centimetres toward the
