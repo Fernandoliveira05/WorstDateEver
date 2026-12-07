@@ -606,22 +606,22 @@
         "right"
       ],
       "zones": [
-        "water-glass-side-0"
+        "water-glass-side-1"
       ],
       "metrics": {
-        "min": 0.010000000203340877,
+        "min": 0.010755627730246376,
         "penetration": 0,
         "contacting": 5,
-        "maxGap": 0.011721528846581059,
+        "maxGap": 0.014853150120237258,
         "pass": true,
         "byHand": {
           "right": {
             "gaps": {
-              "Thumb": 0.01000000091806932,
-              "Index": 0.010000000203340877,
-              "Middle": 0.010946484166109525,
-              "Ring": 0.01169655261721255,
-              "Pinky": 0.011721528846581059
+              "Thumb": 0.014754220863409443,
+              "Index": 0.011622236485855572,
+              "Middle": 0.010755627730246376,
+              "Ring": 0.011273865366828461,
+              "Pinky": 0.014853150120237258
             },
             "required": [
               "Thumb",
@@ -630,9 +630,19 @@
               "Ring",
               "Pinky"
             ],
-            "maxGap": 0.011721528846581059,
+            "maxGap": 0.014853150120237258,
             "contacting": 5
           }
+        },
+        "propCheck": {
+          "kind": "water-glass",
+          "pass": true,
+          "openingRadius": 0.04024242784859243,
+          "rimY": 0.012824953079223685,
+          "bottomY": -0.07517504692077637,
+          "worstClearance": 0.011673307705037474,
+          "offenders": [],
+          "detail": "opening Ø80 mm above +13 mm, tips stay 12 mm outside"
         }
       },
       "file": "water-glass-a.png"
@@ -647,22 +657,22 @@
         "right"
       ],
       "zones": [
-        "water-glass-side-0"
+        "water-glass-side-1"
       ],
       "metrics": {
-        "min": 0.010000000203340877,
+        "min": 0.010755627730246376,
         "penetration": 0,
         "contacting": 5,
-        "maxGap": 0.011721528846581059,
+        "maxGap": 0.014853150120237258,
         "pass": true,
         "byHand": {
           "right": {
             "gaps": {
-              "Thumb": 0.01000000091806932,
-              "Index": 0.010000000203340877,
-              "Middle": 0.010946484166109525,
-              "Ring": 0.01169655261721255,
-              "Pinky": 0.011721528846581059
+              "Thumb": 0.014754220863409443,
+              "Index": 0.011622236485855572,
+              "Middle": 0.010755627730246376,
+              "Ring": 0.011273865366828461,
+              "Pinky": 0.014853150120237258
             },
             "required": [
               "Thumb",
@@ -671,9 +681,19 @@
               "Ring",
               "Pinky"
             ],
-            "maxGap": 0.011721528846581059,
+            "maxGap": 0.014853150120237258,
             "contacting": 5
           }
+        },
+        "propCheck": {
+          "kind": "water-glass",
+          "pass": true,
+          "openingRadius": 0.04024242784859243,
+          "rimY": 0.012824953079223685,
+          "bottomY": -0.07517504692077637,
+          "worstClearance": 0.011673307705037474,
+          "offenders": [],
+          "detail": "opening Ø80 mm above +13 mm, tips stay 12 mm outside"
         }
       },
       "file": "water-glass-b.png"
@@ -1013,27 +1033,54 @@
         "menu-side-0"
       ],
       "metrics": {
-        "min": 0.010534310808808182,
+        "min": 0.010146338494601673,
         "penetration": 0,
         "contacting": 5,
-        "maxGap": 0.011950652835902964,
+        "maxGap": 0.011468095198086118,
         "pass": true,
         "byHand": {
           "right": {
             "gaps": {
-              "Thumb": 0.011950652835902964,
-              "Index": 0.011439188534096315,
-              "Middle": 0.010534310808808182,
-              "Ring": 0.010619106066418364,
-              "Pinky": 0.010966897557805225
+              "Thumb": 0.010500443872536519,
+              "Index": 0.011468095198086118,
+              "Middle": 0.01052838527798428,
+              "Ring": 0.010627912561567147,
+              "Pinky": 0.010146338494601673
             },
             "required": [
               "Thumb",
               "Index"
             ],
-            "maxGap": 0.011950652835902964,
+            "maxGap": 0.011468095198086118,
             "contacting": 5
           }
+        },
+        "propCheck": {
+          "kind": "menu",
+          "pass": true,
+          "topY": 0.012000000000000044,
+          "bottomY": -0.009000000000000005,
+          "results": [
+            {
+              "side": "right",
+              "thumbAbove": true,
+              "thumbY": 0.022480204675425663,
+              "under": 4,
+              "underTips": [
+                "Index",
+                "Middle",
+                "Ring",
+                "Pinky"
+              ],
+              "palmOutside": true,
+              "palm": {
+                "x": 0.16288889085338543,
+                "z": -0.006535338357696485
+              },
+              "nearEdge": true
+            }
+          ],
+          "detail": "thumb 10 mm above cover, 4 tips under, palm outside"
         }
       },
       "file": "menu-a.png"
@@ -1051,27 +1098,54 @@
         "menu-side-0"
       ],
       "metrics": {
-        "min": 0.010534310808808182,
+        "min": 0.010146338494601673,
         "penetration": 0,
         "contacting": 5,
-        "maxGap": 0.011950652835902964,
+        "maxGap": 0.011468095198086118,
         "pass": true,
         "byHand": {
           "right": {
             "gaps": {
-              "Thumb": 0.011950652835902964,
-              "Index": 0.011439188534096315,
-              "Middle": 0.010534310808808182,
-              "Ring": 0.010619106066418364,
-              "Pinky": 0.010966897557805225
+              "Thumb": 0.010500443872536519,
+              "Index": 0.011468095198086118,
+              "Middle": 0.01052838527798428,
+              "Ring": 0.010627912561567147,
+              "Pinky": 0.010146338494601673
             },
             "required": [
               "Thumb",
               "Index"
             ],
-            "maxGap": 0.011950652835902964,
+            "maxGap": 0.011468095198086118,
             "contacting": 5
           }
+        },
+        "propCheck": {
+          "kind": "menu",
+          "pass": true,
+          "topY": 0.012000000000000044,
+          "bottomY": -0.009000000000000005,
+          "results": [
+            {
+              "side": "right",
+              "thumbAbove": true,
+              "thumbY": 0.022480204675425663,
+              "under": 4,
+              "underTips": [
+                "Index",
+                "Middle",
+                "Ring",
+                "Pinky"
+              ],
+              "palmOutside": true,
+              "palm": {
+                "x": 0.16288889085338543,
+                "z": -0.006535338357696485
+              },
+              "nearEdge": true
+            }
+          ],
+          "detail": "thumb 10 mm above cover, 4 tips under, palm outside"
         }
       },
       "file": "menu-b.png"

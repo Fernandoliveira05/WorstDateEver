@@ -65,7 +65,7 @@ test('every authored park prop has at least one grip zone', () => {
 
 test('venue grip families match how a hand holds each shape', () => {
   const families = [
-    // cups and glasses: body wrap + rim grab from above
+    // a generic cup still offers a body wrap (the bar tumbler is curated below)
     ['cup', zoneForVenueProp('cup', [.115, .18, .115], 'cup')],
     ['water-glass', zoneForVenueProp('water-glass', [.1135, .1504, .1125])],
     // plates: rim pinch
@@ -94,6 +94,25 @@ test('venue grip families match how a hand holds each shape', () => {
   // Plates offer a palm support on top; cups/bottles offer a rim/neck from above.
   assert.ok(poses(families[2][1]).has('palm_support'), 'plate palm support');
   assert.ok(poses(families[3][1]).has('palm_support'), 'cantina plate palm support');
+});
+
+test('the caipirinha water glass only offers a low side wrap', () => {
+  const zones = zoneForVenueProp('water-glass', [.1135, .1504, .1125]);
+  assert.ok(zones.length >= 4, 'water glass has side zones');
+  // No rim/top zone: a top approach used to put the fingers in the drink.
+  assert.ok(zones.every(zone => Math.abs(zone.local_normal[1]) < .01), 'no top-cap grip');
+  assert.ok(zones.every(zone => zone.finger_pose === 'power'), 'all grips are wraps');
+  assert.ok(zones.every(zone => zone.wrap_reach_m === .076), 'short wrap reach');
+  assert.ok(zones.every(zone => zone.wrap_clearance_m === .010), 'tight wrap clearance');
+});
+
+test('the menu pinches its edge with a thumb on the top cover', () => {
+  const zones = zoneForVenueProp('menu', [.21, .022, .3], 'menu');
+  assert.ok(zones.every(zone => zone.finger_pose === 'flat_edge'), 'menu edge pose');
+  assert.ok(zones.every(zone => zone.top_thumb === true), 'top-cover thumb target');
+  assert.deepEqual(zones[0].local_palm_normal, [0, -1, 0], 'palm under the panel');
+  assert.equal(zones[0].rim_reach_m, .102);
+  assert.equal(zones[0].rim_clearance_m, .034);
 });
 
 test('venue chairs drop one-handed at ~2 s and hold with two hands', () => {

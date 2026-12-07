@@ -58,7 +58,7 @@ const VENUES = [
       { id: 'bar-bottle', label: 'beer bottle', approach: 'side' },
       { id: 'beer-bucket', label: 'beer bucket (two hands)', approach: 'side', twoHanded: true },
       { id: 'boteco-coxinha-1', label: 'coxinha', approach: 'top' },
-      { id: 'water-glass', label: 'water glass', approach: 'side' }
+      { id: 'water-glass', label: 'water glass', approach: 'front' }
     ]
   },
   {
@@ -205,15 +205,20 @@ async function main() {
     'signed distance from the closest fingertip bone centre to a visible triangle.',
     'Every fingertip must stay within 5 mm of the outside of the mesh when penetrating.',
     'Thumb and index must be within 15 mm for pinches. All five tips are checked for wraps.',
+    'The prop check is a semantic gate: the water glass must keep every fingertip outside the',
+    'visible inner wall (not dipping into the drink), and the menu must pinch its edge with the',
+    'thumb on the top cover, at least two fingertips under the bottom cover and the palm outside',
     '',
-    '| Venue | Prop | Angle | Hands | Zone | min tip–surface | max penetration | max required gap | contacting digits | Result | File |',
-    '| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |'
+    '| Venue | Prop | Angle | Hands | Zone | min tip–surface | max penetration | max required gap | contacting digits | Prop check | Result | File |',
+    '| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |'
   ];
   for (const row of rows) {
     const handZones = row.zones.map((zone, index) => row.hands[index][0].toUpperCase() + ':' + zone).join(' ');
     const handContact = row.hands.map(side => `${side[0].toUpperCase()} ${row.metrics.byHand[side].contacting}/5`).join(', ');
     lines.push(`| ${row.venueLabel} | ${row.propLabel} | ${row.angle} | ${row.hands.join('+')} | ${handZones} | ` +
-      `${mm(row.metrics.min)} mm | ${mm(row.metrics.penetration)} mm | ${mm(row.metrics.maxGap)} mm | ${row.metrics.contacting} (${handContact}) | ${row.metrics.pass ? "PASS" : "FAIL"} | \`${row.file}\` |`);
+      `${mm(row.metrics.min)} mm | ${mm(row.metrics.penetration)} mm | ${mm(row.metrics.maxGap)} mm | ${row.metrics.contacting} (${handContact}) | ` +
+      `${row.metrics.propCheck ? (row.metrics.propCheck.pass ? 'PASS' : 'FAIL') + ' — ' + row.metrics.propCheck.detail : '—'} | ` +
+      `${row.metrics.pass ? "PASS" : "FAIL"} | \`${row.file}\` |`);
   }
   lines.push('', `Shots: ${rows.length}`, '');
   lines.push('## Contact sheets', '');
@@ -226,6 +231,8 @@ async function main() {
   console.log(`\nrows: ${rows.length}`);
   console.log('worst penetration:', mm(Math.max(...rows.map(row => row.metrics.penetration ?? 0))) + ' mm');
   const failed = rows.filter(row => !row.metrics.pass);
+  for (const row of rows.filter(row => row.metrics.propCheck))
+    console.log(`${row.propLabel} ${row.angle}: ${row.metrics.propCheck.pass ? 'PASS' : 'FAIL'} — ${row.metrics.propCheck.detail}`);
   if (failed.length) {
     console.error(`${failed.length} shots exceeded mesh-contact limits.`);
     process.exitCode = 1;

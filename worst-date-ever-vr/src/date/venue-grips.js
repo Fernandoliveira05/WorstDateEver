@@ -21,6 +21,9 @@ const tabletopGrips = {
   'sushi-ramen': { pose: 'power', side: .88, height: -.16, reach: .091, clearance: .036 },
   'picnic-produce': { pose: 'power', side: .97, height: .10, reach: .087, clearance: .031, sides: 4, approachWeight: .027 },
   'bar-bottle': { pose: 'power', side: .94, height: -.12, reach: .088, clearance: .033, sides: 6 },
+  // The caipirinha tumbler is short and wide: the hand has to sit low on the
+  // wall and close with a short reach, or the fingers cross the open rim.
+  'water-glass': { pose: 'power', side: .97, height: -.45, reach: .086, clearance: .020, sides: 6, wrapReach: .076, wrapClearance: .010, wrapBar: true },
   'paper-lantern': { pose: 'power', side: .90, height: .02, reach: .095, clearance: .035, sides: 4 },
   'mushrooms': { pose: 'power', side: .92, height: .04, reach: .079, clearance: .028, sides: 4 },
   'bistro-towel': { pose: 'power', side: .92, height: .00, reach: .101, clearance: .041 },
@@ -53,7 +56,7 @@ const tabletopGrips = {
   cup: { pose: 'power', side: .94, height: -.08, reach: .079, clearance: .029, sides: 6, cap: 'power' },
   bottle: { pose: 'power', side: .94, height: -.12, reach: .088, clearance: .033, sides: 6, cap: 'power' },
   plate: { pose: 'flat_edge', side: .97, height: -.18, reach: .112, clearance: .045, sides: 8, bottom: 'palm_support' },
-  menu: { pose: 'flat_edge', side: .96, height: -.06, reach: .110, clearance: .044, sides: 4 },
+  menu: { pose: 'flat_edge', side: .96, height: 0, reach: .110, clearance: .040, sides: 4, rimReach: .102, rimClearance: .034, topThumb: true },
   cutlery: { pose: 'precision', side: .85, height: 0, reach: .100, clearance: .028, sides: 4 },
   pinch: { pose: 'precision', side: .92, height: .04, reach: .140, clearance: .034 },
   block: { pose: 'power', side: .97, height: -.04, reach: .10, clearance: .044, sides: 4, round: false }
@@ -125,7 +128,6 @@ const wristOffsets = {
   'sake-cup': { power: [-.023, -.023, -.023] },
   'sake-flask': { handle_hook: [0, 0, -.023] },
   'sushi-nigiri': { precision: [-.023, 0, -.023] },
-  'water-glass': { power: [0, .023, -.023] },
   'cantina-lemonade-jug': { handle_hook: [0, 0, -.023] },
   'cantina-spaghetti': { flat_edge: [.023, .036, -.023] },
   'cantina-bread-basket': { power: [-.023, 0, .023] }
@@ -187,11 +189,18 @@ export function tabletopGripZones(id, size, hint = null) {
       finger_pose: profile.pose,
       reach_m: profile.reach,
       clearance_m: profile.clearance,
+      // Short props such as the caipirinha tumbler need a tighter wrap than
+      // the default .120 m side seat, otherwise the fingers reach past the rim.
+      ...(profile.wrapReach ? { wrap_reach_m: profile.wrapReach } : {}),
+      ...(profile.wrapClearance ? { wrap_clearance_m: profile.wrapClearance } : {}),
+      ...(profile.wrapBar ? { wrap_bar: true } : {}),
       // A rim/edge pinch carries the prop palm-down with the wrist out along
       // the normal (mirrors the bedroom's acrossEdge for plates and boards).
       ...(profile.pose === 'flat_edge'
-        ? { local_palm_normal: [0, -1, 0], local_wrist_direction: normal }
-        : {})
+        ? { local_palm_normal: [0, -1, 0], local_wrist_direction: normal } : {}),
+      ...(profile.rimReach ? { rim_reach_m: profile.rimReach } : {}),
+      ...(profile.rimClearance ? { rim_clearance_m: profile.rimClearance } : {}),
+      ...(profile.topThumb ? { top_thumb: true } : {})
     });
   }
   if (profile.cap) zones.push(capZone(id ?? 'prop', profile.cap, size, true));
@@ -240,18 +249,26 @@ export function seatVenueGripZones(THREE, zones, surface) {
     const rim = zone.finger_pose === 'flat_edge';
     const pinch = zone.finger_pose === 'precision';
     const wrap = zone.finger_pose === 'power' && Math.abs(normal.y) < .5;
+    const topThumb = rim && zone.top_thumb;
     return [{
       ...zone,
       local_position_m: hit.toArray(),
-      ...(rim ? { reach_m: .126, clearance_m: .025 } : {}),
-      ...(wrap ? { reach_m: .120, clearance_m: .019, thumb_up: true,
+      ...(rim ? { reach_m: zone.rim_reach_m ?? .126, clearance_m: zone.rim_clearance_m ?? .025 } : {}),
+      ...(wrap ? { reach_m: zone.wrap_reach_m ?? .120, clearance_m: zone.wrap_clearance_m ?? .019, thumb_up: true,
         local_tangent: [0, 1, 0], local_wrist_direction: zone.local_tangent } : {}),
       contact_grip: zone.contact_grip ?? {
-        center_m: rim ? hit.clone().addScaledVector(normal, -.010).toArray() : pinch ? hit.toArray() : [center.x, hit.y, center.z],
+        center_m: topThumb
+          ? [hit.x - normal.x * .018, surface.bounds.max.y, hit.z - normal.z * .018]
+          : rim ? hit.clone().addScaledVector(normal, -.010).toArray() : pinch ? hit.toArray() : [center.x, hit.y, center.z],
         axis: rim || pinch ? zone.local_tangent : [0, 1, 0],
         thumb_direction: rim ? [0, 1, 0] : pinch ? [0, -.5, -1] : undefined,
         thumb_station_m: rim ? 0 : undefined,
-        thumb_search: rim || pinch
+        thumb_search: rim || pinch,
+        ...(wrap && zone.wrap_bar ? {
+          finger_direction: normal.clone().negate().toArray(),
+          finger_radius_m: .008,
+          thumb_radius_m: .008
+        } : {})
       }
     }];
   });

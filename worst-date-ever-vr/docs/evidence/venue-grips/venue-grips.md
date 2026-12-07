@@ -14,22 +14,22 @@ within a finger-pad of the surface.
 | cup (base/picnic) | cup | side | right | cup-side-0 | wrap | 0.0 mm | 5 | 18.1 mm | 8.7 mm | 9.9 mm | 7.6 mm | 3.4 mm |
 | cup (base/picnic) | cup | top | left | cup-top | wrap | 0.0 mm | 5 | 39.1 mm | 9.4 mm | 0.9 mm | 2.6 mm | 7.6 mm |
 | cup (base/picnic) | cup | top | right | cup-top | wrap | 0.0 mm | 5 | 35.6 mm | 0.8 mm | 3.0 mm | 2.7 mm | 7.6 mm |
-| water glass (bar) |  | side | left | water-glass-side-0 | wrap | 0.0 mm | 5 | 40.0 mm | 12.9 mm | 9.2 mm | 8.4 mm | 5.4 mm |
-| water glass (bar) |  | side | right | water-glass-side-0 | wrap | 0.0 mm | 5 | 20.0 mm | 7.3 mm | 8.0 mm | 8.8 mm | 4.6 mm |
-| water glass (bar) |  | top | left | water-glass-top | wrap | 0.0 mm | 5 | 40.4 mm | 10.7 mm | 1.6 mm | 2.6 mm | 7.6 mm |
-| water glass (bar) |  | top | right | water-glass-top | wrap | 0.0 mm | 5 | 36.9 mm | 2.1 mm | 3.7 mm | 2.7 mm | 7.6 mm |
+| water glass (bar) |  | side | left | water-glass-side-0 | wrap | 0.0 mm | 3 | 88.4 mm | 59.4 mm | 36.7 mm | 8.7 mm | 3.3 mm |
+| water glass (bar) |  | side | right | water-glass-side-0 | wrap | 0.0 mm | 5 | 16.8 mm | 14.1 mm | 11.6 mm | 7.4 mm | 11.6 mm |
+| water glass (bar) |  | top | left | water-glass-side-0 | wrap | 0.0 mm | 3 | 88.4 mm | 59.4 mm | 36.7 mm | 8.7 mm | 3.3 mm |
+| water glass (bar) |  | top | right | water-glass-side-0 | wrap | 0.0 mm | 5 | 16.8 mm | 14.1 mm | 11.6 mm | 7.4 mm | 11.6 mm |
 | plate (base) | plate | side | left | plate-side-0 | rim | 0.0 mm | 4 | 64.3 mm | 35.1 mm | 41.6 mm | 36.1 mm | 27.9 mm |
 | plate (base) | plate | side | right | plate-side-0 | rim | 0.0 mm | 4 | 59.8 mm | 35.6 mm | 42.0 mm | 36.3 mm | 28.0 mm |
 | plate (base) | plate | top | left | plate-side-0 | rim | 0.0 mm | 4 | 64.3 mm | 35.1 mm | 41.6 mm | 36.1 mm | 27.9 mm |
 | plate (base) | plate | top | right | plate-side-0 | rim | 0.0 mm | 4 | 59.8 mm | 35.6 mm | 42.0 mm | 36.3 mm | 28.0 mm |
-| spaghetti plate (bistro) | plate | side | left | cantina-spaghetti-side-0 | rim | 0.0 mm | 4 | 64.0 mm | 12.7 mm | 19.2 mm | 13.7 mm | 11.3 mm |
-| spaghetti plate (bistro) | plate | side | right | cantina-spaghetti-side-0 | rim | 0.0 mm | 4 | 59.5 mm | 13.2 mm | 19.6 mm | 13.9 mm | 11.4 mm |
-| spaghetti plate (bistro) | plate | top | left | cantina-spaghetti-side-0 | rim | 0.0 mm | 4 | 64.0 mm | 12.7 mm | 19.2 mm | 13.7 mm | 11.3 mm |
-| spaghetti plate (bistro) | plate | top | right | cantina-spaghetti-side-0 | rim | 0.0 mm | 4 | 59.5 mm | 13.2 mm | 19.6 mm | 13.9 mm | 11.4 mm |
-| menu (all venues) | menu | side | left | menu-side-0 | rim | 0.0 mm | 4 | 62.6 mm | 37.2 mm | 43.7 mm | 38.2 mm | 30.0 mm |
-| menu (all venues) | menu | side | right | menu-side-0 | rim | 0.0 mm | 4 | 58.5 mm | 37.7 mm | 44.1 mm | 38.4 mm | 30.1 mm |
-| menu (all venues) | menu | top | left | menu-side-0 | rim | 0.0 mm | 4 | 62.6 mm | 37.2 mm | 43.7 mm | 38.2 mm | 30.0 mm |
-| menu (all venues) | menu | top | right | menu-side-0 | rim | 0.0 mm | 4 | 58.5 mm | 37.7 mm | 44.1 mm | 38.4 mm | 30.1 mm |
+| spaghetti plate (bistro) | plate | side | left | cantina-spaghetti-side-0 | rim | 0.0 mm | 4 | 64.0 mm | 8.0 mm | 14.5 mm | 9.0 mm | 12.8 mm |
+| spaghetti plate (bistro) | plate | side | right | cantina-spaghetti-side-0 | rim | 0.0 mm | 4 | 59.5 mm | 8.5 mm | 14.9 mm | 9.2 mm | 12.9 mm |
+| spaghetti plate (bistro) | plate | top | left | cantina-spaghetti-side-0 | rim | 0.0 mm | 4 | 64.0 mm | 8.0 mm | 14.5 mm | 9.0 mm | 12.8 mm |
+| spaghetti plate (bistro) | plate | top | right | cantina-spaghetti-side-0 | rim | 0.0 mm | 4 | 59.5 mm | 8.5 mm | 14.9 mm | 9.2 mm | 12.9 mm |
+| menu (all venues) | menu | side | left | menu-side-0 | rim | 0.0 mm | 4 | 63.7 mm | 31.9 mm | 38.4 mm | 32.9 mm | 24.7 mm |
+| menu (all venues) | menu | side | right | menu-side-0 | rim | 0.0 mm | 4 | 59.8 mm | 32.4 mm | 38.8 mm | 33.1 mm | 24.8 mm |
+| menu (all venues) | menu | top | left | menu-side-0 | rim | 0.0 mm | 4 | 63.7 mm | 31.9 mm | 38.4 mm | 32.9 mm | 24.7 mm |
+| menu (all venues) | menu | top | right | menu-side-0 | rim | 0.0 mm | 4 | 59.8 mm | 32.4 mm | 38.8 mm | 33.1 mm | 24.8 mm |
 | wine bottle (bistro) | wrap | side | left | cantina-wine-bottle-side-0 | wrap | 0.0 mm | 5 | 8.4 mm | 7.6 mm | 8.7 mm | 7.5 mm | 7.5 mm |
 | wine bottle (bistro) | wrap | side | right | cantina-wine-bottle-side-0 | wrap | 0.0 mm | 5 | 8.1 mm | 13.6 mm | 6.9 mm | 7.9 mm | 6.8 mm |
 | wine bottle (bistro) | wrap | top | left | cantina-wine-bottle-top | wrap | 0.0 mm | 4 | 57.4 mm | 28.4 mm | 7.8 mm | 7.7 mm | 7.6 mm |
@@ -40,16 +40,16 @@ within a finger-pad of the surface.
 | beer bottle (bar) |  | top | right | bar-bottle-side-1 | wrap | 0.0 mm | 5 | 12.3 mm | 6.6 mm | 5.0 mm | 3.2 mm | 2.9 mm |
 | sake flask (sushi) | power | side | left | sake-flask-side-0 | wrap | 0.0 mm | 5 | 34.5 mm | 5.5 mm | 8.3 mm | 12.7 mm | 10.4 mm |
 | sake flask (sushi) | power | side | right | sake-flask-side-0 | wrap | -14.0 mm | 3 | -5.2 mm | -14.0 mm | 8.2 mm | 10.9 mm | 10.3 mm |
-| sake flask (sushi) | power | top | left | sake-flask-side-1 | wrap | -5.9 mm | 4 | -5.9 mm | 1.9 mm | 8.3 mm | 12.7 mm | 10.4 mm |
-| sake flask (sushi) | power | top | right | sake-flask-side-1 | wrap | -3.1 mm | 5 | 30.7 mm | -3.1 mm | 8.2 mm | 10.9 mm | 10.3 mm |
+| sake flask (sushi) | power | top | left | sake-flask-handle | hook | -1.4 mm | 5 | 26.0 mm | 0.2 mm | 8.5 mm | -1.4 mm | 40.7 mm |
+| sake flask (sushi) | power | top | right | sake-flask-handle | hook | -1.5 mm | 5 | 25.6 mm | 2.2 mm | 8.5 mm | -1.5 mm | 40.9 mm |
 | fork (bistro) | pinch | side | left | cantina-fork-1-side-0 | precision | 0.0 mm | 4 | 60.3 mm | 29.9 mm | 28.2 mm | 25.3 mm | 15.5 mm |
 | fork (bistro) | pinch | side | right | cantina-fork-1-side-0 | precision | 0.0 mm | 4 | 56.8 mm | 29.8 mm | 30.1 mm | 25.7 mm | 18.4 mm |
-| fork (bistro) | pinch | top | left | cantina-fork-1-side-0 | precision | 0.0 mm | 4 | 60.3 mm | 29.9 mm | 28.2 mm | 25.3 mm | 15.5 mm |
-| fork (bistro) | pinch | top | right | cantina-fork-1-side-0 | precision | 0.0 mm | 4 | 56.8 mm | 29.8 mm | 30.1 mm | 25.7 mm | 18.4 mm |
+| fork (bistro) | pinch | top | left | cantina-fork-1-top | precision | 0.0 mm | 4 | 52.5 mm | 32.6 mm | 33.0 mm | 23.5 mm | 15.5 mm |
+| fork (bistro) | pinch | top | right | cantina-fork-1-top | precision | 0.0 mm | 4 | 48.8 mm | 35.9 mm | 35.0 mm | 23.9 mm | 19.1 mm |
 | chopsticks (sushi) | pinch | side | left | chopsticks-side-0 | precision | 0.0 mm | 3 | 84.7 mm | 46.8 mm | 29.2 mm | 1.6 mm | 5.4 mm |
 | chopsticks (sushi) | pinch | side | right | chopsticks-side-0 | precision | 0.0 mm | 4 | 82.0 mm | 38.4 mm | 22.2 mm | 1.8 mm | 5.5 mm |
-| chopsticks (sushi) | pinch | top | left | chopsticks-side-1 | precision | 0.0 mm | 5 | 44.1 mm | 39.3 mm | 42.7 mm | 35.3 mm | 21.4 mm |
-| chopsticks (sushi) | pinch | top | right | chopsticks-side-1 | precision | 0.0 mm | 5 | 43.2 mm | 42.6 mm | 44.6 mm | 35.6 mm | 20.8 mm |
+| chopsticks (sushi) | pinch | top | left | chopsticks-top | precision | 0.0 mm | 5 | 43.6 mm | 32.3 mm | 34.3 mm | 26.6 mm | 19.5 mm |
+| chopsticks (sushi) | pinch | top | right | chopsticks-top | precision | 0.0 mm | 5 | 41.9 mm | 35.6 mm | 36.3 mm | 26.9 mm | 18.8 mm |
 | bread basket (bistro) | wrap | side | left | cantina-bread-basket-side-0 | wrap | 0.0 mm | 4 | 59.7 mm | 30.8 mm | 9.3 mm | 13.1 mm | 8.1 mm |
 | bread basket (bistro) | wrap | side | right | cantina-bread-basket-side-0 | wrap | 0.0 mm | 4 | 49.7 mm | 15.9 mm | 8.4 mm | 13.1 mm | 8.0 mm |
 | bread basket (bistro) | wrap | top | left | cantina-bread-basket-side-0 | wrap | 0.0 mm | 4 | 59.7 mm | 30.8 mm | 9.3 mm | 13.1 mm | 8.1 mm |
@@ -60,11 +60,11 @@ within a finger-pad of the surface.
 | beer bucket (bar) |  | top | right | beer-bucket-side-0 | wrap | -11.2 mm | 4 | -11.2 mm | 0.6 mm | 8.4 mm | 13.1 mm | 8.0 mm |
 | nigiri (sushi) | pinch | side | left | sushi-nigiri-side-0 | precision | 0.0 mm | 4 | 120.1 mm | 43.9 mm | 21.2 mm | 10.0 mm | 23.4 mm |
 | nigiri (sushi) | pinch | side | right | sushi-nigiri-side-0 | precision | 0.0 mm | 4 | 114.3 mm | 35.3 mm | 11.8 mm | 9.6 mm | 24.1 mm |
-| nigiri (sushi) | pinch | top | left | sushi-nigiri-side-2 | precision | 0.0 mm | 4 | 111.1 mm | 24.4 mm | 8.1 mm | 12.0 mm | 25.3 mm |
-| nigiri (sushi) | pinch | top | right | sushi-nigiri-side-2 | precision | 0.0 mm | 4 | 105.4 mm | 15.8 mm | 13.4 mm | 11.5 mm | 26.1 mm |
+| nigiri (sushi) | pinch | top | left | sushi-nigiri-top | precision | -0.5 mm | 4 | 74.4 mm | 44.0 mm | 21.3 mm | 11.8 mm | -0.5 mm |
+| nigiri (sushi) | pinch | top | right | sushi-nigiri-top | precision | -0.4 mm | 4 | 69.9 mm | 35.7 mm | 12.6 mm | 12.3 mm | -0.4 mm |
 | salt shaker (bistro) | mug | side | left | cantina-salt-side-0 | precision | 0.0 mm | 4 | 117.0 mm | 43.9 mm | 21.2 mm | 13.1 mm | 19.8 mm |
 | salt shaker (bistro) | mug | side | right | cantina-salt-side-0 | precision | 0.0 mm | 4 | 111.1 mm | 35.3 mm | 11.8 mm | 12.7 mm | 20.5 mm |
-| salt shaker (bistro) | mug | top | left | cantina-salt-side-0 | precision | 0.0 mm | 4 | 117.0 mm | 43.9 mm | 21.2 mm | 13.1 mm | 19.8 mm |
-| salt shaker (bistro) | mug | top | right | cantina-salt-side-0 | precision | 0.0 mm | 4 | 111.1 mm | 35.3 mm | 11.8 mm | 12.7 mm | 20.5 mm |
+| salt shaker (bistro) | mug | top | left | cantina-salt-top | precision | 0.0 mm | 3 | 80.6 mm | 48.9 mm | 30.4 mm | 22.5 mm | 12.6 mm |
+| salt shaker (bistro) | mug | top | right | cantina-salt-top | precision | 0.0 mm | 4 | 75.3 mm | 43.2 mm | 26.5 mm | 23.0 mm | 13.4 mm |
 
 Rows: 56
