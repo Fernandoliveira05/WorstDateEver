@@ -37,7 +37,10 @@ export const BUDGETS = {
   // A burst of 30+ thrown/broken props: frames may spike while everything
   // is in the air, but the world must go back to sleep.
   'bedroom-stress': { ...steady, frameCpuAvgMs: 4, frameCpuP95Ms: 8, totalBlockingMs: 150, awakeBodiesAfterSettle: 4 },
-  'night': { ...steady, lights: 4 },
+  // Night shows the street through the window on top of the bedroom, so its
+  // triangle ceiling is the intended 550k (steady's 500k is the closed-room
+  // idle figure); draw calls stay at the 200 ceiling.
+  'night': { ...steady, triangles: 550_000, lights: 4 },
   'night-switch': { maxLongTaskMs: 50, totalBlockingMs: 50 },
   // The transition is judged on blocking only: no single task may freeze the
   // headset; the fade keeps head tracking alive meanwhile.
