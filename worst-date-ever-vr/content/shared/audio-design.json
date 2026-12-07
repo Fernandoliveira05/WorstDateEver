@@ -2924,22 +2924,19 @@
     "bistro": [
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          -0.4,
-          1.15,
-          1.4
-        ],
-        "spatial": "emitter",
-        "refDistance": 2.6,
-        "maxDistance": 22,
-        "notes": "Murmúrio de clientes no salão do bistrô, vindo das mesas."
+        "source": "file:assets/audio/sfx/ambience/bistro-murmur-01.ogg",
+        "sample": "ambience.bistro-murmur",
+        "volume": 0.22,
+        "spatial": "room",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Murmúrio de clientes no salão do bistrô, vindo das mesas. Loop procedurally sintetizado; fica sob as vozes."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/bistro-cutlery-01.ogg",
+        "sample": "ambience.bistro-cutlery",
+        "volume": 0.2,
         "anchor": "Passa_Pratos",
         "position": [
           -1.6,
@@ -2949,6 +2946,8 @@
         "spatial": "emitter",
         "refDistance": 2,
         "maxDistance": 18,
+        "loop": true,
+        "crossfadeSeconds": 2,
         "notes": "Talheres e louça batendo na cozinha/pass, atrás do passa-pratos."
       },
       {
@@ -3099,33 +3098,39 @@
     "sushi": [
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "anchor": "sushi-counter",
-        "spatial": "emitter",
-        "refDistance": 2,
-        "maxDistance": 18,
-        "notes": "Conversa baixa no balcão de sushi."
+        "source": "file:assets/audio/sfx/ambience/sushi-room-tone-01.ogg",
+        "sample": "ambience.sushi-room-tone",
+        "volume": 0.2,
+        "spatial": "room",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Tom de sala silencioso do omakase com um sopro de conversa baixa. Loop procedurally sintetizado."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/sushi-knife-board-01.ogg",
+        "sample": "ambience.sushi-knife-board",
+        "volume": 0.22,
         "anchor": "sushi-counter",
         "spatial": "emitter",
         "refDistance": 1.1,
         "maxDistance": 10,
-        "notes": "Faca batendo na tábua e louça de cerâmica."
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Faca batendo na tábua atrás do balcão."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/sushi-koto-01.ogg",
+        "sample": "ambience.sushi-koto",
+        "volume": 0.16,
         "anchor": "sushi-kitchen",
         "spatial": "emitter",
         "refDistance": 1.5,
         "maxDistance": 14,
-        "notes": "Chamada do chef para a cozinha."
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Koto/shamisen suave vindo da cozinha, sob a playlist do salão."
       },
       {
         "layer": "diegetic",
@@ -3144,90 +3149,67 @@
     "bar": [
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          0,
-          1.2,
-          0
-        ],
-        "spatial": "emitter",
-        "refDistance": 2.6,
-        "maxDistance": 22,
-        "notes": "Pessoas conversando alto no bar, nas mesas."
+        "source": "file:assets/audio/sfx/ambience/bar-crowd-murmur-01.ogg",
+        "sample": "ambience.bar-crowd",
+        "volume": 0.24,
+        "spatial": "room",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Murmúrio de rua no boteco: pessoas conversando, risadas ocasionais. Loop procedurally sintetizado; fica sob as vozes."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/bar-clinks-01.ogg",
+        "sample": "ambience.bar-clinks",
+        "volume": 0.22,
+        "anchor": "boteco-counter",
         "position": [
-          3.6,
-          1.05,
-          -3.6
+          -3.4,
+          1.5,
+          -7.3
         ],
         "spatial": "emitter",
         "refDistance": 1.2,
         "maxDistance": 12,
+        "loop": true,
+        "crossfadeSeconds": 2,
         "notes": "Copos e garrafas se tocando no balcão."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/bar-radio-01.ogg",
+        "sample": "ambience.bar-radio",
+        "volume": 0.18,
+        "anchor": "jukebox",
         "position": [
-          4.5,
-          1.15,
-          -4.9
+          4.55,
+          1.0,
+          -4.75
         ],
         "spatial": "emitter",
         "refDistance": 1.4,
-        "maxDistance": 14,
-        "notes": "Porta de vaivém balançando."
-      },
-      {
-        "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          5,
-          1.3,
-          1.5
-        ],
-        "spatial": "emitter",
-        "refDistance": 2.2,
         "maxDistance": 20,
-        "notes": "Fritura/cozinha ao fundo."
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Pagode/rádio distante abafado, saindo de trás da jukebox, sob a música principal."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "spatial": "emitter",
-        "emitters": [
-          {
-            "anchor": "jukebox",
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Zumbido mecânico da jukebox entre músicas."
-            }
-          },
-          {
-            "position": [
-              4.9,
-              0.7,
-              -2.6
-            ],
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Máquina de gelo caindo no balcão."
-            }
-          }
+        "source": "file:assets/audio/sfx/ambience/street-traffic-01.ogg",
+        "sample": "ambience.street",
+        "volume": 0.14,
+        "anchor": "boteco-street",
+        "position": [
+          3.1,
+          0.9,
+          -4.6
         ],
-        "notes": "Jukebox e máquina de gelo."
+        "spatial": "emitter",
+        "refDistance": 3,
+        "maxDistance": 36,
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Rua do lado de fora do boteco: trânsito distante."
       }
     ],
     "picnic": [
@@ -6566,6 +6548,110 @@
         "rmsDb": -33.367128,
         "peakDb": -22.234992,
         "loop": true
+      },
+      "ambience/bar-crowd-murmur-01.ogg": {
+        "file": "ambience/bar-crowd-murmur-01.ogg",
+        "source": "Procedural synthesis",
+        "title": "Outdoor bar crowd murmur with occasional laughs",
+        "author": "Worst Date Ever (procedural)",
+        "license": "CC0 1.0",
+        "url": "https://github.com/Fernandoliveira05/WorstDateEver/blob/feat/new-maps-characters/tools/audio/synthesize-ambience.mjs",
+        "durationS": 24.0,
+        "lufs": -34.5,
+        "rmsDb": -28.179,
+        "peakDb": -14.48,
+        "loop": true
+      },
+      "ambience/bar-clinks-01.ogg": {
+        "file": "ambience/bar-clinks-01.ogg",
+        "source": "Procedural synthesis",
+        "title": "Clinking bottles and glasses at the bar counter",
+        "author": "Worst Date Ever (procedural)",
+        "license": "CC0 1.0",
+        "url": "https://github.com/Fernandoliveira05/WorstDateEver/blob/feat/new-maps-characters/tools/audio/synthesize-ambience.mjs",
+        "durationS": 20.0,
+        "lufs": -26.2,
+        "rmsDb": -33.979,
+        "peakDb": -10.751,
+        "loop": true
+      },
+      "ambience/bar-radio-01.ogg": {
+        "file": "ambience/bar-radio-01.ogg",
+        "source": "Procedural synthesis",
+        "title": "Distant muffled pagode/radio loop",
+        "author": "Worst Date Ever (procedural)",
+        "license": "CC0 1.0",
+        "url": "https://github.com/Fernandoliveira05/WorstDateEver/blob/feat/new-maps-characters/tools/audio/synthesize-ambience.mjs",
+        "durationS": 20.0,
+        "lufs": -28.8,
+        "rmsDb": -27.959,
+        "peakDb": -16.843,
+        "loop": true
+      },
+      "ambience/bistro-murmur-01.ogg": {
+        "file": "ambience/bistro-murmur-01.ogg",
+        "source": "Procedural synthesis",
+        "title": "Indoor restaurant murmur",
+        "author": "Worst Date Ever (procedural)",
+        "license": "CC0 1.0",
+        "url": "https://github.com/Fernandoliveira05/WorstDateEver/blob/feat/new-maps-characters/tools/audio/synthesize-ambience.mjs",
+        "durationS": 24.0,
+        "lufs": -35.9,
+        "rmsDb": -28.179,
+        "peakDb": -15.052,
+        "loop": true
+      },
+      "ambience/bistro-cutlery-01.ogg": {
+        "file": "ambience/bistro-cutlery-01.ogg",
+        "source": "Procedural synthesis",
+        "title": "Cutlery on plates and kitchen clatter",
+        "author": "Worst Date Ever (procedural)",
+        "license": "CC0 1.0",
+        "url": "https://github.com/Fernandoliveira05/WorstDateEver/blob/feat/new-maps-characters/tools/audio/synthesize-ambience.mjs",
+        "durationS": 20.0,
+        "lufs": -24.7,
+        "rmsDb": -33.979,
+        "peakDb": -9.337,
+        "loop": true
+      },
+      "ambience/sushi-room-tone-01.ogg": {
+        "file": "ambience/sushi-room-tone-01.ogg",
+        "source": "Procedural synthesis",
+        "title": "Quiet omakase room tone with a breath of murmur",
+        "author": "Worst Date Ever (procedural)",
+        "license": "CC0 1.0",
+        "url": "https://github.com/Fernandoliveira05/WorstDateEver/blob/feat/new-maps-characters/tools/audio/synthesize-ambience.mjs",
+        "durationS": 24.0,
+        "lufs": -41.9,
+        "rmsDb": -32.041,
+        "peakDb": -19.362,
+        "loop": true
+      },
+      "ambience/sushi-knife-board-01.ogg": {
+        "file": "ambience/sushi-knife-board-01.ogg",
+        "source": "Procedural synthesis",
+        "title": "Knife tapping the board behind the counter",
+        "author": "Worst Date Ever (procedural)",
+        "license": "CC0 1.0",
+        "url": "https://github.com/Fernandoliveira05/WorstDateEver/blob/feat/new-maps-characters/tools/audio/synthesize-ambience.mjs",
+        "durationS": 20.0,
+        "lufs": -28.8,
+        "rmsDb": -31.057,
+        "peakDb": -4.641,
+        "loop": true
+      },
+      "ambience/sushi-koto-01.ogg": {
+        "file": "ambience/sushi-koto-01.ogg",
+        "source": "Procedural synthesis",
+        "title": "Soft koto/shamisen pentatonic plucks",
+        "author": "Worst Date Ever (procedural)",
+        "license": "CC0 1.0",
+        "url": "https://github.com/Fernandoliveira05/WorstDateEver/blob/feat/new-maps-characters/tools/audio/synthesize-ambience.mjs",
+        "durationS": 24.0,
+        "lufs": -33.8,
+        "rmsDb": -27.959,
+        "peakDb": -12.592,
+        "loop": true
       }
     },
     "banks": {
@@ -7247,6 +7333,78 @@
         ],
         "loop": true,
         "gainDb": 1.6,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bar-crowd": {
+        "files": [
+          "ambience/bar-crowd-murmur-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bar-clinks": {
+        "files": [
+          "ambience/bar-clinks-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bar-radio": {
+        "files": [
+          "ambience/bar-radio-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bistro-murmur": {
+        "files": [
+          "ambience/bistro-murmur-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bistro-cutlery": {
+        "files": [
+          "ambience/bistro-cutlery-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.sushi-room-tone": {
+        "files": [
+          "ambience/sushi-room-tone-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.sushi-knife-board": {
+        "files": [
+          "ambience/sushi-knife-board-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.sushi-koto": {
+        "files": [
+          "ambience/sushi-koto-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
         "source": "loops",
         "crossfadeSeconds": 2
       },

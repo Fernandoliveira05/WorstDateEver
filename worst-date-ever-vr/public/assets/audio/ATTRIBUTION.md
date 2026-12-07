@@ -27,6 +27,27 @@ acima no repositório e em qualquer build público.
   - arquivo: `ambience/park-spring-newlocknew.ogg`
   - uso: leito do parque/piquenique (`ambience.picnic` e `ambience.cafe`), loop com crossfade de 2 s
 
+## Ambiência de salão sintetizada (bar / bistrô / sushi)
+
+Os leitos de ambiente dos três salões (boteco, Cantina da Nonna e omakase) são
+**sintetizados proceduralmente** — ruído filtrado, transientes envelopados e um
+dedilhado Karplus-Strong — e renderizados para OGG Vorbis mono 48 kHz (64 kbps)
+com ffmpeg, pelo gerador `tools/audio/synthesize-ambience.mjs`. Não há gravação
+externa; o conteúdo é **CC0 1.0 (domínio público)** e pode ser regravado a
+qualquer momento reproduzindo o script. Cada leito fica abaixo das vozes do
+encontro e passa pelo mesmo barramento de ducking do catálogo.
+
+| Arquivo | Leito | Uso |
+| --- | --- | --- |
+| `sfx/ambience/bar-crowd-murmur-01.ogg` | murmúrio de rua + risadas | leito de sala do boteco (`ambience.bar-crowd`) |
+| `sfx/ambience/bar-clinks-01.ogg` | copos/garrafas se tocando | balcão do boteco (`ambience.bar-clinks`) |
+| `sfx/ambience/bar-radio-01.ogg` | pagode/rádio distante abafado | atrás da jukebox do boteco (`ambience.bar-radio`) |
+| `sfx/ambience/bistro-murmur-01.ogg` | murmúrio interno de restaurante | leito de sala da cantina (`ambience.bistro-murmur`) |
+| `sfx/ambience/bistro-cutlery-01.ogg` | talheres na louça + barulho de cozinha | passa-pratos da cantina (`ambience.bistro-cutlery`) |
+| `sfx/ambience/sushi-room-tone-01.ogg` | tom de sala silencioso + murmúrio baixo | leito de sala do omakase (`ambience.sushi-room-tone`) |
+| `sfx/ambience/sushi-knife-board-01.ogg` | faca batendo na tábua | balcão do omakase (`ambience.sushi-knife-board`) |
+| `sfx/ambience/sushi-koto-01.ogg` | koto/shamisen suave | cozinha do omakase (`ambience.sushi-koto`) |
+
 ## Efeitos sonoros gravados (novos)
 
 Todos os arquivos abaixo ficam em `public/assets/audio/sfx/` e foram cortados,
