@@ -18,12 +18,22 @@ function bedroomTextures(root) {
 export function applySurfaceTexture(material, texture, strength) {
   if (!texture) return;
   material.map = texture;
-  material.customProgramCacheKey = () => 'bedroomSurfaceFinish:' + strength;
+  // Every surface finish shares one program (main.js uses the same key and
+  // shader body). The per-material strength lives in a uniform updated from
+  // `onBeforeRender`, so the program cache key no longer forks per finish.
+  let strengthUniform = null;
+  material.customProgramCacheKey = () => 'bedroomSurface';
   material.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-      vec4 detail = texture2D(map, vMapUv);
-      diffuseColor *= mix(vec4(1.), detail, ${strength.toFixed(2)});
-    `);
+    strengthUniform = { value: strength };
+    shader.uniforms.wdeSurfaceStrength = strengthUniform;
+    shader.fragmentShader = 'uniform float wdeSurfaceStrength;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
+      vec4 sampleColor = texture2D(map, vMapUv);
+      diffuseColor *= mix(vec4(1.), sampleColor, wdeSurfaceStrength);`);
+  };
+  const previous = material.onBeforeRender;
+  material.onBeforeRender = function (renderer, ...rest) {
+    if (strengthUniform) strengthUniform.value = strength;
+    if (previous) return previous.call(this, renderer, ...rest);
   };
 }
 

@@ -268,13 +268,22 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (kind !== 'Surface' || !material.map) continue;
       material.color.set('#' + tint);
       // One program for every surface strength: the amount moves to a uniform
-      // so the program cache key no longer forks per paint finish.
+      // so the program cache key no longer forks per paint finish. The value is
+      // updated per material in `onBeforeRender` (see also applySurfaceTexture).
+      const value = Number(strength);
+      let strengthUniform = null;
       material.customProgramCacheKey = () => 'bedroomSurface';
       material.onBeforeCompile = program => {
-        program.uniforms.wdeSurfaceStrength = { value: Number(strength) };
+        strengthUniform = { value };
+        program.uniforms.wdeSurfaceStrength = strengthUniform;
         program.fragmentShader = 'uniform float wdeSurfaceStrength;\n' + program.fragmentShader.replace('#include <map_fragment>', `
           vec4 sampleColor = texture2D(map, vMapUv);
           diffuseColor *= mix(vec4(1.), sampleColor, wdeSurfaceStrength);`);
+      };
+      const previousOnBeforeRender = material.onBeforeRender;
+      material.onBeforeRender = function (renderer, ...rest) {
+        if (strengthUniform) strengthUniform.value = value;
+        if (previousOnBeforeRender) return previousOnBeforeRender.call(this, renderer, ...rest);
       };
     }
   });
