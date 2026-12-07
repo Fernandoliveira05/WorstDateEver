@@ -165,3 +165,74 @@ de projetar sombra por coerência (alavanca 2), mas sem efeito mensurável aqui.
   individuais e os batches restantes.
 - Triângulos do idle já abaixo de 500 k (378 k) depois do cull do espelho; o
   teto do idle pode voltar a 500 k sem nova decimação.
+
+## Quarto e noite — rodada 6
+
+Comparação `6bc28ce` (antes) → `0087e73` (depois). Medido com
+`tools/perf/run.mjs` (contadores do renderer, determinísticos).
+
+| Cenário | Métrica | `6bc28ce` (antes) | `0087e73` (depois) |
+| --- | --- | ---: | ---: |
+| Quarto idle | draw calls | 138 | 134 |
+| Quarto idle | triângulos | 378 632 | 378 632 |
+| Quarto idle | programas | 28 | 30 |
+| Bedroom stress | draw calls | 223 | 223 |
+| Night switch | draw calls | 231 | 190 |
+| Noite | draw calls | 231 | 190 |
+| Noite | triângulos | 438 509 | 438 509 |
+| Noite | programas | 34 | 36 |
+
+Diff visual (`tools/shot-scenes.mjs` + `tools/diff-shots.mjs`), média em /255:
+
+| Cena | `6bc28ce` × `0087e73` |
+| --- | ---: |
+| bedroom-idle | 0,08 |
+| night | 1,09 |
+| wardrobe | 1,14 |
+| fragments | 0,53 |
+
+Todas as cenas ficam abaixo do limite de 2/255. O teto de ruído da própria
+captura (mesmo build, duas execuções) mede ≈ 0,02 em idle, ≈ 0,53 em
+fragments e ≈ 1,0–1,2 em night/wardrobe (fase dos semáforos e jitter da física
+dos cacos), então a diferença medida é indistinguível do ruído: assar a tinta
+num `color` por vértice é exato.
+
+### Alavancas aplicadas nesta rodada
+
+**Batch dos tecidos de roupa em repouso (`0087e73`).** Os gêmeos estáticos
+assados de cada peça de roupa mole — as malhas `Surface-Weave` dos 5 corpos de
+tecido (moletom, meias, camisa, jaqueta, blazer) e a borracha `Paint-*` do
+corpo mole `wde_128` — compartilham o mesmo shader `Surface-Weave` e a mesma
+textura de trama (`Weave.jpg`), mas diferem na tinta e, em parte, na
+rugosidade e na força (`strength`) do shader. Cada um era um draw texturizado
+próprio: ~73 malhas individuais depois do stress. `src/garment-batching.mjs`
+junta esses estáticos num `THREE.BatchedMesh` por (estado de material + layout
+de geometria) e assa a tinta num atributo `color` por vértice — o mesmo truque
+da paleta de props planos de `a4c2ac5` —, então ~73 malhas viram 6 lotes. A
+força passa a ser marcada no material (`wdeSurfaceStrength`, em
+`applySurfaceTexture`/`main.js`) para que os 0,42 e 0,77 da trama não se
+fundam num único lote com a quantidade errada de textura.
+
+- Segurar/vestir a peça remove o estático do lote (`restoreGarment`) e assá-la
+  de novo o re-adiciona; `deleteGeometry` + `optimize` reciclam o espaço do
+  lote entre os ciclos.
+- As camadas do espelho (27) são preservadas no lote, e a sombra continua
+  desligada (o shadow map do quarto já não é usado).
+- `containerHiding` segue escondendo uma peça assada dentro de um armário ou
+  gaveta fechado: `syncVisibility` é chamado junto do `propBatches` no loop.
+
+### Resultado
+
+- Draw calls da noite caíram de 231 → 190, abaixo do teto de 200; o idle de
+  138 → 134. A entrada de data (239 → 198) e o retorno ao quarto (180 → 139)
+  seguem a mesma queda.
+- Triângulos inalterados (438 509 na noite) e programas dentro do orçamento
+  (36 ≤ 40).
+- `npm test` (757), `npm run build`, `npm run qa:game` 8/8 e
+  `tools/game-qa/qa-break-batch.mjs` verdes.
+
+### Pendências (próximos passos)
+
+- Os batches de props texturizados `Surface-*`/`Paint-*` que não são tecido de
+  roupa (móveis, molduras, estofados) ainda desenham um lote por material: o
+  atlas de textura colapsaria esses batches restantes.
