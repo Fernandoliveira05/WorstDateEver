@@ -46,13 +46,17 @@ function concatenate(arrays) {
  * @param {string[]} options.groups groups to decimate (default street)
  * @param {(mesh: object) => boolean} options.exclude keep a mesh untouched
  * @param {number} options.minTriangles ignore small meshes
+ * @param {number} options.attributeError error for attribute-aware simplification
+ * @param {number} options.positionError error for the position-only fallback
  * @returns {Promise<{meshes:number, before:number, after:number, ms:number, skipped:number}>}
  */
 export async function simplifyStreetGeometry(THREE, root, {
   groups = ['Neighborhood meshes'],
   exclude = () => false,
   minTriangles = 600,
-  ratio = triangles => triangles > 100000 ? .10 : triangles > 10000 ? .20 : .45
+  ratio = triangles => triangles > 100000 ? .10 : triangles > 10000 ? .20 : .45,
+  attributeError = .035,
+  positionError = .08
 } = {}) {
   const started = performance.now();
   const stats = { meshes: 0, before: 0, after: 0, skipped: 0, ms: 0 };
@@ -87,7 +91,7 @@ export async function simplifyStreetGeometry(THREE, root, {
       try {
         simplified = MeshoptSimplifier.simplifyWithAttributes(
           new Uint32Array(sourceIndex), new Float32Array(position), 3,
-          attributes, weights.length, weights, target * 3, .035, []
+          attributes, weights.length, weights, target * 3, attributeError, []
         )[0];
       } catch (error) {
         if (typeof console !== 'undefined') console.warn('[wde] street LOD skipped a mesh', error?.message ?? error);
@@ -104,7 +108,7 @@ export async function simplifyStreetGeometry(THREE, root, {
       try {
         simplified = MeshoptSimplifier.simplify(
           new Uint32Array(sourceIndex), new Float32Array(position), 3,
-          target * 3, .08, []
+          target * 3, positionError, []
         )[0];
       } catch (error) {
         simplified = null;

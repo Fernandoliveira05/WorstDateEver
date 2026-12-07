@@ -399,6 +399,23 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   } catch (error) {
     console.warn('[wde] street LOD unavailable', error);
   }
+  // The room's static furniture reads through the same window of the frame
+  // budget as the street: halve the largest flat-paint/surface meshes (bed,
+  // wardrobe, shelves) with a gentler ratio than the street, so the Quest hits
+  // its 500k-triangle idle ceiling without visible faceting up close.
+  let furnitureLod = null;
+  try {
+    furnitureLod = await simplifyStreetGeometry(THREE, root, {
+      groups: ['Static bedroom meshes', 'Acabamentos do quarto'],
+      minTriangles: 2500,
+      ratio: triangles => triangles > 100000 ? .35 : triangles > 10000 ? .45 : .6,
+      attributeError: .07,
+      positionError: .14
+    });
+    if (startupOptions.has('perf')) console.info('[wde perf] furniture LOD', furnitureLod);
+  } catch (error) {
+    console.warn('[wde] furniture LOD unavailable', error);
+  }
   // Opaque meshes are drawn through a BatchedMesh per material. The source
   // meshes stay in the graph for physics, grasping and ray picking.
   const excludeFromBatching = mesh => {
@@ -2655,7 +2672,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const precompile = () => precompileScene({ renderer: scene.renderer, scene: scene.object3D, camera: scene.camera,
     around: fn => lightBudget.around(scene.object3D, scene.camera, fn) });
   return { tick, phone, scenery, scenePhysics, root, node, date, avatar, menu, benchmark, wardrobe, lightBudget, precompile,
-    propBatches, containerHiding, streetLod };
+    propBatches, containerHiding, streetLod, furnitureLod };
 }
 
 function makeCaption(THREE, camera) {
