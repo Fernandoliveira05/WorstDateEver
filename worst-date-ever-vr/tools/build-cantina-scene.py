@@ -588,11 +588,12 @@ def fit_room_dressing():
     roof = BVHTree.FromPolygons(
         [ceiling.matrix_world @ vertex.co for vertex in ceiling.data.vertices],
         [list(face.vertices) for face in ceiling.data.polygons])
-    # Keep the lower end and fixture at the authored height. Fit each cable
-    # or downrod to the first ceiling surface above it, including beams.
+    # Keep the fixture and mounting cap at their authored size. Fit the
+    # intervening cord or downrod to the first ceiling surface, including beams.
     for obj in bpy.data.objects:
-        if not (obj.name.startswith("Luminaria_Mesa_") or
-                obj.name.startswith("Ventilador_") and obj.name.endswith("_Haste")):
+        fan_mount = obj.name.startswith("Ventilador_") and obj.name.endswith("_Haste")
+        fern = obj.name.startswith("Planta_Samambaia_Pendurada")
+        if not (fan_mount or fern or obj.name.startswith("Luminaria_Mesa_")):
             continue
         apply_world(obj)
         low, high = world_bbox(obj)
@@ -600,13 +601,19 @@ def fit_room_dressing():
         mount = sum(top, Vector()) / len(top)
         mount.z = low[2]
         hit, _, _, _ = roof.ray_cast(mount, Vector((0, 0, 1)))
-        if hit is not None:
-            # Preserve the lampshade and stretch only the drop above it.
-            fixed_top = low[2] if obj.name.endswith("_Haste") else high[2] - .55
-            scale = (hit.z - fixed_top) / (high[2] - fixed_top)
-            for vertex in obj.data.vertices:
-                if vertex.co.z > fixed_top:
-                    vertex.co.z = fixed_top + scale * (vertex.co.z - fixed_top)
+        if hit is None:
+            continue
+        cable_material = "Latao" if fan_mount else "Corda_Macrame" if fern else "Fio_Preto"
+        fixture_heights = [obj.data.vertices[i].co.z for face in obj.data.polygons
+                           if obj.data.materials[face.material_index].name != cable_material
+                           for i in face.vertices]
+        start, end = (low[2], min(fixture_heights)) if fan_mount else (max(fixture_heights), high[2])
+        offset = hit.z - high[2]
+        for vertex in obj.data.vertices:
+            # Interpolate along the suspension segment, and translate any
+            # canopy above it as a solid piece.
+            fraction = max(0, min(1, (vertex.co.z - start) / (end - start)))
+            vertex.co.z += offset * fraction
 
     room_min = [world_bbox(bpy.data.objects[name])[1][axis]
                 for axis, name in enumerate(("Parede_Oeste", "Parede_Sul"))]
