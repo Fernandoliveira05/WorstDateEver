@@ -2061,7 +2061,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         voiceState.unavailable ? 'Microfone indisponível neste navegador' :
           voiceState.menuRecording ? '● Microfone aberto · diga o nome do item' :
             speech.playing() ? 'O microfone abre quando a personagem terminar de falar' :
-              'Diga o nome do item para pedir') : '');
+              voiceState.manual ? 'Aperte Falar e diga o nome do item' :
+                'Diga o nome do item para pedir') : '');
     if (orderHint !== lastOrderHint) {
       lastOrderHint = orderHint;
       orderHud.visible = Boolean(orderHint);
@@ -2167,9 +2168,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (interactionMenu === 'root') {
         if (availablePhysical.length) utilities.push({ key: 'interact', label: 'Interagir',
           action: () => { interactionMenu = 'categories'; } });
-        if (!menuState.held && voiceState.ready && !voiceState.unavailable && view.canSpeak) utilities.push({ key: 'mute',
-          label: voiceState.muted ? 'Ativar microfone' : 'Silenciar microfone',
-          action: voice.toggleMute, tone: voiceState.muted ? 'recording' : 'voice' });
+        if (voiceState.ready && !voiceState.unavailable && !voiceBlocked && (!menuState.held || voiceState.manual))
+          utilities.push({ key: 'mute',
+            label: voiceState.manual ? (voiceState.recording ? 'Enviar fala' : 'Falar') :
+              voiceState.muted ? 'Ativar microfone' : 'Silenciar microfone',
+            action: voice.toggle, tone: voiceState.muted || voiceState.recording ? 'recording' : 'voice' });
         utilities.push({ key: 'recenter', label: 'Centralizar', action: recenter });
       } else if (interactionMenu === 'categories') {
         for (const category of actionCategories.filter(item => availablePhysical.some(action => action.category === item)))
@@ -2439,18 +2442,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     travelForService(tableService, 'approaching', routes.service, current.time);
   }
 
-  function serviceTravelLimit(route) {
-    const length = route.slice(1).reduce((sum, point, index) =>
-      sum + Math.hypot(point[0] - route[index][0], point[2] - route[index][2]), 0);
-    return 6 + 2 * length / serviceWalkSpeed;
-  }
+  const pathLength = route => route.slice(1).reduce((sum, point, index) =>
+    sum + Math.hypot(point[0] - route[index][0], point[2] - route[index][2]), 0);
 
   function travelForService(state, phase, route, time) {
     state.phase = phase;
     state.route = route;
     state.startedAt = time;
     state.leg = 0;
-    state.travelLimit = serviceTravelLimit(route);
+    state.travelLimit = 6 + 2 * pathLength(route) / serviceWalkSpeed;
     actors[5].navigation = null;
   }
 

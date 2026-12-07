@@ -252,3 +252,51 @@ test('a resolved QTE prompts an immediate character response without a player tr
   assert.equal(seen[0].eventDecisions[0].playerChoice, 'Segurar o copo');
   assert.ok(Object.values(packets[0].reply.relationshipDelta).every(value => value === 0));
 });
+
+test('waiter turns confirm a nearby bare menu item without waiting for the date model', async t => {
+  const utterances = ['Chá verde, por favor', 'O que você gosta de comer?', 'Me vê edamame'];
+  const replies = [];
+  const server = createFirstDateServer({ speech: null, providers: {
+    transcribe: async () => utterances.shift(),
+    reply: async ({ text }) => {
+      replies.push(text);
+      return { text: 'Eu gosto de experimentar coisas novas.', emotion: 'warm', gesture: 'nod',
+        intent: 'smalltalk', memory: { facts: [], contradictions: [], topics: [] } };
+    }
+  } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const response = await fetch(base + '/v1/date/session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry)
+  });
+  const ticket = await response.json();
+  async function speak(turnId, waiterNearby) {
+    const ws = new WebSocket(base.replace(/^http/, 'ws') + ticket.socketPath + '?token=' + ticket.token);
+    const closed = once(ws, 'close');
+    const packets = [];
+    ws.on('message', payload => packets.push(JSON.parse(payload.toString())));
+    await once(ws, 'open');
+    const send = fields => ws.send(JSON.stringify({ sessionId: ticket.sessionId, turnId, ...fields }));
+    send({ type: 'date.context', actions: [],
+      world: { event: null, actors: [], held: [], menu: { page: 0, held: false, waiterNearby } } });
+    send({ type: 'audio.start', format: { encoding: 'pcm_s16le', sampleRateHz: 16000, channels: 1 } });
+    ws.send(Buffer.alloc(6400, 0x13));
+    send({ type: 'audio.end' });
+    await closed;
+    return packets;
+  }
+  const first = await speak(1, true);
+  assert.deepEqual(first.map(packet => packet.type), ['transcript.final', 'order.accepted']);
+  assert.equal(first[1].itemId, 'sushi-cha-verde');
+  assert.equal(first[1].complete, true);
+  const second = await speak(2, true);
+  assert.deepEqual(second.map(packet => packet.type), ['transcript.final', 'npc.reply']);
+  assert.deepEqual(replies, ['O que você gosta de comer?']);
+  const third = await speak(3, false);
+  assert.deepEqual(third.map(packet => packet.type), ['transcript.final', 'order.accepted', 'npc.reply']);
+  assert.equal(third[1].itemId, 'sushi-edamame');
+  assert.equal(third[1].complete, false);
+  assert.equal(third[2].reply.orderItemId, 'sushi-edamame');
+});
