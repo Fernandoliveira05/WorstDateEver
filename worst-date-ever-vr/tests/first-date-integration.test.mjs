@@ -140,6 +140,9 @@ test('voice transport enforces session and turn order, derives context, and retu
       contexts.push({ count: history.length, facts: memory.facts.slice(), initiative, interest: relationship.interest, eventSummary, candyContext, text, signal });
       return { text: initiative ? 'Você ficou quieta. Em que está pensando?' : 'Eu também. E quase pedi hambúrguer.',
         gesture: 'nod', intent: initiative ? 'ask_question' : 'smalltalk', emotion: 'warm',
+        playerAssessment: { respect: 0, politeness: 0,
+          empathy: text.startsWith('Gostei') ? 1 : 0, compatibility: text.startsWith('Gostei') ? 2 : 0,
+          hostility: 0, awkwardness: 0, repetition: 0 },
         memory: { facts: initiative ? [] : ['jogadora gosta de sushi'], contradictions: [], topics: ['comida'] } };
     }
   } });
@@ -191,9 +194,9 @@ test('voice transport enforces session and turn order, derives context, and retu
     assert.deepEqual(packets.map(packet => packet.type), ['transcript.final', 'npc.reply']);
     assert.equal(packets[0].language, 'pt-BR');
     assert.ok(contract('npc-reply')(packets[1].reply));
-    assert.ok(Object.values(packets[1].reply.relationshipDelta).some(value => value !== 0));
+    assert.equal(packets[1].reply.relationshipDelta.interest, turn === 1 ? 5 : 0);
   }
-  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,57],[2,63]]);
+  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,57],[2,62]]);
   assert.match(contexts[1].eventSummary, /segurou o copo/);
   assert.equal(contexts[0].candyContext.name, 'Paçoca');
   assert.equal(contexts[0].candyContext.rememberedMoment, null);
@@ -224,7 +227,7 @@ test('a resolved QTE prompts an immediate character response without a player tr
     reply: async context => {
       seen.push(context);
       return { text: 'Nossa, essa passou perto!', gesture: 'nod', intent: 'smalltalk',
-        emotion: 'awkward', relationshipDelta: {}, memory: { facts: [], contradictions: [], topics: [] },
+        emotion: 'awkward', memory: { facts: [], contradictions: [], topics: [] },
         suggestedEventId: null, eventActionId: null };
     }
   } });

@@ -9,7 +9,8 @@ import { orderFromSpeech, spokenMenuItem } from './menu-order.mjs';
 import { createDateSpeech } from './date-speech.mjs';
 import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createOpenAIProviders } from './providers.mjs';
 import { resolveEvent } from '../../src/date/event-core.mjs';
-import { applyApprovedDelta, createDateSession, speechRelationshipDelta } from '../../src/date/session-core.mjs';
+import { applyApprovedDelta, createDateSession, normalizePlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
+import { profiles } from '../../src/profiles.mjs';
 import { actionById, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
@@ -41,7 +42,6 @@ function voiceRecovery(personaId) {
   };
   return { text: lines[personaId] ?? 'Desculpa, perdi a última parte. Repete pra mim?',
     emotion: 'neutral', gesture: 'shrug', intent: 'smalltalk',
-    relationshipDelta: { interest: 0, awkwardness: 0, patience: 0, safety: 0 },
     memory: { facts: [], contradictions: [], topics: [] },
     suggestedEventId: null, eventActionId: null };
 }
@@ -123,7 +123,7 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
       const session = createDateSession(handoff, id);
       const openingLine = personas.find(person => person.id === session.matchId)?.openingLine;
       sessions.set(id, { token, session: { ...session, phase: 'dialogue', arrivalState: 'seated' }, actions: [],
-        history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
+        spokenLines: new Set(), history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
         memory: { facts: [], contradictions: [], topics: [] }, until: now + idle, next: 1 });
       respond(res, 201, { sessionId: id, token, socketPath: '/v1/voice/session/' + id });
     } catch { respond(res, 400, { error: 'bad_request' }); }
@@ -236,6 +236,7 @@ function bindTurn(client, owner, providers, speech) {
     const activeEvent = events.find(item => item.id === owner.world?.event?.id);
     const validEventSuggestions = events.filter(item => item.venueIds.includes(venue.id) &&
       (!item.personaIds?.length || item.personaIds.includes(persona.id))).map(item => item.id);
+    const profile = profiles.find(item => item.id === persona.id);
     const candy = candyById(owner.session.candy);
     const candyContext = candy ? { name: candy.name, direction: candy.direction, rememberedMoment: owner.memorable ?? null } : null;
     const menu = owner.world?.menu;
@@ -254,7 +255,7 @@ function bindTurn(client, owner, providers, speech) {
     let fields;
     let recovered = false;
     try {
-      fields = await replyWithRetry(providers, { persona, venue, text, initiative, candyContext, history: owner.history,
+      fields = await replyWithRetry(providers, { persona: { ...persona, profileBio: profile?.bio }, venue, text, initiative, candyContext, history: owner.history,
         eventDecisions: owner.eventDecisions ?? [],
         memory: owner.memory, relationship: owner.session.relationship, eventSummary: owner.summary ?? '',
         event: activeEvent ? { id: activeEvent.id, choices: activeEvent.choices.map(({ id, label }) => ({ id, label })) } : null,
@@ -285,15 +286,18 @@ function bindTurn(client, owner, providers, speech) {
       try { resolvedEvent = resolveEvent(owner.session, activeEvent, eventActionId); }
       catch { eventActionId = null; }
     }
-    const relationshipForImpact = (resolvedEvent?.session ?? owner.session).relationship;
-    const relationshipDelta = speechRelationshipDelta(relationshipForImpact, fields.relationshipDelta,
-      { text: fields.text, intent: fields.intent, emotion: fields.emotion, initiative: initiative || recovered });
+    const normalizedLine = normalizePlayerSpeech(text);
+    const relationshipDelta = speechRelationshipDelta(fields.playerAssessment, {
+      playerSaid: text, initiative: initiative || recovered,
+      repeated: owner.spokenLines.has(normalizedLine), resolvedEvent: Boolean(resolvedEvent)
+    });
     const intent = orderItemId ? 'order_food' : fields.intent;
     const reply = { sessionId: id, turnId, personaId: persona.id,
       text: fields.text.trim().slice(0, 500), emotion: fields.emotion, gesture: fields.gesture, intent,
       relationshipDelta, suggestedEventId, eventActionId, orderItemId };
     if (!replyPacket(reply) || !persona.allowedGestures.includes(reply.gesture)) { fail('reply'); return; }
     owner.session = applyApprovedDelta(resolvedEvent?.session ?? owner.session, relationshipDelta);
+    if (normalizedLine && !initiative && !recovered) owner.spokenLines.add(normalizedLine);
     if (resolvedEvent) {
       owner.actions.push({ eventId: activeEvent.id, choiceId: eventActionId });
       owner.summary = resolvedEvent.contextSummary;

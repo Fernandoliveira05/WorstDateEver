@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createDateDirector } from '../src/date/director.mjs';
-import { evaluateReplyTone, speechRelationshipDelta } from '../src/date/session-core.mjs';
+import { applyApprovedDelta, speechRelationshipDelta } from '../src/date/session-core.mjs';
 import { createNpcClocks } from '../src/date/npc-clock.js';
 import { createNpcAnimation } from '../src/date/npc-animation.js';
 import { impactClass, sweptContact } from '../src/date/impact.js';
@@ -280,33 +280,31 @@ test('guarded body language stays stable across animation frames', () => {
   assert.deepEqual(head.quaternion.toArray(), guarded.toArray());
 });
 
-test('every player utterance changes a bounded metric, including zero or saturated model deltas', () => {
-  const relationship = { interest: 42, awkwardness: 24, patience: 58, safety: 65 };
-  assert.deepEqual(speechRelationshipDelta(relationship, {}, { emotion: 'warm' }),
-    { interest: 6, awkwardness: -4, patience: 4, safety: 4 });
-  assert.deepEqual(speechRelationshipDelta(relationship, {}, { intent: 'boundary' }),
-    { interest: -7, awkwardness: 6, patience: -7, safety: -9 });
-  const saturated = { interest: 100, awkwardness: 20, patience: 70, safety: 100 };
-  const impact = speechRelationshipDelta(saturated, { interest: 3 }, { emotion: 'warm' });
-  assert.ok(Object.keys(impact).some(key => saturated[key] + impact[key] !== saturated[key]));
-  assert.ok(Object.values(speechRelationshipDelta(relationship, { interest: 3 },
-    { initiative: true })).every(value => value === 0));
+const neutralAssessment = { respect: 0, politeness: 0, empathy: 0, compatibility: 0,
+  hostility: 0, awkwardness: 0, repetition: 0 };
+const noSpeechImpact = { interest: 0, awkwardness: 0, patience: 0, safety: 0 };
+const compliment = { ...neutralAssessment, respect: 1, politeness: 1, empathy: 2, compatibility: 2 };
+const spoken = { playerSaid: 'Você ouviu com atenção. Gostei disso.' };
+
+test('neutral, unassessed, or unspoken turns have no stat impact', () => {
+  for (const assessment of [undefined, neutralAssessment, { ...compliment, empathy: 3 }]) {
+    assert.deepEqual(speechRelationshipDelta(assessment, { ...spoken, emotion: 'warm' }), noSpeechImpact);
+  }
+  assert.deepEqual(speechRelationshipDelta(compliment, { ...spoken, initiative: true }), noSpeechImpact);
+  assert.deepEqual(speechRelationshipDelta(compliment, { playerSaid: '...' }), noSpeechImpact);
+  assert.deepEqual(speechRelationshipDelta(compliment, { ...spoken, resolvedEvent: true }), noSpeechImpact);
 });
 
-test('the reply tone corrects status changes that contradict what the character says', () => {
-  const relationship = { interest: 50, awkwardness: 20, patience: 70, safety: 100 };
-  assert.equal(evaluateReplyTone({ text: 'Não gostei do que você disse.', emotion: 'warm' }), 'negative');
-  assert.deepEqual(speechRelationshipDelta(relationship, { interest: 3 },
-    { text: 'Não gostei do que você disse.', emotion: 'warm' }),
-    { interest: -7, awkwardness: 6, patience: -7, safety: -5 });
-  assert.equal(evaluateReplyTone({ text: 'Que bom, quero saber mais.', emotion: 'neutral' }), 'positive');
-  assert.deepEqual(speechRelationshipDelta(relationship, { patience: -2 },
-    { text: 'Que bom, quero saber mais.', emotion: 'neutral' }),
-    { interest: 6, awkwardness: -4, patience: 4, safety: 4 });
-  assert.deepEqual(speechRelationshipDelta(relationship, { interest: 2 },
-    { text: 'Isso foi estranho.', emotion: 'awkward' }),
-    { interest: -4, awkwardness: 6, patience: -4, safety: -4 });
-  assert.equal(evaluateReplyTone({ text: 'Isso foi estranho.', emotion: 'warm' }), 'uneasy');
+test('bounded scoring preserves saturation and prioritizes harm over rapport, even on repeat', () => {
+  const relationship = { interest: 100, awkwardness: 0, patience: 100, safety: 100 };
+  const delta = speechRelationshipDelta(compliment, spoken);
+  assert.deepEqual(delta, { interest: 6, awkwardness: -3, patience: 1, safety: 2 });
+  assert.deepEqual(applyApprovedDelta({ relationship }, delta).relationship, relationship);
+  assert.deepEqual(speechRelationshipDelta({ ...compliment, hostility: 2 },
+    { ...spoken, repeated: true, resolvedEvent: true, emotion: 'warm' }),
+  { interest: -10, awkwardness: 6, patience: -10, safety: -10 });
+  assert.deepEqual(speechRelationshipDelta({ ...neutralAssessment, compatibility: -2 }, spoken),
+    { ...noSpeechImpact, interest: -2 });
 });
 
 test('event opportunities respect context, rarity gates and repetition prevention', () => {
