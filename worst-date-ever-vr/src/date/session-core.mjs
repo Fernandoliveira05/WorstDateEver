@@ -64,6 +64,38 @@ export function normalizePlayerSpeech(text) {
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
+// Compare normalized word counts so punctuation, accents, small additions and
+// word order do not turn the same line into a fresh source of rapport.
+export function repeatsPlayerSpeech(line, previousLines) {
+  const words = line.split(' ');
+  const wordCounts = new Map();
+  for (const word of words) wordCounts.set(word, (wordCounts.get(word) ?? 0) + 1);
+  for (const previous of previousLines) {
+    if (previous === line) return true;
+    const other = previous.split(' ');
+    if (Math.min(words.length, other.length) < 3 ||
+        Math.min(words.length, other.length) / Math.max(words.length, other.length) < .75) continue;
+    const available = new Map(wordCounts);
+    let overlap = 0;
+    for (const word of other) {
+      const left = available.get(word) ?? 0;
+      if (!left) continue;
+      available.set(word, left - 1);
+      overlap++;
+    }
+    if (overlap / Math.max(words.length, other.length) >= .75) return true;
+  }
+  return false;
+}
+
+export function authoredConversationDelta(choices, choice, history, turnCount) {
+  const priorTurns = history.filter(({ eventId, choiceId }) =>
+    !eventId && choices.some(option => option.id === choiceId)).length;
+  const [interest, awkwardness, patience, safety] = choice.delta;
+  if (priorTurns >= turnCount && interest > 0) return NO_SPEECH_IMPACT;
+  return { interest, awkwardness, patience, safety };
+}
+
 export function speechRelationshipDelta(assessment, { playerSaid, initiative = false,
   repeated = false, resolvedEvent = false } = {}) {
   if (initiative || !normalizePlayerSpeech(playerSaid) ||
@@ -88,10 +120,10 @@ export function speechRelationshipDelta(assessment, { playerSaid, initiative = f
 
   // The authored choice already scores the event action. Familiar courtesies
   // and basic civility also need no stat change.
-  if (resolvedEvent || repeated || repetition === 2) return NO_SPEECH_IMPACT;
+  if (resolvedEvent) return NO_SPEECH_IMPACT;
   const connection = 2 * compatibility + empathy;
   if (connection < 0) return { ...NO_SPEECH_IMPACT, interest: -Math.ceil(-connection / 2) };
-  if (connection === 0) return NO_SPEECH_IMPACT;
+  if (connection === 0 || repeated || repetition === 2) return NO_SPEECH_IMPACT;
   const scale = repetition === 1 ? .5 : 1;
   return { interest: Math.floor(connection * scale),
     awkwardness: 0 - Math.floor(Math.min(3, connection) * scale),

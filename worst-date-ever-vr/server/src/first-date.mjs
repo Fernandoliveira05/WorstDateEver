@@ -9,7 +9,7 @@ import { orderFromSpeech, spokenMenuItem } from './menu-order.mjs';
 import { createDateSpeech } from './date-speech.mjs';
 import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createOpenAIProviders } from './providers.mjs';
 import { resolveEvent } from '../../src/date/event-core.mjs';
-import { applyApprovedDelta, createDateSession, normalizePlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
+import { applyApprovedDelta, authoredConversationDelta, createDateSession, normalizePlayerSpeech, repeatsPlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
 import { profiles } from '../../src/profiles.mjs';
 import { actionById, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
 
@@ -199,7 +199,11 @@ function syncContext(owner, actions) {
       } else {
         const choice = [...choices, ...physicalActions].find(item => item.id === entry.choiceId);
         if (!choice) return false;
-        snapshot = applyApprovedDelta(snapshot, Object.fromEntries(keys.map((key, i) => [key, choice.delta[i]])));
+        const conversation = dialogue.conversations.find(item => item.id === snapshot.matchId);
+        const delta = choices.includes(choice) ?
+          authoredConversationDelta(choices, choice, actions.slice(0, i), conversation.turns.length) :
+          Object.fromEntries(keys.map((key, i) => [key, choice.delta[i]]));
+        snapshot = applyApprovedDelta(snapshot, delta);
         if (choice.context) summary = choice.context;
       }
     } catch { return false; }
@@ -279,7 +283,7 @@ function bindTurn(client, owner, providers, speech) {
     const orderItemId = ordered?.id ?? null;
     if (recovered && ordered) fields.text = `Fechado, ${ordered.name}. Já anotei seu pedido.`;
     const suggestedEventId = validEventSuggestions.includes(fields.suggestedEventId) ? fields.suggestedEventId : null;
-    let eventActionId = owner.world?.event?.phase === 'choice_window' && owner.actions.length < 64 &&
+    let eventActionId = !initiative && owner.world?.event?.phase === 'choice_window' && owner.actions.length < 64 &&
       activeEvent?.choices.some(choice => choice.id === fields.eventActionId) ? fields.eventActionId : null;
     let resolvedEvent;
     if (eventActionId) {
@@ -289,7 +293,7 @@ function bindTurn(client, owner, providers, speech) {
     const normalizedLine = normalizePlayerSpeech(text);
     const relationshipDelta = speechRelationshipDelta(fields.playerAssessment, {
       playerSaid: text, initiative: initiative || recovered,
-      repeated: owner.spokenLines.has(normalizedLine), resolvedEvent: Boolean(resolvedEvent)
+      repeated: repeatsPlayerSpeech(normalizedLine, owner.spokenLines), resolvedEvent: Boolean(resolvedEvent)
     });
     const intent = orderItemId ? 'order_food' : fields.intent;
     const reply = { sessionId: id, turnId, personaId: persona.id,

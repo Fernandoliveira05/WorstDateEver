@@ -1,5 +1,5 @@
 import { candyById, candyChoiceId, candyMoment, candyReply } from '../candies.mjs';
-import { advanceDatePhase, applyApprovedDelta, createDateSession } from './session-core.mjs';
+import { advanceDatePhase, applyApprovedDelta, authoredConversationDelta, createDateSession } from './session-core.mjs';
 import { DEFAULT_EVENT_CONFIG, evaluateEventOpportunity, nextEventCheck, resolveEvent, seededRandom } from './event-core.mjs';
 import { eventFeedback } from './event-feedback.mjs';
 import { qteConfig, qteWorldDelta, qteWorldSpeed } from './qte.mjs';
@@ -290,7 +290,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     const turn = conversation?.turns[Math.min(talkTurns, conversation.turns.length - 1)];
     const option = turn?.options.find(item => item.id === id);
     if (!extra && (!choice || !option)) return false;
-    const delta = extra?.delta ?? Object.fromEntries(dimensions.map((key, i) => [key, choice.delta[i]]));
+    const delta = extra?.delta ?? authoredConversationDelta(dialogue.choices, choice, actions, conversation.turns.length);
     session = { ...applyApprovedDelta(session, delta), turnSequence: session.turnSequence + 1 };
     if (extra) {
       candyConversation = true;
