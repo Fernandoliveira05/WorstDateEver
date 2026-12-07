@@ -1,0 +1,32 @@
+#!/bin/sh
+# Every GLB committed under public/assets goes through the lossless pipeline
+# (scripts/optimize-assets.mjs, docs/perf-lossless-2026-12-07.md). Staged new
+# or changed models are optimized in place, recorded in
+# content/shared/lossless-assets.json and re-staged. Installed by `npm install`
+# (the "prepare" script sets core.hooksPath to this folder).
+set -e
+app="$(git rev-parse --show-toplevel)/worst-date-ever-vr"
+[ -d "$app" ] || exit 0
+cd "$app"
+
+staged=$(git diff --cached --name-only --relative --diff-filter=ACMR -z -- 'public/assets/*.glb' 'public/assets/*.glb.gz' | tr '\0' '\n')
+deleted=$(git diff --cached --name-only --relative --diff-filter=D -- 'public/assets/*.glb' 'public/assets/*.glb.gz')
+[ -n "$staged$deleted" ] || exit 0
+
+if ! command -v node >/dev/null 2>&1 || [ ! -d node_modules/@gltf-transform ]; then
+  echo "pre-commit: GLBs staged but the optimizer is not installed (run npm install in worst-date-ever-vr)." >&2
+  exit 1
+fi
+
+# Fully staged models only: the optimizer rewrites the working-tree file.
+echo "$staged" | while IFS= read -r file; do
+  [ -n "$file" ] || continue
+  if ! git diff --quiet -- "$file"; then
+    echo "pre-commit: $file has unstaged changes; stage or discard them first." >&2
+    exit 1
+  fi
+done
+
+echo "$staged" | tr '\n' '\0' | xargs -0 -r node scripts/optimize-assets.mjs ensure
+echo "$staged" | tr '\n' '\0' | xargs -0 -r git add --
+git add content/shared/lossless-assets.json

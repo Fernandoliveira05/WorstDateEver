@@ -1,0 +1,27 @@
+name: Lossless assets
+
+# Fails when a GLB under public/assets was committed without going through
+# scripts/optimize-assets.mjs (sha256 missing from or different to
+# content/shared/lossless-assets.json). Fix locally: npm run assets:ensure.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'worst-date-ever-vr/public/assets/**'
+      - 'worst-date-ever-vr/content/shared/lossless-assets.json'
+      - 'worst-date-ever-vr/scripts/**'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worst-date-ever-vr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Dependency-free check: no npm ci needed.
+      - run: node scripts/lossless-manifest.mjs

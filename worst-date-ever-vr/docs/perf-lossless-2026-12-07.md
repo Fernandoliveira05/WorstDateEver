@@ -50,6 +50,21 @@ from one endpoint. Only float-attribute rooms are tessellated today. It is idemp
 Files whose sha256 is recorded in `content/shared/sourced-assets.json` (CC0
 provenance) are never rewritten.
 
+**Every new or changed model goes through the pipeline automatically.**
+`content/shared/lossless-assets.json` records the sha256 of every shipped GLB
+as the optimizer wrote it (`scripts/lossless-manifest.mjs`, no dependencies).
+
+- Pre-commit hook (`.githooks/pre-commit`, enabled by `npm install` through
+  the `prepare` script): staged `public/assets/**/*.glb(.gz)` files that are
+  new or changed are optimized in place, recorded and re-staged. If a guard
+  fails, the commit is refused.
+- `npm run assets:ensure`: the same step by hand, for every stale GLB.
+- `npm run assets:check`, `tests/lossless-assets.test.mjs` (part of
+  `npm test`) and `.github/workflows/lossless-assets.yml` fail on any GLB that
+  is not in the manifest (for example a commit made with `--no-verify`).
+- The build scripts (`tools/build-*.py`) call the optimizer, so they update the
+  manifest themselves; the park and cantina builds fail if it fails.
+
 Two shape-preserving geometry steps run before compression:
 
 - **Light tessellation** (`scripts/light-tessellation.mjs`): splits long edges

@@ -783,15 +783,11 @@ def main():
     # (dropped geometry or names) must fail the build, not ship the raw GLB.
     if not shutil.which('node'):
         raise RuntimeError('node not found: cannot run scripts/optimize-assets.mjs')
+    # In place: the optimizer only writes after its guards pass, and records
+    # the result in content/shared/lossless-assets.json.
     for path in (scenery_path, props_path):
-        temp = path + '.optimized.glb'
-        try:
-            subprocess.run(['node', os.path.join(ROOT, 'scripts', 'optimize-assets.mjs'), 'file', path, temp], check=True)
-            os.replace(temp, path)
-            log('meshopt', path, os.path.getsize(path))
-        finally:
-            if os.path.exists(temp):
-                os.remove(temp)
+        subprocess.run(['node', os.path.join(ROOT, 'scripts', 'optimize-assets.mjs'), 'file', path], check=True)
+        log('meshopt', path, os.path.getsize(path))
 
     scenery = glb_stats(scenery_path)
     props_stats = glb_stats(props_path)

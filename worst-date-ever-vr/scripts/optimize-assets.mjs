@@ -38,12 +38,19 @@
 //   node scripts/optimize-assets.mjs sourced      # public/assets/sourced props
 //   node scripts/optimize-assets.mjs file <in.glb> [out.glb]
 //   node scripts/optimize-assets.mjs audit        # report lossy leftovers only
+//   node scripts/optimize-assets.mjs ensure [files...]
+//                                                 # optimize only GLBs that are new or
+//                                                 # changed since their last run (the
+//                                                 # pre-commit hook and assets:ensure)
+//
+// Every write records the output's sha256 in content/shared/lossless-assets.json
+// (scripts/lossless-manifest.mjs); tests and CI fail on any GLB not in it.
 //
 // Flags:
 //   --dry-run     report sizes, write nothing
 
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
@@ -52,9 +59,8 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import { lightTessellation } from './light-tessellation.mjs';
 import { spatialChunks } from './spatial-chunks.mjs';
+import { PINNED, PUBLIC, ROOT, listGlbs, loadManifest, record, saveManifest, stale } from './lossless-manifest.mjs';
 
-const ROOT = new URL('..', import.meta.url).pathname;
-const PUBLIC = join(ROOT, 'public/assets');
 const args = process.argv.slice(2);
 const positional = args.filter(arg => !arg.startsWith('--'));
 const command = positional[0] ?? 'all';
@@ -107,18 +113,6 @@ function chunkRule(file) {
   return null;
 }
 
-/**
- * CC0 downloads pinned by sha256 in content/shared/sourced-assets.json ship the
- * publisher's exact bytes (tests/sourced-art.test.mjs checks provenance), so
- * they are never re-encoded.
- */
-const PINNED = new Set((() => {
-  try {
-    return JSON.parse(readFileSync(join(ROOT, 'content/shared/sourced-assets.json'), 'utf8')).items
-      .filter(item => item.sha256).map(item => join(ROOT, 'public', item.file));
-  } catch { return []; }
-})());
-
 /** Extensions whose presence means geometry or texels were stored lossily. */
 const LOSSY_EXTENSIONS = ['KHR_mesh_quantization', 'KHR_draco_mesh_compression', 'KHR_texture_basisu',
   'EXT_texture_webp', 'EXT_texture_avif'];
@@ -128,17 +122,6 @@ await MeshoptEncoder.ready;
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-
-function listGlbs(path) {
-  const full = join(PUBLIC, path);
-  if (!existsSync(full)) return [];
-  if (statSync(full).isFile()) return [full];
-  return readdirSync(full, { withFileTypes: true }).flatMap(entry => {
-    const child = join(full, entry.name);
-    if (entry.isDirectory()) return listGlbs(relative(PUBLIC, child));
-    return /\.glb(\.gz)?$/.test(entry.name) ? [child] : [];
-  });
-}
 
 export function geometryStats(document) {
   const root = document.getRoot();
@@ -278,7 +261,10 @@ async function optimizeFile(input, output = input) {
   const sameContent = !tessellation?.primitives && !chunks?.primitives;
   if (input === output && sameContent && bytes.byteLength >= raw.byteLength) bytes = raw;
   const rel = relative(ROOT, output);
-  if (!dryRun) writeFileSync(output, bytes);
+  if (!dryRun) {
+    writeFileSync(output, bytes);
+    record(manifest, output, bytes);
+  }
   console.log(rel.padEnd(52), String(raw.byteLength).padStart(10), '->', String(bytes.byteLength).padStart(10),
     `tri ${after.drawnTriangles} (unique ${before.triangles}->${after.triangles}) vtx ${before.vertices}->${after.vertices} prim ${after.primitives}`
     + (pngSaved ? ` png -${pngSaved}` : '')
@@ -307,11 +293,23 @@ async function audit(files) {
   }
 }
 
+const manifest = loadManifest();
+
 async function main() {
   if (command === 'file') {
     const [, input, output] = positional;
     if (!input) throw new Error('usage: optimize-assets.mjs file <in.glb> [out.glb]');
-    await optimizeFile(input, output ?? input);
+    await optimizeFile(resolve(input), resolve(output ?? input));
+    if (!dryRun) saveManifest(manifest);
+    return;
+  }
+  if (command === 'ensure') {
+    // New or changed GLBs only (all of public/assets when no files are named).
+    const named = positional.slice(1).map(file => resolve(file));
+    const todo = stale(named.length ? named : listGlbs(), manifest);
+    for (const file of todo) await optimizeFile(file);
+    if (!dryRun) saveManifest(manifest);
+    console.log(todo.length ? `optimized ${todo.length} new/changed GLB(s)` : 'every GLB already optimized');
     return;
   }
   const groups = command === 'all' || command === 'audit' ? Object.keys(GROUPS) : [command];
@@ -329,6 +327,7 @@ async function main() {
   files = files.filter(file => !PINNED.has(file));
   const results = [];
   for (const file of files) results.push(await optimizeFile(file));
+  if (!dryRun) saveManifest(manifest);
   const total = results.reduce((sum, r) => ({ before: sum.before + r.rawBytes, after: sum.after + r.outBytes }), { before: 0, after: 0 });
   console.log(`\n${results.length} files: ${total.before} -> ${total.after} bytes` + (dryRun ? ' (dry run)' : ''));
 }

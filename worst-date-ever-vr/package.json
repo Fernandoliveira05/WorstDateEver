@@ -20,8 +20,11 @@
     "date:voice": "node server/start.mjs",
     "assets:optimize:venues": "node scripts/optimize-assets.mjs venues",
     "assets:audit": "node scripts/optimize-assets.mjs audit",
+    "assets:ensure": "node scripts/optimize-assets.mjs ensure",
+    "assets:check": "node scripts/lossless-manifest.mjs",
     "perf:visual": "node tools/perf/visual-ab.mjs",
-    "perf:backfaces": "node tools/perf/backface-audit.mjs"
+    "perf:backfaces": "node tools/perf/backface-audit.mjs",
+    "prepare": "git config core.hooksPath worst-date-ever-vr/.githooks 2>/dev/null || true"
   },
   "dependencies": {
     "aframe": "1.8.0",

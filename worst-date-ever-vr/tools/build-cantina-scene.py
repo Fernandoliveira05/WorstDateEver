@@ -1171,7 +1171,7 @@ def main():
     print("LAYOUT", CONTENT)
     # Lossless packing (dedup/prune/weld/reorder + meshopt codec, no quantization).
     import subprocess
-    subprocess.run(["node", str(ROOT / "scripts" / "optimize-assets.mjs"), "venues"], check=False)
+    subprocess.run(["node", str(ROOT / "scripts" / "optimize-assets.mjs"), "venues"], check=True)
 
 
 if __name__ == "__main__":
