@@ -59,8 +59,31 @@ espelhando `createPropBatches`.
 - CPU ociosa do frame subiu de 17,4 % → 40,0 % (idle) e 4,3 % → 39,1 %
   (noite): menos chamadas e programas para submeter por frame.
 
-### Pendências da rodada (próximos passos)
+### Alavancas aplicadas nesta rodada
 
-- Draw calls ainda acima de 200 (179 idle / 322 noite).
-- Triângulos ainda acima do alvo (559 k idle / 678 k noite; alvos 500 k / 550 k).
-- Luzes ainda em 5 no idle (orçamento 4): encaixar o sol/spot da janela.
+**LOD da mobília estática (`f4ec57d`).** Uma segunda passada de `meshoptimizer`
+decima os móveis estáticos do quarto (`Static bedroom meshes` +
+`Acabamentos do quarto`) com razão mais suave que a rua, e os limiares de erro
+do simplificador ficaram configuráveis.
+
+**Luzes ≤ 4 (`e3f5e18`).** A luz directional injetada pelo A-Frame empurrava o
+quarto para 5 luzes. Ela é silenciada no quarto (a ambiente fica, é gratuita) e
+sua contribuição difusa é dobrada no "Preenchimento do quarto", então o dia não
+escurece visivelmente (diff assinado do idle +1,4/255, levemente mais claro).
+
+| Cenário | Métrica | `51b85dc` | `HEAD` (depois) |
+| --- | --- | ---: | ---: |
+| Quarto idle | triângulos | 559 885 | 525 409 |
+| Quarto idle | luzes | 5 | 4 |
+| Noite (limpa) | triângulos | 677 840 | 540 309 |
+| Noite | luzes | 4 | 4 |
+
+Diff visual pós-alavancas (média /255, todas < 2): idle 0,14, night 1,05,
+wardrobe 0,19, fragments 0,84.
+
+### Pendências (próximos passos)
+
+- Draw calls ainda acima de 200 na noite pós-stress (179 idle / 321 noite):
+  falta o atlas de textura dos batches de props texturizados (`Surface-*`/
+  `Paint-*`) e o merge/atlas da rua.
+- Triângulos do idle ainda ~5 % acima do alvo (525 k vs 500 k).
