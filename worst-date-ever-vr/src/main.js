@@ -39,7 +39,7 @@ import { createCurtain } from './bedroom-curtain.js';
 import { createVenueMetrics } from './date/metrics.js';
 import { snapshotCrockery } from './date/crockery.js';
 import { advanceSpatialVoices, cameraListenerPose, createAudioDesign, createSpatialEmitter,
-  layerBus, setListenerPose } from './audio-design.mjs';
+  disposeSpatialContext, layerBus, setListenerPose } from './audio-design.mjs';
 import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
 import { walkBedroom } from './bedroom-locomotion.js';
@@ -189,7 +189,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const pickable = [];
   const curtainMeshes = [];
   const narrator = document.getElementById('narrator');
-  const sound = makeBedroomSound({ onStart: () => startBedroomAmbience() });
+  const sound = makeBedroomSound({ onStart: () => { if (!mountedVenueController) startBedroomAmbience(); } });
   document.addEventListener('pointerdown', sound.unlock, { once: true, capture: true });
   let lastLampTouch = -Infinity;
   let lastBuzzLevel = -1;
@@ -225,7 +225,6 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let handStatusShown = false;
   let date;
   const dateKeys = new Set();
-  let dateAmbience;
   let venueAudio;
   let bedroomAudio;
   let bedroomAmbience = null;
@@ -1922,20 +1921,22 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return venueAudio;
   }
 
-  /** Starts the looped ambience for the venue now mounted in the scene. */
+  function venueAudioContext() {
+    sound.unlock();
+    return sound.context ?? null;
+  }
+
   function beginVenueAmbience(root, venueId) {
     if (!venueId) return null;
-    try {
-      dateAmbience ??= new AudioContext();
-      if (dateAmbience.state === 'suspended') void dateAmbience.resume().catch(() => {});
-      const resolveAnchor = name => {
-        const node = root?.getObjectByName?.(name);
-        if (!node) return null;
-        node.updateWorldMatrix(true, false);
-        return node.getWorldPosition(new THREE.Vector3());
-      };
-      return ensureVenueAudio(dateAmbience).startAmbience(venueId, { resolveAnchor });
-    } catch { return null; }
+    const context = venueAudioContext();
+    if (!context) return null;
+    const point = new THREE.Vector3();
+    const anchors = new Map();
+    const resolveAnchor = name => {
+      if (!anchors.has(name)) anchors.set(name, root.getObjectByName(name));
+      return anchors.get(name)?.getWorldPosition(point) ?? null;
+    };
+    return ensureVenueAudio(context).startAmbience(venueId, { resolveAnchor });
   }
 
   let bedroomSynthsReady = false;
@@ -2075,10 +2076,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   function venueSound(kind, from, effect = {}) {
     if (date?.voice()?.state().recording) return;
     try {
-      dateAmbience ??= new AudioContext();
-      if (dateAmbience.state === 'suspended') void dateAmbience.resume().catch(() => {});
-      const context = dateAmbience;
-      if (context.state !== 'running') return;
+      const context = sound.context;
+      if (context?.state !== 'running') return;
       const ear = viewer();
       const position = from.clone();
       const offset = position.clone().sub(ear.getWorldPosition(new THREE.Vector3()));
@@ -2488,13 +2487,18 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (['KeyW','ArrowUp'].includes(event.code)) skillKeys.up = false;
     if (['KeyS','ArrowDown'].includes(event.code)) skillKeys.down = false;
   });
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return;
     venueAmbience?.dispose?.();
     venueAmbience = null;
     venueAudio?.dispose();
     bedroomAmbience?.stop?.();
     bedroomAmbience = null;
+    mountedVenueController?.dispose();
+    horrorAudio?.dispose();
     bedroomAudio?.dispose();
+    disposeSpatialContext(sound.context);
+    void sound.context?.close().catch(() => {});
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -2512,7 +2516,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   date = createDateCoordinator(THREE, {
     camera: camera.object3D, load: loaderModels, crockery,
     bedroomMaterial: prefix => [...prepared].find(material => material.name.startsWith(prefix) && material.map), show, announce: venueSound,
-    duckAudio(level) { venueAudio?.duck(level); },
+    audioContext: venueAudioContext,
+    duckAudio(level) { if (sound.context) ensureVenueAudio(sound.context).duck(level); },
     reset: phone.reset, reducedEffects: () => requestedReduced,
     onGesture() { middleFingerUntil = elapsed + 1.25; },
     isVr() { return immersive; },
@@ -2531,6 +2536,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       mountedVenueController = controller;
       venueAmbience?.stop();
       venueAmbience = null;
+      venueAudio?.duck(0).dispose();
       mountedVenue?.removeFromParent();
       mountedVenue = stage;
       // Built one task later: its audio graph is ~60 ms that the swap frame
@@ -2777,7 +2783,7 @@ function makeBedroomSound({ onStart } = {}) {
     // route the buzz through a panner parked under the nearest lamp.
     const buzzEmitter = createSpatialEmitter(context, {
       position: [-3.25, 2.2, 5.04], mode: 'emitter',
-      cue: { refDistance: 1.3, rolloff: 1.2, maxDistance: 14 }
+      category: 'emitter'
     });
     buzz.connect(buzzFilter);
     buzzFilter.connect(buzzGain).connect(buzzEmitter?.panner ?? hallGain);

@@ -11,7 +11,7 @@ const voices = {
 const noiseBuffers = new WeakMap();
 
 export function playPropSound(context, offset, { speed, material, surface, echo, reduced,
-  output = context.destination, volume = 1, damp, lowpass, spatial = false }, breaking) {
+  output = context.destination, volume = 1, damp, lowpass, spatial = false, own }, breaking) {
   const voice = voices[material] ?? voices.wood;
   const base = context.currentTime;
   const distance = spatial ? 0 : offset.length();
@@ -55,11 +55,13 @@ export function playPropSound(context, offset, { speed, material, surface, echo,
     band.Q.value = breaking ? .55 : 1.0;
     const gain = context.createGain();
     const length = (breaking ? .06 : .043) + Math.random() * .019;
-    gain.gain.setValueAtTime(volume * (breaking ? 1.2 : .72) / (1 + index * .68), at);
+    gain.gain.setValueAtTime(Math.max(.0001, level * (breaking ? 1.2 : .72) / (1 + index * .68)), at);
     gain.gain.exponentialRampToValueAtTime(.0001, at + length);
     noise.connect(band).connect(gain).connect(filter);
     noise.start(at, Math.random() * .23, length + .012);
-    noise.onended = () => { noise.disconnect(); band.disconnect(); gain.disconnect(); };
+    const disconnect = () => { noise.disconnect(); band.disconnect(); gain.disconnect(); };
+    noise.onended = disconnect;
+    own?.(() => { try { noise.stop(); } finally { disconnect(); } });
   });
   for (const [index, pitch] of voice.pitch.entries()) {
     const at = base + .003 + (breaking ? index * .025 : 0);
@@ -68,13 +70,17 @@ export function playPropSound(context, offset, { speed, material, surface, echo,
     const length = voice.tail * (1 - index * .14);
     tone.type = index === 0 && material === 'wood' ? 'triangle' : 'sine';
     tone.frequency.value = pitch * (.92 + Math.random() * .16) * (surface === 'tile' ? 1.08 : 1);
-    ring.gain.setValueAtTime(volume * (breaking ? .67 : .45) / (1 + index * 1.4), at);
+    ring.gain.setValueAtTime(Math.max(.0001, level * (breaking ? .67 : .45) / (1 + index * 1.4)), at);
     ring.gain.exponentialRampToValueAtTime(.0001, at + length);
     tone.connect(ring).connect(filter);
     tone.start(at);
     tone.stop(at + length + .009);
-    tone.onended = () => { tone.disconnect(); ring.disconnect(); };
+    const disconnect = () => { tone.disconnect(); ring.disconnect(); };
+    tone.onended = disconnect;
+    own?.(() => { try { tone.stop(); } finally { disconnect(); } });
   }
-  setTimeout(() => { filter.disconnect(); delay?.disconnect(); wet?.disconnect(); pan?.disconnect(); }, 650);
+  const disconnect = () => { filter.disconnect(); delay?.disconnect(); wet?.disconnect(); pan?.disconnect(); };
+  const timer = setTimeout(disconnect, 650);
+  own?.(() => { clearTimeout(timer); disconnect(); });
   return true;
 }

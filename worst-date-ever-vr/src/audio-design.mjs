@@ -38,12 +38,12 @@ export const MAX_SPATIAL_VOICES = 16;
  * `cueCategory`) and every panner is configured from this row, so a fan, a
  * door and the date's voice never drift to different inverse-curve constants.
  * Values are the Web Audio inverse distance model: level = ref / (ref +
- * rolloff * (distance - ref)); `maxDistance` is where the voice goes silent.
+ * rolloff * (distance - ref)); `maxDistance` is the distance parameter supplied to Web Audio.
  */
 const attenuation = (category, refDistance, rolloff, maxDistance) =>
-  Object.freeze({ category, refDistance, rolloff, maxDistance });
+  Object.freeze({ category, refDistance, rolloff, maxDistance, distanceModel: 'inverse' });
 export const ATTENUATION_DEFAULTS = Object.freeze({
-  dialogue: attenuation('dialogue', .9, 1.15, 24),
+  dialogue: attenuation('dialogue', 1.2, .8, 24),
   object: attenuation('object', .6, 1.1, 18),
   impact: attenuation('impact', .8, 1.2, 22),
   door: attenuation('door', 1.2, .9, 26),
@@ -69,7 +69,7 @@ const ANCHOR_CATEGORIES = Object.freeze([
   [/porta|door|vaiv[eé]m/i, 'door']
 ]);
 const IMPACT_EVENTS = /^(hit|impact|drop|dropped|collision|break|prop_impact|prop_break)$/i;
-const DOOR_EVENTS = /porta|door|latch|knob|hinge|vaiv[eé]m/i;
+const DOOR_EVENTS = /porta|door|latch|knob|hinge|vaiv[eé]m|bathroom_mishap/i;
 
 /** Maps an authored anchor name to an attenuation/ducking category. */
 export function categoryForAnchor(anchor) {
@@ -84,15 +84,15 @@ export function categoryForAnchor(anchor) {
  * otherwise anchors/events identify the physical source, then the narrative
  * section and spatial mode fill in the rest.
  */
-export function cueCategory(cue, { section = '', mode = null, event = '' } = {}) {
-  const explicit = cue?.category;
-  if (explicit && ATTENUATION_DEFAULTS[explicit]) return explicit;
+export function cueCategory(cue, { section = '', mode = null, event = '', category = null } = {}) {
+  const explicit = category ?? cue?.category;
+  if (explicit && Object.hasOwn(ATTENUATION_DEFAULTS, explicit)) return explicit;
+  if (section === 'music') return 'music';
   const anchored = categoryForAnchor(cue?.anchor);
   if (anchored) return anchored;
   const name = String(event || cue?.event || '');
   if (DOOR_EVENTS.test(name)) return 'door';
   if (IMPACT_EVENTS.test(name)) return 'impact';
-  if (section === 'music') return 'music';
   if (mode === 'head') return 'head';
   if (mode === 'room') return 'room';
   if (section === 'ambience') return 'emitter';
@@ -337,17 +337,17 @@ function spatialStateFor(context) {
 function configurePanner(panner, cue, mode, category = null) {
   const distance = attenuationFor(cue, { mode, category });
   try {
-    panner.panningModel = mode === 'object' ? 'HRTF' : 'equalpower';
-    panner.distanceModel = 'inverse';
-    panner.refDistance = Number(cue?.refDistance) > 0 ? Number(cue.refDistance) : distance.refDistance;
-    panner.rolloffFactor = Number.isFinite(Number(cue?.rolloff)) ? Math.max(0, Number(cue.rolloff)) : distance.rolloff;
-    panner.maxDistance = Number(cue?.maxDistance) > 0 ? Number(cue.maxDistance) : distance.maxDistance;
+    panner.panningModel = 'HRTF';
+    panner.distanceModel = distance.distanceModel;
+    panner.refDistance = distance.refDistance;
+    panner.rolloffFactor = distance.rolloff;
+    panner.maxDistance = distance.maxDistance;
     const cone = cue?.directional;
-    if (cone && panner.coneInnerAngle !== undefined) {
+    if (panner.coneInnerAngle !== undefined) {
       const spec = typeof cone === 'object' ? cone : {};
-      panner.coneInnerAngle = Number(spec.inner ?? spec.innerDegrees ?? 90);
-      panner.coneOuterAngle = Number(spec.outer ?? spec.outerDegrees ?? 180);
-      panner.coneOuterGain = Number.isFinite(Number(spec.gain)) ? Number(spec.gain) : .3;
+      panner.coneInnerAngle = cone ? Number(spec.inner ?? spec.innerDegrees ?? 90) : 360;
+      panner.coneOuterAngle = cone ? Number(spec.outer ?? spec.outerDegrees ?? 180) : 360;
+      panner.coneOuterGain = cone ? Number(spec.gain ?? .3) : 0;
     }
   } catch { /* older panner implementations keep their defaults */ }
 }
@@ -368,7 +368,7 @@ function setPannerPosition(panner, position) {
  * Borrows a panner from the per-context pool. The cap keeps HRTF cost bounded:
  * when full, the oldest voice is disconnected (its tail is cut) and reused.
  */
-export function acquireSpatialVoice(context, { position, cue, mode = 'object', category = null, provider = null } = {}) {
+export function acquireSpatialVoice(context, { position, cue, mode = 'object', category = null, provider = null, onRelease = null } = {}) {
   if (!context?.createPanner) return null;
   const state = spatialStateFor(context);
   while (state.active.length >= MAX_SPATIAL_VOICES) releaseSpatialVoice(state.active[0]);
@@ -381,7 +381,7 @@ export function acquireSpatialVoice(context, { position, cue, mode = 'object', c
   const p = toPositionArray(position) ?? [0, 0, 0];
   setPannerPosition(panner, p);
   const voice = {
-    context, panner, position: p, provider, mode, category: cueCategory(cue, { mode, category }), released: false,
+    context, panner, position: p, provider, mode, category: cueCategory(cue, { mode, category }), released: false, onRelease,
     release() { releaseSpatialVoice(voice); }
   };
   state.active.push(voice);
@@ -393,16 +393,13 @@ export function acquireSpatialVoice(context, { position, cue, mode = 'object', c
  * These must never be evicted by the short-sound voice cap.
  */
 export function createSpatialEmitter(context, { position, cue, mode = 'emitter', category = null } = {}) {
-  if (!context?.createPanner) return null;
-  spatialStateFor(context);
-  const panner = context.createPanner();
-  configurePanner(panner, cue, mode, category);
-  setPannerPosition(panner, position ?? [0, 0, 0]);
+  const voice = createFollowingEmitter(context, { position, cue, mode, category });
+  if (!voice) return null;
   return {
-    panner,
-    category: cueCategory(cue, { mode, category }),
-    setPosition(value) { setPannerPosition(panner, value); },
-    disconnect() { try { panner.disconnect(); } catch { /* noop */ } }
+    panner: voice.panner,
+    category: voice.category,
+    setPosition(value) { setPannerPosition(voice.panner, value); },
+    disconnect: voice.release
   };
 }
 
@@ -443,6 +440,7 @@ export function releaseSpatialVoice(voice) {
     if (index >= 0) state.active.splice(index, 1);
   }
   try { voice.panner.disconnect(); } catch { /* already gone */ }
+  voice.onRelease?.();
   if (state && state.pool.length < MAX_SPATIAL_VOICES) state.pool.push(voice.panner);
 }
 
@@ -451,11 +449,15 @@ export function advanceSpatialVoices() {
   for (const context of listenerContexts) {
     const state = spatialCache.get(context);
     if (!state) continue;
-    for (const voice of [...state.active, ...state.sustained]) {
+    for (const voices of [state.active, state.sustained]) for (const voice of voices) {
       if (!voice.provider) continue;
       try {
         const next = voice.provider();
-        if (next) setPannerPosition(voice.panner, next);
+        const point = toPositionArray(next);
+        if (point) {
+          voice.position = point;
+          setPannerPosition(voice.panner, point);
+        }
       } catch { /* provider may reference a disposed object */ }
     }
   }
@@ -476,7 +478,7 @@ export function disposeSpatialContext(context) {
   if (state) {
     for (const voice of [...state.active]) releaseSpatialVoice(voice);
     for (const voice of [...state.sustained]) voice?.release?.();
-    for (const gain of state.rooms.values()) {
+    for (const gains of state.rooms.values()) for (const gain of gains.values()) {
       try { gain.disconnect(); } catch { /* already gone */ }
     }
     state.rooms.clear();
@@ -519,7 +521,10 @@ export function createCueLimiter({ windowMs = 80, maxVoices = 3, now = () => Dat
     allow(key, { windowMs: window = windowMs, maxVoices: limit = maxVoices } = {}) {
       if (!key) return true;
       const time = now();
-      const last = recent.get(key);
+      for (const [name, at] of recent) {
+        if (!active.has(name) && time - at.time >= at.window) recent.delete(name);
+      }
+      const last = recent.get(key)?.time;
       if (last !== undefined && time - last < Math.max(0, window)) {
         stats.deduped++;
         return false;
@@ -529,7 +534,7 @@ export function createCueLimiter({ windowMs = 80, maxVoices = 3, now = () => Dat
         stats.limited++;
         return false;
       }
-      recent.set(key, time);
+      recent.set(key, { time, window: Math.max(0, window) });
       active.set(key, count + 1);
       stats.accepted++;
       return true;
@@ -543,27 +548,29 @@ export function createCueLimiter({ windowMs = 80, maxVoices = 3, now = () => Dat
       return true;
     },
     reset() { recent.clear(); active.clear(); },
-    state(key) { return { last: recent.get(key) ?? null, active: active.get(key) ?? 0 }; },
+    state(key) { return { last: recent.get(key)?.time ?? null, active: active.get(key) ?? 0 }; },
     stats
   };
 }
 
 export function setRoomGain(context, room, value) {
-  const gain = spatialCache.get(context)?.rooms.get(room);
-  if (!gain) return false;
-  try { gain.gain.value = clamp(Number(value) || 0, 0, 1); } catch { return false; }
+  const gains = spatialCache.get(context)?.rooms.get(room);
+  if (!gains) return false;
+  for (const gain of gains.values()) gain.gain.value = clamp(Number(value) || 0, 0, 1);
   return true;
 }
 
 function roomGainFor(context, room, bus) {
   const state = spatialStateFor(context);
-  if (!state.rooms.has(room)) {
+  if (!state.rooms.has(room)) state.rooms.set(room, new Map());
+  const gains = state.rooms.get(room);
+  if (!gains.has(bus)) {
     const gain = context.createGain();
     gain.gain.value = 1;
     gain.connect(bus);
-    state.rooms.set(room, gain);
+    gains.set(bus, gain);
   }
-  return state.rooms.get(room);
+  return gains.get(bus);
 }
 
 
@@ -697,7 +704,11 @@ export const CATEGORY_MIX_DB = Object.freeze({
   dialogue: 0, sfx: -2, ambience: -6, music: -3
 });
 export const MIX_CATEGORIES = Object.freeze(Object.keys(CATEGORY_MIX_DB));
-const DUCK_MAX = .85; // -16.45 dB at full dialogue ducking
+export const DIALOGUE_DUCK_DB = -12;
+const DUCK_ATTACK = .035;
+const DUCK_RELEASE = .18;
+const isDuckedMix = mix => mix === 'ambience' || mix === 'music';
+const duckGainAt = level => dbToGain(level * DIALOGUE_DUCK_DB);
 const categoryCache = new WeakMap();
 const duckSources = new WeakMap();
 const duckDefaults = new WeakMap();
@@ -725,9 +736,10 @@ export function categoryBus(context, category = 'sfx', layer = 'diegetic') {
   if (!entry) {
     const base = dbToGain(CATEGORY_MIX_DB[mix]);
     const gain = context.createGain();
-    gain.gain.value = base;
-    gain.connect(layerBus(context, layerName));
-    entry = { category: mix, layer: layerName, gain, base };
+    gain.gain.value = base * (isDuckedMix(mix) ? duckGainAt(combinedDuck(context)) : 1);
+    // The legacy layer duck remains available to callers using layerBus directly.
+    gain.connect(layerName === 'nondiegetic' ? context.destination : layerBus(context, layerName));
+    entry = { category: mix, layer: layerName, gain, base, target: gain.gain.value };
     cache.set(key, entry);
   }
   return entry.gain;
@@ -737,15 +749,16 @@ export function categoryBus(context, category = 'sfx', layer = 'diegetic') {
 function applyDuckLevel(context, level) {
   const buses = busesFor(context);
   if (!buses) return;
-  const target = 1 - clamp(Number(level) || 0, 0, .95);
-  buses.duckGain.gain.setTargetAtTime(target, context.currentTime, .11);
-  const cache = categoryCache.get(context);
-  if (!cache) return;
-  for (const entry of cache.values()) {
-    if (entry.category !== 'ambience' && entry.category !== 'music') continue;
-    const ducked = entry.base * (1 - clamp(Number(level) || 0, 0, 1) * DUCK_MAX);
-    try { entry.gain.gain.setTargetAtTime(ducked, context.currentTime, .11); }
-    catch { entry.gain.gain.value = ducked; }
+  const at = context.currentTime;
+  const legacyLevel = duckDefaults.get(context) ?? 0;
+  buses.duckGain.gain.setTargetAtTime(1 - Math.min(legacyLevel, .95), at, .11);
+  for (const entry of categoryCache.get(context)?.values() ?? []) {
+    if (!isDuckedMix(entry.category)) continue;
+    const target = entry.base * duckGainAt(level);
+    if (target === entry.target) continue;
+    const tau = target < (entry.target ?? entry.gain.gain.value) ? DUCK_ATTACK : DUCK_RELEASE;
+    entry.target = target;
+    entry.gain.gain.setTargetAtTime(target, at, tau);
   }
 }
 
@@ -764,7 +777,7 @@ export function setDuckSource(context, token, level = 1) {
   if (!context) return false;
   let sources = duckSources.get(context);
   if (!sources) { sources = new Map(); duckSources.set(context, sources); }
-  sources.set(String(token), clamp(Number(level) || 0, 0, 1));
+  sources.set(token, clamp(Number(level) || 0, 0, 1));
   applyDuckLevel(context, combinedDuck(context));
   return true;
 }
@@ -772,7 +785,7 @@ export function setDuckSource(context, token, level = 1) {
 export function clearDuckSource(context, token) {
   if (!context) return false;
   const sources = duckSources.get(context);
-  if (!sources?.delete(String(token))) return false;
+  if (!sources?.delete(token)) return false;
   if (!sources.size) duckSources.delete(context);
   applyDuckLevel(context, combinedDuck(context));
   return true;
@@ -831,7 +844,7 @@ function echoRoomSound(context, source, amount, output) {
  * Keeping it here (instead of in main.js) is what makes "synth:venue" honest.
  */
 export function playVenueTone(context, offset, kind, {
-  output = context.destination, reduced = false, echo = 0, volumeScale = 1, qteActive = false, spatial = false
+  output = context.destination, reduced = false, echo = 0, volumeScale = 1, qteActive = false, spatial = false, own, finish
 } = {}) {
   const pan = spatial ? null : context.createStereoPanner();
   const gain = context.createGain();
@@ -873,7 +886,7 @@ export function playVenueTone(context, offset, kind, {
   filter.type = 'lowpass';
   filter.frequency.value = qteActive && !qteCue ? 650 : 12000;
   gain.gain.setValueAtTime(.001, now);
-  gain.gain.exponentialRampToValueAtTime(level / (1 + .15 * offset.length()), now + .03);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0001, level / (1 + (spatial ? 0 : .15 * offset.length()))), now + .03);
   gain.gain.exponentialRampToValueAtTime(.001, now + duration);
   oscillator.connect(gain).connect(filter);
   if (pan) filter.connect(pan).connect(output);
@@ -881,9 +894,14 @@ export function playVenueTone(context, offset, kind, {
   echoRoomSound(context, filter, echo, output);
   oscillator.start(now);
   oscillator.stop(now + duration + .02);
-  oscillator.onended = () => {
+  const disconnect = () => {
     oscillator.disconnect(); gain.disconnect(); filter.disconnect(); pan?.disconnect();
   };
+  own?.(() => {
+    try { oscillator.stop(); } catch { /* already ended */ }
+    disconnect();
+  });
+  oscillator.onended = () => { disconnect(); finish?.(); };
   return true;
 }
 
@@ -922,7 +940,8 @@ export function loadAudioBuffer(context, source, fetchImpl) {
         return response.arrayBuffer();
       })
       .then(data => context.decodeAudioData(data))
-      .then(buffer => { decodedFor(context).set(url, buffer); return buffer; }));
+      .then(buffer => { decodedFor(context).set(url, buffer); return buffer; })
+      .catch(error => { cache.delete(url); throw error; }));
   }
   return cache.get(url);
 }
@@ -985,6 +1004,7 @@ export function createAudioDesign({
   const handlers = { ...synths };
   const limiter = createCueLimiter();
   const ambienceByVenue = new Map();
+  const playing = new Set();
   const sampleCatalog = samples ?? catalog?.samples ?? SAMPLE_CATALOG;
   const samplePicker = createSamplePicker();
   const logger = debug === undefined ? (isDev() ? globalThis.console : null) : debug;
@@ -997,40 +1017,45 @@ export function createAudioDesign({
 
   function currentBuses() { return ctx ? busesFor(ctx) : null; }
 
+  function trackSource(node, disconnect, onFinish) {
+    const finish = () => {
+      if (!playing.delete(stop)) return;
+      disconnect();
+      onFinish?.();
+    };
+    const stop = () => {
+      try { node.stop(); } catch { /* not yet started or already ended */ }
+      finish();
+    };
+    playing.add(stop);
+    node.onended = finish;
+    return { finish, stop, active: () => playing.has(stop) };
+  }
+
   function playFile(cue, options) {
+    const context = ctx;
     const bus = options.output ?? options.bus;
     if (!bus) return false;
-    const gain = ctx.createGain();
+    const gain = context.createGain();
     gain.gain.value = options.volume;
-    let tail = gain;
-    if (options.layer === 'diegetic' && !options.spatial) {
-      const pan = ctx.createStereoPanner();
-      if (pan) {
-        const offset = options.offset ?? ZERO_OFFSET;
-        pan.pan.value = clamp(offset.x / Math.max(offset.length(), .15), -1, 1);
-        gain.connect(pan).connect(bus);
-        tail = pan;
-      } else gain.connect(bus);
-    } else {
-      gain.connect(bus);
-    }
-    const sourceNode = ctx.createBufferSource();
-    sourceNode.loop = Boolean(options.loop);
+    gain.connect(bus);
+    const node = context.createBufferSource();
+    node.loop = Boolean(options.loop ?? cue.loop);
     const jitter = Number(cue.pitchJitter) || 0;
-    if (jitter) sourceNode.playbackRate.value = 1 + (Math.random() * 2 - 1) * jitter;
-    loadAudioBuffer(ctx, cue.source, fetchImpl).then(buffer => {
-      sourceNode.buffer = buffer;
-      sourceNode.start();
-      sourceNode.onended = () => {
-        sourceNode.disconnect();
-        gain.disconnect();
-        if (tail !== gain) tail.disconnect?.();
-      };
+    if (jitter) node.playbackRate.value = 1 + (Math.random() * 2 - 1) * jitter;
+    const playback = trackSource(node, () => {
+      node.disconnect();
+      gain.disconnect();
+    }, options.finish);
+    options.own?.(playback.stop);
+    loadAudioBuffer(context, cue.source, fetchImpl).then(buffer => {
+      if (!playback.active()) return;
+      node.buffer = buffer;
+      node.connect(gain);
+      node.start();
     }).catch(error => {
       logger?.debug?.('[audio-design] falha ao carregar', cue.source, error?.message ?? error);
-      sourceNode.disconnect?.();
-      gain.disconnect();
-      tail.disconnect?.();
+      playback.finish();
     });
     return true;
   }
@@ -1068,7 +1093,7 @@ export function createAudioDesign({
     if (!ctx || !bank) return false;
     const pick = pickSample(bank);
     if (pick?.buffer) {
-      const output = options.output ?? options.bus ?? layerBus(ctx, options.layer ?? 'diegetic') ?? ctx.destination;
+      const output = options.output ?? options.bus ?? categoryBus(ctx, 'sfx', options.layer ?? 'diegetic');
       const loop = options.loop !== undefined ? Boolean(options.loop) : pick.loop;
       const gain = ctx.createGain();
       const volume = clamp(Number(options.volume ?? 1), 0, 4);
@@ -1087,15 +1112,17 @@ export function createAudioDesign({
       sourceNode.playbackRate.setValueAtTime(rate, at);
       sourceNode.connect(gain).connect(output);
       sourceNode.start(at);
-      const cleanup = () => {
-        try { sourceNode.disconnect(); gain.disconnect(); } catch { /* noop */ }
-      };
+      const playback = trackSource(sourceNode, () => {
+        sourceNode.disconnect();
+        gain.disconnect();
+      }, options.finish);
+      options.own?.(playback.stop);
       if (loop) {
         let stopped = false;
         return {
           bank, file: pick.file, loop: true,
           stop(fadeS = .15) {
-            if (stopped) return;
+            if (stopped || !playback.active()) return;
             stopped = true;
             const now = ctx.currentTime;
             const fade = clamp(finiteValue(fadeS, .15), .02, 1);
@@ -1103,14 +1130,12 @@ export function createAudioDesign({
               gain.gain.setValueAtTime(gain.gain.value, now);
               gain.gain.exponentialRampToValueAtTime(.0001, now + fade);
               sourceNode.stop(now + fade + .02);
-            } catch { /* already stopped */ }
-            setTimeout(cleanup, (fade + .1) * 1000);
+            } catch { playback.stop(); }
           }
         };
       }
       const tail = Math.max(.02, (pick.buffer.duration || 0) / Math.max(.25, rate));
       sourceNode.stop(at + tail + .02);
-      sourceNode.onended = cleanup;
       return true;
     }
     return false;
@@ -1167,6 +1192,7 @@ export function createAudioDesign({
         output: options.output ?? options.bus,
         spatial: options.spatial,
         volume: options.volume,
+        own: options.own,
         damp: surface?.damp,
         lowpass: surface?.lowpass
       }, options.event === 'break' || options.event === 'prop_break');
@@ -1176,6 +1202,7 @@ export function createAudioDesign({
         reduced: options.reduced ?? isReduced,
         output: options.output ?? options.bus,
         spatial: options.spatial,
+        own: options.own,
         volume: options.volume
       });
     }
@@ -1186,6 +1213,7 @@ export function createAudioDesign({
         reduced: options.reduced ?? isReduced,
         echo: options.echo ?? 0,
         volumeScale: options.volume,
+        own: options.own, finish: options.finish,
         qteActive: options.qteActive
       });
     }
@@ -1210,47 +1238,48 @@ export function createAudioDesign({
     const category = cueCategory(cue, {
       section: options.section, mode: spatial, event: options.event
     });
-    const bus = options.bus ?? categoryBus(ctx, category, layer);
+    const mix = options.mix ?? (options.section === 'ambience' ? 'ambience' : category === 'dialogue' ? 'dialogue' : 'sfx');
+    const bus = options.output ?? options.bus ?? categoryBus(ctx, mix, layer);
     if (!bus) return false;
     const where = toPositionArray(options.position);
-    const key = options.limiterKey ??
-      `${options.objectId ? `${options.objectId}:${options.event ?? ''}` : options.event ?? cue.notes}` +
-      (where ? `@${where.map(value => value.toFixed(2)).join(',')}` : '');
-    if (options.limit !== false && !limiter.allow(key, {
+    const emitter = options.emitterId ?? options.follow?.uuid ?? options.objectId ??
+      where?.map(value => value.toFixed(2)).join(',');
+    const identity = cue.source.startsWith('file:') ? cue.source : [options.event, cue.source, cue.sample];
+    const key = options.limiterKey ?? JSON.stringify([emitter, identity]);
+    const limited = options.limit !== false;
+    if (limited && !limiter.allow(key, {
       windowMs: options.dedupeMs, maxVoices: options.maxVoices
     })) return false;
-    const tailSeconds = Math.max(.2, Number(options.tailSeconds ?? cue.tailSeconds ?? 2.6));
-    const releaseLimit = () => limiter.release(key);
-    const limitTimer = setTimeout(releaseLimit, tailSeconds * 1000);
-    limitTimer?.unref?.();
-    let voice = null;
-    if (spatial === 'object' || spatial === 'emitter') {
-      const position = toPositionArray(options.position) ??
-        offsetToWorld(options.offset ?? ZERO_OFFSET);
-      voice = acquireSpatialVoice(ctx, { position, cue, mode: spatial, category });
-      if (voice) {
-        if (typeof options.follow === 'function' || options.follow?.isObject3D) {
-          const follow = options.follow;
-          if (follow.isObject3D) {
-            const out = voice.position;
-            voice.provider = () => {
-              follow.updateWorldMatrix?.(true, false);
-              const m = follow.matrixWorld?.elements;
-              if (!m) return null;
-              out[0] = m[12]; out[1] = m[13]; out[2] = m[14];
-              return out;
-            };
-          } else voice.provider = follow;
-        } else {
-          const tail = tailSeconds;
-          const timer = setTimeout(() => releaseSpatialVoice(voice), Math.max(.2, tail) * 1000);
-          timer?.unref?.();
-        }
-        voice.panner.connect(bus);
+    let voice = null, finished = false, timer;
+    const cleanups = new Set();
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      playing.delete(finish);
+      clearTimeout(timer);
+      for (const cleanup of cleanups) {
+        try { cleanup(); } catch { /* source already stopped */ }
       }
+      cleanups.clear();
+      voice?.release();
+      if (limited) limiter.release(key);
+    };
+    const own = cleanup => cleanups.add(cleanup);
+    playing.add(finish);
+    options.own?.(finish);
+    if (spatial === 'object' || spatial === 'emitter') {
+      const follow = options.follow;
+      const provider = follow?.isObject3D ? () => {
+        follow.updateWorldMatrix?.(true, false);
+        return follow.matrixWorld?.elements?.slice(12, 15);
+      } : typeof follow === 'function' ? follow : null;
+      const position = where ?? provider?.() ?? offsetToWorld(options.offset ?? ZERO_OFFSET);
+      voice = acquireSpatialVoice(ctx, { position, cue, mode: spatial, category, provider, onRelease: finish });
+      voice?.panner.connect(bus);
     }
     const resolved = {
-      ...options, cue, layer, bus, volume, spatial, category,
+      ...options, cue, layer, bus, volume, spatial: Boolean(voice) || spatial === 'head' || spatial === 'room', category,
+      finish, own,
       output: voice?.panner ?? bus,
       offset: layer === 'diegetic' ? options.offset ?? ZERO_OFFSET : ZERO_OFFSET,
       reduced: options.reduced ?? isReduced,
@@ -1258,7 +1287,7 @@ export function createAudioDesign({
     };
     const sampleBank = cueSampleBank(cue);
     if (sampleBank) {
-      const sampleLoop = cue.loop === true;
+      const sampleLoop = options.loop ?? cue.loop === true;
       if (playSampleBank(sampleBank, {
         ...resolved,
         loop: sampleLoop,
@@ -1267,13 +1296,17 @@ export function createAudioDesign({
         rate: options.rate ?? 1
       })) return true;
     }
-    if (cue.source === 'todo') {
+    if (cue.source === 'todo')
       logTodo(options.objectId ? `${options.objectId}:${options.event}` : (options.event ?? cue.notes), cue);
-      return false;
+    if (cue.source.startsWith('file:') && playFile(cue, resolved)) return true;
+    if (cue.source.startsWith('synth:') && playSynth(cue.source.slice('synth:'.length), cue, resolved)) {
+      if (!finished) {
+        timer = setTimeout(finish, 1000 * (options.tailSeconds ?? cue.tailSeconds ?? 1));
+        timer.unref?.();
+      }
+      return true;
     }
-    if (cue.source.startsWith('file:')) return playFile(cue, resolved);
-    if (cue.source.startsWith('synth:'))
-      return playSynth(cue.source.slice('synth:'.length), cue, resolved);
+    finish();
     return false;
   }
 
@@ -1337,7 +1370,6 @@ export function createAudioDesign({
     const seenEmitters = new Set();
     const baseVolume = clamp(Number(options.volume ?? 1), 0, 4);
     const resolvePosition = entry => resolveEmitterPosition(entry, options.resolveAnchor);
-    const busFor = (layer, category = 'ambience') => categoryBus(ctx, category, layer);
 
     const startCue = (cue, entry, position) => {
       if (!cue) return false;
@@ -1358,16 +1390,15 @@ export function createAudioDesign({
         return false;
       }
       if (!sourceCue.source.startsWith('file:')) return false;
-      // Per-emitter distance/cone/category fields override the container cue.
-      const config = { ...sourceCue };
-      for (const key of ['refDistance', 'rolloff', 'maxDistance', 'directional', 'spatial', 'category'])
+      const config = { ...sourceCue, anchor: entry?.anchor ?? sourceCue.anchor };
+      for (const key of ['directional', 'spatial', 'category'])
         if (entry?.[key] !== undefined) config[key] = entry[key];
       const layer = layers.includes(cue.layer) ? cue.layer : 'diegetic';
       const spatial = cueSpatial(config, { section: 'ambience', layer, hasPosition: Boolean(position) });
       const category = cueCategory(config, {
         section: 'ambience', mode: spatial, event: entry?.event
       });
-      const bus = busFor(layer, category);
+      const bus = categoryBus(ctx, 'ambience', layer);
       const gain = ctx.createGain();
       const baseGain = clamp(Number(cue.volume ?? 1), 0, 1);
       const cueScale = options.scaleFor
@@ -1376,7 +1407,11 @@ export function createAudioDesign({
       gain.gain.value = baseGain * baseVolume * cueScale;
       let voice = null;
       if (spatial === 'object' || spatial === 'emitter') {
-        voice = acquireSpatialVoice(ctx, { position, cue: config, mode: spatial, category });
+        if (!position) return false;
+        voice = createFollowingEmitter(ctx, {
+          position, cue: config, mode: spatial, category,
+          provider: config.anchor ? () => resolvePosition(entry) : null
+        });
         if (voice) {
           gain.connect(voice.panner);
           voice.panner.connect(bus);
@@ -1387,6 +1422,12 @@ export function createAudioDesign({
       const startCrossfadeLoop = (buffer, output, seconds) => {
         const fade = Math.max(.25, Math.min(4, seconds));
         let current = null, timer = 0, stopped = false;
+        const segments = new Set();
+        const disconnect = segment => {
+          segments.delete(segment);
+          segment.node.disconnect();
+          segment.fader.disconnect();
+        };
         const cycle = () => {
           if (stopped || state.stopped) return;
           const at = ctx.currentTime + .02;
@@ -1403,11 +1444,12 @@ export function createAudioDesign({
             previous.fader.gain.setValueAtTime(1, at);
             previous.fader.gain.linearRampToValueAtTime(0, at + fade);
             try { previous.node.stop(at + fade); } catch { /* already stopped */ }
-            previous.node.onended = () => {
-              try { previous.node.disconnect(); previous.fader.disconnect(); } catch { /* noop */ }
-            };
+
           }
-          current = { node, fader };
+          const segment = { node, fader };
+          current = segment;
+          segments.add(segment);
+          node.onended = () => disconnect(segment);
           // Next pass starts when this one still has `fade` seconds left.
           timer = setTimeout(cycle, Math.max(1, buffer.duration - fade) * 1000);
         };
@@ -1415,9 +1457,10 @@ export function createAudioDesign({
         return () => {
           stopped = true;
           clearTimeout(timer);
-          if (!current) return;
-          try { current.node.stop(); } catch { /* already stopped */ }
-          try { current.node.disconnect(); current.fader.disconnect(); } catch { /* noop */ }
+          for (const segment of segments) {
+            try { segment.node.stop(); } catch { /* already stopped */ }
+            disconnect(segment);
+          }
           current = null;
         };
       };
@@ -1442,38 +1485,33 @@ export function createAudioDesign({
           source.loop = sourceCue.loop !== false;
           source.buffer = buffer;
           source.connect(gain);
-          source.start();
+          const offset = Math.max(0, finiteValue(entry?.startOffset, 0));
+          source.start(ctx.currentTime, offset % buffer.duration || 0);
           record.source = source;
         }
         state.started++;
       }).catch(error => {
         state.pending--;
         logger?.debug?.('[audio-design] falha ao carregar ambiência', sourceCue.source, error?.message ?? error);
-        try { gain.disconnect(); } catch { /* noop */ }
+        gain.disconnect();
+        voice?.release();
       });
       return true;
     };
 
+    const startUnique = (cue, entry, position) => {
+      const key = entry.anchor || JSON.stringify([cue.source, cue.sample, position]);
+      if (!seenEmitters.has(key) && startCue(cue, entry, position)) seenEmitters.add(key);
+    };
     for (const entry of resolveAmbience(venueId, catalog)) {
       if (!entry) continue;
       const emitters = Array.isArray(entry.emitters) ? entry.emitters : [];
       for (const emitter of emitters) {
         const cue = emitter.cue && typeof emitter.cue === 'object' ? emitter.cue : entry;
         const position = resolvePosition(emitter) ?? resolvePosition(entry);
-        // The same anchor/source pair is one physical emitter; a duplicated
-        // JSON row must not double its level or waste a panner voice.
-        const emitterKey = [
-          emitter.anchor ?? '', cue.source ?? '', cue.sample ?? '',
-          position ? position.map(value => value.toFixed(2)).join(',') : ''
-        ].join('|');
-        if (seenEmitters.has(emitterKey)) continue;
-        seenEmitters.add(emitterKey);
-        startCue(cue, emitter, position);
+        startUnique(cue, emitter, position);
       }
-      // A cue that also lists emitters is a container; its own source would be
-      // the room-wide version of the same bed, so only play it when explicit.
-      if (emitters.length && entry.source !== 'file:' && !entry.sample) continue;
-      startCue(entry, entry, resolvePosition(entry));
+      if (!emitters.length || entry.playBed === true) startUnique(entry, entry, resolvePosition(entry));
     }
 
     const matches = selector => {
@@ -1529,6 +1567,8 @@ export function createAudioDesign({
     get context() { return ctx; },
     get catalog() { return catalog; },
     setContext(next) {
+      if (next === ctx) return this;
+      this.dispose();
       ctx = next;
       if (ctx) registerSpatialContext(ctx);
       return this;
@@ -1561,8 +1601,8 @@ export function createAudioDesign({
     dispose() {
       for (const handle of [...ambienceByVenue.values()]) handle.stop();
       ambienceByVenue.clear();
+      for (const stop of playing) stop();
       limiter.reset();
-      if (ctx) disposeSpatialContext(ctx);
       return this;
     },
     registerSynth(name, handler) {

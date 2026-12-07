@@ -61,9 +61,8 @@ import { advanceGripLoad } from '../interaction/body-drive.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
-// First AudioContext construction is 60-80 ms in Chromium and both the music
-// and ambience contexts are created during the date entry. Warm the backend
-// while the loading screen is up instead (audio-warmup.mjs).
+// Warm the audio backend during loading. Music, speech and effects share the
+// context unlocked by the game.
 if (typeof globalThis !== 'undefined' && typeof setTimeout === 'function')
   setTimeout(() => prewarmAudioContext(), 0);
 
@@ -87,7 +86,7 @@ const themes = {
   bar: { wall: 0x3a281e, seat: 0x64557c, sky: 0x3d4270, ceiling: 0x3a263d }
 };
 
-export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, duckAudio = () => {}, recenter, restart, voice, react, onGesture, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
+export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, audioContext = null, duckAudio = () => {}, recenter, restart, voice, react, onGesture, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
   // The venue is built while the bedroom (or headset) keeps rendering. Yield
   // to the event loop between the heavy phases so no single task holds the
   // main thread for more than a few frames (a Quest 2 drops frames past
@@ -163,16 +162,18 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     image.src = `${import.meta.env?.BASE_URL ?? '/'}assets/cantina/cardapio_capa.png`;
   }) : null;
   const speechHead = new THREE.Vector3();
-  const speech = createNpcSpeech(persona.id, { spatial: { position: () => speechHead } });
+  const speech = createNpcSpeech(persona.id, {
+    contextFactory: audioContext, spatial: { position: () => speakerPosition(date, speechHead) }
+  });
   const musicProfile = resolveMusic(venue.sceneVariant ?? venue.id);
   const music = createVenueMusic(venue.sceneVariant ?? venue.id,
-    { reduced: reducedEffects(), layer: musicProfile?.layer ?? 'nondiegetic',
+    { contextFactory: audioContext, reduced: reducedEffects(), layer: musicProfile?.layer ?? 'nondiegetic',
       spatial: musicProfile?.spatial ?? null, position: musicProfile?.position ?? null,
       anchor: musicProfile?.anchor ?? null,
       files: musicProfile?.files ?? (musicProfile?.source?.startsWith('file:') ? [musicProfile.source] : []),
       label: musicProfile?.label ?? musicProfile?.source ?? null });
   let musicStarted = false;
-  const unlockMusic = () => music.start();
+  const unlockMusic = () => { if (musicStarted) music.start(); };
   if (typeof window !== 'undefined') window.addEventListener('pointerdown', unlockMusic, { passive: true });
   const group = new THREE.Group();
   group.name = 'date-' + venue.id;
@@ -457,7 +458,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (current.time - (manualDoors.get(door) ?? -10) >= 3.35) {
       manualDoors.set(door, current.time);
       door.userData.mechanism?.unlatch();
-      audioCue('door_knob', door.position, { objectId: 'door' });
+      audioCue('door_knob', door.userData.handle ?? door, { emitterId: door.uuid });
     }
     return true;
   }
@@ -780,15 +781,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   }
   const propsById = Object.fromEntries(props.map(prop => [prop.id, prop]));
-  if (musicProfile?.anchor) {
-    const anchor = group.getObjectByName(musicProfile.anchor);
-    if (anchor) {
-      anchor.updateWorldMatrix(true, false);
-      music.setEmitter?.(anchor.getWorldPosition(new THREE.Vector3()));
-    }
-  } else if (musicProfile?.position) {
-    music.setEmitter?.(new THREE.Vector3().fromArray(musicProfile.position));
-  }
+  const musicAnchor = musicProfile?.anchor && group.getObjectByName(musicProfile.anchor);
+  if (musicAnchor) music.setEmitter(musicAnchor.getWorldPosition(new THREE.Vector3()));
   if (bistroScene) {
     // The shared event systems still speak in cup/plate/menu terms.
     propsById.cup = propsById['cantina-lemonade-glass-1'] ?? propsById.cup;
@@ -1419,7 +1413,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const hitTarget = new THREE.Vector3();
 
   function audioCue(kind, source, details) {
-    announce(kind, source, { ...candyAtmosphere(candy, reducedEffects()), ...details });
+    const point = source.isObject3D ? source.getWorldPosition(new THREE.Vector3()) : source;
+    announce(kind, point, {
+      ...candyAtmosphere(candy, reducedEffects()),
+      ...(source.isObject3D && { follow: source }), ...details
+    });
+  }
+
+  function speakerPosition(character, point) {
+    return (character.bones.Head ?? character.actor).getWorldPosition(point);
+  }
+
+  function actorCue(kind, character) {
+    audioCue(kind, character.bones.Head ?? character.actor, { maxVoices: 1 });
   }
 
   let previousEffects;
@@ -1563,7 +1569,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const head = character.bones.Head;
       if (!head) { rig.setVisible(false); continue; }
       head.getWorldPosition(faceHead);
-      if (character === date) speechHead.copy(faceHead);
       const near = faceHead.distanceToSquared(faceTarget) <= FACE_RANGE * FACE_RANGE;
       rig.setVisible(near);
       if (!near) continue;
@@ -1979,10 +1984,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       lastBeat !== beat.definition.id) {
       lastBeat = beat.definition.id;
       const emitter = picnic && eventVisual === 'water_spill' ? propsById.picnic_kombucha.mesh.position :
-        eventVisual === 'loud_guest' ? actors[2].actor.position :
-        eventVisual === 'bathroom_mishap' ? restroomTarget :
-          eventVisual === 'awkward_friend' ? eventVisitor.actor.position : actors[5].actor.position;
-      audioCue(eventVisual, emitter);
+        eventVisual === 'loud_guest' ? (actors[2].bones.Head ?? actors[2].actor) :
+        eventVisual === 'bathroom_mishap' ? (restroom ?? restroomTarget) :
+          eventVisual === 'awkward_friend' ? (eventVisitor.bones.Head ?? eventVisitor.actor) :
+            eventVisual === 'wrong_order' ? (server.bones.Head ?? server.actor) : server.actor;
+      audioCue(eventVisual, emitter, { maxVoices: 1 });
       if (beat.presentation.prop) {
         const prop = propsById[beat.presentation.prop];
         if (prop) {
@@ -2013,9 +2019,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       audioCue('entrance', date.actor.position);
       if (candy === 'hortela') audioCue('mint', date.actor.position);
     }
-    if (moving && Math.floor(t * 2) !== Math.floor(renderedTime * 2)) audioCue('step', date.actor.position);
-    if (Math.floor(t / 6) > Math.floor(renderedTime / 6))
-      audioCue('ambience', actors[picnic ? 2 : 5].actor.position);
+    if (moving && Math.floor(t * 2) !== Math.floor(renderedTime * 2)) audioCue('step', date.actor);
+    if (Math.floor(t / 6) > Math.floor(renderedTime / 6)) {
+      const diner = [actors[2], actors[3]][Math.floor(t / 6) % 2];
+      if (diner.actor.visible) actorCue('ambience', diner);
+    }
     renderedTime = t;
 
     for (const character of movingActors) if (!character.actor.visible) character.placed = false;
@@ -2103,7 +2111,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
     voice.tick(voiceBlocked);
     const voiceState = voice.state();
-    music.tick(dt, { duck: voiceState.busy || voiceState.recording });
+    music.tick(dt);
     const duckLevel = voiceState.busy || voiceState.recording ? 1 : 0;
     if (duckLevel !== lastDuck) { lastDuck = duckLevel; duckAudio(duckLevel); }
     const orderHint = menuState.held ? (

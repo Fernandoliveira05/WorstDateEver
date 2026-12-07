@@ -170,20 +170,20 @@ test('cantina routes stay inside the room, connect the seats and avoid tables', 
   }
 });
 
-test('bistro ambience lists the cantina room anchors as emitters', () => {
-  const entry = DEFAULT_AUDIO_CATALOG.ambience.bistro.find(item => Array.isArray(item.emitters));
-  assert.ok(entry, 'bistro emitter container');
-  const anchors = entry.emitters.map(emitter => emitter.anchor);
-  for (const anchor of ['Ventilador_1_Pas', 'Ventilador_2_Pas', 'Caixa_Registradora',
-    'Porta_Vaivem_Cozinha', 'Relogio_Parede', 'Radio_Cantina'])
-    assert.ok(anchors.includes(anchor), 'missing emitter ' + anchor);
-  for (const emitter of entry.emitters) {
-    assert.ok(emitter.position?.length === 3, emitter.anchor + ' position');
-    assert.ok(emitter.cue?.notes, emitter.anchor + ' cue notes');
-    assert.equal(emitter.cue.source, 'todo', emitter.anchor + ' has a TODO cue');
-    assert.equal(emitter.cue.volume, 0);
+test('each cantina audio anchor has one audible cue', () => {
+  const { ambience, music } = DEFAULT_AUDIO_CATALOG;
+  const cues = [...ambience.bistro, music.bistro].filter(cue => cue.anchor);
+  const anchors = ['Ventilador_1_Pas', 'Ventilador_2_Pas', 'Caixa_Registradora',
+    'Porta_Vaivem_Cozinha', 'Relogio_Parede', 'Radio_Cantina', 'Passa_Pratos',
+    'Bar_Balcao_e_Adega', 'Cozinha_Sala', 'Janela_Oeste_2', 'Rua_e_Calcada'];
+  for (const anchor of anchors) {
+    const matches = cues.filter(cue => cue.anchor === anchor);
+    assert.equal(matches.length, 1, anchor);
+    assert.match(matches[0].source, /^file:/);
+    assert.equal(matches[0].spatial, 'emitter');
   }
 });
+
 
 test('packed cantina fan rotors spin around their authored vertical axes', async () => {
   await MeshoptDecoder.ready;

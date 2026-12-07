@@ -18,7 +18,7 @@
  * - Half-Life: Alyx: heavy objects get a low sub layer; contents (liquid,
  *   loose items) are layered onto impacts/breaks.
  */
-import { attenuationFor, categoryBus, createAudioDesign, layerBus, peekAudioBuffer } from '../audio-design.mjs';
+import { categoryBus, createAudioDesign, createSpatialEmitter, layerBus, peekAudioBuffer } from '../audio-design.mjs';
 import {
   continuousSampleBank, horrorSampleBank, impactSampleBanks
 } from './sample-library.mjs';
@@ -125,6 +125,9 @@ export function createPhysicsAudioRuntime({
 
   const noise = noiseBuffer(ctx, 2.5);
   const continuous = new Map();
+  const chains = new Map();
+  const impactChains = new Map();
+  const fading = new Map();
   const occlusionTargets = new Map();
   const occlusionStates = new Map();
   const roomBeds = [];
@@ -143,24 +146,6 @@ export function createPhysicsAudioRuntime({
     } catch { try { param.value = value; } catch { /* detached */ } }
   }
 
-  function makePanner(position) {
-    if (!ctx.createPanner) return null;
-    const panner = ctx.createPanner();
-    const distance = attenuationFor({ category: 'impact' }, { mode: 'object' });
-    panner.panningModel = 'HRTF';
-    panner.distanceModel = 'inverse';
-    panner.refDistance = distance.refDistance;
-    panner.maxDistance = distance.maxDistance;
-    panner.rolloffFactor = distance.rolloff;
-    const point = positionArray(position) ?? [0, 0, 0];
-    if (typeof panner.positionX?.setValueAtTime === 'function') {
-      panner.positionX.value = point[0];
-      panner.positionY.value = point[1];
-      panner.positionZ.value = point[2];
-    } else panner.setPosition?.(point[0], point[1], point[2]);
-    return panner;
-  }
-
   function sendToRoom(node, amount = .25) {
     if (!roomBeds.length || !node.connect) return;
     const send = ctx.createGain();
@@ -170,7 +155,7 @@ export function createPhysicsAudioRuntime({
     return send;
   }
 
-  function createChain({ position = null, room = null, occlusion = null, wet = .2 } = {}) {
+  function createChain({ position = null, occlusion = null, wet = .2, category = 'object' } = {}) {
     const input = ctx.createGain();
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -182,27 +167,49 @@ export function createPhysicsAudioRuntime({
     portalFilter.frequency.value = finite(occlusion?.lowpassHz, 20000);
     const occGain = ctx.createGain();
     occGain.gain.value = clamp(finite(occlusion?.gain, 1), 0, 1);
-    const panner = makePanner(position);
+    const emitter = position && createSpatialEmitter(ctx, { position, category });
+    const panner = emitter?.panner;
     input.connect(filter).connect(portalFilter).connect(occGain);
     if (panner) {
       occGain.connect(panner);
       panner.connect(voiceOutput);
     } else occGain.connect(voiceOutput);
     const send = sendToRoom(occGain, wet);
-    return { input, filter, portalFilter, occGain, panner, send };
+    const chain = { input, filter, portalFilter, occGain, emitter, panner, send, owned: new Set() };
+    chains.set(input, chain);
+    return chain;
   }
 
   function disposeChain(chain, delay = 0) {
-    if (!chain) return;
-    const run = () => {
-      try { chain.panner?.disconnect(); } catch { /* noop */ }
-      try { chain.input.disconnect(); } catch { /* noop */ }
-      try { chain.filter.disconnect(); } catch { /* noop */ }
-      chain.portalFilter.disconnect();
-      chain.send?.disconnect();
-      try { chain.occGain.disconnect(); } catch { /* noop */ }
+    if (!chain || !chains.has(chain.input)) return;
+    clearTimeout(chain.timer);
+    if (delay > 0) {
+      chain.timer = setTimeout(() => disposeChain(chain), delay * 1000);
+      chain.timer.unref?.();
+      return;
+    }
+    chains.delete(chain.input);
+    if (impactChains.get(chain.impactKey) === chain) impactChains.delete(chain.impactKey);
+    if (fading.get(chain.fadingKey) === chain) fading.delete(chain.fadingKey);
+    for (const stop of chain.owned) stop();
+    chain.owned.clear();
+    chain.emitter?.disconnect();
+    for (const node of [chain.input, chain.filter, chain.portalFilter, chain.occGain, chain.send])
+      node?.disconnect();
+  }
+
+  function ownSource(output, source, ...nodes) {
+    const owned = chains.get(output)?.owned;
+    const disconnect = () => {
+      owned?.delete(stop);
+      for (const node of [source, ...nodes]) node.disconnect();
     };
-    if (delay > 0) setTimeout(run, delay * 1000); else run();
+    const stop = () => {
+      try { source.stop(); } catch { /* already ended */ }
+      disconnect();
+    };
+    owned?.add(stop);
+    source.onended = disconnect;
   }
 
   function playNoiseBurst(output, {
@@ -220,9 +227,7 @@ export function createPhysicsAudioRuntime({
     source.connect(filter).connect(envelope).connect(output);
     source.start(at);
     source.stop(at + duration + .02);
-    source.onended = () => {
-      try { source.disconnect(); filter.disconnect(); envelope.disconnect(); } catch { /* noop */ }
-    };
+    ownSource(output, source, filter, envelope);
     return { source, filter, envelope };
   }
 
@@ -242,9 +247,7 @@ export function createPhysicsAudioRuntime({
     oscillator.connect(envelope).connect(output);
     oscillator.start(at);
     oscillator.stop(at + duration + .03);
-    oscillator.onended = () => {
-      try { oscillator.disconnect(); envelope.disconnect(); } catch { /* noop */ }
-    };
+    ownSource(output, oscillator, envelope);
     return { oscillator, envelope };
   }
 
@@ -254,18 +257,29 @@ export function createPhysicsAudioRuntime({
    * the resolved gain/detune/filter/layers are actually applied.
    */
   function playImpact(resolved, {
-    position = null, room = null, occlusion = null, volume = 1
+    position = null, occlusion = null, volume = 1, emitterId = null
   } = {}) {
     if (!resolved?.play) return false;
     const point = positionArray(position) ?? positionArray(resolved.point);
     const cue = resolved.cue ?? null;
+    const key = emitterId ?? resolved.objectId ?? resolved.contactKey;
+    const previous = key ? impactChains.get(key) : null;
+    if (previous?.at === now() && previous.breaking === Boolean(resolved.break)) return false;
+    if (previous) disposeChain(previous);
+    const chain = createChain({ position: point, occlusion, wet: .22, category: 'impact' });
+    if (key) {
+      chain.at = now();
+      chain.breaking = Boolean(resolved.break);
+      chain.impactKey = key;
+      impactChains.set(key, chain);
+    }
+    const own = stop => chain.owned.add(stop);
 
     // Recorded samples are the primary voice. They use the same HRTF chain,
     // resolved EQ and occlusion; the synth below is only the fallback for a
     // cold cache or a material with no bank.
     const sampleBanks = impactSampleBanks(resolved, design?.samples ?? catalog?.samples ?? undefined);
     if (sampleBanks.length && design?.playSampleBank) {
-      const chain = createChain({ position: point, occlusion, wet: .22 });
       chain.filter.frequency.setValueAtTime(
         clamp(finite(resolved.filter?.frequency, 12000), 300, 19000), now() + .004);
       chain.filter.Q.value = clamp(finite(resolved.filter?.q, .7), .1, 8);
@@ -273,28 +287,25 @@ export function createPhysicsAudioRuntime({
       let played = false;
       for (const entry of sampleBanks) {
         if (design.playSampleBank(entry.bank, {
-          output: chain.input, volume: level * entry.gain,
+          output: chain.input, own, volume: level * entry.gain,
           detuneCents: finite(resolved.detune, 0), loop: false
         })) played = true;
       }
       if (played) {
-        setTimeout(() => disposeChain(chain), 4200);
+        disposeChain(chain, 2);
         return true;
       }
-      disposeChain(chain);
     }
 
     if (cue?.source?.startsWith('file:') && design) {
-      const chain = createChain({ position: point, occlusion, wet: .22 });
       design.playCue?.({ ...cue, spatial: 'head' }, {
-        bus: chain.input,
+        bus: chain.input, own, emitterId,
         volume: clamp(finite(resolved.gain, 1) * volume * (reduced ? .7 : 1), 0, 1),
         section: 'objects'
       });
       disposeChain(chain, cue.tailSeconds ?? 2.6);
       return true;
     }
-    const chain = createChain({ position: point, room, occlusion, wet: .22 });
     const at = now() + .006;
     const character = resolved.character ?? {};
     const tone = clamp(finite(character.bodyHz, 240) *
@@ -376,12 +387,14 @@ export function createPhysicsAudioRuntime({
 
     // Release the chain after the longest tail.
     const tail = .35 + decay * .4 + (resolved.break ? .5 : 0);
-    setTimeout(() => disposeChain(chain), tail * 1000);
+    disposeChain(chain, tail);
     return true;
   }
 
   function createContinuousVoice(key, kind, position, occlusion, command = {}) {
-    const chain = createChain({ position, occlusion, wet: .18 });
+    disposeChain(fading.get(key));
+    const chain = createChain({ position, occlusion, wet: .18,
+      category: kind === 'hinge' || kind === 'latch' ? 'door' : 'object' });
     const mapping = command.mapping ?? {};
     const bank = continuousSampleBank(kind, mapping, command, design?.samples ?? catalog?.samples ?? undefined);
     const pick = bank && design?.pickSample ? design.pickSample(bank) : null;
@@ -395,6 +408,7 @@ export function createPhysicsAudioRuntime({
       gain.gain.value = 0;
       source.connect(gain).connect(chain.input);
       source.start();
+      ownSource(chain.input, source, gain);
       sample = { source, gain, bank, gainDb: pick.gainDb, file: pick.file };
     }
     let noiseSource = null, band = null, textureGain = null, oscillator = null, toneGain = null;
@@ -419,6 +433,8 @@ export function createPhysicsAudioRuntime({
 
       noiseSource.start();
       oscillator.start();
+      ownSource(chain.input, noiseSource, band, textureGain);
+      ownSource(chain.input, oscillator, toneGain);
     }
 
     const voice = {
@@ -453,15 +469,14 @@ export function createPhysicsAudioRuntime({
     gain.gain.exponentialRampToValueAtTime(.95, at + fade);
     source.connect(gain).connect(voice.chain.input);
     source.start(at);
+    ownSource(voice.chain.input, source, gain);
     const previous = voice.sample;
     if (previous) {
       try {
         previous.gain.gain.setValueAtTime(Math.max(.0001, previous.gain.gain.value), at);
         previous.gain.gain.exponentialRampToValueAtTime(.0001, at + fade);
       } catch { /* detached */ }
-      setTimeout(() => {
-        try { previous.source.stop(); previous.source.disconnect(); previous.gain.disconnect(); } catch { /* stopped */ }
-      }, (fade + .1) * 1000);
+      try { previous.source.stop(at + fade + .02); } catch { /* stopped */ }
     }
     // The procedural fallback fades out of the same chain as the sample enters.
     if (!previous) {
@@ -527,12 +542,9 @@ export function createPhysicsAudioRuntime({
     occlusionStates.delete(key);
     const fade = clamp(finite(fadeS, .15), .02, 1);
     setParam(voice.chain.input.gain, .0001, fade);
-    setTimeout(() => {
-      try { voice.noiseSource?.stop(); } catch { /* stopped */ }
-      try { voice.oscillator?.stop(); } catch { /* stopped */ }
-      try { voice.sample?.source.stop(); } catch { /* stopped */ }
-      disposeChain(voice.chain);
-    }, (fade + .12) * 1000);
+    fading.set(key, voice.chain);
+    voice.chain.fadingKey = key;
+    disposeChain(voice.chain, fade + .12);
     return true;
   }
 
@@ -547,12 +559,13 @@ export function createPhysicsAudioRuntime({
       if (!command) continue;
       if (command.action === 'one-shot') {
         const { mapping } = command;
-        const chain = createChain({ position, occlusion, wet: .18 });
+        const chain = createChain({ position, occlusion, wet: .18,
+          category: ['hinge', 'latch'].includes(command.kind) ? 'door' : 'object' });
         const bank = continuousSampleBank(command.kind, mapping, command,
           design?.samples ?? catalog?.samples ?? undefined);
         if (bank && design?.playSampleBank &&
             design.playSampleBank(bank, {
-              output: chain.input, volume: mapping.gain, loop: false,
+              output: chain.input, own: stop => chain.owned.add(stop), volume: mapping.gain, loop: false,
               detuneCents: mapping.detuneCents ?? 0, rate: mapping.rate ?? 1
             })) {
           disposeChain(chain, 3.5);
@@ -813,8 +826,14 @@ export function createPhysicsAudioRuntime({
     playScare,
     playStinger,
     playTell,
+    resetVoices() {
+      for (const chain of chains.values()) disposeChain(chain);
+      continuous.clear();
+      occlusionStates.clear();
+      occlusionTargets.clear();
+    },
     dispose() {
-      for (const key of [...continuous.keys()]) stopContinuous(key, .05);
+      this.resetVoices();
       for (const bed of roomBeds.splice(0)) {
         try { bed.input.disconnect(); bed.convolver.disconnect(); bed.wet.disconnect(); } catch { /* noop */ }
       }
@@ -834,7 +853,7 @@ export function createHorrorScore({
     return { ready: false, applyPlan: () => false, setIntensity: () => 0, dispose() {} };
   }
   const ctx = context;
-  const bus = layerBus(ctx, 'nondiegetic') ?? output ?? ctx.destination;
+  const bus = output ?? categoryBus(ctx, 'music', 'nondiegetic');
   const master = ctx.createGain();
   master.gain.value = reduced ? .72 : 1;
   master.connect(bus);
@@ -962,20 +981,10 @@ export function createHorrorScore({
     const gain = ctx.createGain();
     gain.gain.value = 1;
     let tail = gain;
-    if (ctx.createPanner) {
-      const panner = ctx.createPanner();
-      const distance = attenuationFor({ category: 'impact' }, { mode: 'object' });
-      panner.panningModel = 'HRTF';
-      panner.distanceModel = 'inverse';
-      panner.refDistance = distance.refDistance;
-      panner.maxDistance = distance.maxDistance;
-      panner.rolloffFactor = distance.rolloff;
-      const point = positionArray(position) ?? [0, 0, 0];
-      if (typeof panner.positionX?.setValueAtTime === 'function') {
-        panner.positionX.value = point[0]; panner.positionY.value = point[1]; panner.positionZ.value = point[2];
-      } else panner.setPosition?.(point[0], point[1], point[2]);
-      gain.connect(panner).connect(sfxGain);
-      tail = panner;
+    const emitter = position && createSpatialEmitter(ctx, { position, category: 'emitter' });
+    if (emitter) {
+      gain.connect(emitter.panner).connect(sfxGain);
+      tail = { disconnect: emitter.disconnect };
     } else gain.connect(sfxGain);
     return { gain, tail };
   }
