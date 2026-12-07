@@ -72,7 +72,7 @@ export function materialSignature(material) {
   return parts.join('|');
 }
 
-const attributeKey = geometry => {
+export const attributeKey = geometry => {
   const names = Object.keys(geometry.attributes).sort();
   return names.map(name => {
     const attribute = geometry.attributes[name];

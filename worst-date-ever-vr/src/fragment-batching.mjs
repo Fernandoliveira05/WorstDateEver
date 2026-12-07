@@ -1,4 +1,4 @@
-import { materialSignature } from './bedroom-prop-batching.mjs';
+import { materialSignature, attributeKey } from './bedroom-prop-batching.mjs';
 
 /**
  * Batched rendering for the breakable debris fragments.
@@ -56,7 +56,12 @@ export function createFragmentBatching(THREE, root) {
       if (!mesh.isMesh || records.has(mesh)) return;
       const signature = materialSignature(mesh.material);
       if (signature === null) return;
-      const entry = batchFor(signature, mesh.material);
+      // Key by geometry layout as well as material: the material-merge pass
+      // bakes flat colours into a `color` attribute on *shared* geometries,
+      // so two fragments with the same material signature can still carry
+      // different attribute sets. BatchedMesh refuses to mix them, so give
+      // each layout its own batch (mirrors `createPropBatches`).
+      const entry = batchFor(`${signature}|${attributeKey(mesh.geometry)}`, mesh.material);
       const geometryId = entry.batch.addGeometry(mesh.geometry);
       const instanceId = entry.batch.addInstance(geometryId);
       matrix.multiplyMatrices(inverseRoot, mesh.matrixWorld);
