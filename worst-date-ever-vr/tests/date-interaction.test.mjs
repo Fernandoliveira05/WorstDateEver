@@ -166,6 +166,24 @@ test('immediate events share the same colored QTE focus and reachable choices', 
   assert.match(date.view().summary, /segurou a porta/);
 });
 
+test('the Park restroom beat can resolve through its choice without a door', () => {
+  const event = content('events').events.find(item => item.id === 'bathroom_mishap');
+  const date = createDateDirector({ schemaVersion: 1, phase: 'exit', avatarGender: 'female',
+    preference: 'all', matchId: 'caio', substance: 'none' }, {
+    sessionId: 'picnic-restroom-qte', seed: 2, catalog: [event],
+    persona: content('personas').personas.find(person => person.id === 'caio'),
+    dialogue: content('dialogue'), eventConfig: fastEvents
+  });
+  date.tick(7.5);
+  date.choose('honest');
+  date.tick(5.6);
+  date.choose('honest');
+  date.tick(80);
+  assert.equal(date.view().beat.phase, 'qte');
+  assert.ok(date.choose('help'));
+  assert.equal(date.view().beat.phase, 'resolve');
+});
+
 test('every event choice has an authored reaction instead of silently changing meters', () => {
   for (const event of content('events').events) {
     for (const choice of event.choices) {
