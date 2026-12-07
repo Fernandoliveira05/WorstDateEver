@@ -18,7 +18,7 @@
  * - Half-Life: Alyx: heavy objects get a low sub layer; contents (liquid,
  *   loose items) are layered onto impacts/breaks.
  */
-import { createAudioDesign, layerBus, peekAudioBuffer } from '../audio-design.mjs';
+import { attenuationFor, categoryBus, createAudioDesign, layerBus, peekAudioBuffer } from '../audio-design.mjs';
 import {
   continuousSampleBank, horrorSampleBank, impactSampleBanks
 } from './sample-library.mjs';
@@ -119,7 +119,7 @@ export function createPhysicsAudioRuntime({
   // Everything new is diegetic and shares the catalogue's diegetic bus, so
   // speech ducking and the room gains keep working. The limiter is local to
   // the Agent C voices and never replaces the global master.
-  const target = output ?? layerBus(ctx, 'diegetic') ?? ctx.destination;
+  const target = output ?? categoryBus(ctx, 'sfx', 'diegetic') ?? layerBus(ctx, 'diegetic') ?? ctx.destination;
   master.connect(limiter).connect(target);
   const voiceOutput = master;
 
@@ -146,11 +146,12 @@ export function createPhysicsAudioRuntime({
   function makePanner(position) {
     if (!ctx.createPanner) return null;
     const panner = ctx.createPanner();
+    const distance = attenuationFor({ category: 'impact' }, { mode: 'object' });
     panner.panningModel = 'HRTF';
     panner.distanceModel = 'inverse';
-    panner.refDistance = 1;
-    panner.maxDistance = 40;
-    panner.rolloffFactor = 1;
+    panner.refDistance = distance.refDistance;
+    panner.maxDistance = distance.maxDistance;
+    panner.rolloffFactor = distance.rolloff;
     const point = positionArray(position) ?? [0, 0, 0];
     if (typeof panner.positionX?.setValueAtTime === 'function') {
       panner.positionX.value = point[0];
@@ -963,10 +964,12 @@ export function createHorrorScore({
     let tail = gain;
     if (ctx.createPanner) {
       const panner = ctx.createPanner();
+      const distance = attenuationFor({ category: 'impact' }, { mode: 'object' });
       panner.panningModel = 'HRTF';
       panner.distanceModel = 'inverse';
-      panner.refDistance = 1.2;
-      panner.maxDistance = 24;
+      panner.refDistance = distance.refDistance;
+      panner.maxDistance = distance.maxDistance;
+      panner.rolloffFactor = distance.rolloff;
       const point = positionArray(position) ?? [0, 0, 0];
       if (typeof panner.positionX?.setValueAtTime === 'function') {
         panner.positionX.value = point[0]; panner.positionY.value = point[1]; panner.positionZ.value = point[2];

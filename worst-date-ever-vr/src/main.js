@@ -2488,6 +2488,14 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (['KeyW','ArrowUp'].includes(event.code)) skillKeys.up = false;
     if (['KeyS','ArrowDown'].includes(event.code)) skillKeys.down = false;
   });
+  window.addEventListener('pagehide', () => {
+    venueAmbience?.dispose?.();
+    venueAmbience = null;
+    venueAudio?.dispose();
+    bedroomAmbience?.stop?.();
+    bedroomAmbience = null;
+    bedroomAudio?.dispose();
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       date.active()?.cancelInteraction();

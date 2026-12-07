@@ -8,7 +8,8 @@
  */
 import { alignmentDuration, decodeBase64, envelopeLevel, estimateSpeechDuration,
   normalizeAlignment, smoothLevel } from './speech-timeline.js';
-import { createFollowingEmitter, layerBus } from '../audio-design.mjs';
+import { categoryBus, clearDuckSource, createFollowingEmitter, layerBus, setDuckSource }
+  from '../audio-design.mjs';
 
 // One AudioContext for every NPC player. A MediaElementAudioSourceNode can
 // only exist once per Audio element, so the analyser graph is built lazily and
@@ -37,7 +38,8 @@ export function connectSpeechGraph(context, analyser, { spatial = null, bus = nu
     try {
       voice = createFollowingEmitter(context, {
         position: typeof spatial?.position === 'function' ? spatial.position() : spatial?.position,
-        cue: { refDistance: .9, rolloff: 1.15, maxDistance: 24, ...(spatial?.cue ?? {}) },
+        cue: { category: 'dialogue', refDistance: .9, rolloff: 1.15, maxDistance: 24, ...(spatial?.cue ?? {}) },
+        category: 'dialogue',
         mode: 'object',
         provider: typeof spatial?.position === 'function' ? spatial.position : null
       });
@@ -78,6 +80,21 @@ export function createNpcSpeech(persona, {
   let elementSource = null;
   let context = null;
   let speechVoice = null;
+  const duckToken = `dialogue:${persona}`;
+
+  // Dialogue drives the ducking bus: ambience and music drop while the date
+  // speaks and return as soon as the clip ends, pauses or is replaced. The
+  // token makes overlapping players (date + phone) additive, not cancelling.
+  function beginDucking() {
+    if (context?.state === 'running') {
+      try { setDuckSource(context, duckToken, 1); } catch { /* graph not ready */ }
+    }
+  }
+  function endDucking() {
+    if (context) {
+      try { clearDuckSource(context, duckToken); } catch { /* already gone */ }
+    }
+  }
 
   function clearObjectUrl() {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -110,7 +127,7 @@ export function createNpcSpeech(persona, {
       elementSource.connect(node);
       const routed = connectSpeechGraph(context, node, {
         spatial: spatial ? { ...spatial, enabled: true } : null,
-        bus: layerBus(context, 'diegetic')
+        bus: categoryBus(context, 'dialogue', 'diegetic') ?? layerBus(context, 'diegetic')
       });
       if (routed.suspended) throw new Error('contexto suspenso');
       speechVoice = routed.voice;
@@ -135,6 +152,9 @@ export function createNpcSpeech(persona, {
     line = null;
     level = 0;
     audio.onplaying = null;
+    audio.onended = null;
+    audio.onpause = null;
+    endDucking();
     if (!audio.paused) audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -252,6 +272,9 @@ export function createNpcSpeech(persona, {
       level = 0;
       ensureAnalyser();
       if (source !== key) return;
+      audio.onplaying = () => { if (source === key) beginDucking(); };
+      audio.onended = () => endDucking();
+      audio.onpause = () => endDucking();
       await audio.play();
     } catch (error) {
       if (error?.name === 'AbortError' || source !== key) return;
@@ -283,7 +306,10 @@ export function createNpcSpeech(persona, {
       // The audio request populated the server cache; the timing lookup is
       // free from here on and never starts a second synthesis.
       if (source === url && line && !line.alignment) void loadClipAlignment(url, url);
+      if (source === url) beginDucking();
     };
+    audio.onended = () => endDucking();
+    audio.onpause = () => endDucking();
     void audio.play().then(() => ensureAnalyser()).catch(() => {});
   }
 

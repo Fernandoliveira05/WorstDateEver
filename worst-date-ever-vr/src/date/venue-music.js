@@ -5,7 +5,7 @@
 // The output is routed through the catalog's layer bus (diegetic for radios and
 // jukeboxes, nondiegetic for score) so music obeys the same ducking rules as
 // every other cue.
-import { createSpatialEmitter, layerBus, loadAudioBuffer, registerSpatialContext } from '../audio-design.mjs';
+import { categoryBus, createSpatialEmitter, layerBus, loadAudioBuffer, registerSpatialContext } from '../audio-design.mjs';
 
 export const VENUE_SONGS = {
   picnic: {
@@ -127,11 +127,11 @@ export function createVenueMusic(venueId, {
     // without a source stays head-locked on the nondiegetic bus.
     if (emitterMode === 'emitter') {
       emitter = createSpatialEmitter(context, {
-        position: emitterPosition, mode: 'emitter',
-        cue: { refDistance: 1.4, rolloff: .75, maxDistance: 28 }
+        position: emitterPosition, mode: 'emitter', category: 'music',
+        cue: { category: 'music', refDistance: 1.4, rolloff: .75, maxDistance: 28 }
       });
     }
-    const bus = layerBus(context, layer) ?? context.destination;
+    const bus = categoryBus(context, 'music', layer) ?? layerBus(context, layer) ?? context.destination;
     // The horror director can darken/duck the whole song without cutting it;
     // the filter is transparent (18 kHz, unity) until setFeeling() is called.
     feelFilter = context.createBiquadFilter();
