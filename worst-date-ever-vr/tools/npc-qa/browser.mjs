@@ -32,6 +32,7 @@ async function session(url='?venue=bistro', beforeLoad){
     }
     if (!date.active() || date.starting()) throw new Error('date did not exit warm-up');
     scene.pause();
+    scene.renderer.setAnimationLoop(null);
     for (let i = 0; i < 420; i++) date.tick(1/30);
   })()`);
   return page;
