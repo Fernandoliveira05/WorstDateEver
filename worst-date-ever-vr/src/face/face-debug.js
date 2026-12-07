@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createFaceRig, FACE_PARAMS } from './face-rig.js';
 
 const CHARACTERS = ['Bia', 'Cowgirl', 'Roxo', 'Topete', 'Kenji', 'Yuki',
@@ -73,17 +74,6 @@ let model = null;
 let headPosition = new THREE.Vector3(0, 1.6, 0);
 const lookTarget = new THREE.Vector3();
 
-function fitCharacter(root, height = 1.68) {
-  root.updateWorldMatrix(true, true);
-  let bounds = new THREE.Box3().setFromObject(root, true);
-  const scale = height / Math.max(bounds.max.y - bounds.min.y, .1);
-  root.scale.multiplyScalar(scale);
-  root.updateWorldMatrix(true, true);
-  bounds = new THREE.Box3().setFromObject(root, true);
-  const center = bounds.getCenter(new THREE.Vector3());
-  root.position.sub(new THREE.Vector3(center.x, bounds.min.y, center.z));
-}
-
 function clearModel() {
   if (rig) rig.dispose();
   rig = null;
@@ -100,10 +90,11 @@ function clearModel() {
 
 async function loadCharacter(name) {
   clearModel();
-  const gltf = await new GLTFLoader().loadAsync(`/assets/bedroom/Characters/${name}.glb`);
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/assets/bedroom/Characters/${name}.glb`);
   model = gltf.scene;
   scene.add(model);
-  fitCharacter(model);
+  // Character GLBs ship at real-world scale with feet on the origin
+  // (tools/character-spec.json), exactly as the venue places them.
   model.updateWorldMatrix(true, true);
   rig = createFaceRig(THREE, model, {
     persona: name.toLowerCase(),

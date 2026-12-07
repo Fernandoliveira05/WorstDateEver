@@ -15,6 +15,8 @@
     "assets:optimize:scene": "node scripts/optimize-assets.mjs scene",
     "assets:optimize:sourced": "node scripts/optimize-assets.mjs sourced",
     "assets:optimize:characters": "node scripts/optimize-assets.mjs characters",
+    "characters:normalize": "node tools/normalize-characters.mjs",
+    "characters:audit": "node tools/character-audit.mjs",
     "date:voice": "node server/start.mjs"
   },
   "dependencies": {

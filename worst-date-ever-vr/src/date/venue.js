@@ -13,7 +13,7 @@ import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
 import { neutralFace } from '../face/face-params.mjs';
 import { createSeatPose } from './seat-ik.js';
 import * as CANNON from 'cannon-es';
-import { fitCharacter } from '../bedroom-scenery.js';
+import { placeCharacter } from '../character-fit.mjs';
 import { createPhysicsWorld, driveHeldBody, makeKinematic, releaseDynamic, releaseProp } from '../physics-world.mjs';
 import layout from '../../content/shared/venue-layout.json';
 import { objectGroup } from '../scene-objects.js';
@@ -999,7 +999,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const makeActor = ({ scene, animations }, index) => {
     const actor = new THREE.Group();
     actor.name = 'Venue actor ' + index;
-    fitCharacter(THREE, actor, scene, 1.68);
+    placeCharacter(actor, scene);
     scene.traverse(item => { if (item.isMesh || item.isSkinnedMesh) item.castShadow = true; });
     people.add(actor);
     const mixer = new THREE.AnimationMixer(scene);

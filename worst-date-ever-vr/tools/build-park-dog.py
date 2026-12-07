@@ -2,6 +2,7 @@
 
 blender --factory-startup -b assets/cachorro-parque-npc.blend --python tools/build-park-dog.py
 node tools/optimize-cantina.mjs public/assets/park/dalmatian.glb
+node tools/normalize-characters.mjs dalmatian   # grounds Idle/Walk/Wag (the Walk lifted every paw 4 cm)
 """
 
 import math
