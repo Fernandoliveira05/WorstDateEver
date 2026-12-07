@@ -5,6 +5,7 @@ import { currentXrFrame, controllerSpaces, nativeControllerButtons, physicalProb
 import { wireVrEntry } from './vr-entry.js';
 import { wireMicPermission } from './mic-permission.js';
 import { createVrLoadingScreen } from './vr-loading.js';
+import { UI_LAYER } from './ui-layout.mjs';
 import { createVrCompatibilityMaterials } from './vr-compat.js';
 import { createVrTrace } from './vr-trace.js';
 import AFRAME from 'aframe';
@@ -1036,7 +1037,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     control.line.scale.z = length;
     control.line.material.depthTest = !menu.visible;
     control.line.material.opacity = control.menuPoint ? .95 : menu.visible ? .65 : .48;
-    control.line.renderOrder = menu.visible ? 105 : 0;
+    control.line.renderOrder = menu.visible ? UI_LAYER.menuPointer : 0;
   }
 
   function activateXrMenu(hit) {
@@ -2154,7 +2155,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       venueMetrics?.collect(performance.now());
       if (immersive) {
         if (pendingSeat && scene.frame) { pendingSeat = false; date.recenter(); }
-        menu.follow(viewer(), true);
+        menu.follow(viewer(), true, delta);
         seatedInput(date.active());
         const gaze = menu.gaze(viewer(), hasXRPointer(), delta);
         menu.hover(menuHover ?? gaze);
@@ -2172,7 +2173,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (held) scenePhysics.updateGrab('mouse', held.point.clone().add(end.clone().sub(desktopLast)), held.orientation);
       desktopLast.copy(end);
     }
-    menu.follow(viewer(), immersive);
+    menu.follow(viewer(), immersive, delta);
     if (immersive) {
       // Headsets with a broken floor put the eyes near the ground; lift the rig
       // once so the player stands at a normal height.
@@ -2509,6 +2510,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     onGesture() { middleFingerUntil = elapsed + 1.25; },
     isVr() { return immersive; },
     haptic,
+    getViewer: viewer,
     viewerPosition() { return viewer().getWorldPosition(new THREE.Vector3()); },
     viewerDirection() { return new THREE.Vector3(0, 0, -1).applyQuaternion(viewer().getWorldQuaternion(new THREE.Quaternion())); },
     warm(options) {
@@ -2658,10 +2660,10 @@ function makeCaption(THREE, camera) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const caption = new THREE.Mesh(new THREE.PlaneGeometry(1.02, .153), new THREE.MeshBasicMaterial({
-    map: texture, transparent: true, depthTest: false, depthWrite: false
+    map: texture, transparent: true, depthTest: false, depthWrite: false, fog: false
   }));
   caption.position.set(0, -.35, -1.25);
-  caption.renderOrder = 33;
+  caption.renderOrder = UI_LAYER.hudText;
   caption.visible = false;
   camera.add(caption);
   return {
@@ -2674,16 +2676,24 @@ function makeCaption(THREE, camera) {
       ctx.roundRect(16, 18, 1168, 152, 25);
       ctx.fill();
       ctx.fillStyle = '#fff4ea';
-      ctx.font = '600 35px system-ui, sans-serif';
+      ctx.font = '600 40px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      let line = '', y = 60;
-      for (const word of text.split(' ')) {
-        const token = line + ' ' + word;
-        if (ctx.measureText(token).width >= 1050) { ctx.fillText(line, 600, y); line = word; y += 49; }
-        else line = token;
+      const lines = [''];
+      for (const word of text.split(/\s+/)) {
+        const line = lines.at(-1);
+        const token = line ? line + ' ' + word : word;
+        if (line && ctx.measureText(token).width > 1050) lines.push(word);
+        else lines[lines.length - 1] = token;
       }
-      if (line) ctx.fillText(line, 600, y === 60 ? 92 : y);
+      const visibleLines = lines.slice(0, 3);
+      if (lines.length > 3) {
+        while (ctx.measureText(visibleLines[2] + '…').width > 1050)
+          visibleLines[2] = visibleLines[2].slice(0, -1);
+        visibleLines[2] += '…';
+      }
+      visibleLines.forEach((line, index) =>
+        ctx.fillText(line, 600, 94 + (index - (visibleLines.length - 1) / 2) * 46, 1050));
       texture.needsUpdate = true;
     }
   };

@@ -1,3 +1,5 @@
+import { UI_LAYER } from './ui-layout.mjs';
+
 const loadingLayer = 3;
 const warmupLayer = 4;
 const meshesPerFrame = 12;
@@ -34,9 +36,9 @@ export function createVrLoadingScreen(THREE, scene, compatibilityMode, trace) {
   backdrop.position.z = -2;
   panel.position.z = -1.45;
   spinner.position.set(0, -.16, -1.44);
-  backdrop.renderOrder = 1000;
-  panel.renderOrder = 1001;
-  spinner.renderOrder = 1002;
+  backdrop.renderOrder = UI_LAYER.transition;
+  panel.renderOrder = UI_LAYER.transition + 1;
+  spinner.renderOrder = UI_LAYER.transition + 2;
   const loadingMeshes = [backdrop, panel, spinner];
   for (const mesh of loadingMeshes) {
     mesh.layers.set(loadingLayer);
