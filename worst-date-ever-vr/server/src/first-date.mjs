@@ -5,7 +5,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { WebSocketServer } from 'ws';
 import { contract } from './contracts.mjs';
-import { orderFromSpeech, spokenMenuItem } from './menu-order.mjs';
+import { orderFromSpeech, spokenMenuItem } from '../../src/date/menu-order.mjs';
 import { createDateSpeech } from './date-speech.mjs';
 import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createOpenAIProviders } from './providers.mjs';
 import { resolveEvent } from '../../src/date/event-core.mjs';
@@ -245,8 +245,18 @@ function bindTurn(client, owner, providers, speech) {
     const hasCorrection = /\b(?:na verdade|quer dizer|mudei de ideia|em vez disso|melhor (?:um|uma|o|a))\b/i.test(text);
     let ordered = !initiative && !hasCorrection ?
       orderFromSpeech(text, venueItems, { allowBareName: Boolean(heldMenu || menu?.waiterNearby) }) : null;
-    const confirmOrder = item => send('order.accepted', { itemId: item.id, name: item.name });
-    if (ordered) confirmOrder(ordered);
+    const addressedWaiter = Boolean(heldMenu || menu?.waiterNearby);
+    const confirmOrder = item => send('order.accepted', {
+      itemId: item.id, name: item.name, complete: addressedWaiter
+    });
+    const finishWaiterTurn = () => {
+      owner.until = Date.now() + idle;
+      client.close(1000, 'complete');
+    };
+    if (ordered) {
+      confirmOrder(ordered);
+      if (addressedWaiter) { finishWaiterTurn(); return; }
+    }
     const world = { ...owner.world, menu: { ...menu,
       items: venueItems.map(({ id, name, aliases }) => ({ id, name, aliases })),
       confirmedOrder: ordered?.name ?? null } };
@@ -273,7 +283,10 @@ function bindTurn(client, owner, providers, speech) {
     }
     if (!ordered && !initiative && fields.intent === 'order_food') {
       ordered = spokenMenuItem(text, venueItems, fields.requestedMenuItemId);
-      if (ordered) confirmOrder(ordered);
+      if (ordered) {
+        confirmOrder(ordered);
+        if (addressedWaiter) { finishWaiterTurn(); return; }
+      }
     }
     const orderItemId = ordered?.id ?? null;
     if (recovered && ordered) fields.text = `Fechado, ${ordered.name}. Já anotei seu pedido.`;

@@ -416,6 +416,10 @@ export function createNpcPhysicalSystem(THREE, {
       if (t === 1) returns.delete(character);
     }
     for (const [character, rig] of rigs) {
+      if (!character.actor.visible) {
+        detach(character, rig);
+        continue;
+      }
       samplePose(rig.pose);
       rig.commit(dt);
       if (rig.diagnostic || !['active', 'seated'].includes(rig.state) ||

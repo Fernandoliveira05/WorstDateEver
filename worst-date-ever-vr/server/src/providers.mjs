@@ -18,7 +18,8 @@ const replySchema = { type: 'object', additionalProperties: false,
   properties: { text: { type: 'string', maxLength: 500 }, emotion: { enum: emotions },
     gesture: { enum: gestures }, intent: { enum: intents }, relationshipDelta: deltaSchema, memory: memorySchema,
     suggestedEventId: { type: ['string','null'] }, eventActionId: { type: ['string','null'] },
-    requestedMenuItemId: { type: ['string','null'] } } };
+    requestedMenuItemId: { type: ['string','null'], description:
+      'Exact ID from world.menu.items for an actual player request to be served, or null. A bare item name can be a request while the waiter is available or the player holds the menu.' } } };
 const geminiReplySchema = JSON.parse(JSON.stringify(replySchema, (key, value) =>
   key === 'maxLength' ? undefined : value));
 

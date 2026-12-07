@@ -170,5 +170,5 @@ for(const propId of ['wine-glass','bar-bottle']){
 }
 
 fs.mkdirSync('docs/evidence/ragdoll',{recursive:true});
-fs.writeFileSync('docs/evidence/ragdoll/acceptance.json',JSON.stringify(results,null,2));
+fs.writeFileSync(process.env.QA_ACCEPTANCE ?? 'docs/evidence/ragdoll/acceptance.json',JSON.stringify(results,null,2));
 console.log('written acceptance.json');

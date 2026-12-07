@@ -6,7 +6,7 @@ import { createNpcPhysicalSystem } from './npc-physical.mjs';
 import { createCandyEffects } from './candy-effects.mjs';
 import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
-import { npcStep, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
+import { navigateNpc, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
 import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
 import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
@@ -1401,7 +1401,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let visitorDeparting = false;
   let tableService = null;
   let serviceRandom;
-  let handledOrderTurns = new Set();
+  const handledOrderTurns = new Set();
   const queuedOrders = [];
   let lastQteActive = false;
   let qteMenuLocked = false;
@@ -1964,7 +1964,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const waiterAtDate = ['water_spill','wrong_order'].includes(eventVisual) && beat.phase !== 'cooldown';
     const server = actors[5];
     const serviceProgress = THREE.MathUtils.smoothstep(eventAge, .05, 4.4);
-    const tableMotion = updateTableService(t, worldDt, view.orders);
+    const tableMotion = updateTableService(t, worldDt, view.orders, view.session.phase === 'dialogue');
     server.actor.visible = Boolean(tableMotion) || waiterAtDate;
     if (!tableMotion && waiterAtDate) {
       updateActor(server, routes.service, serviceProgress, serviceProgress < 1, 0, worldDt, -Math.PI / 2);
@@ -2117,20 +2117,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     animateMenu(dt);
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const voiceSkill = physicalScene.state();
-    const voiceBlocked = !view.canSpeak || Boolean(speech.playing()) || Boolean(voiceSkill) || qteActive ||
+    const ordering = menuState.held || ['approaching', 'ready', 'presenting'].includes(tableService?.phase);
+    const voiceBlocked = (!view.canSpeak && !(view.reflecting && ordering)) ||
+      Boolean(speech.playing()) || Boolean(voiceSkill) || qteActive ||
       Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
     voice.tick(voiceBlocked);
     const voiceState = voice.state();
     music.tick(dt);
     const duckLevel = voiceState.busy || voiceState.recording ? 1 : 0;
     if (duckLevel !== lastDuck) { lastDuck = duckLevel; duckAudio(duckLevel); }
-    const orderHint = menuState.held && !qteActive ? (
+    const waiterReady = tableService?.phase === 'ready';
+    const orderHint = activeServiceNotice(t) || ((menuState.held || waiterReady) && !qteActive ? (
       voiceState.muted ? 'Microfone mudo · ative para ditar o pedido' :
         voiceState.unavailable ? 'Microfone indisponível neste navegador' :
           voiceState.menuRecording ? '● Microfone aberto · diga o nome do item' :
             speech.playing() ? 'O microfone abre quando a personagem terminar de falar' :
-              voiceState.menuPaused ? 'Solte e pegue o cardápio para reabrir o microfone' :
-                'Diga o nome do item para pedir') : '';
+              voiceState.manual ? 'Aperte Falar e diga o nome do item' :
+                'Diga o nome do item para pedir') : '');
     if (orderHint !== lastOrderHint) {
       lastOrderHint = orderHint;
       orderHud.visible = Boolean(orderHint);
@@ -2239,9 +2242,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (interactionMenu === 'root') {
         if (availablePhysical.length) utilities.push({ key: 'interact', label: 'Interagir',
           action: () => { interactionMenu = 'categories'; } });
-        if (!menuState.held && voiceState.ready && !voiceState.unavailable && view.canSpeak) utilities.push({ key: 'mute',
-          label: voiceState.muted ? 'Ativar microfone' : 'Silenciar microfone',
-          action: voice.toggleMute, tone: voiceState.muted ? 'recording' : 'voice' });
+        if (voiceState.ready && !voiceState.unavailable && !voiceBlocked && (!menuState.held || voiceState.manual))
+          utilities.push({ key: 'mute',
+            label: voiceState.manual ? (voiceState.recording ? 'Enviar fala' : 'Falar') :
+              voiceState.muted ? 'Ativar microfone' : 'Silenciar microfone',
+            action: voice.toggle, tone: voiceState.muted || voiceState.recording ? 'recording' : 'voice' });
         utilities.push({ key: 'recenter', label: 'Centralizar', action: recenter });
       } else if (interactionMenu === 'categories') {
         for (const category of actionCategories.filter(item => availablePhysical.some(action => action.category === item)))
@@ -2388,17 +2393,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (other !== character && other.placed && other.actor.visible)
         occupiedScratch.push(other.actor.position);
     }
-    const next = frozen || !(character.placed && route.length > 1) ? null :
-      npcStep(x, z, goalX, goalZ, (character.isWaiter ? 1.67 : 2.45) * dt, npcSolids, occupiedScratch);
-    const nextX = next ? next[0] : goalX;
-    const nextZ = next ? next[1] : goalZ;
-    (character.navigation ??= Object.create(null));
-    Object.assign(character.navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: 2.45 * dt, frozen });
+    const speed = character.isWaiter ? serviceWalkSpeed : 2.45;
+    const navigation = character.navigation ??= {};
+    const dynamic = character.placed && route.length > 1;
+    if (!dynamic || frozen) navigation.recovery = {};
+    const path = !frozen && dynamic ?
+      navigateNpc(navigation.recovery ??= {}, x, z, goalX, goalZ, dt, speed, npcSolids, occupiedScratch, route) : null;
+    const [nextX, nextZ] = frozen ? [x, z] : path?.next ?? [goalX, goalZ];
+    Object.assign(navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: speed * dt, frozen,
+      arrived: !frozen && (path?.arrived ?? true), snapped: path?.snapped ?? false });
     if (!frozen) {
       character.referenceX = nextX;
       character.referenceZ = nextZ;
     }
-    const displacement = Math.hypot(nextX - x, nextZ - z);
+    const displacement = path?.snapped ? 0 : Math.hypot(nextX - x, nextZ - z);
     const moving = frozen ? false : character.placed ? route.length > 1 && displacement > .001 : walk;
     const targetYaw = frozen ? (character.referenceYaw ?? yaw) :
       moving && character.placed ? Math.atan2(nextX - x, nextZ - z) :
@@ -2457,7 +2465,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     trayRig.position.copy(carryWrist);
     trayRig.position.y += .036;
     trayRig.position.z += .105;
-    if (!age || !bones.WristR) return;
+    if (!age) return;
+    if (!bones.WristR) {
+      if (!state.delivered && age >= 1.52) state.delivered = physicalScene.serveOrder(1);
+      return;
+    }
 
     palmOffset.set(.035, state.isDrink ? .061 : .019, state.isDrink ? -.054 : -.133).applyQuaternion(actor.quaternion);
     if (state.setDown) {
@@ -2467,10 +2479,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       animation.reach('R', handTarget, release);
       return;
     }
-    if (!physicalScene.orderTarget(surfaceTarget)) {
-      state.deliveryAt = time;
-      return;
-    }
+    if (!physicalScene.orderTarget(surfaceTarget)) return;
     const travel = THREE.MathUtils.smoothstep(age, .48, 1.52);
     trayMount.getWorldPosition(itemStart);
     if (age >= .48) {
@@ -2493,72 +2502,125 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   }
 
+  const serviceWalkSpeed = 1.67;
+  let serviceNotice = null;
+  function announceService(text, time) {
+    serviceNotice = { text, until: time + 4 };
+  }
+  function activeServiceNotice(time) {
+    return serviceNotice && time < serviceNotice.until ? serviceNotice.text : '';
+  }
+
   function beginTableService() {
-    if (tableService) return;
-    tableService = { phase: 'approaching', route: routes.service, startedAt: current?.time ?? 0, order: null,
-      deliveryAt: 0 };
+    if (tableService || current?.session.phase !== 'dialogue') return;
+    const server = actors[5];
+    server.placed = false;
+    tableService = { order: null };
+    travelForService(tableService, 'approaching', routes.service, current.time);
   }
-  const pathLength = route => route.slice(1).reduce((total, point, index) => {
-    const from = route[index]; return total + Math.hypot(point[0] - from[0], point[2] - from[2]);
-  }, 0);
-  function serviceProgress(route, startedAt, time) {
-    const length = Math.max(.1, pathLength(route));
-    const duration = length / .95 * 1.32;
-    return { progress: THREE.MathUtils.smoothstep(time - startedAt, 0, duration), duration };
+
+  const pathLength = route => route.slice(1).reduce((sum, point, index) =>
+    sum + Math.hypot(point[0] - route[index][0], point[2] - route[index][2]), 0);
+
+  function travelForService(state, phase, route, time) {
+    state.phase = phase;
+    state.route = route;
+    state.startedAt = time;
+    state.leg = 0;
+    state.travelLimit = 6 + 2 * pathLength(route) / serviceWalkSpeed;
+    actors[5].navigation = null;
   }
-  function updateTableService(time, worldDt, orders) {
-    if (!tableService && (menuState.held || queuedOrders.length)) beginTableService();
+
+  function updateTableService(time, worldDt, orders, dialogue) {
+    if (!dialogue) {
+      tableService = null;
+      return null;
+    }
     for (const order of orders ?? []) {
       const reference = order.reference ?? order.turn;
       if (handledOrderTurns.has(reference)) continue;
       handledOrderTurns.add(reference);
-      if (!tableService) beginTableService();
       queuedOrders.push(order);
+      const item = menuItems.find(entry => entry.id === order.id);
+      if (item) announceService('Pedido anotado · ' + item.name, time);
     }
-    if (!tableService) return false;
+    if (!tableService && (menuState.held || queuedOrders.length)) beginTableService();
+    if (!tableService) return null;
     const state = tableService;
     const server = actors[5];
     server.actor.visible = true;
     if (state.phase === 'ready' && queuedOrders.length) {
-      state.order = queuedOrders.shift();
-      state.isDrink = menuItems.find(item => item.id === state.order.id)?.category === 'drinks';
-      state.phase = 'departing';
+      state.phase = 'acknowledging';
       state.startedAt = time;
-      state.route = [...state.route].reverse();
-    } else if (state.phase === 'waiting_food' && time >= state.readyAt && (state.isDrink || !propsById.plate.broken)) {
-      state.phase = 'returning'; state.startedAt = time;
-      state.route = [...state.route].reverse();
-      if (state.isDrink) {
-        const [x, y, z] = state.route.at(-1);
-        state.route[state.route.length - 1] = [x, y, z + .34];
+      state.order = queuedOrders.shift();
+      const item = menuItems.find(entry => entry.id === state.order.id);
+      state.isDrink = item?.category === 'drinks';
+      if (item) announceService('Pedido anotado · ' + item.name, time);
+    } else if (state.phase === 'ready' && !menuState.held && time >= state.readyAt) {
+      travelForService(state, 'leaving', [...routes.service].reverse(), time);
+    } else if (state.phase === 'waiting_food' && time >= state.readyAt) {
+      if ((!state.isDrink && propsById.plate.broken) || !physicalScene.prepareOrder(state.order.id, trayMount)) {
+        announceService('Não foi possível servir o pedido.', time);
+        tableService = null;
+        return null;
       }
-      physicalScene.prepareOrder(state.order.id, trayMount);
+      const route = [...routes.service];
+      if (state.isDrink) {
+        const [x, y, z] = route.at(-1);
+        route[route.length - 1] = [x, y, z + .34];
+      }
+      travelForService(state, 'returning', route, time);
     }
-    if (state.phase === 'approaching' || state.phase === 'departing' || state.phase === 'returning' || state.phase === 'leaving') {
-      const travel = serviceProgress(state.route, state.startedAt, time);
-      updateActor(server, state.route, travel.progress, travel.progress < .999, 0, worldDt,
-        -Math.PI / 2);
-      if (travel.progress >= .999 && Math.hypot(server.actor.position.x - state.route.at(-1)[0],
-        server.actor.position.z - state.route.at(-1)[2]) < .07) {
-        if (state.phase === 'approaching') { state.phase = 'ready'; state.route = [...state.route]; }
-        else if (state.phase === 'departing') {
+    if (['approaching', 'departing', 'returning', 'leaving'].includes(state.phase)) {
+      state.leg ??= 0;
+      const from = state.route[state.leg];
+      const to = state.route[state.leg + 1];
+      const placed = server.placed;
+      updateActor(server, [from, to], placed ? 1 : 0, true, 0, worldDt, -Math.PI / 2);
+      if (time - state.startedAt > state.travelLimit) {
+        if (state.order || queuedOrders.length) {
+          if (state.phase === 'approaching') queuedOrders.shift();
+          announceService('Não foi possível servir o pedido.', time);
+        }
+        tableService = null;
+        return null;
+      }
+      if (server.navigation.arrived && placed) {
+        const end = state.leg === state.route.length - 2;
+        if (!end) {
+          state.leg++;
+          server.navigation.recovery = {};
+        } else if (state.phase === 'approaching') {
+          state.phase = 'ready';
+          state.readyAt = time + 10;
+        } else if (state.phase === 'departing') {
           state.phase = 'waiting_food';
           serviceRandom ??= seededRandom((current?.session.eventSeed ?? 1) ^ 0x2f59a15d);
           state.readyAt = time + 4.5 + serviceRandom() * 5.5;
         } else if (state.phase === 'returning') {
-          state.phase = 'presenting'; state.deliveryAt = time;
-        } else if (state.phase === 'leaving') tableService = null;
+          state.phase = 'presenting';
+          state.deliveryAt = time;
+        } else {
+          tableService = null;
+          return null;
+        }
+        if (end) state.stance = [server.referenceX, 0, server.referenceZ];
       }
-    } else if (state.phase === 'ready' || state.phase === 'waiting_food' || state.phase === 'presenting') {
-      const point = state.route.at(-1);
+    } else {
+      const point = state.stance;
       const age = time - state.deliveryAt;
       const bend = state.phase === 'presenting' ?
         THREE.MathUtils.smoothstep(age, .10, .95) * (1 - THREE.MathUtils.smoothstep(age, 1.55, 2.30)) : 0;
       const stance = bend ? [point[0] - .096 * bend, 0, point[2] + (state.isDrink ? .30 : .27) * bend] : point;
       const crouch = picnic ? 1 : state.isDrink ? .58 : .53;
       updateActor(server, [stance], 0, false, bend * crouch, worldDt, -Math.PI / 2);
-      if (state.phase === 'presenting' && age > 2.35) {
-        state.phase = 'leaving'; state.startedAt = time; state.route = [...state.route].reverse();
+      if (state.phase === 'acknowledging') {
+        const elapsed = time - state.startedAt;
+        server.animation.gesture('nod', elapsed);
+        if (elapsed >= .7) travelForService(state, 'departing', [...routes.service].reverse(), time);
+      } else if (state.phase === 'presenting' && age > 2.35) {
+        if (!state.delivered) announceService('Não foi possível servir o pedido.', time);
+        travelForService(state, 'leaving', [...state.route].reverse(), time);
       }
     }
     return state;
@@ -3026,7 +3088,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // simply never answered.
       held: [...new Set(props.filter(prop => prop.owner && VOICE_HELD_IDS.has(prop.id)).map(prop => prop.id))].slice(0, 3),
       menu: { page: menuState.page, held: menuState.held,
-        waiterNearby: Boolean(tableService && ['ready','presenting'].includes(tableService.phase)) }
+        waiterNearby: Boolean(tableService && ['approaching', 'ready', 'presenting'].includes(tableService.phase)) }
     };
   }
 

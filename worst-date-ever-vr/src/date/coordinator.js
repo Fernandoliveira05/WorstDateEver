@@ -134,7 +134,6 @@ export function createDateCoordinator(THREE, io) {
     if (stage && !cut) {
       director.tick(dt, !voice.state().busy && !stage.isInteracting());
       const view = director.view();
-      if (!view.canSpeak && voice.state().busy) voice.cancel();
       stage.tick(dt, view);
       if (view.qteReactionPending && view.canSpeak && voice.state().ready && !voice.state().busy &&
         voice.initiate(true)) director.markQteReacted();
