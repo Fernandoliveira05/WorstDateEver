@@ -361,8 +361,10 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
   windowBounds.expandByScalar(.25);
   const windowInView = createWindowVisibility(THREE, windowBounds);
   let inCorridor = false;
+  let exteriorVisible = true;
   function updateExterior(xrCamera) {
     const visible = !inCorridor && windowInView(xrCamera?.cameras ?? []);
+    exteriorVisible = visible;
     let changed = false;
     for (const part of outsideGroups) {
       if (part.visible === visible) continue;
@@ -484,6 +486,10 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
       walker.object.position.copy(point);
       walker.object.rotation.y = Math.atan2(pathForward.x, pathForward.z);
       // Distant silhouettes: throttle the walk cycle (see street-walker-lod.mjs).
+      // When the whole exterior is out of view (the player has turned away from
+      // the window or mirror) there is no render pass to skin the walkers, so
+      // skip the mixer/bone update entirely until the street is seen again.
+      if (!exteriorVisible) continue;
       const viewer = getViewer?.();
       const gap = walkerAnimationInterval(viewer ? viewer.position.distanceTo(point) : 16);
       if (walkerUpdateDue(clock, walker.lastWalkAt, gap)) {
