@@ -2018,8 +2018,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     world.step(1 / 72, worldDt, 3);
     mechanisms.sync();
     impacts.update(worldDt);
-    if (viewerPosition && viewerDirection)
-      liquids.tick(worldDt, mouthPoint(THREE, viewerPosition(), viewerDirection()));
     for (const prop of props) {
       if (prop.broken) {
         if (prop.restockAt <= world.time) restockProp(prop);
@@ -2058,6 +2056,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     eatHeldFood(dt);
     crumbs.tick(dt);
     physicalScene.tick(dt, view);
+    if (viewerPosition && viewerDirection)
+      liquids.tick(worldDt, mouthPoint(THREE, viewerPosition(), viewerDirection()));
     npcPhysics.commit(worldDt);
     updateFaces(worldDt);
     candyGlimpseAllowed = !qteActive && !physicalScene.state() &&

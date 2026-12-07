@@ -134,11 +134,14 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
       },
       tick(frames, tiltDeg) {
         const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), deg(tiltDeg));
+        let clearance = Infinity;
         for (let i = 0; i < frames; i++) {
           stage.move('mouse', ray, tilt, stagePoint.clone());
           stage.tick(1 / 72, this.view);
           this.view.time += 1 / 72;
+          clearance = Math.min(clearance, this.rimClearance(this.surface()) ?? Infinity);
         }
+        return Number.isFinite(clearance) ? +(clearance * 1000).toFixed(3) : null;
       },
       surface() {
         if (!this.surfaceMaterial || !this.surfaceMesh.parent.visible) return null;
@@ -190,7 +193,7 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
     return;
   }
   for (const [angle, tilt] of [['upright', 0], ['60', 60]]) {
-    await evaluate(`window.__vq.tick(120, ${tilt})`);
+    const minClearanceMm = await evaluate(`window.__vq.tick(120, ${tilt})`);
     await evaluate('window.__vq.capture()');
     const pose = await evaluate(`(() => {
       const vessel = window.__vq;
@@ -203,8 +206,8 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
         clearanceMm: clearance === null ? null : +(clearance * 1000).toFixed(3)
       };
     })()`);
-    if (pose.clearanceMm !== null && pose.clearanceMm < -.1) failures.push(`${label}-${angle}-rim`);
-    console.log(JSON.stringify({ label, angle, pose }));
+    if (minClearanceMm !== null && minClearanceMm < -.1) failures.push(`${label}-${angle}-rim`);
+    console.log(JSON.stringify({ label, angle, pose, minClearanceMm }));
     await page.screenshot(); // flush the frozen frame to the canvas
     await save(await page.screenshot(), `${label}-${angle}`);
   }
