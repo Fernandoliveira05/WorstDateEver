@@ -1,22 +1,26 @@
 #!/usr/bin/env node
 /**
- * Procedural ambience-bed generator for the venue rooms (bar / bistro / sushi).
+ * Procedural generator for the two remaining venue music beds:
+ * `bar-radio-01` (distant pagode/radio) and `sushi-koto-01` (koto plucks).
  *
- * The three venues previously shipped zero audible room beds (every ambience
- * entry was `todo` / volume 0). Rather than depend on a network download, these
- * beds are synthesised offline: filtered noise, enveloped transients and a
- * Karplus-Strong pluck, rendered to mono 48 kHz OGG Vorbis (64 kbps) with
- * ffmpeg, exactly like the rest of the recorded library.
+ * The crowd, murmur, cutlery, clink and knife beds are real Wikimedia Commons
+ * field recordings (see public/assets/audio/ATTRIBUTION.md). Their earlier
+ * procedural generators are kept below for reference, but are no longer
+ * rendered by default; running this script must not overwrite the recorded
+ * beds in public/assets/audio/sfx/ambience/.
  *
- * Each bed is authored to sit *under* the date's voice: loops are normalised to
+ * The two generated beds are diegetic music, so they are synthesised offline:
+ * filtered noise, enveloped transients and a Karplus-Strong pluck, rendered to
+ * mono 48 kHz OGG Vorbis (64 kbps) with ffmpeg, exactly like the rest of the
+ * recorded library. Each sits *under* the date's voice: loops are normalised to
  * a low RMS and the runtime fades them through the catalog's ducking bus.
  *
  *   node tools/audio/synthesize-ambience.mjs
  *
- * Output: public/assets/audio/sfx/ambience/*.ogg plus a summary line per file
- * (duration / RMS / peak) used to fill the `samples.files` metadata in
- * content/shared/audio-design.json. These files are CC0 / public domain — they
- * are generated from first principles and carry no external recording.
+ * Output: public/assets/audio/sfx/ambience/bar-radio-01.ogg and
+ * sushi-koto-01.ogg plus a summary line per file. These two files are CC0 /
+ * public domain — they are generated from first principles and carry no
+ * external recording.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -109,6 +113,10 @@ function pluck(buf, rng, at, freq, durationS, decay, level) {
 }
 
 // --- individual beds --------------------------------------------------------
+
+// The crowd/murmur/cutlery/clink/knife generators below are retained for
+// reference only. The shipped versions of those beds are real field recordings
+// and are not rendered by the BEDS table.
 
 /** Outdoor crowd murmur with slow movement and occasional laughs (bar). */
 function barCrowd(rng, length) {
@@ -307,14 +315,11 @@ function render(name, gen, { rng, seconds: secs, rms }) {
   return { file: `ambience/${name}.ogg`, durationS: secs, rmsDb: +toDb(rmsAfter).toFixed(3), peakDb: +toDb(peak).toFixed(3) };
 }
 
+// Only these two beds remain procedural: both are diegetic music, and no
+// suitable free recording without lyrics was found. The other venue beds are
+// Wikimedia Commons field recordings and must not be overwritten here.
 const BEDS = [
-  { name: 'bar-crowd-murmur-01', gen: barCrowd, seconds: 24, rms: 0.039, seed: 11 },
-  { name: 'bar-clinks-01', gen: barClinks, seconds: 20, rms: 0.020, seed: 12 },
   { name: 'bar-radio-01', gen: barRadio, seconds: 20, rms: 0.040, seed: 13 },
-  { name: 'bistro-murmur-01', gen: bistroMurmur, seconds: 24, rms: 0.039, seed: 21 },
-  { name: 'bistro-cutlery-01', gen: bistroCutlery, seconds: 20, rms: 0.020, seed: 22 },
-  { name: 'sushi-room-tone-01', gen: sushiRoom, seconds: 24, rms: 0.025, seed: 31 },
-  { name: 'sushi-knife-board-01', gen: sushiKnife, seconds: 20, rms: 0.028, seed: 32 },
   { name: 'sushi-koto-01', gen: sushiKoto, seconds: 24, rms: 0.040, seed: 33 }
 ];
 
