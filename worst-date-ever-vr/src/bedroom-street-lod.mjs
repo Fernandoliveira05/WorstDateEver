@@ -51,8 +51,8 @@ function concatenate(arrays) {
 export async function simplifyStreetGeometry(THREE, root, {
   groups = ['Neighborhood meshes'],
   exclude = () => false,
-  minTriangles = 1200,
-  ratio = triangles => triangles > 100000 ? .20 : triangles > 10000 ? .45 : .65
+  minTriangles = 600,
+  ratio = triangles => triangles > 100000 ? .10 : triangles > 10000 ? .20 : .45
 } = {}) {
   const started = performance.now();
   const stats = { meshes: 0, before: 0, after: 0, skipped: 0, ms: 0 };
@@ -79,18 +79,36 @@ export async function simplifyStreetGeometry(THREE, root, {
   for (const { mesh, triangles, target } of candidates) {
     const geometry = mesh.geometry;
     const { weights, arrays } = attributesFor(geometry);
-    if (!arrays.length) continue;
-    const attributes = concatenate(arrays);
+    const position = geometry.attributes.position.array;
     const sourceIndex = geometry.index?.array ?? Uint32Array.from({ length: geometry.attributes.position.count }, (_, i) => i);
-    let simplified;
-    try {
-      simplified = MeshoptSimplifier.simplifyWithAttributes(
-        new Uint32Array(sourceIndex), new Float32Array(geometry.attributes.position.array), 3,
-        attributes, weights.length, weights, target * 3, .01, []
-      )[0];
-    } catch (error) {
-      if (typeof console !== 'undefined') console.warn('[wde] street LOD skipped a mesh', error?.message ?? error);
-      continue;
+    let simplified = null;
+    if (arrays.length) {
+      const attributes = concatenate(arrays);
+      try {
+        simplified = MeshoptSimplifier.simplifyWithAttributes(
+          new Uint32Array(sourceIndex), new Float32Array(position), 3,
+          attributes, weights.length, weights, target * 3, .035, []
+        )[0];
+      } catch (error) {
+        if (typeof console !== 'undefined') console.warn('[wde] street LOD skipped a mesh', error?.message ?? error);
+      }
+    }
+    // Projected street surfaces (the `Surface-*-Projected` facades) resist
+    // attribute-aware simplification: their UV changes a lot under edge
+    // collapse, so the attribute error never lets the simplifier below ~99%.
+    // They are 8-25 m behind the window glass and their texture is world-
+    // projected, so a position-only simplification at a larger error is
+    // invisible and still buys the triangles back. The original vertices are
+    // re-indexed (a subset), so normals and UVs stay intact.
+    if (!simplified || simplified.length >= sourceIndex.length * .7) {
+      try {
+        simplified = MeshoptSimplifier.simplify(
+          new Uint32Array(sourceIndex), new Float32Array(position), 3,
+          target * 3, .08, []
+        )[0];
+      } catch (error) {
+        simplified = null;
+      }
     }
     if (!simplified || simplified.length >= sourceIndex.length) continue;
     geometry.setIndex(new THREE.BufferAttribute(simplified, 1));
