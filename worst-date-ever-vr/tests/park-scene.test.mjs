@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
+import { parkWalkerRoutes, venueNpcRoutes } from '../src/date/npc-traffic.mjs';
 
 const root = new URL('../', import.meta.url);
 
@@ -57,5 +58,26 @@ test('interactive props are exported at their base centre and placed without par
     assert.ok(y - prop.size[1] / 2 >= (prop.cloth ? -.01 : .010),
       `${prop.id} base sits on its surface`);
     assert.ok(prop.size.every(value => value > 0), `${prop.id} size`);
+  }
+});
+
+test('Park walkers and the restroom approach clear the fitted scenery colliders', () => {
+  const layout = JSON.parse(readFileSync(new URL('content/shared/park-layout.json', root)));
+  assert.deepEqual(parkWalkerRoutes, [layout.routes.walkerLanes, layout.routes.walkerReturn]);
+  for (const route of [...parkWalkerRoutes, venueNpcRoutes(true).restroom]) {
+    for (const [index, [x0, , z0]] of route.slice(0, -1).entries()) {
+      const [x1, , z1] = route[index + 1];
+      const steps = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .025);
+      for (let step = 0; step <= steps; step++) {
+        const x = x0 + (x1 - x0) * step / steps;
+        const z = z0 + (z1 - z0) * step / steps;
+        const blocked = layout.colliders.find(({ shape, position: [cx, , cz], size, radius }) => {
+          const [halfX, halfZ] = shape === 'cylinder' ? [radius, radius] : [size[0] / 2, size[2] / 2];
+          return Math.hypot(Math.max(0, Math.abs(x - cx) - halfX),
+            Math.max(0, Math.abs(z - cz) - halfZ)) < .235 - .0001;
+        });
+        assert.equal(blocked, undefined, `Park route at ${x}, ${z} is blocked by ${blocked?.id}`);
+      }
+    }
   }
 });

@@ -388,22 +388,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     pivot.userData.handle = handle;
     return pivot;
   };
-  const restroomYaw = bistroScene ? -Math.PI / 2 : picnic ? 0 : Math.PI / 2;
-  // The park has no authored building to hold the bathroom door. Keep the
-  // bathroom-event target on the track/path edge instead of leaving a door
-  // standing in the middle of the open lawn (the old procedural kiosk is gone).
-  const restroom = picnic ? door(-6.35, -2.62, 0x695263) :
-    bistroScene ? door(5.12, 5.7, 0x5e3947, restroomYaw) :
+  const restroomYaw = bistroScene ? -Math.PI / 2 : Math.PI / 2;
+  // The cantina's east wall has no opening. Mount the scripted door on its
+  // room-facing side with the leaf centred at the end of the guest route.
+  const restroom = picnic ? null :
+    bistroScene ? door(4.89, routes.restroom.at(-1)[2] - .47, 0x5e3947, restroomYaw) :
       authoredFurnitureScene ? door(authoredFurnitureScene.layout.restroom[0], authoredFurnitureScene.layout.restroom[2], 0x695263, restroomYaw) :
         door(-5.35, -6.03, 0x695263, restroomYaw);
-  if (picnic) restroom.scale.setScalar(.82);
+  const restroomTarget = restroom
+    ? new THREE.Vector3(.47, 0, 0).applyQuaternion(restroom.quaternion).add(restroom.position)
+    : new THREE.Vector3(...routes.restroom.at(-1));
   // The cantina's entrance is part of the static shell; the empty pivot keeps
   // the arrival animation and proximity hooks without a second door mesh.
   const entrance = picnic || boteco ? new THREE.Group() :
     bistroScene ? new THREE.Group().translateX(2.6).translateZ(6.1) :
       authoredFurnitureScene ? door(authoredFurnitureScene.layout.entrance[0], authoredFurnitureScene.layout.entrance[2], 0x70434b) :
         door(3.72, -7.72, 0x70434b);
-  const roomDoors = picnic || boteco ? [restroom] : [restroom, entrance];
+  const roomDoors = [restroom, entrance].filter(pivot => pivot?.userData.handle);
   const venueDoorProfile = sceneProfile('venue-door');
   const venueHandleProfile = sceneProfile('venue-door-handle');
   const baseDoorJoint = venueDoorProfile?.modules.MechanicalJoint ?? {
@@ -458,11 +459,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return true;
   }
   await breathe();
-  const switchSign = textPlane(THREE, .40, .15, 'WC', 208, 72);
-  switchSign.position.set(...(picnic ? [-5.99, 1.80, -2.55] :
-    bistroScene ? [5.01, 2.34, 6.02] : sushi ? [-4.95, 2.34, -7.51] : boteco ? [-2.59, 2.34, -4.55] : [-5.18, 2.34, -6.51]));
-  switchSign.rotation.y = restroomYaw;
-  group.add(switchSign);
+  if (restroom) {
+    const switchSign = textPlane(THREE, .40, .15, 'WC', 208, 72);
+    switchSign.position.set(...(bistroScene ? [restroom.position.x, 2.34, routes.restroom.at(-1)[2]] :
+      sushi ? [-4.95, 2.34, -7.51] : boteco ? [-2.59, 2.34, -4.55] : [-5.18, 2.34, -6.51]));
+    switchSign.rotation.y = restroomYaw;
+    group.add(switchSign);
+  }
 
   await breathe();
 
@@ -1635,6 +1638,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         qteTimer.userData.draw(rounded, qte.duration, eventState?.title);
       }
       qteFocusPoint.fromArray(qteSettings.focus);
+      if (beat.definition.id === 'bathroom_mishap')
+        qteFocusPoint.set(restroomTarget.x, qteSettings.focus[1], restroomTarget.z);
       qteSourcePoint.copy(qteFocusPoint);
       if (beat.definition.id === 'water_spill') qteSourcePoint.copy(qteCup.position).addScaledVector(worldUp, .07);
       if (beat.definition.id === 'dropped_menu')
@@ -1677,7 +1682,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     eventCue.visible = Boolean(eventState && eventState.opacity > .01 && !qteActive);
     if (eventState) {
       if (eventVisual === 'bathroom_mishap')
-        eventCue.position.set(restroom.position.x, 2.48, restroom.position.z);
+        eventCue.position.set(restroomTarget.x, 2.48, restroomTarget.z);
       else eventCue.position.fromArray(eventState.anchor);
       eventCue.position.y += eventState.lift;
       if (viewerPosition) playerPosition.copy(viewerPosition());
@@ -1807,8 +1812,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // The QTE and the guest's bathroom trip drive the same physical hinge the
     // player pushes. This keeps the scripted beat but leaves the leaf a real
     // dynamic body afterwards: no direct rotation is applied.
-    const restroomDrive = Math.min(bathroomAngle || 0, manualDoorAngle(restroom, t));
     if (restroomMechanism) {
+      const restroomDrive = Math.min(bathroomAngle || 0, manualDoorAngle(restroom, t));
       if (restroomDrive < -.01) restroomMechanism.drive(restroomDrive, { force: true });
       else restroomMechanism.releaseDrive();
     }
@@ -1927,7 +1932,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       lastBeat = beat.definition.id;
       const emitter = picnic && eventVisual === 'water_spill' ? propsById.picnic_kombucha.mesh.position :
         eventVisual === 'loud_guest' ? actors[2].actor.position :
-        eventVisual === 'bathroom_mishap' ? restroom.position :
+        eventVisual === 'bathroom_mishap' ? restroomTarget :
           eventVisual === 'awkward_friend' ? eventVisitor.actor.position : actors[5].actor.position;
       audioCue(eventVisual, emitter);
       if (beat.presentation.prop) {
