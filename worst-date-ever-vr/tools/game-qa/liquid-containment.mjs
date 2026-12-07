@@ -13,8 +13,9 @@ import { launchChromium, openPage, serveDist, sleep } from '../perf/cdp-session.
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const DIST = process.env.WDE_QA_DIST || join(ROOT, 'dist-liq2');
-const EVIDENCE = join(ROOT, 'docs/evidence/interaction-framework/liquids/containment');
+const EVIDENCE = process.env.WDE_QA_EVIDENCE || join(ROOT, 'docs/evidence/interaction-framework/liquids/containment');
 const saved = [];
+const failures = [];
 
 async function save(buffer, name) {
   await mkdir(EVIDENCE, { recursive: true });
@@ -108,11 +109,8 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
     const wde = window.__wde;
     const stage = wde.date.active();
     const deg = THREE.MathUtils.degToRad;
-    let object = null;
-    stage.group.traverse(candidate => {
-      if (!object && candidate.name === ${JSON.stringify(objectName)} &&
-          candidate.type === 'Group' && candidate.position.y > .5) object = candidate;
-    });
+    const object = stage.group.getObjectByName('Table props')?.children
+      .find(candidate => candidate.name === ${JSON.stringify(objectName)});
     if (!object) { window.__vq = null; return; }
     let surfaceMaterial = null, surfaceMesh = null;
     object.traverse(mesh => {
@@ -143,7 +141,7 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
         }
       },
       surface() {
-        if (!this.surfaceMaterial) return null;
+        if (!this.surfaceMaterial || !this.surfaceMesh.parent.visible) return null;
         const shader = { uniforms: {}, vertexShader: '#include <begin_vertex>', fragmentShader: '#include <color_fragment>' };
         this.surfaceMaterial.onBeforeCompile(shader);
         return {
@@ -166,11 +164,26 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
       }
     };
   })()`);
-  if (!(await evaluate('Boolean(window.__vq)'))) throw new Error(`${label}: object not found`);
-  await evaluate('window.__vq.grab()');
+  const initial = await evaluate(`window.__vq ? {
+    visible: window.__vq.object.visible, position: window.__vq.centre.toArray(),
+    liquid: Boolean(window.__vq.surfaceMaterial),
+    grabbed: Boolean(window.__vq.object.visible && window.__vq.grab())
+  } : null`);
+  console.log(JSON.stringify({ label, initial }));
+  if (!initial?.visible || !initial.liquid || !initial.grabbed) {
+    failures.push(label);
+    await evaluate('window.__wde.date.active().release("mouse", false)');
+    return;
+  }
   for (const [angle, tilt] of [['upright', 0], ['60', 60]]) {
     await evaluate(`window.__vq.tick(120, ${tilt})`);
     await evaluate('window.__vq.capture()');
+    const pose = await evaluate(`({
+      position: window.__vq.object.position.toArray(),
+      quaternion: window.__vq.object.quaternion.toArray(),
+      liquidVisible: Boolean(window.__vq.surface())
+    })`);
+    console.log(JSON.stringify({ label, angle, pose }));
     await page.screenshot(); // flush the frozen frame to the canvas
     await save(await page.screenshot(), `${label}-${angle}`);
   }
@@ -191,5 +204,10 @@ if (wanted('bistro')) await withVenue('bistro', async context => {
 if (wanted('bar')) await withVenue('bar', async context => {
   await captureObject(context, 'bar-bottle', 'beer-bottle', [.28, .13, .05]);
 });
+if (wanted('picnic')) await withVenue('picnic', async context => {
+  await captureObject(context, 'park-cup-0', 'park-cup', [.26, .13, .05]);
+  await captureObject(context, 'picnic_kombucha', 'park-kombucha', [.26, .13, .05]);
+});
 
-console.log(JSON.stringify({ saved }, null, 2));
+console.log(JSON.stringify({ saved, failures }, null, 2));
+if (failures.length) process.exitCode = 1;
