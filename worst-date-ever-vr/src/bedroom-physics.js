@@ -8,6 +8,8 @@ import { createPullCord } from './bedroom-cord.js';
 import { buildKeyboard } from './bedroom-keyboard.js';
 import { extractFurniture } from './bedroom-furniture.js';
 import { createGarment } from './bedroom-garment.js';
+import { bakeSkinnedGeometry } from './garment-bake.mjs';
+import { createFragmentBatching } from './fragment-batching.mjs';
 import { bedroomGripZones, leverGripZone, wardrobeHandleZone } from './bedroom-grips.mjs';
 import { createRuntimeProfiles, sceneProfileIds } from './interaction/runtime-profiles.mjs';
 import { advanceGripLoad, clampMagnitude, driveBody, guardMotion, holdDriveOptions } from './interaction/body-drive.mjs';
@@ -112,6 +114,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const hand = new Map();
   const props = new Map();
   const fragments = [];
+  const fragmentBatches = createFragmentBatching(THREE, worldRoot);
   const runtime = createRuntimeProfiles(CANNON, world, options);
   for (const id of sceneProfileIds(data)) runtime.resolve(id);
   const events = createInteractionEvents();
@@ -370,8 +373,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const core = parts[0]?.body;
     if (!core || parts.length < 2) continue;
     const profile = softMaterial(soft.material);
-    const group = { parts, profile, links: [], held: false };
+    const group = { parts, profile, links: [], held: false, skin: { skinned: [], statics: [], baked: false } };
     softGroups.push(group);
+    // The garment's skinned meshes are children of the core bone (the same node
+    // the physics body drives). Collect them so a resting garment can be baked
+    // into a static pose and dropped from skinning (see bakeGarment/restoreGarment).
+    parts[0].object?.traverse(child => { if (child.isSkinnedMesh) group.skin.skinned.push(child); });
     for (const part of parts) {
       part.soft = group;
       part.body.angularDamping = profile.drag;
@@ -404,6 +411,50 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const drapeRotation = new CANNON.Quaternion();
   const gravityDirection = new CANNON.Vec3(0, -1, 0);
 
+  // Bake a resting garment's skinned pose into static meshes and drop it from
+  // skinning. The static twins replace the skinned meshes in the scene graph so
+  // the renderer no longer skins them or uploads their bone texture; grabbing
+  // or nudging the garment restores skinning. Baking is once per rest.
+  function bakeGarment(group) {
+    const skin = group.skin;
+    if (skin.baked || !skin.skinned.length) return;
+    for (const skinned of skin.skinned) {
+      if (!skinned.visible || skinned.parent === null) continue;
+      let geometry;
+      try {
+        geometry = bakeSkinnedGeometry(skinned);
+      } catch (error) {
+        console.warn('[wde] garment bake failed', error);
+        continue;
+      }
+      const statik = new THREE.Mesh(geometry, skinned.material);
+      statik.name = skinned.name;
+      statik.position.copy(skinned.position);
+      statik.quaternion.copy(skinned.quaternion);
+      statik.scale.copy(skinned.scale);
+      statik.castShadow = skinned.castShadow;
+      statik.receiveShadow = skinned.receiveShadow;
+      statik.layers.mask = skinned.layers.mask;
+      statik.userData.prop = skinned.userData.prop;
+      skinned.parent.add(statik);
+      skinned.visible = false;
+      skin.statics.push(statik);
+    }
+    skin.baked = true;
+  }
+
+  function restoreGarment(group) {
+    const skin = group.skin;
+    if (!skin.baked) return;
+    for (const statik of skin.statics) {
+      statik.removeFromParent();
+      statik.geometry.dispose();
+    }
+    skin.statics.length = 0;
+    for (const skinned of skin.skinned) skinned.visible = true;
+    skin.baked = false;
+  }
+
   function bendSoftItems() {
     for (const group of softGroups) {
       const { parts, links, profile } = group;
@@ -411,6 +462,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       // A moving edge wakes the whole garment before the solver resolves the attachment.
       if (group.held || parts.some(part => part.body.velocity.lengthSquared() > .03)) {
         for (const part of parts) if (part.body.sleepState === types.SLEEPING) part.body.wakeUp();
+        restoreGarment(group);
       }
       for (const { core, end, axisCore, axisEnd, angle: bendLimit, rest } of links) {
         end.quaternion.conjugate(inverseEnd);
@@ -866,6 +918,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     hand.set(id, held);
     if (prop.soft) {
       prop.soft.held = prop.body;
+      restoreGarment(prop.soft);
       for (const member of prop.soft.parts) {
         member.body.allowSleep = false;
         member.body.wakeUp();
@@ -1315,6 +1368,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (speed > 1.05) part.impact = Math.max(part.impact ?? 0, speed);
     });
     part.onImpact = onImpact;
+    fragmentBatches.add(object);
     fragments.push(part);
     return body;
   }
@@ -1450,6 +1504,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   // Used for props and for the debris fragments that never go through the
   // prop settle path.
   const restDwell = new WeakMap();
+  // Per-soft-group displacement dwell (see settleSleep): persists across steps.
+  const groupDwell = new WeakMap();
   function sleepWhenResting(body) {
     if (!body || body.type !== types.DYNAMIC || !body.allowSleep) return;
     if (body.sleepState === types.SLEEPING) { restDwell.delete(body); return; }
@@ -1491,19 +1547,50 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       else settleAge.set(prop.def.id, age);
     }
     for (const fragment of fragments) sleepWhenResting(fragment.body);
+    // The slider mechanisms rewrite their tray velocity every step, so cannon's
+    // own sleep timer never accumulates for a resting drawer (wde_185 stayed
+    // SLEEPY indefinitely). The same displacement dwell that settles debris
+    // sleeps a drawer that has sat still, and the mechanism's grab/drive wakes
+    // it again when the player touches it.
+    for (const tray of trays.values()) sleepWhenResting(tray.body);
     // A soft garment freezes once every part settles, until the player grabs
-    // it. The bend/drape torque keeps the edges from reaching cannon's own
-    // sleep state, so the whole group is slept together here.
+    // it. The bend/drape torque and the stiff point-to-point constraint keep
+    // tiny transient velocities cycling through the parts, so cannon never
+    // sees them below its sleep threshold for long enough. Judge rest by
+    // displacement instead: a garment whose parts all stay inside a 3 cm
+    // sphere for 1.6 s is resting, whatever the constraint springs report.
     for (const group of softGroups) {
-      if (group.held) { group.settled = 0; continue; }
-      if (group.parts.every(part => part.body.sleepState === types.SLEEPING)) { group.settled = 0; continue; }
-      const still = group.parts.every(part =>
-        part.body.velocity.lengthSquared() < .15 ** 2 &&
-        part.body.angularVelocity.lengthSquared() < 1.5 ** 2);
-      if (still) {
+      if (group.held) { group.settled = 0; groupDwell.delete(group); continue; }
+      if (group.parts.every(part => part.body.sleepState === types.SLEEPING)) { group.settled = 0; groupDwell.delete(group); continue; }
+      let dwell = groupDwell.get(group);
+      if (!dwell) {
+        dwell = { t: 0, positions: group.parts.map(part => ({ x: part.body.position.x, y: part.body.position.y, z: part.body.position.z })) };
+        groupDwell.set(group, dwell);
+        continue;
+      }
+      let moved = 0;
+      for (let i = 0; i < group.parts.length; i++) {
+        const body = group.parts[i].body;
+        const at = dwell.positions[i];
+        moved = Math.max(moved, Math.hypot(body.position.x - at.x, body.position.y - at.y, body.position.z - at.z));
+      }
+      if (moved > .03) {
+        dwell.t = 0;
+        for (let i = 0; i < group.parts.length; i++) {
+          const body = group.parts[i].body;
+          dwell.positions[i].x = body.position.x;
+          dwell.positions[i].y = body.position.y;
+          dwell.positions[i].z = body.position.z;
+        }
+        group.settled = 0;
+      } else {
+        dwell.t += fixedStep;
         group.settled = (group.settled ?? 0) + fixedStep;
-        if (group.settled >= .85) for (const part of group.parts) part.body.sleep();
-      } else group.settled = 0;
+        if (dwell.t >= 1.6 || group.settled >= .85) {
+          for (const part of group.parts) part.body.sleep();
+          bakeGarment(group);
+        }
+      }
     }
   }
 
@@ -1907,9 +1994,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (part.impact) {
         part.onImpact(part.impact);
         world.removeBody(part.body);
+        fragmentBatches.remove(part.object);
         fragments.splice(i, 1);
       } else if (part.body.position.y < -1.2 || (part.life !== undefined && (part.life -= delta) <= 0)) {
         world.removeBody(part.body);
+        fragmentBatches.remove(part.object);
         part.object.removeFromParent();
         fragments.splice(i, 1);
       }
@@ -1935,6 +2024,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         frozenSubtrees.add(prop);
       }
     }
+    // The fragment batches only need the awake shards re-synced; a settled one
+    // keeps its frozen instance matrix.
+    const awakeFragments = [];
+    for (const part of fragments) {
+      if (part.body.sleepState !== types.SLEEPING) awakeFragments.push(part.object);
+    }
+    fragmentBatches.sync(awakeFragments);
     liquids.tick(delta, mouth);
     laptop?.tick(delta);
     if (lever && lever.object.parent === doorObject) {
