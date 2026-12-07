@@ -294,10 +294,20 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
     const mirrorCameraPosition = new THREE.Vector3();
     const mirrorViewDirection = new THREE.Vector3();
     const mirrorWorldPosition = new THREE.Vector3();
+    const mirrorBounds = new THREE.Box3();
+    const mirrorFrustum = new THREE.Frustum();
+    const mirrorClip = new THREE.Matrix4();
+    const mirrorInverse = new THREE.Matrix4();
     reflection.onBeforeRender = function (renderer, sceneGraph, camera) {
       // Reflector changes the active framebuffer and viewport. Keep that
       // nested render outside the headset's stereo render pass.
       if (renderer.xr.isPresenting || (frame === lastFrame && camera === lastCamera)) return;
+      // The reflection is pure waste while the glass is off-screen: only start
+      // the nested render when the mirror actually intersects the view frustum.
+      mirror.updateMatrixWorld();
+      mirrorBounds.copy(mirror.geometry.boundingBox).applyMatrix4(mirror.matrixWorld);
+      mirrorClip.multiplyMatrices(camera.projectionMatrix, mirrorInverse.copy(camera.matrixWorld).invert());
+      if (!mirrorFrustum.setFromProjectionMatrix(mirrorClip).intersectsBox(mirrorBounds)) return;
       camera.getWorldPosition(mirrorCameraPosition);
       camera.getWorldDirection(mirrorViewDirection);
       reflection.getWorldPosition(mirrorWorldPosition);
