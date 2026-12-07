@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import {
   HOLD_LAYER, MAX_TEXTURE_SIZE, cappedSize, collectTextures, lightFreeChunks, textureSize, warmVenue
 } from '../src/date/venue-warmup.mjs';
-import { BEDROOM_LIGHT_CAPS, MIRROR_LAYER, createLightBudget, lightKind, planLightBudget, venueLightCaps } from '../src/light-budget.mjs';
+import { BEDROOM_LIGHT_CAPS, MIRROR_LAYER, REALTIME_LIGHT_CAPS, createLightBudget, lightKind, planLightBudget, venueLightCaps } from '../src/light-budget.mjs';
+import { VERTEX_LIGHT_SLOTS, writeVertexLights } from '../src/vertex-lights.mjs';
 import { shareSkeletons } from '../src/date/skeleton-share.mjs';
 import { BUDGETS, checkBudget } from '../tools/perf/budgets.mjs';
 
@@ -157,8 +158,8 @@ function bedroomLights(night, lampsOn = false) {
   }
   const phoneGlow = new THREE.PointLight(0xffffff, .06);
   phoneGlow.position.set(.2, 1, -.4);
+  // A-Frame's injected default fill: a directional light without shadows.
   const fill = new THREE.DirectionalLight(0xffffff, night ? 0 : 1.88);
-  fill.castShadow = true;
   lights.push(phoneGlow, fill);
   if (night) for (const [x, z, intensity] of [[-1.5, 3, 6.1], [-1.5, 6, 3.1], [-2.5, 7, .75]]) {
     const corridor = new THREE.PointLight(0xffffff, intensity);
@@ -194,6 +195,69 @@ test('night renders at most 5 per-fragment lights and no unshadowed spot', () =>
   assert.equal(night.counts.SpotLight ?? 0, 0, 'street lamps are emissive only');
   assert.equal(night.counts.PointLight, BEDROOM_LIGHT_CAPS.PointLight);
   assert.ok(BUDGETS.night.lights <= 5);
+});
+
+test('of the lit lights only the shadowed window sun is per fragment, day and night', () => {
+  const anchor = { x: 0, y: 1.6, z: 0 };
+  for (const [night, lamps] of [[false, false], [true, false], [true, true]]) {
+    const lit = planLightBudget(bedroomLights(night, lamps), anchor);
+    const realtime = planLightBudget([...lit.keep], anchor, REALTIME_LIGHT_CAPS, null, { maxRealtime: 1 });
+    const kept = [...realtime.keep];
+    assert.equal(kept.length, 1, `night=${night} lamps=${lamps}: ${kept.length} per-fragment lights`);
+    assert.ok(kept[0].isSpotLight && kept[0].castShadow, 'the window sun stays per fragment');
+    assert.equal(realtime.drop.length, lit.keep.size - 1, 'every other lit light moves to the vertex slots');
+    assert.ok(realtime.drop.length <= VERTEX_LIGHT_SLOTS, 'and they all fit');
+  }
+  assert.ok(BUDGETS.night.lights <= 1);
+});
+
+test('two shadow casters still leave one per-fragment light', () => {
+  const key = new THREE.DirectionalLight(0xffffff, 1.4); key.castShadow = true;
+  const second = new THREE.SpotLight(0xffffff, .1); second.castShadow = true;
+  const plan = planLightBudget([key, second, new THREE.PointLight()], { x: 0, y: 0, z: 0 }, REALTIME_LIGHT_CAPS, null, { maxRealtime: 1 });
+  assert.deepEqual([...plan.keep], [key]);
+  assert.equal(plan.drop.length, 2);
+});
+
+test('the warm-up can compile every kind the real-time slot takes (day sun, night moon spot)', () => {
+  const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.castShadow = true;
+  const moon = new THREE.SpotLight(0xffffff, 2.5); moon.castShadow = true; moon.position.set(0, 3, 4);
+  const scene = new THREE.Scene(); scene.add(sun, moon, new THREE.PointLight());
+  scene.updateMatrixWorld(true);
+  const budget = createLightBudget({ caps: {}, vertexLights: new Float32Array(VERTEX_LIGHT_SLOTS * 16) });
+  assert.deepEqual(budget.realtimeVariants(scene).sort(), ['DirectionalLight+shadow', 'SpotLight+shadow']);
+  for (const kind of budget.realtimeVariants(scene)) {
+    budget.around(scene, null, () => {
+      assert.equal(budget.stats.counts[kind], 1, kind + ' holds the slot while warming');
+      assert.equal(Object.values(budget.stats.counts).reduce((a, b) => a + b, 0), 1);
+    }, kind);
+  }
+  // Back to the normal choice afterwards.
+  budget.around(scene, null, () => assert.equal(budget.stats.counts['DirectionalLight+shadow'], 1));
+});
+
+test('vertex light slots carry the same terms three uses per fragment', () => {
+  const buffer = new Float32Array(VERTEX_LIGHT_SLOTS * 16);
+  const point = new THREE.PointLight(0xff8000, 2, 3, 2);
+  point.position.set(1, 2, 3);
+  point.updateMatrixWorld();
+  const spot = new THREE.SpotLight(0xffffff, 4, 8, Math.PI / 4, .5, 2);
+  spot.position.set(0, 3, 0);
+  spot.updateMatrixWorld(); spot.target.updateMatrixWorld();
+  const sun = new THREE.DirectionalLight(0xffffff, .5);
+  sun.position.set(0, 10, 0);
+  sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
+  assert.equal(writeVertexLights(buffer, [point, spot, sun]), 3);
+  assert.deepEqual([...buffer.slice(0, 4)], [1, 2, 3, 1]);
+  assert.ok(Math.abs(buffer[4] - 2) < 1e-6 && Math.abs(buffer[5] - new THREE.Color(0xff8000).g * 2) < 1e-6 && buffer[6] === 0);
+  assert.deepEqual([...buffer.slice(8, 10)], [3, 2]);
+  assert.equal(buffer[16 + 3], 2, 'spot kind');
+  assert.ok(Math.abs(buffer[16 + 10] - Math.cos(Math.PI / 4)) < 1e-6);
+  assert.ok(Math.abs(buffer[16 + 11] - Math.cos(Math.PI / 8)) < 1e-6);
+  assert.deepEqual([...buffer.slice(16 + 12, 16 + 15)], [0, 1, 0], 'spot axis points at the light');
+  assert.deepEqual([...buffer.slice(32, 36)], [0, 1, 0, 3], 'directional: unit vector towards the light');
+  assert.equal(writeVertexLights(buffer, []), 0);
+  assert.ok(buffer.every(value => value === 0), 'unused slots are off');
 });
 
 test('a date renders at most two local lights on top of the two directional fills', () => {
@@ -249,6 +313,19 @@ test('the runtime light budget hides extras only during the render and shares th
   off.apply(scene, camera);
   assert.ok(lights.every(light => light.visible), 'a mounted venue keeps its own lights');
   off.restore();
+
+  // With vertex lights: the same lit set, none of it per fragment (no shadow caster here).
+  const slots = new Float32Array(VERTEX_LIGHT_SLOTS * 16);
+  const vertex = createLightBudget({ vertexLights: slots });
+  vertex.apply(scene, camera);
+  assert.equal(lights.filter(light => light.visible).length, 0, 'unshadowed points leave the fragment loop');
+  assert.equal(vertex.stats.vertexLights, BEDROOM_LIGHT_CAPS.PointLight, 'the two lit points light per vertex; the capped ones stay off');
+  vertex.restore();
+  assert.ok(lights.every(light => light.visible) && spot.visible, 'game-visible state is untouched after the frame');
+  const disabled = createLightBudget({ enabled: () => false, vertexLights: slots });
+  disabled.apply(scene, camera);
+  assert.ok(slots.every(value => value === 0), 'a disabled budget adds nothing per vertex on top of three');
+  disabled.restore();
 });
 
 // --- characters -----------------------------------------------------------------

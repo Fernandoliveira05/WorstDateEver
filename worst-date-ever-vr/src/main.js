@@ -51,12 +51,15 @@ import { batchBedroomStatics, shareIdenticalMaterials, STATIC_BEDROOM_GROUPS } f
 import { createPropBatches, BATCHED_SOURCE_LAYER } from './bedroom-prop-batching.mjs';
 import { mergePropMaterials } from './bedroom-material-merge.mjs';
 import { createContainerHiding, containerOpening } from './bedroom-container-hiding.mjs';
-import { simplifyStreetGeometry } from './bedroom-street-lod.mjs';
 import { runtimeCounts } from './render-budget.mjs';
 import { precompileScene, warmVenue } from './date/venue-warmup.mjs';
-import { createLightBudget } from './light-budget.mjs';
+import { BEDROOM_LIGHT_CAPS, MIRROR_LAYER, createLightBudget } from './light-budget.mjs';
+import { installVertexLights } from './vertex-lights.mjs';
+import { applyBackfaceCulling } from './backface-culling.mjs';
 
 const THREE = AFRAME.THREE;
+// Before any lit material compiles: one real-time light, the rest per vertex.
+const vertexLightSlots = installVertexLights(THREE);
 const startupOptions = new URLSearchParams(location.search);
 const DATE_SHADOWS = startupOptions.has('dateShadows');
 const compatibilityMode = startupOptions.get('vr') === 'compat';
@@ -70,7 +73,7 @@ const vrEntry = wireVrEntry(document.getElementById('scene'), {
 wireMicPermission(document.getElementById('mic-permission'), document.getElementById('vr-status'));
 // Bump with the scene's ?v when `npm run assets:optimize` rewrites the GLBs,
 // so the Quest does not reuse a cached pre-optimisation model.
-const ASSET_VERSION = 4;
+const ASSET_VERSION = 5; // 5: lossless meshopt re-encode (docs/perf-lossless-2026-12-07.md)
 const assets = name => `${import.meta.env.BASE_URL}assets/bedroom/${name}` + (name.endsWith('.glb') ? '?v=' + ASSET_VERSION : '');
 const brandArt = loadBrandArt(assets('BrandBoard.png'));
 async function loadScene(signal, report) {
@@ -391,32 +394,6 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     extras: wardrobeInterior ? [{ object: wardrobeInterior, isOpen: wardrobeOpen }] : []
   });
   if (startupOptions.has('perf')) console.info('[wde perf] closed containers hide', containerHiding.hidden, 'of', containerHiding.total);
-  // The window view draws the street; decimating its merged paint/facade meshes
-  // once at load is the cheapest way to buy triangles back on the Quest.
-  let streetLod = null;
-  try {
-    streetLod = await simplifyStreetGeometry(THREE, root);
-    if (startupOptions.has('perf')) console.info('[wde perf] street LOD', streetLod);
-  } catch (error) {
-    console.warn('[wde] street LOD unavailable', error);
-  }
-  // The room's static furniture reads through the same window of the frame
-  // budget as the street: halve the largest flat-paint/surface meshes (bed,
-  // wardrobe, shelves) with a gentler ratio than the street, so the Quest hits
-  // its 500k-triangle idle ceiling without visible faceting up close.
-  let furnitureLod = null;
-  try {
-    furnitureLod = await simplifyStreetGeometry(THREE, root, {
-      groups: ['Static bedroom meshes', 'Acabamentos do quarto'],
-      minTriangles: 2500,
-      ratio: triangles => triangles > 100000 ? .35 : triangles > 10000 ? .45 : .6,
-      attributeError: .07,
-      positionError: .14
-    });
-    if (startupOptions.has('perf')) console.info('[wde perf] furniture LOD', furnitureLod);
-  } catch (error) {
-    console.warn('[wde] furniture LOD unavailable', error);
-  }
   // Opaque meshes are drawn through a BatchedMesh per material. The source
   // meshes stay in the graph for physics, grasping and ray picking.
   const excludeFromBatching = mesh => {
@@ -430,6 +407,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     return false;
   };
+  // Audited double-sided materials whose back faces are never visible
+  // (content/shared/backface-culling.json); before batching groups by side.
+  applyBackfaceCulling(THREE, root, 'bedroom');
   const propBatches = compatibilityMode ? null
     : (() => {
       // Fold the many single-colour prop materials into a vertex-colour palette
@@ -445,7 +425,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   // Constant per-kind light counts in the bedroom/corridor: day/night and
   // lamp switches never recompile programs (see light-budget.mjs). Venues pick
   // their own few lights, so the budget is off during a date.
-  const lightBudget = createLightBudget({ enabled: () => !date?.active() });
+  // Bedroom caps at home; a date's venue plans its own lights. In both, only
+  // the shadowed light stays per fragment, the rest go to the vertex slots.
+  const lightBudget = createLightBudget({ caps: () => (date?.active() ? {} : BEDROOM_LIGHT_CAPS), vertexLights: vertexLightSlots });
   // Own the per-frame render statistics: the desktop mirror performs a nested
   // renderer.render(), and three resets renderer.info at every render call. A
   // benchmark reading the counter after a frame would then only see the draws
@@ -2693,10 +2675,41 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
   if (phone.getState().phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
   if (startupOptions.has('perf')) logRuntimeBudget('bedroom');
-  const precompile = () => precompileScene({ renderer: scene.renderer, scene: scene.object3D, camera: scene.camera,
-    around: fn => lightBudget.around(scene.object3D, scene.camera, fn) });
+  // One pass per kind the real-time light slot can take (sun by day, moon
+  // spot by night), so the time-of-day switch finds its programs linked.
+  // The mirror renders inside the main pass into a render target (no tone
+  // mapping, linear output) with only MIRROR_LAYER lights (three filters
+  // lights by camera layer): different program keys, warmed here too with
+  // the main camera's light plan, as in the real nested pass.
+  const mirrorCamera = new THREE.PerspectiveCamera();
+  mirrorCamera.layers.set(MIRROR_LAYER);
+  const mirrorTarget = new THREE.WebGLRenderTarget(1, 1);
+  const precompile = async () => {
+    const renderer = scene.renderer;
+    const kinds = lightBudget.realtimeVariants(scene.object3D);
+    const variants = kinds.length ? kinds : [null];
+    // Only meshes the mirror camera can see (three's compile ignores layers
+    // for materials, so the chunks are filtered here).
+    const reflected = [];
+    scene.object3D.traverse(object => {
+      if ((object.isMesh || object.isPoints || object.isLine) && !object.isLight && object.layers.test(mirrorCamera.layers)) reflected.push(object);
+    });
+    for (const mirror of [false, true]) {
+      for (const kind of variants) {
+        await precompileScene({ renderer, scene: scene.object3D, camera: mirror ? mirrorCamera : scene.camera,
+          chunks: mirror ? reflected : null,
+          around: fn => {
+            const target = renderer.getRenderTarget();
+            if (mirror) renderer.setRenderTarget(mirrorTarget);
+            try { return lightBudget.around(scene.object3D, scene.camera, fn, kind); }
+            finally { if (mirror) renderer.setRenderTarget(target); }
+          } });
+      }
+    }
+    mirrorTarget.dispose();
+  };
   return { tick, phone, scenery, scenePhysics, root, node, date, avatar, menu, benchmark, wardrobe, lightBudget, precompile,
-    propBatches, containerHiding, streetLod, furnitureLod };
+    propBatches, containerHiding };
 }
 
 function makeCaption(THREE, camera) {

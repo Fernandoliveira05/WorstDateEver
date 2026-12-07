@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { controllerFingerTargets } from '../src/controller-fingers.mjs';
 import * as THREE from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Body, Box, Vec3, World } from 'cannon-es';
 import { createSolidContact } from '../src/bedroom-solid-contact.js';
 import { createPhysicalHands } from '../src/interaction/physical-hands.mjs';
@@ -316,7 +317,7 @@ test('both standalone controller thumbs extend beside the index and oppose the c
   for (const [side, dorsal] of [['L', 1], ['R', -1]]) {
     const asset = new URL(`../public/assets/hand/${side === 'L' ? 'left' : 'right'}.glb`, import.meta.url);
     const bytes = Uint8Array.from(readFileSync(asset));
-    const { scene } = await new GLTFLoader().parseAsync(bytes.buffer, '');
+    const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer, '');
     const avatar = createStandaloneHand(THREE, scene, side);
     const named = name => scene.getObjectByName(name + side);
     const local = bone => bone.getWorldPosition(new THREE.Vector3()).sub(position).applyQuaternion(inverse);

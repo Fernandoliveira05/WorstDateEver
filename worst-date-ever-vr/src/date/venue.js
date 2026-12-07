@@ -57,6 +57,7 @@ import { createInteractionEvents } from '../interaction/events.mjs';
 import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene-mechanisms.mjs';
 import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs';
 import { advanceGripLoad } from '../interaction/body-drive.mjs';
+import { applyBackfaceCulling } from '../backface-culling.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
@@ -1390,9 +1391,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   updateCandyLighting();
 
-  // Venue flavour lights are mostly decoration. Every visible local light is
-  // evaluated by every lit fragment, so keep only the written budget around the
-  // table (light-budget.mjs); the unlit bulbs and neon tubes stay emissive.
+  // Venue flavour lights are mostly decoration: keep only the written budget
+  // around the table (light-budget.mjs); the unlit bulbs and neon tubes stay
+  // emissive. Of the lit ones, only the shadowed key is evaluated per
+  // fragment; the per-frame budget moves the rest to the vertex-light slots.
   const localLights = [];
   lights.traverse(node => { if (node.isPointLight || node.isSpotLight) localLights.push(node); });
   const lightAnchor = bistroScene ? new THREE.Vector3(-4.02, .95, 1.28)
@@ -1419,6 +1421,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   freezeStaticTransforms(architecture);
   freezeStaticTransforms(furnishings);
+  // Audited double-sided materials whose back faces are never visible.
+  applyBackfaceCulling(THREE, group, picnic ? 'picnic' : venue.id);
   await breathe();
 
   function tintWorld(amount, settings) {

@@ -189,7 +189,8 @@ test('cantina GLBs are small, named and inside the Quest budgets', async () => {
     .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const roomFile = new URL('public/assets/cantina/cantina-room.glb', root);
   const propFile = new URL('public/assets/cantina/cantina-props.glb', root);
-  assert.ok(statSync(roomFile).size < 3 * 1024 * 1024, 'room GLB size');
+  // Lossless (float32 + meshopt, authored textures): a download budget, not a quality cap.
+  assert.ok(statSync(roomFile).size < 7 * 1024 * 1024, 'room GLB size');
   assert.ok(statSync(propFile).size < 1.5 * 1024 * 1024, 'prop GLB size');
   const room = await io.readBinary(readFileSync(roomFile));
   const props = await io.readBinary(readFileSync(propFile));
@@ -212,6 +213,7 @@ test('cantina GLBs are small, named and inside the Quest budgets', async () => {
   // The room ships close to authored: decimating Isa's low-poly pieces
   // detached sills and frames, and the seated view targets 300-420k triangles
   // in total. It merges into a handful of draw calls.
-  assert.ok(roomTriangles <= 220000, 'room triangles ' + roomTriangles);
+  // Authored 202k + shape-preserving lamp tessellation (scripts/light-tessellation.mjs).
+  assert.ok(roomTriangles <= 260000, 'room triangles ' + roomTriangles);
   assert.ok(propTriangles <= 40000, 'prop triangles ' + propTriangles);
 });
