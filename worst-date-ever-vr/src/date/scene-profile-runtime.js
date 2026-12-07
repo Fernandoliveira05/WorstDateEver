@@ -194,3 +194,42 @@ export function createSceneEvents(world, events, options) {
   for (const body of world.bodies) watch(body);
   world.addEventListener('addBody', ({ body }) => watch(body));
 }
+
+/** Find the nearest non-overlapping placement of a loose prop on a table. */
+export function tabletopPlacement(wanted, size, table, props) {
+  const half = size.map(n => n / 2);
+  const surface = table.position[1] + table.size[1] / 2;
+  const y = surface + half[1];
+  const axes = [0, 2].map(axis => {
+    const reach = table.size[axis] / 2 - half[axis];
+    return [table.position[axis] - reach, table.position[axis] + reach];
+  });
+  if (axes.some(([min, max]) => min > max)) return null;
+  // The closest free point lies on a footprint edge, the table boundary,
+  // or at the requested coordinates.
+  const clearance = .002;
+  const blockers = props.filter(prop => prop.size &&
+    prop.position[1] + prop.size[1] / 2 > surface &&
+    prop.position[1] - prop.size[1] / 2 < y + half[1]).map(prop =>
+    [0, 2].map(axis => {
+      const reach = (prop.size[axis] + size[axis]) / 2 + clearance;
+      return [prop.position[axis] - reach, prop.position[axis] + reach];
+    }));
+  const candidates = axes.map(([min, max], i) => [
+    Math.min(max, Math.max(min, wanted[i * 2])),
+    min, max, ...blockers.flatMap(bounds => bounds[i]).filter(edge => edge >= min && edge <= max)
+  ]);
+  let best = null, nearest = Infinity;
+  for (const x of candidates[0]) {
+    for (const z of candidates[1]) {
+      if (blockers.some(([[left, right], [near, far]]) => x > left && x < right && z > near && z < far))
+        continue;
+      const distance = (x - wanted[0]) ** 2 + (z - wanted[2]) ** 2;
+      if (distance < nearest) {
+        best = [x, y, z];
+        nearest = distance;
+      }
+    }
+  }
+  return best;
+}

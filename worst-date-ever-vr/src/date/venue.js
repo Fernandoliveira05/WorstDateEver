@@ -50,7 +50,7 @@ import { loadParkDog } from './park-scene.js';
 import { loadAuthoredVenue, sushiRoutes, botecoRoutes, botecoSky } from './authored-venue.js';
 import {
   applyScenePropProfile, applyStaticSceneProfiles, createSceneEvents, createSceneLiquids,
-  createSceneProfileRuntime
+  createSceneProfileRuntime, tabletopPlacement
 } from './scene-profile-runtime.js';
 import { profileIdForSceneObject, sceneProfile } from '../interaction/scene-coverage.mjs';
 import { createInteractionEvents } from '../interaction/events.mjs';
@@ -247,7 +247,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       body.sleepSpeedLimit = .15;
       body.sleepTimeLimit = .55;
     }
-    body.userData = { dynamicMass: mass, soundMaterial: !mass && position[1] < 0 ? floorSurface : 'wood' };
+    body.userData = { soundMaterial: !mass && position[1] < 0 ? floorSurface : 'wood' };
     world.addBody(body);
     if (!mass) solids.push({ size, position });
     return body;
@@ -539,7 +539,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   // The generic toast cup, serving plate and Cardápio stay reachable but sit in
   // the clear corners of Isadora's blanket, away from the authored tableware.
-  const picnicStations = { cup: [-.95,.11,-.15], plate: [.95,.045,-.75], menu: [-.95,.043,.75] };
+  const picnicStations = { cup: [-.95,-.15], plate: [.95,-.75], menu: [-.95,.75] };
+  const onSurface = (position, size, top = surfaceHeight) => [
+    position[0], top + size[1] / 2, position[2]
+  ];
+  const snapSupport = (position, size, surfaces) => {
+    const bottom = position[1] - size[1] / 2;
+    const support = surfaces.find(({ position: [x, y, z], size: [w, h, d] }) =>
+      Math.abs(position[0] - x) <= w / 2 && Math.abs(position[2] - z) <= d / 2 &&
+      Math.abs(bottom - (y + h / 2)) <= .02);
+    return support ? onSurface(position, size, support.position[1] + support.size[1] / 2) : position;
+  };
   function ceramicProp(kind, id, position, size, restock = false) {
     const { intact, shards, breakSpeed } = fitCrockery(THREE, crockery[kind], size, borrow);
     const mesh = objectGroup(THREE, tableProps, id);
@@ -553,17 +563,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   props.push(...chairProps);
   if (authoredFurnitureScene) {
     const menuSize = layout.props.find(prop => prop.id === 'menu').size;
-    const menu = authoredFurnitureScene.layout.menu;
+    const menu = onSurface(authoredFurnitureScene.layout.menu, menuSize);
+    const surfaces = authoredFurnitureScene.layout.colliders.filter(collider => collider.profile === 'venue-table');
     props.push({ id: 'menu', mesh: objectGroup(THREE, tableProps, 'menu'), position: menu,
       size: menuSize, body: physicsBox(menuSize, menu, .24), material: 'paper',
       grip_zones: tabletopGripZones('menu', menuSize, { kind: 'menu' }) });
     for (const def of authoredFurnitureScene.layout.props) {
       const mesh = objectGroup(THREE, tableProps, def.id);
       mesh.add(authoredFurnitureScene.nodes.get(def.node));
-      mesh.position.fromArray(def.position);
-      const body = physicsBox(def.size, def.position, def.mass);
+      const position = def.edible ? def.position : snapSupport(def.position, def.size, surfaces);
+      mesh.position.fromArray(position);
+      const body = physicsBox(def.size, position, def.mass);
       body.sleep();
-      props.push({ ...def, mesh, body, graspCategory: def.grip,
+      props.push({ ...def, position, mesh, body, graspCategory: def.grip,
         grip_zones: tabletopGripZones(def.id, def.size, { kind: def.kind, grip: def.grip }) });
     }
   } else if (bistroScene) {
@@ -571,9 +583,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // already been merged into the static room.
     const anchor = bistroScene.layout.propAnchor;
     const menuGroup = objectGroup(THREE, tableProps, 'menu');
-    menuGroup.position.fromArray(anchor.menu);
-    props.push({ id: 'menu', mesh: menuGroup, position: [...anchor.menu], size: [...anchor.menuSize],
-      body: physicsBox(anchor.menuSize, anchor.menu, .24), material: 'paper',
+    const menuPosition = onSurface(anchor.menu, anchor.menuSize, anchor.top);
+    const surfaces = bistroScene.layout.colliders.filter(collider => collider.type === 'table-top');
+    menuGroup.position.fromArray(menuPosition);
+    props.push({ id: 'menu', mesh: menuGroup, position: menuPosition, size: [...anchor.menuSize],
+      body: physicsBox(anchor.menuSize, menuPosition, .24), material: 'paper',
       grip_zones: tabletopGripZones('menu', anchor.menuSize, { kind: 'menu' }) });
     for (const def of bistroScene.layout.props) {
       const visual = bistroScene.nodes.get(def.id);
@@ -582,7 +596,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const propGroup = new THREE.Group();
       propGroup.name = def.id;
       propGroup.add(visual);
-      propGroup.position.set(def.position[0], def.position[1] + height / 2, def.position[2]);
+      const position = [def.position[0], def.position[1] + height / 2, def.position[2]];
+      propGroup.position.fromArray(snapSupport(position, def.size, surfaces));
       tableProps.add(propGroup);
       const body = physicsBox(def.size, propGroup.position.toArray(), def.mass);
       body.userData.soundMaterial = def.material;
@@ -598,7 +613,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   } else {
     props.push(...layout.props.map(({ id, position: tablePosition, size }) => {
-      const position = picnic ? picnicStations[id] ?? tablePosition : id === 'plate' ? [.46, .805, -.32] : tablePosition;
+      const station = picnic && picnicStations[id];
+      const position = onSurface(station ? [station[0], 0, station[1]] : tablePosition, size);
       if (id !== 'menu') return ceramicProp(id, id, position, size, true);
       return { id, mesh: objectGroup(THREE, tableProps, id), position, size, body: physicsBox(size, position, .24), material: 'paper',
         grip_zones: tabletopGripZones('menu', size, { kind: 'menu' }) };
@@ -607,16 +623,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   // The sushi table keeps a sourced ramen bowl and onigiri beside Isa's
   // authored sushi board; every other venue's tableware is authored.
-  const foodStations = sushi ? [['sushi-ramen', [-.34, .845, -.49], [.19, .12, .19], .34, 'ceramic', 3.6],
-    ['sushi-onigiri', [-.32, .82, -.30], [.08, .069, .038], .11]] : [];
+  const foodStations = sushi ? [['sushi-ramen', [-.34, 0, -.49], [.19, .12, .19], .34, 'ceramic', 3.6],
+    ['sushi-onigiri', [-.32, 0, -.30], [.08, .069, .038], .11]] : [];
+  const playerTable = sushi && authoredFurnitureScene.layout.colliders.find(({ position, size, profile }) =>
+    profile === 'venue-table' && Math.abs(position[1] + size[1] / 2 - surfaceHeight) < 1e-6 &&
+    Math.abs(position[0]) < size[0] / 2 && Math.abs(position[2]) < size[2] / 2);
   await breathe();
-  for (const [id, position, size, mass, material = 'cloth', breakSpeed] of foodStations) {
+  for (const [id, wanted, size, mass, material = 'cloth', breakSpeed] of foodStations) {
+    const position = playerTable && tabletopPlacement(wanted, size, playerTable, props);
+    if (!position) continue;
     const visual = fitSourced(THREE, models[id], size, [0, 0, 0]);
     if (!visual) continue;
     const mesh = new THREE.Group();
     mesh.name = id;
     mesh.add(visual);
-    position[1] = surfaceHeight + size[1] / 2 + .003;
     mesh.position.fromArray(position);
     tableProps.add(mesh);
     props.push({ id, mesh, position, size, body: physicsBox(size, position, mass),
