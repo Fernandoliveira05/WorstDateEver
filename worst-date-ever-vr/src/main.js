@@ -2245,7 +2245,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       sound.buzz(lampLevel);
     }
     wardrobe.tick(delta);
-    if (containerHiding.update()) propBatches?.syncVisibility();
+    const containerChanged = containerHiding.update();
+    if (scenePhysics.consumeVisibilityChange?.() | containerChanged) propBatches?.syncVisibility();
     propBatches?.syncObjects(scenePhysics.movedObjects);
     if (mirror) {
       mirrorTilt = THREE.MathUtils.damp(mirrorTilt, 0, 6, delta);

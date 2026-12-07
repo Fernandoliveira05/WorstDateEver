@@ -65,6 +65,9 @@ export function createFragmentBatching(THREE, root) {
       entry.byMesh.set(mesh, instanceId);
       records.set(mesh, { entry, instanceId });
       mesh.layers.set(FRAGMENT_LAYER);
+      // The bedroom prop batches skip meshes owned here, so a fracture piece
+      // that used to be a resting part of its prop is never drawn twice.
+      mesh.userData.fragmentBatched = true;
     });
   }
 
@@ -90,6 +93,7 @@ export function createFragmentBatching(THREE, root) {
       record.entry.batch.setVisibleAt(record.instanceId, false);
       records.delete(mesh);
       record.entry.byMesh.delete(mesh);
+      mesh.userData.fragmentBatched = false;
     });
   }
 

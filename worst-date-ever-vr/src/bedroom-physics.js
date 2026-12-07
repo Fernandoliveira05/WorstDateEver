@@ -145,6 +145,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   // re-syncs only these (see bedroom-prop-batching.mjs) instead of every one
   // of its ~1000 instances on every frame.
   const movedObjects = new Set();
+  // Set whenever a prop/part is shown or hidden at runtime (break, respawn,
+  // falling frame). The renderer's prop batches keep their own copy of every
+  // resting mesh, so they must re-sync visibility or the intact object stays
+  // drawn, frozen in the air, next to its own fragments.
+  let visibilityChanged = false;
   let accumulated = 0;
 
   function material({ friction, bounce }) {
@@ -1110,6 +1115,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       world.removeBody(prop.body);
     }
     prop.active = prop.object.visible = active;
+    visibilityChanged = true;
   }
 
   function recover(prop) {
@@ -1273,6 +1279,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         const piece = node(fragment.id);
         if (!piece) continue;
         piece.visible = true;
+        visibilityChanged = true;
         const offset = fragment.shapes[0].position;
         spawnDebris(piece, fragment.shapes[0].size, 'ceramic-shard', body, impact, offset);
       }
@@ -1387,6 +1394,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         shard.angularVelocity.set(2 + index, 1, 3 - index);
       }
       item.pane.visible = false;
+      visibilityChanged = true;
       for (let i = 0; i < 9; i++) {
         const geometry = new THREE.BufferGeometry().setFromPoints([
           new THREE.Vector3(-.018, -.011, 0), new THREE.Vector3(.026, -.008, 0),
@@ -1452,6 +1460,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     prop.active = false;
     object.visible = false;
+    visibilityChanged = true;
     world.removeBody(body);
     // The standalone keyboard is not a registered breakable, so route its
     // break sound through the material resolver (plastic) here.
@@ -2000,6 +2009,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         world.removeBody(part.body);
         fragmentBatches.remove(part.object);
         part.object.removeFromParent();
+        visibilityChanged = true;
         fragments.splice(i, 1);
       }
     }
@@ -2165,5 +2175,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
   });
 
-  return { world, events, physicalHands, catchTarget, props, trays, fragments, hand, movedObjects, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms };
+  const consumeVisibilityChange = () => { const changed = visibilityChanged; visibilityChanged = false; return changed; };
+  return { consumeVisibilityChange, world, events, physicalHands, catchTarget, props, trays, fragments, hand, movedObjects, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms };
 }
