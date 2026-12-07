@@ -5,6 +5,7 @@
 // Usage:
 //   npx vite build --outDir dist-liq2
 //   WDE_QA_DIST=dist-liq2 node tools/game-qa/liquid-containment.mjs
+//   Set WDE_QA_NUMBERS_ONLY=1 to check containment without taking screenshots.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { freePort, withGame } from './lib/harness.mjs';
@@ -14,6 +15,7 @@ import { launchChromium, openPage, serveDist, sleep } from '../perf/cdp-session.
 const ROOT = new URL('../../', import.meta.url).pathname;
 const DIST = process.env.WDE_QA_DIST || join(ROOT, 'dist-liq2');
 const EVIDENCE = process.env.WDE_QA_EVIDENCE || join(ROOT, 'docs/evidence/interaction-framework/liquids/containment');
+const screenshots = process.env.WDE_QA_NUMBERS_ONLY !== '1';
 const saved = [];
 const failures = [];
 
@@ -71,8 +73,10 @@ async function captureBedroom() {
     if (!prepared?.grabbed) throw new Error('mug was not grabbed');
     for (const [label, tilt] of [['upright', 0], ['60', 60]]) {
       await evaluate(`window.__cq.hold(${tilt}, 100)`);
-      await evaluate('window.__cq.capture()');
-      await saveFrames(evaluate, `mug-wde_78-${label}`);
+      if (screenshots) {
+        await evaluate('window.__cq.capture()');
+        await saveFrames(evaluate, `mug-wde_78-${label}`);
+      }
     }
   });
 }
@@ -81,7 +85,8 @@ async function withVenue(venue, run) {
   const httpPort = await freePort();
   const cdpPort = await freePort();
   const server = await serveDist(DIST, httpPort);
-  const browser = await launchChromium(cdpPort, { gpu: 'swiftshader', width: 1280, height: 720 });
+  const browser = await launchChromium(cdpPort, { gpu: 'swiftshader',
+    width: screenshots ? 1280 : 640, height: screenshots ? 720 : 360 });
   let page;
   try {
     page = await openPage(cdpPort, `${server.url}?perf&venue=${venue}`, {
@@ -194,7 +199,6 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
   }
   for (const [angle, tilt] of [['upright', 0], ['60', 60]]) {
     const minClearanceMm = await evaluate(`window.__vq.tick(120, ${tilt})`);
-    await evaluate('window.__vq.capture()');
     const pose = await evaluate(`(() => {
       const vessel = window.__vq;
       const surface = vessel.surface();
@@ -208,8 +212,11 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
     })()`);
     if (minClearanceMm !== null && minClearanceMm < -.1) failures.push(`${label}-${angle}-rim`);
     console.log(JSON.stringify({ label, angle, pose, minClearanceMm }));
-    await page.screenshot(); // flush the frozen frame to the canvas
-    await save(await page.screenshot(), `${label}-${angle}`);
+    if (screenshots) {
+      await evaluate('window.__vq.capture()');
+      await page.screenshot(); // flush the frozen frame to the canvas
+      await save(await page.screenshot(), `${label}-${angle}`);
+    }
   }
   await evaluate('window.__wde.date.active().release("mouse", false)');
 }
