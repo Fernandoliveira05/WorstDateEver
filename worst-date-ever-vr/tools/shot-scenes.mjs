@@ -4,6 +4,7 @@
 // Animated outdoor elements and the avatar are hidden so two builds differ only
 // by the geometry/material change under test.
 //   node tools/shot-scenes.mjs <dist> <out-dir>
+//   node tools/shot-scenes.mjs <dist> <out-dir> --venues [--baseline] [--only=bistro,picnic]
 import { resolve } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { serveDist, launchChromium, openPage, sleep } from './perf/cdp-session.mjs';
@@ -11,6 +12,16 @@ import { serveDist, launchChromium, openPage, sleep } from './perf/cdp-session.m
 const dist = resolve(process.argv[2] || 'dist');
 const outDir = resolve(process.argv[3] || '/tmp/wde-shots');
 mkdirSync(outDir, { recursive: true });
+
+if (process.argv.includes('--venues')) {
+  const { captureVenueEnvironment } = await import('./game-qa/venue-environment.mjs');
+  const venueNames = process.argv.find(arg => arg.startsWith('--only='));
+  await captureVenueEnvironment(dist, outDir, {
+    baseline: process.argv.includes('--baseline'),
+    venues: venueNames?.slice('--only='.length).split(',')
+  });
+  process.exit(0);
+}
 
 const server = await serveDist(dist, 0);
 const cdpPort = 9800 + Math.floor(Math.random() * 100);

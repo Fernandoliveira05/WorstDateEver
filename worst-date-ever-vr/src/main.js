@@ -5,6 +5,7 @@ import { currentXrFrame, controllerSpaces, nativeControllerButtons, physicalProb
 import { wireVrEntry } from './vr-entry.js';
 import { wireMicPermission } from './mic-permission.js';
 import { createVrLoadingScreen } from './vr-loading.js';
+import { UI_LAYER } from './ui-layout.mjs';
 import { createVrCompatibilityMaterials } from './vr-compat.js';
 import { createVrTrace } from './vr-trace.js';
 import AFRAME from 'aframe';
@@ -39,7 +40,7 @@ import { createCurtain } from './bedroom-curtain.js';
 import { createVenueMetrics } from './date/metrics.js';
 import { snapshotCrockery } from './date/crockery.js';
 import { advanceSpatialVoices, cameraListenerPose, createAudioDesign, createSpatialEmitter,
-  layerBus, setListenerPose } from './audio-design.mjs';
+  disposeSpatialContext, layerBus, setListenerPose } from './audio-design.mjs';
 import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
 import { walkBedroom } from './bedroom-locomotion.js';
@@ -193,7 +194,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const pickable = [];
   const curtainMeshes = [];
   const narrator = document.getElementById('narrator');
-  const sound = makeBedroomSound({ onStart: () => startBedroomAmbience() });
+  const sound = makeBedroomSound({ onStart: () => { if (!mountedVenueController) startBedroomAmbience(); } });
   document.addEventListener('pointerdown', sound.unlock, { once: true, capture: true });
   let lastLampTouch = -Infinity;
   let lastBuzzLevel = -1;
@@ -229,7 +230,6 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let handStatusShown = false;
   let date;
   const dateKeys = new Set();
-  let dateAmbience;
   let venueAudio;
   let bedroomAudio;
   let bedroomAmbience = null;
@@ -1062,7 +1062,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     control.line.scale.z = length;
     control.line.material.depthTest = !menu.visible;
     control.line.material.opacity = control.menuPoint ? .95 : menu.visible ? .65 : .48;
-    control.line.renderOrder = menu.visible ? 105 : 0;
+    control.line.renderOrder = menu.visible ? UI_LAYER.menuPointer : 0;
   }
 
   function activateXrMenu(hit) {
@@ -1948,20 +1948,22 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return venueAudio;
   }
 
-  /** Starts the looped ambience for the venue now mounted in the scene. */
+  function venueAudioContext() {
+    sound.unlock();
+    return sound.context ?? null;
+  }
+
   function beginVenueAmbience(root, venueId) {
     if (!venueId) return null;
-    try {
-      dateAmbience ??= new AudioContext();
-      if (dateAmbience.state === 'suspended') void dateAmbience.resume().catch(() => {});
-      const resolveAnchor = name => {
-        const node = root?.getObjectByName?.(name);
-        if (!node) return null;
-        node.updateWorldMatrix(true, false);
-        return node.getWorldPosition(new THREE.Vector3());
-      };
-      return ensureVenueAudio(dateAmbience).startAmbience(venueId, { resolveAnchor });
-    } catch { return null; }
+    const context = venueAudioContext();
+    if (!context) return null;
+    const point = new THREE.Vector3();
+    const anchors = new Map();
+    const resolveAnchor = name => {
+      if (!anchors.has(name)) anchors.set(name, root.getObjectByName(name));
+      return anchors.get(name)?.getWorldPosition(point) ?? null;
+    };
+    return ensureVenueAudio(context).startAmbience(venueId, { resolveAnchor });
   }
 
   let bedroomSynthsReady = false;
@@ -2101,10 +2103,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   function venueSound(kind, from, effect = {}) {
     if (date?.voice()?.state().recording) return;
     try {
-      dateAmbience ??= new AudioContext();
-      if (dateAmbience.state === 'suspended') void dateAmbience.resume().catch(() => {});
-      const context = dateAmbience;
-      if (context.state !== 'running') return;
+      const context = sound.context;
+      if (context?.state !== 'running') return;
       const ear = viewer();
       const position = from.clone();
       const offset = position.clone().sub(ear.getWorldPosition(new THREE.Vector3()));
@@ -2180,7 +2180,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       venueMetrics?.collect(performance.now());
       if (immersive) {
         if (pendingSeat && scene.frame) { pendingSeat = false; date.recenter(); }
-        menu.follow(viewer(), true);
+        menu.follow(viewer(), true, delta);
         seatedInput(date.active());
         const gaze = menu.gaze(viewer(), hasXRPointer(), delta);
         menu.hover(menuHover ?? gaze);
@@ -2198,7 +2198,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (held) scenePhysics.updateGrab('mouse', held.point.clone().add(end.clone().sub(desktopLast)), held.orientation);
       desktopLast.copy(end);
     }
-    menu.follow(viewer(), immersive);
+    menu.follow(viewer(), immersive, delta);
     if (immersive) {
       // Headsets with a broken floor put the eyes near the ground; lift the rig
       // once so the player stands at a normal height.
@@ -2518,6 +2518,19 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (['KeyW','ArrowUp'].includes(event.code)) skillKeys.up = false;
     if (['KeyS','ArrowDown'].includes(event.code)) skillKeys.down = false;
   });
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return;
+    venueAmbience?.dispose?.();
+    venueAmbience = null;
+    venueAudio?.dispose();
+    bedroomAmbience?.stop?.();
+    bedroomAmbience = null;
+    mountedVenueController?.dispose();
+    horrorAudio?.dispose();
+    bedroomAudio?.dispose();
+    disposeSpatialContext(sound.context);
+    void sound.context?.close().catch(() => {});
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       date.active()?.cancelInteraction();
@@ -2534,11 +2547,13 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   date = createDateCoordinator(THREE, {
     camera: camera.object3D, load: loaderModels, crockery,
     bedroomMaterial: prefix => [...prepared].find(material => material.name.startsWith(prefix) && material.map), show, announce: venueSound,
-    duckAudio(level) { venueAudio?.duck(level); },
+    audioContext: venueAudioContext,
+    duckAudio(level) { if (sound.context) ensureVenueAudio(sound.context).duck(level); },
     reset: phone.reset, reducedEffects: () => requestedReduced,
     onGesture() { middleFingerUntil = elapsed + 1.25; },
     isVr() { return immersive; },
     haptic,
+    getViewer: viewer,
     viewerPosition() { return viewer().getWorldPosition(new THREE.Vector3()); },
     viewerDirection() { return new THREE.Vector3(0, 0, -1).applyQuaternion(viewer().getWorldQuaternion(new THREE.Quaternion())); },
     warm(options) {
@@ -2553,6 +2568,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       mountedVenueController = controller;
       venueAmbience?.stop();
       venueAmbience = null;
+      venueAudio?.duck(0).dispose();
       mountedVenue?.removeFromParent();
       mountedVenue = stage;
       // Built one task later: its audio graph is ~60 ms that the swap frame
@@ -2720,10 +2736,10 @@ function makeCaption(THREE, camera) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const caption = new THREE.Mesh(new THREE.PlaneGeometry(1.02, .153), new THREE.MeshBasicMaterial({
-    map: texture, transparent: true, depthTest: false, depthWrite: false
+    map: texture, transparent: true, depthTest: false, depthWrite: false, fog: false
   }));
   caption.position.set(0, -.35, -1.25);
-  caption.renderOrder = 33;
+  caption.renderOrder = UI_LAYER.hudText;
   caption.visible = false;
   camera.add(caption);
   return {
@@ -2736,16 +2752,24 @@ function makeCaption(THREE, camera) {
       ctx.roundRect(16, 18, 1168, 152, 25);
       ctx.fill();
       ctx.fillStyle = '#fff4ea';
-      ctx.font = '600 35px system-ui, sans-serif';
+      ctx.font = '600 40px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      let line = '', y = 60;
-      for (const word of text.split(' ')) {
-        const token = line + ' ' + word;
-        if (ctx.measureText(token).width >= 1050) { ctx.fillText(line, 600, y); line = word; y += 49; }
-        else line = token;
+      const lines = [''];
+      for (const word of text.split(/\s+/)) {
+        const line = lines.at(-1);
+        const token = line ? line + ' ' + word : word;
+        if (line && ctx.measureText(token).width > 1050) lines.push(word);
+        else lines[lines.length - 1] = token;
       }
-      if (line) ctx.fillText(line, 600, y === 60 ? 92 : y);
+      const visibleLines = lines.slice(0, 3);
+      if (lines.length > 3) {
+        while (ctx.measureText(visibleLines[2] + '…').width > 1050)
+          visibleLines[2] = visibleLines[2].slice(0, -1);
+        visibleLines[2] += '…';
+      }
+      visibleLines.forEach((line, index) =>
+        ctx.fillText(line, 600, 94 + (index - (visibleLines.length - 1) / 2) * 46, 1050));
       texture.needsUpdate = true;
     }
   };
@@ -2831,7 +2855,7 @@ function makeBedroomSound({ onStart } = {}) {
     // route the buzz through a panner parked under the nearest lamp.
     const buzzEmitter = createSpatialEmitter(context, {
       position: [-3.25, 2.2, 5.04], mode: 'emitter',
-      cue: { refDistance: 1.3, rolloff: 1.2, maxDistance: 14 }
+      category: 'emitter'
     });
     buzz.connect(buzzFilter);
     buzzFilter.connect(buzzGain).connect(buzzEmitter?.panner ?? hallGain);

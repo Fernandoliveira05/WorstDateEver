@@ -164,7 +164,8 @@
           "properties": {
             "page": { "type": "integer", "minimum": 0 },
             "held": { "type": "boolean" },
-            "waiterNearby": { "type": "boolean" }
+            "waiterNearby": { "type": "boolean" },
+            "orderOnly": { "type": "boolean" }
           }
         },
         "held": {

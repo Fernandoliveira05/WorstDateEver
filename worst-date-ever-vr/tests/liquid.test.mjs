@@ -193,3 +193,64 @@ test('a leaning vessel keeps the liquid rings in its own frame', async () => {
   assert.deepEqual(surface.group.position.toArray(), [.02, 0, -.01]);
   for (let i = 0; i < 4; i++) assert.ok(Math.abs(surface.group.quaternion.toArray()[i] - rotation[i]) < 1e-6);
 });
+
+test('the rendered cap stays below the low rim of a tilted, scaled cup while it pours', async () => {
+  const THREE = await import('three');
+  const { createLiquidRuntime } = await import('../src/interaction/liquid-runtime.mjs');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const root = new THREE.Group();
+  root.scale.set(2, .75, 1.5);
+  const object = new THREE.Group();
+  object.position.y = 1;
+  object.rotation.z = Math.PI / 3;
+  root.add(object);
+  const prop = { def: { id: 'scaled-cup' }, active: true, object,
+    body: { velocity: new THREE.Vector3(), material: { name: 'glass' } },
+    profile: { modules: { LiquidContainer: { ...cup, fillL: .49, center: [0, 0, 0] } } } };
+  const events = createInteractionEvents();
+  let lip;
+  events.on('liquid', ({ kind, point }) => { if (kind === 'pour') lip = point; });
+  const liquid = createLiquidRuntime(THREE, root, new Map([['scaled-cup', prop]]), events);
+  liquid.tick(1 / 72);
+
+  assert.ok(lip);
+  assert.ok(prop.liquid.fillL < .49 && prop.liquid.fillL > .4, 'overflow still drains over time');
+  const [hull, cap] = object.children[0].children;
+  const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' };
+  hull.material.onBeforeCompile(shader);
+  const renderedHeight = shader.uniforms.liquidCenter.value.y + shader.uniforms.liquidOffset.value;
+  assert.ok(renderedHeight < lip.y && lip.y - renderedHeight < .001);
+  assert.ok(cap.geometry.drawRange.count > 0);
+  const point = new THREE.Vector3();
+  for (let i = 0; i < cap.geometry.drawRange.count; i++) {
+    cap.localToWorld(point.fromBufferAttribute(cap.geometry.attributes.position, i));
+    assert.ok(Math.abs(point.y - renderedHeight) < 1e-7);
+  }
+});
+
+test('the teapot stream leaves from the fixed spout when it is tipped toward the spout', async () => {
+  const THREE = await import('three');
+  const { createLiquidRuntime } = await import('../src/interaction/liquid-runtime.mjs');
+  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
+  const { interactableProfile } = await import('../src/interaction/profiles.mjs');
+  const root = new THREE.Group();
+  const object = new THREE.Group();
+  object.position.y = 1;
+  root.add(object);
+  const profile = interactableProfile('sushi-teapot');
+  const prop = { def: { id: 'teapot' }, active: true, object,
+    body: { velocity: new THREE.Vector3(), material: { name: 'metal' } }, profile };
+  const events = createInteractionEvents();
+  const pours = [];
+  events.on('liquid', ({ kind, point }) => { if (kind === 'pour') pours.push(point); });
+  const liquid = createLiquidRuntime(THREE, root, new Map([['teapot', prop]]), events);
+  object.rotation.z = -Math.PI / 3;
+  liquid.tick(1 / 72);
+  assert.equal(pours.length, 0, 'raising the spout holds the tea');
+  object.rotation.z = Math.PI / 3;
+  liquid.tick(1 / 72);
+  assert.equal(pours.length, 1);
+  const { center, outlet } = profile.modules.LiquidContainer;
+  const spout = object.localToWorld(new THREE.Vector3(...center).add(new THREE.Vector3(...outlet)));
+  assert.ok(pours[0].distanceTo(spout) < 1e-8);
+});

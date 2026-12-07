@@ -22,7 +22,9 @@ export const RAGDOLL_LIMITS = Object.freeze({
   instabilityRagdoll: 1.35,
   settleSpeed: 0.55,
   settleTime: 0.75,
-  recoverySeconds: 2.4
+  recoverySeconds: 2.4,
+  settleTimeout: 8,
+  recoveryTimeout: 8
 });
 
 const JOINT_LIMITS = {
@@ -651,49 +653,23 @@ export function createRagdollRig(THREE, {
     }
     state.smoothFastest = state.smoothFastest == null ? fastest :
       state.smoothFastest * .93 + fastest * .07;
-    if (state.state === 'ragdoll') {
-      if (!state.downed && state.musclesEnabled && state.stateTime > 1.1 &&
-        state.smoothFastest < RAGDOLL_LIMITS.settleSpeed) {
-        state.settleTime = (state.settleTime ?? 0) + dt;
-        if (state.settleTime > RAGDOLL_LIMITS.settleTime) {
-          const pelvisEntry = state.byKey.get('pelvis');
-          const error = pelvisEntry ? Math.hypot(
-            pelvisEntry.body.position.x - pelvisEntry.targetPos.x,
-            pelvisEntry.body.position.y - pelvisEntry.targetPos.y,
-            pelvisEntry.body.position.z - pelvisEntry.targetPos.z) : 0;
-          const head = state.byKey.get('head')?.body.position;
-          // Only stand the character back up when the settled body is close
-          // enough to its support to get up naturally. A body that has been
-          // knocked across the floor stays physically downed; it must not be
-          // yanked back into the chair or teleported into animation.
-          if (error < .55) {
-            enterState('recovery');
-          } else {
-            state.downed = true;
-            state.settleTime = 0;
-            for (const entry of state.entries) entry.body.sleep();
-          }
-        }
-      } else if (!state.downed) {
-        state.settleTime = Math.max(0, (state.settleTime ?? 0) - dt * 2);
+    if (state.state === 'ragdoll' && state.musclesEnabled && !state.downed) {
+      const quiet = state.stateTime > 1.1 && state.smoothFastest < RAGDOLL_LIMITS.settleSpeed;
+      state.settleTime = Math.max(0, (state.settleTime ?? 0) + dt * (quiet ? 1 : -2));
+      if (state.settleTime > RAGDOLL_LIMITS.settleTime || state.stateTime >= RAGDOLL_LIMITS.settleTimeout) {
+        // A displaced body stays down. Nearby bodies can attempt recovery
+        // even when contact jitter prevents the settle timer from completing.
+        if (pelvisTargetError() < .55) enterState('recovery');
+        else settleDowned();
       }
     } else if (state.state === 'recovery') {
-      const pelvisEntry = state.byKey.get('pelvis');
-      const error = pelvisEntry ? Math.hypot(
-        pelvisEntry.body.position.x - pelvisEntry.targetPos.x,
-        pelvisEntry.body.position.y - pelvisEntry.targetPos.y,
-        pelvisEntry.body.position.z - pelvisEntry.targetPos.z) : 0;
       const head = state.byKey.get('head')?.body.position;
       if ((state.recoveryRamp ?? 0) >= .999 && state.stateTime > RAGDOLL_LIMITS.recoverySeconds &&
-        error < .46 && (!head || head.y > .35)) {
+        pelvisTargetError() < .46 && (!head || head.y > .35)) {
         enterState(state.seated ? 'seated' : 'active');
-      } else if (state.stateTime > Math.max(8, RAGDOLL_LIMITS.recoverySeconds * 2)) {
-        // Stop a failed get-up instead of endlessly dragging the body toward a
-        // target it cannot reach. Remain a settled physical body.
-        state.downed = true;
-        enterState('ragdoll');
-        state.downed = true;
-        for (const entry of state.entries) entry.body.sleep();
+      } else if (state.stateTime >= RAGDOLL_LIMITS.recoveryTimeout) {
+        // End an obstructed get-up without pulling the body through geometry.
+        settleDowned();
       }
     } else if (state.state === 'partial' || state.state === 'staggering') {
       if (state.stateTime > (state.state === 'partial' ? .55 : 1.25)) {
@@ -701,6 +677,19 @@ export function createRagdollRig(THREE, {
       }
     }
     state.debug?.update(state, dt);
+  }
+
+  function pelvisTargetError() {
+    const entry = state.byKey.get('pelvis');
+    return entry ? Math.hypot(entry.body.position.x - entry.targetPos.x,
+      entry.body.position.y - entry.targetPos.y, entry.body.position.z - entry.targetPos.z) : 0;
+  }
+
+  function settleDowned() {
+    enterState('ragdoll');
+    state.downed = true;
+    state.settleTime = 0;
+    for (const entry of state.entries) entry.body.sleep();
   }
 
   function syncSkeleton() {

@@ -172,3 +172,21 @@ test('a failed synthesis answers 502 and is retried next time', async () => {
   await speech.say(request({ persona: 'bia', text: 'Oi' }), retried, 'c');
   assert.equal(retried.status, 200);
 });
+
+test('the configured local synthesizer serves a clip when the primary voice is unavailable', async () => {
+  const requests = [];
+  const fetchImpl = async url => {
+    requests.push(new URL(url).hostname);
+    if (requests.length === 1) return new Response(null, { status: 503 });
+    return new Response(new Uint8Array([82, 73, 70, 70]));
+  };
+  const speech = createDateSpeech({ ...content, elevenLabs, fetchImpl, base: 'http://tts.local' });
+  const ref = speech.register('bia', 'Oi, vamos pedir?');
+  const res = response();
+  await speech.serve({}, res, new URL(ref, 'http://localhost'));
+  assert.equal(res.headers['Content-Type'], 'audio/wav');
+  const alignment = response();
+  await speech.serve({}, alignment, new URL(ref + '/alignment', 'http://localhost'));
+  assert.equal(JSON.parse(alignment.body).provider, 'local');
+  assert.deepEqual(requests, ['api.elevenlabs.io', 'tts.local']);
+});

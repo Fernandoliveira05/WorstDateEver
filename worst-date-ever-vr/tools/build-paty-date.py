@@ -2,6 +2,13 @@
 
 blender --factory-startup -b assets/source/characters/paty-suavizada.blend \
   --python tools/build-paty-date.py
+node tools/normalize-characters.mjs Bia   # spec scale/origin, Walk, grounding
+
+tools/normalize-characters.mjs then brings the export to tools/character-spec.json:
+real-world scale by skeleton, soles on the origin, the shared teammate Walk
+(the procedural one in build-venue-npc.py never plants a foot) and per-frame
+grounding of the standing clips.
+
 node scripts/optimize-assets.mjs characters
 
 Paty is a sculpted, chibi-proportioned figure (6.6 Blender units, head about a
@@ -26,7 +33,7 @@ spec.loader.exec_module(npc)
 
 OBJECTS = bpy.data.objects
 PIVOT = OBJECTS['Paty · pivô da personagem']
-HEIGHT = 1.62  # runtime fitCharacter rescales; keep metric proportions here
+HEIGHT = 1.62  # tools/normalize-characters.mjs sets the final scale from the Neck joint
 DEPSGRAPH = bpy.context.evaluated_depsgraph_get()
 
 

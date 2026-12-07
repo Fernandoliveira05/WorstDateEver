@@ -1,6 +1,7 @@
 """Export Isadora's Dalmatian as one skinned, vertex-coloured GLB.
 
 blender --factory-startup -b assets/cachorro-parque-npc.blend --python tools/build-park-dog.py
+node tools/normalize-characters.mjs dalmatian   # grounds Idle/Walk/Wag (the Walk lifted every paw 4 cm)
 node scripts/optimize-assets.mjs venues
 """
 

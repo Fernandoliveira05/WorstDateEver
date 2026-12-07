@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { cueSpatial, cueSourceKind, eachCue, resolve } from '../src/audio-design.mjs';
+import { DIALOGUE_DUCK_DB, mixReport, cueSpatial, cueSourceKind, eachCue, resolve } from '../src/audio-design.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const catalog = JSON.parse(readFileSync(root + 'content/shared/audio-design.json', 'utf8'));
@@ -86,6 +86,16 @@ console.log(table(
     ['cabeça', spatialCounts.head, 'Sempre igual, sem posição (UI, trilha, batimento).']
   ]
 ));
+console.log('');
+
+console.log('## Ganho dos buses');
+console.log('');
+console.log(table(['Bus', 'Ganho nominal (dB)', 'Com diálogo (dB)'],
+  mixReport().filter(row => row.layer === 'diegetic').map(row => {
+    const nominal = 20 * Math.log10(row.base);
+    const duck = ['ambience', 'music'].includes(row.category) ? DIALOGUE_DUCK_DB : 0;
+    return [row.category, nominal.toFixed(2), (nominal + duck).toFixed(2)];
+  })));
 console.log('');
 
 const sections = [

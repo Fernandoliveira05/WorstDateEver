@@ -79,17 +79,17 @@ export function localSpokenReply(id, persona, relationship, said, previous) {
   if (!line) return null;
   const tone = line.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   if (/\b(devagar|com calma|ainda nao|prefiro esperar|nao quero)\b/.test(tone))
-    return { text: 'Tudo bem. Vamos no seu ritmo.', gesture: 'nod', relationshipDelta: { patience: 2 } };
+    return { text: 'Tudo bem. Vamos no seu ritmo.', gesture: 'nod' };
   if (previous && /\b(antes|daquela|daquele|lembra|retomar)\b/.test(tone))
     return { text: 'Também lembrei. O que ficou com você depois disso?', gesture: 'nod' };
   if (id === 'tamarindo' && /\b(e se|imagina)\b/.test(tone))
-    return { text: 'Essa piada daria uma boa história. Como ela acaba?', gesture: 'laugh', relationshipDelta: { awkwardness: -1 } };
+    return { text: 'Essa piada daria uma boa história. Como ela acaba?', gesture: 'laugh' };
   if (candyMoment(id, line, '')) {
     const reply = candyReply(id, persona, relationship);
-    return { text: reply.line, gesture: reply.gesture, relationshipDelta: reply.delta };
+    return { text: reply.line, gesture: reply.gesture };
   }
   if (/\b(desculpa|foi mal|entendi errado)\b/.test(tone))
-    return { text: 'Valeu por falar. O que você quis dizer?', gesture: 'nod', relationshipDelta: { awkwardness: -2 } };
+    return { text: 'Valeu por falar. O que você quis dizer?', gesture: 'nod' };
   if (/\b(comida|prato|sobremesa|cardapio)\b/.test(tone))
     return { text: 'Também estava pensando no cardápio. O que você pediria?', gesture: 'nod' };
   return { text: line.endsWith('?') ? 'Boa pergunta. Quero saber primeiro o que você acha.' :

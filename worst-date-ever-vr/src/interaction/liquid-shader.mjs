@@ -73,10 +73,10 @@ export function createLiquidSurface(THREE, profile) {
   let lastOffset;
   const lastNormal = new THREE.Vector3();
 
-  function update(worldCenter, worldNormal, localNormal, height, agitation) {
+  function update(worldCenter, worldNormal, localNormal, height, agitation, planeScale = 1) {
     center.value.copy(worldCenter);
     normal.value.copy(worldNormal);
-    offset.value = height;
+    offset.value = height * planeScale;
     foam.value = .0035 + agitation * .0025;
     if (lastOffset === height && lastNormal.equals(localNormal)) return;
     lastNormal.copy(localNormal);

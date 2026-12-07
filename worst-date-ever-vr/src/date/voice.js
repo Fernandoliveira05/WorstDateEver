@@ -1,6 +1,9 @@
 import { localSpokenReply } from '../candies.mjs';
-import workletURL from './pcm-worklet.js?url';
+import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
+import { orderFromSpeech } from './menu-order.mjs';
 import { VOICE_ACTIVITY_DEFAULTS, createVoiceActivity } from './voice-activity.mjs';
+
+const workletURL = new URL('./pcm-worklet.js', import.meta.url);
 
 const messages = {
   silence: 'A gravação chegou sem fala clara. Fale mais perto do microfone.',
@@ -14,7 +17,8 @@ const messages = {
   context: 'A sessão de conversa ficou dessincronizada. Tente falar novamente.',
   sequence: 'A sessão de voz expirou. A próxima tentativa abrirá uma sessão nova.',
   limit: 'O serviço de voz está ocupado. Aguarde um instante e tente novamente.',
-  reply: 'A personagem não conseguiu formar uma resposta válida. Tente novamente.'
+  reply: 'A personagem não conseguiu formar uma resposta válida. Tente novamente.',
+  order: 'Não entendi o pedido. Diga o nome de um item do cardápio.'
 };
 
 /**
@@ -30,24 +34,36 @@ const messages = {
 export function createDateVoice({ handoff, director, observe }) {
   let active, ticket, consented = false, message = '', recording = false;
   let level = 0, muted = false, blocked = false, stopped = false;
-  let menuHeld = false, menuPaused = false;
+  let menuHeld = false;
   let capture = null, captureStarting = false, captureFailed = false;
   let captureAttempt = -Infinity, captureToken = 0;
+  let resumingContext;
   let ring = [], ringMs = 0;
   const vad = createVoiceActivity();
   let activity = { speaking: false, end: null, start: false };
-  const base = new URL(import.meta.env.VITE_DATE_VOICE_URL || '/', location.href);
+  const base = new URL(import.meta.env?.VITE_DATE_VOICE_URL || '/', location.href);
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const remoteReady = window.isSecureContext && Boolean(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode);
   const ready = remoteReady || Boolean(Recognition && window.isSecureContext);
   let browserVoice = !remoteReady && Boolean(Recognition);
+  let browserTurn = 0;
+
+  function canListen(view, world) {
+    return view?.session.phase === 'dialogue' &&
+      !['qte', 'announce', 'animate', 'choice_window'].includes(view.beat?.phase) &&
+      (view.canSpeak || menuHeld || world?.menu?.waiterNearby);
+  }
+
+  function turnIsCurrent(turn, view) {
+    return view?.session.phase === 'dialogue' && view.session.turnSequence === turn.sequence &&
+      view.actions.length === turn.actions.length && view.reaction === turn.reaction;
+  }
 
   function endTurn(status = '', keepTicket = false) {
     const turn = active;
     active = null;
     recording = false;
     if (turn) {
-      if (turn.menu && !keepTicket && status) menuPaused = true;
       if (!keepTicket) ticket = null;
       clearTimeout(turn.timeout);
       clearTimeout(turn.replyTimer);
@@ -64,7 +80,6 @@ export function createDateVoice({ handoff, director, observe }) {
 
   function cancel() {
     consented = false;
-    menuPaused = menuHeld;
     endTurn();
   }
 
@@ -101,7 +116,6 @@ export function createDateVoice({ handoff, director, observe }) {
     message = turn.menu ? 'Anotando o pedido…' : 'Transcrevendo…';
     if (turn.started) flush(turn);
     else {
-      turn.world = observe?.();
       void connect(turn).catch(error => { if (active === turn) endTurn(error.message || messages.network); });
     }
   }
@@ -115,9 +129,11 @@ export function createDateVoice({ handoff, director, observe }) {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(handoff), signal: turn.abort.signal
         });
+        if (active !== turn) return;
         if (!response.ok) {
           if (Recognition && (response.status === 404 || response.status >= 500)) {
             browserVoice = true;
+            void closeCapture();
             if (active === turn) endTurn('O serviço de voz não está disponível neste endereço.');
             return;
           }
@@ -142,23 +158,40 @@ export function createDateVoice({ handoff, director, observe }) {
         try {
           const reply = JSON.parse(event.data);
           if (reply.sessionId !== turn.sessionId || reply.turnId !== turn.wire) return;
+          // Orders are checked before the turn-currency guard: a bump or a
+          // new action during transcription must not lose an order the
+          // server already confirmed. acceptOrder rejects stale or repeated turns.
+          if (reply.type === 'order.accepted') {
+            const accepted = director.acceptOrder(turn.sequence, reply.itemId, `${turn.sessionId}:${turn.wire}`);
+            if (accepted) message = 'Pedido anotado · ' + reply.name;
+            if (reply.complete) {
+              ticket.next++;
+              endTurn(accepted ? message : messages.reply, true);
+            }
+            return;
+          }
+          if (reply.type === 'order.unrecognized') {
+            ticket.next++;
+            endTurn(messages.order, true);
+            return;
+          }
+          const view = director.view();
+          if (!turnIsCurrent(turn, view)) { endTurn(); return; }
           if (reply.type === 'voice.error') {
             const canRetry = ['silence', 'transcription', 'timeout', 'reply'].includes(reply.reason) &&
               reply.nextTurnId === turn.wire + 1;
             if (canRetry) ticket.next = reply.nextTurnId;
-            if (turn.menu) menuPaused = true;
+            if (Recognition && reply.reason === 'transcription') {
+              browserVoice = true;
+              void closeCapture();
+            }
             endTurn(messages[reply.reason] ?? messages.provider, canRetry);
             return;
           }
           if (reply.type === 'transcript.final') { turn.transcript = reply.text; message = 'Você: ' + reply.text.slice(0,145); return; }
-          if (reply.type === 'order.accepted') {
-            if (director.acceptOrder(turn.sequence, reply.itemId, `${turn.sessionId}:${turn.wire}`))
-              message = 'Pedido anotado · ' + reply.name;
-            return;
-          }
           if (reply.type === 'npc.reply' && reply.reply?.sessionId === turn.sessionId &&
             reply.reply?.personaId === handoff.matchId && reply.reply.turnId === turn.wire &&
-            director.remote(turn.sequence, reply.reply, turn.transcript)) {
+            (!view.canSpeak || director.remote(turn.sequence, reply.reply, turn.transcript))) {
             ticket.next++;
             endTurn(message, true);
           } else endTurn(messages.reply);
@@ -199,20 +232,25 @@ export function createDateVoice({ handoff, director, observe }) {
 
   function canAutoStart() {
     if (!ready || muted || blocked || active || stopped) return false;
-    const view = director.view();
-    if (!view?.canSpeak) return false;
-    if (view.beat && ['qte', 'animate', 'choice_window'].includes(view.beat.phase)) return false;
-    return true;
+    return !browserVoice && canListen(director.view(), observe?.());
   }
 
   function beginAuto() {
     const view = director.view();
-    const turn = { mode: 'audio', menu: menuHeld, sequence: view.session.turnSequence, actions: view.actions,
-      world: observe?.(), abort: new AbortController(), frames: [], samples: 0,
+    const observed = observe?.();
+    const menu = Boolean(menuHeld || observed?.menu?.waiterNearby);
+    // While the date is still answering, the mic only opens for the waiter.
+    // The server must then score nothing unless it finds an order, or its
+    // relationship state drifts from the reply this client discards.
+    const orderOnly = menu && !view.canSpeak;
+    const world = orderOnly && observed?.menu ? { ...observed, menu: { ...observed.menu, orderOnly: true } } : observed;
+    const turn = { mode: 'audio', menu, orderOnly,
+      sequence: view.session.turnSequence, actions: view.actions, reaction: view.reaction,
+      world, abort: new AbortController(), frames: [], samples: 0,
       connecting: false, started: false, ended: false, sentEnd: false };
     active = turn;
     recording = !turn.ended;
-    message = menuHeld ? 'Ouvindo o pedido…' : 'Ouvindo você…';
+    message = turn.menu ? 'Ouvindo o pedido…' : 'Ouvindo você…';
     turn.timeout = setTimeout(() => {
       if (active === turn && !turn.started) endTurn(messages.network);
     }, 20000);
@@ -221,7 +259,7 @@ export function createDateVoice({ handoff, director, observe }) {
   }
 
   function onFrame(data) {
-    if (!data || stopped) return;
+    if (!data || stopped || browserVoice) return;
     const samples = data.byteLength / 2;
     if (!samples) return;
     const frame = new Int16Array(data);
@@ -274,17 +312,25 @@ export function createDateVoice({ handoff, director, observe }) {
     ring = [];
     ringMs = 0;
     if (!old) return;
+    old.stream.getTracks().forEach(track => track.stop());
     try {
       old.processor.port.onmessage = null;
       old.processor.disconnect();
       old.source?.disconnect();
       await old.context.close();
     } catch { /* already closed */ }
-    old.stream.getTracks().forEach(track => track.stop());
+  }
+
+  function resumeContext(context) {
+    if (!context || context.state !== 'suspended' || resumingContext === context) return;
+    resumingContext = context;
+    void context.resume().catch(() => {}).finally(() => {
+      if (resumingContext === context) resumingContext = null;
+    });
   }
 
   function ensureCapture() {
-    if (stopped || capture || captureStarting || !remoteReady) return;
+    if (stopped || browserVoice || capture || captureStarting || !remoteReady) return;
     if (Date.now() - captureAttempt < 8000) return;
     captureAttempt = Date.now();
     captureStarting = true;
@@ -293,7 +339,9 @@ export function createDateVoice({ handoff, director, observe }) {
       let context, stream;
       try {
         context = new AudioContext();
-        await context.resume().catch(() => {});
+        // A suspended context can wait for a browser gesture. Keep the
+        // microphone permission and worklet setup independent of that promise.
+        resumeContext(context);
         stream = await navigator.mediaDevices.getUserMedia({ audio: {
           channelCount: 1, echoCancellation: true, noiseSuppression: true,
           autoGainControl: true
@@ -329,6 +377,7 @@ export function createDateVoice({ handoff, director, observe }) {
       } catch (error) {
         stream?.getTracks().forEach(track => track.stop());
         if (context && context.state !== 'closed') void context.close().catch(() => {});
+        if (token !== captureToken) return;
         captureFailed = true;
         message = error?.name === 'NotAllowedError' ? messages.permission : messages.device;
       } finally {
@@ -342,7 +391,7 @@ export function createDateVoice({ handoff, director, observe }) {
     if (next === muted) return muted;
     muted = next;
     if (muted) {
-      if (active?.mode === 'audio' && !active.ended) endTurn('Microfone mudo.');
+      if (recording) endTurn('Microfone mudo.');
       vad.reset();
       ring = [];
       ringMs = 0;
@@ -351,7 +400,6 @@ export function createDateVoice({ handoff, director, observe }) {
       vad.reset();
       ring = [];
       ringMs = 0;
-      menuPaused = false;
       message = 'Microfone ativo · fale quando quiser';
     }
     return muted;
@@ -366,21 +414,35 @@ export function createDateVoice({ handoff, director, observe }) {
     await closeCapture();
   }
 
-  function begin(menu = false) {
-    if (!ready || active || muted || !director.view().canSpeak) return;
-    if (browserVoice && Recognition) {
+  function begin() {
+    const view = director.view();
+    const world = observe?.();
+    if (!ready || stopped || blocked || active || muted || !canListen(view, world)) return;
+    if ((browserVoice || captureFailed) && Recognition) {
       const recognition = new Recognition();
       recognition.lang = 'pt-BR';
       recognition.continuous = false;
-      const turn = { mode: 'browser', recognition, abort: new AbortController() };
+      const turn = { mode: 'browser', recognition, abort: new AbortController(),
+        menu: menuHeld || world?.menu?.waiterNearby, sequence: view.session.turnSequence,
+        actions: view.actions, reaction: view.reaction };
       active = turn;
-      const view = director.view();
+      turn.timeout = setTimeout(() => { if (active === turn) endTurn(messages.timeout); }, 16000);
       recognition.onresult = event => {
         if (active !== turn) return;
         const said = event.results[0][0].transcript;
-        const reply = localSpokenReply(handoff.candy, handoff.matchId, view.session.relationship, said, view.memorable);
-        if (reply) director.remote(view.session.turnSequence, reply, said);
-        endTurn('Você: ' + said.slice(0,145));
+        const items = menuCatalog.venues[view.session.venueId] ?? [];
+        const order = director.view().session.phase === 'dialogue' &&
+          orderFromSpeech(said, items, { allowBareName: Boolean(turn.menu) });
+        if (order && director.acceptOrder(turn.sequence, order.id, 'browser:' + ++browserTurn)) {
+          endTurn('Pedido anotado · ' + order.name, true);
+          return;
+        }
+        const latest = director.view();
+        if (!turnIsCurrent(turn, latest)) { endTurn(); return; }
+        const reply = latest.canSpeak && localSpokenReply(
+          handoff.candy, handoff.matchId, latest.session.relationship, said, latest.memorable);
+        if (reply) director.remote(turn.sequence, reply, said);
+        endTurn('Você: ' + said.slice(0,145), true);
       };
       recognition.onerror = event => {
         if (active === turn) endTurn(event.error === 'not-allowed' ? messages.permission : messages.device);
@@ -399,27 +461,25 @@ export function createDateVoice({ handoff, director, observe }) {
 
   function setMenuHeld(held, canOpen = true) {
     menuHeld = Boolean(held);
-    menuPaused = false;
     if (menuHeld) {
       if (active?.mode === 'initiative') endTurn();
-      if (canOpen) resumeMenu();
-    } else if (active?.menu && !active.ended) {
-      if (active.mode === 'audio' && active.samples >= 3200) stop();
-      else endTurn();
+      if (canOpen && (browserVoice || captureFailed)) begin();
+      else if (canOpen) resumeMenu();
     }
   }
 
   function resumeMenu() {
-    if (menuHeld && !menuPaused && !active && !muted && ready && !captureFailed)
+    if (menuHeld && !active && !muted && ready && !captureFailed)
       message = 'Diga o nome do item para pedir.';
   }
 
   function initiate(force = false) {
     if (browserVoice || !ready || active || menuHeld || stopped ||
+      (!force && observe?.()?.menu?.waiterNearby) ||
       !(force ? director.view().canSpeak : director.view().wantsInitiative)) return false;
     const view = director.view();
     const turn = { mode: 'initiative', sequence: view.session.turnSequence, actions: view.actions,
-      world: observe?.(), abort: new AbortController(), frames: [], samples: 0,
+      reaction: view.reaction, world: observe?.(), abort: new AbortController(), frames: [], samples: 0,
       connecting: false, started: false, ended: false, sentEnd: false };
     active = turn;
     message = '';
@@ -432,19 +492,22 @@ export function createDateVoice({ handoff, director, observe }) {
     state: () => {
       const audioTurn = Boolean(active?.mode === 'audio' && !active.ended);
       return {
-        ready, recording: audioTurn, consented, message, level: muted ? 0 : Math.min(1, level),
+        ready, recording, consented, message, level: muted ? 0 : Math.min(1, level),
         busy: Boolean(active), speaking: Boolean(activity.speaking) || audioTurn,
-        muted, listening: Boolean(capture), menuRecording: audioTurn && Boolean(active?.menu),
-        menuPaused, unavailable: !remoteReady || captureFailed
+        muted, listening: Boolean(capture), menuRecording: recording && Boolean(active?.menu),
+        manual: Boolean(Recognition && (browserVoice || captureFailed)),
+        unavailable: !Recognition && (!remoteReady || captureFailed)
       };
     },
     tick(venueBlocked = false) {
       blocked = Boolean(venueBlocked);
-      if (capture?.context.state === 'suspended') void capture.context.resume().catch(() => {});
+      if (active && (!turnIsCurrent(active, director.view()) || blocked && recording)) endTurn();
+      resumeContext(capture?.context);
       if (!stopped) ensureCapture();
     },
     setMenuHeld, resumeMenu, setMuted, toggleMute,
-    toggle: () => remoteReady ? toggleMute() : active ? stop() : void begin(),
+    toggle: () => remoteReady && !browserVoice && !captureFailed ?
+      toggleMute() : muted ? setMuted(false) : active ? stop() : void begin(),
     begin, stop, cancel, release, initiate,
     physical(actionId, mechanical) {
       if (active) return null;

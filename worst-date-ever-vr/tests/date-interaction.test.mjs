@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createDateDirector } from '../src/date/director.mjs';
-import { evaluateReplyTone, speechRelationshipDelta } from '../src/date/session-core.mjs';
+import { applyApprovedDelta, speechRelationshipDelta } from '../src/date/session-core.mjs';
 import { createNpcClocks } from '../src/date/npc-clock.js';
 import { createNpcAnimation } from '../src/date/npc-animation.js';
 import { impactClass, sweptContact } from '../src/date/impact.js';
@@ -44,6 +44,35 @@ test('event clock pauses for speech and times out into a bounded response', () =
   assert.equal(date.view().beat.phase,'choice_window');
   date.tick(30);
   assert.ok(date.view().session.completedEventIds.length);
+});
+
+test('ignoring a loud guest leaves the relationship unchanged when the event expires', () => {
+  const date = setup(undefined, content('events').events.filter(event => event.id === 'loud_guest'));
+  date.tick(7.5);
+  for (let i = 0; i < 2; i++) {
+    assert.ok(date.remote(i, { text: 'Entendi.', gesture: 'nod' }));
+    date.tick(5.6);
+  }
+  const before = date.view().session.relationship;
+  date.tick(75);
+  date.tick(3.3);
+  assert.equal(date.view().beat.phase, 'choice_window');
+  date.tick(15.1);
+  assert.equal(date.view().beat.choiceId, 'ignore');
+  assert.deepEqual(date.view().session.relationship, before);
+});
+
+test('authored fallback lines stop awarding rapport after the scripted conversation is exhausted', () => {
+  const date = setup(undefined, []);
+  date.tick(7.5);
+  for (let i = 0; i < 4; i++) {
+    assert.ok(date.choose('honest'));
+    date.tick(5.6);
+  }
+  const before = date.view().session.relationship;
+  const restored = setup(JSON.parse(JSON.stringify(date.snapshot())), []);
+  assert.ok(restored.choose('honest'));
+  assert.deepEqual(restored.view().session.relationship, before);
 });
 
 test('fallen menu offers an immediate choice, reacts to pickup, and changes the relationship', () => {
@@ -166,6 +195,24 @@ test('immediate events share the same colored QTE focus and reachable choices', 
   assert.match(date.view().summary, /segurou a porta/);
 });
 
+test('the Park restroom beat can resolve through its choice without a door', () => {
+  const event = content('events').events.find(item => item.id === 'bathroom_mishap');
+  const date = createDateDirector({ schemaVersion: 1, phase: 'exit', avatarGender: 'female',
+    preference: 'all', matchId: 'caio', substance: 'none' }, {
+    sessionId: 'picnic-restroom-qte', seed: 2, catalog: [event],
+    persona: content('personas').personas.find(person => person.id === 'caio'),
+    dialogue: content('dialogue'), eventConfig: fastEvents
+  });
+  date.tick(7.5);
+  date.choose('honest');
+  date.tick(5.6);
+  date.choose('honest');
+  date.tick(80);
+  assert.equal(date.view().beat.phase, 'qte');
+  assert.ok(date.choose('help'));
+  assert.equal(date.view().beat.phase, 'resolve');
+});
+
 test('every event choice has an authored reaction instead of silently changing meters', () => {
   for (const event of content('events').events) {
     for (const choice of event.choices) {
@@ -208,8 +255,9 @@ test('NPC needs and clocks vary by role and stay reproducible', () => {
   assert.notDeepEqual(createNpcClocks(1)(8),createNpcClocks(2)(8));
 });
 
-test('free conversation is primary and can resolve a concrete event action', () => {
-  const date = setup(undefined, content('events').events.filter(event => event.id === 'wrong_order'));
+test('a spoken event choice and its dialogue are applied at most once, including after restore', () => {
+  const catalog = content('events').events.filter(event => event.id === 'wrong_order');
+  const date = setup(undefined, catalog);
   date.tick(7.5);
   assert.equal(date.view().choices.length, 0);
   assert.equal(date.view().fallbackChoices.length, 3);
@@ -221,10 +269,43 @@ test('free conversation is primary and can resolve a concrete event action', () 
   const event = date.view().beat;
   assert.equal(event.phase, 'choice_window');
   assert.ok(date.view().canSpeak);
-  assert.ok(date.remote(1, { text: 'Boa, você ajudou sem fazer cena.', gesture: 'nod',
-    eventActionId: event.definition.choices[0].id,
-    relationshipDelta: { interest: 1, awkwardness: 0, patience: 0, safety: 0 } }));
+  const choice = event.definition.choices[0];
+  const reply = { text: 'Boa, você ajudou sem fazer cena.', gesture: 'nod',
+    sessionId: 'voice-session', turnId: 4, personaId: 'rafa', eventActionId: choice.id,
+    relationshipDelta: { interest: 1, awkwardness: 0, patience: 0, safety: 0 } };
+  assert.equal(date.remote(1, { ...reply, relationshipDelta: { interest: 11 } }), false);
+  assert.equal(date.view().beat.phase, 'choice_window');
+  assert.equal(date.view().session.relationship.interest, 44);
+  assert.ok(date.remote(1, reply));
+  const after = date.view().session.relationship;
+  assert.equal(after.interest, 44 + choice.relationshipDelta.interest + 1);
   assert.deepEqual(date.view().session.completedEventIds, [event.definition.id]);
+  assert.equal(date.remote(1, reply), false);
+  const resumed = setup(JSON.parse(JSON.stringify(date.snapshot())), catalog);
+  resumed.tick(5.6);
+  assert.equal(resumed.remote(2, reply), false);
+  assert.deepEqual(resumed.view().session.relationship, after);
+  assert.equal(resumed.view().actions.filter(action => action.eventId === event.definition.id).length, 1);
+  assert.ok(resumed.remote(2, { ...reply, sessionId: 'new-voice-session', turnId: 1, eventActionId: null }));
+  assert.equal(resumed.view().session.relationship.interest, after.interest + 1);
+});
+
+test('maximum interest respects the other ending thresholds and explicit departure', () => {
+  const date = setup();
+  date.tick(7.5);
+  const checkpoint = date.snapshot();
+  checkpoint.session.relationship = { interest: 99, awkwardness: 24, patience: 58, safety: 55 };
+  const uncomfortable = setup(checkpoint);
+  const positive = { text: 'Gostei.', gesture: 'nod', relationshipDelta: { interest: 1 } };
+  assert.ok(uncomfortable.remote(0, positive));
+  assert.equal(uncomfortable.view().session.phase, 'dialogue');
+  assert.equal(uncomfortable.view().session.relationship.interest, 100);
+
+  const comfortable = setup({ ...checkpoint, session: { ...checkpoint.session,
+    relationship: { ...checkpoint.session.relationship, safety: 65 } } });
+  assert.ok(comfortable.remote(0, { ...positive, intent: 'end_date', text: 'Vou embora.' }));
+  assert.equal(comfortable.view().result, 'disaster');
+  assert.equal(comfortable.view().finalFeedback, 'Vou embora.');
 });
 
 test('a spoken boundary changes demeanor and ending the date starts a real departure', () => {
@@ -280,33 +361,31 @@ test('guarded body language stays stable across animation frames', () => {
   assert.deepEqual(head.quaternion.toArray(), guarded.toArray());
 });
 
-test('every player utterance changes a bounded metric, including zero or saturated model deltas', () => {
-  const relationship = { interest: 42, awkwardness: 24, patience: 58, safety: 65 };
-  assert.deepEqual(speechRelationshipDelta(relationship, {}, { emotion: 'warm' }),
-    { interest: 6, awkwardness: -4, patience: 4, safety: 4 });
-  assert.deepEqual(speechRelationshipDelta(relationship, {}, { intent: 'boundary' }),
-    { interest: -7, awkwardness: 6, patience: -7, safety: -9 });
-  const saturated = { interest: 100, awkwardness: 20, patience: 70, safety: 100 };
-  const impact = speechRelationshipDelta(saturated, { interest: 3 }, { emotion: 'warm' });
-  assert.ok(Object.keys(impact).some(key => saturated[key] + impact[key] !== saturated[key]));
-  assert.ok(Object.values(speechRelationshipDelta(relationship, { interest: 3 },
-    { initiative: true })).every(value => value === 0));
+const neutralAssessment = { respect: 0, politeness: 0, empathy: 0, compatibility: 0,
+  hostility: 0, awkwardness: 0, repetition: 0 };
+const noSpeechImpact = { interest: 0, awkwardness: 0, patience: 0, safety: 0 };
+const compliment = { ...neutralAssessment, respect: 1, politeness: 1, empathy: 2, compatibility: 2 };
+const spoken = { playerSaid: 'Você ouviu com atenção. Gostei disso.' };
+
+test('neutral, unassessed, or unspoken turns have no stat impact', () => {
+  for (const assessment of [undefined, neutralAssessment, { ...compliment, empathy: 3 }]) {
+    assert.deepEqual(speechRelationshipDelta(assessment, { ...spoken, emotion: 'warm' }), noSpeechImpact);
+  }
+  assert.deepEqual(speechRelationshipDelta(compliment, { ...spoken, initiative: true }), noSpeechImpact);
+  assert.deepEqual(speechRelationshipDelta(compliment, { playerSaid: '...' }), noSpeechImpact);
+  assert.deepEqual(speechRelationshipDelta(compliment, { ...spoken, resolvedEvent: true }), noSpeechImpact);
 });
 
-test('the reply tone corrects status changes that contradict what the character says', () => {
-  const relationship = { interest: 50, awkwardness: 20, patience: 70, safety: 100 };
-  assert.equal(evaluateReplyTone({ text: 'Não gostei do que você disse.', emotion: 'warm' }), 'negative');
-  assert.deepEqual(speechRelationshipDelta(relationship, { interest: 3 },
-    { text: 'Não gostei do que você disse.', emotion: 'warm' }),
-    { interest: -7, awkwardness: 6, patience: -7, safety: -5 });
-  assert.equal(evaluateReplyTone({ text: 'Que bom, quero saber mais.', emotion: 'neutral' }), 'positive');
-  assert.deepEqual(speechRelationshipDelta(relationship, { patience: -2 },
-    { text: 'Que bom, quero saber mais.', emotion: 'neutral' }),
-    { interest: 6, awkwardness: -4, patience: 4, safety: 4 });
-  assert.deepEqual(speechRelationshipDelta(relationship, { interest: 2 },
-    { text: 'Isso foi estranho.', emotion: 'awkward' }),
-    { interest: -4, awkwardness: 6, patience: -4, safety: -4 });
-  assert.equal(evaluateReplyTone({ text: 'Isso foi estranho.', emotion: 'warm' }), 'uneasy');
+test('bounded scoring preserves saturation and prioritizes harm over rapport, even on repeat', () => {
+  const relationship = { interest: 100, awkwardness: 0, patience: 100, safety: 100 };
+  const delta = speechRelationshipDelta(compliment, spoken);
+  assert.deepEqual(delta, { interest: 6, awkwardness: -3, patience: 1, safety: 2 });
+  assert.deepEqual(applyApprovedDelta({ relationship }, delta).relationship, relationship);
+  assert.deepEqual(speechRelationshipDelta({ ...compliment, hostility: 2 },
+    { ...spoken, repeated: true, resolvedEvent: true, emotion: 'warm' }),
+  { interest: -10, awkwardness: 6, patience: -10, safety: -10 });
+  assert.deepEqual(speechRelationshipDelta({ ...neutralAssessment, compatibility: -2 }, spoken),
+    { ...noSpeechImpact, interest: -2 });
 });
 
 test('event opportunities respect context, rarity gates and repetition prevention', () => {

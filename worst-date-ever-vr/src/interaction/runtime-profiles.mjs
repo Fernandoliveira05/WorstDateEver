@@ -1,3 +1,4 @@
+import { authorBodyMass } from '../physics-world.mjs';
 import { createCannonMaterialSet, hasInteractable, interactableProfile } from './profiles.mjs';
 
 export function sceneProfileIds(data) {
@@ -21,8 +22,8 @@ export function createRuntimeProfiles(CANNON, world, { strength, strict = false 
 
   function apply(body, profile, mass, id = profile?.id) {
     const physics = profile?.modules.PhysicsBody;
-    body.userData = { ...body.userData, profile, profileId: profile?.id ?? null, interactionId: id,
-      dynamicMass: physics?.mass ?? mass };
+    body.userData = { ...body.userData, profile, profileId: profile?.id ?? null, interactionId: id };
+    authorBodyMass(body, physics?.mass ?? mass ?? body.mass, physics?.allowSleep ?? body.allowSleep);
     if (!physics) return;
     body.material = materials[physics.material];
     body.linearDamping = physics.linearDamping;

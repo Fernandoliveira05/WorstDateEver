@@ -230,7 +230,9 @@ test('runtime creates three buses per context and plays a synth cue', () => {
 // --- spatial schema / runtime ---------------------------------------------
 
 import {
-  MAX_SPATIAL_VOICES, acquireSpatialVoice, activeSpatialVoices,
+  ATTENUATION_DEFAULTS, DIALOGUE_DUCK_DB, MAX_SPATIAL_VOICES,
+  acquireSpatialVoice, activeSpatialVoices, advanceSpatialVoices, categoryBus,
+  clearDuckSource, createCueLimiter, disposeSpatialContext, setDuckSource,
   cameraListenerPose, cueSpatial, defaultSpatial, getListenerPose,
   offsetToWorld, registerSpatialContext, releaseSpatialVoice,
   resolveEmitterPosition, setListenerPose, updateListener
@@ -383,10 +385,124 @@ test('offset-only call sites and object positions produce real panners', () => {
   // World position wins when the caller has it.
   design.playLegacy('prop_impact', offset, {
     objectId: 'wine-glass', material: 'glass', surface: 'wood', speed: 2,
-    position: [3, 1, -2]
+    position: [3, 1, -2], emitterId: 'second-wine-glass'
   });
   assert.deepEqual(design.spatialState().active.at(-1).position, [3, 1, -2]);
   assert.ok(getListenerPose().position.every(Number.isFinite));
+});
+
+test('physical panners take their HRTF inverse curve from the selected category', () => {
+  const context = new SpatialContext();
+  for (const [category, cue, mode] of [
+    ['door', { anchor: 'Porta_Vaivem_Cozinha', category: 'door' }, 'emitter'],
+    ['fan', { anchor: 'Ventilador_1_Pas', refDistance: 99 }, 'emitter'],
+    ['impact', {}, 'object'],
+    ['street', { anchor: 'Rua_e_Calcada' }, 'emitter']
+  ]) {
+    const explicit = category === 'impact' ? { category } : {};
+    const { panner, release } = acquireSpatialVoice(context, { cue, mode, ...explicit });
+    const row = ATTENUATION_DEFAULTS[category];
+    assert.equal(panner.panningModel, 'HRTF');
+    assert.equal(panner.distanceModel, 'inverse');
+    assert.deepEqual([panner.refDistance, panner.rolloffFactor, panner.maxDistance],
+      [row.refDistance, row.rolloff, row.maxDistance]);
+    const gainAt = distance => panner.refDistance /
+      (panner.refDistance + panner.rolloffFactor * Math.max(0, distance - panner.refDistance));
+    assert.equal(gainAt(row.refDistance / 2), 1);
+    assert.ok(gainAt(2 * row.refDistance) > gainAt(4 * row.refDistance));
+    release();
+  }
+  disposeSpatialContext(context);
+});
+
+test('cue limiter separates a repeated frame from the overlap cap', () => {
+  let time = 0;
+  const limiter = createCueLimiter({ now: () => time, windowMs: 80, maxVoices: 2 });
+  assert.ok(limiter.allow('fan:click'));
+  assert.equal(limiter.allow('fan:click'), false);
+  assert.ok(limiter.allow('door:click'));
+  time = 81;
+  assert.ok(limiter.allow('fan:click'));
+  time = 162;
+  assert.equal(limiter.allow('fan:click'), false);
+  limiter.release('fan:click');
+  assert.ok(limiter.allow('fan:click'));
+  assert.equal(limiter.stats.deduped, 1);
+  assert.equal(limiter.stats.limited, 1);
+});
+
+test('dialogue ducking attacks and releases once, including for a bus created mid-line', () => {
+  const context = new SpatialContext();
+  const music = categoryBus(context, 'music', 'nondiegetic');
+  const dialogue = categoryBus(context, 'dialogue');
+  const points = [];
+  music.gain.setTargetAtTime = (target, at, tau) => {
+    points.push({ target, at, tau });
+    music.gain.value = target;
+  };
+  const baseline = music.gain.value;
+  const a = Symbol('npc'), b = Symbol('npc');
+  context.currentTime = 1;
+  setDuckSource(context, a);
+  setDuckSource(context, b);
+  assert.equal(points.length, 1);
+  assert.equal(20 * Math.log10(points[0].target / baseline), DIALOGUE_DUCK_DB);
+  assert.equal(dialogue.gain.value, 1);
+  assert.equal(music.connected, context.destination, 'music bypasses the legacy layer duck');
+  const ambience = categoryBus(context, 'ambience');
+  assert.ok(Math.abs(20 * Math.log10(ambience.gain.value) - (-6 + DIALOGUE_DUCK_DB)) < 1e-9);
+  context.currentTime = 2;
+  clearDuckSource(context, a);
+  assert.equal(points.length, 1);
+  clearDuckSource(context, b);
+  assert.equal(points[1].target, baseline);
+  assert.equal(points[1].at, 2);
+  assert.ok(points[1].tau > points[0].tau);
+  assert.ok(Math.abs(20 * Math.log10(ambience.gain.value) + 6) < 1e-9);
+  disposeSpatialContext(context);
+});
+
+test('ambience survives the effect pool, replaces loops, and ignores decodes after teardown', async () => {
+  const context = new SpatialContext();
+  const sources = [];
+  let finishFetch;
+  context.createBufferSource = () => {
+    const node = { starts: 0, stops: 0, playbackRate: new Param(),
+      connect(next) { return next; }, disconnect() {},
+      start() { this.starts++; }, stop() { this.stops++; } };
+    sources.push(node);
+    return node;
+  };
+  context.decodeAudioData = async () => ({ duration: 10 });
+  const cue = { layer: 'diegetic', source: 'file:assets/audio/emitter.ogg', anchor: 'fan' };
+  const design = createAudioDesign({
+    context, catalog: { ambience: { bistro: [cue, cue] } },
+    fetchImpl: () => new Promise(resolve => { finishFetch = resolve; })
+  });
+  let point = [2, 3, 4];
+  const first = design.startAmbience('bistro', { resolveAnchor: () => point });
+  const second = design.startAmbience('bistro', { resolveAnchor: () => point });
+  assert.equal(first.state.stopped, true);
+  assert.equal(second.state.pending, 1);
+  await Promise.resolve();
+  finishFetch({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(sources.length, 1);
+  assert.equal(sources[0].starts, 1);
+  for (let i = 0; i < MAX_SPATIAL_VOICES + 1; i++)
+    acquireSpatialVoice(context, { position: [i, 0, 0] });
+  point = [3, 3, 4];
+  advanceSpatialVoices();
+  assert.deepEqual(second.emitters[0].position, point);
+  design.dispose();
+  assert.equal(sources[0].stops, 1);
+  assert.equal(design.spatialState().sustained, 0);
+  const pending = design.startAmbience('bistro', { resolveAnchor: () => point });
+  design.dispose();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(pending.state.started, 0);
+  assert.equal(sources.length, 1);
+  disposeSpatialContext(context);
 });
 
 test('date TTS routing falls back without a running graph and pans when it can', () => {
