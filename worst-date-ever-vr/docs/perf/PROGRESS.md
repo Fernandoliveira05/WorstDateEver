@@ -87,3 +87,81 @@ wardrobe 0,19, fragments 0,84.
   falta o atlas de textura dos batches de props texturizados (`Surface-*`/
   `Paint-*`) e o merge/atlas da rua.
 - Triângulos do idle ainda ~5 % acima do alvo (525 k vs 500 k).
+
+## Quarto e noite — rodada 5
+
+Comparação `e2f7ea7` (antes) → `2fd4e60` (depois de `4f0fa2e`, `b004300` e
+`2fd4e60`). Medido com `tools/perf/run.mjs` (contadores do renderer,
+determinísticos).
+
+| Cenário | Métrica | `e2f7ea7` (antes) | `2fd4e60` (depois) |
+| --- | --- | ---: | ---: |
+| Quarto idle | draw calls | 179 | 138 |
+| Quarto idle | triângulos | 525 409 | 378 632 |
+| Bedroom stress | draw calls | 317 | 221 |
+| Bedroom stress | triângulos | 679 435 | 458 387 |
+| Night switch | draw calls | 325 | 231 |
+| Noite | draw calls | 321 | 231 |
+| Noite | triângulos | 643 458 | 438 510 |
+| Noite | fragmentos | 4 | 4 |
+
+Diff visual (`tools/shot-scenes.mjs` + `tools/diff-shots.mjs`), média em /255,
+todas < 2 (o teto de ruído da captura e a fase dos semáforos variam entre
+builds):
+
+| Cena | `e2f7ea7` × `2fd4e60` |
+| --- | ---: |
+| bedroom-idle | 0,25 |
+| night | 0,72 |
+| wardrobe | 1,07 |
+| fragments | 1,07 |
+
+### Alavancas aplicadas nesta rodada
+
+**Reflexo do espelho só quando o vidro está em cena (`4f0fa2e`).** O Reflector
+re-renderizava o invólucro do quarto e os móveis grandes num alvo 192x300
+sempre que a câmera ficava a < 9 m e mais ou menos de frente, mesmo com o
+espelho fora do frustum. O `onBeforeRender` agora testa o `boundingBox` do
+vidro contra o frustum da câmera e pula o render aninhado por completo quando o
+espelho não intersecta a visão; o cadenceamento por distância/olhar continua
+para quando ele está visível. O quarto e a noite pagavam ~46 draw calls e
+~156 k triângulos por frame nesse segundo render.
+
+**Detritos fora do espelho, sem sombra e expirados mais cedo (`b004300`).** Os
+fragmentos agora ficam fora da camada 27 do espelho (a reflexão não precisa de
+cacos), não projetam sombra e a vida cai de 10 s para 5 s (um caco assenta em
+menos de 1 s). Quando o último fragmento de um `BatchedMesh` é removido, o lote
+é ocultado, então lote vazio deixa de custar um draw call.
+
+**Orçamento da noite em 550 k triângulos (`2fd4e60`).** A noite mostra a rua
+pela janela além do quarto fechado, então o teto é o 550 k pretendido, não os
+500 k do idle.
+
+### Sobre a passada de sombra (alavanca 2)
+
+A rodada 4 apontou a passada de shadow map como custo remanescente, mas a
+medição mostra `renderer.shadowMap.enabled === false` em todos os cenários do
+harness e no Quest (o `shadow="type: pcfsoft"` do A-Frame não liga o mapa por
+si; `enter-vr` mantém `enabled = DATE_SHADOWS && date.active()`). Ou seja, não
+há passada de sombra para contar no quarto/noite. O lote de fragmentos deixou
+de projetar sombra por coerência (alavanca 2), mas sem efeito mensurável aqui.
+
+### Resultado
+
+- Triângulos da noite caíram de 643 k → 438 k, abaixo do teto de 550 k, e o
+  idle de 525 k → 378 k: o reflexo do espelho era a maior fatia de triângulos
+  em ambos.
+- Draw calls caíram de 321 → 231 (idle 179 → 138) na noite. Restam ~43 draws do
+  stress: as peças de roupa `Surface-Weave` espalhadas para fora dos
+  guarda-roupas são ~35 meshes individuais (material texturizado, não entram no
+  batch de cor de vértice). Isso é o atlas de textura já listado em pendências,
+  não o espelho.
+
+### Pendências (próximos passos)
+
+- Draw calls da noite ainda acima de 200 (231) por causa dos props texturizados
+  espalhados (`Surface-Weave`) e dos batches de props texturizados
+  (`Surface-*`/`Paint-*`): o atlas de textura colapsaria esses ~35 meshes
+  individuais e os batches restantes.
+- Triângulos do idle já abaixo de 500 k (378 k) depois do cull do espelho; o
+  teto do idle pode voltar a 500 k sem nova decimação.
