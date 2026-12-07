@@ -250,7 +250,7 @@ function bindTurn(client, owner, providers, speech) {
     const hasCorrection = /\b(?:na verdade|quer dizer|mudei de ideia|em vez disso|melhor (?:um|uma|o|a))\b/i.test(text);
     let ordered = !initiative && !hasCorrection ?
       orderFromSpeech(text, venueItems, { allowBareName: Boolean(heldMenu || menu?.waiterNearby) }) : null;
-    const addressedWaiter = Boolean(heldMenu || menu?.waiterNearby);
+    const addressedWaiter = Boolean(heldMenu || menu?.waiterNearby || menu?.orderOnly);
     const confirmOrder = item => send('order.accepted', {
       itemId: item.id, name: item.name, complete: addressedWaiter
     });
@@ -292,6 +292,14 @@ function bindTurn(client, owner, providers, speech) {
         confirmOrder(ordered);
         if (addressedWaiter) { finishWaiterTurn(); return; }
       }
+    }
+    if (!initiative && menu?.orderOnly && !ordered) {
+      // The client discards any date reply on a waiter-only turn, so nothing
+      // here may touch the relationship, history or repetition memory.
+      owner.until = Date.now() + idle;
+      send('order.unrecognized');
+      client.close(1000, 'complete');
+      return;
     }
     const orderItemId = ordered?.id ?? null;
     if (recovered && ordered) fields.text = `Fechado, ${ordered.name}. Já anotei seu pedido.`;

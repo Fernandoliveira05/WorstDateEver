@@ -17,7 +17,8 @@ const messages = {
   context: 'A sessão de conversa ficou dessincronizada. Tente falar novamente.',
   sequence: 'A sessão de voz expirou. A próxima tentativa abrirá uma sessão nova.',
   limit: 'O serviço de voz está ocupado. Aguarde um instante e tente novamente.',
-  reply: 'A personagem não conseguiu formar uma resposta válida. Tente novamente.'
+  reply: 'A personagem não conseguiu formar uma resposta válida. Tente novamente.',
+  order: 'Não entendi o pedido. Diga o nome de um item do cardápio.'
 };
 
 /**
@@ -157,6 +158,23 @@ export function createDateVoice({ handoff, director, observe }) {
         try {
           const reply = JSON.parse(event.data);
           if (reply.sessionId !== turn.sessionId || reply.turnId !== turn.wire) return;
+          // Orders are checked before the turn-currency guard: a bump or a
+          // new action during transcription must not lose an order the
+          // server already confirmed. acceptOrder rejects stale or repeated turns.
+          if (reply.type === 'order.accepted') {
+            const accepted = director.acceptOrder(turn.sequence, reply.itemId, `${turn.sessionId}:${turn.wire}`);
+            if (accepted) message = 'Pedido anotado · ' + reply.name;
+            if (reply.complete) {
+              ticket.next++;
+              endTurn(accepted ? message : messages.reply, true);
+            }
+            return;
+          }
+          if (reply.type === 'order.unrecognized') {
+            ticket.next++;
+            endTurn(messages.order, true);
+            return;
+          }
           const view = director.view();
           if (!turnIsCurrent(turn, view)) { endTurn(); return; }
           if (reply.type === 'voice.error') {
@@ -171,15 +189,6 @@ export function createDateVoice({ handoff, director, observe }) {
             return;
           }
           if (reply.type === 'transcript.final') { turn.transcript = reply.text; message = 'Você: ' + reply.text.slice(0,145); return; }
-          if (reply.type === 'order.accepted') {
-            const accepted = director.acceptOrder(turn.sequence, reply.itemId, `${turn.sessionId}:${turn.wire}`);
-            if (accepted) message = 'Pedido anotado · ' + reply.name;
-            if (reply.complete) {
-              ticket.next++;
-              endTurn(accepted ? message : messages.reply, true);
-            }
-            return;
-          }
           if (reply.type === 'npc.reply' && reply.reply?.sessionId === turn.sessionId &&
             reply.reply?.personaId === handoff.matchId && reply.reply.turnId === turn.wire &&
             (!view.canSpeak || director.remote(turn.sequence, reply.reply, turn.transcript))) {
@@ -228,8 +237,14 @@ export function createDateVoice({ handoff, director, observe }) {
 
   function beginAuto() {
     const view = director.view();
-    const world = observe?.();
-    const turn = { mode: 'audio', menu: menuHeld || world?.menu?.waiterNearby,
+    const observed = observe?.();
+    const menu = Boolean(menuHeld || observed?.menu?.waiterNearby);
+    // While the date is still answering, the mic only opens for the waiter.
+    // The server must then score nothing unless it finds an order, or its
+    // relationship state drifts from the reply this client discards.
+    const orderOnly = menu && !view.canSpeak;
+    const world = orderOnly && observed?.menu ? { ...observed, menu: { ...observed.menu, orderOnly: true } } : observed;
+    const turn = { mode: 'audio', menu, orderOnly,
       sequence: view.session.turnSequence, actions: view.actions, reaction: view.reaction,
       world, abort: new AbortController(), frames: [], samples: 0,
       connecting: false, started: false, ended: false, sentEnd: false };
@@ -414,15 +429,16 @@ export function createDateVoice({ handoff, director, observe }) {
       turn.timeout = setTimeout(() => { if (active === turn) endTurn(messages.timeout); }, 16000);
       recognition.onresult = event => {
         if (active !== turn) return;
-        const latest = director.view();
-        if (!turnIsCurrent(turn, latest)) { endTurn(); return; }
         const said = event.results[0][0].transcript;
         const items = menuCatalog.venues[view.session.venueId] ?? [];
-        const order = orderFromSpeech(said, items, { allowBareName: Boolean(turn.menu) });
+        const order = director.view().session.phase === 'dialogue' &&
+          orderFromSpeech(said, items, { allowBareName: Boolean(turn.menu) });
         if (order && director.acceptOrder(turn.sequence, order.id, 'browser:' + ++browserTurn)) {
           endTurn('Pedido anotado · ' + order.name, true);
           return;
         }
+        const latest = director.view();
+        if (!turnIsCurrent(turn, latest)) { endTurn(); return; }
         const reply = latest.canSpeak && localSpokenReply(
           handoff.candy, handoff.matchId, latest.session.relationship, said, latest.memorable);
         if (reply) director.remote(turn.sequence, reply, said);

@@ -93,3 +93,35 @@ test('microphone acquisition and release do not depend on resuming an audio cont
   assert.equal(tracksStopped, 1);
   await released;
 });
+
+test('a recognised order survives an action that lands during transcription', async t => {
+  let recognition;
+  class Recognition {
+    constructor() { recognition = this; }
+    start() {}
+    abort() {}
+  }
+  mockBrowser(t, {
+    window: { isSecureContext: true, SpeechRecognition: Recognition },
+    navigator: {},
+    WebSocket: { OPEN: 1, CLOSING: 2 }
+  });
+  const view = { canSpeak: false, session: { phase: 'dialogue', venueId: 'bistro', turnSequence: 3 }, actions: [] };
+  const accepted = [];
+  const date = createDateVoice({
+    handoff: { matchId: 'bia' },
+    director: {
+      view: () => view,
+      acceptOrder(sequence, itemId, reference) { accepted.push({ sequence, itemId, reference }); return true; },
+      remote() { assert.fail('a waiter turn went to the date'); }
+    },
+    observe: () => ({ menu: { waiterNearby: true } })
+  });
+  t.after(() => date.release());
+  date.toggle();
+  // The player bumps the date while the transcript is still being produced.
+  view.actions = [{ eventId: 'bump', choiceId: 'shove' }];
+  recognition.onresult({ results: [[{ transcript: 'Risoto, por favor' }]] });
+  assert.match(date.state().message, /Pedido anotado/);
+  assert.deepEqual(accepted.map(order => order.itemId), ['bistro-risoto']);
+});

@@ -2558,7 +2558,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (item) announceService('Pedido anotado · ' + item.name, time);
     } else if (state.phase === 'ready' && !menuState.held && time >= state.readyAt) {
       travelForService(state, 'leaving', [...routes.service].reverse(), time);
-    } else if (state.phase === 'waiting_food' && time >= state.readyAt) {
+    } else if (state.phase === 'waiting_food' && time >= state.readyAt &&
+      !(!state.isDrink && propsById.plate.broken && propsById.plate.restockAt !== undefined)) {
+      // A smashed plate that is being restocked only delays the dish; give up
+      // only when no plate will return or the kitchen cannot plate the order.
       if ((!state.isDrink && propsById.plate.broken) || !physicalScene.prepareOrder(state.order.id, trayMount)) {
         announceService('Não foi possível servir o pedido.', time);
         tableService = null;

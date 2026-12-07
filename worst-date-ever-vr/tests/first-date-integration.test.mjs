@@ -303,3 +303,47 @@ test('waiter turns confirm a nearby bare menu item without waiting for the date 
   assert.equal(third[1].complete, false);
   assert.equal(third[2].reply.orderItemId, 'sushi-edamame');
 });
+
+test('a waiter-only turn without an order changes no server state the client would discard', async t => {
+  const utterances = ['Só um minuto, seu idiota', 'Desculpa, eu me exaltei.'];
+  const calls = [];
+  const hostile = { respect: -2, politeness: -2, empathy: -1, compatibility: -1, hostility: 2, awkwardness: 0, repetition: 0 };
+  const server = createFirstDateServer({ speech: null, providers: {
+    transcribe: async () => utterances.shift(),
+    reply: async ({ text, relationship, history }) => {
+      calls.push({ text, relationship: { ...relationship }, history: history.map(entry => entry.player) });
+      return { text: 'Tudo bem.', emotion: 'warm', gesture: 'nod', intent: 'smalltalk',
+        playerAssessment: hostile, memory: { facts: [], contradictions: [], topics: [] } };
+    }
+  } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const response = await fetch(base + '/v1/date/session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry)
+  });
+  const ticket = await response.json();
+  async function speak(turnId, menu) {
+    const ws = new WebSocket(base.replace(/^http/, 'ws') + ticket.socketPath + '?token=' + ticket.token);
+    const closed = once(ws, 'close');
+    const packets = [];
+    ws.on('message', payload => packets.push(JSON.parse(payload.toString())));
+    await once(ws, 'open');
+    const send = fields => ws.send(JSON.stringify({ sessionId: ticket.sessionId, turnId, ...fields }));
+    send({ type: 'date.context', actions: [], world: { event: null, actors: [], held: [], menu } });
+    send({ type: 'audio.start', format: { encoding: 'pcm_s16le', sampleRateHz: 16000, channels: 1 } });
+    ws.send(Buffer.alloc(6400, 0x13));
+    send({ type: 'audio.end' });
+    await closed;
+    return packets;
+  }
+  const waiterOnly = await speak(1, { page: 0, held: false, waiterNearby: true, orderOnly: true });
+  assert.deepEqual(waiterOnly.map(packet => packet.type), ['transcript.final', 'order.unrecognized']);
+  const next = await speak(2, { page: 0, held: false, waiterNearby: false });
+  assert.deepEqual(next.map(packet => packet.type), ['transcript.final', 'npc.reply']);
+  // The discarded waiter turn left neither a score nor a history entry behind.
+  assert.deepEqual(calls[1].relationship, calls[0].relationship);
+  assert.deepEqual(calls[1].history, calls[0].history);
+  assert.ok(!calls[1].history.includes('Só um minuto, seu idiota'));
+});
