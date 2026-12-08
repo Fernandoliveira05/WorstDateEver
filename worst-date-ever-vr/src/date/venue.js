@@ -7,7 +7,7 @@ import { createCandyEffects } from './candy-effects.mjs';
 import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
 import { animateNpc } from './npc-cadence.mjs';
-import { navigateNpc, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
+import { approachPoint, navigateNpc, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
 import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
 import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
@@ -2358,6 +2358,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   // Reused between actors inside a tick: the pedestrian stepper only reads it.
   const occupiedScratch = [];
+  const seatGlideSpeed = .6;
 
   function updateActor(character, route, amount, walk, sitting, dt, yaw) {
     const { actor, clips } = character;
@@ -2401,18 +2402,26 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const speed = character.isWaiter ? serviceWalkSpeed : 2.45;
     const navigation = character.navigation ??= {};
     const dynamic = character.placed && route.length > 1;
-    if (!dynamic || frozen) navigation.recovery = {};
-    const path = !frozen && dynamic ?
+    // Every caller that sits an NPC holds its route at the seat end, so a
+    // sitting NPC belongs exactly on the seat. The stepper treats that seat's
+    // own chair as an obstacle and used to stop up to 18 cm short, then
+    // re-plan an out-and-back detour every 0.8 s while seated. Glide the last
+    // stretch straight onto the seat instead.
+    const seating = dynamic && !frozen && sitting > 0;
+    if (!dynamic || frozen || seating) navigation.recovery = {};
+    const path = !frozen && dynamic && !seating ?
       navigateNpc(navigation.recovery ??= {}, x, z, goalX, goalZ, dt, speed, npcSolids, occupiedScratch, route) : null;
-    const [nextX, nextZ] = frozen ? [x, z] : path?.next ?? [goalX, goalZ];
-    Object.assign(navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: speed * dt, frozen,
-      arrived: !frozen && (path?.arrived ?? true), snapped: path?.snapped ?? false });
+    const [nextX, nextZ] = frozen ? [x, z] :
+      seating ? approachPoint(x, z, goalX, goalZ, seatGlideSpeed * dt) : path?.next ?? [goalX, goalZ];
+    Object.assign(navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: speed * dt, frozen, seating,
+      arrived: !frozen && (seating ? Math.hypot(nextX - goalX, nextZ - goalZ) < .065 : path?.arrived ?? true),
+      snapped: path?.snapped ?? false });
     if (!frozen) {
       character.referenceX = nextX;
       character.referenceZ = nextZ;
     }
     const displacement = path?.snapped ? 0 : Math.hypot(nextX - x, nextZ - z);
-    const moving = frozen ? false : character.placed ? route.length > 1 && displacement > .001 : walk;
+    const moving = frozen || seating ? false : character.placed ? route.length > 1 && displacement > .001 : walk;
     const targetYaw = frozen ? (character.referenceYaw ?? yaw) :
       moving && character.placed ? Math.atan2(nextX - x, nextZ - z) :
         moving ? Math.atan2(to[0] - from[0], to[2] - from[2]) : yaw;
