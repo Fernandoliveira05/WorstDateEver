@@ -48,8 +48,10 @@ export function createSeatPose(THREE, actor, bones, { seatTop = cushionTop, floo
     setRotation(bone, rotation(bone).premultiply(tilt));
   }
 
+  // Returns how far the actor root was lowered onto the seat, so a caller
+  // that skips some animation frames can keep the root on the cushion.
   function apply(amount) {
-    if (!legs.length || !amount) return;
+    if (!legs.length || !amount) return 0;
     posed = true;
     for (const [bone, before, position] of saved) {
       before.copy(bone.quaternion);
@@ -97,6 +99,7 @@ export function createSeatPose(THREE, actor, bones, { seatTop = cushionTop, floo
       if (end !== foot) foot.position.copy(foot.parent.worldToLocal(position(end).sub(offset)));
       setRotation(foot, footRotation);
     }
+    return lowerBy;
   }
   return { apply, reset };
 }

@@ -6,7 +6,8 @@ import { createNpcPhysicalSystem } from './npc-physical.mjs';
 import { createCandyEffects } from './candy-effects.mjs';
 import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
-import { navigateNpc, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
+import { animateNpc } from './npc-cadence.mjs';
+import { approachPoint, navigateNpc, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
 import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
 import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
@@ -2362,9 +2363,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   // Reused between actors inside a tick: the pedestrian stepper only reads it.
   const occupiedScratch = [];
+  const seatGlideSpeed = .6;
 
   function updateActor(character, route, amount, walk, sitting, dt, yaw) {
-    const { actor, mixer, clips, seatPose, animation } = character;
+    const { actor, clips } = character;
     if (!actor.visible) {
       character.placed = false;
       return;
@@ -2405,18 +2407,26 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const speed = character.isWaiter ? serviceWalkSpeed : 2.45;
     const navigation = character.navigation ??= {};
     const dynamic = character.placed && route.length > 1;
-    if (!dynamic || frozen) navigation.recovery = {};
-    const path = !frozen && dynamic ?
+    // Every caller that sits an NPC holds its route at the seat end, so a
+    // sitting NPC belongs exactly on the seat. The stepper treats that seat's
+    // own chair as an obstacle and used to stop up to 18 cm short, then
+    // re-plan an out-and-back detour every 0.8 s while seated. Glide the last
+    // stretch straight onto the seat instead.
+    const seating = dynamic && !frozen && sitting > 0;
+    if (!dynamic || frozen || seating) navigation.recovery = {};
+    const path = !frozen && dynamic && !seating ?
       navigateNpc(navigation.recovery ??= {}, x, z, goalX, goalZ, dt, speed, npcSolids, occupiedScratch, route) : null;
-    const [nextX, nextZ] = frozen ? [x, z] : path?.next ?? [goalX, goalZ];
-    Object.assign(navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: speed * dt, frozen,
-      arrived: !frozen && (path?.arrived ?? true), snapped: path?.snapped ?? false });
+    const [nextX, nextZ] = frozen ? [x, z] :
+      seating ? approachPoint(x, z, goalX, goalZ, seatGlideSpeed * dt) : path?.next ?? [goalX, goalZ];
+    Object.assign(navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: speed * dt, frozen, seating,
+      arrived: !frozen && (seating ? Math.hypot(nextX - goalX, nextZ - goalZ) < .065 : path?.arrived ?? true),
+      snapped: path?.snapped ?? false });
     if (!frozen) {
       character.referenceX = nextX;
       character.referenceZ = nextZ;
     }
     const displacement = path?.snapped ? 0 : Math.hypot(nextX - x, nextZ - z);
-    const moving = frozen ? false : character.placed ? route.length > 1 && displacement > .001 : walk;
+    const moving = frozen || seating ? false : character.placed ? route.length > 1 && displacement > .001 : walk;
     const targetYaw = frozen ? (character.referenceYaw ?? yaw) :
       moving && character.placed ? Math.atan2(nextX - x, nextZ - z) :
         moving ? Math.atan2(to[0] - from[0], to[2] - from[2]) : yaw;
@@ -2445,19 +2455,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     if (moving && clip) clip.setEffectiveTimeScale(
       walkTimeScale(displacement / Math.max(.01, dt), character.walkSpeed));
-    // The date and the waiter must stay smooth; background NPCs animate at
-    // 30 Hz (the headset runs at 72 Hz, so every other frame is invisible).
-    // The skip also skips the seat IK pass, which was the most expensive part
-    // of the tick for the four seated extras.
-    character.animationClock = (character.animationClock ?? 0) + dt;
-    const interval = character.animationInterval ?? 0;
-    if (!interval || character.animationClock >= interval) {
-      animation.reset();
-      seatPose.reset();
-      mixer.update(character.animationClock);
-      if (sitting > 0) seatPose.apply(sitting);
-      character.animationClock = 0;
-    }
+    // The date and the waiter must stay smooth; background NPCs sample their
+    // skeleton at <= 30 Hz (24 Hz at the headset's 72 Hz). The skip also skips
+    // the seat IK pass, which was the most expensive part of the tick for the
+    // four seated extras. Walkers and seat transitions sample every frame,
+    // and held frames keep the seat height (npc-cadence.mjs).
+    animateNpc(character, dt, { moving, sitting });
   }
 
   function poseWaiter(server, state, time) {
@@ -3117,7 +3120,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
-  return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
+  return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces,
+    // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.
+    npcs: () => movingActors, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     turnMenuPage, menuHands,
     skillInput: (direction, cut) => physicalScene.input(direction, cut),
     skillSlash: (side, x, y, z) => physicalScene.slash(side, x, y, z),
