@@ -45,6 +45,7 @@ import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
 import { walkBedroom } from './bedroom-locomotion.js';
 import { createTeleportPreview } from './bedroom-teleport.js';
+import { createVenueOcclusion } from './date/venue-occlusion.js';
 import { createHeightCheck } from './vr-height.mjs';
 import { createCrumbBurst, medianColor, mouthPoint, playEatSound } from './food-eating.js';
 import { freezeStaticTransforms } from './static-matrices.mjs';
@@ -235,6 +236,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let bedroomAmbience = null;
   let bedroomNightLevel = null;
   let venueAmbience;
+  let venueOcclusion = null;
   let horrorAudio = null;
   let creatureThreat = 0;
   let unrestLevel = 0;
@@ -2162,6 +2164,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const listenerPose = cameraListenerPose(viewer());
     if (listenerPose) setListenerPose(listenerPose);
     advanceSpatialVoices();
+    if (venueOcclusion && listenerPose) venueOcclusion.update(listenerPose.position, delta);
     updateShadowBudget();
     if (startupOptions.has('perf') && elapsed >= perfNext) {
       perfNext = elapsed + 5;
@@ -2568,13 +2571,19 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       mountedVenueController = controller;
       venueAmbience?.stop();
       venueAmbience = null;
+      venueOcclusion = null;
       venueAudio?.duck(0).dispose();
       mountedVenue?.removeFromParent();
       mountedVenue = stage;
       // Built one task later: its audio graph is ~60 ms that the swap frame
       // (already mounting the venue) does not need to carry.
       if (stage) setTimeout(() => {
-        if (mountedVenue === stage && !venueAmbience) venueAmbience = beginVenueAmbience(stage, date?.getView()?.session?.venueId);
+        if (mountedVenue === stage && !venueAmbience) {
+          venueAmbience = beginVenueAmbience(stage, date?.getView()?.session?.venueId);
+          venueOcclusion = venueAmbience ? createVenueOcclusion({
+            ambience: venueAmbience, architecture: stage.getObjectByName('Venue architecture')
+          }) : null;
+        }
       }, 0);
       setDefaultFill(Boolean(stage));
       setDefaultAmbient(Boolean(stage) || scenery.time !== 2);
@@ -2657,6 +2666,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         bedroom: () => bedroomAudio,
         bedroomAmbience: () => bedroomAmbience,
         ambience: () => venueAmbience,
+        occlusion: () => venueOcclusion,
         music: () => mountedVenueController?.music,
         impact: position => venueAudio?.playLegacy('prop_impact',
           viewer().worldToLocal(position.clone()), {
