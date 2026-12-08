@@ -173,6 +173,27 @@ export function prepareCantinaRoom(THREE, source) {
   };
 }
 
+/**
+ * Put a live prop's geometry around its own bounding-box centre.
+ *
+ * The Cantina GLB keeps each prop's origin at its base, but the venue places
+ * the group, the physics body and the liquid profiles around the prop centre.
+ * Re-centring the visual makes the base rest on the support instead of
+ * floating half a prop above it, and lines the drink up with the glass it is
+ * poured into.  Exported so the geometry contract is unit-tested.
+ */
+export function centrePropNode(THREE, node) {
+  node.position.set(0, 0, 0);
+  node.quaternion.identity();
+  node.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(node, true);
+  if (bounds.isEmpty()) return node;
+  const centre = bounds.getCenter(new THREE.Vector3());
+  node.position.sub(centre);
+  node.updateMatrixWorld(true);
+  return node;
+}
+
 function prepareProps(THREE, source) {
   const root = source.clone(true);
   const nodes = new Map();
@@ -185,11 +206,7 @@ function prepareProps(THREE, source) {
       continue;
     }
     node.removeFromParent();
-    // The exporter put the geometry centre at the node origin.  The game
-    // body is centred too, so zeroing the authored centre offset aligns both.
-    node.position.set(0, 0, 0);
-    node.quaternion.identity();
-    node.updateMatrixWorld(true);
+    centrePropNode(THREE, node);
     nodes.set(def.id, node);
     groups.add(node);
   }
