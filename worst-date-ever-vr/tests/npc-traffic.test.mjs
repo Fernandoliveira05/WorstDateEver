@@ -125,3 +125,25 @@ test('the final glide onto a seat is straight and speed-bounded', () => {
   assert.ok(Math.abs(x - .06) < 1e-9 && Math.abs(z - .08) < 1e-9);
   assert.deepEqual(approachPoint(0, 0, .03, .04, .1), [.03, .04]);
 });
+
+test('a walker passing a standing actor keeps one side and never steps backwards', () => {
+  // The park walker passing the park guest (0.55 m off its lane) re-chose its
+  // side-step every frame and overshot its moving goal, walking 3.4 cm back
+  // and forth: 18 direction reversals in one pass.
+  const guest = [{ x: -5.10, z: -2.80 }];
+  const state = {};
+  let point = [-6.5, -3.08];
+  let reversals = 0, previous = 0;
+  for (let frame = 0; frame < 72 * 4; frame++) {
+    const goalX = -6.5 + frame / 72;
+    const { next } = navigateNpc(state, ...point, goalX, -3.08, 1 / 72, 2.45, [], guest,
+      [[-11, 0, -3.08], [11, 0, -3.08]]);
+    const dx = next[0] - point[0];
+    if (previous && Math.abs(dx) > 1e-4 && Math.sign(dx) !== Math.sign(previous)) reversals++;
+    if (Math.abs(dx) > 1e-4) previous = dx;
+    assert.ok(Math.hypot(next[0] + 5.10, next[1] + 2.80) >= .54 - 1e-9);
+    point = next;
+  }
+  assert.equal(reversals, 0);
+  assert.ok(point[0] > -3, 'and it still gets past');
+});

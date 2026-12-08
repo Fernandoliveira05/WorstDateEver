@@ -65,11 +65,19 @@ function clear(x, z, x0, z0, stationary, occupied) {
 }
 
 const sideStepAngles = [0, .54, -.54, 1.08, -1.08, 1.49, -1.49];
+// While passing, the free tangent around the other actor often lies between
+// the coarse angles; a finer fan on the committed side finds it before the
+// stepper falls back to the opposite side (and walks backwards).
+const sideStepsPositive = [0, .27, .54, .81, 1.08, 1.29, 1.49, -.54, -1.08, -1.49];
+const sideStepsNegative = sideStepsPositive.map(angle => -angle);
 export const sideStepMinDistance = .12;
 
 // The authored paths keep people in the aisles. A short step check also lets
 // somebody yield or pass around another actor sharing an intersection.
-export function npcStep(x, z, targetX, targetZ, maxStep, stationary, occupied) {
+// `memory` (optional, per walker) keeps the side of a pass: re-choosing the
+// side every frame made a walker passing a standing actor zig-zag 3.4 cm left
+// and right per frame (18 direction reversals in one pass).
+export function npcStep(x, z, targetX, targetZ, maxStep, stationary, occupied, memory = null) {
   const dx = targetX - x, dz = targetZ - z;
   const length = Math.hypot(dx, dz);
   if (length < 1e-5 || maxStep <= 0) return [x, z];
@@ -78,11 +86,17 @@ export function npcStep(x, z, targetX, targetZ, maxStep, stationary, occupied) {
   // Side-steps are for passing an obstacle on the way. Within a few cm of a
   // goal that is itself blocked (an endpoint inside a chair's clearance) they
   // only alternate left/right every frame, so hold position there instead.
-  for (const angle of length < sideStepMinDistance ? [0] : sideStepAngles) {
+  const side = memory?.side ?? 0;
+  const angles = length < sideStepMinDistance ? [0] : side > 0 ? sideStepsPositive :
+    side < 0 ? sideStepsNegative : sideStepAngles;
+  for (const angle of angles) {
     const c = Math.cos(angle), s = Math.sin(angle);
     const tx = x + (nx * c - nz * s) * step;
     const tz = z + (nz * c + nx * s) * step;
-    if (clear(tx, tz, x, z, stationary, occupied)) return [tx, tz];
+    if (clear(tx, tz, x, z, stationary, occupied)) {
+      if (memory) memory.side = angle === 0 ? 0 : Math.sign(angle);
+      return [tx, tz];
+    }
   }
   return [x, z];
 }
@@ -151,6 +165,7 @@ function reachableGoal(x, z, stationary, occupied, fromX = x, fromZ = z) {
 // A walker stalled this close to a blocked goal has arrived: it holds its
 // stance instead of re-planning (and wandering) every retry interval.
 const settleRadius = .5;
+const reverseHoldDistance = .35;
 
 // Track net displacement over a window so alternating steps at a corner
 // count as a stall. Retain a detour while its moving waypoint stays nearby.
@@ -195,7 +210,15 @@ export function navigateNpc(state, x, z, goalX, goalZ, dt, speed, stationary, oc
   if (recovering && state.path?.length && Math.hypot(x - state.path[0][0], z - state.path[0][1]) < .045)
     state.path.shift();
   const target = (recovering && state.path?.[0]) || goal;
-  let next = npcStep(x, z, ...target, maxStep, stationary, occupied);
+  let next = npcStep(x, z, ...target, maxStep, stationary, occupied, state);
+  // A walker that got slightly ahead of its moving goal while passing someone
+  // waits for the goal to catch up rather than stepping back towards it (a
+  // back-and-forth twitch); only a reversal next to the goal is suppressed.
+  const stepX = next[0] - x, stepZ = next[1] - z;
+  if (!recovering && state.side && state.heading &&
+      stepX * state.heading[0] + stepZ * state.heading[1] < 0 &&
+      Math.hypot(x - target[0], z - target[1]) < reverseHoldDistance) next = [x, z];
+  else state.heading = Math.hypot(stepX, stepZ) > 1e-4 ? [stepX, stepZ] : null;
   let snapped = false;
   if (state.elapsed >= 4 && Math.hypot(x - goal[0], z - goal[1]) > .065) {
     const options = [...route.map(([rx, , rz]) => [rx, rz]), goal];
