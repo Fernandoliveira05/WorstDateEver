@@ -60,6 +60,7 @@ import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene
 import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs';
 import { advanceGripLoad } from '../interaction/body-drive.mjs';
 import { applyBackfaceCulling } from '../backface-culling.mjs';
+import { createVenueDoorAudioGate } from './venue-door-audio.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
@@ -222,7 +223,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const events = createInteractionEvents();
   const profileRuntime = createSceneProfileRuntime(CANNON, world, { strength: 1 });
   createSceneEvents(world, events);
-  const mechanisms = createSceneMechanismSystem({ world, events });
+  // Scripted door swings (guests passing the entrance, the bathroom trip)
+  // stay silent; only doors the player touches make hinge/latch sounds.
+  const doorAudio = createVenueDoorAudioGate(events, { now: () => world.time });
+  const mechanisms = createSceneMechanismSystem({ world, events: doorAudio.events });
   const solids = [];
   const g = (geometry, sizes, position, material, parent = architecture) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -459,6 +463,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       ['qte', 'choice_window'].includes(current.beat.phase)) return voice.choose('help');
     if (current.time - (manualDoors.get(door) ?? -10) >= 3.35) {
       manualDoors.set(door, current.time);
+      doorAudio.touch(door.userData.mechanism?.objectId);
       door.userData.mechanism?.unlatch();
       audioCue('door_knob', door.userData.handle ?? door, { emitterId: door.uuid });
     }
@@ -2956,6 +2961,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (handleGrabs.has(id) || holds.has(id)) return false;
     const door = mechanisms.nearestHandle(point, .12);
     if (!door?.beginHandleGrab(point, rotation)) return false;
+    doorAudio.touch(door.objectId);
     handleGrabs.set(id, door);
     return true;
   }
@@ -2963,6 +2969,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   function move(id, ray, rotation, directPoint) {
     const door = handleGrabs.get(id);
     if (door && directPoint) {
+      doorAudio.touch(door.objectId);
       door.moveHandleGrab(directPoint, rotation);
       return;
     }
@@ -3069,7 +3076,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (point) {
       if (previous && !handleGrabs.has(id) && !holds.has(id)) {
         for (const door of mechanisms.doors.values())
-          door.push(point, previous, { radius: .07 });
+          if (door.push(point, previous, { radius: .07 })) doorAudio.touch(door.objectId);
         for (const rig of chairRigs.values()) rig.push(point, previous);
       }
       lastHandContacts.set(id, point.clone ? point.clone() : new THREE.Vector3(point.x, point.y, point.z));

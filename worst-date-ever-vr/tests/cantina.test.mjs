@@ -173,8 +173,11 @@ test('cantina routes stay inside the room, connect the seats and avoid tables', 
 test('each cantina audio anchor has one audible cue', () => {
   const { ambience, music } = DEFAULT_AUDIO_CATALOG;
   const cues = [...ambience.bistro, music.bistro].filter(cue => cue.anchor);
+  // The swinging kitchen door is deliberately silent: its looping spring/bang
+  // made the date sound like a door slamming nonstop.
+  assert.equal(cues.filter(cue => cue.anchor === 'Porta_Vaivem_Cozinha').length, 0);
   const anchors = ['Ventilador_1_Pas', 'Ventilador_2_Pas', 'Caixa_Registradora',
-    'Porta_Vaivem_Cozinha', 'Relogio_Parede', 'Radio_Cantina', 'Passa_Pratos',
+    'Relogio_Parede', 'Radio_Cantina', 'Passa_Pratos',
     'Bar_Balcao_e_Adega', 'Cozinha_Sala', 'Janela_Oeste_2', 'Rua_e_Calcada'];
   for (const anchor of anchors) {
     const matches = cues.filter(cue => cue.anchor === anchor);
