@@ -6,7 +6,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import { DEFAULT_AUDIO_CATALOG } from '../src/audio-design.mjs';
-import { prepareCantinaRoom } from '../src/date/cantina.js';
+import { centrePropNode, prepareCantinaRoom } from '../src/date/cantina.js';
 import { EDIBLE_PROPS } from '../src/food-eating.js';
 
 const root = new URL('..', import.meta.url);
@@ -75,6 +75,24 @@ test('cantina layout is internally consistent and fitted to the bistro table', (
   assert.ok(Math.abs(date.position[0] - main.position[0]) < .05);
   assert.ok(main.position[2] - date.position[2] > .5);
   assert.ok(player.position[2] - main.position[2] > .5);
+});
+
+test('cantina live props are re-centred on their bounding box', () => {
+  // The GLB keeps the origin at the base; the venue and the liquid profiles
+  // use the bounding-box centre, so a base-anchored visual floated half a
+  // prop above the table and the drink sat below the glass.
+  const node = new THREE.Group();
+  const geometry = new THREE.BoxGeometry(.04, .3275, .04);
+  geometry.translate(0, .16375, 0);
+  node.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()));
+  node.position.set(0, 3, 0);
+  centrePropNode(THREE, node);
+  const box = new THREE.Box3().setFromObject(node, true);
+  const centre = box.getCenter(new THREE.Vector3());
+  assert.ok(Math.abs(centre.x) < 1e-6 && Math.abs(centre.y) < 1e-6 && Math.abs(centre.z) < 1e-6,
+    'prop centre ' + centre.toArray());
+  assert.ok(Math.abs(box.min.y + .16375) < 1e-6, 'prop base ' + box.min.y);
+  assert.ok(Math.abs(box.max.y - .16375) < 1e-6, 'prop top ' + box.max.y);
 });
 
 test('every cantina prop has a grip, an audio design entry and a valid material', () => {
@@ -173,8 +191,11 @@ test('cantina routes stay inside the room, connect the seats and avoid tables', 
 test('each cantina audio anchor has one audible cue', () => {
   const { ambience, music } = DEFAULT_AUDIO_CATALOG;
   const cues = [...ambience.bistro, music.bistro].filter(cue => cue.anchor);
+  // The swinging kitchen door is deliberately silent: its looping spring/bang
+  // made the date sound like a door slamming nonstop.
+  assert.equal(cues.filter(cue => cue.anchor === 'Porta_Vaivem_Cozinha').length, 0);
   const anchors = ['Ventilador_1_Pas', 'Ventilador_2_Pas', 'Caixa_Registradora',
-    'Porta_Vaivem_Cozinha', 'Relogio_Parede', 'Radio_Cantina', 'Passa_Pratos',
+    'Relogio_Parede', 'Radio_Cantina', 'Passa_Pratos',
     'Bar_Balcao_e_Adega', 'Cozinha_Sala', 'Janela_Oeste_2', 'Rua_e_Calcada'];
   for (const anchor of anchors) {
     const matches = cues.filter(cue => cue.anchor === anchor);

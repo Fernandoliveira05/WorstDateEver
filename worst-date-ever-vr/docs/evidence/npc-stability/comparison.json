@@ -1,0 +1,7211 @@
+{
+  "generatedFrom": {
+    "before": "docs/evidence/npc-stability/before.json",
+    "after": "docs/evidence/npc-stability/after.json"
+  },
+  "dt": 0.013888888888888888,
+  "venues": {
+    "bistro": {
+      "arrival": {
+        "context": {
+          "before": {
+            "frames": 504,
+            "startPhase": "waiting",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 519,
+            "startPhase": "waiting",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 4,
+              "after": 4
+            },
+            "rootJerkSnaps1cm": {
+              "before": 27,
+              "after": 1
+            },
+            "headJerkSnaps1cm": {
+              "before": 58,
+              "after": 33
+            },
+            "maxRootStepCm": {
+              "before": 3.5,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 22.18,
+              "after": 16.68
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 4.06,
+              "after": 0.31
+            },
+            "hipHighPassMm": {
+              "before": 8.027,
+              "after": 5.691
+            },
+            "headHighPassMm": {
+              "before": 8.309,
+              "after": 5.728
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 335,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 502,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 502,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 15.99,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.71,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 64.278,
+              "after": 0.069
+            },
+            "headHighPassMm": {
+              "before": 64.278,
+              "after": 0.203
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 335,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 502,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 502,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 16.01,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.71,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 64.336,
+              "after": 0.069
+            },
+            "headHighPassMm": {
+              "before": 64.336,
+              "after": 0.203
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 335,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 502,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 502,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 11.46,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.71,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 46.029,
+              "after": 0.064
+            },
+            "headHighPassMm": {
+              "before": 46.029,
+              "after": 0.189
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 105,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 15.986,
+              "after": 0.095
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "idle": {
+        "context": {
+          "before": {
+            "frames": 720,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 720,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 50,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 30,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 3.54,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 1.9,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1.9,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 10.473,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 11.074,
+              "after": 0.02
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 479,
+              "after": 3
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 1
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 3
+            },
+            "maxRootStepCm": {
+              "before": 15.99,
+              "after": 3.14
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.8,
+              "after": 1.4
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 64.275,
+              "after": 1.891
+            },
+            "headHighPassMm": {
+              "before": 64.276,
+              "after": 1.925
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 479,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 16.01,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.8,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 64.333,
+              "after": 0.069
+            },
+            "headHighPassMm": {
+              "before": 64.334,
+              "after": 0.205
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 479,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 11.46,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.8,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 46.026,
+              "after": 0.065
+            },
+            "headHighPassMm": {
+              "before": 46.026,
+              "after": 0.192
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 230,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 20.131,
+              "after": 0.106
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "hoverExtra": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 30,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 18,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 3.54,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 1.83,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1.83,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 10.454,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 11.052,
+              "after": 0.019
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 127,
+              "after": 13
+            },
+            "rootJerkSnaps1cm": {
+              "before": 93,
+              "after": 8
+            },
+            "headJerkSnaps1cm": {
+              "before": 231,
+              "after": 23
+            },
+            "maxRootStepCm": {
+              "before": 15.84,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 20.17,
+              "after": 14.79
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1.17,
+              "after": 1.48
+            },
+            "hipHighPassMm": {
+              "before": 19.362,
+              "after": 7.297
+            },
+            "headHighPassMm": {
+              "before": 19.36,
+              "after": 7.313
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 15,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 46,
+              "after": 9
+            },
+            "headJerkSnaps1cm": {
+              "before": 27,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 16.16,
+              "after": 3.6
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 7.5,
+              "after": 0.5
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 3.67,
+              "after": 1.17
+            },
+            "hipHighPassMm": {
+              "before": 15.083,
+              "after": 0.223
+            },
+            "headHighPassMm": {
+              "before": 16.46,
+              "after": 1.041
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 14,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active"
+              ],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 11.46,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 46.024,
+              "after": 0.066
+            },
+            "headHighPassMm": {
+              "before": 46.024,
+              "after": 0.191
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 57,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 11.637,
+              "after": 0.098
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "slapExtra": {
+        "context": {
+          "before": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 3,
+            "impactKinds": {
+              "push": 2,
+              "slap": 1
+            }
+          },
+          "after": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 4,
+            "impactKinds": {
+              "slap": 2,
+              "push": 2
+            }
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 20,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 12,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 3.54,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 1.75,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1.75,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 10.429,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 11.025,
+              "after": 0.021
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 40,
+              "after": 11
+            },
+            "rootJerkSnaps1cm": {
+              "before": 8,
+              "after": 3
+            },
+            "headJerkSnaps1cm": {
+              "before": 84,
+              "after": 13
+            },
+            "maxRootStepCm": {
+              "before": 3.4,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 13.48,
+              "after": 14.25
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1.77,
+              "after": 0.5
+            },
+            "hipHighPassMm": {
+              "before": 8.02,
+              "after": 6.097
+            },
+            "headHighPassMm": {
+              "before": 8.02,
+              "after": 6.097
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 2.04,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 2,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 15,
+              "after": 3
+            },
+            "headJerkSnaps1cm": {
+              "before": 3,
+              "after": 1
+            },
+            "maxRootStepCm": {
+              "before": 16,
+              "after": 3.25
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 4,
+              "after": 0.25
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 4.5,
+              "after": 0.75
+            },
+            "hipHighPassMm": {
+              "before": 4.496,
+              "after": 0.219
+            },
+            "headHighPassMm": {
+              "before": 11.154,
+              "after": 1.08
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 1,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "staggering",
+                "ragdoll",
+                "recovery"
+              ],
+              "after": [
+                "active",
+                "staggering"
+              ]
+            },
+            "returnedToAnimation": {
+              "before": true,
+              "after": true
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 191,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 11.46,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.5,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 46.036,
+              "after": 0.063
+            },
+            "headHighPassMm": {
+              "before": 46.036,
+              "after": 0.19
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 105,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 21.244,
+              "after": 0.098
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "hover": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 10,
+            "impactKinds": {
+              "push": 7,
+              "slap": 2,
+              "tap": 1
+            }
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 114,
+              "after": 51
+            },
+            "headJerkSnaps1cm": {
+              "before": 4,
+              "after": 7
+            },
+            "maxRootStepCm": {
+              "before": 16.01,
+              "after": 5.16
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 4.33
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 10.5,
+              "after": 8.83
+            },
+            "hipHighPassMm": {
+              "before": 0.311,
+              "after": 0.499
+            },
+            "headHighPassMm": {
+              "before": 2.984,
+              "after": 1.879
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 3.88,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 1,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "partial",
+                "staggering",
+                "seated"
+              ],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 9
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 3
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 11
+            },
+            "maxRootStepCm": {
+              "before": 16.3,
+              "after": 3.14
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 49.5,
+              "after": 7.17
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1,
+              "after": 0.17
+            },
+            "hipHighPassMm": {
+              "before": 63.166,
+              "after": 4.161
+            },
+            "headHighPassMm": {
+              "before": 63.162,
+              "after": 4.163
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 16.01,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 64.333,
+              "after": 0.07
+            },
+            "headHighPassMm": {
+              "before": 64.333,
+              "after": 0.205
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 11.46,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 46.024,
+              "after": 0.066
+            },
+            "headHighPassMm": {
+              "before": 46.024,
+              "after": 0.191
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 183,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 23.013,
+              "after": 0.117
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "rest": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "ending",
+            "impacts": 11,
+            "impactKinds": {
+              "push": 10,
+              "slap": 1
+            }
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 38,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 70,
+              "after": 34
+            },
+            "headJerkSnaps1cm": {
+              "before": 55,
+              "after": 7
+            },
+            "maxRootStepCm": {
+              "before": 32.59,
+              "after": 5.25
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 26.17,
+              "after": 2.33
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 4.83,
+              "after": 8.83
+            },
+            "hipHighPassMm": {
+              "before": 11.72,
+              "after": 0.333
+            },
+            "headHighPassMm": {
+              "before": 36.219,
+              "after": 1.451
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 1.8,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 9,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "staggering",
+                "partial"
+              ],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 234,
+              "after": 7
+            },
+            "rootJerkSnaps1cm": {
+              "before": 327,
+              "after": 5
+            },
+            "headJerkSnaps1cm": {
+              "before": 366,
+              "after": 15
+            },
+            "maxRootStepCm": {
+              "before": 16.3,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 40.5,
+              "after": 15.45
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1.33,
+              "after": 0.99
+            },
+            "hipHighPassMm": {
+              "before": 51.136,
+              "after": 6.853
+            },
+            "headHighPassMm": {
+              "before": 51.134,
+              "after": 6.857
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 16.01,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 64.324,
+              "after": 0.071
+            },
+            "headHighPassMm": {
+              "before": 64.324,
+              "after": 0.207
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 11.46,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 46.016,
+              "after": 0.066
+            },
+            "headHighPassMm": {
+              "before": 46.016,
+              "after": 0.193
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 183,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 23.013,
+              "after": 0.118
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "slap": {
+        "context": {
+          "before": {
+            "frames": 288,
+            "startPhase": "completed",
+            "endPhase": "completed",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 1,
+            "impactKinds": {
+              "slap": 1
+            }
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 6
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 3
+            },
+            "maxRootStepCm": {
+              "before": 2.78,
+              "after": 5.82
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 16.11,
+              "after": 0.25
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0.5
+            },
+            "hipHighPassMm": {
+              "before": 4.155,
+              "after": 0.296
+            },
+            "headHighPassMm": {
+              "before": 4.155,
+              "after": 1.937
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": [
+                "active",
+                "staggering"
+              ]
+            },
+            "returnedToAnimation": {
+              "before": true,
+              "after": true
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 24,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 10,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 52,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 3.4,
+              "after": 0.87
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 15.05,
+              "after": 0.25
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1.96,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 9.375,
+              "after": 0.555
+            },
+            "headHighPassMm": {
+              "before": 9.375,
+              "after": 0.575
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 191,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 16.01,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.5,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 64.29,
+              "after": 0.074
+            },
+            "headHighPassMm": {
+              "before": 64.29,
+              "after": 0.205
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 191,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 11.46,
+              "after": 0.02
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.5,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 45.984,
+              "after": 0.069
+            },
+            "headHighPassMm": {
+              "before": 45.984,
+              "after": 0.192
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 77,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 18.12,
+              "after": 0.124
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      }
+    },
+    "bar": {
+      "arrival": {
+        "context": {
+          "before": {
+            "frames": 483,
+            "startPhase": "waiting",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 512,
+            "startPhase": "waiting",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 2,
+              "after": 3
+            },
+            "rootJerkSnaps1cm": {
+              "before": 86,
+              "after": 5
+            },
+            "headJerkSnaps1cm": {
+              "before": 86,
+              "after": 6
+            },
+            "maxRootStepCm": {
+              "before": 3.53,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 26.49,
+              "after": 5.14
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 12.78,
+              "after": 0.62
+            },
+            "hipHighPassMm": {
+              "before": 8.39,
+              "after": 2.403
+            },
+            "headHighPassMm": {
+              "before": 8.39,
+              "after": 2.444
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 5.86,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 321,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 481,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 481,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 9.21,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.7,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 37.21,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 37.21,
+              "after": 0.082
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 321,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 481,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 481,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 13.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.7,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 55.344,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 55.344,
+              "after": 0.087
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 321,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 481,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 481,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 9.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.7,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 37.876,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 37.876,
+              "after": 0.081
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 90,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 14.943,
+              "after": 0.094
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "idle": {
+        "context": {
+          "before": {
+            "frames": 720,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 720,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 3.58,
+              "after": 0.01
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 110.1,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 71.8,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 19.621,
+              "after": 0.009
+            },
+            "headHighPassMm": {
+              "before": 19.621,
+              "after": 0.047
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 479,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 4
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 4
+            },
+            "maxRootStepCm": {
+              "before": 9.21,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.8,
+              "after": 2.56
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0.51
+            },
+            "hipHighPassMm": {
+              "before": 37.211,
+              "after": 1.649
+            },
+            "headHighPassMm": {
+              "before": 37.211,
+              "after": 1.627
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 479,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 13.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.8,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 55.344,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 55.344,
+              "after": 0.088
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 479,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 9.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.8,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 37.876,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 37.876,
+              "after": 0.082
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 229,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 20.131,
+              "after": 0.106
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "hoverExtra": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 4,
+            "impactKinds": {
+              "punch": 1,
+              "slap": 1,
+              "push": 2
+            }
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 3.58,
+              "after": 0.01
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 109.83,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 71.67,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 19.62,
+              "after": 0.009
+            },
+            "headHighPassMm": {
+              "before": 19.62,
+              "after": 0.047
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 44,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 86,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 87,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 8.63,
+              "after": 0.64
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 17.25,
+              "after": 3.71
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 4.02,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 9.34,
+              "after": 0.731
+            },
+            "headHighPassMm": {
+              "before": 9.34,
+              "after": 0.731
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 1.88
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 8,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 39,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 8,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 54.57,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 7,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 4.67,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 1.729,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 5.105,
+              "after": 0.089
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 1,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "ragdoll",
+                "recovery",
+                "partial",
+                "staggering"
+              ],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 4
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 9.37,
+              "after": 2.73
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0.17
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0.5
+            },
+            "hipHighPassMm": {
+              "before": 37.876,
+              "after": 0.106
+            },
+            "headHighPassMm": {
+              "before": 37.876,
+              "after": 0.624
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 56,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 11.578,
+              "after": 0.098
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "slapExtra": {
+        "context": {
+          "before": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 3,
+            "impactKinds": {
+              "slap": 3
+            }
+          },
+          "after": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 1,
+            "impactKinds": {
+              "slap": 1
+            }
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 3.58,
+              "after": 0.01
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 109.75,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 71.5,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 19.621,
+              "after": 0.009
+            },
+            "headHighPassMm": {
+              "before": 19.621,
+              "after": 0.047
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0.64,
+              "after": 0.13
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 3.63,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 1.257,
+              "after": 0.078
+            },
+            "headHighPassMm": {
+              "before": 1.257,
+              "after": 0.109
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 4.16,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 123,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 204,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 198,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 51.28,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 31.25,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 4.25,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 42.617,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 43.924,
+              "after": 0.085
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 1,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "staggering"
+              ],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 191,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 4
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 4
+            },
+            "maxRootStepCm": {
+              "before": 9.37,
+              "after": 3.28
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.5,
+              "after": 0.25
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0.5
+            },
+            "hipHighPassMm": {
+              "before": 37.876,
+              "after": 0.164
+            },
+            "headHighPassMm": {
+              "before": 37.876,
+              "after": 2.301
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": [
+                "active",
+                "staggering"
+              ]
+            },
+            "returnedToAnimation": {
+              "before": null,
+              "after": true
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 104,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 21.196,
+              "after": 0.098
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "hover": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 33,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 33,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 4.11,
+              "after": 0.16
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 4.17,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 8.17,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 5.052,
+              "after": 0.012
+            },
+            "headHighPassMm": {
+              "before": 9.153,
+              "after": 0.234
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 17,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active"
+              ],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 4
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 4
+            },
+            "maxRootStepCm": {
+              "before": 9.21,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 5.07
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 1.07
+            },
+            "hipHighPassMm": {
+              "before": 37.21,
+              "after": 2.603
+            },
+            "headHighPassMm": {
+              "before": 37.21,
+              "after": 2.57
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 13.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 55.344,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 55.344,
+              "after": 0.089
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 9.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 37.876,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 37.876,
+              "after": 0.083
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 182,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 23.013,
+              "after": 0.117
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "rest": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 33,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 33,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 6.56,
+              "after": 0.21
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 4.17,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 8.33,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 5.03,
+              "after": 0.015
+            },
+            "headHighPassMm": {
+              "before": 9.669,
+              "after": 0.174
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 17,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active"
+              ],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 7,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 31,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 32,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 3.4,
+              "after": 0.64
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 13.71,
+              "after": 2.67
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 5.02,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 5.501,
+              "after": 0.71
+            },
+            "headHighPassMm": {
+              "before": 5.502,
+              "after": 0.711
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 13.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 55.344,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 55.344,
+              "after": 0.09
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 9.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 37.876,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 37.876,
+              "after": 0.084
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 182,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 23.013,
+              "after": 0.118
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "slap": {
+        "context": {
+          "before": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 2,
+            "impactKinds": {
+              "slap": 1,
+              "push": 1
+            }
+          },
+          "after": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 1,
+            "impactKinds": {
+              "slap": 1
+            }
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 3
+            },
+            "rootJerkSnaps1cm": {
+              "before": 9,
+              "after": 20
+            },
+            "headJerkSnaps1cm": {
+              "before": 4,
+              "after": 14
+            },
+            "maxRootStepCm": {
+              "before": 5.12,
+              "after": 2.9
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 7.25,
+              "after": 5.75
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 8.25,
+              "after": 0.75
+            },
+            "hipHighPassMm": {
+              "before": 2.295,
+              "after": 1.747
+            },
+            "headHighPassMm": {
+              "before": 8.33,
+              "after": 3.312
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 1,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "ragdoll",
+                "recovery"
+              ],
+              "after": [
+                "active",
+                "ragdoll",
+                "recovery"
+              ]
+            },
+            "returnedToAnimation": {
+              "before": true,
+              "after": true
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0.64,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 3.93,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 1.284,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 1.284,
+              "after": 0.086
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 191,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 13.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.5,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 55.344,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 55.344,
+              "after": 0.095
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 191,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 9.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.5,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 37.876,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 37.876,
+              "after": 0.089
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 77,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 18.176,
+              "after": 0.124
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      }
+    },
+    "sushi": {
+      "arrival": {
+        "context": {
+          "before": {
+            "frames": 515,
+            "startPhase": "waiting",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 512,
+            "startPhase": "waiting",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 5,
+              "after": 4
+            },
+            "headJerkSnaps1cm": {
+              "before": 5,
+              "after": 4
+            },
+            "maxRootStepCm": {
+              "before": 1.57,
+              "after": 1.57
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 6.4,
+              "after": 6.39
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0.31,
+              "after": 0.31
+            },
+            "hipHighPassMm": {
+              "before": 2.661,
+              "after": 2.687
+            },
+            "headHighPassMm": {
+              "before": 2.66,
+              "after": 2.686
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 342,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 513,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 513,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 8.21,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 33.137,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 33.137,
+              "after": 0.082
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 342,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 513,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 513,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 12.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 51.253,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 51.253,
+              "after": 0.087
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 342,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 513,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 513,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 8.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 33.803,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 33.803,
+              "after": 0.081
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 112,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 16.443,
+              "after": 0.094
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "idle": {
+        "context": {
+          "before": {
+            "frames": 720,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 720,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0.01,
+              "after": 0.01
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0.009,
+              "after": 0.009
+            },
+            "headHighPassMm": {
+              "before": 0.05,
+              "after": 0.05
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 479,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 1
+            },
+            "maxRootStepCm": {
+              "before": 8.21,
+              "after": 1.04
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.8,
+              "after": 0.6
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 33.17,
+              "after": 0.588
+            },
+            "headHighPassMm": {
+              "before": 33.17,
+              "after": 0.606
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 479,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 12.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.8,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 51.303,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 51.303,
+              "after": 0.088
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 479,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 718,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 8.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.8,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 33.836,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 33.836,
+              "after": 0.082
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 228,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 20.131,
+              "after": 0.106
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "hoverExtra": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 5,
+            "impactKinds": {
+              "push": 5
+            }
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0.01,
+              "after": 0.01
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0.009,
+              "after": 0.009
+            },
+            "headHighPassMm": {
+              "before": 0.05,
+              "after": 0.05
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 110,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 153,
+              "after": 2
+            },
+            "headJerkSnaps1cm": {
+              "before": 172,
+              "after": 2
+            },
+            "maxRootStepCm": {
+              "before": 8.21,
+              "after": 1.04
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 21.5,
+              "after": 6.42
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0.17,
+              "after": 0.24
+            },
+            "hipHighPassMm": {
+              "before": 16.939,
+              "after": 1.973
+            },
+            "headHighPassMm": {
+              "before": 16.94,
+              "after": 1.973
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 2.34,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 45,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 16,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 133.73,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 13.67,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 1.239,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 47.307,
+              "after": 0.089
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 2,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "staggering"
+              ],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 8.37,
+              "after": 2.65
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0.33
+            },
+            "hipHighPassMm": {
+              "before": 33.836,
+              "after": 0.084
+            },
+            "headHighPassMm": {
+              "before": 33.836,
+              "after": 0.55
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 56,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 11.667,
+              "after": 0.098
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "slapExtra": {
+        "context": {
+          "before": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 4,
+            "impactKinds": {
+              "push": 3,
+              "slap": 1
+            }
+          },
+          "after": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 1,
+            "impactKinds": {
+              "slap": 1
+            }
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0.01,
+              "after": 0.01
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0.01,
+              "after": 0.01
+            },
+            "headHighPassMm": {
+              "before": 0.05,
+              "after": 0.05
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 3,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 2
+            },
+            "headJerkSnaps1cm": {
+              "before": 6,
+              "after": 2
+            },
+            "maxRootStepCm": {
+              "before": 1.04,
+              "after": 1.04
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 6.19,
+              "after": 6.25
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0.5
+            },
+            "hipHighPassMm": {
+              "before": 2.387,
+              "after": 2.008
+            },
+            "headHighPassMm": {
+              "before": 2.387,
+              "after": 2.008
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 128,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 220,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 207,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 40.83,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 31,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 4.5,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 40.152,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 42.707,
+              "after": 0.085
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 1,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "staggering"
+              ],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 191,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 3
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 3
+            },
+            "maxRootStepCm": {
+              "before": 8.37,
+              "after": 4.81
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.5,
+              "after": 0.5
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0.25
+            },
+            "hipHighPassMm": {
+              "before": 33.836,
+              "after": 0.231
+            },
+            "headHighPassMm": {
+              "before": 33.836,
+              "after": 2.067
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": [
+                "active",
+                "staggering"
+              ]
+            },
+            "returnedToAnimation": {
+              "before": null,
+              "after": true
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 104,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 21.268,
+              "after": 0.098
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "hover": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 28,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 33,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 2.56,
+              "after": 0.19
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0.5,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 3.33,
+              "after": 0.17
+            },
+            "hipHighPassMm": {
+              "before": 0.511,
+              "after": 0.012
+            },
+            "headHighPassMm": {
+              "before": 6.369,
+              "after": 0.236
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 17,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active"
+              ],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 8.21,
+              "after": 0.11
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 33.17,
+              "after": 0.059
+            },
+            "headHighPassMm": {
+              "before": 33.17,
+              "after": 0.1
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 12.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 51.303,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 51.303,
+              "after": 0.089
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 8.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 33.836,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 33.836,
+              "after": 0.083
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 182,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 23.013,
+              "after": 0.117
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "rest": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 26,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 33,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 2.6,
+              "after": 0.23
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 3.5,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0.506,
+              "after": 0.015
+            },
+            "headHighPassMm": {
+              "before": 6.392,
+              "after": 0.192
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 17,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active"
+              ],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 108,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 149,
+              "after": 2
+            },
+            "headJerkSnaps1cm": {
+              "before": 175,
+              "after": 2
+            },
+            "maxRootStepCm": {
+              "before": 8.21,
+              "after": 1.04
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 22,
+              "after": 6.27
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0.83,
+              "after": 0.27
+            },
+            "hipHighPassMm": {
+              "before": 16.266,
+              "after": 1.993
+            },
+            "headHighPassMm": {
+              "before": 16.269,
+              "after": 1.993
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 2.35,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 12.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 51.303,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 51.303,
+              "after": 0.09
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 287,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 430,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 8.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 33.836,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 33.836,
+              "after": 0.084
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 182,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 23.013,
+              "after": 0.118
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "slap": {
+        "context": {
+          "before": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 3,
+            "impactKinds": {
+              "slap": 2,
+              "push": 1
+            }
+          },
+          "after": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 2,
+            "impactKinds": {
+              "slap": 2
+            }
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 3,
+              "after": 1
+            },
+            "headJerkSnaps1cm": {
+              "before": 2,
+              "after": 1
+            },
+            "maxRootStepCm": {
+              "before": 2.61,
+              "after": 3.35
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 2,
+              "after": 0.5
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1.25,
+              "after": 0.25
+            },
+            "hipHighPassMm": {
+              "before": 2.055,
+              "after": 0.225
+            },
+            "headHighPassMm": {
+              "before": 8.607,
+              "after": 1.32
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 1,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "staggering",
+                "ragdoll",
+                "recovery"
+              ],
+              "after": [
+                "active",
+                "staggering"
+              ]
+            },
+            "returnedToAnimation": {
+              "before": true,
+              "after": true
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 3,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 7
+            },
+            "headJerkSnaps1cm": {
+              "before": 7,
+              "after": 7
+            },
+            "maxRootStepCm": {
+              "before": 1.04,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 5.78,
+              "after": 7.25
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 1.5
+            },
+            "hipHighPassMm": {
+              "before": 2.537,
+              "after": 2.99
+            },
+            "headHighPassMm": {
+              "before": 2.537,
+              "after": 2.984
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 191,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 12.7,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.5,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 51.303,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 51.303,
+              "after": 0.095
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 191,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 286,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 8.37,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 47.5,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 33.836,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 33.836,
+              "after": 0.089
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 76,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 18.092,
+              "after": 0.124
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      }
+    },
+    "picnic": {
+      "arrival": {
+        "context": {
+          "before": {
+            "frames": 519,
+            "startPhase": "waiting",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 519,
+            "startPhase": "waiting",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 1.52,
+              "after": 1.52
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 5.92,
+              "after": 5.92
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 1.872,
+              "after": 1.872
+            },
+            "headHighPassMm": {
+              "before": 1.87,
+              "after": 1.87
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 0.082,
+              "after": 0.082
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 61,
+              "after": 6
+            },
+            "rootJerkSnaps1cm": {
+              "before": 47,
+              "after": 11
+            },
+            "headJerkSnaps1cm": {
+              "before": 150,
+              "after": 25
+            },
+            "maxRootStepCm": {
+              "before": 3.4,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 14.84,
+              "after": 9.43
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 4.99,
+              "after": 2.08
+            },
+            "hipHighPassMm": {
+              "before": 6.274,
+              "after": 4.213
+            },
+            "headHighPassMm": {
+              "before": 6.28,
+              "after": 4.22
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 52,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 104,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 1.39,
+              "after": 1.39
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 7.88,
+              "after": 8.04
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 3.356,
+              "after": 2.334
+            },
+            "headHighPassMm": {
+              "before": 3.356,
+              "after": 2.334
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 114,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 15.508,
+              "after": 0.088
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "idle": {
+        "context": {
+          "before": {
+            "frames": 720,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 720,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0.01,
+              "after": 0.01
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0.009,
+              "after": 0.009
+            },
+            "headHighPassMm": {
+              "before": 0.05,
+              "after": 0.05
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 0.083,
+              "after": 0.083
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 43,
+              "after": 1
+            },
+            "rootJerkSnaps1cm": {
+              "before": 57,
+              "after": 30
+            },
+            "headJerkSnaps1cm": {
+              "before": 121,
+              "after": 32
+            },
+            "maxRootStepCm": {
+              "before": 3.4,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 16.46,
+              "after": 8.67
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 4.61,
+              "after": 2.96
+            },
+            "hipHighPassMm": {
+              "before": 7.252,
+              "after": 4.709
+            },
+            "headHighPassMm": {
+              "before": 7.252,
+              "after": 4.723
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 51,
+              "after": 1
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 20
+            },
+            "headJerkSnaps1cm": {
+              "before": 102,
+              "after": 22
+            },
+            "maxRootStepCm": {
+              "before": 1.74,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 8,
+              "after": 8.7
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0.6,
+              "after": 1.5
+            },
+            "hipHighPassMm": {
+              "before": 3.136,
+              "after": 3.997
+            },
+            "headHighPassMm": {
+              "before": 3.136,
+              "after": 4.015
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 229,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 18.827,
+              "after": 0.099
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "hover": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 28,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 33,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 4.82,
+              "after": 0.19
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0.5,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 24,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0.511,
+              "after": 0.013
+            },
+            "headHighPassMm": {
+              "before": 6.087,
+              "after": 0.225
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 5.16,
+              "after": 5.11
+            },
+            "rigCreates": {
+              "before": 17,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active"
+              ],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 0.084,
+              "after": 0.084
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 23,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 42
+            },
+            "headJerkSnaps1cm": {
+              "before": 46,
+              "after": 43
+            },
+            "maxRootStepCm": {
+              "before": 1.74,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 7.83,
+              "after": 7.83
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1,
+              "after": 6.5
+            },
+            "hipHighPassMm": {
+              "before": 2.927,
+              "after": 4.692
+            },
+            "headHighPassMm": {
+              "before": 2.927,
+              "after": 4.699
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 3.23,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 23,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 46,
+              "after": 1
+            },
+            "maxRootStepCm": {
+              "before": 1.39,
+              "after": 1.39
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 7.83,
+              "after": 7.83
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 3.005,
+              "after": 2.324
+            },
+            "headHighPassMm": {
+              "before": 3.005,
+              "after": 2.324
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 56,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 10.828,
+              "after": 0.091
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "rest": {
+        "context": {
+          "before": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          },
+          "after": {
+            "frames": 432,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 0,
+            "impactKinds": {}
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 24,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 33,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 4.69,
+              "after": 0.34
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0.67,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 23.17,
+              "after": 0.17
+            },
+            "hipHighPassMm": {
+              "before": 0.506,
+              "after": 0.016
+            },
+            "headHighPassMm": {
+              "before": 6,
+              "after": 0.196
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 3.7,
+              "after": 4.27
+            },
+            "rigCreates": {
+              "before": 17,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active"
+              ],
+              "after": [
+                "active"
+              ]
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 0.084,
+              "after": 0.084
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 35,
+              "after": 4
+            },
+            "rootJerkSnaps1cm": {
+              "before": 23,
+              "after": 5
+            },
+            "headJerkSnaps1cm": {
+              "before": 82,
+              "after": 15
+            },
+            "maxRootStepCm": {
+              "before": 3.4,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 9.33,
+              "after": 9.83
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 2.17,
+              "after": 1.67
+            },
+            "hipHighPassMm": {
+              "before": 4.223,
+              "after": 3.586
+            },
+            "headHighPassMm": {
+              "before": 4.222,
+              "after": 3.586
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 20,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 40,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 1.39,
+              "after": 1.39
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 7.83,
+              "after": 7.83
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 2.927,
+              "after": 2.228
+            },
+            "headHighPassMm": {
+              "before": 2.927,
+              "after": 2.228
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 104,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 16.128,
+              "after": 0.092
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      },
+      "slap": {
+        "context": {
+          "before": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 3,
+            "impactKinds": {
+              "slap": 2,
+              "tap": 1
+            }
+          },
+          "after": {
+            "frames": 288,
+            "startPhase": "dialogue",
+            "endPhase": "dialogue",
+            "impacts": 4,
+            "impactKinds": {
+              "slap": 2,
+              "tap": 1,
+              "push": 1
+            }
+          }
+        },
+        "npcs": {
+          "date": {
+            "hipVerticalSteps1cm": {
+              "before": 1,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 2,
+              "after": 1
+            },
+            "maxRootStepCm": {
+              "before": 1.93,
+              "after": 1.99
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0.25,
+              "after": 0.25
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 6,
+              "after": 1
+            },
+            "hipHighPassMm": {
+              "before": 1.946,
+              "after": 0.108
+            },
+            "headHighPassMm": {
+              "before": 8.749,
+              "after": 1.24
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 2.19,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 1,
+              "after": 1
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [
+                "active",
+                "staggering"
+              ],
+              "after": [
+                "active",
+                "staggering"
+              ]
+            },
+            "returnedToAnimation": {
+              "before": true,
+              "after": true
+            }
+          },
+          "restroom_guest": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 0.089,
+              "after": 0.089
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "diner": {
+            "hipVerticalSteps1cm": {
+              "before": 13,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 26,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 1.39,
+              "after": 1.39
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 8,
+              "after": 8
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 2.998,
+              "after": 2.281
+            },
+            "headHighPassMm": {
+              "before": 2.998,
+              "after": 2.281
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "companion": {
+            "hipVerticalSteps1cm": {
+              "before": 16,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 20
+            },
+            "headJerkSnaps1cm": {
+              "before": 34,
+              "after": 20
+            },
+            "maxRootStepCm": {
+              "before": 1.74,
+              "after": 3.4
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 8.25,
+              "after": 10.5
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 1.5,
+              "after": 3.75
+            },
+            "hipHighPassMm": {
+              "before": 2.974,
+              "after": 5.677
+            },
+            "headHighPassMm": {
+              "before": 2.974,
+              "after": 5.709
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          },
+          "entry_or_staff": {
+            "hipVerticalSteps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "rootJerkSnaps1cm": {
+              "before": 0,
+              "after": 0
+            },
+            "headJerkSnaps1cm": {
+              "before": 152,
+              "after": 0
+            },
+            "maxRootStepCm": {
+              "before": 0,
+              "after": 0
+            },
+            "hipVelocitySignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "yawRateSignFlipsPerSec": {
+              "before": 0,
+              "after": 0
+            },
+            "hipHighPassMm": {
+              "before": 0,
+              "after": 0
+            },
+            "headHighPassMm": {
+              "before": 24.635,
+              "after": 0.1
+            },
+            "maxFootJointBelowFloorCm": {
+              "before": 0,
+              "after": 0
+            },
+            "rigCreates": {
+              "before": 0,
+              "after": 0
+            },
+            "navSnaps": {
+              "before": 0,
+              "after": 0
+            },
+            "rigStates": {
+              "before": [],
+              "after": []
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -2976,16 +2976,6 @@
       },
       {
         "layer": "diegetic",
-        "source": "file:assets/audio/sfx/ambience/bistro-kitchen-door-01.ogg",
-        "volume": 0.5,
-        "anchor": "Porta_Vaivem_Cozinha",
-        "spatial": "emitter",
-        "loop": true,
-        "notes": "Mola e batida da porta da cozinha.",
-        "category": "door"
-      },
-      {
-        "layer": "diegetic",
         "source": "file:assets/audio/sfx/ambience/bistro-register-01.ogg",
         "volume": 0.55,
         "anchor": "Caixa_Registradora",

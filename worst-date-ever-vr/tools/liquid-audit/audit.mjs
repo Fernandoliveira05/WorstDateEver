@@ -459,7 +459,7 @@ async function providers() {
   }
   const shoyu = await glb('shoyu', 'assets/hand-qa/candidates/shoyu-dish.glb');
 
-  const nodeFrame = (scene, name, { zeroPosition = false, holderY = 0 } = {}) => {
+  const nodeFrame = (scene, name, { zeroPosition = false, centerNode = false, holderY = 0 } = {}) => {
     const node = scene.getObjectByName(name);
     if (!node) throw new Error('missing node ' + name);
     const nodeWorld = node.matrixWorld.clone();
@@ -469,6 +469,15 @@ async function providers() {
       const inverse = nodeWorld.clone().invert();
       const meshes = collect(node).map(m => ({ geometry: m.geometry, materials: m.materials,
         matrix: frame.clone().multiply(inverse).multiply(m.matrix) }));
+      // CantinaGLB nodes keep their origin at the base while the game places
+      // the prop, its body and its liquid profile around the bounding-box
+      // centre.  Mirror that re-centre here so the fixture is in the same
+      // frame the renderer uses.
+      if (centerNode && meshes.length) {
+        const centre = bounds(triangles(meshes)).getCenter(new THREE.Vector3());
+        const shift = new THREE.Matrix4().makeTranslation(-centre.x, -centre.y, -centre.z);
+        for (const m of meshes) m.matrix.premultiply(shift);
+      }
       if (holderY) for (const m of meshes) m.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, holderY, 0));
       return meshes;
     }
@@ -546,8 +555,8 @@ export async function measureAll() {
       source = `boteco/props.glb#${def.node}`;
     } else if (cantinaProps[id]) {
       const def = cantinaProps[id];
-      meshes = p.nodeFrame(cantinaScene, def.node, { zeroPosition: true });
-      source = `cantina/cantina-props.glb#${def.node} (position zeroed)`;
+      meshes = p.nodeFrame(cantinaScene, def.node, { zeroPosition: true, centerNode: true });
+      source = `cantina/cantina-props.glb#${def.node} (position zeroed, centred)`;
     } else if (parkProps[id]) {
       const def = parkProps[id];
       meshes = p.nodeFrame(parkScene, def.node, { holderY: -def.size[1] / 2 });

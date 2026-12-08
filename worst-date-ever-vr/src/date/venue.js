@@ -7,7 +7,8 @@ import { createNpcPhysicalSystem } from './npc-physical.mjs';
 import { createCandyEffects } from './candy-effects.mjs';
 import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
-import { navigateNpc, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
+import { animateNpc } from './npc-cadence.mjs';
+import { approachPoint, navigateNpc, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
 import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
 import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
@@ -62,6 +63,7 @@ import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs
 import { advanceGripLoad } from '../interaction/body-drive.mjs';
 import { applyBackfaceCulling } from '../backface-culling.mjs';
 import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, objectiveDefinition } from './objectives.mjs';
+import { createVenueDoorAudioGate } from './venue-door-audio.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
@@ -224,7 +226,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const events = createInteractionEvents();
   const profileRuntime = createSceneProfileRuntime(CANNON, world, { strength: 1 });
   createSceneEvents(world, events);
-  const mechanisms = createSceneMechanismSystem({ world, events });
+  // Scripted door swings (guests passing the entrance, the bathroom trip)
+  // stay silent; only doors the player touches make hinge/latch sounds.
+  const doorAudio = createVenueDoorAudioGate(events, { now: () => world.time });
+  const mechanisms = createSceneMechanismSystem({ world, events: doorAudio.events });
   const solids = [];
   const g = (geometry, sizes, position, material, parent = architecture) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -461,6 +466,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       ['qte', 'choice_window'].includes(current.beat.phase)) return voice.choose('help');
     if (current.time - (manualDoors.get(door) ?? -10) >= 3.35) {
       manualDoors.set(door, current.time);
+      doorAudio.touch(door.userData.mechanism?.objectId);
       door.userData.mechanism?.unlatch();
       audioCue('door_knob', door.userData.handle ?? door, { emitterId: door.uuid });
     }
@@ -2547,9 +2553,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   // Reused between actors inside a tick: the pedestrian stepper only reads it.
   const occupiedScratch = [];
+  const seatGlideSpeed = .6;
 
   function updateActor(character, route, amount, walk, sitting, dt, yaw) {
-    const { actor, mixer, clips, seatPose, animation } = character;
+    const { actor, clips } = character;
     if (!actor.visible) {
       character.placed = false;
       return;
@@ -2590,18 +2597,26 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const speed = character.isWaiter ? serviceWalkSpeed : 2.45;
     const navigation = character.navigation ??= {};
     const dynamic = character.placed && route.length > 1;
-    if (!dynamic || frozen) navigation.recovery = {};
-    const path = !frozen && dynamic ?
+    // Every caller that sits an NPC holds its route at the seat end, so a
+    // sitting NPC belongs exactly on the seat. The stepper treats that seat's
+    // own chair as an obstacle and used to stop up to 18 cm short, then
+    // re-plan an out-and-back detour every 0.8 s while seated. Glide the last
+    // stretch straight onto the seat instead.
+    const seating = dynamic && !frozen && sitting > 0;
+    if (!dynamic || frozen || seating) navigation.recovery = {};
+    const path = !frozen && dynamic && !seating ?
       navigateNpc(navigation.recovery ??= {}, x, z, goalX, goalZ, dt, speed, npcSolids, occupiedScratch, route) : null;
-    const [nextX, nextZ] = frozen ? [x, z] : path?.next ?? [goalX, goalZ];
-    Object.assign(navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: speed * dt, frozen,
-      arrived: !frozen && (path?.arrived ?? true), snapped: path?.snapped ?? false });
+    const [nextX, nextZ] = frozen ? [x, z] :
+      seating ? approachPoint(x, z, goalX, goalZ, seatGlideSpeed * dt) : path?.next ?? [goalX, goalZ];
+    Object.assign(navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: speed * dt, frozen, seating,
+      arrived: !frozen && (seating ? Math.hypot(nextX - goalX, nextZ - goalZ) < .065 : path?.arrived ?? true),
+      snapped: path?.snapped ?? false });
     if (!frozen) {
       character.referenceX = nextX;
       character.referenceZ = nextZ;
     }
     const displacement = path?.snapped ? 0 : Math.hypot(nextX - x, nextZ - z);
-    const moving = frozen ? false : character.placed ? route.length > 1 && displacement > .001 : walk;
+    const moving = frozen || seating ? false : character.placed ? route.length > 1 && displacement > .001 : walk;
     const targetYaw = frozen ? (character.referenceYaw ?? yaw) :
       moving && character.placed ? Math.atan2(nextX - x, nextZ - z) :
         moving ? Math.atan2(to[0] - from[0], to[2] - from[2]) : yaw;
@@ -2630,19 +2645,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     if (moving && clip) clip.setEffectiveTimeScale(
       walkTimeScale(displacement / Math.max(.01, dt), character.walkSpeed));
-    // The date and the waiter must stay smooth; background NPCs animate at
-    // 30 Hz (the headset runs at 72 Hz, so every other frame is invisible).
-    // The skip also skips the seat IK pass, which was the most expensive part
-    // of the tick for the four seated extras.
-    character.animationClock = (character.animationClock ?? 0) + dt;
-    const interval = character.animationInterval ?? 0;
-    if (!interval || character.animationClock >= interval) {
-      animation.reset();
-      seatPose.reset();
-      mixer.update(character.animationClock);
-      if (sitting > 0) seatPose.apply(sitting);
-      character.animationClock = 0;
-    }
+    // The date and the waiter must stay smooth; background NPCs sample their
+    // skeleton at <= 30 Hz (24 Hz at the headset's 72 Hz). The skip also skips
+    // the seat IK pass, which was the most expensive part of the tick for the
+    // four seated extras. Walkers and seat transitions sample every frame,
+    // and held frames keep the seat height (npc-cadence.mjs).
+    animateNpc(character, dt, { moving, sitting });
   }
 
   function poseWaiter(server, state, time) {
@@ -3156,6 +3164,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (handleGrabs.has(id) || holds.has(id)) return false;
     const door = mechanisms.nearestHandle(point, .12);
     if (!door?.beginHandleGrab(point, rotation)) return false;
+    doorAudio.touch(door.objectId);
     handleGrabs.set(id, door);
     return true;
   }
@@ -3163,6 +3172,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   function move(id, ray, rotation, directPoint) {
     const door = handleGrabs.get(id);
     if (door && directPoint) {
+      doorAudio.touch(door.objectId);
       door.moveHandleGrab(directPoint, rotation);
       return;
     }
@@ -3269,7 +3279,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (point) {
       if (previous && !handleGrabs.has(id) && !holds.has(id)) {
         for (const door of mechanisms.doors.values())
-          door.push(point, previous, { radius: .07 });
+          if (door.push(point, previous, { radius: .07 })) doorAudio.touch(door.objectId);
         for (const rig of chairRigs.values()) rig.push(point, previous);
       }
       lastHandContacts.set(id, point.clone ? point.clone() : new THREE.Vector3(point.x, point.y, point.z));
@@ -3313,7 +3323,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
-  return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
+  return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces,
+    // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.
+    npcs: () => movingActors, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     exitResult() {
       if (!failureScreen.visible) return false;
       if (failureScreen.ready) restart();
