@@ -35,6 +35,7 @@ from pathlib import Path
 
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "public" / "assets" / "cantina"
@@ -49,6 +50,7 @@ STATIC_COLLECTIONS = {"01_Salao", "02_Luz_e_Exterior", "03_Moveis",
                       "04_Bar_e_Cozinha", "05_Decoracao", "06_Pegaveis"}
 
 # Textured faces keep their authored image.  All small enough for a Quest.
+LOSSLESS_TEXTURES = True
 TEXTURE_LIMITS = {
     "ladrilho_unico.png": 512,
     "tijolo.png": 1024,
@@ -69,6 +71,11 @@ EMISSIVE = {"Lampada_Quente", "Lampada_Calor"}
 # Clear glass stays transparent.  Dark bottle glass is baked as an opaque tint
 # so wine/olive-oil bottles do not need an extra transparent pass each.
 GLASS_MATS = {"Vidro_Janela", "Vidro_Copo", "Vidro_Agua", "Vidro_Refri"}
+# Live vessels: the baked liquid is dropped (the liquid runtime draws the real
+# one) and dark bottle glass gets its own slot so only the shell turns
+# see-through in game.
+LIVE_LIQUID_MATS = {"Limonada", "Vinho_Tinto", "Azeite_Liquido", "Vinagre_Liquido"}
+LIVE_TINTED_MATS = {"Vidro_Vinho"}
 METAL_HINTS = ("Latao", "Aco_", "Cobre", "Talher", "Rebite", "Puxador", "Varao",
                "Grelha", "Lata_", "Tampa_Azul", "Tampa_Terracota")
 
@@ -241,13 +248,10 @@ def game_pos(x, y, z):
 
 
 def decimate(obj, ratio):
-    if ratio >= 0.999:
-        return
-    mod = obj.modifiers.new("Quest decimate", "DECIMATE")
-    mod.ratio = ratio
-    mod.use_collapse_triangulate = True
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.modifier_apply(modifier=mod.name)
+    # Lossless asset policy (docs/perf-lossless-2026-12-07.md): no decimation,
+    # no texture downscaling. Geometry ships exactly as authored.
+    # Kept as a no-op so the per-category ratios stay documented below.
+    return obj
 
 
 def link_object(name, mesh):
@@ -350,10 +354,12 @@ def decimation_ratio(source_name, category, is_prop, tris=None):
     # are reduced; the room and small decorative pieces stay as authored.
     if not is_prop:
         return 1.0
-    if tris is not None and tris < 400:
+    # Seated-view budget is 300-420k triangles: keep the decor as authored
+    # and only trim the few dense meshes (food, bread baskets).
+    if tris is None or tris < 1500:
         return 1.0
     if is_prop:
-        return .20 if category in ("flat", "metal") else .24 if category == "glass" else .45
+        return .8
     if source_name.startswith(("Cadeira_", "Mesa_", "Banco_", "Banqueta")):
         return .46
     if source_name.startswith(("Planta_", "Vasinho_")):
@@ -389,6 +395,8 @@ def texture_material_from_source(mat, max_size):
             limit = TEXTURE_LIMITS.get(image.name, max_size)
             width, height = image.size
             scale = min(1.0, limit / max(width, height))
+            if LOSSLESS_TEXTURES:
+                continue  # ship the authored resolution
             if scale < 0.999:
                 image.scale(max(1, round(width * scale)), max(1, round(height * scale)))
                 image.pack()
@@ -575,8 +583,59 @@ def fix_rack_bottles():
     print("[cantina] rack cells", len(cells), "bottles seated", count)
 
 
+def fit_room_dressing():
+    ceiling = bpy.data.objects["Teto_e_Vigas"]
+    roof = BVHTree.FromPolygons(
+        [ceiling.matrix_world @ vertex.co for vertex in ceiling.data.vertices],
+        [list(face.vertices) for face in ceiling.data.polygons])
+    # Keep the fixture and mounting cap at their authored size. Fit the
+    # intervening cord or downrod to the first ceiling surface, including beams.
+    for obj in bpy.data.objects:
+        fan_mount = obj.name.startswith("Ventilador_") and obj.name.endswith("_Haste")
+        fern = obj.name.startswith("Planta_Samambaia_Pendurada")
+        if not (fan_mount or fern or obj.name.startswith("Luminaria_Mesa_")):
+            continue
+        apply_world(obj)
+        low, high = world_bbox(obj)
+        top = [v.co for v in obj.data.vertices if v.co.z >= high[2] - .001]
+        mount = sum(top, Vector()) / len(top)
+        mount.z = low[2]
+        hit, _, _, _ = roof.ray_cast(mount, Vector((0, 0, 1)))
+        if hit is None:
+            continue
+        cable_material = "Latao" if fan_mount else "Corda_Macrame" if fern else "Fio_Preto"
+        fixture_heights = [obj.data.vertices[i].co.z for face in obj.data.polygons
+                           if obj.data.materials[face.material_index].name != cable_material
+                           for i in face.vertices]
+        start, end = (low[2], min(fixture_heights)) if fan_mount else (max(fixture_heights), high[2])
+        offset = hit.z - high[2]
+        for vertex in obj.data.vertices:
+            # Interpolate along the suspension segment, and translate any
+            # canopy above it as a solid piece.
+            fraction = max(0, min(1, (vertex.co.z - start) / (end - start)))
+            vertex.co.z += offset * fraction
+
+    room_min = [world_bbox(bpy.data.objects[name])[1][axis]
+                for axis, name in enumerate(("Parede_Oeste", "Parede_Sul"))]
+    room_max = [world_bbox(bpy.data.objects[name])[0][axis]
+                for axis, name in enumerate(("Parede_Leste", "Parede_Norte"))]
+    # Move floor planters as a whole so leaves stay inside the room.
+    for obj in bpy.data.objects:
+        if not obj.name.startswith("Planta_") or not is_static_source(obj):
+            continue
+        low, high = world_bbox(obj)
+        if abs(low[2]) > .005:
+            continue
+        matrix = obj.matrix_world.copy()
+        for axis in range(2):
+            matrix.translation[axis] += max(0, room_min[axis] - low[axis]) - max(0, high[axis] - room_max[axis])
+        obj.matrix_world = matrix
+    bpy.context.view_layer.update()
+
+
 def build_static():
     fix_rack_bottles()
+    fit_room_dressing()
     flat = new_material("Cantina flat", roughness=.85, vertex_color=True)
     metal = new_material("Cantina metal", roughness=.36, metallic=.78, vertex_color=True)
     glass = new_material("Cantina glass", color=(0.72, 0.82, 0.83, 1), roughness=.09,
@@ -590,6 +649,7 @@ def build_static():
     buckets = {}
     textures = {}
 
+    fan_hubs = {}
     for obj in list(bpy.data.objects):
         if not is_static_source(obj):
             continue
@@ -600,6 +660,8 @@ def build_static():
             continue
         is_curtain = obj.name.startswith("Cortina_")
         is_fan = obj.name.startswith("Ventilador_") and obj.name.endswith("_Pas")
+        if is_fan:
+            fan_hubs[obj.name] = obj.matrix_world.translation.copy()
         apply_world(obj)
         if is_curtain or is_fan:
             buckets.setdefault("curtain" if is_curtain else "fan:" + obj.name, []).append(obj)
@@ -630,6 +692,10 @@ def build_static():
         for obj in buckets.pop(key):
             baked = bake_special(obj, fan, 1.0)
             baked.name = "CantinaFan_" + obj.name.replace("Ventilador_", "").replace("_Pas", "")
+            # Keep the authored pivot independent of mesh quantization, which
+            # is free to change the rotor node's origin and scale.
+            hub = fan_hubs[obj.name]
+            baked["rotationHub"] = [hub.x, hub.z, -hub.y]
             fan_objects.append(baked)
     for obj in buckets.pop("curtain", []):
         pass
@@ -735,9 +801,14 @@ def build_live_props():
     metal = new_material("Cantina prop metal", roughness=.34, metallic=.82, vertex_color=True)
     glass = new_material("Cantina prop glass", color=(0.78, 0.9, 0.9, 1), roughness=.08,
                          metallic=.05, alpha=.34, vertex_color=True)
-    materials = {"opaque": opaque, "metal": metal, "glass": glass}
+    tinted = new_material("Cantina prop tinted glass", roughness=.18, vertex_color=True)
+    materials = {"opaque": opaque, "metal": metal, "glass": glass, "tinted": tinted}
 
     def category_for(mat_name):
+        if mat_name in LIVE_LIQUID_MATS:
+            return None
+        if mat_name in LIVE_TINTED_MATS:
+            return "tinted"
         if mat_name in GLASS_MATS:
             return "glass"
         if any(token in mat_name for token in METAL_HINTS):
@@ -880,13 +951,13 @@ def export_glb(path, objects, name):
         export_materials="EXPORT",
         export_vertex_color="MATERIAL",
         export_all_vertex_colors=False,
-        export_image_format="WEBP",
-        export_image_quality=78,
+        export_image_format="AUTO",
         export_texcoords=True,
         export_normals=True,
         export_tangents=False,
         export_unused_images=False,
         export_unused_textures=False,
+        export_extras=True,
     )
     size = os.path.getsize(path)
     print(f"EXPORT {name}: {path} {size} bytes")
@@ -1098,9 +1169,9 @@ def main():
     }
     CONTENT.write_text(json.dumps(layout, indent=2) + "\n")
     print("LAYOUT", CONTENT)
-    # The raw Blender GLBs are ~6 MB; the shipped files are meshopt/WebP packed.
+    # Lossless packing (dedup/prune/weld/reorder + meshopt codec, no quantization).
     import subprocess
-    subprocess.run(["node", str(ROOT / "tools" / "optimize-cantina.mjs")], check=False)
+    subprocess.run(["node", str(ROOT / "scripts" / "optimize-assets.mjs"), "venues"], check=True)
 
 
 if __name__ == "__main__":

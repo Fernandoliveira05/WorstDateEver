@@ -11,2244 +11,2244 @@ fall back to the nearest side face and never to the mug handle.
 | Object | id | Approach | Hand | Mode | Zone | Profile | Anchor gap | Seat error | Seat angle | Jump | Palm·anchor |
 | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Telefone iClona | wde_51 | +x | right | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +x | right | tracked | right-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 42.9 mm | 0.42 |
+| Telefone iClona | wde_51 | +x | right | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 42.9 mm | 0.42 |
 | Telefone iClona | wde_51 | -x | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -x | right | tracked | left-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 42.9 mm | 0.42 |
+| Telefone iClona | wde_51 | -x | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 42.9 mm | 0.42 |
 | Telefone iClona | wde_51 | +z | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +z | right | tracked | left-rail | rim | 1.5 mm | 32.3 mm | 0.0° | 44.9 mm | 0.42 |
+| Telefone iClona | wde_51 | +z | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 77.0 mm | 0.42 |
 | Telefone iClona | wde_51 | -z | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -z | right | tracked | left-rail | rim | 1.5 mm | 32.0 mm | 0.0° | 45.2 mm | 0.42 |
+| Telefone iClona | wde_51 | -z | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 77.2 mm | 0.42 |
 | Telefone iClona | wde_51 | top | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | top | right | tracked | left-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 37.7 mm | 0.42 |
+| Telefone iClona | wde_51 | top | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 38.1 mm | 0.42 |
 | Telefone iClona | wde_51 | +x+z | right | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +x+z | right | tracked | right-rail | rim | 1.5 mm | 27.9 mm | 0.0° | 45.2 mm | 0.42 |
+| Telefone iClona | wde_51 | +x+z | right | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 73.1 mm | 0.42 |
 | Telefone iClona | wde_51 | -x-z | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -x-z | right | tracked | left-rail | rim | 1.5 mm | 27.9 mm | 0.0° | 45.2 mm | 0.42 |
+| Telefone iClona | wde_51 | -x-z | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 73.1 mm | 0.42 |
 | Telefone iClona | wde_51 | +x-z | right | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +x-z | right | tracked | right-rail | rim | 1.5 mm | 28.2 mm | 0.0° | 44.9 mm | 0.42 |
+| Telefone iClona | wde_51 | +x-z | right | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 72.9 mm | 0.42 |
 | Telefone iClona | wde_51 | -x+z | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -x+z | right | tracked | left-rail | rim | 1.5 mm | 52.3 mm | 0.0° | 45.2 mm | 0.42 |
+| Telefone iClona | wde_51 | -x+z | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 97.5 mm | 0.42 |
 | Telefone iClona | wde_51 | +x+y | right | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +x+y | right | tracked | right-rail | rim | 1.5 mm | 29.1 mm | 0.0° | 43.4 mm | 0.42 |
+| Telefone iClona | wde_51 | +x+y | right | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 71.4 mm | 0.42 |
 | Telefone iClona | wde_51 | -z+y | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -z+y | right | tracked | left-rail | rim | 1.5 mm | 26.3 mm | 0.0° | 46.8 mm | 0.42 |
+| Telefone iClona | wde_51 | -z+y | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 74.1 mm | 0.42 |
 | Telefone iClona | wde_51 | -y | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -y | right | tracked | left-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 40.5 mm | 0.42 |
+| Telefone iClona | wde_51 | -y | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 40.0 mm | 0.42 |
 | Telefone iClona | wde_51 | rotateX90:+x | right | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | rotateX90:+x | right | tracked | right-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 42.9 mm | 0.42 |
+| Telefone iClona | wde_51 | rotateX90:+x | right | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 42.9 mm | 0.42 |
 | Telefone iClona | wde_51 | rotateX90:top | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | rotateX90:top | right | tracked | left-rail | rim | 1.5 mm | 29.8 mm | 0.0° | 47.3 mm | 0.42 |
+| Telefone iClona | wde_51 | rotateX90:top | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 78.6 mm | 0.42 |
 | Telefone iClona | wde_51 | rotateY37:+x | right | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | rotateY37:+x | right | tracked | right-rail | rim | 1.5 mm | 25.8 mm | 0.0° | 44.9 mm | 0.42 |
+| Telefone iClona | wde_51 | rotateY37:+x | right | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 70.5 mm | 0.42 |
 | Telefone iClona | wde_51 | rotateY37:top | right | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | rotateY37:top | right | tracked | left-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 37.7 mm | 0.42 |
+| Telefone iClona | wde_51 | rotateY37:top | right | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 38.1 mm | 0.42 |
 | Telefone iClona | wde_51 | +x | left | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +x | left | tracked | right-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 42.9 mm | 0.42 |
+| Telefone iClona | wde_51 | +x | left | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 42.9 mm | 0.42 |
 | Telefone iClona | wde_51 | -x | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -x | left | tracked | left-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 42.9 mm | 0.42 |
+| Telefone iClona | wde_51 | -x | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 42.9 mm | 0.42 |
 | Telefone iClona | wde_51 | +z | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +z | left | tracked | left-rail | rim | 1.5 mm | 32.3 mm | 0.0° | 44.9 mm | 0.42 |
+| Telefone iClona | wde_51 | +z | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 77.0 mm | 0.42 |
 | Telefone iClona | wde_51 | -z | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -z | left | tracked | left-rail | rim | 1.5 mm | 32.0 mm | 0.0° | 45.2 mm | 0.42 |
+| Telefone iClona | wde_51 | -z | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 77.2 mm | 0.42 |
 | Telefone iClona | wde_51 | top | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | top | left | tracked | left-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 37.7 mm | 0.42 |
+| Telefone iClona | wde_51 | top | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 38.1 mm | 0.42 |
 | Telefone iClona | wde_51 | +x+z | left | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +x+z | left | tracked | right-rail | rim | 1.5 mm | 27.9 mm | 0.0° | 45.2 mm | 0.42 |
+| Telefone iClona | wde_51 | +x+z | left | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 73.1 mm | 0.42 |
 | Telefone iClona | wde_51 | -x-z | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -x-z | left | tracked | left-rail | rim | 1.5 mm | 27.9 mm | 0.0° | 45.2 mm | 0.42 |
+| Telefone iClona | wde_51 | -x-z | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 73.1 mm | 0.42 |
 | Telefone iClona | wde_51 | +x-z | left | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +x-z | left | tracked | right-rail | rim | 1.5 mm | 52.3 mm | 0.0° | 45.2 mm | 0.42 |
+| Telefone iClona | wde_51 | +x-z | left | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 97.5 mm | 0.42 |
 | Telefone iClona | wde_51 | -x+z | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -x+z | left | tracked | left-rail | rim | 1.5 mm | 28.2 mm | 0.0° | 44.9 mm | 0.42 |
+| Telefone iClona | wde_51 | -x+z | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 72.9 mm | 0.42 |
 | Telefone iClona | wde_51 | +x+y | left | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | +x+y | left | tracked | right-rail | rim | 1.5 mm | 29.1 mm | 0.0° | 43.4 mm | 0.42 |
+| Telefone iClona | wde_51 | +x+y | left | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 71.4 mm | 0.42 |
 | Telefone iClona | wde_51 | -z+y | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -z+y | left | tracked | left-rail | rim | 1.5 mm | 51.3 mm | 0.0° | 46.2 mm | 0.42 |
+| Telefone iClona | wde_51 | -z+y | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 98.2 mm | 0.42 |
 | Telefone iClona | wde_51 | -y | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | -y | left | tracked | left-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 40.5 mm | 0.42 |
+| Telefone iClona | wde_51 | -y | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 40.0 mm | 0.42 |
 | Telefone iClona | wde_51 | rotateX90:+x | left | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | rotateX90:+x | left | tracked | right-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 42.9 mm | 0.42 |
+| Telefone iClona | wde_51 | rotateX90:+x | left | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 42.9 mm | 0.42 |
 | Telefone iClona | wde_51 | rotateX90:top | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | rotateX90:top | left | tracked | left-rail | rim | 1.5 mm | 29.8 mm | 0.0° | 47.3 mm | 0.42 |
+| Telefone iClona | wde_51 | rotateX90:top | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 78.6 mm | 0.42 |
 | Telefone iClona | wde_51 | rotateY37:+x | left | controller | right-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | rotateY37:+x | left | tracked | right-rail | rim | 1.5 mm | 25.8 mm | 0.0° | 44.9 mm | 0.42 |
+| Telefone iClona | wde_51 | rotateY37:+x | left | tracked | right-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 70.5 mm | 0.42 |
 | Telefone iClona | wde_51 | rotateY37:top | left | controller | left-rail | rim | 1.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Telefone iClona | wde_51 | rotateY37:top | left | tracked | left-rail | rim | 1.5 mm | 2.6 mm | 0.0° | 37.7 mm | 0.42 |
+| Telefone iClona | wde_51 | rotateY37:top | left | tracked | left-rail | rim | 1.5 mm | 1.7 mm | 0.0° | 38.1 mm | 0.42 |
 | Carimbo de emergência | wde_53 | +x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -x | right | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -x | right | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -x | right | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | +z | right | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +z | right | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +z | right | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -z | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -z | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -z | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | top | right | controller | knob | hook | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.32 |
-| Carimbo de emergência | wde_53 | top | right | tracked | knob | hook | 0.0 mm | 2.6 mm | 0.0° | 29.0 mm | 0.32 |
+| Carimbo de emergência | wde_53 | top | right | tracked | knob | hook | 0.0 mm | 1.7 mm | 0.0° | 28.8 mm | 0.32 |
 | Carimbo de emergência | wde_53 | +x+z | right | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +x+z | right | tracked | side-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.0 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +x+z | right | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.6 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -x-z | right | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -x-z | right | tracked | side-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 47.0 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -x-z | right | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 46.3 mm | 0.31 |
 | Carimbo de emergência | wde_53 | +x-z | right | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +x-z | right | tracked | side-7 | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.0 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +x-z | right | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.6 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -x+z | right | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -x+z | right | tracked | side-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.0 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -x+z | right | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.6 mm | 0.31 |
 | Carimbo de emergência | wde_53 | +x+y | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +x+y | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 36.9 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +x+y | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 36.8 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -z+y | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -z+y | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 28.8 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -z+y | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 28.5 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -y | right | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -y | right | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 30.5 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -y | right | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.0 mm | 0.31 |
 | Carimbo de emergência | wde_53 | rotateX90:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | rotateX90:top | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Carimbo de emergência | wde_53 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Carimbo de emergência | wde_53 | rotateY37:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | rotateY37:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.8 mm | 0.31 |
+| Carimbo de emergência | wde_53 | rotateY37:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.8 mm | 0.31 |
 | Carimbo de emergência | wde_53 | rotateY37:top | right | controller | knob | hook | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.32 |
-| Carimbo de emergência | wde_53 | rotateY37:top | right | tracked | knob | hook | 0.0 mm | 2.6 mm | 0.0° | 29.0 mm | 0.32 |
+| Carimbo de emergência | wde_53 | rotateY37:top | right | tracked | knob | hook | 0.0 mm | 1.7 mm | 0.0° | 28.8 mm | 0.32 |
 | Carimbo de emergência | wde_53 | +x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -x | left | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -x | left | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -x | left | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | +z | left | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +z | left | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +z | left | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -z | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -z | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -z | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | top | left | controller | knob | hook | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.32 |
-| Carimbo de emergência | wde_53 | top | left | tracked | knob | hook | 0.0 mm | 2.6 mm | 0.0° | 29.0 mm | 0.32 |
+| Carimbo de emergência | wde_53 | top | left | tracked | knob | hook | 0.0 mm | 1.7 mm | 0.0° | 28.8 mm | 0.32 |
 | Carimbo de emergência | wde_53 | +x+z | left | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +x+z | left | tracked | side-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.0 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +x+z | left | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.6 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -x-z | left | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -x-z | left | tracked | side-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 47.0 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -x-z | left | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 46.3 mm | 0.31 |
 | Carimbo de emergência | wde_53 | +x-z | left | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +x-z | left | tracked | side-7 | wrap | 0.0 mm | 2.6 mm | 0.0° | 47.0 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +x-z | left | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 46.3 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -x+z | left | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -x+z | left | tracked | side-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 47.0 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -x+z | left | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 46.3 mm | 0.31 |
 | Carimbo de emergência | wde_53 | +x+y | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | +x+y | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 36.9 mm | 0.31 |
+| Carimbo de emergência | wde_53 | +x+y | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 36.8 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -z+y | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -z+y | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 28.8 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -z+y | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 28.5 mm | 0.31 |
 | Carimbo de emergência | wde_53 | -y | left | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | -y | left | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 30.5 mm | 0.31 |
+| Carimbo de emergência | wde_53 | -y | left | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.0 mm | 0.31 |
 | Carimbo de emergência | wde_53 | rotateX90:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Carimbo de emergência | wde_53 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Carimbo de emergência | wde_53 | rotateX90:top | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Carimbo de emergência | wde_53 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Carimbo de emergência | wde_53 | rotateY37:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Carimbo de emergência | wde_53 | rotateY37:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.8 mm | 0.31 |
+| Carimbo de emergência | wde_53 | rotateY37:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.8 mm | 0.31 |
 | Carimbo de emergência | wde_53 | rotateY37:top | left | controller | knob | hook | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.32 |
-| Carimbo de emergência | wde_53 | rotateY37:top | left | tracked | knob | hook | 0.0 mm | 2.6 mm | 0.0° | 29.0 mm | 0.32 |
+| Carimbo de emergência | wde_53 | rotateY37:top | left | tracked | knob | hook | 0.0 mm | 1.7 mm | 0.0° | 28.8 mm | 0.32 |
 | Caixa de dentes de mentira | wde_55 | +x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -x | right | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -x | right | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -x | right | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | +z | right | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +z | right | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +z | right | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -z | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -z | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -z | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | +x+z | right | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +x+z | right | tracked | side-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +x+z | right | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.6 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -x-z | right | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -x-z | right | tracked | side-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 47.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -x-z | right | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 46.3 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | +x-z | right | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +x-z | right | tracked | side-7 | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +x-z | right | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.6 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -x+z | right | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -x+z | right | tracked | side-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -x+z | right | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.6 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | +x+y | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +x+y | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.4 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +x+y | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.0 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -z+y | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -z+y | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.2 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -z+y | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.3 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -y | right | controller | bottom | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -y | right | tracked | bottom | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -y | right | tracked | bottom | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | rotateX90:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | rotateX90:top | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | rotateY37:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | rotateY37:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.8 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | rotateY37:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.8 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | rotateY37:top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | +x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -x | left | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -x | left | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -x | left | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | +z | left | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +z | left | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +z | left | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -z | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -z | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -z | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | +x+z | left | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +x+z | left | tracked | side-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +x+z | left | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.6 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -x-z | left | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -x-z | left | tracked | side-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 47.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -x-z | left | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 46.3 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | +x-z | left | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +x-z | left | tracked | side-7 | wrap | 0.0 mm | 2.6 mm | 0.0° | 47.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +x-z | left | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 46.3 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -x+z | left | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -x+z | left | tracked | side-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 47.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -x+z | left | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 46.3 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | +x+y | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | +x+y | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.4 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | +x+y | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.0 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -z+y | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -z+y | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.2 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -z+y | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.3 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | -y | left | controller | bottom | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | -y | left | tracked | bottom | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | -y | left | tracked | bottom | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | rotateX90:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | rotateX90:top | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | rotateY37:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | rotateY37:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.8 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | rotateY37:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.8 mm | 0.31 |
 | Caixa de dentes de mentira | wde_55 | rotateY37:top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Caixa de dentes de mentira | wde_55 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Caixa de dentes de mentira | wde_55 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Mouse | wde_77 | +x | right | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x | right | tracked | side-0 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | +x | right | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | -x | right | controller | side-4 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x | right | tracked | side-4 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | -x | right | tracked | side-4 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | +z | right | controller | side-2 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +z | right | tracked | side-2 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | +z | right | tracked | side-2 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | -z | right | controller | side-6 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -z | right | tracked | side-6 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | -z | right | tracked | side-6 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | top | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | top | right | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 13.8 mm | 0.42 |
+| Mouse | wde_77 | top | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 13.3 mm | 0.42 |
 | Mouse | wde_77 | +x+z | right | controller | side-1 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x+z | right | tracked | side-1 | support | 0.0 mm | 2.6 mm | 0.0° | 26.5 mm | 0.41 |
+| Mouse | wde_77 | +x+z | right | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 26.4 mm | 0.41 |
 | Mouse | wde_77 | -x-z | right | controller | side-5 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x-z | right | tracked | side-5 | support | 0.0 mm | 5.4 mm | 0.0° | 45.1 mm | 0.41 |
+| Mouse | wde_77 | -x-z | right | tracked | side-5 | support | 0.0 mm | 1.7 mm | 0.0° | 49.7 mm | 0.41 |
 | Mouse | wde_77 | +x-z | right | controller | side-7 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x-z | right | tracked | side-7 | support | 0.0 mm | 2.6 mm | 0.0° | 26.5 mm | 0.41 |
+| Mouse | wde_77 | +x-z | right | tracked | side-7 | support | 0.0 mm | 1.7 mm | 0.0° | 26.4 mm | 0.41 |
 | Mouse | wde_77 | -x+z | right | controller | side-3 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x+z | right | tracked | side-3 | support | 0.0 mm | 5.4 mm | 0.0° | 45.1 mm | 0.41 |
+| Mouse | wde_77 | -x+z | right | tracked | side-3 | support | 0.0 mm | 1.7 mm | 0.0° | 49.7 mm | 0.41 |
 | Mouse | wde_77 | +x+y | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | +x+y | right | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 8.2 mm | 0.42 |
+| Mouse | wde_77 | +x+y | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 8.9 mm | 0.42 |
 | Mouse | wde_77 | -z+y | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | -z+y | right | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 10.2 mm | 0.42 |
+| Mouse | wde_77 | -z+y | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 10.1 mm | 0.42 |
 | Mouse | wde_77 | -y | right | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -y | right | tracked | side-0 | support | 0.0 mm | 2.6 mm | 0.0° | 22.4 mm | 0.41 |
+| Mouse | wde_77 | -y | right | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 23.1 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:+x | right | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | rotateX90:+x | right | tracked | side-0 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | rotateX90:+x | right | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:top | right | controller | side-6 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | rotateX90:top | right | tracked | side-6 | support | 0.0 mm | 2.6 mm | 0.0° | 15.3 mm | 0.41 |
+| Mouse | wde_77 | rotateX90:top | right | tracked | side-6 | support | 0.0 mm | 1.7 mm | 0.0° | 14.8 mm | 0.41 |
 | Mouse | wde_77 | rotateY37:+x | right | controller | side-1 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | rotateY37:+x | right | tracked | side-1 | support | 0.0 mm | 4.8 mm | 0.0° | 45.1 mm | 0.41 |
+| Mouse | wde_77 | rotateY37:+x | right | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 49.1 mm | 0.41 |
 | Mouse | wde_77 | rotateY37:top | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | rotateY37:top | right | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 13.8 mm | 0.42 |
+| Mouse | wde_77 | rotateY37:top | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 13.3 mm | 0.42 |
 | Mouse | wde_77 | +x | left | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x | left | tracked | side-0 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | +x | left | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | -x | left | controller | side-4 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x | left | tracked | side-4 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | -x | left | tracked | side-4 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | +z | left | controller | side-2 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +z | left | tracked | side-2 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | +z | left | tracked | side-2 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | -z | left | controller | side-6 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -z | left | tracked | side-6 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | -z | left | tracked | side-6 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | top | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | top | left | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 13.8 mm | 0.42 |
+| Mouse | wde_77 | top | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 13.3 mm | 0.42 |
 | Mouse | wde_77 | +x+z | left | controller | side-1 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x+z | left | tracked | side-1 | support | 0.0 mm | 2.6 mm | 0.0° | 26.5 mm | 0.41 |
+| Mouse | wde_77 | +x+z | left | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 26.4 mm | 0.41 |
 | Mouse | wde_77 | -x-z | left | controller | side-5 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x-z | left | tracked | side-5 | support | 0.0 mm | 5.4 mm | 0.0° | 45.1 mm | 0.41 |
+| Mouse | wde_77 | -x-z | left | tracked | side-5 | support | 0.0 mm | 1.7 mm | 0.0° | 49.7 mm | 0.41 |
 | Mouse | wde_77 | +x-z | left | controller | side-7 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x-z | left | tracked | side-7 | support | 0.0 mm | 2.6 mm | 0.0° | 26.5 mm | 0.41 |
+| Mouse | wde_77 | +x-z | left | tracked | side-7 | support | 0.0 mm | 1.7 mm | 0.0° | 26.4 mm | 0.41 |
 | Mouse | wde_77 | -x+z | left | controller | side-3 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x+z | left | tracked | side-3 | support | 0.0 mm | 5.4 mm | 0.0° | 45.1 mm | 0.41 |
+| Mouse | wde_77 | -x+z | left | tracked | side-3 | support | 0.0 mm | 1.7 mm | 0.0° | 49.7 mm | 0.41 |
 | Mouse | wde_77 | +x+y | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | +x+y | left | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 8.2 mm | 0.42 |
+| Mouse | wde_77 | +x+y | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 8.9 mm | 0.42 |
 | Mouse | wde_77 | -z+y | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | -z+y | left | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 10.2 mm | 0.42 |
+| Mouse | wde_77 | -z+y | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 10.1 mm | 0.42 |
 | Mouse | wde_77 | -y | left | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -y | left | tracked | side-0 | support | 0.0 mm | 2.6 mm | 0.0° | 22.4 mm | 0.41 |
+| Mouse | wde_77 | -y | left | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 23.1 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:+x | left | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | rotateX90:+x | left | tracked | side-0 | support | 0.0 mm | 2.6 mm | 0.0° | 14.1 mm | 0.41 |
+| Mouse | wde_77 | rotateX90:+x | left | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:top | left | controller | side-6 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | rotateX90:top | left | tracked | side-6 | support | 0.0 mm | 2.6 mm | 0.0° | 15.3 mm | 0.41 |
+| Mouse | wde_77 | rotateX90:top | left | tracked | side-6 | support | 0.0 mm | 1.7 mm | 0.0° | 14.8 mm | 0.41 |
 | Mouse | wde_77 | rotateY37:+x | left | controller | side-1 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | rotateY37:+x | left | tracked | side-1 | support | 0.0 mm | 4.8 mm | 0.0° | 45.1 mm | 0.41 |
+| Mouse | wde_77 | rotateY37:+x | left | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 49.1 mm | 0.41 |
 | Mouse | wde_77 | rotateY37:top | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | rotateY37:top | left | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 13.8 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x | right | controller | handle | hook | 0.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.38 |
-| Caneca de cerâmica | wde_78 | -x | right | tracked | handle | hook | 0.5 mm | 20.0 mm | 0.0° | 45.3 mm | 0.38 |
-| Caneca de cerâmica | wde_78 | +z | right | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +z | right | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -z | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -z | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.42 |
+| Mouse | wde_77 | rotateY37:top | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 13.3 mm | 0.42 |
+| Caneca de cerâmica | wde_78 | +x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x | right | controller | handle | hook | 5.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.17 |
+| Caneca de cerâmica | wde_78 | -x | right | tracked | handle | hook | 5.0 mm | 1.7 mm | 0.0° | 91.9 mm | 0.17 |
+| Caneca de cerâmica | wde_78 | +z | right | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +z | right | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 86.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -z | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -z | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.0 mm | 0.16 |
 | Caneca de cerâmica | wde_78 | top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| Caneca de cerâmica | wde_78 | top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 37.2 mm | 0.35 |
-| Caneca de cerâmica | wde_78 | +x+z | right | controller | side-1 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x+z | right | tracked | side-1 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x-z | right | controller | side-5 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x-z | right | tracked | side-5 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x-z | right | controller | side-7 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x-z | right | tracked | side-7 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x+z | right | controller | side-3 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x+z | right | tracked | side-3 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x+y | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x+y | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -z+y | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -z+y | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -y | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -y | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 42.5 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateX90:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateX90:top | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 2.5 mm | 0.0° | 46.2 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateY37:+x | right | controller | side-1 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateY37:+x | right | tracked | side-1 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.9 mm | 0.42 |
+| Caneca de cerâmica | wde_78 | top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 36.9 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | +x+z | right | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x+z | right | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 86.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x-z | right | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x-z | right | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x-z | right | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x-z | right | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x+z | right | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x+z | right | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 86.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x+y | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | +x+y | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 34.3 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | -z+y | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | -z+y | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 35.5 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | -y | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -y | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.8 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateX90:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateX90:top | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.4 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateY37:+x | right | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateY37:+x | right | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.0 mm | 0.16 |
 | Caneca de cerâmica | wde_78 | rotateY37:top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| Caneca de cerâmica | wde_78 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 37.2 mm | 0.35 |
-| Caneca de cerâmica | wde_78 | +x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x | left | controller | handle | hook | 0.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.38 |
-| Caneca de cerâmica | wde_78 | -x | left | tracked | handle | hook | 0.5 mm | 20.0 mm | 0.0° | 45.3 mm | 0.38 |
-| Caneca de cerâmica | wde_78 | +z | left | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +z | left | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -z | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -z | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.42 |
+| Caneca de cerâmica | wde_78 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 36.9 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | +x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 86.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x | left | controller | handle | hook | 5.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.17 |
+| Caneca de cerâmica | wde_78 | -x | left | tracked | handle | hook | 5.0 mm | 1.7 mm | 0.0° | 91.3 mm | 0.17 |
+| Caneca de cerâmica | wde_78 | +z | left | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +z | left | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -z | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -z | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 86.0 mm | 0.16 |
 | Caneca de cerâmica | wde_78 | top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| Caneca de cerâmica | wde_78 | top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 37.2 mm | 0.35 |
-| Caneca de cerâmica | wde_78 | +x+z | left | controller | side-1 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x+z | left | tracked | side-1 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x-z | left | controller | side-5 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x-z | left | tracked | side-5 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x-z | left | controller | side-7 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x-z | left | tracked | side-7 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x+z | left | controller | side-3 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -x+z | left | tracked | side-3 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x+y | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | +x+y | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -z+y | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -z+y | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 40.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -y | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | -y | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 42.5 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateX90:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateX90:top | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 2.5 mm | 0.0° | 46.2 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateY37:+x | left | controller | side-1 | wrap | 14.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Caneca de cerâmica | wde_78 | rotateY37:+x | left | tracked | side-1 | wrap | 14.9 mm | 2.6 mm | 0.0° | 40.9 mm | 0.42 |
+| Caneca de cerâmica | wde_78 | top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 36.9 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | +x+z | left | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x+z | left | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x-z | left | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x-z | left | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 86.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x-z | left | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x-z | left | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 86.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x+z | left | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -x+z | left | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | +x+y | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | +x+y | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 34.3 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | -z+y | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | -z+y | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 35.5 mm | 0.35 |
+| Caneca de cerâmica | wde_78 | -y | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | -y | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.8 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateX90:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 86.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateX90:top | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.4 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateY37:+x | left | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
+| Caneca de cerâmica | wde_78 | rotateY37:+x | left | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.9 mm | 0.16 |
 | Caneca de cerâmica | wde_78 | rotateY37:top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| Caneca de cerâmica | wde_78 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 37.2 mm | 0.35 |
-| Prato de sobremesa | wde_106 | +x | right | controller | side-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x | right | tracked | side-0 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x | right | controller | side-4 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x | right | tracked | side-4 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +z | right | controller | side-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +z | right | tracked | side-2 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -z | right | controller | side-6 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -z | right | tracked | side-6 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | top | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | top | right | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 16.7 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x+z | right | controller | side-1 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x+z | right | tracked | side-1 | rim | 14.0 mm | 6.0 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x-z | right | controller | side-5 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x-z | right | tracked | side-5 | rim | 14.0 mm | 6.0 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x-z | right | controller | side-7 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x-z | right | tracked | side-7 | rim | 14.0 mm | 6.0 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x+z | right | controller | side-3 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x+z | right | tracked | side-3 | rim | 14.0 mm | 6.0 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x+y | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x+y | right | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 11.4 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -z+y | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -z+y | right | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 13.1 mm | 0.43 |
+| Caneca de cerâmica | wde_78 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 36.9 mm | 0.35 |
+| Prato de sobremesa | wde_106 | +x | right | controller | side-0 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x | right | tracked | side-0 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x | right | controller | side-4 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x | right | tracked | side-4 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +z | right | controller | side-2 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +z | right | tracked | side-2 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -z | right | controller | side-6 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -z | right | tracked | side-6 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | top | right | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | top | right | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 20.5 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x+z | right | controller | side-1 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x+z | right | tracked | side-1 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x-z | right | controller | side-5 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x-z | right | tracked | side-5 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x-z | right | controller | side-7 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x-z | right | tracked | side-7 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x+z | right | controller | side-3 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x+z | right | tracked | side-3 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x+y | right | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x+y | right | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 16.7 mm | 0.43 |
+| Prato de sobremesa | wde_106 | -z+y | right | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | -z+y | right | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 17.5 mm | 0.43 |
 | Prato de sobremesa | wde_106 | -y | right | controller | bottom | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -y | right | tracked | bottom | support | 0.0 mm | 2.6 mm | 0.0° | 13.6 mm | 0.43 |
-| Prato de sobremesa | wde_106 | rotateX90:+x | right | controller | side-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateX90:+x | right | tracked | side-0 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateX90:top | right | controller | side-6 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateX90:top | right | tracked | side-6 | rim | 0.0 mm | 3.7 mm | 0.0° | 46.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateY37:+x | right | controller | side-1 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateY37:+x | right | tracked | side-1 | rim | 14.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateY37:top | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | rotateY37:top | right | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 16.7 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x | left | controller | side-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x | left | tracked | side-0 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x | left | controller | side-4 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x | left | tracked | side-4 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +z | left | controller | side-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +z | left | tracked | side-2 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -z | left | controller | side-6 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -z | left | tracked | side-6 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | top | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | top | left | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 16.7 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x+z | left | controller | side-1 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x+z | left | tracked | side-1 | rim | 14.0 mm | 6.0 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x-z | left | controller | side-5 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x-z | left | tracked | side-5 | rim | 14.0 mm | 6.0 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x-z | left | controller | side-7 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x-z | left | tracked | side-7 | rim | 14.0 mm | 6.0 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x+z | left | controller | side-3 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | -x+z | left | tracked | side-3 | rim | 14.0 mm | 6.0 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | +x+y | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x+y | left | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 11.4 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -z+y | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -z+y | left | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 13.1 mm | 0.43 |
+| Prato de sobremesa | wde_106 | -y | right | tracked | bottom | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | rotateX90:+x | right | controller | side-0 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:+x | right | tracked | side-0 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:top | right | controller | side-6 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:top | right | tracked | side-6 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:+x | right | controller | side-1 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:+x | right | tracked | side-1 | rim | 8.1 mm | 1.7 mm | 0.0° | 201.3 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:top | right | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | rotateY37:top | right | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 20.5 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x | left | controller | side-0 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x | left | tracked | side-0 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x | left | controller | side-4 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x | left | tracked | side-4 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +z | left | controller | side-2 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +z | left | tracked | side-2 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -z | left | controller | side-6 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -z | left | tracked | side-6 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | top | left | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | top | left | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 20.5 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x+z | left | controller | side-1 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x+z | left | tracked | side-1 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x-z | left | controller | side-5 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x-z | left | tracked | side-5 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x-z | left | controller | side-7 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x-z | left | tracked | side-7 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x+z | left | controller | side-3 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x+z | left | tracked | side-3 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x+y | left | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x+y | left | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 16.7 mm | 0.43 |
+| Prato de sobremesa | wde_106 | -z+y | left | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | -z+y | left | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 17.5 mm | 0.43 |
 | Prato de sobremesa | wde_106 | -y | left | controller | bottom | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -y | left | tracked | bottom | support | 0.0 mm | 2.6 mm | 0.0° | 13.6 mm | 0.43 |
-| Prato de sobremesa | wde_106 | rotateX90:+x | left | controller | side-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateX90:+x | left | tracked | side-0 | rim | 0.0 mm | 4.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateX90:top | left | controller | side-6 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateX90:top | left | tracked | side-6 | rim | 0.0 mm | 3.7 mm | 0.0° | 46.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateY37:+x | left | controller | side-1 | rim | 14.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateY37:+x | left | tracked | side-1 | rim | 14.0 mm | 2.6 mm | 0.0° | 45.1 mm | 0.39 |
-| Prato de sobremesa | wde_106 | rotateY37:top | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | rotateY37:top | left | tracked | top | support | 0.0 mm | 2.6 mm | 0.0° | 16.7 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +x | right | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 44.8 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x | right | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x | right | tracked | edge-1 | rim | 0.0 mm | 2.6 mm | 0.0° | 44.8 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +z | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +z | right | tracked | edge-2 | rim | 15.5 mm | 8.9 mm | 0.0° | 45.1 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -z | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -z | right | tracked | edge-3 | rim | 15.5 mm | 8.9 mm | 0.0° | 45.1 mm | 0.41 |
+| Prato de sobremesa | wde_106 | -y | left | tracked | bottom | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | rotateX90:+x | left | controller | side-0 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:+x | left | tracked | side-0 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:top | left | controller | side-6 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:top | left | tracked | side-6 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:+x | left | controller | side-1 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:+x | left | tracked | side-1 | rim | 8.1 mm | 1.7 mm | 0.0° | 201.3 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:top | left | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | rotateY37:top | left | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 20.5 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x | right | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x | right | tracked | edge-1 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +z | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +z | right | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.8 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -z | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -z | right | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.8 mm | 0.37 |
 | Caderno de capa dura | wde_131 | top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | top | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 30.6 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x+z | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +x+z | right | tracked | edge-2 | rim | 15.5 mm | 2.6 mm | 0.0° | 40.1 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x-z | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x-z | right | tracked | edge-3 | rim | 15.5 mm | 2.6 mm | 0.0° | 40.1 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +x-z | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +x-z | right | tracked | edge-3 | rim | 15.5 mm | 2.6 mm | 0.0° | 40.1 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x+z | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x+z | right | tracked | edge-2 | rim | 15.5 mm | 2.6 mm | 0.0° | 40.1 mm | 0.41 |
+| Caderno de capa dura | wde_131 | top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x+z | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x+z | right | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x-z | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x-z | right | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x-z | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x-z | right | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x+z | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x+z | right | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
 | Caderno de capa dura | wde_131 | +x+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x+y | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 24.2 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 24.6 mm | 0.43 |
 | Caderno de capa dura | wde_131 | -z+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -z+y | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 26.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -y | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -y | right | tracked | edge-2 | rim | 15.5 mm | 66.0 mm | 0.0° | 42.6 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateX90:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateX90:+x | right | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 44.8 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateX90:top | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateX90:top | right | tracked | edge-3 | rim | 15.5 mm | 7.0 mm | 0.0° | 46.7 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateY37:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateY37:+x | right | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 41.0 mm | 0.41 |
+| Caderno de capa dura | wde_131 | -z+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 25.8 mm | 0.43 |
+| Caderno de capa dura | wde_131 | -y | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -y | right | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 171.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:+x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:top | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:top | right | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:+x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 223.4 mm | 0.37 |
 | Caderno de capa dura | wde_131 | rotateY37:top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | rotateY37:top | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 30.6 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +x | left | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 44.8 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x | left | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x | left | tracked | edge-1 | rim | 0.0 mm | 2.6 mm | 0.0° | 44.8 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +z | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +z | left | tracked | edge-2 | rim | 15.5 mm | 8.9 mm | 0.0° | 45.1 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -z | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -z | left | tracked | edge-3 | rim | 15.5 mm | 8.9 mm | 0.0° | 45.1 mm | 0.41 |
+| Caderno de capa dura | wde_131 | rotateY37:top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x | left | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x | left | tracked | edge-1 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +z | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +z | left | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.8 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -z | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -z | left | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.8 mm | 0.37 |
 | Caderno de capa dura | wde_131 | top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | top | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 30.6 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x+z | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +x+z | left | tracked | edge-2 | rim | 15.5 mm | 2.6 mm | 0.0° | 40.1 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x-z | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x-z | left | tracked | edge-3 | rim | 15.5 mm | 2.6 mm | 0.0° | 40.1 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +x-z | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | +x-z | left | tracked | edge-3 | rim | 15.5 mm | 2.6 mm | 0.0° | 40.1 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x+z | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -x+z | left | tracked | edge-2 | rim | 15.5 mm | 2.6 mm | 0.0° | 40.1 mm | 0.41 |
+| Caderno de capa dura | wde_131 | top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x+z | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x+z | left | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x-z | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x-z | left | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x-z | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x-z | left | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x+z | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x+z | left | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
 | Caderno de capa dura | wde_131 | +x+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x+y | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 24.2 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 24.6 mm | 0.43 |
 | Caderno de capa dura | wde_131 | -z+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -z+y | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 26.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -y | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | -y | left | tracked | edge-2 | rim | 15.5 mm | 66.0 mm | 0.0° | 42.6 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateX90:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateX90:+x | left | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 44.8 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateX90:top | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateX90:top | left | tracked | edge-3 | rim | 15.5 mm | 7.0 mm | 0.0° | 46.7 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateY37:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Caderno de capa dura | wde_131 | rotateY37:+x | left | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 41.0 mm | 0.41 |
+| Caderno de capa dura | wde_131 | -z+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 25.8 mm | 0.43 |
+| Caderno de capa dura | wde_131 | -y | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -y | left | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 171.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:+x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:top | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:top | left | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:+x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 223.4 mm | 0.37 |
 | Caderno de capa dura | wde_131 | rotateY37:top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | rotateY37:top | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 30.6 mm | 0.43 |
+| Caderno de capa dura | wde_131 | rotateY37:top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.43 |
 | Teclado | wde_132 | +x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x | right | tracked | edge-0 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | +x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | -x | right | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x | right | tracked | edge-1 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | -x | right | tracked | edge-1 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | +z | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +z | right | tracked | edge-2 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | +z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | -z | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -z | right | tracked | edge-3 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | -z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | top | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 35.8 mm | 0.42 |
+| Teclado | wde_132 | top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 35.4 mm | 0.42 |
 | Teclado | wde_132 | +x+z | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x+z | right | tracked | edge-2 | rim | 0.0 mm | 5.8 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | +x+z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
 | Teclado | wde_132 | -x-z | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x-z | right | tracked | edge-3 | rim | 0.0 mm | 5.8 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | -x-z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
 | Teclado | wde_132 | +x-z | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x-z | right | tracked | edge-3 | rim | 0.0 mm | 5.8 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | +x-z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
 | Teclado | wde_132 | -x+z | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x+z | right | tracked | edge-2 | rim | 0.0 mm | 5.8 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | -x+z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
 | Teclado | wde_132 | +x+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | +x+y | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 30.9 mm | 0.42 |
+| Teclado | wde_132 | +x+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 31.2 mm | 0.42 |
 | Teclado | wde_132 | -z+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | -z+y | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 32.6 mm | 0.42 |
+| Teclado | wde_132 | -z+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 32.3 mm | 0.42 |
 | Teclado | wde_132 | -y | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -y | right | tracked | edge-2 | rim | 0.0 mm | 41.9 mm | 0.0° | 43.0 mm | 0.39 |
+| Teclado | wde_132 | -y | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 83.4 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | rotateX90:+x | right | tracked | edge-0 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | rotateX90:+x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:top | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | rotateX90:top | right | tracked | edge-3 | rim | 0.0 mm | 8.6 mm | 0.0° | 46.1 mm | 0.39 |
+| Teclado | wde_132 | rotateX90:top | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.9 mm | 0.39 |
 | Teclado | wde_132 | rotateY37:+x | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | rotateY37:+x | right | tracked | edge-2 | rim | 0.0 mm | 9.3 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | rotateY37:+x | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.0 mm | 0.39 |
 | Teclado | wde_132 | rotateY37:top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | rotateY37:top | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 35.8 mm | 0.42 |
+| Teclado | wde_132 | rotateY37:top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 35.4 mm | 0.42 |
 | Teclado | wde_132 | +x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x | left | tracked | edge-0 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | +x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | -x | left | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x | left | tracked | edge-1 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | -x | left | tracked | edge-1 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | +z | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +z | left | tracked | edge-2 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | +z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | -z | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -z | left | tracked | edge-3 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | -z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | top | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 35.8 mm | 0.42 |
+| Teclado | wde_132 | top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 35.4 mm | 0.42 |
 | Teclado | wde_132 | +x+z | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x+z | left | tracked | edge-2 | rim | 0.0 mm | 5.8 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | +x+z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
 | Teclado | wde_132 | -x-z | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x-z | left | tracked | edge-3 | rim | 0.0 mm | 5.8 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | -x-z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
 | Teclado | wde_132 | +x-z | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x-z | left | tracked | edge-3 | rim | 0.0 mm | 5.8 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | +x-z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
 | Teclado | wde_132 | -x+z | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x+z | left | tracked | edge-2 | rim | 0.0 mm | 5.8 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | -x+z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
 | Teclado | wde_132 | +x+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | +x+y | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 30.9 mm | 0.42 |
+| Teclado | wde_132 | +x+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 31.2 mm | 0.42 |
 | Teclado | wde_132 | -z+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | -z+y | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 32.6 mm | 0.42 |
+| Teclado | wde_132 | -z+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 32.3 mm | 0.42 |
 | Teclado | wde_132 | -y | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -y | left | tracked | edge-2 | rim | 0.0 mm | 41.9 mm | 0.0° | 43.0 mm | 0.39 |
+| Teclado | wde_132 | -y | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 83.4 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | rotateX90:+x | left | tracked | edge-0 | rim | 0.0 mm | 9.6 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | rotateX90:+x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:top | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | rotateX90:top | left | tracked | edge-3 | rim | 0.0 mm | 8.6 mm | 0.0° | 46.1 mm | 0.39 |
+| Teclado | wde_132 | rotateX90:top | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.9 mm | 0.39 |
 | Teclado | wde_132 | rotateY37:+x | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | rotateY37:+x | left | tracked | edge-2 | rim | 0.0 mm | 9.3 mm | 0.0° | 45.1 mm | 0.39 |
+| Teclado | wde_132 | rotateY37:+x | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.0 mm | 0.39 |
 | Teclado | wde_132 | rotateY37:top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | rotateY37:top | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 35.8 mm | 0.42 |
+| Teclado | wde_132 | rotateY37:top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 35.4 mm | 0.42 |
 | Chaves e chaveiro | wde_133 | +x | right | controller | side-0 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +x | right | tracked | side-0 | precision | 12.0 mm | 47.5 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +x | right | tracked | side-0 | precision | 12.0 mm | 1.7 mm | 0.0° | 92.4 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -x | right | controller | side-4 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -x | right | tracked | side-4 | precision | 12.0 mm | 47.5 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -x | right | tracked | side-4 | precision | 12.0 mm | 1.7 mm | 0.0° | 92.4 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | +z | right | controller | side-2 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +z | right | tracked | side-2 | precision | 5.5 mm | 35.3 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +z | right | tracked | side-2 | precision | 5.5 mm | 1.7 mm | 0.0° | 80.2 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -z | right | controller | side-6 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -z | right | tracked | side-6 | precision | 5.5 mm | 35.3 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -z | right | tracked | side-6 | precision | 5.5 mm | 1.7 mm | 0.0° | 80.2 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | top | right | controller | side-2 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | top | right | tracked | side-2 | precision | 5.5 mm | 32.1 mm | 0.0° | 45.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | top | right | tracked | side-2 | precision | 5.5 mm | 1.7 mm | 0.0° | 77.1 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | +x+z | right | controller | side-1 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +x+z | right | tracked | side-1 | precision | 5.5 mm | 45.8 mm | 0.0° | 46.0 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +x+z | right | tracked | side-1 | precision | 5.5 mm | 1.7 mm | 0.0° | 92.3 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -x-z | right | controller | side-5 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -x-z | right | tracked | side-5 | precision | 5.5 mm | 47.6 mm | 0.0° | 44.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -x-z | right | tracked | side-5 | precision | 5.5 mm | 1.7 mm | 0.0° | 91.1 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | +x-z | right | controller | side-7 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +x-z | right | tracked | side-7 | precision | 5.5 mm | 45.8 mm | 0.0° | 46.0 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +x-z | right | tracked | side-7 | precision | 5.5 mm | 1.7 mm | 0.0° | 92.3 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -x+z | right | controller | side-3 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -x+z | right | tracked | side-3 | precision | 5.5 mm | 47.6 mm | 0.0° | 44.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -x+z | right | tracked | side-3 | precision | 5.5 mm | 1.7 mm | 0.0° | 91.1 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | +x+y | right | controller | side-0 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +x+y | right | tracked | side-0 | precision | 12.0 mm | 37.9 mm | 0.0° | 43.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +x+y | right | tracked | side-0 | precision | 12.0 mm | 1.7 mm | 0.0° | 79.8 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -z+y | right | controller | side-6 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -z+y | right | tracked | side-6 | precision | 5.5 mm | 32.2 mm | 0.0° | 45.0 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -z+y | right | tracked | side-6 | precision | 5.5 mm | 1.7 mm | 0.0° | 77.0 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -y | right | controller | side-2 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -y | right | tracked | side-2 | precision | 5.5 mm | 32.3 mm | 0.0° | 45.0 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -y | right | tracked | side-2 | precision | 5.5 mm | 1.7 mm | 0.0° | 77.0 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | rotateX90:+x | right | controller | side-0 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | rotateX90:+x | right | tracked | side-0 | precision | 12.0 mm | 47.5 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | rotateX90:+x | right | tracked | side-0 | precision | 12.0 mm | 1.7 mm | 0.0° | 92.4 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | rotateX90:top | right | controller | side-6 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | rotateX90:top | right | tracked | side-6 | precision | 5.5 mm | 36.0 mm | 0.0° | 44.3 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | rotateX90:top | right | tracked | side-6 | precision | 5.5 mm | 1.7 mm | 0.0° | 79.8 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | rotateY37:+x | right | controller | side-0 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | rotateY37:+x | right | tracked | side-0 | precision | 12.0 mm | 48.9 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | rotateY37:+x | right | tracked | side-0 | precision | 12.0 mm | 1.7 mm | 0.0° | 93.8 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | rotateY37:top | right | controller | side-2 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | rotateY37:top | right | tracked | side-2 | precision | 5.5 mm | 32.1 mm | 0.0° | 45.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | rotateY37:top | right | tracked | side-2 | precision | 5.5 mm | 1.7 mm | 0.0° | 77.1 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | +x | left | controller | side-0 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +x | left | tracked | side-0 | precision | 12.0 mm | 47.5 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +x | left | tracked | side-0 | precision | 12.0 mm | 1.7 mm | 0.0° | 92.4 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -x | left | controller | side-4 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -x | left | tracked | side-4 | precision | 12.0 mm | 47.5 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -x | left | tracked | side-4 | precision | 12.0 mm | 1.7 mm | 0.0° | 92.4 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | +z | left | controller | side-2 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +z | left | tracked | side-2 | precision | 5.5 mm | 35.3 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +z | left | tracked | side-2 | precision | 5.5 mm | 1.7 mm | 0.0° | 80.2 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -z | left | controller | side-6 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -z | left | tracked | side-6 | precision | 5.5 mm | 35.3 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -z | left | tracked | side-6 | precision | 5.5 mm | 1.7 mm | 0.0° | 80.2 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | top | left | controller | side-2 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | top | left | tracked | side-2 | precision | 5.5 mm | 32.1 mm | 0.0° | 45.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | top | left | tracked | side-2 | precision | 5.5 mm | 1.7 mm | 0.0° | 77.1 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | +x+z | left | controller | side-1 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +x+z | left | tracked | side-1 | precision | 5.5 mm | 45.8 mm | 0.0° | 46.0 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +x+z | left | tracked | side-1 | precision | 5.5 mm | 1.7 mm | 0.0° | 92.3 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -x-z | left | controller | side-5 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -x-z | left | tracked | side-5 | precision | 5.5 mm | 47.6 mm | 0.0° | 44.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -x-z | left | tracked | side-5 | precision | 5.5 mm | 1.7 mm | 0.0° | 91.1 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | +x-z | left | controller | side-7 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +x-z | left | tracked | side-7 | precision | 5.5 mm | 45.8 mm | 0.0° | 46.0 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +x-z | left | tracked | side-7 | precision | 5.5 mm | 1.7 mm | 0.0° | 92.3 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -x+z | left | controller | side-3 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -x+z | left | tracked | side-3 | precision | 5.5 mm | 47.6 mm | 0.0° | 44.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -x+z | left | tracked | side-3 | precision | 5.5 mm | 1.7 mm | 0.0° | 91.1 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | +x+y | left | controller | side-0 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | +x+y | left | tracked | side-0 | precision | 12.0 mm | 37.9 mm | 0.0° | 43.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | +x+y | left | tracked | side-0 | precision | 12.0 mm | 1.7 mm | 0.0° | 79.8 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -z+y | left | controller | side-6 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -z+y | left | tracked | side-6 | precision | 5.5 mm | 32.2 mm | 0.0° | 45.0 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -z+y | left | tracked | side-6 | precision | 5.5 mm | 1.7 mm | 0.0° | 77.0 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | -y | left | controller | side-2 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | -y | left | tracked | side-2 | precision | 5.5 mm | 32.3 mm | 0.0° | 45.0 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | -y | left | tracked | side-2 | precision | 5.5 mm | 1.7 mm | 0.0° | 77.0 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | rotateX90:+x | left | controller | side-0 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | rotateX90:+x | left | tracked | side-0 | precision | 12.0 mm | 47.5 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | rotateX90:+x | left | tracked | side-0 | precision | 12.0 mm | 1.7 mm | 0.0° | 92.4 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | rotateX90:top | left | controller | side-6 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | rotateX90:top | left | tracked | side-6 | precision | 5.5 mm | 36.0 mm | 0.0° | 44.3 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | rotateX90:top | left | tracked | side-6 | precision | 5.5 mm | 1.7 mm | 0.0° | 79.8 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | rotateY37:+x | left | controller | side-0 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | rotateY37:+x | left | tracked | side-0 | precision | 12.0 mm | 48.9 mm | 0.0° | 45.1 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | rotateY37:+x | left | tracked | side-0 | precision | 12.0 mm | 1.7 mm | 0.0° | 93.8 mm | 0.36 |
 | Chaves e chaveiro | wde_133 | rotateY37:top | left | controller | side-2 | precision | 5.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |
-| Chaves e chaveiro | wde_133 | rotateY37:top | left | tracked | side-2 | precision | 5.5 mm | 32.1 mm | 0.0° | 45.2 mm | 0.36 |
+| Chaves e chaveiro | wde_133 | rotateY37:top | left | tracked | side-2 | precision | 5.5 mm | 1.7 mm | 0.0° | 77.1 mm | 0.36 |
 | Lápis com borracha | wde_134 | +x | right | controller | tip-end | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +x | right | tracked | tip-end | precision | 0.0 mm | 68.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | +x | right | tracked | tip-end | precision | 0.0 mm | 1.7 mm | 0.0° | 113.6 mm | 0.37 |
 | Lápis com borracha | wde_134 | -x | right | controller | eraser-end | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -x | right | tracked | eraser-end | precision | 0.0 mm | 68.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | -x | right | tracked | eraser-end | precision | 0.0 mm | 1.7 mm | 0.0° | 113.6 mm | 0.37 |
 | Lápis com borracha | wde_134 | +z | right | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +z | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | +z | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.7 mm | 0.37 |
 | Lápis com borracha | wde_134 | -z | right | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -z | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | -z | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.7 mm | 0.37 |
 | Lápis com borracha | wde_134 | top | right | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | top | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.5 mm | 0.37 |
+| Lápis com borracha | wde_134 | top | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 48.0 mm | 0.37 |
 | Lápis com borracha | wde_134 | +x+z | right | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +x+z | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | +x+z | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.3 mm | 0.37 |
 | Lápis com borracha | wde_134 | -x-z | right | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -x-z | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | -x-z | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.3 mm | 0.37 |
 | Lápis com borracha | wde_134 | +x-z | right | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +x-z | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | +x-z | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.3 mm | 0.37 |
 | Lápis com borracha | wde_134 | -x+z | right | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -x+z | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | -x+z | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.3 mm | 0.37 |
 | Lápis com borracha | wde_134 | +x+y | right | controller | tip-end | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +x+y | right | tracked | tip-end | precision | 0.0 mm | 59.9 mm | 0.0° | 43.3 mm | 0.37 |
+| Lápis com borracha | wde_134 | +x+y | right | tracked | tip-end | precision | 0.0 mm | 1.7 mm | 0.0° | 102.0 mm | 0.37 |
 | Lápis com borracha | wde_134 | -z+y | right | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -z+y | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.3 mm | 0.0° | 45.3 mm | 0.37 |
+| Lápis com borracha | wde_134 | -z+y | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.4 mm | 0.37 |
 | Lápis com borracha | wde_134 | -y | right | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -y | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 4.0 mm | 0.0° | 44.6 mm | 0.37 |
+| Lápis com borracha | wde_134 | -y | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.4 mm | 0.37 |
 | Lápis com borracha | wde_134 | rotateX90:+x | right | controller | tip-end | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | rotateX90:+x | right | tracked | tip-end | precision | 0.0 mm | 68.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | rotateX90:+x | right | tracked | tip-end | precision | 0.0 mm | 1.7 mm | 0.0° | 113.6 mm | 0.37 |
 | Lápis com borracha | wde_134 | rotateX90:top | right | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | rotateX90:top | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.5 mm | 0.37 |
+| Lápis com borracha | wde_134 | rotateX90:top | right | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 48.0 mm | 0.37 |
 | Lápis com borracha | wde_134 | rotateY37:+x | right | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | rotateY37:+x | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.3 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | rotateY37:+x | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.2 mm | 0.37 |
 | Lápis com borracha | wde_134 | rotateY37:top | right | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | rotateY37:top | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.5 mm | 0.37 |
+| Lápis com borracha | wde_134 | rotateY37:top | right | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 48.0 mm | 0.37 |
 | Lápis com borracha | wde_134 | +x | left | controller | tip-end | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +x | left | tracked | tip-end | precision | 0.0 mm | 68.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | +x | left | tracked | tip-end | precision | 0.0 mm | 1.7 mm | 0.0° | 113.6 mm | 0.37 |
 | Lápis com borracha | wde_134 | -x | left | controller | eraser-end | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -x | left | tracked | eraser-end | precision | 0.0 mm | 68.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | -x | left | tracked | eraser-end | precision | 0.0 mm | 1.7 mm | 0.0° | 113.6 mm | 0.37 |
 | Lápis com borracha | wde_134 | +z | left | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +z | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | +z | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.7 mm | 0.37 |
 | Lápis com borracha | wde_134 | -z | left | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -z | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | -z | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.7 mm | 0.37 |
 | Lápis com borracha | wde_134 | top | left | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | top | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.5 mm | 0.37 |
+| Lápis com borracha | wde_134 | top | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 48.0 mm | 0.37 |
 | Lápis com borracha | wde_134 | +x+z | left | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +x+z | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | +x+z | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.3 mm | 0.37 |
 | Lápis com borracha | wde_134 | -x-z | left | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -x-z | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | -x-z | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.3 mm | 0.37 |
 | Lápis com borracha | wde_134 | +x-z | left | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +x-z | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | +x-z | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.3 mm | 0.37 |
 | Lápis com borracha | wde_134 | -x+z | left | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -x+z | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | -x+z | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.3 mm | 0.37 |
 | Lápis com borracha | wde_134 | +x+y | left | controller | tip-end | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | +x+y | left | tracked | tip-end | precision | 0.0 mm | 59.9 mm | 0.0° | 43.3 mm | 0.37 |
+| Lápis com borracha | wde_134 | +x+y | left | tracked | tip-end | precision | 0.0 mm | 1.7 mm | 0.0° | 102.0 mm | 0.37 |
 | Lápis com borracha | wde_134 | -z+y | left | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -z+y | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.3 mm | 0.0° | 45.3 mm | 0.37 |
+| Lápis com borracha | wde_134 | -z+y | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.4 mm | 0.37 |
 | Lápis com borracha | wde_134 | -y | left | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | -y | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 4.0 mm | 0.0° | 44.6 mm | 0.37 |
+| Lápis com borracha | wde_134 | -y | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.4 mm | 0.37 |
 | Lápis com borracha | wde_134 | rotateX90:+x | left | controller | tip-end | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | rotateX90:+x | left | tracked | tip-end | precision | 0.0 mm | 68.7 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | rotateX90:+x | left | tracked | tip-end | precision | 0.0 mm | 1.7 mm | 0.0° | 113.6 mm | 0.37 |
 | Lápis com borracha | wde_134 | rotateX90:top | left | controller | shaft-0.000--1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | rotateX90:top | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.5 mm | 0.37 |
+| Lápis com borracha | wde_134 | rotateX90:top | left | tracked | shaft-0.000--1 | precision | 0.0 mm | 1.7 mm | 0.0° | 48.0 mm | 0.37 |
 | Lápis com borracha | wde_134 | rotateY37:+x | left | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | rotateY37:+x | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.3 mm | 0.0° | 45.1 mm | 0.37 |
+| Lápis com borracha | wde_134 | rotateY37:+x | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 47.2 mm | 0.37 |
 | Lápis com borracha | wde_134 | rotateY37:top | left | controller | shaft-0.000-1 | precision | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Lápis com borracha | wde_134 | rotateY37:top | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 3.4 mm | 0.0° | 45.5 mm | 0.37 |
+| Lápis com borracha | wde_134 | rotateY37:top | left | tracked | shaft-0.000-1 | precision | 0.0 mm | 1.7 mm | 0.0° | 48.0 mm | 0.37 |
 | Maconha | wde_135 | +x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | +x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | -x | right | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -x | right | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | -x | right | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | +z | right | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +z | right | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | +z | right | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | -z | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -z | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | -z | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 26.1 mm | 0.33 |
+| Maconha | wde_135 | top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.9 mm | 0.33 |
 | Maconha | wde_135 | +x+z | right | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +x+z | right | tracked | side-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.33 |
+| Maconha | wde_135 | +x+z | right | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 35.7 mm | 0.33 |
 | Maconha | wde_135 | -x-z | right | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -x-z | right | tracked | side-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 38.8 mm | 0.33 |
+| Maconha | wde_135 | -x-z | right | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 38.2 mm | 0.33 |
 | Maconha | wde_135 | +x-z | right | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +x-z | right | tracked | side-7 | wrap | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.33 |
+| Maconha | wde_135 | +x-z | right | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 35.7 mm | 0.33 |
 | Maconha | wde_135 | -x+z | right | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -x+z | right | tracked | side-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.33 |
+| Maconha | wde_135 | -x+z | right | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 35.7 mm | 0.33 |
 | Maconha | wde_135 | +x+y | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +x+y | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.4 mm | 0.33 |
+| Maconha | wde_135 | +x+y | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.1 mm | 0.33 |
 | Maconha | wde_135 | -z+y | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -z+y | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.33 |
+| Maconha | wde_135 | -z+y | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.3 mm | 0.33 |
 | Maconha | wde_135 | -y | right | controller | bottom | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -y | right | tracked | bottom | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.33 |
+| Maconha | wde_135 | -y | right | tracked | bottom | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.33 |
 | Maconha | wde_135 | rotateX90:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | rotateX90:top | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 26.1 mm | 0.33 |
+| Maconha | wde_135 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.9 mm | 0.33 |
 | Maconha | wde_135 | rotateY37:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | rotateY37:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.33 |
+| Maconha | wde_135 | rotateY37:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.33 |
 | Maconha | wde_135 | rotateY37:top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 26.1 mm | 0.33 |
+| Maconha | wde_135 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.9 mm | 0.33 |
 | Maconha | wde_135 | +x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | +x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | -x | left | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -x | left | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | -x | left | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | +z | left | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +z | left | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | +z | left | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | -z | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -z | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | -z | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 26.1 mm | 0.33 |
+| Maconha | wde_135 | top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.9 mm | 0.33 |
 | Maconha | wde_135 | +x+z | left | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +x+z | left | tracked | side-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.33 |
+| Maconha | wde_135 | +x+z | left | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 35.7 mm | 0.33 |
 | Maconha | wde_135 | -x-z | left | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -x-z | left | tracked | side-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 38.8 mm | 0.33 |
+| Maconha | wde_135 | -x-z | left | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 38.2 mm | 0.33 |
 | Maconha | wde_135 | +x-z | left | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +x-z | left | tracked | side-7 | wrap | 0.0 mm | 2.6 mm | 0.0° | 38.8 mm | 0.33 |
+| Maconha | wde_135 | +x-z | left | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 38.2 mm | 0.33 |
 | Maconha | wde_135 | -x+z | left | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -x+z | left | tracked | side-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 38.8 mm | 0.33 |
+| Maconha | wde_135 | -x+z | left | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 38.2 mm | 0.33 |
 | Maconha | wde_135 | +x+y | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | +x+y | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.4 mm | 0.33 |
+| Maconha | wde_135 | +x+y | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.1 mm | 0.33 |
 | Maconha | wde_135 | -z+y | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -z+y | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.33 |
+| Maconha | wde_135 | -z+y | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.3 mm | 0.33 |
 | Maconha | wde_135 | -y | left | controller | bottom | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | -y | left | tracked | bottom | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.33 |
+| Maconha | wde_135 | -y | left | tracked | bottom | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.33 |
 | Maconha | wde_135 | rotateX90:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.33 |
+| Maconha | wde_135 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.6 mm | 0.33 |
 | Maconha | wde_135 | rotateX90:top | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 26.1 mm | 0.33 |
+| Maconha | wde_135 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.9 mm | 0.33 |
 | Maconha | wde_135 | rotateY37:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | rotateY37:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.33 |
+| Maconha | wde_135 | rotateY37:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.33 |
 | Maconha | wde_135 | rotateY37:top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.33 |
-| Maconha | wde_135 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 26.1 mm | 0.33 |
+| Maconha | wde_135 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.9 mm | 0.33 |
 | LSD | wde_136 | +x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | +x | right | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | +x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | -x | right | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | -x | right | tracked | edge-1 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | -x | right | tracked | edge-1 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | +z | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | +z | right | tracked | edge-2 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | +z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | -z | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | -z | right | tracked | edge-3 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | -z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | top | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 29.4 mm | 0.41 |
+| LSD | wde_136 | top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 29.0 mm | 0.41 |
 | LSD | wde_136 | +x+z | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | +x+z | right | tracked | edge-2 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.39 |
+| LSD | wde_136 | +x+z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.1 mm | 0.39 |
 | LSD | wde_136 | -x-z | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | -x-z | right | tracked | edge-3 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.39 |
+| LSD | wde_136 | -x-z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.1 mm | 0.39 |
 | LSD | wde_136 | +x-z | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | +x-z | right | tracked | edge-3 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.39 |
+| LSD | wde_136 | +x-z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.1 mm | 0.39 |
 | LSD | wde_136 | -x+z | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | -x+z | right | tracked | edge-2 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.39 |
+| LSD | wde_136 | -x+z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.1 mm | 0.39 |
 | LSD | wde_136 | +x+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | +x+y | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 26.1 mm | 0.41 |
+| LSD | wde_136 | +x+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 26.3 mm | 0.41 |
 | LSD | wde_136 | -z+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | -z+y | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 27.8 mm | 0.41 |
+| LSD | wde_136 | -z+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 27.5 mm | 0.41 |
 | LSD | wde_136 | -y | right | controller | bottom | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | -y | right | tracked | bottom | rim | 0.0 mm | 2.6 mm | 0.0° | 27.1 mm | 0.41 |
+| LSD | wde_136 | -y | right | tracked | bottom | rim | 0.0 mm | 1.7 mm | 0.0° | 27.4 mm | 0.41 |
 | LSD | wde_136 | rotateX90:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | rotateX90:+x | right | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | rotateX90:+x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | rotateX90:top | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | rotateX90:top | right | tracked | edge-3 | rim | 0.0 mm | 2.6 mm | 0.0° | 39.2 mm | 0.39 |
+| LSD | wde_136 | rotateX90:top | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.8 mm | 0.39 |
 | LSD | wde_136 | rotateY37:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | rotateY37:+x | right | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.6 mm | 0.39 |
+| LSD | wde_136 | rotateY37:+x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.5 mm | 0.39 |
 | LSD | wde_136 | rotateY37:top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | rotateY37:top | right | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 29.4 mm | 0.41 |
+| LSD | wde_136 | rotateY37:top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 29.0 mm | 0.41 |
 | LSD | wde_136 | +x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | +x | left | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | +x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | -x | left | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | -x | left | tracked | edge-1 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | -x | left | tracked | edge-1 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | +z | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | +z | left | tracked | edge-2 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | +z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | -z | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | -z | left | tracked | edge-3 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | -z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | top | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 29.4 mm | 0.41 |
+| LSD | wde_136 | top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 29.0 mm | 0.41 |
 | LSD | wde_136 | +x+z | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | +x+z | left | tracked | edge-2 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.39 |
+| LSD | wde_136 | +x+z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.1 mm | 0.39 |
 | LSD | wde_136 | -x-z | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | -x-z | left | tracked | edge-3 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.39 |
+| LSD | wde_136 | -x-z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.1 mm | 0.39 |
 | LSD | wde_136 | +x-z | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | +x-z | left | tracked | edge-3 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.39 |
+| LSD | wde_136 | +x-z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.1 mm | 0.39 |
 | LSD | wde_136 | -x+z | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | -x+z | left | tracked | edge-2 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.1 mm | 0.39 |
+| LSD | wde_136 | -x+z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.1 mm | 0.39 |
 | LSD | wde_136 | +x+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | +x+y | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 26.1 mm | 0.41 |
+| LSD | wde_136 | +x+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 26.3 mm | 0.41 |
 | LSD | wde_136 | -z+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | -z+y | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 27.8 mm | 0.41 |
+| LSD | wde_136 | -z+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 27.5 mm | 0.41 |
 | LSD | wde_136 | -y | left | controller | bottom | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | -y | left | tracked | bottom | rim | 0.0 mm | 2.6 mm | 0.0° | 27.1 mm | 0.41 |
+| LSD | wde_136 | -y | left | tracked | bottom | rim | 0.0 mm | 1.7 mm | 0.0° | 27.4 mm | 0.41 |
 | LSD | wde_136 | rotateX90:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | rotateX90:+x | left | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.39 |
+| LSD | wde_136 | rotateX90:+x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.1 mm | 0.39 |
 | LSD | wde_136 | rotateX90:top | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | rotateX90:top | left | tracked | edge-3 | rim | 0.0 mm | 2.6 mm | 0.0° | 39.2 mm | 0.39 |
+| LSD | wde_136 | rotateX90:top | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 38.8 mm | 0.39 |
 | LSD | wde_136 | rotateY37:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| LSD | wde_136 | rotateY37:+x | left | tracked | edge-0 | rim | 0.0 mm | 2.6 mm | 0.0° | 35.6 mm | 0.39 |
+| LSD | wde_136 | rotateY37:+x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 35.5 mm | 0.39 |
 | LSD | wde_136 | rotateY37:top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| LSD | wde_136 | rotateY37:top | left | tracked | top | rim | 0.0 mm | 2.6 mm | 0.0° | 29.4 mm | 0.41 |
+| LSD | wde_136 | rotateY37:top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 29.0 mm | 0.41 |
 | Álcool | wde_137 | +x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | +x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | -x | right | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -x | right | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | -x | right | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | +z | right | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +z | right | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | +z | right | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | -z | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -z | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | -z | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.8 mm | 0.34 |
+| Álcool | wde_137 | top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.5 mm | 0.34 |
 | Álcool | wde_137 | +x+z | right | controller | side-1 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +x+z | right | tracked | side-1 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.3 mm | 0.34 |
+| Álcool | wde_137 | +x+z | right | tracked | side-1 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.2 mm | 0.34 |
 | Álcool | wde_137 | -x-z | right | controller | side-5 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -x-z | right | tracked | side-5 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.3 mm | 0.34 |
+| Álcool | wde_137 | -x-z | right | tracked | side-5 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.2 mm | 0.34 |
 | Álcool | wde_137 | +x-z | right | controller | side-7 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +x-z | right | tracked | side-7 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.3 mm | 0.34 |
+| Álcool | wde_137 | +x-z | right | tracked | side-7 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.2 mm | 0.34 |
 | Álcool | wde_137 | -x+z | right | controller | side-3 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -x+z | right | tracked | side-3 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.3 mm | 0.34 |
+| Álcool | wde_137 | -x+z | right | tracked | side-3 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.2 mm | 0.34 |
 | Álcool | wde_137 | +x+y | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +x+y | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 28.2 mm | 0.34 |
+| Álcool | wde_137 | +x+y | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 28.9 mm | 0.34 |
 | Álcool | wde_137 | -z+y | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -z+y | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 30.1 mm | 0.34 |
+| Álcool | wde_137 | -z+y | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.34 |
 | Álcool | wde_137 | -y | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -y | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 32.0 mm | 0.34 |
+| Álcool | wde_137 | -y | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.7 mm | 0.34 |
 | Álcool | wde_137 | rotateX90:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | rotateX90:top | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.8 mm | 0.34 |
+| Álcool | wde_137 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.5 mm | 0.34 |
 | Álcool | wde_137 | rotateY37:+x | right | controller | side-1 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | rotateY37:+x | right | tracked | side-1 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.1 mm | 0.34 |
+| Álcool | wde_137 | rotateY37:+x | right | tracked | side-1 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.1 mm | 0.34 |
 | Álcool | wde_137 | rotateY37:top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.8 mm | 0.34 |
+| Álcool | wde_137 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.5 mm | 0.34 |
 | Álcool | wde_137 | +x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | +x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | -x | left | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -x | left | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | -x | left | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | +z | left | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +z | left | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | +z | left | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | -z | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -z | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | -z | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.8 mm | 0.34 |
+| Álcool | wde_137 | top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.5 mm | 0.34 |
 | Álcool | wde_137 | +x+z | left | controller | side-1 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +x+z | left | tracked | side-1 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.3 mm | 0.34 |
+| Álcool | wde_137 | +x+z | left | tracked | side-1 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.2 mm | 0.34 |
 | Álcool | wde_137 | -x-z | left | controller | side-5 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -x-z | left | tracked | side-5 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.3 mm | 0.34 |
+| Álcool | wde_137 | -x-z | left | tracked | side-5 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.2 mm | 0.34 |
 | Álcool | wde_137 | +x-z | left | controller | side-7 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +x-z | left | tracked | side-7 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.3 mm | 0.34 |
+| Álcool | wde_137 | +x-z | left | tracked | side-7 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.2 mm | 0.34 |
 | Álcool | wde_137 | -x+z | left | controller | side-3 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -x+z | left | tracked | side-3 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.3 mm | 0.34 |
+| Álcool | wde_137 | -x+z | left | tracked | side-3 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.2 mm | 0.34 |
 | Álcool | wde_137 | +x+y | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | +x+y | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 28.2 mm | 0.34 |
+| Álcool | wde_137 | +x+y | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 28.9 mm | 0.34 |
 | Álcool | wde_137 | -z+y | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -z+y | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 30.1 mm | 0.34 |
+| Álcool | wde_137 | -z+y | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.34 |
 | Álcool | wde_137 | -y | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | -y | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 32.0 mm | 0.34 |
+| Álcool | wde_137 | -y | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.7 mm | 0.34 |
 | Álcool | wde_137 | rotateX90:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.2 mm | 0.34 |
+| Álcool | wde_137 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.1 mm | 0.34 |
 | Álcool | wde_137 | rotateX90:top | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.8 mm | 0.34 |
+| Álcool | wde_137 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.5 mm | 0.34 |
 | Álcool | wde_137 | rotateY37:+x | left | controller | side-1 | wrap | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | rotateY37:+x | left | tracked | side-1 | wrap | 8.1 mm | 2.6 mm | 0.0° | 30.1 mm | 0.34 |
+| Álcool | wde_137 | rotateY37:+x | left | tracked | side-1 | wrap | 8.1 mm | 1.7 mm | 0.0° | 30.1 mm | 0.34 |
 | Álcool | wde_137 | rotateY37:top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.34 |
-| Álcool | wde_137 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 31.8 mm | 0.34 |
+| Álcool | wde_137 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 31.5 mm | 0.34 |
 | DMT | wde_138 | +x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | +x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | -x | right | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -x | right | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | -x | right | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | +z | right | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +z | right | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | +z | right | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | -z | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -z | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | -z | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 21.4 mm | 0.35 |
+| DMT | wde_138 | top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 21.1 mm | 0.35 |
 | DMT | wde_138 | +x+z | right | controller | side-1 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +x+z | right | tracked | side-1 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.3 mm | 0.35 |
+| DMT | wde_138 | +x+z | right | tracked | side-1 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.2 mm | 0.35 |
 | DMT | wde_138 | -x-z | right | controller | side-5 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -x-z | right | tracked | side-5 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.3 mm | 0.35 |
+| DMT | wde_138 | -x-z | right | tracked | side-5 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.2 mm | 0.35 |
 | DMT | wde_138 | +x-z | right | controller | side-7 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +x-z | right | tracked | side-7 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.3 mm | 0.35 |
+| DMT | wde_138 | +x-z | right | tracked | side-7 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.2 mm | 0.35 |
 | DMT | wde_138 | -x+z | right | controller | side-3 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -x+z | right | tracked | side-3 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.3 mm | 0.35 |
+| DMT | wde_138 | -x+z | right | tracked | side-3 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.2 mm | 0.35 |
 | DMT | wde_138 | +x+y | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +x+y | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 18.2 mm | 0.35 |
+| DMT | wde_138 | +x+y | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 18.8 mm | 0.35 |
 | DMT | wde_138 | -z+y | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -z+y | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.1 mm | 0.35 |
+| DMT | wde_138 | -z+y | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.1 mm | 0.35 |
 | DMT | wde_138 | -y | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -y | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 22.6 mm | 0.35 |
+| DMT | wde_138 | -y | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 22.2 mm | 0.35 |
 | DMT | wde_138 | rotateX90:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | rotateX90:top | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 21.4 mm | 0.35 |
+| DMT | wde_138 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 21.1 mm | 0.35 |
 | DMT | wde_138 | rotateY37:+x | right | controller | side-1 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | rotateY37:+x | right | tracked | side-1 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.2 mm | 0.35 |
+| DMT | wde_138 | rotateY37:+x | right | tracked | side-1 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.1 mm | 0.35 |
 | DMT | wde_138 | rotateY37:top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 21.4 mm | 0.35 |
+| DMT | wde_138 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 21.1 mm | 0.35 |
 | DMT | wde_138 | +x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | +x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | -x | left | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -x | left | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | -x | left | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | +z | left | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +z | left | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | +z | left | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | -z | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -z | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | -z | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 21.4 mm | 0.35 |
+| DMT | wde_138 | top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 21.1 mm | 0.35 |
 | DMT | wde_138 | +x+z | left | controller | side-1 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +x+z | left | tracked | side-1 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.3 mm | 0.35 |
+| DMT | wde_138 | +x+z | left | tracked | side-1 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.2 mm | 0.35 |
 | DMT | wde_138 | -x-z | left | controller | side-5 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -x-z | left | tracked | side-5 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.3 mm | 0.35 |
+| DMT | wde_138 | -x-z | left | tracked | side-5 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.2 mm | 0.35 |
 | DMT | wde_138 | +x-z | left | controller | side-7 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +x-z | left | tracked | side-7 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.3 mm | 0.35 |
+| DMT | wde_138 | +x-z | left | tracked | side-7 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.2 mm | 0.35 |
 | DMT | wde_138 | -x+z | left | controller | side-3 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -x+z | left | tracked | side-3 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.3 mm | 0.35 |
+| DMT | wde_138 | -x+z | left | tracked | side-3 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.2 mm | 0.35 |
 | DMT | wde_138 | +x+y | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | +x+y | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 18.2 mm | 0.35 |
+| DMT | wde_138 | +x+y | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 18.8 mm | 0.35 |
 | DMT | wde_138 | -z+y | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -z+y | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.1 mm | 0.35 |
+| DMT | wde_138 | -z+y | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.1 mm | 0.35 |
 | DMT | wde_138 | -y | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | -y | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 22.6 mm | 0.35 |
+| DMT | wde_138 | -y | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 22.2 mm | 0.35 |
 | DMT | wde_138 | rotateX90:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 20.8 mm | 0.35 |
+| DMT | wde_138 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 20.7 mm | 0.35 |
 | DMT | wde_138 | rotateX90:top | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 21.4 mm | 0.35 |
+| DMT | wde_138 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 21.1 mm | 0.35 |
 | DMT | wde_138 | rotateY37:+x | left | controller | side-1 | wrap | 5.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | rotateY37:+x | left | tracked | side-1 | wrap | 5.1 mm | 2.6 mm | 0.0° | 20.2 mm | 0.35 |
+| DMT | wde_138 | rotateY37:+x | left | tracked | side-1 | wrap | 5.1 mm | 1.7 mm | 0.0° | 20.1 mm | 0.35 |
 | DMT | wde_138 | rotateY37:top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
-| DMT | wde_138 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 21.4 mm | 0.35 |
+| DMT | wde_138 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 21.1 mm | 0.35 |
 | Sapo de mola | wde_150 | +x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | +x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | -x | right | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -x | right | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | -x | right | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | +z | right | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +z | right | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | +z | right | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | -z | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -z | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | -z | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.7 mm | 0.37 |
+| Sapo de mola | wde_150 | top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.3 mm | 0.37 |
 | Sapo de mola | wde_150 | +x+z | right | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +x+z | right | tracked | side-1 | wrap | 0.0 mm | 9.3 mm | 0.0° | 47.4 mm | 0.37 |
+| Sapo de mola | wde_150 | +x+z | right | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 58.2 mm | 0.37 |
 | Sapo de mola | wde_150 | -x-z | right | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -x-z | right | tracked | side-5 | wrap | 0.0 mm | 14.0 mm | 0.0° | 42.6 mm | 0.37 |
+| Sapo de mola | wde_150 | -x-z | right | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 55.0 mm | 0.37 |
 | Sapo de mola | wde_150 | +x-z | right | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +x-z | right | tracked | side-7 | wrap | 0.0 mm | 9.3 mm | 0.0° | 47.4 mm | 0.37 |
+| Sapo de mola | wde_150 | +x-z | right | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 58.2 mm | 0.37 |
 | Sapo de mola | wde_150 | -x+z | right | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -x+z | right | tracked | side-3 | wrap | 0.0 mm | 33.4 mm | 0.0° | 46.7 mm | 0.37 |
+| Sapo de mola | wde_150 | -x+z | right | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 81.1 mm | 0.37 |
 | Sapo de mola | wde_150 | +x+y | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +x+y | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.37 |
+| Sapo de mola | wde_150 | +x+y | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 38.8 mm | 0.37 |
 | Sapo de mola | wde_150 | -z+y | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -z+y | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 40.1 mm | 0.37 |
+| Sapo de mola | wde_150 | -z+y | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 40.1 mm | 0.37 |
 | Sapo de mola | wde_150 | -y | right | controller | bottom | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -y | right | tracked | bottom | wrap | 0.0 mm | 2.6 mm | 0.0° | 41.9 mm | 0.37 |
+| Sapo de mola | wde_150 | -y | right | tracked | bottom | wrap | 0.0 mm | 1.7 mm | 0.0° | 42.2 mm | 0.37 |
 | Sapo de mola | wde_150 | rotateX90:+x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | rotateX90:+x | right | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | rotateX90:top | right | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 26.6 mm | 0.37 |
+| Sapo de mola | wde_150 | rotateX90:top | right | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 26.1 mm | 0.37 |
 | Sapo de mola | wde_150 | rotateY37:+x | right | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | rotateY37:+x | right | tracked | side-1 | wrap | 0.0 mm | 13.6 mm | 0.0° | 42.6 mm | 0.37 |
+| Sapo de mola | wde_150 | rotateY37:+x | right | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 54.6 mm | 0.37 |
 | Sapo de mola | wde_150 | rotateY37:top | right | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.7 mm | 0.37 |
+| Sapo de mola | wde_150 | rotateY37:top | right | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.3 mm | 0.37 |
 | Sapo de mola | wde_150 | +x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | +x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | -x | left | controller | side-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -x | left | tracked | side-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | -x | left | tracked | side-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | +z | left | controller | side-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +z | left | tracked | side-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | +z | left | tracked | side-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | -z | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -z | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | -z | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.7 mm | 0.37 |
+| Sapo de mola | wde_150 | top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.3 mm | 0.37 |
 | Sapo de mola | wde_150 | +x+z | left | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +x+z | left | tracked | side-1 | wrap | 0.0 mm | 9.3 mm | 0.0° | 47.4 mm | 0.37 |
+| Sapo de mola | wde_150 | +x+z | left | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 58.2 mm | 0.37 |
 | Sapo de mola | wde_150 | -x-z | left | controller | side-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -x-z | left | tracked | side-5 | wrap | 0.0 mm | 14.0 mm | 0.0° | 42.6 mm | 0.37 |
+| Sapo de mola | wde_150 | -x-z | left | tracked | side-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 55.0 mm | 0.37 |
 | Sapo de mola | wde_150 | +x-z | left | controller | side-7 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +x-z | left | tracked | side-7 | wrap | 0.0 mm | 36.7 mm | 0.0° | 43.4 mm | 0.37 |
+| Sapo de mola | wde_150 | +x-z | left | tracked | side-7 | wrap | 0.0 mm | 1.7 mm | 0.0° | 78.9 mm | 0.37 |
 | Sapo de mola | wde_150 | -x+z | left | controller | side-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -x+z | left | tracked | side-3 | wrap | 0.0 mm | 14.0 mm | 0.0° | 42.6 mm | 0.37 |
+| Sapo de mola | wde_150 | -x+z | left | tracked | side-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 55.0 mm | 0.37 |
 | Sapo de mola | wde_150 | +x+y | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | +x+y | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 38.2 mm | 0.37 |
+| Sapo de mola | wde_150 | +x+y | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 38.8 mm | 0.37 |
 | Sapo de mola | wde_150 | -z+y | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -z+y | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 40.1 mm | 0.37 |
+| Sapo de mola | wde_150 | -z+y | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 40.1 mm | 0.37 |
 | Sapo de mola | wde_150 | -y | left | controller | bottom | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | -y | left | tracked | bottom | wrap | 0.0 mm | 2.6 mm | 0.0° | 41.9 mm | 0.37 |
+| Sapo de mola | wde_150 | -y | left | tracked | bottom | wrap | 0.0 mm | 1.7 mm | 0.0° | 42.2 mm | 0.37 |
 | Sapo de mola | wde_150 | rotateX90:+x | left | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.1 mm | 0.37 |
+| Sapo de mola | wde_150 | rotateX90:+x | left | tracked | side-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.1 mm | 0.37 |
 | Sapo de mola | wde_150 | rotateX90:top | left | controller | side-6 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 2.6 mm | 0.0° | 26.6 mm | 0.37 |
+| Sapo de mola | wde_150 | rotateX90:top | left | tracked | side-6 | wrap | 0.0 mm | 1.7 mm | 0.0° | 26.1 mm | 0.37 |
 | Sapo de mola | wde_150 | rotateY37:+x | left | controller | side-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | rotateY37:+x | left | tracked | side-1 | wrap | 0.0 mm | 13.6 mm | 0.0° | 42.6 mm | 0.37 |
+| Sapo de mola | wde_150 | rotateY37:+x | left | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 54.6 mm | 0.37 |
 | Sapo de mola | wde_150 | rotateY37:top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Sapo de mola | wde_150 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 2.6 mm | 0.0° | 43.7 mm | 0.37 |
+| Sapo de mola | wde_150 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 43.3 mm | 0.37 |
 | Bolinha de borracha | wde_57 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_57 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_57 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_57 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_57 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_57 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_57 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_57 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_57 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_57 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_57 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_57 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_57 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_57 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_57 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_57 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_57 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_57 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_57 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_57 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_58 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_58 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_58 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_58 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_58 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_58 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_58 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_58 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_58 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_58 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_58 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_58 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_58 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_58 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_58 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_58 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_59 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_59 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_59 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_59 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_59 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_59 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_59 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_59 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_59 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_59 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_59 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_59 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_59 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_59 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_59 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_59 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_60 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_60 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_60 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_60 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_60 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_60 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_60 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_60 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_60 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_60 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_60 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_60 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_60 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_60 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_60 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_60 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_61 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_61 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_61 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_61 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_61 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_61 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_61 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_61 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_61 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_61 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_61 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_61 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_61 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_61 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_61 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_61 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_62 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_62 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_62 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_62 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_62 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_62 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_62 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_62 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_62 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_62 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_62 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_62 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_62 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_62 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_62 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_62 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_63 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_63 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_63 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_63 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_63 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_63 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_63 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_63 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_63 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_63 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_63 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_63 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_63 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_63 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_63 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_63 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_64 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_64 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_64 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_64 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_64 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_64 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_64 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_64 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_64 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_64 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_64 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_64 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_64 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_64 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_64 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_64 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_65 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_65 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_65 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_65 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_65 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_65 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_65 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_65 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_65 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_65 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_65 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_65 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_65 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_65 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_65 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_65 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_66 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_66 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_66 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_66 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_66 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_66 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_66 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_66 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_66 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_66 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_66 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_66 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_66 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_66 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_66 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_66 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_67 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_67 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_67 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_67 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_67 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_67 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_67 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_67 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_67 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_67 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_67 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_67 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_67 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_67 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_67 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_67 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_68 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_68 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_68 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_68 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_68 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_68 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_68 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_68 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_68 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_68 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_68 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_68 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_68 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_68 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_68 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_68 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_69 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_69 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_69 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_69 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_69 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_69 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_69 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_69 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_69 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_69 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_69 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_69 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_69 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_69 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_69 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_69 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_70 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_70 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_70 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_70 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_70 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_70 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_70 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_70 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_70 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_70 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_70 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_70 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_70 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_70 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_70 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_70 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_71 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_71 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_71 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_71 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_71 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_71 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_71 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_71 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_71 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_71 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_71 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_71 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_71 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_71 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_71 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_71 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_72 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_72 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_72 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_72 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_72 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_72 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_72 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_72 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_72 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_72 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_72 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_72 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_72 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_72 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_72 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_72 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_73 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_73 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_73 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_73 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_73 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_73 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_73 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_73 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_73 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_73 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_73 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_73 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_73 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_73 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_73 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_73 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_74 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_74 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_74 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_74 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_74 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_74 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_74 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_74 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_74 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_74 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_74 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_74 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_74 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_74 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_74 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_74 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_75 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_75 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_75 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_75 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_75 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_75 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_75 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_75 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_75 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_75 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_75 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_75 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_75 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_75 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_75 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_75 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -x | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -x | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +z | right | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +z | right | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -z | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -z | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_76 | top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +x+z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +x+z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -x-z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -x-z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +x-z | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +x-z | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -x+z | right | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -x+z | right | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +x+y | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +x+y | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -z+y | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -z+y | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -y | right | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -y | right | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_76 | rotateX90:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | rotateX90:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | rotateX90:top | right | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_76 | rotateX90:top | right | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_76 | rotateY37:+x | right | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | rotateY37:+x | right | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | rotateY37:top | right | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_76 | rotateY37:top | right | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -x | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -x | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +z | left | controller | sphere-2 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +z | left | tracked | sphere-2 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -z | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -z | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_76 | top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +x+z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +x+z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -x-z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -x-z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +x-z | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +x-z | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -x+z | left | controller | sphere-1 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -x+z | left | tracked | sphere-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | +x+y | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 23.7 mm | 0.31 |
+| Bolinha de borracha | wde_76 | +x+y | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 24.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -z+y | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.5 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -z+y | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_76 | -y | left | controller | sphere-5 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.0 mm | 0.31 |
+| Bolinha de borracha | wde_76 | -y | left | tracked | sphere-5 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.0 mm | 0.31 |
 | Bolinha de borracha | wde_76 | rotateX90:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | rotateX90:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | rotateX90:top | left | controller | sphere-3 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_76 | rotateX90:top | left | tracked | sphere-3 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 | Bolinha de borracha | wde_76 | rotateY37:+x | left | controller | sphere-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.3 mm | 0.31 |
+| Bolinha de borracha | wde_76 | rotateY37:+x | left | tracked | sphere-0 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.2 mm | 0.31 |
 | Bolinha de borracha | wde_76 | rotateY37:top | left | controller | sphere-4 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Bolinha de borracha | wde_76 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 2.6 mm | 0.0° | 25.6 mm | 0.31 |
+| Bolinha de borracha | wde_76 | rotateY37:top | left | tracked | sphere-4 | wrap | 0.0 mm | 1.7 mm | 0.0° | 25.4 mm | 0.31 |
 
 Rows: 2240 (1120 left hand, 1120 right hand)

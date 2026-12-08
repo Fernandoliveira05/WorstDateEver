@@ -91,9 +91,10 @@ export function upgradeBedroom(THREE, root, original, node, imported = {}) {
   phone.add(glow);
 
   const bedside = buildNightstandAccessories(THREE, group, { shape, box, cylinder, standard, brass, woodTexture, fabricTexture });
-  data.props.push({ id: bedside.clock.name, name: 'Despertador', mass: .31, shapes: bedside.clockShapes });
+  data.props.push({ id: bedside.clock.name, name: 'Despertador', shapes: bedside.clockShapes });
   for (const lampShape of bedside.lampShapes) {
     data.colliders.push({
+      profileId: 'bedside-lamp-static',
       position: bedside.lampPosition,
       rotation: [0, 0, 0, 1],
       shape: lampShape
@@ -327,7 +328,10 @@ export function upgradeBedroom(THREE, root, original, node, imported = {}) {
     return false;
   }
 
-  for (const item of pictures) item.pane.userData.frame = item;
+  for (const [index, item] of pictures.entries()) {
+    item.pane.userData.frame = item;
+    item.frame.userData.profileId = 'picture-' + (index + 1);
+  }
   return {
     setCorridorAvailable(enabled) {
       corridor.visible = enabled;
@@ -348,6 +352,8 @@ export function upgradeBedroom(THREE, root, original, node, imported = {}) {
       flicker = THREE.MathUtils.clamp(Number(level) || 0, 0, 1);
     },
     data, strike, scare, bedside, additions, shop, lockedHandles,
+    corridorEvents: shell.events,
+    corridorMechanisms: shell.mechanisms,
     touchLockedDoor(from, to) {
       if (!corridor.visible) return null;
       return lockedHandles.find(handle => crossesButtonFace(handle, from, to, handle.userData.lockedDoorSide));

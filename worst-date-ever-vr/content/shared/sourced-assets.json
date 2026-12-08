@@ -211,22 +211,6 @@
       "usage": "Worst Date Ever bedroom/date props and venue furniture"
     },
     {
-      "id": "chopsticks",
-      "file": "assets/sourced/chopsticks.glb",
-      "scene": "venue",
-      "name": "Chopstick and Condiment Caddy (Izakaya Alley and Ramen Shop)",
-      "source": "https://3dassets.dev/assets/izakaya-alley-and-ramen-shop-chopstick-and-condiment-c-90c4216a",
-      "creator": "3dassets.dev",
-      "license": "cc0-1.0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "original": "assets/hand-qa/sources/chopsticks/izakaya-alley-and-ramen-shop-chopstick-and-condiment-c-90c4216a.glb",
-      "modifications": [
-        "embedded WebP textures converted to PNG for Unity glTFast",
-        "scaled at runtime to scene dimensions"
-      ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
-    },
-    {
       "id": "coffee-cup",
       "file": "assets/sourced/coffee-cup.glb",
       "scene": "venue",
@@ -300,38 +284,6 @@
       "license": "cc0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "original": "assets/hand-qa/sources/desk/bedroom-and-living-room-furniture-desk-writing-2f6be817.glb",
-      "modifications": [
-        "embedded WebP textures converted to PNG for Unity glTFast",
-        "scaled at runtime to scene dimensions"
-      ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
-    },
-    {
-      "id": "dining-chair",
-      "file": "assets/sourced/dining-chair.glb",
-      "scene": "venue",
-      "name": "Upholstered dining chair (Restaurant Kitchen and Dining Room)",
-      "source": "https://3dassets.dev/assets/restaurant-kitchen-and-dining-dining-chair-upholstered-9dc9a416",
-      "creator": "3dassets.dev",
-      "license": "cc0-1.0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "original": "assets/hand-qa/sources/dining-chair/restaurant-kitchen-and-dining-dining-chair-upholstered-9dc9a416.glb",
-      "modifications": [
-        "embedded WebP textures converted to PNG for Unity glTFast",
-        "scaled at runtime to scene dimensions"
-      ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
-    },
-    {
-      "id": "dining-table",
-      "file": "assets/sourced/dining-table.glb",
-      "scene": "venue",
-      "name": "Two person cafe table (Cafe, Bakery and Coffee Bar)",
-      "source": "https://3dassets.dev/assets/bakery-and-cafe-cafe-table-2-person-038f8dc8",
-      "creator": "3dassets.dev",
-      "license": "cc0-1.0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "original": "assets/hand-qa/sources/dining-table/bakery-and-cafe-cafe-table-2-person-038f8dc8.glb",
       "modifications": [
         "embedded WebP textures converted to PNG for Unity glTFast",
         "scaled at runtime to scene dimensions"
@@ -795,54 +747,6 @@
       "usage": "Worst Date Ever bedroom/date props and venue furniture"
     },
     {
-      "id": "sake-cup",
-      "file": "assets/sourced/sake-cup.glb",
-      "scene": "venue",
-      "name": "Sake Bottle and Tokkuri Set (Izakaya Alley and Ramen Shop)",
-      "source": "https://3dassets.dev/assets/izakaya-alley-and-ramen-shop-sake-bottle-set-6417c7fc",
-      "creator": "3dassets.dev",
-      "license": "cc0-1.0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "original": "assets/hand-qa/sources/sake-cup/izakaya-alley-and-ramen-shop-sake-bottle-set-6417c7fc.glb",
-      "modifications": [
-        "embedded WebP textures converted to PNG for Unity glTFast",
-        "scaled at runtime to scene dimensions"
-      ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
-    },
-    {
-      "id": "sake-flask",
-      "file": "assets/sourced/sake-flask.glb",
-      "scene": "venue",
-      "name": "Sake Bottle and Tokkuri Set (Izakaya Alley and Ramen Shop)",
-      "source": "https://3dassets.dev/assets/izakaya-alley-and-ramen-shop-sake-bottle-set-6417c7fc",
-      "creator": "3dassets.dev",
-      "license": "cc0-1.0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "original": "assets/hand-qa/sources/sake-flask/izakaya-alley-and-ramen-shop-sake-bottle-set-6417c7fc.glb",
-      "modifications": [
-        "embedded WebP textures converted to PNG for Unity glTFast",
-        "scaled at runtime to scene dimensions"
-      ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
-    },
-    {
-      "id": "shoyu-dish",
-      "file": "assets/sourced/shoyu-dish.glb",
-      "scene": "venue",
-      "name": "Side plate (Cafe, Bakery and Coffee Bar)",
-      "source": "https://3dassets.dev/assets/bakery-and-cafe-side-plate-58555773",
-      "creator": "3dassets.dev",
-      "license": "cc0-1.0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "original": "assets/hand-qa/sources/shoyu-dish/bakery-and-cafe-side-plate-58555773.glb",
-      "modifications": [
-        "embedded WebP textures converted to PNG for Unity glTFast",
-        "scaled at runtime to scene dimensions"
-      ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
-    },
-    {
       "id": "street-lamp",
       "file": "assets/sourced/street-lamp.glb",
       "scene": "venue",
@@ -868,22 +772,6 @@
       "license": "cc0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "original": "assets/hand-qa/sources/string-lights/street-food-market-and-food-trucks-string-light-run-on-44c8d9c0.glb",
-      "modifications": [
-        "embedded WebP textures converted to PNG for Unity glTFast",
-        "scaled at runtime to scene dimensions"
-      ],
-      "usage": "Worst Date Ever bedroom/date props and venue furniture"
-    },
-    {
-      "id": "sushi-platter",
-      "file": "assets/sourced/sushi-platter.glb",
-      "scene": "venue",
-      "name": "Sushi Platter",
-      "source": null,
-      "creator": "Grab3D / 3dassets.dev",
-      "license": "cc0-1.0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "original": "public/assets/sourced/sushi-platter.glb",
       "modifications": [
         "embedded WebP textures converted to PNG for Unity glTFast",
         "scaled at runtime to scene dimensions"
@@ -1043,104 +931,6 @@
       "usage": "rejected candidate"
     },
     {
-      "id": "sushi-shoji",
-      "name": "Shoji Wall",
-      "creator": "Quaternius",
-      "license": "CC0-1.0",
-      "source": "https://poly.pizza/m/YQu7UD8YIS",
-      "sha256": "2fc664b34e3d207b2cc8dec41652e8d4f1d771e430c899494ba14118259315fc",
-      "file": "assets/sourced/sushi-shoji.glb",
-      "scene": "sushi",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "modifications": [
-        "Fit to meter-scale scene bounds at runtime"
-      ]
-    },
-    {
-      "id": "sushi-wood-wall",
-      "name": "Red Wood Wall",
-      "creator": "Quaternius",
-      "license": "CC0-1.0",
-      "source": "https://poly.pizza/m/fCt0206mzB",
-      "sha256": "75a7509ccde3ac02d71d15aad083106928ebfeed77406e8812cb2f3dca77efd7",
-      "file": "assets/sourced/sushi-wood-wall.glb",
-      "scene": "sushi",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "modifications": [
-        "Fit to meter-scale scene bounds at runtime"
-      ]
-    },
-    {
-      "id": "sushi-shelf-wall",
-      "name": "Wall with Shelves",
-      "creator": "Quaternius",
-      "license": "CC0-1.0",
-      "source": "https://poly.pizza/m/rdgWf2LkAR",
-      "sha256": "e4ce5b7ba1b106300d184a802319947fbb9338dfbee20bdd89da6b84e5cb6fb8",
-      "file": "assets/sourced/sushi-shelf-wall.glb",
-      "scene": "sushi",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "modifications": [
-        "Fit to meter-scale scene bounds at runtime"
-      ]
-    },
-    {
-      "id": "sushi-door",
-      "name": "Japanese Door",
-      "creator": "Quaternius",
-      "license": "CC0-1.0",
-      "source": "https://poly.pizza/m/t4otyljz8K",
-      "sha256": "e828c4bab8838b5d7eef983d19a6528ea8d31e60d018a19c9af3bcd7b404cbee",
-      "file": "assets/sourced/sushi-door.glb",
-      "scene": "sushi",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "modifications": [
-        "Fit to meter-scale scene bounds at runtime"
-      ]
-    },
-    {
-      "id": "sushi-floor",
-      "name": "Wood Floor",
-      "creator": "Quaternius",
-      "license": "CC0-1.0",
-      "source": "https://poly.pizza/m/Jw4zM0TcVo",
-      "sha256": "09969afdf0dbca357adb21aefb73eeb0a5de75decda12b53a8a1319fb080bc8c",
-      "file": "assets/sourced/sushi-floor.glb",
-      "scene": "sushi",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "modifications": [
-        "Fit to meter-scale scene bounds at runtime"
-      ]
-    },
-    {
-      "id": "sushi-counter",
-      "name": "Counter Straight",
-      "creator": "Quaternius",
-      "license": "CC0-1.0",
-      "source": "https://poly.pizza/m/zpURbFzEbv",
-      "sha256": "e0201e0aad0c0c83bd3ecbe41074b6105374654aa98a023dd8cbc1e1d9405a43",
-      "file": "assets/sourced/sushi-counter.glb",
-      "scene": "sushi",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "modifications": [
-        "Fit to meter-scale scene bounds at runtime"
-      ]
-    },
-    {
-      "id": "sushi-stool",
-      "name": "Stool",
-      "creator": "Quaternius",
-      "license": "CC0-1.0",
-      "source": "https://poly.pizza/m/ngWUQ7Dt9u",
-      "sha256": "d79a2ebb4cf45a3a621624215f720c0211ae82603fa4094df521815155b3ca25",
-      "file": "assets/sourced/sushi-stool.glb",
-      "scene": "sushi",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "modifications": [
-        "Fit to meter-scale scene bounds at runtime"
-      ]
-    },
-    {
       "id": "sushi-ramen",
       "name": "Ramen",
       "creator": "Quaternius",
@@ -1162,20 +952,6 @@
       "source": "https://poly.pizza/m/VWPcsVqOiP",
       "sha256": "0d8430657f9e7720c33e104445b0168eab9a760a31f4a76f49ff1a013171f9ff",
       "file": "assets/sourced/sushi-onigiri.glb",
-      "scene": "sushi",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "modifications": [
-        "Fit to meter-scale scene bounds at runtime"
-      ]
-    },
-    {
-      "id": "sushi-nigiri",
-      "name": "Salmon Nigiri",
-      "creator": "Quaternius",
-      "license": "CC0-1.0",
-      "source": "https://poly.pizza/m/wM171KITJX",
-      "sha256": "0e621dabb0ede33f844adb5ae7d4aa7623ee1c4ed48d49738b8abc6c520b559c",
-      "file": "assets/sourced/sushi-nigiri.glb",
       "scene": "sushi",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "modifications": [

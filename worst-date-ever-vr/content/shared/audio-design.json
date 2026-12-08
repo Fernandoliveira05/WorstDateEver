@@ -31,12 +31,24 @@
     "wood": {
       "damp": 0.08,
       "lowpass": 10500,
-      "notes": "Mesa de madeira, piso de tábua, balcão."
+      "notes": "Mesa de madeira, piso de tábua, balcão.",
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Madeira arrastando: ranhura seca com corpo médio."
+      }
     },
     "tile": {
       "damp": 0.02,
       "lowpass": 12000,
-      "notes": "Ladrilho do bistro, banheiro; resposta mais brilhante."
+      "notes": "Ladrilho do bistro, banheiro; resposta mais brilhante.",
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Ladrilho arrastando: atrito duro e brilhante de baixa cauda."
+      }
     },
     "grass": {
       "damp": 0.49,
@@ -46,12 +58,24 @@
     "cloth": {
       "damp": 0.49,
       "lowpass": 1700,
-      "notes": "Toalha de piquenique, roupa, cortina; quase sem brilho."
+      "notes": "Toalha de piquenique, roupa, cortina; quase sem brilho.",
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Tecido arrastando: sopro abafado e macio."
+      }
     },
     "metal": {
       "damp": 0.0,
       "lowpass": 12000,
-      "notes": "Balde de gelo, bandeja, corrimão; mantém o metal."
+      "notes": "Balde de gelo, bandeja, corrimão; mantém o metal.",
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Metal arrastando: atrito ressonante e metálico."
+      }
     },
     "carpet": {
       "damp": 0.72,
@@ -89,6 +113,12 @@
         "source": "todo",
         "volume": 0,
         "notes": "Ainda não existe som de uso específico para este material."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Cerâmica arrastando: grão curto e vítreo, com chiado fino."
       }
     },
     "glass": {
@@ -115,6 +145,12 @@
         "source": "todo",
         "volume": 0,
         "notes": "Ainda não existe som de uso específico para este material."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Vidro arrastando: assobio agudo e escorregadio, sem estilhaçar."
       }
     },
     "wood": {
@@ -135,6 +171,12 @@
         "source": "synth:prop",
         "volume": 1.0,
         "notes": "Madeira: baque seco e curto. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Madeira arrastando: ranhura seca com corpo médio."
       },
       "use": {
         "layer": "diegetic",
@@ -161,6 +203,12 @@
         "source": "synth:prop",
         "volume": 1.0,
         "notes": "Metal: tinido com parciais longas. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Metal arrastando: atrito ressonante e metálico."
       },
       "use": {
         "layer": "diegetic",
@@ -193,6 +241,12 @@
         "source": "todo",
         "volume": 0,
         "notes": "Ainda não existe som de uso específico para este material."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Plástico arrastando: chiado oco, levemente elástico."
       }
     },
     "paper": {
@@ -219,6 +273,12 @@
         "source": "todo",
         "volume": 0,
         "notes": "Ainda não existe som de uso específico para este material."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Papel arrastando: farfalhar leve e seco."
       }
     },
     "cloth": {
@@ -260,6 +320,12 @@
         "source": "synth:prop",
         "volume": 1.0,
         "notes": "Ladrilho: clique duro e curto. Quebra usa o espalhamento de estilhaços já existente."
+      },
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.55,
+        "notes": "Ladrilho arrastando: atrito duro e brilhante de baixa cauda."
       },
       "use": {
         "layer": "diegetic",
@@ -427,8 +493,8 @@
       "material": "ceramic"
     },
     "sake-flask": {
-      "name": "Jarra de saquê",
-      "material": "ceramic",
+      "name": "Bule de ferro",
+      "material": "metal",
       "use": {
         "pour": {
           "layer": "diegetic",
@@ -486,7 +552,7 @@
           "layer": "diegetic",
           "source": "todo",
           "volume": 0,
-          "notes": "Gole de saquê: sucção curta, gorgolejo e o vidro/cerâmica voltando à mesa."
+          "notes": "Gole de saquê: sucção curta, gorgolejo e a cerâmica voltando à mesa."
         },
         "clink": {
           "layer": "diegetic",
@@ -2495,6 +2561,188 @@
           "notes": "Mordida na parmegiana: mastigação procedural existente."
         }
       }
+    },
+    "desk-monitor": {
+      "name": "Monitor da escrivaninha",
+      "material": "metal",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.85,
+        "toneHz": 190,
+        "decayS": 0.34,
+        "lowFrequency": true,
+        "notes": "Monitor: corpo grave de plástico com moldura metálica; conjunto pesado e abafado."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.7,
+        "toneHz": 160,
+        "decayS": 0.4,
+        "lowFrequency": true,
+        "notes": "Monitor caindo: baque curto e grave, sem estilhaçar."
+      }
+    },
+    "desk-chair": {
+      "name": "Cadeira da escrivaninha",
+      "material": "wood",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.8,
+        "toneHz": 250,
+        "decayS": 0.26,
+        "notes": "Cadeira: madeira oca com rangido curto no encosto."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.65,
+        "toneHz": 210,
+        "decayS": 0.3,
+        "notes": "Cadeira batendo no chão: baque de madeira com cauda curta."
+      }
+    },
+    "bedside-clock": {
+      "name": "Relógio de cabeceira",
+      "material": "plastic",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.72,
+        "toneHz": 520,
+        "decayS": 0.16,
+        "notes": "Relógio: estalo plástico oco, com tique mecânico curto."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.6,
+        "toneHz": 470,
+        "decayS": 0.2,
+        "notes": "Relógio caindo: estalo seco de plástico."
+      }
+    },
+    "Notebook dobrável": {
+      "name": "Notebook dobrável",
+      "material": "plastic",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.8,
+        "toneHz": 330,
+        "decayS": 0.22,
+        "notes": "Notebook: casca plástica com chapa interna; impacto seco e médio."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.68,
+        "toneHz": 300,
+        "decayS": 0.26,
+        "notes": "Notebook batendo: baque plástico com pequeno tilintar de componentes."
+      }
+    },
+    "laundry-basket": {
+      "name": "Cesto de roupas",
+      "material": "wood",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.7,
+        "toneHz": 180,
+        "decayS": 0.3,
+        "notes": "Cesto: madeira leve e oca; impacto surdo com roupa amortecendo."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.58,
+        "toneHz": 160,
+        "decayS": 0.35,
+        "notes": "Cesto caindo: baque abafado de vime e tecido."
+      }
+    },
+    "desk-water-bottle": {
+      "name": "Garrafa de água da escrivaninha",
+      "material": "plastic",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.66,
+        "toneHz": 620,
+        "decayS": 0.14,
+        "notes": "Garrafa: plástico fino com água balançando dentro."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.56,
+        "toneHz": 560,
+        "decayS": 0.18,
+        "notes": "Garrafa caindo: estalo plástico e respingo curto."
+      }
+    },
+    "wardrobe-box-plum": {
+      "name": "Caixa ameixa do armário",
+      "material": "paper",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.58,
+        "toneHz": 210,
+        "decayS": 0.12,
+        "notes": "Caixa de papelão: baque leve e seco, quase sem cauda."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.5,
+        "toneHz": 190,
+        "decayS": 0.14,
+        "notes": "Caixa de papelão caindo: baque leve e oco."
+      }
+    },
+    "desk-headphones": {
+      "name": "Fones da escrivaninha",
+      "material": "plastic",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.62,
+        "toneHz": 680,
+        "decayS": 0.13,
+        "notes": "Fones: plástico fino com arco ressonante curto."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.54,
+        "toneHz": 640,
+        "decayS": 0.16,
+        "notes": "Fones caindo: estalo plástico leve."
+      }
+    },
+    "Luminária de lava": {
+      "name": "Luminária de lava",
+      "material": "glass",
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.7,
+        "toneHz": 880,
+        "decayS": 0.3,
+        "notes": "Luminária: vidro fino com corpo oco; tinido curto e cauteloso."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:physics-impact",
+        "volume": 0.6,
+        "toneHz": 820,
+        "decayS": 0.36,
+        "notes": "Luminária caindo: tinido de vidro com cauda média."
+      }
     }
   },
   "ambience": {
@@ -2502,9 +2750,12 @@
       {
         "layer": "diegetic",
         "source": "synth:bedroom-room-tone",
-        "volume": 1,
+        "volume": 0.32,
         "spatial": "room",
-        "notes": "Ar-condicionado/ruído de quarto já existente (ruído + drone). O AC é um leito de sala."
+        "notes": "Ar-condicionado/ruído de quarto já existente (ruído + drone). O AC é um leito de sala.",
+        "sample": "ambience.bedroom",
+        "loop": true,
+        "crossfadeSeconds": 2
       },
       {
         "layer": "diegetic",
@@ -2516,8 +2767,6 @@
           4.7
         ],
         "spatial": "emitter",
-        "refDistance": 2,
-        "maxDistance": 30,
         "notes": "Pássaros do lado de fora da janela, ao amanhecer."
       },
       {
@@ -2530,8 +2779,6 @@
           5.4
         ],
         "spatial": "emitter",
-        "refDistance": 2.4,
-        "maxDistance": 32,
         "notes": "Cachorro distante latindo no bairro."
       },
       {
@@ -2544,8 +2791,6 @@
           -1.2
         ],
         "spatial": "emitter",
-        "refDistance": 1.2,
-        "maxDistance": 12,
         "notes": "Ventilador de teto ligado: zumbido e pás."
       },
       {
@@ -2559,8 +2804,6 @@
           4.6
         ],
         "spatial": "emitter",
-        "refDistance": 2.8,
-        "maxDistance": 40,
         "notes": "Rua do lado de fora da janela: carros passando no asfalto molhado."
       },
       {
@@ -2573,9 +2816,47 @@
           2.2
         ],
         "spatial": "emitter",
-        "refDistance": 1.4,
-        "maxDistance": 16,
         "notes": "Geladeira elétrica/compressor do quarto, zumbido baixo."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/night-crickets-01.ogg",
+        "sample": "ambience.night",
+        "volume": 0.2,
+        "position": [
+          -1.2,
+          2.15,
+          4.7
+        ],
+        "spatial": "emitter",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Noite do lado de fora da janela: grilos, vento e trânsito distante. Loop gravado; fallback silencioso se o arquivo faltar."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/street-traffic-01.ogg",
+        "sample": "ambience.street",
+        "volume": 0.15,
+        "position": [
+          0,
+          1.5,
+          4.6
+        ],
+        "spatial": "emitter",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Rua molhada do lado de fora: carros passando. Amostra gravada; fallback silencioso."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/wind-leaves-01.ogg",
+        "sample": "ambience.wind",
+        "volume": 0.1,
+        "spatial": "room",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Vento nas folhas como leito de sala; loop gravado."
       }
     ],
     "corridor": [
@@ -2596,24 +2877,22 @@
           2.2,
           5.04
         ],
-        "refDistance": 1.3,
-        "rolloff": 1.2,
-        "maxDistance": 14,
         "notes": "Zumbido elétrico da lâmpada do corredor: emissor no ponto da lâmpada."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/street-traffic-01.ogg",
+        "volume": 0.12,
         "position": [
           -11,
           1.3,
           5.0
         ],
         "spatial": "emitter",
-        "refDistance": 3,
-        "maxDistance": 40,
-        "notes": "Cidade distante: carros passando na rua molhada, no fim do corredor."
+        "notes": "Cidade distante: carros passando na rua molhada, no fim do corredor.",
+        "sample": "ambience.street",
+        "loop": true,
+        "crossfadeSeconds": 2
       },
       {
         "layer": "metadiegetic",
@@ -2626,22 +2905,19 @@
     "bistro": [
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          -0.4,
-          1.15,
-          1.4
-        ],
-        "spatial": "emitter",
-        "refDistance": 2.6,
-        "maxDistance": 22,
-        "notes": "Murmúrio de clientes no salão do bistrô, vindo das mesas."
+        "source": "file:assets/audio/sfx/ambience/bistro-murmur-01.ogg",
+        "sample": "ambience.bistro-murmur",
+        "volume": 0.22,
+        "spatial": "room",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Murmúrio de clientes no salão do bistrô, vindo das mesas. Loop procedurally sintetizado; fica sob as vozes."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/bistro-cutlery-01.ogg",
+        "sample": "ambience.bistro-cutlery",
+        "volume": 0.2,
         "anchor": "Passa_Pratos",
         "position": [
           -1.6,
@@ -2649,297 +2925,191 @@
           -7.9
         ],
         "spatial": "emitter",
-        "refDistance": 2,
-        "maxDistance": 18,
+        "loop": true,
+        "crossfadeSeconds": 2,
         "notes": "Talheres e louça batendo na cozinha/pass, atrás do passa-pratos."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/bar-clinks-01.ogg",
+        "volume": 0.26,
         "anchor": "Bar_Balcao_e_Adega",
-        "position": [
-          2.65,
-          1.2,
-          -6.9
-        ],
         "spatial": "emitter",
-        "refDistance": 1.2,
-        "maxDistance": 12,
-        "notes": "Máquina de café e vapor no balcão da cantina."
+        "loop": true,
+        "notes": "Copos e garrafas no balcão da cantina."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/wind-leaves-01.ogg",
+        "volume": 0.2,
         "anchor": "Janela_Oeste_2",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Vento junto à janela oeste.",
+        "sample": "ambience.wind",
+        "crossfadeSeconds": 2
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/street-traffic-01.ogg",
+        "volume": 0.29,
+        "anchor": "Rua_e_Calcada",
         "position": [
           -5.15,
           1.7,
           -2.0
         ],
         "spatial": "emitter",
-        "refDistance": 2.6,
-        "maxDistance": 30,
-        "notes": "Rua do lado de fora das janelas oeste: carros e passos na calçada."
+        "notes": "Rua do lado de fora das janelas oeste: carros e passos na calçada.",
+        "sample": "ambience.street",
+        "loop": true,
+        "crossfadeSeconds": 2
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/bistro-kitchen-01.ogg",
+        "volume": 0.55,
+        "anchor": "Cozinha_Sala",
         "spatial": "emitter",
-        "emitters": [
-          {
-            "anchor": "Ventilador_1_Pas",
-            "position": [
-              -1.2,
-              2.8,
-              1.58
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.4,
-            "maxDistance": 9,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Ventilador de teto sobre a mesa do jogador: zumbido de motor e pás cortando o ar."
-            }
-          },
-          {
-            "anchor": "Ventilador_2_Pas",
-            "position": [
-              1.2,
-              2.8,
-              -3.02
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.4,
-            "maxDistance": 9,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Ventilador de teto sobre o salão: zumbido de motor e pás."
-            }
-          },
-          {
-            "anchor": "Caixa_Registradora",
-            "position": [
-              4.25,
-              1.07,
-              -6.62
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.2,
-            "maxDistance": 10,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Caixa registradora no balcão: teclas, gaveta e troco."
-            }
-          },
-          {
-            "anchor": "Porta_Vaivem_Cozinha",
-            "position": [
-              -3.8,
-              1.2,
-              -7.75
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.4,
-            "maxDistance": 11,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Porta vaivém da cozinha: mola, rangido e batida leve."
-            }
-          },
-          {
-            "anchor": "Relogio_Parede",
-            "position": [
-              0,
-              2.55,
-              6.94
-            ],
-            "spatial": "emitter",
-            "refDistance": 1,
-            "maxDistance": 8,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Relógio de parede da cantina: tique-taque baixo."
-            }
-          },
-          {
-            "anchor": "Radio_Cantina",
-            "position": [
-              0.8,
-              1.45,
-              -6.6
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.4,
-            "maxDistance": 12,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Rádio da cantina (fonte sugerida no balcão): música italiana baixa entre as conversas."
-            }
-          }
-        ],
-        "notes": "Fontes pontuais da cantina: ventiladores de teto, caixa, porta da cozinha, relógio e rádio sugerido no balcão."
+        "loop": true,
+        "notes": "Panelas e louça dentro da cozinha."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/bistro-kitchen-door-01.ogg",
+        "volume": 0.5,
+        "anchor": "Porta_Vaivem_Cozinha",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Mola e batida da porta da cozinha.",
+        "category": "door"
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/bistro-register-01.ogg",
+        "volume": 0.55,
+        "anchor": "Caixa_Registradora",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Gaveta, teclas e sino no balcão."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/bistro-clock-01.ogg",
+        "volume": 0.17,
+        "anchor": "Relogio_Parede",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Tique-taque do relógio de parede."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/bistro-fan-01.ogg",
+        "volume": 0.25,
+        "anchor": "Ventilador_1_Pas",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Motor do primeiro ventilador."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/bistro-fan-01.ogg",
+        "volume": 0.25,
+        "anchor": "Ventilador_2_Pas",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Motor do segundo ventilador.",
+        "startOffset": 7
       }
     ],
     "sushi": [
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          0,
-          1.2,
-          -6.6
-        ],
-        "spatial": "emitter",
-        "refDistance": 2,
-        "maxDistance": 18,
-        "notes": "Conversa baixa no balcão de sushi."
+        "source": "file:assets/audio/sfx/ambience/sushi-room-tone-01.ogg",
+        "sample": "ambience.sushi-room-tone",
+        "volume": 0.2,
+        "spatial": "room",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Tom de sala silencioso do omakase com um sopro de conversa baixa. Loop procedurally sintetizado."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          -2.05,
-          1.0,
-          -6.6
-        ],
+        "source": "file:assets/audio/sfx/ambience/sushi-knife-board-01.ogg",
+        "sample": "ambience.sushi-knife-board",
+        "volume": 0.22,
+        "anchor": "sushi-counter",
         "spatial": "emitter",
-        "refDistance": 1.1,
-        "maxDistance": 10,
-        "notes": "Faca batendo na tábua e louça de cerâmica."
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Faca batendo na tábua atrás do balcão."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          0,
-          1.5,
-          -7.2
-        ],
+        "source": "file:assets/audio/sfx/ambience/sushi-koto-01.ogg",
+        "sample": "ambience.sushi-koto",
+        "volume": 0.16,
+        "anchor": "sushi-kitchen",
         "spatial": "emitter",
-        "refDistance": 1.5,
-        "maxDistance": 14,
-        "notes": "Chamada do chef para a cozinha."
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Koto/shamisen suave vindo da cozinha, sob a playlist do salão."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          -5,
-          2.0,
-          2.0
-        ],
+        "source": "file:assets/audio/sfx/ambience/street-traffic-01.ogg",
+        "volume": 0.12,
+        "anchor": "sushi-entry",
         "spatial": "emitter",
-        "refDistance": 3,
-        "maxDistance": 36,
-        "notes": "Tráfego distante na avenida."
+        "notes": "Tráfego distante na avenida.",
+        "sample": "ambience.street",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "category": "street"
       }
     ],
     "bar": [
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          0,
-          1.2,
-          0
-        ],
-        "spatial": "emitter",
-        "refDistance": 2.6,
-        "maxDistance": 22,
-        "notes": "Pessoas conversando alto no bar, nas mesas."
+        "source": "file:assets/audio/sfx/ambience/bar-crowd-murmur-01.ogg",
+        "sample": "ambience.bar-crowd",
+        "volume": 0.24,
+        "spatial": "room",
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Murmúrio de rua no boteco: pessoas conversando, risadas ocasionais. Loop procedurally sintetizado; fica sob as vozes."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/bar-clinks-01.ogg",
+        "sample": "ambience.bar-clinks",
+        "volume": 0.22,
+        "anchor": "boteco-counter",
         "position": [
-          3.6,
-          1.05,
-          -3.6
+          -3.4,
+          1.5,
+          -7.3
         ],
         "spatial": "emitter",
-        "refDistance": 1.2,
-        "maxDistance": 12,
+        "loop": true,
+        "crossfadeSeconds": 2,
         "notes": "Copos e garrafas se tocando no balcão."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/street-traffic-01.ogg",
+        "sample": "ambience.street",
+        "volume": 0.14,
+        "anchor": "boteco-street",
         "position": [
-          4.5,
-          1.15,
-          -4.9
+          3.1,
+          0.9,
+          -4.6
         ],
         "spatial": "emitter",
-        "refDistance": 1.4,
-        "maxDistance": 14,
-        "notes": "Porta de vaivém balançando."
-      },
-      {
-        "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "position": [
-          5,
-          1.3,
-          1.5
-        ],
-        "spatial": "emitter",
-        "refDistance": 2.2,
-        "maxDistance": 20,
-        "notes": "Fritura/cozinha ao fundo."
-      },
-      {
-        "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
-        "spatial": "emitter",
-        "emitters": [
-          {
-            "anchor": "jukebox",
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Zumbido mecânico da jukebox entre músicas."
-            }
-          },
-          {
-            "position": [
-              4.9,
-              0.7,
-              -2.6
-            ],
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Máquina de gelo caindo no balcão."
-            }
-          }
-        ],
-        "notes": "Jukebox e máquina de gelo."
+        "loop": true,
+        "crossfadeSeconds": 2,
+        "notes": "Rua do lado de fora do boteco: trânsito distante."
       }
     ],
     "picnic": [
@@ -2964,9 +3134,7 @@
               -2.43,
               4.1,
               -7.66
-            ],
-            "refDistance": 3,
-            "maxDistance": 30
+            ]
           },
           {
             "anchor": "park-anchor-birds-lawn",
@@ -2974,9 +3142,7 @@
               7.87,
               2.2,
               -9.47
-            ],
-            "refDistance": 3,
-            "maxDistance": 30
+            ]
           },
           {
             "anchor": "park-anchor-birds-far",
@@ -2984,19 +3150,20 @@
               -16.13,
               2.4,
               7.42
-            ],
-            "refDistance": 3,
-            "maxDistance": 30
+            ]
           }
         ],
         "notes": "Pássaros nas três árvores autorais do parque; cada emissor fica na copa (âncoras park-anchor-birds-*)."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/wind-leaves-01.ogg",
+        "volume": 0.1,
         "spatial": "room",
-        "notes": "Vento nas folhas das árvores, leito de ambiente."
+        "notes": "Vento nas folhas das árvores, leito de ambiente.",
+        "sample": "ambience.wind",
+        "loop": true,
+        "crossfadeSeconds": 2
       },
       {
         "layer": "diegetic",
@@ -3008,8 +3175,6 @@
           -12.0
         ],
         "spatial": "emitter",
-        "refDistance": 3.5,
-        "maxDistance": 34,
         "notes": "Crianças e pessoas perto da pista, à direita do gramado (âncora park-anchor-visitors).",
         "anchor": "park-anchor-visitors"
       },
@@ -3023,11 +3188,8 @@
           -60.0
         ],
         "spatial": "emitter",
-        "refDistance": 8,
-        "maxDistance": 120,
         "notes": "Trânsito distante na direção dos prédios do fundo (âncora park-anchor-city).",
-        "anchor": "park-anchor-city",
-        "rolloff": 0.45
+        "anchor": "park-anchor-city"
       },
       {
         "layer": "diegetic",
@@ -3041,9 +3203,7 @@
               2.0,
               0.5,
               -17.0
-            ],
-            "refDistance": 4,
-            "maxDistance": 42
+            ]
           },
           {
             "anchor": "park-anchor-track-south",
@@ -3051,9 +3211,7 @@
               2.0,
               0.5,
               8.5
-            ],
-            "refDistance": 4,
-            "maxDistance": 42
+            ]
           }
         ],
         "notes": "Passos de corredores na pista de corrida, nas duas retas (âncoras park-anchor-track-north/south)."
@@ -3102,8 +3260,6 @@
           1.5
         ],
         "spatial": "emitter",
-        "refDistance": 1.2,
-        "maxDistance": 12,
         "notes": "Máquina de espresso e vapor."
       },
       {
@@ -3116,16 +3272,17 @@
           1.0
         ],
         "spatial": "emitter",
-        "refDistance": 2,
-        "maxDistance": 18,
         "notes": "Murmúrio de mesas vizinhas."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/wind-leaves-01.ogg",
+        "volume": 0.1,
         "spatial": "room",
-        "notes": "Vento nas folhas, leito de ambiente."
+        "notes": "Vento nas folhas, leito de ambiente.",
+        "sample": "ambience.wind",
+        "loop": true,
+        "crossfadeSeconds": 2
       }
     ]
   },
@@ -3141,14 +3298,12 @@
       "song": "bistro",
       "spatial": "emitter",
       "position": [
-        4.76,
-        1.15,
-        -3.57
+        0.8,
+        1.45,
+        -6.6
       ],
-      "refDistance": 1.3,
-      "rolloff": 0.8,
-      "maxDistance": 26,
-      "notes": "A música sai do rádio no balcão; por isso é diegética e posicionada. Duas faixas licenciadas em loop."
+      "notes": "A música sai do rádio no balcão; por isso é diegética e posicionada. Duas faixas licenciadas em loop.",
+      "anchor": "Radio_Cantina"
     },
     "sushi": {
       "layer": "diegetic",
@@ -3160,31 +3315,22 @@
       "label": "caixa de som pendurada no balcão",
       "song": "sushi",
       "spatial": "emitter",
+      "anchor": "sushi-speaker",
       "position": [
         0,
-        2.0,
-        -6.6
+        2.4,
+        -8.3
       ],
-      "refDistance": 1.6,
-      "rolloff": 0.8,
-      "maxDistance": 28,
       "notes": "Playlist ambiente do restaurante, saindo da caixa do balcão. Duas faixas licenciadas em loop."
     },
     "bar": {
       "layer": "diegetic",
-      "source": "jukebox encostado na parede",
+      "source": "rádio no balcão do boteco",
       "song": "bar",
       "spatial": "emitter",
-      "anchor": "jukebox",
-      "position": [
-        4.55,
-        1.0,
-        -4.75
-      ],
-      "refDistance": 1.4,
-      "rolloff": 0.75,
-      "maxDistance": 30,
-      "notes": "A jukebox é um objeto do cenário; a música vem dela."
+      "anchor": "boteco-counter",
+      "position": [-3.4, 1.9, -7.3],
+      "notes": "Não existe jukebox no cenário: a música vinha de [4.55, 1, -4.75], a calçada vazia do outro lado da rua. Agora sai do balcão dentro do boteco (âncora boteco-counter) e chega à mesa pela porta. Falta um modelo visível de rádio/jukebox."
     },
     "picnic": {
       "layer": "nondiegetic",
@@ -3207,19 +3353,21 @@
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "entrance",
-      "notes": "O date entra no salão: sino/chime já existente."
+      "notes": "O date entra no salão: sino/chime procedural (780→520 Hz). Sem banco gravado: ui.click soava como clique de menu, não como sino."
     },
     "step": {
       "layer": "diegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "step",
-      "notes": "Passo do date: baque grave curto já existente."
+      "notes": "Passo do date: baque grave curto já existente.",
+      "sample": "horror.step"
     },
     "ambience": {
       "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
+      "source": "file:assets/audio/sfx/ambience/diner-murmur-01.ogg",
+      "category": "dialogue",
+      "volume": 0.3,
       "kind": "ambience",
       "notes": "Pulso de ambiência já existente, a cada 6 s."
     },
@@ -3245,173 +3393,195 @@
       "layer": "diegetic",
       "source": "synth:eat",
       "volume": 1.0,
-      "notes": "Mastigação procedural existente."
+      "notes": "Mastigação procedural (crocância + mastigadas, food-eating.js). Sem banco gravado: liquid.sip tocava um gole de bebida ao comer."
     },
     "menu_page": {
       "layer": "diegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "menu_page",
-      "notes": "Página do cardápio virando."
+      "notes": "Página do cardápio virando.",
+      "sample": "continuous.scrape.paper"
     },
     "interaction_clink": {
       "layer": "diegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_clink",
-      "notes": "Louça/taça se tocando na mesa."
+      "notes": "Louça/taça se tocando na mesa.",
+      "sample": "impact.ceramic.soft"
     },
     "interaction_hit": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_hit",
-      "notes": "Acerto de minigame/QTE."
+      "notes": "Acerto de minigame/QTE.",
+      "sample": "ui.click"
     },
     "interaction_miss": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_miss",
-      "notes": "Erro de minigame."
+      "notes": "Erro de minigame.",
+      "sample": "ui.click"
     },
     "interaction_perfect": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_perfect",
-      "notes": "Acerto perfeito."
+      "notes": "Acerto perfeito.",
+      "sample": "ui.click"
     },
     "interaction_combo": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_combo",
-      "notes": "Combo de acertos."
+      "notes": "Combo de acertos.",
+      "sample": "ui.click"
     },
     "interaction_start": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_start",
-      "notes": "Minigame começou."
+      "notes": "Minigame começou.",
+      "sample": "ui.click"
     },
     "interaction_warning": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_warning",
-      "notes": "Aviso de timing."
+      "notes": "Aviso de timing.",
+      "sample": "ui.click"
     },
     "interaction_countdown": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_countdown",
-      "notes": "Contagem regressiva."
+      "notes": "Contagem regressiva.",
+      "sample": "ui.click"
     },
     "interaction_drop": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_drop",
-      "notes": "Objeto cai no minigame."
+      "notes": "Objeto cai no minigame.",
+      "sample": "impact.ceramic.soft"
     },
     "interaction_fail": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_fail",
-      "notes": "Falha no minigame."
+      "notes": "Falha no minigame.",
+      "sample": "ui.click"
     },
     "interaction_success": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_success",
-      "notes": "Sucesso no minigame."
+      "notes": "Sucesso no minigame.",
+      "sample": "ui.click"
     },
     "interaction_beat": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_beat",
-      "notes": "Batida do ritmo."
+      "notes": "Batida do ritmo.",
+      "sample": "impact.wood.soft"
     },
     "interaction_pulse": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_pulse",
-      "notes": "Pulso do ritmo."
+      "notes": "Pulso do ritmo.",
+      "sample": "impact.wood.soft"
     },
     "interaction_downbeat": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_downbeat",
-      "notes": "Downbeat do ritmo."
+      "notes": "Downbeat do ritmo.",
+      "sample": "impact.wood.medium"
     },
     "interaction_toss": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_toss",
-      "notes": "Arremesso no minigame."
+      "notes": "Arremesso no minigame.",
+      "sample": "ui.click"
     },
     "interaction_bite": {
       "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "interaction_bite",
-      "notes": "Mordida/garfada durante o minigame."
+      "source": "synth:eat",
+      "volume": 0.8,
+      "notes": "Mordida/garfada durante o minigame: a mesma mastigação procedural de `eat`, um pouco mais baixa. Antes tocava liquid.sip (gole)."
     },
     "qte_start": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "qte_start",
-      "notes": "QTE começou."
+      "notes": "QTE começou.",
+      "sample": "ui.click"
     },
     "qte_end": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "qte_end",
-      "notes": "QTE terminou."
+      "notes": "QTE terminou.",
+      "sample": "ui.click"
     },
     "qte_tick": {
       "layer": "nondiegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "qte_tick",
-      "notes": "Contagem do QTE."
+      "notes": "Contagem do QTE.",
+      "sample": "ui.click"
     },
     "friend_arrival": {
       "layer": "diegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "friend_arrival",
-      "notes": "Amigo chega à mesa."
+      "notes": "Amigo chega à mesa.",
+      "sample": "mechanism.door-close"
     },
     "water_spill": {
       "layer": "diegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "water_spill",
-      "notes": "Copo derrama: água e pânico na mesa."
+      "notes": "Copo derrama: água e pânico na mesa.",
+      "sample": "liquid.pour"
     },
     "wrong_order": {
       "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
+      "source": "file:assets/audio/sfx/ambience/waiter-murmur-01.ogg",
+      "category": "dialogue",
+      "volume": 0.72,
       "kind": "wrong_order",
       "notes": "Garçom traz o pedido errado."
     },
     "loud_guest": {
       "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
+      "source": "file:assets/audio/sfx/ambience/diner-murmur-01.ogg",
+      "category": "dialogue",
+      "volume": 0.85,
       "kind": "loud_guest",
       "notes": "Cliente fala alto na mesa ao lado."
     },
@@ -3420,14 +3590,16 @@
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "bathroom_mishap",
-      "notes": "Porta do banheiro emperra."
+      "notes": "Porta do banheiro emperra.",
+      "sample": "mechanism.door-knob"
     },
     "dropped_menu": {
       "layer": "diegetic",
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "dropped_menu",
-      "notes": "Cardápio cai no chão."
+      "notes": "Cardápio cai no chão.",
+      "sample": "continuous.scrape.paper"
     },
     "awkward_friend": {
       "layer": "diegetic",
@@ -3438,46 +3610,53 @@
     },
     "waiter_arrives": {
       "layer": "diegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/horror/step-wood-01.ogg",
       "volume": 0,
-      "notes": "Garçom se aproxima: passos e talheres na bandeja; ainda sem som dedicado."
+      "notes": "Garçom se aproxima: passos e talheres na bandeja; ainda sem som dedicado.",
+      "sample": "horror.step"
     },
     "water_spill_after": {
       "layer": "diegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/liquid/pour-01.ogg",
       "volume": 0,
-      "notes": "Água escorrendo da mesa para o chão depois do acidente."
+      "notes": "Água escorrendo da mesa para o chão depois do acidente.",
+      "sample": "liquid.pour"
     },
     "basket_open": {
       "layer": "diegetic",
-      "source": "todo",
-      "volume": 0,
-      "notes": "Tampa do cesto de piquenique abrindo: vime e tecido."
+      "source": "file:assets/audio/sfx/mechanism/drawer-open-01.ogg",
+      "volume": 0.45,
+      "notes": "Tampa do cesto de piquenique abrindo. Era volume 0 (mudo). Provisório: gaveta de madeira; falta uma gravação de vime.",
+      "sample": "mechanism.drawer-open"
     },
     "basket_close": {
       "layer": "diegetic",
-      "source": "todo",
-      "volume": 0,
-      "notes": "Tampa do cesto de piquenique fechando: encaixe de vime."
+      "source": "file:assets/audio/sfx/mechanism/drawer-close-01.ogg",
+      "volume": 0.45,
+      "notes": "Tampa do cesto de piquenique fechando. Era volume 0 (mudo). Provisório: gaveta de madeira; falta uma gravação de vime.",
+      "sample": "mechanism.drawer-close"
     },
     "door_latch": {
       "layer": "diegetic",
       "source": "synth:bedroom-latch",
       "volume": 1.0,
-      "notes": "Trinco da porta abrindo: som procedural existente."
+      "notes": "Trinco da porta abrindo: som procedural existente.",
+      "sample": "mechanism.door-latch"
     },
     "door_locked": {
       "layer": "diegetic",
       "source": "synth:bedroom-locked-rattle",
       "volume": 1.0,
-      "notes": "Porta trancada balançando: som procedural existente."
+      "notes": "Porta trancada balançando: som procedural existente.",
+      "sample": "mechanism.door-latch"
     },
     "door_knob": {
       "layer": "diegetic",
       "source": "synth:venue",
       "volume": 0.8,
       "kind": "interaction_hit",
-      "notes": "Maçaneta/batente da porta: clique procedural."
+      "notes": "Maçaneta/batente da porta: clique procedural.",
+      "sample": "mechanism.door-knob"
     },
     "frog_call": {
       "layer": "diegetic",
@@ -3489,55 +3668,62 @@
       "layer": "nondiegetic",
       "source": "synth:bedroom-teleport",
       "volume": 1.0,
-      "notes": "Stinger de teleporte: tom procedural existente."
+      "notes": "Teleporte do quarto: tom procedural curto (sound.teleport). Sem banco gravado: horror.stinger tocava um susto a cada passo de locomoção."
     },
     "keyboard_break": {
       "layer": "diegetic",
       "source": "synth:bedroom-shatter",
       "volume": 1.0,
-      "notes": "Teclado quebrando: estilhaço procedural."
+      "notes": "Teclado quebrando: estilhaço procedural.",
+      "sample": "break.electronics"
     },
     "lamp_toggle": {
       "layer": "diegetic",
       "source": "synth:bedroom-tone",
       "volume": 0.6,
-      "notes": "Interruptor do abajur: clique procedural."
+      "notes": "Interruptor do abajur: clique procedural.",
+      "sample": "ui.click"
     },
     "fan_toggle": {
       "layer": "diegetic",
       "source": "synth:bedroom-tone",
       "volume": 0.6,
-      "notes": "Interruptor do ventilador: clique curto procedural."
+      "notes": "Interruptor do ventilador: clique curto procedural.",
+      "sample": "ui.click"
     },
     "key_jingle": {
       "layer": "diegetic",
       "source": "synth:bedroom-tone",
       "volume": 0.7,
-      "notes": "Chaves sendo pegas: clique curto; ainda é o tom genérico."
+      "notes": "Chaves sendo pegas: clique curto; ainda é o tom genérico.",
+      "sample": "mechanism.key"
     },
     "shop_dispense": {
       "layer": "diegetic",
       "source": "synth:bedroom-tone",
       "volume": 0.8,
-      "notes": "Doce caindo na bandeja da máquina."
+      "notes": "Doce caindo na bandeja da máquina.",
+      "sample": "mechanism.key"
     },
     "ui_click": {
       "layer": "nondiegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/ui/click-01.ogg",
       "volume": 0,
-      "notes": "Clique de menu/UI: tick curto e seco."
+      "notes": "Clique de menu/UI: tick curto e seco.",
+      "sample": "ui.click"
     },
     "phone_notification": {
       "layer": "nondiegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/ui/click-01.ogg",
       "volume": 0,
-      "notes": "Notificação do celular: vibração, bipe e brilho."
+      "notes": "Notificação do celular: vibração, bipe e brilho.",
+      "sample": "ui.click"
     },
     "match": {
       "layer": "nondiegetic",
       "source": "synth:bedroom-match",
       "volume": 1.0,
-      "notes": "Deu match: acorde ascendente procedural existente."
+      "notes": "Deu match: acorde ascendente procedural (sound.play). Sem banco gravado: horror.stinger tocava um susto no momento romântico."
     },
     "mint": {
       "layer": "metadiegetic",
@@ -3554,39 +3740,45 @@
     },
     "monster_glimpse": {
       "layer": "metadiegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/horror/whisper-01.ogg",
       "volume": 0,
-      "notes": "Vislumbre do monstro: sussurro seco e batimento que sobe; ainda sem som."
+      "notes": "Vislumbre do monstro: sussurro seco e batimento que sobe; ainda sem som.",
+      "sample": "horror.whisper"
     },
     "monster_sting": {
       "layer": "metadiegetic",
       "source": "synth:bedroom-creature-sting",
       "volume": 1.0,
-      "notes": "Sting do monstro no corredor: cordas procedurais existentes."
+      "notes": "Sting do monstro no corredor: cordas procedurais existentes.",
+      "sample": "horror.stinger"
     },
     "night_falls": {
       "layer": "nondiegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/horror/drone-01.ogg",
       "volume": 0,
-      "notes": "A noite cai: sino grave/transição; ainda sem som."
+      "notes": "A noite cai: sino grave/transição; ainda sem som.",
+      "sample": "horror.drone"
     },
     "date_leaves": {
       "layer": "diegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/mechanism/door-close-01.ogg",
       "volume": 0,
-      "notes": "O date vai embora: cadeira arrastando, passos e porta."
+      "notes": "O date vai embora: cadeira arrastando, passos e porta.",
+      "sample": "mechanism.door-close"
     },
     "heartbeat": {
       "layer": "metadiegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/ui/heartbeat-01.ogg",
       "volume": 0,
-      "notes": "Batimento cardíaco do personagem, acelerando com o nervosismo."
+      "notes": "Batimento cardíaco do personagem, acelerando com o nervosismo.",
+      "sample": "ui.heartbeat"
     },
     "tinnitus": {
       "layer": "metadiegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/ui/tinnitus-01.ogg",
       "volume": 0,
-      "notes": "Zumbido no ouvido após o doce/impacto."
+      "notes": "Zumbido no ouvido após o doce/impacto.",
+      "sample": "ui.tinnitus"
     },
     "inner_echo": {
       "layer": "metadiegetic",
@@ -3596,9 +3788,4625 @@
     },
     "hint": {
       "layer": "nondiegetic",
-      "source": "todo",
+      "source": "file:assets/audio/sfx/ui/click-01.ogg",
       "volume": 0,
-      "notes": "Dica do tutorial: sino suave e curto."
+      "notes": "Dica do tutorial: sino suave e curto.",
+      "sample": "ui.click"
+    },
+    "ambient_creak_behind": {
+      "layer": "diegetic",
+      "source": "synth:horror-ambient",
+      "volume": 0.5,
+      "sound": "creak",
+      "notes": "Rangido atrás do jogador: madeira cedendo sob peso, seco e curto.",
+      "sample": "horror.creak"
+    },
+    "ambient_wardrobe_knock": {
+      "layer": "diegetic",
+      "source": "synth:horror-ambient",
+      "volume": 0.55,
+      "sound": "knock",
+      "notes": "Batida dentro do armário: três toques abafados, como algo preso.",
+      "sample": "horror.knock"
+    },
+    "ambient_under_bed": {
+      "layer": "diegetic",
+      "source": "synth:horror-ambient",
+      "volume": 0.45,
+      "sound": "scrape",
+      "notes": "Arrasto sob a cama: tecido/garra raspando o chão, muito perto.",
+      "sample": "continuous.scrape.cloth"
+    },
+    "ambient_footstep_corridor": {
+      "layer": "diegetic",
+      "source": "synth:horror-ambient",
+      "volume": 0.42,
+      "sound": "step",
+      "notes": "Passo no corredor: peso distribuído devagar, longe da porta.",
+      "sample": "horror.step"
+    },
+    "scare_tell": {
+      "layer": "metadiegetic",
+      "source": "synth:horror-tell",
+      "volume": 0.4,
+      "notes": "Aviso antes do susto: sub-baixo e respiração ascendente, sem batida seca.",
+      "sample": "horror.tell"
+    },
+    "scare_stinger": {
+      "layer": "metadiegetic",
+      "source": "synth:horror-stinger",
+      "volume": 0.75,
+      "notes": "Hit musical do jumpscare: cordas dissonantes e impacto grave sincronizados.",
+      "sample": "horror.stinger"
+    }
+  },
+  "samples": {
+    "version": 1,
+    "base": "assets/audio/sfx",
+    "notes": "Biblioteca de amostras gravadas. Cada banco lista arquivos em public/assets/audio/sfx; o runtime escolhe sem repetir imediatamente e usa o gerador procedural como fallback quando o arquivo falta ou ainda não decodificou. Loudness medida em LUFS integrado (R128) ou RMS para transientes curtos.",
+    "fallbacks": {
+      "impact": "synth:physics-impact (oscilador/ruído por material)",
+      "break": "synth:physics-impact + camadas de estilhaço",
+      "continuous": "oscilador/ruído de audio-runtime.mjs",
+      "mechanism": "synth das cues de events",
+      "ambience": "synth:bedroom-room-tone / silêncio documentado",
+      "horror": "synth:horror-stinger / horror-tell",
+      "ui": "synth:venue / bedroom-tone"
+    },
+    "files": {
+      "ambience/bedroom-room-tone-01.ogg": {
+        "file": "ambience/bedroom-room-tone-01.ogg",
+        "source": "Freesound",
+        "title": "A quiet bedroom room tone with an ambient background",
+        "author": "leonelmail",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/leonelmail/sounds/579571/",
+        "durationS": 30.0,
+        "lufs": -26.7,
+        "rmsDb": -21.981892,
+        "peakDb": -9.927381,
+        "loop": true
+      },
+      "ambience/bedroom-room-tone-02.ogg": {
+        "file": "ambience/bedroom-room-tone-02.ogg",
+        "source": "Freesound",
+        "title": "Bedroom Room Tone Electric Lamp Hum",
+        "author": "jamesdrake89",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/jamesdrake89/sounds/671455/",
+        "durationS": 30.0,
+        "lufs": -27.7,
+        "rmsDb": -29.847511,
+        "peakDb": -15.926662,
+        "loop": true
+      },
+      "ambience/bedroom-room-tone-03.ogg": {
+        "file": "ambience/bedroom-room-tone-03.ogg",
+        "source": "Freesound",
+        "title": "Interior bedroom apartment night room tone roomtone.wav",
+        "author": "franciscopcoutinho",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/franciscopcoutinho/sounds/466123/",
+        "durationS": 30.0,
+        "lufs": -28.0,
+        "rmsDb": -24.989069,
+        "peakDb": -8.637182,
+        "loop": true
+      },
+      "ambience/night-crickets-01.ogg": {
+        "file": "ambience/night-crickets-01.ogg",
+        "source": "Freesound",
+        "title": "Tree crickets insects talking night summer 77mel 190901.flac",
+        "author": "TRP",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/TRP/sounds/574431/",
+        "durationS": 30.0,
+        "lufs": -28.2,
+        "rmsDb": -29.677038,
+        "peakDb": -16.073688,
+        "loop": true
+      },
+      "ambience/night-crickets-02.ogg": {
+        "file": "ambience/night-crickets-02.ogg",
+        "source": "Freesound",
+        "title": "Night_Crickets_Wind suburban adelaide.wav",
+        "author": "roisin.gleeson",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/roisin.gleeson/sounds/699142/",
+        "durationS": 30.0,
+        "lufs": -28.1,
+        "rmsDb": -29.788357,
+        "peakDb": -13.853223,
+        "loop": true
+      },
+      "ambience/night-crickets-03.ogg": {
+        "file": "ambience/night-crickets-03.ogg",
+        "source": "Freesound",
+        "title": "crickets night short nice some skyline Montreal, Canada.flac",
+        "author": "kyles",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/kyles/sounds/455685/",
+        "durationS": 16.8,
+        "lufs": -28.5,
+        "rmsDb": -31.531238,
+        "peakDb": -15.007566,
+        "loop": true
+      },
+      "ambience/street-traffic-01.ogg": {
+        "file": "ambience/street-traffic-01.ogg",
+        "source": "Freesound",
+        "title": "ambience, street, traffic, city, Moscow",
+        "author": "AlexanderChe",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/AlexanderChe/sounds/362949/",
+        "durationS": 30.0,
+        "lufs": -28.0,
+        "rmsDb": -22.680252,
+        "peakDb": -7.672219,
+        "loop": true
+      },
+      "ambience/street-traffic-02.ogg": {
+        "file": "ambience/street-traffic-02.ogg",
+        "source": "Freesound",
+        "title": "ambience, street, traffic, city, Moscow",
+        "author": "AlexanderChe",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/AlexanderChe/sounds/362948/",
+        "durationS": 16.6,
+        "lufs": -28.4,
+        "rmsDb": -26.753203,
+        "peakDb": -11.744201,
+        "loop": true
+      },
+      "ambience/street-traffic-03.ogg": {
+        "file": "ambience/street-traffic-03.ogg",
+        "source": "Freesound",
+        "title": "CITY - 1",
+        "author": "SamuelGremaud",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/SamuelGremaud/sounds/460438/",
+        "durationS": 30.0,
+        "lufs": -27.8,
+        "rmsDb": -25.02865,
+        "peakDb": -7.103137,
+        "loop": true
+      },
+      "ambience/wind-leaves-01.ogg": {
+        "file": "ambience/wind-leaves-01.ogg",
+        "source": "Freesound",
+        "title": "Ambiance_Wind_Trees_Leaves_Moderate_Loop_Stereo.wav",
+        "author": "Nox_Sound",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Nox_Sound/sounds/546759/",
+        "durationS": 28.1,
+        "lufs": -28.1,
+        "rmsDb": -29.447865,
+        "peakDb": -2.582032,
+        "loop": true
+      },
+      "ambience/wind-leaves-02.ogg": {
+        "file": "ambience/wind-leaves-02.ogg",
+        "source": "Freesound",
+        "title": "large leaves rustle in the wind sound effect",
+        "author": "Garuda1982",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Garuda1982/sounds/575645/",
+        "durationS": 30.0,
+        "lufs": -28.9,
+        "rmsDb": -29.22657,
+        "peakDb": -2.767572,
+        "loop": true
+      },
+      "ambience/wind-leaves-03.ogg": {
+        "file": "ambience/wind-leaves-03.ogg",
+        "source": "Freesound",
+        "title": "Geo phonia: Between wind and leaves",
+        "author": "JuanCMartinez96",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/JuanCMartinez96/sounds/686547/",
+        "durationS": 6.7,
+        "lufs": -27.4,
+        "rmsDb": -26.815438,
+        "peakDb": -4.923778,
+        "loop": true
+      },
+      "break/ceramic-01.ogg": {
+        "file": "break/ceramic-01.ogg",
+        "source": "Freesound",
+        "title": "Ceramic_Break.wav",
+        "author": "Brsjak",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Brsjak/sounds/623130/",
+        "durationS": 2.429,
+        "lufs": -23.8,
+        "rmsDb": -28.050131,
+        "peakDb": -0.550629,
+        "loop": false
+      },
+      "break/ceramic-02.ogg": {
+        "file": "break/ceramic-02.ogg",
+        "source": "Freesound",
+        "title": "ceramic cup shatters on tile floor",
+        "author": "geraldfiebig",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/geraldfiebig/sounds/524999/",
+        "durationS": 3.121,
+        "lufs": -18.8,
+        "rmsDb": -24.494698,
+        "peakDb": -0.561781,
+        "loop": false
+      },
+      "break/ceramic-03.ogg": {
+        "file": "break/ceramic-03.ogg",
+        "source": "Freesound",
+        "title": "Foley_Impact_Smash_Tiles_Stereo.wav",
+        "author": "Nox_Sound",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Nox_Sound/sounds/554367/",
+        "durationS": 3.2,
+        "lufs": -23.3,
+        "rmsDb": -25.924048,
+        "peakDb": -0.875296,
+        "loop": false
+      },
+      "break/electronics-01.ogg": {
+        "file": "break/electronics-01.ogg",
+        "source": "Freesound",
+        "title": "big smash with glass break.wav",
+        "author": "drewkelly",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/drewkelly/sounds/171996/",
+        "durationS": 3.193,
+        "lufs": -15.6,
+        "rmsDb": -19.801461,
+        "peakDb": -0.365806,
+        "loop": false
+      },
+      "break/electronics-02.ogg": {
+        "file": "break/electronics-02.ogg",
+        "source": "Freesound",
+        "title": "big smash no 2 .wav",
+        "author": "drewkelly",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/drewkelly/sounds/171993/",
+        "durationS": 3.173,
+        "lufs": -18.5,
+        "rmsDb": -21.981487,
+        "peakDb": -0.244574,
+        "loop": false
+      },
+      "break/electronics-03.ogg": {
+        "file": "break/electronics-03.ogg",
+        "source": "Freesound",
+        "title": "Malfunction",
+        "author": "lori.mortimer",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/lori.mortimer/sounds/723824/",
+        "durationS": 3.2,
+        "lufs": -17.8,
+        "rmsDb": -14.190851,
+        "peakDb": -1.175465,
+        "loop": false
+      },
+      "break/glass-01.ogg": {
+        "file": "break/glass-01.ogg",
+        "source": "Freesound",
+        "title": "Glass Bottle Shatter",
+        "author": "decadylan",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/decadylan/sounds/825803/",
+        "durationS": 1.356,
+        "lufs": -21.9,
+        "rmsDb": -24.204543,
+        "peakDb": -1.671558,
+        "loop": false
+      },
+      "break/glass-02.ogg": {
+        "file": "break/glass-02.ogg",
+        "source": "Freesound",
+        "title": "Glass Break",
+        "author": "unfa",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/unfa/sounds/221528/",
+        "durationS": 1.573,
+        "lufs": -23.2,
+        "rmsDb": -28.482986,
+        "peakDb": -0.836196,
+        "loop": false
+      },
+      "break/glass-03.ogg": {
+        "file": "break/glass-03.ogg",
+        "source": "Freesound",
+        "title": "Glass panel shattering",
+        "author": "LukaCafuka",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/LukaCafuka/sounds/758207/",
+        "durationS": 1.894,
+        "lufs": -19.6,
+        "rmsDb": -23.349226,
+        "peakDb": -0.95458,
+        "loop": false
+      },
+      "break/glass-04.ogg": {
+        "file": "break/glass-04.ogg",
+        "source": "Freesound",
+        "title": "Glass Smash",
+        "author": "dwswords",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/dwswords/sounds/848312/",
+        "durationS": 2.383,
+        "lufs": -12.3,
+        "rmsDb": -18.76974,
+        "peakDb": -0.386603,
+        "loop": false
+      },
+      "break/plastic-01.ogg": {
+        "file": "break/plastic-01.ogg",
+        "source": "Freesound",
+        "title": "Breaking Plastic Hollow Crunching Crackling Break Snap - Slow &amp; Soft",
+        "author": "ChristopherJngs",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/ChristopherJngs/sounds/868278/",
+        "durationS": 1.87,
+        "lufs": -33.7,
+        "rmsDb": -39.463397,
+        "peakDb": -1.754961,
+        "loop": false
+      },
+      "break/plastic-02.ogg": {
+        "file": "break/plastic-02.ogg",
+        "source": "Freesound",
+        "title": "Polystyrene Snaps.wav",
+        "author": "lolamadeus",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/lolamadeus/sounds/181111/",
+        "durationS": 3.14,
+        "lufs": -29.2,
+        "rmsDb": -31.589197,
+        "peakDb": -1.092632,
+        "loop": false
+      },
+      "break/plastic-03.ogg": {
+        "file": "break/plastic-03.ogg",
+        "source": "Freesound",
+        "title": "Breaking plastic",
+        "author": "not_yr",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/not_yr/sounds/669657/",
+        "durationS": 3.14,
+        "lufs": -36.6,
+        "rmsDb": -42.024742,
+        "peakDb": -3.116699,
+        "loop": false
+      },
+      "break/plastic-04.ogg": {
+        "file": "break/plastic-04.ogg",
+        "source": "Freesound",
+        "title": "Plate Plastic Ceramic Dropped On Floor Pack.wav",
+        "author": "ralph.whitehead",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/ralph.whitehead/sounds/565728/",
+        "durationS": 3.171,
+        "lufs": -23.9,
+        "rmsDb": -29.204304,
+        "peakDb": -1.038769,
+        "loop": false
+      },
+      "cloth-rustle-01.ogg": {
+        "file": "cloth-rustle-01.ogg",
+        "source": "Freesound",
+        "title": "Soft Fabric Rustle",
+        "author": "IENBA",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/IENBA/sounds/850705/",
+        "durationS": 2.65,
+        "lufs": -22.2,
+        "rmsDb": -24.713502,
+        "peakDb": -6.138393,
+        "loop": true
+      },
+      "cloth-rustle-02.ogg": {
+        "file": "cloth-rustle-02.ogg",
+        "source": "Freesound",
+        "title": "Soft Fabric Rustle 2",
+        "author": "IENBA",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/IENBA/sounds/850704/",
+        "durationS": 2.65,
+        "lufs": -22.2,
+        "rmsDb": -24.702267,
+        "peakDb": -7.590807,
+        "loop": true
+      },
+      "cloth-rustle-03.ogg": {
+        "file": "cloth-rustle-03.ogg",
+        "source": "Freesound",
+        "title": "Clothing Ruffle 01.wav",
+        "author": "WhiteFire43",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/WhiteFire43/sounds/641383/",
+        "durationS": 2.65,
+        "lufs": -31.5,
+        "rmsDb": -29.521,
+        "peakDb": -2.743995,
+        "loop": true
+      },
+      "horror/creak-01.ogg": {
+        "file": "horror/creak-01.ogg",
+        "source": "Freesound",
+        "title": "Wood Creak Single V10",
+        "author": "Rudmer_Rotteveel",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/506665/",
+        "durationS": 1.139,
+        "lufs": -18.7,
+        "rmsDb": -22.6605,
+        "peakDb": -2.515842,
+        "loop": false
+      },
+      "horror/creak-02.ogg": {
+        "file": "horror/creak-02.ogg",
+        "source": "Freesound",
+        "title": "2022-02-06 wood creak 3.wav",
+        "author": "sit_walk",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/sit_walk/sounds/618083/",
+        "durationS": 0.591,
+        "lufs": -21.1,
+        "rmsDb": -22.226354,
+        "peakDb": -4.685674,
+        "loop": false
+      },
+      "horror/creak-03.ogg": {
+        "file": "horror/creak-03.ogg",
+        "source": "Freesound",
+        "title": "Wood Floor Creak",
+        "author": "sthran",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/sthran/sounds/572645/",
+        "durationS": 0.836,
+        "lufs": -23.4,
+        "rmsDb": -22.038434,
+        "peakDb": -3.512017,
+        "loop": false
+      },
+      "horror/drone-01.ogg": {
+        "file": "horror/drone-01.ogg",
+        "source": "Freesound",
+        "title": "Horror Bass Drone",
+        "author": "Sockerfar",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Sockerfar/sounds/567364/",
+        "durationS": 8.0,
+        "lufs": -19.7,
+        "rmsDb": -19.581998,
+        "peakDb": -1.781474,
+        "loop": true
+      },
+      "horror/drone-02.ogg": {
+        "file": "horror/drone-02.ogg",
+        "source": "Freesound",
+        "title": "Horror Pulsating Drone Loop",
+        "author": "gerainsan",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/gerainsan/sounds/457046/",
+        "durationS": 8.0,
+        "lufs": -24.8,
+        "rmsDb": -20.042847,
+        "peakDb": -6.617138,
+        "loop": true
+      },
+      "horror/drone-03.ogg": {
+        "file": "horror/drone-03.ogg",
+        "source": "Freesound",
+        "title": "Drone Loop (Fixed)",
+        "author": "Fission9",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Fission9/sounds/567220/",
+        "durationS": 8.0,
+        "lufs": -24.9,
+        "rmsDb": -21.068349,
+        "peakDb": -9.067733,
+        "loop": true
+      },
+      "horror/jumpscare-01.ogg": {
+        "file": "horror/jumpscare-01.ogg",
+        "source": "Freesound",
+        "title": "Jumpscare",
+        "author": "qubodup",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/qubodup/sounds/814050/",
+        "durationS": 4.5,
+        "lufs": -18.6,
+        "rmsDb": -18.02801,
+        "peakDb": -1.2577,
+        "loop": false
+      },
+      "horror/jumpscare-02.ogg": {
+        "file": "horror/jumpscare-02.ogg",
+        "source": "Freesound",
+        "title": "Jumpscare 1",
+        "author": "zombyKlr",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/zombyKlr/sounds/712416/",
+        "durationS": 2.303,
+        "lufs": -11.9,
+        "rmsDb": -14.539725,
+        "peakDb": -3.211091,
+        "loop": false
+      },
+      "horror/jumpscare-03.ogg": {
+        "file": "horror/jumpscare-03.ogg",
+        "source": "Freesound",
+        "title": "Intense Jumpscare",
+        "author": "Unaxete",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Unaxete/sounds/366168/",
+        "durationS": 4.072,
+        "lufs": -10.5,
+        "rmsDb": -15.783579,
+        "peakDb": -0.187715,
+        "loop": false
+      },
+      "horror/jumpscare-04.ogg": {
+        "file": "horror/jumpscare-04.ogg",
+        "source": "Freesound",
+        "title": "Sting/jumpscare",
+        "author": "hotpin7",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/hotpin7/sounds/846789/",
+        "durationS": 4.447,
+        "lufs": -20.1,
+        "rmsDb": -19.416949,
+        "peakDb": -0.936686,
+        "loop": false
+      },
+      "horror/knock-01.ogg": {
+        "file": "horror/knock-01.ogg",
+        "source": "Freesound",
+        "title": "Door Knock - 42.wav",
+        "author": "Ligidium",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Ligidium/sounds/193873/",
+        "durationS": 2.997,
+        "lufs": -24.7,
+        "rmsDb": -26.664653,
+        "peakDb": -1.203023,
+        "loop": false
+      },
+      "horror/knock-02.ogg": {
+        "file": "horror/knock-02.ogg",
+        "source": "Freesound",
+        "title": "Knock on Door 2",
+        "author": "NachtmahrTV",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/NachtmahrTV/sounds/571671/",
+        "durationS": 3.93,
+        "lufs": -26.8,
+        "rmsDb": -30.705843,
+        "peakDb": -1.287802,
+        "loop": false
+      },
+      "horror/knock-03.ogg": {
+        "file": "horror/knock-03.ogg",
+        "source": "Freesound",
+        "title": "Door Knock",
+        "author": "EdEddnEddie",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/EdEddnEddie/sounds/844623/",
+        "durationS": 1.96,
+        "lufs": -26.5,
+        "rmsDb": -27.874955,
+        "peakDb": -1.099708,
+        "loop": false
+      },
+      "horror/step-carpet-01.ogg": {
+        "file": "horror/step-carpet-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "footstep_carpet_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.167,
+        "lufs": -70.0,
+        "rmsDb": -19.440768,
+        "peakDb": -0.873537,
+        "loop": false
+      },
+      "horror/step-carpet-02.ogg": {
+        "file": "horror/step-carpet-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "footstep_carpet_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.142,
+        "lufs": -70.0,
+        "rmsDb": -18.83761,
+        "peakDb": -1.577607,
+        "loop": false
+      },
+      "horror/step-wood-01.ogg": {
+        "file": "horror/step-wood-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "footstep_wood_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.271,
+        "lufs": -70.0,
+        "rmsDb": -18.843742,
+        "peakDb": -4.292013,
+        "loop": false
+      },
+      "horror/step-wood-02.ogg": {
+        "file": "horror/step-wood-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "footstep_wood_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.249,
+        "lufs": -70.0,
+        "rmsDb": -18.789726,
+        "peakDb": -3.510579,
+        "loop": false
+      },
+      "horror/step-wood-03.ogg": {
+        "file": "horror/step-wood-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "footstep_wood_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.248,
+        "lufs": -70.0,
+        "rmsDb": -18.792056,
+        "peakDb": -3.565153,
+        "loop": false
+      },
+      "horror/stinger-01.ogg": {
+        "file": "horror/stinger-01.ogg",
+        "source": "Freesound",
+        "title": "Plucked Horror Stinger",
+        "author": "zombieallen",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/zombieallen/sounds/725225/",
+        "durationS": 7.0,
+        "lufs": -14.6,
+        "rmsDb": -17.505009,
+        "peakDb": -0.946043,
+        "loop": false
+      },
+      "horror/stinger-02.ogg": {
+        "file": "horror/stinger-02.ogg",
+        "source": "Freesound",
+        "title": "Horror Stinger/Impacts",
+        "author": "waffle.guy",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/waffle.guy/sounds/867757/",
+        "durationS": 2.99,
+        "lufs": -22,
+        "rmsDb": -19.057321,
+        "peakDb": -1.499076,
+        "loop": false
+      },
+      "horror/stinger-03.ogg": {
+        "file": "horror/stinger-03.ogg",
+        "source": "Freesound",
+        "title": "Horror Sting",
+        "author": "Qvantor",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Qvantor/sounds/879279/",
+        "durationS": 7.0,
+        "lufs": -17.6,
+        "rmsDb": -17.820596,
+        "peakDb": -0.846821,
+        "loop": false
+      },
+      "horror/stinger-04.ogg": {
+        "file": "horror/stinger-04.ogg",
+        "source": "Freesound",
+        "title": "Horror Surprise",
+        "author": "qubodup",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/qubodup/sounds/814048/",
+        "durationS": 6.987,
+        "lufs": -18.0,
+        "rmsDb": -18.198993,
+        "peakDb": -1.30819,
+        "loop": false
+      },
+      "horror/whisper-01.ogg": {
+        "file": "horror/whisper-01.ogg",
+        "source": "Freesound",
+        "title": "Whispers",
+        "author": "Nicolas4677",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Nicolas4677/sounds/446580/",
+        "durationS": 3.5,
+        "lufs": -19.8,
+        "rmsDb": -19.956609,
+        "peakDb": -3.347094,
+        "loop": false
+      },
+      "horror/whisper-02.ogg": {
+        "file": "horror/whisper-02.ogg",
+        "source": "Freesound",
+        "title": "Whisper.wav",
+        "author": "AlexMiller2000",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/AlexMiller2000/sounds/620041/",
+        "durationS": 2.404,
+        "lufs": -25,
+        "rmsDb": -25.713693,
+        "peakDb": -1.363139,
+        "loop": false
+      },
+      "horror/whisper-03.ogg": {
+        "file": "horror/whisper-03.ogg",
+        "source": "Freesound",
+        "title": "Short Whisper",
+        "author": "LisadiKaprio",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/LisadiKaprio/sounds/584650/",
+        "durationS": 0.812,
+        "lufs": -16.7,
+        "rmsDb": -20.248039,
+        "peakDb": -3.829412,
+        "loop": false
+      },
+      "impact/ceramic-hard-01.ogg": {
+        "file": "impact/ceramic-hard-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_heavy_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.489,
+        "lufs": -21.6,
+        "rmsDb": -19.571687,
+        "peakDb": -1.118706,
+        "loop": false
+      },
+      "impact/ceramic-hard-02.ogg": {
+        "file": "impact/ceramic-hard-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_heavy_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.349,
+        "lufs": -70.0,
+        "rmsDb": -16.868761,
+        "peakDb": -3.915251,
+        "loop": false
+      },
+      "impact/ceramic-hard-03.ogg": {
+        "file": "impact/ceramic-hard-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_heavy_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.494,
+        "lufs": -20.6,
+        "rmsDb": -17.877638,
+        "peakDb": -1.039926,
+        "loop": false
+      },
+      "impact/ceramic-medium-01.ogg": {
+        "file": "impact/ceramic-medium-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_medium_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.609,
+        "lufs": -24.5,
+        "rmsDb": -21.204189,
+        "peakDb": -1.252585,
+        "loop": false
+      },
+      "impact/ceramic-medium-02.ogg": {
+        "file": "impact/ceramic-medium-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_medium_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.616,
+        "lufs": -22.4,
+        "rmsDb": -19.727152,
+        "peakDb": -1.03424,
+        "loop": false
+      },
+      "impact/ceramic-medium-03.ogg": {
+        "file": "impact/ceramic-medium-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_medium_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.515,
+        "lufs": -23.4,
+        "rmsDb": -19.217568,
+        "peakDb": -0.908256,
+        "loop": false
+      },
+      "impact/ceramic-soft-01.ogg": {
+        "file": "impact/ceramic-soft-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_light_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.542,
+        "lufs": -22.4,
+        "rmsDb": -21.894268,
+        "peakDb": -1.109395,
+        "loop": false
+      },
+      "impact/ceramic-soft-02.ogg": {
+        "file": "impact/ceramic-soft-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_light_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.655,
+        "lufs": -22.2,
+        "rmsDb": -20.340159,
+        "peakDb": -0.743522,
+        "loop": false
+      },
+      "impact/ceramic-soft-03.ogg": {
+        "file": "impact/ceramic-soft-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_light_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.489,
+        "lufs": -20.2,
+        "rmsDb": -19.825513,
+        "peakDb": -0.822475,
+        "loop": false
+      },
+      "impact/cloth-hard-01.ogg": {
+        "file": "impact/cloth-hard-01.ogg",
+        "source": "Freesound",
+        "title": "One Heavy Thud",
+        "author": "AVstudent",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/AVstudent/sounds/732783/",
+        "durationS": 2.342,
+        "lufs": -19.7,
+        "rmsDb": -20.79386,
+        "peakDb": -0.832137,
+        "loop": false
+      },
+      "impact/cloth-hard-02.ogg": {
+        "file": "impact/cloth-hard-02.ogg",
+        "source": "Freesound",
+        "title": "carpet hit thud impact.wav",
+        "author": "rsellick",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/rsellick/sounds/545525/",
+        "durationS": 2.33,
+        "lufs": -28,
+        "rmsDb": -28.490132,
+        "peakDb": -1.703259,
+        "loop": false
+      },
+      "impact/cloth-hard-03.ogg": {
+        "file": "impact/cloth-hard-03.ogg",
+        "source": "Freesound",
+        "title": "Wet Towel Floor Impact Punch Drop Bag Cloth",
+        "author": "qubodup",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/qubodup/sounds/74488/",
+        "durationS": 2.323,
+        "lufs": -33,
+        "rmsDb": -32.377138,
+        "peakDb": -1.180619,
+        "loop": false
+      },
+      "impact/cloth-medium-01.ogg": {
+        "file": "impact/cloth-medium-01.ogg",
+        "source": "Freesound",
+        "title": "Clothed Body Hit 1 .wav",
+        "author": "Flem0527",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Flem0527/sounds/629977/",
+        "durationS": 0.432,
+        "lufs": -28,
+        "rmsDb": -28.554145,
+        "peakDb": -1.161722,
+        "loop": false
+      },
+      "impact/cloth-medium-02.ogg": {
+        "file": "impact/cloth-medium-02.ogg",
+        "source": "Freesound",
+        "title": "Body_Hits_Floor_Dull_reverb.wav",
+        "author": "Ferguido",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Ferguido/sounds/272486/",
+        "durationS": 1.72,
+        "lufs": -18.7,
+        "rmsDb": -20.718312,
+        "peakDb": -0.733773,
+        "loop": false
+      },
+      "impact/cloth-medium-03.ogg": {
+        "file": "impact/cloth-medium-03.ogg",
+        "source": "Freesound",
+        "title": "Body_Hit_Coat_Against_Wall.wav",
+        "author": "jcdecha",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/jcdecha/sounds/235451/",
+        "durationS": 1.621,
+        "lufs": -25.6,
+        "rmsDb": -26.974588,
+        "peakDb": -0.88863,
+        "loop": false
+      },
+      "impact/cloth-soft-01.ogg": {
+        "file": "impact/cloth-soft-01.ogg",
+        "source": "Freesound",
+        "title": "Cloth impacts x3",
+        "author": "gobbe57",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/gobbe57/sounds/746679/",
+        "durationS": 0.881,
+        "lufs": -19.4,
+        "rmsDb": -16.763831,
+        "peakDb": -1.233001,
+        "loop": false
+      },
+      "impact/cloth-soft-02.ogg": {
+        "file": "impact/cloth-soft-02.ogg",
+        "source": "Freesound",
+        "title": "Clothing impact",
+        "author": "JonasTisell",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/JonasTisell/sounds/496189/",
+        "durationS": 0.469,
+        "lufs": -20.7,
+        "rmsDb": -20.136912,
+        "peakDb": -1.668498,
+        "loop": false
+      },
+      "impact/cloth-soft-03.ogg": {
+        "file": "impact/cloth-soft-03.ogg",
+        "source": "Freesound",
+        "title": "Whoosh (Clothing Drag)",
+        "author": "JonasTisell",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/JonasTisell/sounds/496188/",
+        "durationS": 0.522,
+        "lufs": -22.7,
+        "rmsDb": -20.654591,
+        "peakDb": -0.484589,
+        "loop": false
+      },
+      "impact/glass-hard-01.ogg": {
+        "file": "impact/glass-hard-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactGlass_heavy_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.238,
+        "lufs": -70.0,
+        "rmsDb": -18.327446,
+        "peakDb": -1.190778,
+        "loop": false
+      },
+      "impact/glass-hard-02.ogg": {
+        "file": "impact/glass-hard-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactGlass_heavy_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.429,
+        "lufs": -19.5,
+        "rmsDb": -19.362384,
+        "peakDb": -1.273319,
+        "loop": false
+      },
+      "impact/glass-hard-03.ogg": {
+        "file": "impact/glass-hard-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactGlass_heavy_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.244,
+        "lufs": -70.0,
+        "rmsDb": -16.835546,
+        "peakDb": -4.90183,
+        "loop": false
+      },
+      "impact/glass-medium-01.ogg": {
+        "file": "impact/glass-medium-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactGlass_medium_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.54,
+        "lufs": -18.2,
+        "rmsDb": -16.90598,
+        "peakDb": -1.165799,
+        "loop": false
+      },
+      "impact/glass-medium-02.ogg": {
+        "file": "impact/glass-medium-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactGlass_medium_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.54,
+        "lufs": -18.6,
+        "rmsDb": -17.833579,
+        "peakDb": -0.948207,
+        "loop": false
+      },
+      "impact/glass-medium-03.ogg": {
+        "file": "impact/glass-medium-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactGlass_medium_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.54,
+        "lufs": -19.0,
+        "rmsDb": -18.085878,
+        "peakDb": -0.951499,
+        "loop": false
+      },
+      "impact/glass-soft-01.ogg": {
+        "file": "impact/glass-soft-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactGlass_light_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.231,
+        "lufs": -70.0,
+        "rmsDb": -18.260814,
+        "peakDb": -0.887379,
+        "loop": false
+      },
+      "impact/glass-soft-02.ogg": {
+        "file": "impact/glass-soft-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactGlass_light_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.207,
+        "lufs": -70.0,
+        "rmsDb": -17.812052,
+        "peakDb": -1.032876,
+        "loop": false
+      },
+      "impact/glass-soft-03.ogg": {
+        "file": "impact/glass-soft-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactGlass_light_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.207,
+        "lufs": -70.0,
+        "rmsDb": -17.002359,
+        "peakDb": -0.914643,
+        "loop": false
+      },
+      "impact/metal-hard-01.ogg": {
+        "file": "impact/metal-hard-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMetal_heavy_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.165,
+        "lufs": -70.0,
+        "rmsDb": -16.872319,
+        "peakDb": -3.512696,
+        "loop": false
+      },
+      "impact/metal-hard-02.ogg": {
+        "file": "impact/metal-hard-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMetal_heavy_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.356,
+        "lufs": -70.0,
+        "rmsDb": -17.406997,
+        "peakDb": -1.013102,
+        "loop": false
+      },
+      "impact/metal-hard-03.ogg": {
+        "file": "impact/metal-hard-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMetal_heavy_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.114,
+        "lufs": -70.0,
+        "rmsDb": -17.578611,
+        "peakDb": -6.334389,
+        "loop": false
+      },
+      "impact/metal-medium-01.ogg": {
+        "file": "impact/metal-medium-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMetal_medium_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.269,
+        "lufs": -70.0,
+        "rmsDb": -16.905371,
+        "peakDb": -1.571197,
+        "loop": false
+      },
+      "impact/metal-medium-02.ogg": {
+        "file": "impact/metal-medium-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMetal_medium_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.141,
+        "lufs": -70.0,
+        "rmsDb": -16.879042,
+        "peakDb": -4.498447,
+        "loop": false
+      },
+      "impact/metal-medium-03.ogg": {
+        "file": "impact/metal-medium-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMetal_medium_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.116,
+        "lufs": -70.0,
+        "rmsDb": -16.77334,
+        "peakDb": -3.547907,
+        "loop": false
+      },
+      "impact/metal-soft-01.ogg": {
+        "file": "impact/metal-soft-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMetal_light_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.373,
+        "lufs": -70.0,
+        "rmsDb": -20.089256,
+        "peakDb": -1.135884,
+        "loop": false
+      },
+      "impact/metal-soft-02.ogg": {
+        "file": "impact/metal-soft-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMetal_light_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.249,
+        "lufs": -70.0,
+        "rmsDb": -18.170252,
+        "peakDb": -0.875142,
+        "loop": false
+      },
+      "impact/metal-soft-03.ogg": {
+        "file": "impact/metal-soft-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMetal_light_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.233,
+        "lufs": -70.0,
+        "rmsDb": -17.61437,
+        "peakDb": -0.987303,
+        "loop": false
+      },
+      "impact/paper-hard-01.ogg": {
+        "file": "impact/paper-hard-01.ogg",
+        "source": "Freesound",
+        "title": "thick paper bag rustle crunch crinkle.wav",
+        "author": "rsellick",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/rsellick/sounds/545532/",
+        "durationS": 2.4,
+        "lufs": -30.2,
+        "rmsDb": -30.317419,
+        "peakDb": -1.785617,
+        "loop": false
+      },
+      "impact/paper-hard-02.ogg": {
+        "file": "impact/paper-hard-02.ogg",
+        "source": "Freesound",
+        "title": "Crushing Paper.wav",
+        "author": "joseserrano555",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/joseserrano555/sounds/539716/",
+        "durationS": 2.4,
+        "lufs": -21.1,
+        "rmsDb": -23.1939,
+        "peakDb": -1.457416,
+        "loop": false
+      },
+      "impact/paper-hard-03.ogg": {
+        "file": "impact/paper-hard-03.ogg",
+        "source": "Freesound",
+        "title": "Paper Crumble Throw Away 2.MP3",
+        "author": "FunWithSound",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/FunWithSound/sounds/367682/",
+        "durationS": 2.386,
+        "lufs": -32.7,
+        "rmsDb": -34.427743,
+        "peakDb": -0.903391,
+        "loop": false
+      },
+      "impact/paper-medium-01.ogg": {
+        "file": "impact/paper-medium-01.ogg",
+        "source": "Freesound",
+        "title": "Crinkle; Paper.wav",
+        "author": "Crovic",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Crovic/sounds/661722/",
+        "durationS": 1.257,
+        "lufs": -23.9,
+        "rmsDb": -26.92011,
+        "peakDb": -0.467387,
+        "loop": false
+      },
+      "impact/paper-medium-02.ogg": {
+        "file": "impact/paper-medium-02.ogg",
+        "source": "Freesound",
+        "title": "Paper Crinkle",
+        "author": "Jofae",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Jofae/sounds/371897/",
+        "durationS": 1.614,
+        "lufs": -26.2,
+        "rmsDb": -28.22024,
+        "peakDb": -1.17931,
+        "loop": false
+      },
+      "impact/paper-medium-03.ogg": {
+        "file": "impact/paper-medium-03.ogg",
+        "source": "Freesound",
+        "title": "Paper Crumble.wav",
+        "author": "tbsounddesigns",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/tbsounddesigns/sounds/405320/",
+        "durationS": 2.294,
+        "lufs": -33.5,
+        "rmsDb": -36.442844,
+        "peakDb": -1.97267,
+        "loop": false
+      },
+      "impact/paper-soft-01.ogg": {
+        "file": "impact/paper-soft-01.ogg",
+        "source": "Freesound",
+        "title": "Paper Crumple 1",
+        "author": "WasabiWielder",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/WasabiWielder/sounds/334201/",
+        "durationS": 0.617,
+        "lufs": -19.4,
+        "rmsDb": -23.166889,
+        "peakDb": -1.780768,
+        "loop": false
+      },
+      "impact/paper-soft-02.ogg": {
+        "file": "impact/paper-soft-02.ogg",
+        "source": "Freesound",
+        "title": "paper - crumple 01.wav",
+        "author": "Anthousai",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Anthousai/sounds/398898/",
+        "durationS": 1.793,
+        "lufs": -30,
+        "rmsDb": -31.892949,
+        "peakDb": -1.415855,
+        "loop": false
+      },
+      "impact/paper-soft-03.ogg": {
+        "file": "impact/paper-soft-03.ogg",
+        "source": "Freesound",
+        "title": "paper card crinkling.wav",
+        "author": "simosco",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/simosco/sounds/235556/",
+        "durationS": 1.664,
+        "lufs": -34,
+        "rmsDb": -36.235572,
+        "peakDb": -1.613476,
+        "loop": false
+      },
+      "impact/plastic-hard-01.ogg": {
+        "file": "impact/plastic-hard-01.ogg",
+        "source": "Freesound",
+        "title": "flashlight big chunky plastic emergency light fall on gritty concrete cellar floor and bounce and rock close nice impact.wav",
+        "author": "kyles",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/kyles/sounds/452622/",
+        "durationS": 2.4,
+        "lufs": -24.6,
+        "rmsDb": -23.273694,
+        "peakDb": -1.630461,
+        "loop": false
+      },
+      "impact/plastic-hard-02.ogg": {
+        "file": "impact/plastic-hard-02.ogg",
+        "source": "Freesound",
+        "title": "Plate Plastic Ceramic Dropped On Floor Pack.wav",
+        "author": "ralph.whitehead",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/ralph.whitehead/sounds/565728/",
+        "durationS": 2.371,
+        "lufs": -23.2,
+        "rmsDb": -27.943754,
+        "peakDb": -1.038769,
+        "loop": false
+      },
+      "impact/plastic-hard-03.ogg": {
+        "file": "impact/plastic-hard-03.ogg",
+        "source": "Freesound",
+        "title": "Slamming lid to plastic garbage container.wav",
+        "author": "jakobhandersen",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/jakobhandersen/sounds/482207/",
+        "durationS": 2.342,
+        "lufs": -26.4,
+        "rmsDb": -29.415188,
+        "peakDb": -0.468421,
+        "loop": false
+      },
+      "impact/plastic-medium-01.ogg": {
+        "file": "impact/plastic-medium-01.ogg",
+        "source": "Freesound",
+        "title": "Plastic Container Tap",
+        "author": "Foxfire-",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Foxfire-/sounds/844254/",
+        "durationS": 0.957,
+        "lufs": -21.7,
+        "rmsDb": -25.172515,
+        "peakDb": -0.740354,
+        "loop": false
+      },
+      "impact/plastic-medium-02.ogg": {
+        "file": "impact/plastic-medium-02.ogg",
+        "source": "Freesound",
+        "title": "Plastic Bottle Drop",
+        "author": "JonasTisell",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/JonasTisell/sounds/442261/",
+        "durationS": 2.279,
+        "lufs": -18.6,
+        "rmsDb": -20.644593,
+        "peakDb": -1.399408,
+        "loop": false
+      },
+      "impact/plastic-medium-03.ogg": {
+        "file": "impact/plastic-medium-03.ogg",
+        "source": "Freesound",
+        "title": "Plastic Bottle - Bonks and Donks",
+        "author": "JelloApocalypse",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/JelloApocalypse/sounds/802605/",
+        "durationS": 1.131,
+        "lufs": -30.6,
+        "rmsDb": -26.653609,
+        "peakDb": -1.245893,
+        "loop": false
+      },
+      "impact/plastic-soft-01.ogg": {
+        "file": "impact/plastic-soft-01.ogg",
+        "source": "Freesound",
+        "title": "PlasticImpactA9.wav",
+        "author": "jomse",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/jomse/sounds/525099/",
+        "durationS": 0.638,
+        "lufs": -22.6,
+        "rmsDb": -23.478812,
+        "peakDb": -1.186705,
+        "loop": false
+      },
+      "impact/plastic-soft-02.ogg": {
+        "file": "impact/plastic-soft-02.ogg",
+        "source": "Freesound",
+        "title": "PlasticImpactB5.wav",
+        "author": "jomse",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/jomse/sounds/525105/",
+        "durationS": 0.432,
+        "lufs": -22.0,
+        "rmsDb": -20.736037,
+        "peakDb": -0.798436,
+        "loop": false
+      },
+      "impact/plastic-soft-03.ogg": {
+        "file": "impact/plastic-soft-03.ogg",
+        "source": "Freesound",
+        "title": "S022_Plastic_Impact_Mono.wav",
+        "author": "Pól",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Pól/sounds/385940/",
+        "durationS": 0.986,
+        "lufs": -20.7,
+        "rmsDb": -21.557408,
+        "peakDb": -0.481009,
+        "loop": false
+      },
+      "impact/tile-hard-01.ogg": {
+        "file": "impact/tile-hard-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_heavy_003.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.344,
+        "lufs": -70.0,
+        "rmsDb": -16.882213,
+        "peakDb": -2.630357,
+        "loop": false
+      },
+      "impact/tile-hard-02.ogg": {
+        "file": "impact/tile-hard-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_heavy_004.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.559,
+        "lufs": -22.3,
+        "rmsDb": -16.925935,
+        "peakDb": -1.188069,
+        "loop": false
+      },
+      "impact/tile-hard-03.ogg": {
+        "file": "impact/tile-hard-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMining_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.805,
+        "lufs": -23.9,
+        "rmsDb": -18.214834,
+        "peakDb": -1.159062,
+        "loop": false
+      },
+      "impact/tile-medium-01.ogg": {
+        "file": "impact/tile-medium-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_medium_003.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.654,
+        "lufs": -21.7,
+        "rmsDb": -17.786163,
+        "peakDb": -0.83844,
+        "loop": false
+      },
+      "impact/tile-medium-02.ogg": {
+        "file": "impact/tile-medium-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_medium_004.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.534,
+        "lufs": -22.7,
+        "rmsDb": -18.373583,
+        "peakDb": -1.558349,
+        "loop": false
+      },
+      "impact/tile-medium-03.ogg": {
+        "file": "impact/tile-medium-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMining_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.869,
+        "lufs": -22.7,
+        "rmsDb": -18.778231,
+        "peakDb": -0.811536,
+        "loop": false
+      },
+      "impact/tile-soft-01.ogg": {
+        "file": "impact/tile-soft-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_light_003.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.528,
+        "lufs": -22.3,
+        "rmsDb": -22.284102,
+        "peakDb": -0.914115,
+        "loop": false
+      },
+      "impact/tile-soft-02.ogg": {
+        "file": "impact/tile-soft-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactPlate_light_004.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.657,
+        "lufs": -24.7,
+        "rmsDb": -22.549895,
+        "peakDb": -1.026977,
+        "loop": false
+      },
+      "impact/tile-soft-03.ogg": {
+        "file": "impact/tile-soft-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactMining_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.937,
+        "lufs": -21.6,
+        "rmsDb": -17.797691,
+        "peakDb": -0.901048,
+        "loop": false
+      },
+      "impact/wood-hard-01.ogg": {
+        "file": "impact/wood-hard-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactWood_heavy_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.31,
+        "lufs": -70.0,
+        "rmsDb": -16.89133,
+        "peakDb": -2.03077,
+        "loop": false
+      },
+      "impact/wood-hard-02.ogg": {
+        "file": "impact/wood-hard-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactWood_heavy_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.31,
+        "lufs": -70.0,
+        "rmsDb": -16.893735,
+        "peakDb": -2.10231,
+        "loop": false
+      },
+      "impact/wood-hard-03.ogg": {
+        "file": "impact/wood-hard-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactWood_heavy_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.31,
+        "lufs": -70.0,
+        "rmsDb": -16.783678,
+        "peakDb": -2.151215,
+        "loop": false
+      },
+      "impact/wood-medium-01.ogg": {
+        "file": "impact/wood-medium-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactWood_medium_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.33,
+        "lufs": -70.0,
+        "rmsDb": -16.912158,
+        "peakDb": -1.386379,
+        "loop": false
+      },
+      "impact/wood-medium-02.ogg": {
+        "file": "impact/wood-medium-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactWood_medium_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.33,
+        "lufs": -70.0,
+        "rmsDb": -16.977058,
+        "peakDb": -1.589996,
+        "loop": false
+      },
+      "impact/wood-medium-03.ogg": {
+        "file": "impact/wood-medium-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactWood_medium_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.33,
+        "lufs": -70.0,
+        "rmsDb": -16.912827,
+        "peakDb": -1.102765,
+        "loop": false
+      },
+      "impact/wood-soft-01.ogg": {
+        "file": "impact/wood-soft-01.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactWood_light_000.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.263,
+        "lufs": -70.0,
+        "rmsDb": -16.870913,
+        "peakDb": -1.154876,
+        "loop": false
+      },
+      "impact/wood-soft-02.ogg": {
+        "file": "impact/wood-soft-02.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactWood_light_001.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.263,
+        "lufs": -70.0,
+        "rmsDb": -16.861575,
+        "peakDb": -2.218946,
+        "loop": false
+      },
+      "impact/wood-soft-03.ogg": {
+        "file": "impact/wood-soft-03.ogg",
+        "source": "Kenney — Impact Sounds",
+        "title": "impactWood_light_002.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "durationS": 0.263,
+        "lufs": -70.0,
+        "rmsDb": -16.752233,
+        "peakDb": -1.242275,
+        "loop": false
+      },
+      "liquid/pour-01.ogg": {
+        "file": "liquid/pour-01.ogg",
+        "source": "Freesound",
+        "title": "pour_water.wav",
+        "author": "Godowan",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Godowan/sounds/240465/",
+        "durationS": 0.853,
+        "lufs": -20.9,
+        "rmsDb": -22.715628,
+        "peakDb": -1.18003,
+        "loop": false
+      },
+      "liquid/pour-02.ogg": {
+        "file": "liquid/pour-02.ogg",
+        "source": "Freesound",
+        "title": "WATRPour_Pouring Water Into A Small Cup Mono 04_KVV AUDIO_FREE",
+        "author": "KVV_Audio",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/KVV_Audio/sounds/723209/",
+        "durationS": 2.4,
+        "lufs": -20.2,
+        "rmsDb": -20.229982,
+        "peakDb": -1.015944,
+        "loop": false
+      },
+      "liquid/pour-03.ogg": {
+        "file": "liquid/pour-03.ogg",
+        "source": "Freesound",
+        "title": "Pouring water into a mug",
+        "author": "augustclaire2211",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/augustclaire2211/sounds/624776/",
+        "durationS": 2.378,
+        "lufs": -24.1,
+        "rmsDb": -25.905044,
+        "peakDb": -1.484439,
+        "loop": false
+      },
+      "liquid/sip-01.ogg": {
+        "file": "liquid/sip-01.ogg",
+        "source": "Freesound",
+        "title": "Water Sip",
+        "author": "SeanPorio",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/SeanPorio/sounds/519268/",
+        "durationS": 0.918,
+        "lufs": -21.1,
+        "rmsDb": -23.032679,
+        "peakDb": -2.007042,
+        "loop": false
+      },
+      "liquid/sip-02.ogg": {
+        "file": "liquid/sip-02.ogg",
+        "source": "Freesound",
+        "title": "drinking from a cup (sipping)",
+        "author": "scottc6115",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/scottc6115/sounds/204202/",
+        "durationS": 0.848,
+        "lufs": -18.9,
+        "rmsDb": -20.763241,
+        "peakDb": -1.646029,
+        "loop": false
+      },
+      "liquid/sip-03.ogg": {
+        "file": "liquid/sip-03.ogg",
+        "source": "Freesound",
+        "title": "SipSound3",
+        "author": "NoisyRedFox",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/NoisyRedFox/sounds/760570/",
+        "durationS": 0.644,
+        "lufs": -21.5,
+        "rmsDb": -23.642017,
+        "peakDb": -1.114513,
+        "loop": false
+      },
+      "liquid/slosh-01.ogg": {
+        "file": "liquid/slosh-01.ogg",
+        "source": "Freesound",
+        "title": "Bottle Slosh",
+        "author": "alegemaate",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/alegemaate/sounds/667272/",
+        "durationS": 0.689,
+        "lufs": -22.6,
+        "rmsDb": -17.639664,
+        "peakDb": -2.8528,
+        "loop": false
+      },
+      "liquid/slosh-02.ogg": {
+        "file": "liquid/slosh-02.ogg",
+        "source": "Freesound",
+        "title": "Bottle Slosh 2",
+        "author": "alegemaate",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/alegemaate/sounds/667273/",
+        "durationS": 1.095,
+        "lufs": -32.2,
+        "rmsDb": -17.709976,
+        "peakDb": -4.359723,
+        "loop": false
+      },
+      "liquid/slosh-03.ogg": {
+        "file": "liquid/slosh-03.ogg",
+        "source": "Freesound",
+        "title": "Slosh A.wav",
+        "author": "samuelcable",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/samuelcable/sounds/393494/",
+        "durationS": 1.003,
+        "lufs": -20.8,
+        "rmsDb": -26.013974,
+        "peakDb": -0.679458,
+        "loop": false
+      },
+      "liquid/swallow-01.ogg": {
+        "file": "liquid/swallow-01.ogg",
+        "source": "Freesound",
+        "title": "Drink Sip and Swallow",
+        "author": "OwlStorm",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/OwlStorm/sounds/320139/",
+        "durationS": 0.931,
+        "lufs": -18.3,
+        "rmsDb": -20.642085,
+        "peakDb": -1.135927,
+        "loop": false
+      },
+      "liquid/swallow-02.ogg": {
+        "file": "liquid/swallow-02.ogg",
+        "source": "Freesound",
+        "title": "Drink and gulp",
+        "author": "AndersHolm",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/AndersHolm/sounds/411219/",
+        "durationS": 1.41,
+        "lufs": -24,
+        "rmsDb": -24.829898,
+        "peakDb": -0.983339,
+        "loop": false
+      },
+      "mechanism/door-close-01.ogg": {
+        "file": "mechanism/door-close-01.ogg",
+        "source": "Kenney — RPG Audio",
+        "title": "doorClose_1.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/rpg-audio",
+        "durationS": 0.675,
+        "lufs": -16.9,
+        "rmsDb": -20.938648,
+        "peakDb": -1.125853,
+        "loop": false
+      },
+      "mechanism/door-close-02.ogg": {
+        "file": "mechanism/door-close-02.ogg",
+        "source": "Kenney — RPG Audio",
+        "title": "doorClose_2.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/rpg-audio",
+        "durationS": 0.595,
+        "lufs": -18,
+        "rmsDb": -19.009782,
+        "peakDb": -1.328596,
+        "loop": false
+      },
+      "mechanism/door-close-03.ogg": {
+        "file": "mechanism/door-close-03.ogg",
+        "source": "Kenney — RPG Audio",
+        "title": "doorClose_3.ogg",
+        "author": "Kenney",
+        "license": "CC0 1.0",
+        "url": "https://kenney.nl/assets/rpg-audio",
+        "durationS": 0.696,
+        "lufs": -17.2,
+        "rmsDb": -19.197595,
+        "peakDb": -2.514642,
+        "loop": false
+      },
+      "mechanism/door-creak-01.ogg": {
+        "file": "mechanism/door-creak-01.ogg",
+        "source": "Freesound",
+        "title": "creaking-door-open01.flac",
+        "author": "Aiyumi",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Aiyumi/sounds/244425/",
+        "durationS": 1.015,
+        "lufs": -32.1,
+        "rmsDb": -35.973721,
+        "peakDb": -1.826398,
+        "loop": false
+      },
+      "mechanism/door-creak-02.ogg": {
+        "file": "mechanism/door-creak-02.ogg",
+        "source": "Freesound",
+        "title": "Door_creak.wav",
+        "author": "Taykiraro",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Taykiraro/sounds/638490/",
+        "durationS": 1.703,
+        "lufs": -16.7,
+        "rmsDb": -19.313953,
+        "peakDb": -3.499158,
+        "loop": false
+      },
+      "mechanism/door-creak-03.ogg": {
+        "file": "mechanism/door-creak-03.ogg",
+        "source": "Freesound",
+        "title": "Door Creak Sound",
+        "author": "nildktn",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/nildktn/sounds/506953/",
+        "durationS": 2.393,
+        "lufs": -19.6,
+        "rmsDb": -21.316407,
+        "peakDb": -1.091152,
+        "loop": false
+      },
+      "mechanism/door-knob-01.ogg": {
+        "file": "mechanism/door-knob-01.ogg",
+        "source": "Freesound",
+        "title": "knob.wav",
+        "author": "Aquafeniz",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Aquafeniz/sounds/468150/",
+        "durationS": 0.363,
+        "lufs": -70.0,
+        "rmsDb": -19.154562,
+        "peakDb": -1.953593,
+        "loop": false
+      },
+      "mechanism/door-knob-02.ogg": {
+        "file": "mechanism/door-knob-02.ogg",
+        "source": "Freesound",
+        "title": "sound 13 - door knob.mp3",
+        "author": "musicboy9000",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/musicboy9000/sounds/232823/",
+        "durationS": 0.956,
+        "lufs": -22.4,
+        "rmsDb": -26.174013,
+        "peakDb": -1.296148,
+        "loop": false
+      },
+      "mechanism/door-knob-03.ogg": {
+        "file": "mechanism/door-knob-03.ogg",
+        "source": "Freesound",
+        "title": "sfx: doorknob release",
+        "author": "chromakei",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/chromakei/sounds/400389/",
+        "durationS": 0.852,
+        "lufs": -26.3,
+        "rmsDb": -31.465136,
+        "peakDb": -1.313421,
+        "loop": false
+      },
+      "mechanism/door-latch-01.ogg": {
+        "file": "mechanism/door-latch-01.ogg",
+        "source": "Freesound",
+        "title": "WoodDoorCloseLatch.wav",
+        "author": "chewiesmissus",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/chewiesmissus/sounds/213404/",
+        "durationS": 1.005,
+        "lufs": -20.7,
+        "rmsDb": -23.897181,
+        "peakDb": -0.437392,
+        "loop": false
+      },
+      "mechanism/door-latch-02.ogg": {
+        "file": "mechanism/door-latch-02.ogg",
+        "source": "Freesound",
+        "title": "Latch.wav",
+        "author": "tec_studio",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/tec_studio/sounds/223981/",
+        "durationS": 1.989,
+        "lufs": -16.9,
+        "rmsDb": -19.069118,
+        "peakDb": -2.26857,
+        "loop": false
+      },
+      "mechanism/door-latch-03.ogg": {
+        "file": "mechanism/door-latch-03.ogg",
+        "source": "Freesound",
+        "title": "Door Lock.wav",
+        "author": "dster777",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/dster777/sounds/344551/",
+        "durationS": 0.775,
+        "lufs": -24.4,
+        "rmsDb": -27.989846,
+        "peakDb": -1.405799,
+        "loop": false
+      },
+      "mechanism/drawer-close-01.ogg": {
+        "file": "mechanism/drawer-close-01.ogg",
+        "source": "Freesound",
+        "title": "Kitchen Drawer Close 3.wav",
+        "author": "RutgerMuller",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/RutgerMuller/sounds/50735/",
+        "durationS": 1.101,
+        "lufs": -29.7,
+        "rmsDb": -26.582794,
+        "peakDb": -1.000744,
+        "loop": false
+      },
+      "mechanism/drawer-close-02.ogg": {
+        "file": "mechanism/drawer-close-02.ogg",
+        "source": "Freesound",
+        "title": "Kitchen Drawer Close.wav",
+        "author": "Glitchedtones",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Glitchedtones/sounds/322397/",
+        "durationS": 1.364,
+        "lufs": -32.0,
+        "rmsDb": -30.202417,
+        "peakDb": -0.811299,
+        "loop": false
+      },
+      "mechanism/drawer-close-03.ogg": {
+        "file": "mechanism/drawer-close-03.ogg",
+        "source": "Freesound",
+        "title": "Drawer CLOSE.wav",
+        "author": "cMilan",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/cMilan/sounds/426770/",
+        "durationS": 0.941,
+        "lufs": -20.6,
+        "rmsDb": -22.981554,
+        "peakDb": -1.385459,
+        "loop": false
+      },
+      "mechanism/drawer-open-01.ogg": {
+        "file": "mechanism/drawer-open-01.ogg",
+        "source": "Freesound",
+        "title": "Drawer open Mid.wav",
+        "author": "HonorHunter",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/HonorHunter/sounds/271659/",
+        "durationS": 0.844,
+        "lufs": -21.3,
+        "rmsDb": -22.076552,
+        "peakDb": -0.520228,
+        "loop": false
+      },
+      "mechanism/drawer-open-02.ogg": {
+        "file": "mechanism/drawer-open-02.ogg",
+        "source": "Freesound",
+        "title": "22-OpeningDrawer.wav",
+        "author": "cazadordoblekatana",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/cazadordoblekatana/sounds/429143/",
+        "durationS": 0.898,
+        "lufs": -33.0,
+        "rmsDb": -18.864703,
+        "peakDb": -11.202239,
+        "loop": false
+      },
+      "mechanism/drawer-open-03.ogg": {
+        "file": "mechanism/drawer-open-03.ogg",
+        "source": "Freesound",
+        "title": "Opening Drawer",
+        "author": "jamieorpen",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/jamieorpen/sounds/447966/",
+        "durationS": 1.92,
+        "lufs": -23.1,
+        "rmsDb": -26.970101,
+        "peakDb": -0.777019,
+        "loop": false
+      },
+      "mechanism/key-01.ogg": {
+        "file": "mechanism/key-01.ogg",
+        "source": "Freesound",
+        "title": "Keyboard Key",
+        "author": "cb9382",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/cb9382/sounds/867745/",
+        "durationS": 0.716,
+        "lufs": -30.1,
+        "rmsDb": -35.165433,
+        "peakDb": -1.397455,
+        "loop": false
+      },
+      "mechanism/key-02.ogg": {
+        "file": "mechanism/key-02.ogg",
+        "source": "Freesound",
+        "title": "Keyboard Key.wav",
+        "author": "esperri",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/esperri/sounds/119134/",
+        "durationS": 0.555,
+        "lufs": -19.1,
+        "rmsDb": -20.356456,
+        "peakDb": -1.051256,
+        "loop": false
+      },
+      "mechanism/key-03.ogg": {
+        "file": "mechanism/key-03.ogg",
+        "source": "Freesound",
+        "title": "mechanical key hard.wav",
+        "author": "bigmonmulgrew",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/bigmonmulgrew/sounds/378085/",
+        "durationS": 0.216,
+        "lufs": -70.0,
+        "rmsDb": -29.98236,
+        "peakDb": -2.018189,
+        "loop": false
+      },
+      "mechanism/key-04.ogg": {
+        "file": "mechanism/key-04.ogg",
+        "source": "Freesound",
+        "title": "spacebarKey.wav",
+        "author": "UberBosser",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/UberBosser/sounds/421582/",
+        "durationS": 0.168,
+        "lufs": -70.0,
+        "rmsDb": -19.028299,
+        "peakDb": -1.641804,
+        "loop": false
+      },
+      "mechanism/key-05.ogg": {
+        "file": "mechanism/key-05.ogg",
+        "source": "Freesound",
+        "title": "Keyboard_Tactile_8",
+        "author": "StavSounds",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/StavSounds/sounds/766639/",
+        "durationS": 0.218,
+        "lufs": -70.0,
+        "rmsDb": -24.212323,
+        "peakDb": -1.102738,
+        "loop": false
+      },
+      "mechanism/laptop-click-01.ogg": {
+        "file": "mechanism/laptop-click-01.ogg",
+        "source": "Freesound",
+        "title": "button_sound.wav",
+        "author": "TheIronGod",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/TheIronGod/sounds/668118/",
+        "durationS": 0.353,
+        "lufs": -70.0,
+        "rmsDb": -27.26306,
+        "peakDb": -0.83842,
+        "loop": false
+      },
+      "mechanism/laptop-lid-close-01.ogg": {
+        "file": "mechanism/laptop-lid-close-01.ogg",
+        "source": "Freesound",
+        "title": "Closing the lid of laptop.WAV",
+        "author": "14FPanskaVesecka_Karolina",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/14FPanskaVesecka_Karolina/sounds/419952/",
+        "durationS": 0.587,
+        "lufs": -23,
+        "rmsDb": -18.437044,
+        "peakDb": -1.109954,
+        "loop": false
+      },
+      "mechanism/laptop-lid-open-01.ogg": {
+        "file": "mechanism/laptop-lid-open-01.ogg",
+        "source": "Freesound",
+        "title": "LaptopOpen.mp3",
+        "author": "Keegan_Miner",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Keegan_Miner/sounds/459241/",
+        "durationS": 0.854,
+        "lufs": -26.3,
+        "rmsDb": -28.904241,
+        "peakDb": -0.536201,
+        "loop": false
+      },
+      "mechanism/laptop-lid-open-02.ogg": {
+        "file": "mechanism/laptop-lid-open-02.ogg",
+        "source": "Freesound",
+        "title": "Laptop Opening and Closing",
+        "author": "jashngooyen",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/jashngooyen/sounds/556762/",
+        "durationS": 0.707,
+        "lufs": -20.4,
+        "rmsDb": -18.742932,
+        "peakDb": -1.965039,
+        "loop": false
+      },
+      "mechanism/wardrobe-hinge-01.ogg": {
+        "file": "mechanism/wardrobe-hinge-01.ogg",
+        "source": "Freesound",
+        "title": "2022-02-06 wood creak 3.wav",
+        "author": "sit_walk",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/sit_walk/sounds/618083/",
+        "durationS": 0.591,
+        "lufs": -18.1,
+        "rmsDb": -19.28096,
+        "peakDb": -2.099275,
+        "loop": false
+      },
+      "mechanism/wardrobe-hinge-02.ogg": {
+        "file": "mechanism/wardrobe-hinge-02.ogg",
+        "source": "Freesound",
+        "title": "Wood Creak Single V10",
+        "author": "Rudmer_Rotteveel",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/506665/",
+        "durationS": 1.139,
+        "lufs": -18.0,
+        "rmsDb": -22.062224,
+        "peakDb": -1.690637,
+        "loop": false
+      },
+      "mechanism/wardrobe-hinge-03.ogg": {
+        "file": "mechanism/wardrobe-hinge-03.ogg",
+        "source": "Freesound",
+        "title": "Wood Floor Creak",
+        "author": "sthran",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/sthran/sounds/572645/",
+        "durationS": 0.836,
+        "lufs": -20.3,
+        "rmsDb": -18.998514,
+        "peakDb": -0.907319,
+        "loop": false
+      },
+      "paper-rustle-01.ogg": {
+        "file": "paper-rustle-01.ogg",
+        "source": "Freesound",
+        "title": "paper_rustling_03",
+        "author": "Spaghetto87",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Spaghetto87/sounds/731484/",
+        "durationS": 2.2,
+        "lufs": -32.6,
+        "rmsDb": -35.273698,
+        "peakDb": -2.4256,
+        "loop": true
+      },
+      "paper-rustle-02.ogg": {
+        "file": "paper-rustle-02.ogg",
+        "source": "Freesound",
+        "title": "Paper Rustle",
+        "author": "BenjaminNelan",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/BenjaminNelan/sounds/353125/",
+        "durationS": 1.017,
+        "lufs": -27.9,
+        "rmsDb": -31.285592,
+        "peakDb": -2.830007,
+        "loop": true
+      },
+      "paper-rustle-03.ogg": {
+        "file": "paper-rustle-03.ogg",
+        "source": "Freesound",
+        "title": "PaperWrinkle.wav",
+        "author": "MindlessTrails",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/MindlessTrails/sounds/509540/",
+        "durationS": 2.2,
+        "lufs": -27.2,
+        "rmsDb": -30.190983,
+        "peakDb": -3.123534,
+        "loop": true
+      },
+      "rolling/ceramic-01.ogg": {
+        "file": "rolling/ceramic-01.ogg",
+        "source": "Freesound",
+        "title": "Glass Bottle Rolling",
+        "author": "decadylan",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/decadylan/sounds/825802/",
+        "durationS": 2.9,
+        "lufs": -21.0,
+        "rmsDb": -24.422366,
+        "peakDb": -3.517672,
+        "loop": true
+      },
+      "rolling/ceramic-02.ogg": {
+        "file": "rolling/ceramic-02.ogg",
+        "source": "Freesound",
+        "title": "Small_GlassBottle_Roll_WoodFloor.wav",
+        "author": "tcrocker68",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/tcrocker68/sounds/235605/",
+        "durationS": 2.9,
+        "lufs": -20.9,
+        "rmsDb": -28.58552,
+        "peakDb": -6.179392,
+        "loop": true
+      },
+      "rolling/metal-01.ogg": {
+        "file": "rolling/metal-01.ogg",
+        "source": "Freesound",
+        "title": "Rolling Metal",
+        "author": "VincentBikeRider",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/VincentBikeRider/sounds/362452/",
+        "durationS": 2.9,
+        "lufs": -25.1,
+        "rmsDb": -27.033314,
+        "peakDb": -2.878561,
+        "loop": true
+      },
+      "rolling/metal-02.ogg": {
+        "file": "rolling/metal-02.ogg",
+        "source": "Freesound",
+        "title": "Rolling Metal Barrel",
+        "author": "Mateusz_Chenc",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Mateusz_Chenc/sounds/512215/",
+        "durationS": 2.782,
+        "lufs": -21.1,
+        "rmsDb": -19.253953,
+        "peakDb": -6.599413,
+        "loop": true
+      },
+      "rolling/metal-03.ogg": {
+        "file": "rolling/metal-03.ogg",
+        "source": "Freesound",
+        "title": "Rolling Metal Loop",
+        "author": "Robo9418",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Robo9418/sounds/867257/",
+        "durationS": 2.9,
+        "lufs": -22.6,
+        "rmsDb": -22.052377,
+        "peakDb": -2.122335,
+        "loop": true
+      },
+      "rolling/plastic-01.ogg": {
+        "file": "rolling/plastic-01.ogg",
+        "source": "Freesound",
+        "title": "Plastic ball rolling on a wooden floor.wav",
+        "author": "Hashdemboii",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Hashdemboii/sounds/493244/",
+        "durationS": 2.9,
+        "lufs": -35.7,
+        "rmsDb": -36.935491,
+        "peakDb": -2.591522,
+        "loop": true
+      },
+      "rolling/plastic-02.ogg": {
+        "file": "rolling/plastic-02.ogg",
+        "source": "Freesound",
+        "title": "Sliding on Bumpy Plastic",
+        "author": "imnotdubMass",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/imnotdubMass/sounds/679985/",
+        "durationS": 2.9,
+        "lufs": -28.5,
+        "rmsDb": -28.652096,
+        "peakDb": -2.187724,
+        "loop": true
+      },
+      "rolling/wood-01.ogg": {
+        "file": "rolling/wood-01.ogg",
+        "source": "Freesound",
+        "title": "rolling wood ball field recording with tascam dr-70d &amp; Rode NTG4+",
+        "author": "Garuda1982",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Garuda1982/sounds/425833/",
+        "durationS": 2.9,
+        "lufs": -21.1,
+        "rmsDb": -20.692875,
+        "peakDb": -2.722326,
+        "loop": true
+      },
+      "rolling/wood-02.ogg": {
+        "file": "rolling/wood-02.ogg",
+        "source": "Freesound",
+        "title": "Ball Rolling.wav",
+        "author": "slamsal",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/slamsal/sounds/697979/",
+        "durationS": 2.9,
+        "lufs": -23.4,
+        "rmsDb": -25.371374,
+        "peakDb": -2.64175,
+        "loop": true
+      },
+      "rolling/wood-03.ogg": {
+        "file": "rolling/wood-03.ogg",
+        "source": "Freesound",
+        "title": "Wood, movement, ball, wood_ball, single, wood_marble, small, roll, rolling, impact",
+        "author": "Oldome",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Oldome/sounds/854005/",
+        "durationS": 2.9,
+        "lufs": -31.3,
+        "rmsDb": -32.997225,
+        "peakDb": -3.252292,
+        "loop": true
+      },
+      "scrape/ceramic-01.ogg": {
+        "file": "scrape/ceramic-01.ogg",
+        "source": "Freesound",
+        "title": "Tile scraping",
+        "author": "231372",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/231372/sounds/708905/",
+        "durationS": 2.75,
+        "lufs": -21.9,
+        "rmsDb": -25.002186,
+        "peakDb": -2.101853,
+        "loop": true
+      },
+      "scrape/ceramic-02.ogg": {
+        "file": "scrape/ceramic-02.ogg",
+        "source": "Freesound",
+        "title": "ceramic-grinding-sharp-180515_0120 026-063.wav",
+        "author": "Gerent",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Gerent/sounds/558728/",
+        "durationS": 2.75,
+        "lufs": -22.6,
+        "rmsDb": -22.848105,
+        "peakDb": -2.786889,
+        "loop": true
+      },
+      "scrape/ceramic-03.ogg": {
+        "file": "scrape/ceramic-03.ogg",
+        "source": "Freesound",
+        "title": "Drag/Scrape Ceramic Mug over Metal Grating on Coffee Machine (Sword Sound) #4",
+        "author": "Erbsland-Music",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Erbsland-Music/sounds/432821/",
+        "durationS": 1.85,
+        "lufs": -21.1,
+        "rmsDb": -29.859056,
+        "peakDb": -4.928577,
+        "loop": true
+      },
+      "scrape/metal-01.ogg": {
+        "file": "scrape/metal-01.ogg",
+        "source": "Freesound",
+        "title": "S023_Metal_Rail_Scrape_Mono.wav",
+        "author": "Pól",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Pól/sounds/385939/",
+        "durationS": 2.75,
+        "lufs": -21.1,
+        "rmsDb": -19.410587,
+        "peakDb": -6.807857,
+        "loop": true
+      },
+      "scrape/metal-02.ogg": {
+        "file": "scrape/metal-02.ogg",
+        "source": "Freesound",
+        "title": "metal scrape 2.wav",
+        "author": "BehanSean",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/BehanSean/sounds/422437/",
+        "durationS": 1.021,
+        "lufs": -21.0,
+        "rmsDb": -24.839119,
+        "peakDb": -8.231192,
+        "loop": true
+      },
+      "scrape/metal-03.ogg": {
+        "file": "scrape/metal-03.ogg",
+        "source": "Freesound",
+        "title": "Metallic Scrape 2 (sharp, slight clipping)",
+        "author": "magnuswaker",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/magnuswaker/sounds/641048/",
+        "durationS": 1.85,
+        "lufs": -21.1,
+        "rmsDb": -24.284923,
+        "peakDb": -8.924278,
+        "loop": true
+      },
+      "scrape/plastic-01.ogg": {
+        "file": "scrape/plastic-01.ogg",
+        "source": "Freesound",
+        "title": "Plastic_Parts_Friction_Slide_v2.wav",
+        "author": "gokalp_gonen",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/gokalp_gonen/sounds/640592/",
+        "durationS": 2.75,
+        "lufs": -27.7,
+        "rmsDb": -29.541381,
+        "peakDb": -2.647873,
+        "loop": true
+      },
+      "scrape/plastic-02.ogg": {
+        "file": "scrape/plastic-02.ogg",
+        "source": "Freesound",
+        "title": "plastic box slide 1.wav",
+        "author": "peritel",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/peritel/sounds/547627/",
+        "durationS": 2.75,
+        "lufs": -25.2,
+        "rmsDb": -28.742791,
+        "peakDb": -2.306782,
+        "loop": true
+      },
+      "scrape/plastic-03.ogg": {
+        "file": "scrape/plastic-03.ogg",
+        "source": "Freesound",
+        "title": "PLASMvmt_Plastic Box Slide Swoosh Whoosh_ECh_MyLibrary.wav",
+        "author": "SaintOche",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/SaintOche/sounds/706298/",
+        "durationS": 2.75,
+        "lufs": -21.0,
+        "rmsDb": -23.586226,
+        "peakDb": -5.270135,
+        "loop": true
+      },
+      "scrape/wood-01.ogg": {
+        "file": "scrape/wood-01.ogg",
+        "source": "Freesound",
+        "title": "chair wood old push slide across concrete floor scrape.flac",
+        "author": "kyles",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/kyles/sounds/455673/",
+        "durationS": 2.75,
+        "lufs": -21.1,
+        "rmsDb": -20.751274,
+        "peakDb": -5.315908,
+        "loop": true
+      },
+      "scrape/wood-02.ogg": {
+        "file": "scrape/wood-02.ogg",
+        "source": "Freesound",
+        "title": "Wood Chip Scraping On Wood Floor",
+        "author": "Ev-Dawg",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Ev-Dawg/sounds/342941/",
+        "durationS": 1.892,
+        "lufs": -21.3,
+        "rmsDb": -24.54614,
+        "peakDb": -4.305126,
+        "loop": true
+      },
+      "scrape/wood-03.ogg": {
+        "file": "scrape/wood-03.ogg",
+        "source": "Freesound",
+        "title": "Chair Scrape",
+        "author": "bangcorrupt",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/bangcorrupt/sounds/832998/",
+        "durationS": 2.75,
+        "lufs": -21.2,
+        "rmsDb": -20.798683,
+        "peakDb": -4.188816,
+        "loop": true
+      },
+      "ui/click-01.ogg": {
+        "file": "ui/click-01.ogg",
+        "source": "Freesound",
+        "title": "UI_Click.wav",
+        "author": "finix473",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/finix473/sounds/546974/",
+        "durationS": 0.345,
+        "lufs": -70.0,
+        "rmsDb": -18.940326,
+        "peakDb": -5.347213,
+        "loop": false
+      },
+      "ui/click-02.ogg": {
+        "file": "ui/click-02.ogg",
+        "source": "Freesound",
+        "title": "UI click",
+        "author": "Ranner",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Ranner/sounds/488534/",
+        "durationS": 0.387,
+        "lufs": -70,
+        "rmsDb": -28.443705,
+        "peakDb": -1.226117,
+        "loop": false
+      },
+      "ui/click-03.ogg": {
+        "file": "ui/click-03.ogg",
+        "source": "Freesound",
+        "title": "UI Click 1",
+        "author": "CAT-FOX_ALEX",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/883620/",
+        "durationS": 0.143,
+        "lufs": -70.0,
+        "rmsDb": -24.619697,
+        "peakDb": -2.167148,
+        "loop": false
+      },
+      "ui/heartbeat-01.ogg": {
+        "file": "ui/heartbeat-01.ogg",
+        "source": "Freesound",
+        "title": "Clean Deep Heartbeat.wav",
+        "author": "insaind",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/insaind/sounds/595050/",
+        "durationS": 4.0,
+        "lufs": -23.9,
+        "rmsDb": -21.204022,
+        "peakDb": -7.204069,
+        "loop": true
+      },
+      "ui/tinnitus-01.ogg": {
+        "file": "ui/tinnitus-01.ogg",
+        "source": "Freesound",
+        "title": "tinnitus.wav",
+        "author": "Sclolex",
+        "license": "Creative Commons 0 1.0",
+        "url": "https://freesound.org/people/Sclolex/sounds/210533/",
+        "durationS": 9.0,
+        "lufs": -30.0,
+        "rmsDb": -33.367128,
+        "peakDb": -22.234992,
+        "loop": true
+      },
+      "ambience/bar-crowd-murmur-01.ogg": {
+        "file": "ambience/bar-crowd-murmur-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "360703 eguobyte large-crowd-medium-distance-stereo.wav",
+        "author": "eguobyte",
+        "license": "CC0 1.0",
+        "url": "https://commons.wikimedia.org/wiki/File:360703_eguobyte_large-crowd-medium-distance-stereo.wav",
+        "durationS": 24.0,
+        "lufs": -34.5,
+        "rmsDb": -34.623311,
+        "peakDb": -21.695457,
+        "loop": true
+      },
+      "ambience/bar-clinks-01.ogg": {
+        "file": "ambience/bar-clinks-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Restaurant in Leeuwarden at grachten leeuwarden - SoundCloud - lottebelice",
+        "author": "lottebelice",
+        "license": "CC BY 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Restaurant_in_Leeuwarden_at_grachten_leeuwarden_-_SoundCloud_-_lottebelice.ogg",
+        "durationS": 20.0,
+        "lufs": -26.2,
+        "rmsDb": -27.766778,
+        "peakDb": -6.167016,
+        "loop": true
+      },
+      "ambience/bar-radio-01.ogg": {
+        "file": "ambience/bar-radio-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Odeon",
+        "author": "Ernesto Nazareth / Pedro de Alcântara",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Odeon.ogg",
+        "durationS": 44.0,
+        "lufs": -28.9,
+        "rmsDb": -28.346795,
+        "peakDb": -15.112064,
+        "loop": true
+      },
+      "ambience/bistro-murmur-01.ogg": {
+        "file": "ambience/bistro-murmur-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Restaurant ambience",
+        "author": "stephan",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Restaurant_ambience.ogg",
+        "durationS": 24.0,
+        "lufs": -35.9,
+        "rmsDb": -35.128017,
+        "peakDb": -17.881894,
+        "loop": true
+      },
+      "ambience/bistro-cutlery-01.ogg": {
+        "file": "ambience/bistro-cutlery-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Kitchen tidy up",
+        "author": "starlite",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Kitchen_tidy_up.ogg",
+        "durationS": 20.0,
+        "lufs": -24.7,
+        "rmsDb": -29.000052,
+        "peakDb": -1.899069,
+        "loop": true
+      },
+      "ambience/bistro-fan-01.ogg": {
+        "file": "ambience/bistro-fan-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Fan",
+        "author": "Gravity Sound",
+        "license": "CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Fan_(Gravity_Sound).wav",
+        "durationS": 20.0,
+        "lufs": -41.2,
+        "rmsDb": -39.723837,
+        "peakDb": -26.568653,
+        "loop": true
+      },
+      "ambience/bistro-kitchen-01.ogg": {
+        "file": "ambience/bistro-kitchen-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Ambient Kitchen Sounds",
+        "author": "Wilfredo Rodríguez (Wilfredor)",
+        "license": "CC0 1.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Ambient_Kitchen_Sounds.wav",
+        "durationS": 20.0,
+        "lufs": -30.0,
+        "rmsDb": -29.202989,
+        "peakDb": -13.522639,
+        "loop": true
+      },
+      "ambience/bistro-kitchen-door-01.ogg": {
+        "file": "ambience/bistro-kitchen-door-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Squeaky door",
+        "author": "leonmire",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Squeaky_door.ogg",
+        "durationS": 20.0,
+        "lufs": -26.8,
+        "rmsDb": -32.625983,
+        "peakDb": -7.699912,
+        "loop": true
+      },
+      "ambience/bistro-register-01.ogg": {
+        "file": "ambience/bistro-register-01.ogg",
+        "source": "Wikimedia Commons / SoundBible",
+        "title": "Cash register",
+        "author": "Sami Laaksonen (Work With Sounds); SoundBible",
+        "license": "CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:WWS_Cashregister.ogg",
+        "durationS": 24.0,
+        "lufs": -28.2,
+        "rmsDb": -37.893425,
+        "peakDb": -8.340698,
+        "loop": true
+      },
+      "ambience/bistro-clock-01.ogg": {
+        "file": "ambience/bistro-clock-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "LA2 kitchen clock",
+        "author": "LA2",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:LA2_kitchen_clock.ogg",
+        "durationS": 20.0,
+        "lufs": -36.3,
+        "rmsDb": -40.853414,
+        "peakDb": -13.598499,
+        "loop": true
+      },
+      "ambience/diner-murmur-01.ogg": {
+        "file": "ambience/diner-murmur-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Kyoto women conversation in 1964",
+        "author": "National Institute for Japanese Language (Yukio Uemura, Munemasa Tokugawa)",
+        "license": "CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Kyoto_women_conversation_in_1964.ogg",
+        "durationS": 1.5,
+        "lufs": -28.9,
+        "rmsDb": -27.577796,
+        "peakDb": -10.955397,
+        "loop": false
+      },
+      "ambience/waiter-murmur-01.ogg": {
+        "file": "ambience/waiter-murmur-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "American English Dialect Recordings - Smith Island - 18 year old male - selection",
+        "author": "Library of Congress, Archive of Folk Culture",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:American_English_Dialect_Recordings_-_Smith_Island_-_18_year_old_male_-_selection.ogg",
+        "durationS": 1.5,
+        "lufs": -26.1,
+        "rmsDb": -25.986865,
+        "peakDb": -11.774891,
+        "loop": false
+      },
+      "ambience/sushi-room-tone-01.ogg": {
+        "file": "ambience/sushi-room-tone-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Cafe ambiance",
+        "author": "Marble Toast",
+        "license": "CC0 1.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Cafe_ambiance.ogg",
+        "durationS": 24.0,
+        "lufs": -41.9,
+        "rmsDb": -41.389797,
+        "peakDb": -27.33471,
+        "loop": true
+      },
+      "ambience/sushi-knife-board-01.ogg": {
+        "file": "ambience/sushi-knife-board-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Chopping leeks",
+        "author": "hugh",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Chopping_leeks.ogg",
+        "durationS": 20.0,
+        "lufs": -28.8,
+        "rmsDb": -31.358411,
+        "peakDb": -1.419571,
+        "loop": true
+      },
+      "ambience/sushi-koto-01.ogg": {
+        "file": "ambience/sushi-koto-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Koto performance",
+        "author": "Torsodog",
+        "license": "CC BY 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Koto_performance.ogg",
+        "durationS": 30.0,
+        "lufs": -33.9,
+        "rmsDb": -34.917634,
+        "peakDb": -16.680432,
+        "loop": true
+      }
+    },
+    "banks": {
+      "impact.ceramic.soft": {
+        "files": [
+          "impact/ceramic-soft-01.ogg",
+          "impact/ceramic-soft-02.ogg",
+          "impact/ceramic-soft-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.3,
+        "source": "samples+fallback"
+      },
+      "impact.ceramic.medium": {
+        "files": [
+          "impact/ceramic-medium-01.ogg",
+          "impact/ceramic-medium-02.ogg",
+          "impact/ceramic-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.3,
+        "source": "samples+fallback"
+      },
+      "impact.ceramic.hard": {
+        "files": [
+          "impact/ceramic-hard-01.ogg",
+          "impact/ceramic-hard-02.ogg",
+          "impact/ceramic-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -2.1,
+        "source": "samples+fallback"
+      },
+      "impact.glass.soft": {
+        "files": [
+          "impact/glass-soft-01.ogg",
+          "impact/glass-soft-02.ogg",
+          "impact/glass-soft-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -2.2,
+        "source": "samples+fallback"
+      },
+      "impact.glass.medium": {
+        "files": [
+          "impact/glass-medium-01.ogg",
+          "impact/glass-medium-02.ogg",
+          "impact/glass-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -2.2,
+        "source": "samples+fallback"
+      },
+      "impact.glass.hard": {
+        "files": [
+          "impact/glass-hard-01.ogg",
+          "impact/glass-hard-02.ogg",
+          "impact/glass-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -1.7,
+        "source": "samples+fallback"
+      },
+      "impact.wood.soft": {
+        "files": [
+          "impact/wood-soft-01.ogg",
+          "impact/wood-soft-02.ogg",
+          "impact/wood-soft-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -3.1,
+        "source": "samples+fallback"
+      },
+      "impact.wood.medium": {
+        "files": [
+          "impact/wood-medium-01.ogg",
+          "impact/wood-medium-02.ogg",
+          "impact/wood-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -3.1,
+        "source": "samples+fallback"
+      },
+      "impact.wood.hard": {
+        "files": [
+          "impact/wood-hard-01.ogg",
+          "impact/wood-hard-02.ogg",
+          "impact/wood-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -3.1,
+        "source": "samples+fallback"
+      },
+      "impact.metal.soft": {
+        "files": [
+          "impact/metal-soft-01.ogg",
+          "impact/metal-soft-02.ogg",
+          "impact/metal-soft-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -1.8,
+        "source": "samples+fallback"
+      },
+      "impact.metal.medium": {
+        "files": [
+          "impact/metal-medium-01.ogg",
+          "impact/metal-medium-02.ogg",
+          "impact/metal-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -3.1,
+        "source": "samples+fallback"
+      },
+      "impact.metal.hard": {
+        "files": [
+          "impact/metal-hard-01.ogg",
+          "impact/metal-hard-02.ogg",
+          "impact/metal-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -2.6,
+        "source": "samples+fallback"
+      },
+      "impact.tile.soft": {
+        "files": [
+          "impact/tile-soft-01.ogg",
+          "impact/tile-soft-02.ogg",
+          "impact/tile-soft-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.1,
+        "source": "samples+fallback"
+      },
+      "impact.tile.medium": {
+        "files": [
+          "impact/tile-medium-01.ogg",
+          "impact/tile-medium-02.ogg",
+          "impact/tile-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -1.6,
+        "source": "samples+fallback"
+      },
+      "impact.tile.hard": {
+        "files": [
+          "impact/tile-hard-01.ogg",
+          "impact/tile-hard-02.ogg",
+          "impact/tile-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -3.1,
+        "source": "samples+fallback"
+      },
+      "impact.plastic.soft": {
+        "files": [
+          "impact/plastic-soft-01.ogg",
+          "impact/plastic-soft-02.ogg",
+          "impact/plastic-soft-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "impact.plastic.medium": {
+        "files": [
+          "impact/plastic-medium-01.ogg",
+          "impact/plastic-medium-02.ogg",
+          "impact/plastic-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "impact.plastic.hard": {
+        "files": [
+          "impact/plastic-hard-01.ogg",
+          "impact/plastic-hard-02.ogg",
+          "impact/plastic-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.5,
+        "source": "samples+fallback"
+      },
+      "impact.paper.soft": {
+        "files": [
+          "impact/paper-soft-01.ogg",
+          "impact/paper-soft-02.ogg",
+          "impact/paper-soft-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.1,
+        "source": "samples+fallback"
+      },
+      "impact.paper.medium": {
+        "files": [
+          "impact/paper-medium-01.ogg",
+          "impact/paper-medium-02.ogg",
+          "impact/paper-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "impact.paper.hard": {
+        "files": [
+          "impact/paper-hard-01.ogg",
+          "impact/paper-hard-02.ogg",
+          "impact/paper-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.5,
+        "source": "samples+fallback"
+      },
+      "impact.cloth.soft": {
+        "files": [
+          "impact/cloth-soft-01.ogg",
+          "impact/cloth-soft-02.ogg",
+          "impact/cloth-soft-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.5,
+        "source": "samples+fallback"
+      },
+      "impact.cloth.medium": {
+        "files": [
+          "impact/cloth-medium-01.ogg",
+          "impact/cloth-medium-02.ogg",
+          "impact/cloth-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.3,
+        "source": "samples+fallback"
+      },
+      "impact.cloth.hard": {
+        "files": [
+          "impact/cloth-hard-01.ogg",
+          "impact/cloth-hard-02.ogg",
+          "impact/cloth-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.1,
+        "source": "samples+fallback"
+      },
+      "break.ceramic": {
+        "files": [
+          "break/ceramic-01.ogg",
+          "break/ceramic-02.ogg",
+          "break/ceramic-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.1,
+        "source": "samples+fallback"
+      },
+      "break.glass": {
+        "files": [
+          "break/glass-01.ogg",
+          "break/glass-02.ogg",
+          "break/glass-03.ogg",
+          "break/glass-04.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.1,
+        "source": "samples+fallback"
+      },
+      "break.plastic": {
+        "files": [
+          "break/plastic-01.ogg",
+          "break/plastic-02.ogg",
+          "break/plastic-03.ogg",
+          "break/plastic-04.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.2,
+        "source": "samples+fallback"
+      },
+      "break.electronics": {
+        "files": [
+          "break/electronics-01.ogg",
+          "break/electronics-02.ogg",
+          "break/electronics-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.3,
+        "source": "samples+fallback"
+      },
+      "continuous.scrape.wood": {
+        "files": [
+          "scrape/wood-01.ogg",
+          "scrape/wood-02.ogg",
+          "scrape/wood-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": -1.2,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.scrape.ceramic": {
+        "files": [
+          "scrape/ceramic-01.ogg",
+          "scrape/ceramic-02.ogg",
+          "scrape/ceramic-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 1.1,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.scrape.metal": {
+        "files": [
+          "scrape/metal-01.ogg",
+          "scrape/metal-02.ogg",
+          "scrape/metal-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 2.3,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.scrape.plastic": {
+        "files": [
+          "scrape/plastic-01.ogg",
+          "scrape/plastic-02.ogg",
+          "scrape/plastic-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 1.3,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.scrape.cloth": {
+        "files": [
+          "cloth-rustle-01.ogg",
+          "cloth-rustle-02.ogg",
+          "cloth-rustle-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 1.7,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.scrape.paper": {
+        "files": [
+          "paper-rustle-01.ogg",
+          "paper-rustle-02.ogg",
+          "paper-rustle-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 1.4,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.rolling.wood": {
+        "files": [
+          "rolling/wood-01.ogg",
+          "rolling/wood-02.ogg",
+          "rolling/wood-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 1.6,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.rolling.ceramic": {
+        "files": [
+          "rolling/ceramic-01.ogg",
+          "rolling/ceramic-02.ogg"
+        ],
+        "loop": true,
+        "gainDb": 2.5,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.rolling.metal": {
+        "files": [
+          "rolling/metal-01.ogg",
+          "rolling/metal-02.ogg",
+          "rolling/metal-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 0.1,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.rolling.plastic": {
+        "files": [
+          "rolling/plastic-01.ogg",
+          "rolling/plastic-02.ogg"
+        ],
+        "loop": true,
+        "gainDb": 1.2,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.hinge": {
+        "files": [
+          "mechanism/door-creak-01.ogg",
+          "mechanism/door-creak-02.ogg",
+          "mechanism/door-creak-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "continuous.wardrobe": {
+        "files": [
+          "mechanism/wardrobe-hinge-01.ogg",
+          "mechanism/wardrobe-hinge-02.ogg",
+          "mechanism/wardrobe-hinge-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.7,
+        "source": "samples+fallback"
+      },
+      "continuous.slider": {
+        "files": [
+          "scrape/plastic-02.ogg",
+          "scrape/plastic-03.ogg",
+          "scrape/wood-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 1.3,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.knob": {
+        "files": [
+          "scrape/metal-02.ogg",
+          "scrape/metal-03.ogg",
+          "mechanism/door-knob-01.ogg"
+        ],
+        "loop": false,
+        "gainDb": 1.0,
+        "source": "samples+fallback"
+      },
+      "continuous.lid": {
+        "files": [
+          "scrape/plastic-01.ogg",
+          "scrape/plastic-02.ogg",
+          "mechanism/laptop-click-01.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.4,
+        "source": "samples+fallback"
+      },
+      "continuous.cloth": {
+        "files": [
+          "cloth-rustle-01.ogg",
+          "cloth-rustle-02.ogg",
+          "cloth-rustle-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 1.7,
+        "source": "loops",
+        "crossfadeSeconds": 0.35
+      },
+      "continuous.liquid.slosh": {
+        "files": [
+          "liquid/slosh-01.ogg",
+          "liquid/slosh-02.ogg",
+          "liquid/slosh-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -2.1,
+        "source": "samples+fallback"
+      },
+      "continuous.liquid.pour": {
+        "files": [
+          "liquid/pour-01.ogg",
+          "liquid/pour-02.ogg",
+          "liquid/pour-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "continuous.liquid.drink": {
+        "files": [
+          "liquid/sip-01.ogg",
+          "liquid/sip-02.ogg",
+          "liquid/sip-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "continuous.liquid.empty": {
+        "files": [
+          "liquid/slosh-03.ogg",
+          "liquid/sip-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.3,
+        "source": "samples+fallback"
+      },
+      "mechanism.drawer-open": {
+        "files": [
+          "mechanism/drawer-open-01.ogg",
+          "mechanism/drawer-open-02.ogg",
+          "mechanism/drawer-open-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.5,
+        "source": "samples+fallback"
+      },
+      "mechanism.drawer-close": {
+        "files": [
+          "mechanism/drawer-close-01.ogg",
+          "mechanism/drawer-close-02.ogg",
+          "mechanism/drawer-close-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "mechanism.door-creak": {
+        "files": [
+          "mechanism/door-creak-01.ogg",
+          "mechanism/door-creak-02.ogg",
+          "mechanism/door-creak-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "mechanism.wardrobe-hinge": {
+        "files": [
+          "mechanism/wardrobe-hinge-01.ogg",
+          "mechanism/wardrobe-hinge-02.ogg",
+          "mechanism/wardrobe-hinge-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.7,
+        "source": "samples+fallback"
+      },
+      "mechanism.door-latch": {
+        "files": [
+          "mechanism/door-latch-01.ogg",
+          "mechanism/door-latch-02.ogg",
+          "mechanism/door-latch-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.4,
+        "source": "samples+fallback"
+      },
+      "mechanism.door-knob": {
+        "files": [
+          "mechanism/door-knob-01.ogg",
+          "mechanism/door-knob-02.ogg",
+          "mechanism/door-knob-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.1,
+        "source": "samples+fallback"
+      },
+      "mechanism.door-close": {
+        "files": [
+          "mechanism/door-close-01.ogg",
+          "mechanism/door-close-02.ogg",
+          "mechanism/door-close-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -1.0,
+        "source": "samples+fallback"
+      },
+      "mechanism.laptop-lid-open": {
+        "files": [
+          "mechanism/laptop-lid-open-01.ogg",
+          "mechanism/laptop-lid-open-02.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "mechanism.laptop-lid-close": {
+        "files": [
+          "mechanism/laptop-lid-close-01.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.2,
+        "source": "samples+fallback"
+      },
+      "mechanism.laptop-click": {
+        "files": [
+          "mechanism/laptop-click-01.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.4,
+        "source": "samples+fallback"
+      },
+      "mechanism.key": {
+        "files": [
+          "mechanism/key-01.ogg",
+          "mechanism/key-02.ogg",
+          "mechanism/key-03.ogg",
+          "mechanism/key-04.ogg",
+          "mechanism/key-05.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "liquid.slosh": {
+        "files": [
+          "liquid/slosh-01.ogg",
+          "liquid/slosh-02.ogg",
+          "liquid/slosh-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -2.1,
+        "source": "samples+fallback"
+      },
+      "liquid.pour": {
+        "files": [
+          "liquid/pour-01.ogg",
+          "liquid/pour-02.ogg",
+          "liquid/pour-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "liquid.sip": {
+        "files": [
+          "liquid/sip-01.ogg",
+          "liquid/sip-02.ogg",
+          "liquid/sip-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "liquid.swallow": {
+        "files": [
+          "liquid/swallow-01.ogg",
+          "liquid/swallow-02.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.3,
+        "source": "samples+fallback"
+      },
+      "ambience.bedroom": {
+        "files": [
+          "ambience/bedroom-room-tone-01.ogg",
+          "ambience/bedroom-room-tone-02.ogg",
+          "ambience/bedroom-room-tone-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.night": {
+        "files": [
+          "ambience/night-crickets-01.ogg",
+          "ambience/night-crickets-02.ogg",
+          "ambience/night-crickets-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 6,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.street": {
+        "files": [
+          "ambience/street-traffic-01.ogg",
+          "ambience/street-traffic-02.ogg",
+          "ambience/street-traffic-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.wind": {
+        "files": [
+          "ambience/wind-leaves-01.ogg",
+          "ambience/wind-leaves-02.ogg",
+          "ambience/wind-leaves-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 1.6,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bar-crowd": {
+        "files": [
+          "ambience/bar-crowd-murmur-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bar-clinks": {
+        "files": [
+          "ambience/bar-clinks-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bar-radio": {
+        "files": [
+          "ambience/bar-radio-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bistro-murmur": {
+        "files": [
+          "ambience/bistro-murmur-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.bistro-cutlery": {
+        "files": [
+          "ambience/bistro-cutlery-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.sushi-room-tone": {
+        "files": [
+          "ambience/sushi-room-tone-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.sushi-knife-board": {
+        "files": [
+          "ambience/sushi-knife-board-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "ambience.sushi-koto": {
+        "files": [
+          "ambience/sushi-koto-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 3.0,
+        "source": "loops",
+        "crossfadeSeconds": 2
+      },
+      "horror.stinger": {
+        "files": [
+          "horror/stinger-01.ogg",
+          "horror/stinger-02.ogg",
+          "horror/stinger-03.ogg",
+          "horror/stinger-04.ogg"
+        ],
+        "loop": false,
+        "gainDb": -2.0,
+        "source": "samples+fallback"
+      },
+      "horror.jumpscare": {
+        "files": [
+          "horror/jumpscare-01.ogg",
+          "horror/jumpscare-02.ogg",
+          "horror/jumpscare-03.ogg",
+          "horror/jumpscare-04.ogg"
+        ],
+        "loop": false,
+        "gainDb": -3.2,
+        "source": "samples+fallback"
+      },
+      "horror.drone": {
+        "files": [
+          "horror/drone-01.ogg",
+          "horror/drone-02.ogg",
+          "horror/drone-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": -2.0,
+        "source": "loops",
+        "crossfadeSeconds": 1
+      },
+      "horror.whisper": {
+        "files": [
+          "horror/whisper-01.ogg",
+          "horror/whisper-02.ogg",
+          "horror/whisper-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.1,
+        "source": "samples+fallback"
+      },
+      "horror.knock": {
+        "files": [
+          "horror/knock-01.ogg",
+          "horror/knock-02.ogg",
+          "horror/knock-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.0,
+        "source": "samples+fallback"
+      },
+      "horror.creak": {
+        "files": [
+          "horror/creak-01.ogg",
+          "horror/creak-02.ogg",
+          "horror/creak-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.8,
+        "source": "samples+fallback"
+      },
+      "horror.step": {
+        "files": [
+          "horror/step-wood-01.ogg",
+          "horror/step-wood-02.ogg",
+          "horror/step-wood-03.ogg",
+          "horror/step-carpet-01.ogg",
+          "horror/step-carpet-02.ogg"
+        ],
+        "loop": false,
+        "gainDb": -1.2,
+        "source": "samples+fallback"
+      },
+      "horror.tell": {
+        "files": [
+          "horror/drone-03.ogg",
+          "horror/drone-02.ogg"
+        ],
+        "loop": true,
+        "gainDb": -1.4,
+        "source": "loops",
+        "crossfadeSeconds": 0.4
+      },
+      "ui.click": {
+        "files": [
+          "ui/click-01.ogg",
+          "ui/click-02.ogg",
+          "ui/click-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.4,
+        "source": "samples+fallback"
+      },
+      "ui.heartbeat": {
+        "files": [
+          "ui/heartbeat-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": -0.8,
+        "source": "loops",
+        "crossfadeSeconds": 0.4
+      },
+      "ui.tinnitus": {
+        "files": [
+          "ui/tinnitus-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 6,
+        "source": "loops",
+        "crossfadeSeconds": 0.4
+      }
+    }
+  },
+  "physicsAudio": {
+    "materialOrder": [
+      "ceramic",
+      "glass",
+      "wood",
+      "metal",
+      "plastic",
+      "paper",
+      "cloth",
+      "tile"
+    ],
+    "characters": {
+      "hollow-knock": {
+        "id": "hollow-knock",
+        "bodyHz": 240,
+        "brightness": 0.8,
+        "decay": 0.7,
+        "gain": 0.95,
+        "noise": 0.35,
+        "notes": "Madeira oca e quente."
+      },
+      "sharp-clack": {
+        "id": "sharp-clack",
+        "bodyHz": 520,
+        "brightness": 1.1,
+        "decay": 0.9,
+        "gain": 1.0,
+        "noise": 0.3,
+        "notes": "Madeira contra metal: estalo curto."
+      },
+      "heavy-thud": {
+        "id": "heavy-thud",
+        "bodyHz": 140,
+        "brightness": 0.45,
+        "decay": 0.5,
+        "gain": 1.1,
+        "noise": 0.5,
+        "notes": "Corpo pesado contra piso duro."
+      },
+      "light-clink": {
+        "id": "light-clink",
+        "bodyHz": 900,
+        "brightness": 1.3,
+        "decay": 1.2,
+        "gain": 0.8,
+        "noise": 0.15,
+        "notes": "Vidro leve contra madeira."
+      },
+      "metallic-tap": {
+        "id": "metallic-tap",
+        "bodyHz": 700,
+        "brightness": 1.2,
+        "decay": 0.8,
+        "gain": 0.95,
+        "noise": 0.18,
+        "notes": "Metal fino percutido."
+      },
+      "ringing-clang": {
+        "id": "ringing-clang",
+        "bodyHz": 420,
+        "brightness": 1.4,
+        "decay": 1.8,
+        "gain": 1.0,
+        "noise": 0.08,
+        "notes": "Metal contra metal; parciais longas."
+      },
+      "sharp-impact": {
+        "id": "sharp-impact",
+        "bodyHz": 310,
+        "brightness": 1.0,
+        "decay": 0.7,
+        "gain": 1.05,
+        "noise": 0.35,
+        "notes": "Metal caindo em pedra/ladrilho."
+      },
+      "high-tick": {
+        "id": "high-tick",
+        "bodyHz": 1400,
+        "brightness": 1.6,
+        "decay": 0.7,
+        "gain": 0.72,
+        "noise": 0.12,
+        "notes": "Metal contra vidro: tique agudo."
+      },
+      "muted-clink": {
+        "id": "muted-clink",
+        "bodyHz": 800,
+        "brightness": 0.9,
+        "decay": 0.8,
+        "gain": 0.78,
+        "noise": 0.16,
+        "notes": "Vidro contra madeira."
+      },
+      "resonant-clink": {
+        "id": "resonant-clink",
+        "bodyHz": 1100,
+        "brightness": 1.4,
+        "decay": 1.5,
+        "gain": 0.92,
+        "noise": 0.08,
+        "notes": "Vidro contra metal."
+      },
+      "sharp-clink": {
+        "id": "sharp-clink",
+        "bodyHz": 1200,
+        "brightness": 1.5,
+        "decay": 0.9,
+        "gain": 0.9,
+        "noise": 0.14,
+        "notes": "Vidro contra piso duro."
+      },
+      "glass-chime": {
+        "id": "glass-chime",
+        "bodyHz": 1700,
+        "brightness": 1.7,
+        "decay": 2.0,
+        "gain": 0.86,
+        "noise": 0.05,
+        "notes": "Vidro contra vidro: sino fino."
+      },
+      "dull-tap": {
+        "id": "dull-tap",
+        "bodyHz": 300,
+        "brightness": 0.6,
+        "decay": 0.5,
+        "gain": 0.85,
+        "noise": 0.28,
+        "notes": "Plástico contra madeira."
+      },
+      "light-rattle": {
+        "id": "light-rattle",
+        "bodyHz": 850,
+        "brightness": 0.9,
+        "decay": 0.4,
+        "gain": 0.72,
+        "noise": 0.36,
+        "notes": "Plástico contra metal: chocalho."
+      },
+      "plastic-knock": {
+        "id": "plastic-knock",
+        "bodyHz": 260,
+        "brightness": 0.7,
+        "decay": 0.5,
+        "gain": 0.82,
+        "noise": 0.3,
+        "notes": "Plástico contra piso."
+      },
+      "soft-click": {
+        "id": "soft-click",
+        "bodyHz": 650,
+        "brightness": 0.8,
+        "decay": 0.3,
+        "gain": 0.66,
+        "noise": 0.2,
+        "notes": "Plástico contra vidro."
+      },
+      "soft-rustle": {
+        "id": "soft-rustle",
+        "bodyHz": 180,
+        "brightness": 0.3,
+        "decay": 0.25,
+        "gain": 0.55,
+        "noise": 0.8,
+        "notes": "Tecido contra superfície."
+      },
+      "muted-contact": {
+        "id": "muted-contact",
+        "bodyHz": 220,
+        "brightness": 0.35,
+        "decay": 0.2,
+        "gain": 0.5,
+        "noise": 0.7,
+        "notes": "Contato abafado por tecido."
+      },
+      "fabric-scuff": {
+        "id": "fabric-scuff",
+        "bodyHz": 160,
+        "brightness": 0.25,
+        "decay": 0.3,
+        "gain": 0.5,
+        "noise": 0.9,
+        "notes": "Tecido raspando piso."
+      },
+      "soft-contact": {
+        "id": "soft-contact",
+        "bodyHz": 400,
+        "brightness": 0.35,
+        "decay": 0.2,
+        "gain": 0.45,
+        "noise": 0.75,
+        "notes": "Tecido contra vidro."
+      },
+      "hollow-tap": {
+        "id": "hollow-tap",
+        "bodyHz": 420,
+        "brightness": 0.95,
+        "decay": 0.9,
+        "gain": 0.9,
+        "noise": 0.2,
+        "notes": "Cerâmica oca em madeira."
+      },
+      "bright-clink": {
+        "id": "bright-clink",
+        "bodyHz": 1050,
+        "brightness": 1.45,
+        "decay": 1.3,
+        "gain": 0.9,
+        "noise": 0.1,
+        "notes": "Cerâmica em metal."
+      },
+      "hard-impact": {
+        "id": "hard-impact",
+        "bodyHz": 380,
+        "brightness": 1.1,
+        "decay": 0.8,
+        "gain": 1.0,
+        "noise": 0.28,
+        "notes": "Cerâmica em piso duro."
+      },
+      "ceramic-clack": {
+        "id": "ceramic-clack",
+        "bodyHz": 950,
+        "brightness": 1.25,
+        "decay": 1.0,
+        "gain": 0.88,
+        "noise": 0.12,
+        "notes": "Cerâmica contra vidro."
+      },
+      "ceramic-tick": {
+        "id": "ceramic-tick",
+        "bodyHz": 760,
+        "brightness": 1.05,
+        "decay": 0.6,
+        "gain": 0.74,
+        "noise": 0.18,
+        "notes": "Cerâmica contra plástico."
+      },
+      "paper-rustle": {
+        "id": "paper-rustle",
+        "bodyHz": 320,
+        "brightness": 0.4,
+        "decay": 0.18,
+        "gain": 0.52,
+        "noise": 0.95,
+        "notes": "Papel amassando."
+      },
+      "thin-rustle": {
+        "id": "thin-rustle",
+        "bodyHz": 260,
+        "brightness": 0.35,
+        "decay": 0.16,
+        "gain": 0.5,
+        "noise": 0.9,
+        "notes": "Papel contra metal."
+      },
+      "muffled-contact": {
+        "id": "muffled-contact",
+        "bodyHz": 150,
+        "brightness": 0.2,
+        "decay": 0.2,
+        "gain": 0.45,
+        "noise": 0.85,
+        "notes": "Contato totalmente abafado."
+      },
+      "tile-clack": {
+        "id": "tile-clack",
+        "bodyHz": 560,
+        "brightness": 1.3,
+        "decay": 0.6,
+        "gain": 0.9,
+        "noise": 0.2,
+        "notes": "Ladrilho contra ladrilho."
+      }
+    },
+    "matrix": [
+      [
+        "ceramic-clack",
+        "bright-clink",
+        "hollow-tap",
+        "bright-clink",
+        "ceramic-tick",
+        "paper-rustle",
+        "muffled-contact",
+        "hard-impact"
+      ],
+      [
+        "bright-clink",
+        "glass-chime",
+        "muted-clink",
+        "resonant-clink",
+        "soft-click",
+        "paper-rustle",
+        "muffled-contact",
+        "sharp-clink"
+      ],
+      [
+        "hollow-tap",
+        "muted-clink",
+        "hollow-knock",
+        "sharp-clack",
+        "dull-tap",
+        "paper-rustle",
+        "soft-rustle",
+        "heavy-thud"
+      ],
+      [
+        "bright-clink",
+        "resonant-clink",
+        "sharp-clack",
+        "ringing-clang",
+        "light-rattle",
+        "thin-rustle",
+        "muted-contact",
+        "sharp-impact"
+      ],
+      [
+        "ceramic-tick",
+        "soft-click",
+        "dull-tap",
+        "light-rattle",
+        "plastic-knock",
+        "paper-rustle",
+        "soft-contact",
+        "plastic-knock"
+      ],
+      [
+        "paper-rustle",
+        "paper-rustle",
+        "paper-rustle",
+        "thin-rustle",
+        "paper-rustle",
+        "paper-rustle",
+        "soft-rustle",
+        "paper-rustle"
+      ],
+      [
+        "muffled-contact",
+        "muffled-contact",
+        "soft-rustle",
+        "muted-contact",
+        "soft-contact",
+        "soft-rustle",
+        "soft-rustle",
+        "fabric-scuff"
+      ],
+      [
+        "hard-impact",
+        "sharp-clink",
+        "heavy-thud",
+        "sharp-impact",
+        "plastic-knock",
+        "paper-rustle",
+        "fabric-scuff",
+        "tile-clack"
+      ]
+    ],
+    "impact": {
+      "minEnergyJ": 0.0015,
+      "restingSpeedMps": 0.16,
+      "cooldownMs": 70,
+      "groupingMs": 260,
+      "voiceHoldMs": 140,
+      "voiceLimit": 20,
+      "detuneCents": 38,
+      "gainJitterDb": 1.4,
+      "scatterWindow": 2,
+      "softEnergyJ": 0.012,
+      "hardEnergyJ": 0.55,
+      "notes": "Limiares de energia, agrupamento de contato e orçamento de vozes do resolvedor puro."
+    },
+    "breaks": {
+      "ceramic": {
+        "style": "crush",
+        "layers": [
+          "crack",
+          "shards"
+        ],
+        "shards": 18,
+        "tailS": 1.1,
+        "notes": "Cerâmica estilhaça em pedaços grossos."
+      },
+      "glass": {
+        "style": "shatter",
+        "layers": [
+          "crack",
+          "shards",
+          "tinkle"
+        ],
+        "shards": 34,
+        "tailS": 1.6,
+        "notes": "Vidro estilhaça fino, com tinidos longos."
+      },
+      "wood": {
+        "style": "splinter",
+        "layers": [
+          "crack",
+          "debris"
+        ],
+        "shards": 8,
+        "tailS": 0.7,
+        "notes": "Madeira racha e lasca."
+      },
+      "metal": {
+        "style": "buckle",
+        "layers": [
+          "clang",
+          "rattle"
+        ],
+        "shards": 4,
+        "tailS": 1.2,
+        "notes": "Metal amassa e ressoa."
+      },
+      "plastic": {
+        "style": "crack",
+        "layers": [
+          "crack",
+          "rattle"
+        ],
+        "shards": 6,
+        "tailS": 0.5,
+        "notes": "Plástico racha com estalo oco."
+      },
+      "paper": {
+        "style": "tear",
+        "layers": [
+          "tear"
+        ],
+        "shards": 0,
+        "tailS": 0.25,
+        "notes": "Papel rasga."
+      },
+      "cloth": {
+        "style": "tear",
+        "layers": [
+          "tear"
+        ],
+        "shards": 0,
+        "tailS": 0.2,
+        "notes": "Tecido rasga; normalmente não quebra."
+      },
+      "tile": {
+        "style": "fracture",
+        "layers": [
+          "crack",
+          "shards"
+        ],
+        "shards": 12,
+        "tailS": 0.8,
+        "notes": "Ladrilho quebra em placas."
+      }
+    },
+    "continuous": {
+      "scrape": {
+        "deadzoneMps": 0.035,
+        "minForceN": 0.18,
+        "maxGain": 0.52,
+        "lowpassBaseHz": 850,
+        "lowpassRangeHz": 6100,
+        "attackS": 0.035,
+        "releaseS": 0.16,
+        "notes": "Arrasto: velocidade tangencial e força de contato."
+      },
+      "rolling": {
+        "deadzoneRadPerSec": 0.25,
+        "maxGain": 0.38,
+        "bumpsPerRadianHz": 9.5,
+        "attackS": 0.05,
+        "releaseS": 0.22,
+        "notes": "Rolagem: velocidade angular e raio."
+      },
+      "hinge": {
+        "deadzoneRadPerSec": 0.045,
+        "gainPerRad": 0.22,
+        "maxGain": 0.62,
+        "baseHz": 26,
+        "rangeHz": 64,
+        "endStopBandDeg": 5,
+        "attackS": 0.04,
+        "releaseS": 0.18,
+        "notes": "Dobradiça lenta/fraca versus rápida/forte, com batente."
+      },
+      "slider": {
+        "deadzoneMps": 0.025,
+        "maxGain": 0.32,
+        "baseHz": 120,
+        "rangeHz": 720,
+        "endStopBandM": 0.012,
+        "attackS": 0.035,
+        "releaseS": 0.14,
+        "notes": "Trilho de gaveta."
+      },
+      "knob": {
+        "deadzoneRadPerSec": 0.04,
+        "gainPerRad": 0.19,
+        "maxGain": 0.34,
+        "baseHz": 260,
+        "detentDeg": 12,
+        "detentGain": 0.13,
+        "latchGain": 0.22,
+        "attackS": 0.02,
+        "releaseS": 0.09,
+        "notes": "Maçaneta: atrito, detentes e clique do trinco."
+      },
+      "lid": {
+        "deadzoneRadPerSec": 0.06,
+        "gainPerRad": 0.2,
+        "endStopBandDeg": 4,
+        "impulseThreshold": 0.05,
+        "attackS": 0.025,
+        "releaseS": 0.12,
+        "notes": "Tampa do notebook: rangido e baque de fechamento."
+      },
+      "cloth": {
+        "deadzoneMps": 0.04,
+        "maxGain": 0.3,
+        "attackS": 0.05,
+        "releaseS": 0.2,
+        "notes": "Roupa: deformação e velocidade."
+      },
+      "liquid": {
+        "emptyBelow": 0.08,
+        "sloshGain": 1,
+        "pourGain": 1,
+        "drinkGain": 0.8,
+        "emptyGain": 0.24,
+        "emptyHz": 860,
+        "gainFloor": 0.008,
+        "attackS": 0.06,
+        "releaseS": 0.26,
+        "notes": "Líquido: slosh, pour, drink e ressonância de copo vazio."
+      }
+    },
+    "objects": {
+      "desk-monitor": {
+        "material": "metal",
+        "massKg": 4.2,
+        "sizeM": 0.52,
+        "lowFrequency": true,
+        "resonanceScale": 0.6,
+        "breakable": true,
+        "breakStyle": "crack",
+        "breakEnergyJ": 24,
+        "sounds": {
+          "soft": "objects.desk-monitor.hit",
+          "medium": "objects.desk-monitor.hit",
+          "hard": "objects.desk-monitor.hit",
+          "break": "materials.glass.break"
+        },
+        "contents": null,
+        "notes": "Conjunto pesado: corpo grave e pouco brilho; tela de vidro quebra à parte."
+      },
+      "desk-chair": {
+        "material": "wood",
+        "massKg": 8,
+        "sizeM": 0.95,
+        "lowFrequency": true,
+        "resonanceScale": 1.2,
+        "breakable": false,
+        "notes": "Cadeira grande e oca; rangido e baque de madeira."
+      },
+      "bedside-clock": {
+        "material": "plastic",
+        "massKg": 0.35,
+        "sizeM": 0.13,
+        "resonanceScale": 1.4,
+        "breakable": true,
+        "breakStyle": "crack",
+        "breakEnergyJ": 2.4,
+        "notes": "Pequeno e oco: estalo curto e agudo."
+      },
+      "Notebook dobrável": {
+        "material": "plastic",
+        "massKg": 1.6,
+        "sizeM": 0.34,
+        "breakable": true,
+        "breakStyle": "component",
+        "breakEnergyJ": 9,
+        "components": {
+          "screen": "glass",
+          "lid": "plastic",
+          "hinge": "metal",
+          "casing": "plastic",
+          "electronics": "metal"
+        },
+        "notes": "Dano por componente: tela, tampa, dobradiça, carcaça e eletrônica."
+      },
+      "laundry-basket": {
+        "material": "wood",
+        "massKg": 1.4,
+        "sizeM": 0.5,
+        "resonanceScale": 0.8,
+        "contents": {
+          "kind": "cloth",
+          "count": 6
+        },
+        "notes": "Cesto com roupa: impacto abafado e farfalhar de tecido em camada."
+      },
+      "desk-water-bottle": {
+        "material": "plastic",
+        "massKg": 0.55,
+        "sizeM": 0.24,
+        "contents": {
+          "kind": "liquid",
+          "fill": 0.7
+        },
+        "notes": "Garrafa com água: camada de slosh junto do impacto."
+      },
+      "wardrobe-box-plum": {
+        "material": "paper",
+        "massKg": 0.3,
+        "sizeM": 0.22,
+        "contents": {
+          "kind": "paper",
+          "count": 4
+        },
+        "notes": "Caixa de papelão com roupa: baque leve e farfalhar."
+      },
+      "desk-headphones": {
+        "material": "plastic",
+        "massKg": 0.28,
+        "sizeM": 0.2,
+        "resonanceScale": 1.5,
+        "notes": "Arco plástico ressonante e leve."
+      },
+      "Luminária de lava": {
+        "material": "glass",
+        "massKg": 0.75,
+        "sizeM": 0.3,
+        "resonanceScale": 1.3,
+        "breakable": true,
+        "breakStyle": "shatter",
+        "breakEnergyJ": 4.5,
+        "contents": {
+          "kind": "liquid",
+          "fill": 0.85
+        },
+        "notes": "Vidro com líquido dentro: tinido e slosh."
+      }
+    },
+    "occlusion": {
+      "attackS": 0.1,
+      "releaseS": 0.3,
+      "closedDoorGainDb": -14,
+      "closedDoorLowpassHz": 700,
+      "wallGainDb": -20,
+      "wallLowpassHz": 500,
+      "airAbsorptionScaleM": 40,
+      "minAirCutoffHz": 800,
+      "maxAirCutoffHz": 20000,
+      "transmission": {
+        "ceramic": 0.04,
+        "glass": 0.18,
+        "wood": 0.12,
+        "metal": 0.06,
+        "plastic": 0.1,
+        "paper": 0.3,
+        "cloth": 0.26,
+        "tile": 0.05,
+        "carpet": 0.38,
+        "stone": 0.03,
+        "grass": 0.45,
+        "door": 0.12
+      },
+      "venue": {
+        "wallGainDb": -12,
+        "wallLowpassHz": 800,
+        "glassGainDb": -7,
+        "glassLowpassHz": 2600,
+        "minGainDb": -26,
+        "layerGapM": 0.45,
+        "endClearanceM": 0.3,
+        "intervalS": 0.25,
+        "moveM": 0.15,
+        "ignoreMeshes": "Lantern|Foliage|sky|Glow|Tablecloth|Cruet|Curtain|Neon|Lampada|rotulo|Amber",
+        "notes": "Emissores posicionados dos salões (cozinha, rua, relógio...): raio da cabeça até o emissor contra a arquitetura do salão. Cada parede/vidro cruzado é uma camada. Mais brando que a parede do quarto (-20 dB/500 Hz) porque salões vazam por portas vaivém, passa-pratos e fachadas abertas. src/date/venue-occlusion.js."
+      },
+      "notes": "Oclusão/transmissão no estilo Steam Audio: ganho e resposta de frequência separados, ataque 0,1 s e liberação 0,3 s."
+    },
+    "rooms": {
+      "bedroom": {
+        "rt60": 0.55,
+        "volumeM3": 38,
+        "surfaceAreaM2": 62,
+        "absorption": 0.22,
+        "wetGain": 0.17,
+        "preDelayS": 0.008,
+        "damping": 0.62,
+        "earlyTaps": [
+          0.008,
+          0.014,
+          0.023,
+          0.037
+        ],
+        "notes": "Quarto pequeno e abafado: carpete, roupa e madeira."
+      },
+      "corridor": {
+        "rt60": 0.95,
+        "volumeM3": 22,
+        "surfaceAreaM2": 48,
+        "absorption": 0.16,
+        "wetGain": 0.24,
+        "preDelayS": 0.014,
+        "damping": 0.48,
+        "earlyTaps": [
+          0.011,
+          0.019,
+          0.031,
+          0.047,
+          0.061
+        ],
+        "notes": "Corredor estreito: cauda longa e metálica, passos distantes."
+      },
+      "bistro": {
+        "rt60": 0.75,
+        "volumeM3": 120,
+        "surfaceAreaM2": 180,
+        "absorption": 0.2,
+        "wetGain": 0.2,
+        "preDelayS": 0.016,
+        "damping": 0.55,
+        "earlyTaps": [
+          0.013,
+          0.023,
+          0.039,
+          0.057
+        ],
+        "notes": "Bistrô: teto baixo, louça e conversa."
+      },
+      "sushi": {
+        "rt60": 0.5,
+        "volumeM3": 80,
+        "surfaceAreaM2": 130,
+        "absorption": 0.3,
+        "wetGain": 0.15,
+        "preDelayS": 0.01,
+        "damping": 0.7,
+        "earlyTaps": [
+          0.009,
+          0.017,
+          0.029
+        ],
+        "notes": "Sushi: ambiente seco, madeira e biombo."
+      },
+      "bar": {
+        "rt60": 0.85,
+        "volumeM3": 95,
+        "surfaceAreaM2": 150,
+        "absorption": 0.18,
+        "wetGain": 0.22,
+        "preDelayS": 0.015,
+        "damping": 0.5,
+        "earlyTaps": [
+          0.012,
+          0.021,
+          0.035,
+          0.052
+        ],
+        "notes": "Bar: cauda curta e densa, vidro e conversa."
+      },
+      "picnic": {
+        "rt60": 0.18,
+        "volumeM3": 400,
+        "surfaceAreaM2": 900,
+        "absorption": 0.4,
+        "wetGain": 0.05,
+        "preDelayS": 0.004,
+        "damping": 0.85,
+        "earlyTaps": [
+          0.006,
+          0.011
+        ],
+        "notes": "Parque aberto: quase sem reverb, vento e distância."
+      },
+      "default": {
+        "rt60": 0.5,
+        "volumeM3": 40,
+        "surfaceAreaM2": 70,
+        "absorption": 0.25,
+        "wetGain": 0.15,
+        "preDelayS": 0.01,
+        "damping": 0.6,
+        "earlyTaps": [
+          0.01,
+          0.02,
+          0.03
+        ],
+        "notes": "Fallback neutro."
+      }
+    },
+    "director": {
+      "barSeconds": 2,
+      "recoverySeconds": 18,
+      "scareCooldownSeconds": 26,
+      "tellCooldownSeconds": 12,
+      "tellLeadSeconds": 1.4,
+      "ambientIntervalS": [
+        10,
+        22
+      ],
+      "silenceIntervalS": [
+        26,
+        48
+      ],
+      "silenceMinSeconds": 3,
+      "silenceMaxSeconds": 7,
+      "thresholds": {
+        "uneasy": 0.22,
+        "tense": 0.5,
+        "panic": 0.78
+      },
+      "weights": {
+        "threatProximity": 0.38,
+        "environmentalDanger": 0.18,
+        "playerIsolation": 0.14,
+        "darkness": 0.16,
+        "unrest": 0.14
+      },
+      "levels": {
+        "calm": {
+          "roomTone": 1,
+          "drone": 0.1,
+          "dissonance": 0,
+          "stinger": 0
+        },
+        "uneasy": {
+          "roomTone": 0.85,
+          "drone": 0.28,
+          "dissonance": 0.06,
+          "stinger": 0
+        },
+        "tense": {
+          "roomTone": 0.65,
+          "drone": 0.48,
+          "dissonance": 0.32,
+          "stinger": 0
+        },
+        "panic": {
+          "roomTone": 0.45,
+          "drone": 0.58,
+          "dissonance": 0.68,
+          "stinger": 0.12
+        },
+        "recovery": {
+          "roomTone": 0.8,
+          "drone": 0.22,
+          "dissonance": 0.03,
+          "stinger": 0
+        }
+      },
+      "events": [
+        {
+          "id": "creak-behind",
+          "sound": "creak",
+          "cue": "events.ambient_creak_behind",
+          "direction": "behind",
+          "weight": 1.4,
+          "cooldownS": 22,
+          "gain": 0.5,
+          "rooms": [
+            "bedroom"
+          ],
+          "minTension": 0.15
+        },
+        {
+          "id": "wardrobe-knock",
+          "sound": "knock",
+          "cue": "events.ambient_wardrobe_knock",
+          "direction": "wardrobe",
+          "weight": 1.1,
+          "cooldownS": 30,
+          "gain": 0.55,
+          "rooms": [
+            "bedroom"
+          ],
+          "minTension": 0.3
+        },
+        {
+          "id": "under-bed",
+          "sound": "scrape",
+          "cue": "events.ambient_under_bed",
+          "direction": "underBed",
+          "weight": 0.9,
+          "cooldownS": 34,
+          "gain": 0.45,
+          "rooms": [
+            "bedroom"
+          ],
+          "minTension": 0.38
+        },
+        {
+          "id": "corridor-step",
+          "sound": "step",
+          "cue": "events.ambient_footstep_corridor",
+          "direction": "door",
+          "weight": 1.2,
+          "cooldownS": 26,
+          "gain": 0.42,
+          "rooms": [
+            "bedroom",
+            "corridor"
+          ],
+          "phases": [
+            "approach",
+            "isolation"
+          ]
+        },
+        {
+          "id": "ceiling-settle",
+          "sound": "creak",
+          "cue": "events.ambient_creak_behind",
+          "direction": "above",
+          "weight": 0.6,
+          "cooldownS": 40,
+          "gain": 0.34,
+          "maxTension": 0.55
+        }
+      ],
+      "scare": {
+        "gain": 0.8,
+        "localized": "behind",
+        "distanceM": 1.6,
+        "musicHit": "events.scare_stinger",
+        "tellCue": "events.scare_tell",
+        "notes": "Susto = som localizado + hit musical no compasso + contraste com a ambiência anterior."
+      },
+      "intensity": 0.8,
+      "notes": "Parâmetros do HorrorAudioDirector: tensão, camadas verticais, silêncio, eventos espaciais e sustos com cooldown/recuperação."
     }
   }
 }

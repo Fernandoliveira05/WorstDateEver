@@ -132,7 +132,7 @@ export function buildCandyShop(THREE, corridor, data, at, { box, shape, interior
     }
     corridor.parent.attach(prop);
     objects.push([prop.name, prop]);
-    data.props.push({ id: prop.name, name: candy.name, candy: id, mass: .055, startsHidden: true,
+    data.props.push({ id: prop.name, name: candy.name, candy: id, startsHidden: true,
       shapes: [{ size: [.108, .044, .048], position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .67, bounce: .1 }] });
   }
 
@@ -140,7 +140,7 @@ export function buildCandyShop(THREE, corridor, data, at, { box, shape, interior
   // machine is a quarter turn; local +z is world +x.
   const collider = (local, size) => {
     const point = machine.localToWorld(new THREE.Vector3(...local));
-    data.colliders.push({ position: point.toArray(), rotation: [0, 0, 0, 1],
+    data.colliders.push({ profileId: 'corridor-machine', position: point.toArray(), rotation: [0, 0, 0, 1],
       shape: { size, position: [0, 0, 0], rotation: [0, 0, 0, 1], friction: .64, bounce: .02 } });
   };
   collider([0, .97, -.01], [.54, 1.86, .94]);

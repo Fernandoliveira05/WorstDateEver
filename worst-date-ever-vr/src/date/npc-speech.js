@@ -8,7 +8,8 @@
  */
 import { alignmentDuration, decodeBase64, envelopeLevel, estimateSpeechDuration,
   normalizeAlignment, smoothLevel } from './speech-timeline.js';
-import { createFollowingEmitter, layerBus } from '../audio-design.mjs';
+import { categoryBus, clearDuckSource, createFollowingEmitter, layerBus, setDuckSource }
+  from '../audio-design.mjs';
 
 // One AudioContext for every NPC player. A MediaElementAudioSourceNode can
 // only exist once per Audio element, so the analyser graph is built lazily and
@@ -33,11 +34,12 @@ export function connectSpeechGraph(context, analyser, { spatial = null, bus = nu
   if (!context || !analyser) return { output: null, panner: null, voice: null, suspended: true };
   if (context.state !== 'running') return { output: null, panner: null, voice: null, suspended: true };
   let voice = null;
-  if (spatial?.enabled !== false) {
+  if (spatial && spatial.enabled !== false) {
     try {
       voice = createFollowingEmitter(context, {
         position: typeof spatial?.position === 'function' ? spatial.position() : spatial?.position,
-        cue: { refDistance: .9, rolloff: 1.15, maxDistance: 24, ...(spatial?.cue ?? {}) },
+        cue: spatial.cue,
+        category: 'dialogue',
         mode: 'object',
         provider: typeof spatial?.position === 'function' ? spatial.position : null
       });
@@ -52,7 +54,8 @@ export function connectSpeechGraph(context, analyser, { spatial = null, bus = nu
   }
   try { analyser.connect(target); }
   catch {
-    try { analyser.connect(context.destination); } catch { /* nothing left to route */ }
+    voice?.release();
+    try { analyser.connect(bus ?? context.destination); } catch { /* nothing left to route */ }
     return { output: context.destination, panner: null, voice: null, suspended: false };
   }
   return { output: target, panner: voice?.panner ?? null, voice, suspended: false };
@@ -67,7 +70,10 @@ export function createNpcSpeech(persona, {
   const audio = audioElement ?? new Audio();
   audio.volume = .84;
   const base = new URL(import.meta.env?.VITE_DATE_VOICE_URL || '/', location.href);
+  if (base.origin !== location.origin) audio.crossOrigin = 'anonymous';
   let source;
+  let generation = 0;
+  let startupTimer;
   let request;
   let objectUrl;
   let serverVoice = true;
@@ -78,6 +84,21 @@ export function createNpcSpeech(persona, {
   let elementSource = null;
   let context = null;
   let speechVoice = null;
+  const duckToken = Symbol(persona);
+
+  // Dialogue drives the ducking bus: ambience and music drop while the date
+  // speaks and return as soon as the clip ends, pauses or is replaced. The
+  // token makes overlapping players (date + phone) additive, not cancelling.
+  function beginDucking() {
+    if (context?.state === 'running') {
+      try { setDuckSource(context, duckToken, 1); } catch { /* graph not ready */ }
+    }
+  }
+  function endDucking() {
+    if (context) {
+      try { clearDuckSource(context, duckToken); } catch { /* already gone */ }
+    }
+  }
 
   function clearObjectUrl() {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -100,7 +121,7 @@ export function createNpcSpeech(persona, {
       context = contextFactory ? contextFactory() : audioContext();
       if (!context) return null;
       if (context.state !== 'running') {
-        void context.resume().catch(() => {});
+        void context.resume().then(() => { if (source) ensureAnalyser(); }).catch(() => {});
         return null;
       }
       const node = context.createAnalyser();
@@ -110,11 +131,12 @@ export function createNpcSpeech(persona, {
       elementSource.connect(node);
       const routed = connectSpeechGraph(context, node, {
         spatial: spatial ? { ...spatial, enabled: true } : null,
-        bus: layerBus(context, 'diegetic')
+        bus: categoryBus(context, 'dialogue', 'diegetic') ?? layerBus(context, 'diegetic')
       });
       if (routed.suspended) throw new Error('contexto suspenso');
       speechVoice = routed.voice;
       analyser = node;
+      if (isAudioPlaying()) beginDucking();
       samples = new Float32Array(node.fftSize);
       return analyser;
     } catch {
@@ -129,12 +151,18 @@ export function createNpcSpeech(persona, {
   }
 
   function stop() {
+    generation++;
+    clearTimeout(startupTimer);
     request?.abort();
     request = null;
     source = null;
     line = null;
     level = 0;
     audio.onplaying = null;
+    audio.onended = null;
+    audio.onpause = null;
+    audio.onerror = null;
+    endDucking();
     if (!audio.paused) audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -153,7 +181,9 @@ export function createNpcSpeech(persona, {
     speechVoice = null;
     try { elementSource?.disconnect(); } catch { /* already gone */ }
     elementSource = null;
+    analyser?.disconnect();
     analyser = null;
+    context = null;
     samples = null;
   }
 
@@ -175,7 +205,16 @@ export function createNpcSpeech(persona, {
         line.boundaryAt = now();
       }
     };
-    utterance.onend = () => { if (line?.source === 'browser') level = 0; };
+    const speakingLine = line;
+    context ??= contextFactory?.() ?? null;
+    utterance.onstart = () => { if (line === speakingLine) beginDucking(); };
+    const finishSpeech = () => {
+      if (line !== speakingLine) return;
+      endDucking();
+      level = 0;
+    };
+    utterance.onend = finishSpeech;
+    utterance.onerror = finishSpeech;
     globalThis.speechSynthesis.speak(utterance);
   }
 
@@ -204,19 +243,19 @@ export function createNpcSpeech(persona, {
     return alignmentDuration(line.alignment);
   }
 
-  async function loadClipAlignment(ref, key) {
+  async function loadClipAlignment(ref, token) {
     try {
       const response = await fetchImpl(new URL(ref + '/alignment', base));
-      if (!response.ok || !line || source !== key) return;
+      if (!response.ok || !line || generation !== token) return;
       const payload = await response.json();
-      if (source === key && line) {
+      if (generation === token && line) {
         line.alignment = normalizeAlignment(payload.alignment);
         if (payload.provider === 'local' || payload.provider === 'elevenlabs') line.source = payload.provider;
       }
     } catch { /* alignment is optional; the line still plays */ }
   }
 
-  async function synthesize(key, text) {
+  async function synthesize(token, text) {
     if (!serverVoice || !fetchImpl) { browserSpeech(text, rateFor()); return; }
     const controller = new AbortController();
     request = controller;
@@ -224,9 +263,9 @@ export function createNpcSpeech(persona, {
       const response = await fetchImpl(new URL('v1/date/speech/say?format=json', base), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ persona, text }), signal: controller.signal
+        body: JSON.stringify({ persona, text }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(18000)])
       });
-      if (source !== key) return;
+      if (generation !== token) return;
       // No voice configured on the server: stop asking for this date.
       if (response.status === 404) serverVoice = false;
       if (!response.ok) throw new Error('speech ' + response.status);
@@ -244,17 +283,20 @@ export function createNpcSpeech(persona, {
         provider = type.includes('wav') ? 'local' : 'elevenlabs';
         blob = await response.blob();
       }
-      if (source !== key) return;
+      if (generation !== token) return;
       clearObjectUrl();
       objectUrl = URL.createObjectURL(blob);
       audio.src = objectUrl;
       line = { text, persona, alignment, source: provider, startedAt: now(), duration: null };
       level = 0;
       ensureAnalyser();
-      if (source !== key) return;
+      if (generation !== token) return;
+      audio.onplaying = () => { if (generation === token) { ensureAnalyser(); beginDucking(); } };
+      audio.onended = () => endDucking();
+      audio.onpause = audio.onerror = () => endDucking();
       await audio.play();
     } catch (error) {
-      if (error?.name === 'AbortError' || source !== key) return;
+      if (error?.name === 'AbortError' || generation !== token) return;
       browserSpeech(text, rateFor());
     } finally {
       if (request === controller) request = null;
@@ -270,7 +312,7 @@ export function createNpcSpeech(persona, {
       if (!repeat && source === key) return;
       stop();
       source = key;
-      void synthesize(key, view.caption);
+      void synthesize(generation, view.caption);
       return;
     }
     const url = file ? new URL(file, assetBase).href : new URL(ref, base).href;
@@ -279,12 +321,33 @@ export function createNpcSpeech(persona, {
     source = url;
     line = { text: view.caption, persona, alignment: null, source: 'elevenlabs', startedAt: now(), duration: null };
     audio.src = url;
-    audio.onplaying = () => {
-      // The audio request populated the server cache; the timing lookup is
-      // free from here on and never starts a second synthesis.
-      if (source === url && line && !line.alignment) void loadClipAlignment(url, url);
+    const token = generation;
+    let failed = false;
+    const fallback = () => {
+      if (generation !== token || failed) return;
+      failed = true;
+      clearTimeout(startupTimer);
+      audio.onplaying = null;
+      endDucking();
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      browserSpeech(view.caption, rateFor());
     };
-    void audio.play().then(() => ensureAnalyser()).catch(() => {});
+    startupTimer = setTimeout(fallback, 18000);
+    audio.onplaying = () => {
+      clearTimeout(startupTimer);
+      // The clip request populated the cache, so alignment never synthesizes twice.
+      if (generation === token && line && !line.alignment) void loadClipAlignment(url, token);
+      if (generation === token) { ensureAnalyser(); beginDucking(); }
+    };
+    audio.onended = () => endDucking();
+    audio.onpause = audio.onerror = () => endDucking();
+    void audio.play().then(() => {
+      if (generation !== token) return;
+      clearTimeout(startupTimer);
+      ensureAnalyser();
+    }).catch(fallback);
   }
 
   /**
@@ -318,7 +381,8 @@ export function createNpcSpeech(persona, {
 
   function playing() {
     return Boolean(source && (request ||
-      (line?.source === 'browser' && (globalThis.speechSynthesis?.speaking ?? false)) ||
+      (line?.source === 'browser' && elapsed() <= line.duration + 2 &&
+        (globalThis.speechSynthesis?.speaking ?? false)) ||
       isAudioPlaying()));
   }
 

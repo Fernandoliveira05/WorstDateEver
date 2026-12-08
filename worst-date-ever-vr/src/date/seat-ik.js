@@ -38,7 +38,9 @@ export function createSeatPose(THREE, actor, bones, { seatTop = cushionTop, floo
   const rotation = bone => bone.getWorldQuaternion(new THREE.Quaternion());
   function setRotation(bone, world) {
     bone.quaternion.copy(rotation(bone.parent).invert().multiply(world));
-    bone.updateWorldMatrix(true, true);
+    // The parent is current; only this bone's subtree needs refreshing. The
+    // old `true` re-walked the actor up to the venue root for every leg bone.
+    bone.updateWorldMatrix(false, true);
   }
   function aim(bone, endpoint, goal) {
     const origin = position(bone);
@@ -62,13 +64,24 @@ export function createSeatPose(THREE, actor, bones, { seatTop = cushionTop, floo
     const ankleHeights = legs.map(leg => THREE.MathUtils.clamp(position(leg.foot).y, .05, .115));
     const lowerBy = (hipY - (seatTop + .075)) * amount;
     actor.position.y -= lowerBy;
-    actor.updateWorldMatrix(true, true);
+    actor.updateWorldMatrix(false, true);
     for (const [index, { thigh, shin, foot, end, side }] of legs.entries()) {
       const hip = position(thigh), standingAnkle = position(foot), shinEnd = position(end);
       const upper = hip.distanceTo(position(shin)), lower = position(shin).distanceTo(shinEnd);
       if (upper < .04 || lower < .04) continue;
       const goal = hip.clone().addScaledVector(forward, floorSeat ? .51 : .29);
       goal.y = ankleHeights[index];
+      if (!floorSeat) {
+        // Short-legged sculpts (Paty: 0.52 m of leg under a 0.54 m seated hip)
+        // would reach the planted foot only with a straight leg. Keep the knee
+        // visibly bent by tucking the foot back towards the chair instead.
+        const reach = (upper + lower) * .88, drop = hip.y - goal.y;
+        if (Math.hypot(.29, drop) > reach) {
+          const along = Math.sqrt(Math.max(0, reach * reach - drop * drop));
+          goal.copy(hip).addScaledVector(forward, Math.max(.06, along));
+          goal.y = along >= .06 ? ankleHeights[index] : hip.y - Math.sqrt(reach * reach - .06 * .06);
+        }
+      }
       const hipSide = Math.sign(hip.clone().sub(pelvis).dot(right)) || side;
       let pole = forward;
       if (floorSeat) {

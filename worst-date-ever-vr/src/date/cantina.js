@@ -17,7 +17,8 @@ let roomPromise;
 let propPromise;
 
 function load(file) {
-  return loader.loadAsync(base + file + '.glb').then(gltf => gltf.scene);
+  // ?v busts the headset cache after the lossless rebuild.
+  return loader.loadAsync(base + file + '.glb?v=2').then(gltf => gltf.scene);
 }
 
 export function cantinaLayout() {
@@ -84,7 +85,7 @@ function swayAttributes(THREE, mesh, kind, amplitude) {
   geometry.userData.cantinaSway = true;
 }
 
-function prepareRoom(THREE, source) {
+export function prepareCantinaRoom(THREE, source) {
   const uniform = { value: 0 };
   const fans = [];
   const room = source.clone(true);
@@ -123,13 +124,19 @@ function prepareRoom(THREE, source) {
 
   // Fans rotate as objects; keep them out of the frozen room hierarchy.  The
   // authored node names stay stable for the spatial audio emitter table.
+  const fanGroup = new THREE.Group();
+  fanGroup.name = 'Cantina ceiling fans';
   for (const [index, name] of ['Ventilador_1_Pas', 'Ventilador_2_Pas'].entries()) {
     const fan = room.getObjectByName('CantinaFan_' + (index + 1));
     if (!fan) continue;
-    fan.removeFromParent();
-    fan.name = name;
-    fan.castShadow = false;
-    fans.push(fan);
+    const pivot = new THREE.Group();
+    pivot.name = name;
+    const hub = fan.userData.rotationHub;
+    if (hub) room.localToWorld(pivot.position.fromArray(hub));
+    else new THREE.Box3().setFromObject(fan, true).getCenter(pivot.position);
+    fanGroup.add(pivot);
+    pivot.attach(fan);
+    fans.push(pivot);
   }
   // Stable, invisible anchors for the room's diegetic emitters.  The audio
   // system can look these up by name and read their world transform.
@@ -141,7 +148,9 @@ function prepareRoom(THREE, source) {
     ['Cozinha_Sala', -2.5, 1.4, -9.4],
     ['Janela_Oeste_2', -5.0, 1.7, -2.02],
     ['Rua_e_Calcada', -8, 1.0, 0],
-    ['Relogio_Parede', 0, 2.55, 6.94],
+    // On the clock face (CantinaRoom_Tex_Relogio_Mostrador, z 6.22), in front of
+    // the wall (z 6.28-6.48). It was at z 6.94: the tick came from outside.
+    ['Relogio_Parede', 0, 2.55, 6.18],
     ['Radio_Cantina', .8, 1.45, -6.6]
   ];
   for (const [name, x, y, z] of anchors) {
@@ -150,11 +159,6 @@ function prepareRoom(THREE, source) {
     anchor.position.set(x, y, z - layout.transform.z);
     room.add(anchor);
   }
-  const fanGroup = new THREE.Group();
-  fanGroup.name = 'Cantina ceiling fans';
-  fanGroup.position.set(0, 0, layout.transform.z);
-  for (const fan of fans) fanGroup.add(fan);
-
   return {
     room,
     fans: fanGroup,
@@ -196,7 +200,7 @@ export async function loadCantina(THREE) {
   const [roomSource, propSource] = await Promise.all([loadCantinaRoom(), loadCantinaProps()]);
   return {
     layout,
-    ...prepareRoom(THREE, roomSource),
+    ...prepareCantinaRoom(THREE, roomSource),
     ...prepareProps(THREE, propSource)
   };
 }

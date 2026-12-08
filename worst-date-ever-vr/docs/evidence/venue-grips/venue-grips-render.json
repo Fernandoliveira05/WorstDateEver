@@ -1,0 +1,1390 @@
+{
+  "shots": [
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sake-cup",
+      "propLabel": "sake cup",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sake-cup-side-0"
+      ],
+      "metrics": {
+        "min": 0.00999999857461908,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.01099672088959588,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010000000495183327,
+              "Index": 0.010936974686054843,
+              "Middle": 0.010541326329034992,
+              "Ring": 0.01099672088959588,
+              "Pinky": 0.00999999857461908
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.01099672088959588,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "sake-cup-a.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sake-cup",
+      "propLabel": "sake cup",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sake-cup-side-0"
+      ],
+      "metrics": {
+        "min": 0.00999999857461908,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.01099672088959588,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010000000495183327,
+              "Index": 0.010936974686054843,
+              "Middle": 0.010541326329034992,
+              "Ring": 0.01099672088959588,
+              "Pinky": 0.00999999857461908
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.01099672088959588,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "sake-cup-b.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sake-flask",
+      "propLabel": "sake flask",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sake-flask-handle"
+      ],
+      "metrics": {
+        "min": 0.0090228915589771,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010000001372359948,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.009503473817843961,
+              "Index": 0.009999999901079708,
+              "Middle": 0.010000001372359948,
+              "Ring": 0.0090228915589771,
+              "Pinky": 0.01000000064542567
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.010000001372359948,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "sake-flask-a.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sake-flask",
+      "propLabel": "sake flask",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sake-flask-handle"
+      ],
+      "metrics": {
+        "min": 0.0090228915589771,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010000001372359948,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.009503473817843961,
+              "Index": 0.009999999901079708,
+              "Middle": 0.010000001372359948,
+              "Ring": 0.0090228915589771,
+              "Pinky": 0.01000000064542567
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.010000001372359948,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "sake-flask-b.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "chopsticks",
+      "propLabel": "chopsticks",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "chopsticks-top"
+      ],
+      "metrics": {
+        "min": 0.0105105156543266,
+        "penetration": 0,
+        "contacting": 3,
+        "maxGap": 0.01330270128743439,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.0105105156543266,
+              "Index": 0.01330270128743439,
+              "Middle": 0.017248003836992824,
+              "Ring": 0.01592656341103545,
+              "Pinky": 0.011003938614246799
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.01330270128743439,
+            "contacting": 3
+          }
+        }
+      },
+      "file": "chopsticks-a.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "chopsticks",
+      "propLabel": "chopsticks",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "chopsticks-top"
+      ],
+      "metrics": {
+        "min": 0.0105105156543266,
+        "penetration": 0,
+        "contacting": 3,
+        "maxGap": 0.01330270128743439,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.0105105156543266,
+              "Index": 0.01330270128743439,
+              "Middle": 0.017248003836992824,
+              "Ring": 0.01592656341103545,
+              "Pinky": 0.011003938614246799
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.01330270128743439,
+            "contacting": 3
+          }
+        }
+      },
+      "file": "chopsticks-b.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sushi-nigiri",
+      "propLabel": "nigiri",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sushi-nigiri-top"
+      ],
+      "metrics": {
+        "min": 0.009999999994868272,
+        "penetration": 0,
+        "contacting": 3,
+        "maxGap": 0.010521464167898923,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010521464167898923,
+              "Index": 0.009999999994868272,
+              "Middle": 0.015355704283101542,
+              "Ring": 0.01314379760595352,
+              "Pinky": 0.019406624499132906
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010521464167898923,
+            "contacting": 3
+          }
+        }
+      },
+      "file": "nigiri-a.png"
+    },
+    {
+      "venue": "sushi",
+      "venueLabel": "Sushi · Koi Torto",
+      "prop": "sushi-nigiri",
+      "propLabel": "nigiri",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "sushi-nigiri-top"
+      ],
+      "metrics": {
+        "min": 0.009999999994868272,
+        "penetration": 0,
+        "contacting": 3,
+        "maxGap": 0.010521464167898923,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010521464167898923,
+              "Index": 0.009999999994868272,
+              "Middle": 0.015355704283101542,
+              "Ring": 0.01314379760595352,
+              "Pinky": 0.019406624499132906
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010521464167898923,
+            "contacting": 3
+          }
+        }
+      },
+      "file": "nigiri-b.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "bar-bottle",
+      "propLabel": "beer bottle",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "bar-bottle-side-0"
+      ],
+      "metrics": {
+        "min": 0.010526398377486465,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.013030456830597994,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.013030456830597994,
+              "Index": 0.010933904071504479,
+              "Middle": 0.010526398377486465,
+              "Ring": 0.011005268613947329,
+              "Pinky": 0.011799980920885885
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013030456830597994,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "beer-bottle-a.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "bar-bottle",
+      "propLabel": "beer bottle",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "bar-bottle-side-0"
+      ],
+      "metrics": {
+        "min": 0.010526398377486465,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.013030456830597994,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.013030456830597994,
+              "Index": 0.010933904071504479,
+              "Middle": 0.010526398377486465,
+              "Ring": 0.011005268613947329,
+              "Pinky": 0.011799980920885885
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013030456830597994,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "beer-bottle-b.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "beer-bucket",
+      "propLabel": "beer bucket (two hands)",
+      "angle": "a",
+      "hands": [
+        "right",
+        "left"
+      ],
+      "zones": [
+        "beer-bucket-side-0",
+        "beer-bucket-side-2"
+      ],
+      "metrics": {
+        "min": 0.009285049671096697,
+        "penetration": 0,
+        "contacting": 10,
+        "maxGap": 0.013514593283000998,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010563700132540562,
+              "Index": 0.011797248935852387,
+              "Middle": 0.01054022220054281,
+              "Ring": 0.011003894492119588,
+              "Pinky": 0.010879734289839463
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011797248935852387,
+            "contacting": 5
+          },
+          "left": {
+            "gaps": {
+              "Thumb": 0.012353237397563301,
+              "Index": 0.009285049671096697,
+              "Middle": 0.01052977040017204,
+              "Ring": 0.013514593283000998,
+              "Pinky": 0.011148573984615592
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013514593283000998,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "beer-bucket-a.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "beer-bucket",
+      "propLabel": "beer bucket (two hands)",
+      "angle": "b",
+      "hands": [
+        "right",
+        "left"
+      ],
+      "zones": [
+        "beer-bucket-side-0",
+        "beer-bucket-side-2"
+      ],
+      "metrics": {
+        "min": 0.009285049671096697,
+        "penetration": 0,
+        "contacting": 10,
+        "maxGap": 0.013514593283000998,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010563700132540562,
+              "Index": 0.011797248935852387,
+              "Middle": 0.01054022220054281,
+              "Ring": 0.011003894492119588,
+              "Pinky": 0.010879734289839463
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011797248935852387,
+            "contacting": 5
+          },
+          "left": {
+            "gaps": {
+              "Thumb": 0.012353237397563301,
+              "Index": 0.009285049671096697,
+              "Middle": 0.01052977040017204,
+              "Ring": 0.013514593283000998,
+              "Pinky": 0.011148573984615592
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013514593283000998,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "beer-bucket-b.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "boteco-coxinha-1",
+      "propLabel": "coxinha",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "boteco-coxinha-1-top"
+      ],
+      "metrics": {
+        "min": 0.00999956158231495,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010503461421891064,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010503461421891064,
+              "Index": 0.00999956158231495,
+              "Middle": 0.0119816945773719,
+              "Ring": 0.010993687665360815,
+              "Pinky": 0.01100095074867452
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010503461421891064,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "coxinha-a.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "boteco-coxinha-1",
+      "propLabel": "coxinha",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "boteco-coxinha-1-top"
+      ],
+      "metrics": {
+        "min": 0.00999956158231495,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010503461421891064,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010503461421891064,
+              "Index": 0.00999956158231495,
+              "Middle": 0.0119816945773719,
+              "Ring": 0.010993687665360815,
+              "Pinky": 0.01100095074867452
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010503461421891064,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "coxinha-b.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "water-glass",
+      "propLabel": "water glass",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "water-glass-side-1"
+      ],
+      "metrics": {
+        "min": 0.010755627730246376,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.014853150120237258,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.014754220863409443,
+              "Index": 0.011622236485855572,
+              "Middle": 0.010755627730246376,
+              "Ring": 0.011273865366828461,
+              "Pinky": 0.014853150120237258
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.014853150120237258,
+            "contacting": 5
+          }
+        },
+        "propCheck": {
+          "kind": "water-glass",
+          "pass": true,
+          "openingRadius": 0.04024242784859243,
+          "rimY": 0.012824953079223685,
+          "bottomY": -0.07517504692077637,
+          "worstClearance": 0.011673307705037474,
+          "offenders": [],
+          "detail": "opening Ø80 mm above +13 mm, tips stay 12 mm outside"
+        }
+      },
+      "file": "water-glass-a.png"
+    },
+    {
+      "venue": "bar",
+      "venueLabel": "Bar · Boteco da Esquina",
+      "prop": "water-glass",
+      "propLabel": "water glass",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "water-glass-side-1"
+      ],
+      "metrics": {
+        "min": 0.010755627730246376,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.014853150120237258,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.014754220863409443,
+              "Index": 0.011622236485855572,
+              "Middle": 0.010755627730246376,
+              "Ring": 0.011273865366828461,
+              "Pinky": 0.014853150120237258
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.014853150120237258,
+            "contacting": 5
+          }
+        },
+        "propCheck": {
+          "kind": "water-glass",
+          "pass": true,
+          "openingRadius": 0.04024242784859243,
+          "rimY": 0.012824953079223685,
+          "bottomY": -0.07517504692077637,
+          "worstClearance": 0.011673307705037474,
+          "offenders": [],
+          "detail": "opening Ø80 mm above +13 mm, tips stay 12 mm outside"
+        }
+      },
+      "file": "water-glass-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-lemonade-jug",
+      "propLabel": "lemonade jug",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-lemonade-jug-handle"
+      ],
+      "metrics": {
+        "min": 0.009367760025112765,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.011756646757187307,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.011157914857582153,
+              "Index": 0.010000000010853048,
+              "Middle": 0.009915320595811622,
+              "Ring": 0.009367760025112765,
+              "Pinky": 0.011756646757187307
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011756646757187307,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "lemonade-jug-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-lemonade-jug",
+      "propLabel": "lemonade jug",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-lemonade-jug-handle"
+      ],
+      "metrics": {
+        "min": 0.009367760025112765,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.011756646757187307,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.011157914857582153,
+              "Index": 0.010000000010853048,
+              "Middle": 0.009915320595811622,
+              "Ring": 0.009367760025112765,
+              "Pinky": 0.011756646757187307
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011756646757187307,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "lemonade-jug-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-wine-glass",
+      "propLabel": "wine glass",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-wine-glass-side-0"
+      ],
+      "metrics": {
+        "min": 0.010000000201545636,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.012840744512928777,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010000000201545636,
+              "Index": 0.01155704842862001,
+              "Middle": 0.01056811251697177,
+              "Ring": 0.012840744512928777,
+              "Pinky": 0.01099010338327788
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.012840744512928777,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "wine-glass-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-wine-glass",
+      "propLabel": "wine glass",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-wine-glass-side-0"
+      ],
+      "metrics": {
+        "min": 0.010000000201545636,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.012840744512928777,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010000000201545636,
+              "Index": 0.01155704842862001,
+              "Middle": 0.01056811251697177,
+              "Ring": 0.012840744512928777,
+              "Pinky": 0.01099010338327788
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.012840744512928777,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "wine-glass-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-spaghetti",
+      "propLabel": "plate (rim pinch)",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-spaghetti-side-0"
+      ],
+      "metrics": {
+        "min": 0.009999999459562373,
+        "penetration": 0,
+        "contacting": 4,
+        "maxGap": 0.010930569448879891,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.009999999459562373,
+              "Index": 0.010930569448879891,
+              "Middle": 0.010533369530319588,
+              "Ring": 0.010992739590041755,
+              "Pinky": 0.024870677079476607
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010930569448879891,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "plate-rim-pinch-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-spaghetti",
+      "propLabel": "plate (rim pinch)",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-spaghetti-side-0"
+      ],
+      "metrics": {
+        "min": 0.009999999459562373,
+        "penetration": 0,
+        "contacting": 4,
+        "maxGap": 0.010930569448879891,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.009999999459562373,
+              "Index": 0.010930569448879891,
+              "Middle": 0.010533369530319588,
+              "Ring": 0.010992739590041755,
+              "Pinky": 0.024870677079476607
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.010930569448879891,
+            "contacting": 4
+          }
+        }
+      },
+      "file": "plate-rim-pinch-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-bread-basket",
+      "propLabel": "bread basket",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-bread-basket-side-0"
+      ],
+      "metrics": {
+        "min": 0.009306487614251532,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.01093178171529326,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.009999997881986796,
+              "Index": 0.01093178171529326,
+              "Middle": 0.01054002965302301,
+              "Ring": 0.009831906462474678,
+              "Pinky": 0.009306487614251532
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.01093178171529326,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "bread-basket-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "cantina-bread-basket",
+      "propLabel": "bread basket",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "cantina-bread-basket-side-0"
+      ],
+      "metrics": {
+        "min": 0.009306487614251532,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.01093178171529326,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.009999997881986796,
+              "Index": 0.01093178171529326,
+              "Middle": 0.01054002965302301,
+              "Ring": 0.009831906462474678,
+              "Pinky": 0.009306487614251532
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.01093178171529326,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "bread-basket-b.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "menu",
+      "propLabel": "menu",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "menu-side-0"
+      ],
+      "metrics": {
+        "min": 0.010146338494601673,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.011468095198086118,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010500443872536519,
+              "Index": 0.011468095198086118,
+              "Middle": 0.01052838527798428,
+              "Ring": 0.010627912561567147,
+              "Pinky": 0.010146338494601673
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.011468095198086118,
+            "contacting": 5
+          }
+        },
+        "propCheck": {
+          "kind": "menu",
+          "pass": true,
+          "topY": 0.012000000000000044,
+          "bottomY": -0.009000000000000005,
+          "results": [
+            {
+              "side": "right",
+              "thumbAbove": true,
+              "thumbY": 0.022480204675425663,
+              "under": 4,
+              "underTips": [
+                "Index",
+                "Middle",
+                "Ring",
+                "Pinky"
+              ],
+              "palmOutside": true,
+              "palm": {
+                "x": 0.16288889085338543,
+                "z": -0.006535338357696485
+              },
+              "nearEdge": true
+            }
+          ],
+          "detail": "thumb 10 mm above cover, 4 tips under, palm outside"
+        }
+      },
+      "file": "menu-a.png"
+    },
+    {
+      "venue": "bistro",
+      "venueLabel": "Bistro · Cantina",
+      "prop": "menu",
+      "propLabel": "menu",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "menu-side-0"
+      ],
+      "metrics": {
+        "min": 0.010146338494601673,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.011468095198086118,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.010500443872536519,
+              "Index": 0.011468095198086118,
+              "Middle": 0.01052838527798428,
+              "Ring": 0.010627912561567147,
+              "Pinky": 0.010146338494601673
+            },
+            "required": [
+              "Thumb",
+              "Index"
+            ],
+            "maxGap": 0.011468095198086118,
+            "contacting": 5
+          }
+        },
+        "propCheck": {
+          "kind": "menu",
+          "pass": true,
+          "topY": 0.012000000000000044,
+          "bottomY": -0.009000000000000005,
+          "results": [
+            {
+              "side": "right",
+              "thumbAbove": true,
+              "thumbY": 0.022480204675425663,
+              "under": 4,
+              "underTips": [
+                "Index",
+                "Middle",
+                "Ring",
+                "Pinky"
+              ],
+              "palmOutside": true,
+              "palm": {
+                "x": 0.16288889085338543,
+                "z": -0.006535338357696485
+              },
+              "nearEdge": true
+            }
+          ],
+          "detail": "thumb 10 mm above cover, 4 tips under, palm outside"
+        }
+      },
+      "file": "menu-b.png"
+    },
+    {
+      "venue": "picnic",
+      "venueLabel": "Picnic · Parque",
+      "prop": "picnic_basket",
+      "propLabel": "picnic basket",
+      "angle": "a",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "picnic_basket-handle"
+      ],
+      "metrics": {
+        "min": 0.009296011762753863,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010101492332477816,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.009510877576643878,
+              "Index": 0.010000000049957287,
+              "Middle": 0.00979132349677114,
+              "Ring": 0.009296011762753863,
+              "Pinky": 0.010101492332477816
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.010101492332477816,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "picnic-basket-a.png"
+    },
+    {
+      "venue": "picnic",
+      "venueLabel": "Picnic · Parque",
+      "prop": "picnic_basket",
+      "propLabel": "picnic basket",
+      "angle": "b",
+      "hands": [
+        "right"
+      ],
+      "zones": [
+        "picnic_basket-handle"
+      ],
+      "metrics": {
+        "min": 0.009296011762753863,
+        "penetration": 0,
+        "contacting": 5,
+        "maxGap": 0.010101492332477816,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.009510877576643878,
+              "Index": 0.010000000049957287,
+              "Middle": 0.00979132349677114,
+              "Ring": 0.009296011762753863,
+              "Pinky": 0.010101492332477816
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.010101492332477816,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "picnic-basket-b.png"
+    },
+    {
+      "venue": "chair",
+      "venueLabel": "Venue chair · two hands",
+      "prop": "spare_1",
+      "propLabel": "venue chair (two hands)",
+      "angle": "a",
+      "hands": [
+        "right",
+        "left"
+      ],
+      "zones": [
+        "chair-seat-right",
+        "chair-seat-left"
+      ],
+      "metrics": {
+        "min": 0.009399833323239867,
+        "penetration": 0,
+        "contacting": 10,
+        "maxGap": 0.013848314017949512,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.011175275608424018,
+              "Index": 0.010000000220586261,
+              "Middle": 0.011126453025059822,
+              "Ring": 0.010995574818103194,
+              "Pinky": 0.01100220464472143
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011175275608424018,
+            "contacting": 5
+          },
+          "left": {
+            "gaps": {
+              "Thumb": 0.009999999766372296,
+              "Index": 0.013229188279232622,
+              "Middle": 0.013848314017949512,
+              "Ring": 0.010929469022426697,
+              "Pinky": 0.009399833323239867
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013848314017949512,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "venue-chair-a.png"
+    },
+    {
+      "venue": "chair",
+      "venueLabel": "Venue chair · two hands",
+      "prop": "spare_1",
+      "propLabel": "venue chair (two hands)",
+      "angle": "b",
+      "hands": [
+        "right",
+        "left"
+      ],
+      "zones": [
+        "chair-seat-right",
+        "chair-seat-left"
+      ],
+      "metrics": {
+        "min": 0.009399833323239867,
+        "penetration": 0,
+        "contacting": 10,
+        "maxGap": 0.013848314017949512,
+        "pass": true,
+        "byHand": {
+          "right": {
+            "gaps": {
+              "Thumb": 0.011175275608424018,
+              "Index": 0.010000000220586261,
+              "Middle": 0.011126453025059822,
+              "Ring": 0.010995574818103194,
+              "Pinky": 0.01100220464472143
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.011175275608424018,
+            "contacting": 5
+          },
+          "left": {
+            "gaps": {
+              "Thumb": 0.009999999766372296,
+              "Index": 0.013229188279232622,
+              "Middle": 0.013848314017949512,
+              "Ring": 0.010929469022426697,
+              "Pinky": 0.009399833323239867
+            },
+            "required": [
+              "Thumb",
+              "Index",
+              "Middle",
+              "Ring",
+              "Pinky"
+            ],
+            "maxGap": 0.013848314017949512,
+            "contacting": 5
+          }
+        }
+      },
+      "file": "venue-chair-b.png"
+    }
+  ],
+  "sheets": [
+    {
+      "venue": "sushi",
+      "label": "Sushi · Koi Torto",
+      "file": "sushi-contact-sheet.png",
+      "shots": 8
+    },
+    {
+      "venue": "bar",
+      "label": "Bar · Boteco da Esquina",
+      "file": "bar-contact-sheet.png",
+      "shots": 8
+    },
+    {
+      "venue": "bistro",
+      "label": "Bistro · Cantina",
+      "file": "bistro-contact-sheet.png",
+      "shots": 10
+    },
+    {
+      "venue": "picnic",
+      "label": "Picnic · Parque",
+      "file": "picnic-contact-sheet.png",
+      "shots": 2
+    },
+    {
+      "venue": "chair",
+      "label": "Venue chair · two hands",
+      "file": "chair-contact-sheet.png",
+      "shots": 2
+    }
+  ]
+}

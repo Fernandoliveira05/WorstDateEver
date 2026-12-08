@@ -7,15 +7,16 @@ import { createDateDirector } from './director.mjs';
 import { validateSceneHandoff } from './session-core.mjs';
 import { createVenue } from './venue.js';
 import { createDateVoice } from './voice.js';
+import { UI_LAYER } from '../ui-layout.mjs';
 
 const draftKey = 'worst-date-ever-first-date-progress-v1';
 
 export function createDateCoordinator(THREE, io) {
-  const fade = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({
-    color: 0x160f1a, depthTest: false, depthWrite: false, transparent: true, opacity: 0, toneMapped: false
+  const fade = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({
+    color: 0x160f1a, depthTest: false, depthWrite: false, transparent: true, opacity: 0, toneMapped: false, fog: false
   }));
-  fade.position.z = -.19;
-  fade.renderOrder = 10000;
+  fade.position.z = -.55;
+  fade.renderOrder = UI_LAYER.transition;
   fade.visible = false;
   fade.frustumCulled = false;
   io.camera.add(fade);
@@ -66,10 +67,11 @@ export function createDateCoordinator(THREE, io) {
       previousCheckpoint = null;
       cut = { time: 0, preview: ready, swap: () => {
         stage = ready;
-        io.change(stage.group);
+        io.change(stage);
         recenter();
         // Place actors and presence-dependent props before the first visible frame.
         stage.tick(0, director.view());
+        holdForWarmup(stage.group);
       } };
     } catch (error) {
       if (pending === operation) {
@@ -105,13 +107,25 @@ export function createDateCoordinator(THREE, io) {
       stage = null;
       io.change(null);
       io.reset();
+      holdForWarmup();
     } };
+  }
+
+  // Keep the fade fully black (head tracking continues) until the newly
+  // mounted scene's shaders and textures are ready; see venue-warmup.mjs.
+  function holdForWarmup(group) {
+    const warming = io.warm?.({ fade, stage: group });
+    if (!warming) return;
+    const entry = cut;
+    entry.hold = true;
+    entry.time = .30;
+    Promise.resolve(warming).catch(() => {}).finally(() => { entry.hold = false; });
   }
 
   function tick(dt) {
     if (cut) {
       const old = cut.time;
-      cut.time += dt;
+      if (!cut.hold) cut.time += dt;
       if (old < .30 && cut.time >= .30) cut.swap();
       fade.visible = cut.time < .61;
       fade.material.opacity = Math.max(0, Math.min(1, 1 - Math.abs(cut.time - .30) / .30));
@@ -120,7 +134,6 @@ export function createDateCoordinator(THREE, io) {
     if (stage && !cut) {
       director.tick(dt, !voice.state().busy && !stage.isInteracting());
       const view = director.view();
-      if (!view.canSpeak && voice.state().busy) voice.cancel();
       stage.tick(dt, view);
       if (view.qteReactionPending) director.markQteReacted();
       else if (view.wantsInitiative && voice.state().ready && !voice.state().busy && !stage.isInteracting()) {
@@ -150,5 +163,5 @@ export function createDateCoordinator(THREE, io) {
     }
   }
 
-  return { start, cancelStart, tick, recenter, react: (...args) => director?.react(...args), active: () => stage, starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director.view() };
+  return { start, cancelStart, tick, recenter, restart, react: (...args) => director?.react(...args), active: () => stage, starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director.view() };
 }

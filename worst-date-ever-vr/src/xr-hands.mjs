@@ -45,10 +45,10 @@ function useHandBoneUniforms(mesh, materials) {
  * Loads the standard WebXR articulated hand models. They live under the XR rig
  * because the pipeline's jointMatrices are in the renderer reference space.
  */
-export function createXrHands(THREE, loader, parent, baseUrl, { uniformSkinning = false, trace = null } = {}) {
+export function createXrHands(THREE, loader, parent, baseUrl, { enabled = false, uniformSkinning = false, trace = null } = {}) {
   const root = new THREE.Group();
   root.name = 'XR articulated hands';
-  parent.add(root);
+  if (enabled) parent.add(root);
   const hands = { left: null, right: null };
 
   function load(side) {
@@ -79,15 +79,43 @@ export function createXrHands(THREE, loader, parent, baseUrl, { uniformSkinning 
     });
   }
 
-  const ready = Promise.all([load('left'), load('right')]);
+  const ready = Promise.all(enabled ? [load('left'), load('right')] : []);
 
-  function update(side, hand, visible = true) {
+  const unit = new THREE.Vector3(1, 1, 1);
+  const inverseRig = new THREE.Matrix4();
+  const adjustment = new THREE.Matrix4();
+  const tracked = new THREE.Matrix4();
+  const corrected = new THREE.Matrix4();
+  function update(side, hand, visible = true, correction = null) {
     const item = hands[side];
     if (!item) return false;
     const show = Boolean(visible && hand?.active && hand.jointMatrices?.length);
     item.model.visible = show;
     if (!show) return false;
-    applyJointTransforms(item.bones, hand.jointMatrices);
+    if (correction) {
+      // Move the tracked pose into the collision wrist's frame, then clip
+      // articulated joint positions where they extend beyond the proxy.
+      root.updateWorldMatrix(true, false);
+      inverseRig.copy(root.matrixWorld).invert();
+      tracked.compose(correction.fromPosition, correction.fromRotation, unit).invert();
+      adjustment.compose(correction.position, correction.rotation, unit)
+        .multiply(tracked).multiply(root.matrixWorld).premultiply(inverseRig);
+      const joints = [], points = [];
+      for (const [index, bone] of item.bones) {
+        const joint = hand.jointMatrices[index];
+        if (!joint) continue;
+        corrected.multiplyMatrices(adjustment, joint);
+        corrected.decompose(bone.position, bone.quaternion, bone.scale);
+        if (correction.clipProbes && index !== WRIST_INDEX) {
+          joints.push(bone);
+          points.push(bone.position.clone().applyMatrix4(root.matrixWorld));
+        }
+      }
+      if (points.length) {
+        const safe = correction.clipProbes(points);
+        joints.forEach((bone, i) => bone.position.copy(safe[i]).applyMatrix4(inverseRig));
+      }
+    } else applyJointTransforms(item.bones, hand.jointMatrices);
     if (trace?.active) trace.handSample(side, item.bones.get(WRIST_INDEX)?.position, item.bones.get(INDEX_TIP_INDEX)?.position);
     return true;
   }

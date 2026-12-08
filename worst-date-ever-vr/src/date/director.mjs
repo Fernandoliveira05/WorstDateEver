@@ -1,5 +1,5 @@
 import { candyById, candyChoiceId, candyMoment, candyReply } from '../candies.mjs';
-import { advanceDatePhase, applyApprovedDelta, createDateSession, choiceRelationshipDelta, exchangeKind, speechRelationshipDelta } from './session-core.mjs';
+import { advanceDatePhase, applyApprovedDelta, authoredConversationDelta, createDateSession } from './session-core.mjs';
 import { DEFAULT_EVENT_CONFIG, evaluateEventOpportunity, nextEventCheck, resolveEvent, seededRandom } from './event-core.mjs';
 import { eventFeedback } from './event-feedback.mjs';
 import { qteConfig, qteWorldDelta, qteWorldSpeed } from './qte.mjs';
@@ -98,6 +98,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   let worldDelta = 0;
   const actions = [];
   const orders = [];
+  const appliedRemoteTurns = new Map();
   if (checkpoint) {
     const saved = checkpoint.session;
     const event = catalog.find(definition => definition.id === checkpoint.beatId);
@@ -136,6 +137,12 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       lastEmotion = typeof checkpoint.lastEmotion === 'string' ? checkpoint.lastEmotion : lastEmotion;
       summary = typeof checkpoint.summary === 'string' ? checkpoint.summary.slice(0,500) : '';
       actions.push(...checkpoint.actions);
+      if (Array.isArray(checkpoint.appliedRemoteTurns)) {
+        for (const entry of checkpoint.appliedRemoteTurns) {
+          if (typeof entry?.[0] === 'string' && Number.isSafeInteger(entry[1]) && entry[1] > 0)
+            appliedRemoteTurns.set(entry[0], entry[1]);
+        }
+      }
       memorable = typeof checkpoint.memorable === 'string' ? checkpoint.memorable.slice(0, 160) : null;
       candyConversation = Boolean(checkpoint.candyConversation);
       if (Array.isArray(checkpoint.orders)) orders.push(...checkpoint.orders.filter(order =>
@@ -300,7 +307,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     const option = turn?.options.find(item => item.id === id);
     if (!extra && (!choice || !option)) return false;
     const captionKey = extra?.line ?? option.reply;
-    const delta = extra?.delta ?? choiceRelationshipDelta(choice, actions);
+    const delta = extra?.delta ?? authoredConversationDelta(dialogue.choices, choice, actions, conversation.turns.length);
     session = { ...applyApprovedDelta(session, delta), turnSequence: session.turnSequence + 1 };
     if (extra) {
       candyConversation = true;
@@ -387,12 +394,23 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       time < conversationReadyAt || !persona.allowedGestures.includes(reply.gesture)) return false;
     const line = reply.text.trim().slice(0, 500);
     if (!line) return false;
+    const isRemote = reply.sessionId !== undefined || reply.turnId !== undefined;
+    if (isRemote && (typeof reply.sessionId !== 'string' || !reply.sessionId ||
+      !Number.isSafeInteger(reply.turnId) || reply.turnId <= (appliedRemoteTurns.get(reply.sessionId) ?? 0)))
+      return false;
+    if (reply.personaId !== undefined && reply.personaId !== persona.id) return false;
+    let resolved, updated;
+    try {
+      if (reply.eventActionId && beat && ['qte', 'choice_window'].includes(beat.phase) &&
+        beat.definition.choices.some(choice => choice.id === reply.eventActionId))
+        resolved = resolveEvent(session, beat.definition, reply.eventActionId);
+      updated = applyApprovedDelta(resolved?.session ?? session, reply.relationshipDelta);
+    } catch { return false; }
+
     if (reply.intent === 'order_food') acceptOrder(turn, reply.orderItemId,
       reply.sessionId && `${reply.sessionId}:${reply.turnId}`);
-    if (reply.eventActionId && beat && ['qte', 'choice_window'].includes(beat.phase) &&
-      beat.definition.choices.some(choice => choice.id === reply.eventActionId)) {
-      const resolved = resolveEvent(session, beat.definition, reply.eventActionId);
-      session = resolved.session;
+    if (isRemote) appliedRemoteTurns.set(reply.sessionId, reply.turnId);
+    if (resolved) {
       summary = resolved.contextSummary;
       if (actions.length < 64) actions.push({ eventId: beat.definition.id, choiceId: reply.eventActionId });
       beat.phase = 'resolve';
@@ -406,25 +424,12 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       lastEventAt = time;
       nextBeat = Math.max(nextBeat, time + beat.definition.cooldownSeconds);
     }
-    const exchange = exchangeKind(playerSaid, reply.exchange);
-    if (reply.relationshipDelta) {
-      // Local recognition bypasses the server's scoring pass.
-      const delta = reply.sessionId || !playerSaid ? reply.relationshipDelta :
-        speechRelationshipDelta(session.relationship, reply.relationshipDelta, { ...reply, exchange });
-      session = applyApprovedDelta(session, delta);
-    }
-    if (playerSaid && exchange === 'personal') personalTurns++;
     memorable = candyMoment(session.candy, playerSaid, line) ?? memorable;
     caption = line;
     speechRef = reply.ttsRef ?? null;
     gesture = reply.gesture;
-    session = { ...session, turnSequence: turn + 1 };
-    if (playerSaid || !reply.sessionId) talkTurns++;
-    if (session.relationship.interest <= 0 || session.relationship.awkwardness >= 100 ||
-      session.relationship.patience <= 0 || session.relationship.safety <= 0) {
-      leaveDate('Eu perdi a vontade de continuar este encontro. Vou embora.', 1.35);
-      return true;
-    }
+    session = { ...updated, turnSequence: turn + 1 };
+    talkTurns++;
     lastIntent = reply.intent ?? 'smalltalk';
     lastEmotion = reply.emotion ?? 'neutral';
     boundaryStreak = lastIntent === 'boundary' ? boundaryStreak + 1 : 0;
@@ -433,6 +438,14 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       const farewell = lastIntent === 'end_date' ? line : 'Eu já pedi respeito. Vou embora.';
       leaveDate(farewell, Math.min(4.5, Math.max(1.5, farewell.length / 18)),
         lastIntent === 'end_date');
+      return true;
+    }
+    if (session.relationship.interest <= 0 || session.relationship.awkwardness >= 100) {
+      leaveDate('Eu perdi a vontade de continuar este encontro. Vou embora.', 1.35);
+      return true;
+    }
+    if (session.relationship.interest === 100 && dateOutcome(session.relationship) === 'good') {
+      finishDate('good');
       return true;
     }
     conversationReadyAt = time + RESPONSE_HOLD;
@@ -487,6 +500,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       endingAt, departureAt, finalFeedback, result, caption, gesture, talkTurns,
       personalTurns, authoredTurns: [...authoredTurns], boundaryStreak, lastIntent, lastEmotion,
       summary, memorable, candyConversation, actions: actions.slice(), orders: orders.slice(),
+      appliedRemoteTurns: [...appliedRemoteTurns],
       beatId: beat?.definition.id, beatPhase: beat?.phase, beatAt: beat?.at, beatChoiceId: beat?.choiceId,
       qteRemaining, qteRecovery, lastQteReacted, resolvedAt: beat?.resolvedAt,
       closesAt: beat?.closesAt, cooldownUntil: beat?.cooldownUntil };

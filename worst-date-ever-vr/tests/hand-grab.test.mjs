@@ -172,7 +172,7 @@ test('the pinch path cannot start a physics prop grab', () => {
   assert.match(source, /pinchStart[\s\S]{0,500}allowPropGrab: false/);
 });
 
-test('closing the hand on the door handle latches and opens the door', () => {
+test('the grabbed door handle unlatches with wrist twist and follows the pull', () => {
   const door = groupAt([0, 0, 0]);
   const handle = groupAt([.426, 1.075, -.015]);
   door.add(handle);
@@ -199,10 +199,13 @@ test('closing the hand on the door handle latches and opens the door', () => {
   assert.ok(physics.grab('right', palm, orientation, prop, { contact: palm, from: palm }));
   assert.equal(physics.handOnObject('right', { position: palm, orientation, tracked: {} }).preset, 'handle');
 
-  // Rotating the wrist down carries the palm down, which pulls the lever.
-  physics.updateGrab('right', palm.clone().add(new THREE.Vector3(0, -.05, 0)), orientation);
-  for (let i = 0; i < 120; i++) physics.tick(1 / 120);
+  const twisted = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), .52);
+  physics.updateGrab('right', palm, twisted);
+  for (let i = 0; i < 30; i++) physics.tick(1 / 120);
   assert.ok(events.includes('latch'), events.join(','));
+  assert.ok(!events.includes('door'));
+  physics.updateGrab('right', palm.clone().add(new THREE.Vector3(0, 0, .65)), twisted);
+  for (let i = 0; i < 120; i++) physics.tick(1 / 120);
   assert.ok(events.includes('door'), events.join(','));
   assert.equal(prop.held, 'right');
   assert.ok(physics.release('right', false));

@@ -2,7 +2,7 @@ import { addDynamicBox } from '../physics-world.mjs';
 
 const minimumSpeed = { wood: .73, metal: .63, ceramic: .60, glass: .56, cloth: .84, plastic: .67, paper: .77 };
 
-export function createVenueImpacts(THREE, { world, parent, sound, broken, defaultSurface }) {
+export function createVenueImpacts(THREE, { world, parent, sound, broken, defaultSurface, events = null }) {
   const contacts = new Map();
   const fragments = [];
   const sample = new THREE.Vector3();
@@ -78,6 +78,14 @@ export function createVenueImpacts(THREE, { world, parent, sound, broken, defaul
     const local = sample.copy(strike.offset).applyQuaternion(orientation.clone().invert());
     const band = Math.floor((Math.atan2(local.z, local.x) + Math.PI) / (Math.PI / 3));
     const parts = prop.shards ? prop.shards(band + Number(strike.speed > prop.breakSpeed * 1.65)) : modelShards(prop);
+    events?.emit('damage', {
+      objectId: prop.audioId ?? prop.id, component: 'body', material: prop.material,
+      point: origin.clone(), stage: 2, previousStage: 0, amount: 1
+    });
+    events?.emit('break', {
+      objectId: prop.audioId ?? prop.id, component: 'body', material: prop.material,
+      point: origin.clone(), normalSpeed: strike.speed, pieceCount: parts.length
+    });
     for (const part of parts) {
       const group = new THREE.Group();
       group.add(part);
@@ -110,7 +118,7 @@ export function createVenueImpacts(THREE, { world, parent, sound, broken, defaul
     let sounds = 0;
     for (const [prop, strike] of contacts) {
       const shatters = prop.breakSpeed && strike.speed >= prop.breakSpeed;
-      if (shatters || sounds < 6 && world.time - (prop.lastImpact ?? -1) > .13) {
+      if (!events && (shatters || sounds < 6 && world.time - (prop.lastImpact ?? -1) > .13)) {
         prop.lastImpact = world.time;
         sound(shatters ? 'prop_break' : 'prop_impact', origin.copy(prop.body.position).add(strike.offset),
           { speed: strike.speed, material: prop.material, surface: strike.surface, objectId: prop.audioId ?? prop.id });

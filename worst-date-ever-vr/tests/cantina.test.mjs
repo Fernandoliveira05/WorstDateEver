@@ -4,7 +4,9 @@ import { readFileSync, statSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
+import * as THREE from 'three';
 import { DEFAULT_AUDIO_CATALOG } from '../src/audio-design.mjs';
+import { prepareCantinaRoom } from '../src/date/cantina.js';
 import { EDIBLE_PROPS } from '../src/food-eating.js';
 
 const root = new URL('..', import.meta.url);
@@ -168,19 +170,65 @@ test('cantina routes stay inside the room, connect the seats and avoid tables', 
   }
 });
 
-test('bistro ambience lists the cantina room anchors as emitters', () => {
-  const entry = DEFAULT_AUDIO_CATALOG.ambience.bistro.find(item => Array.isArray(item.emitters));
-  assert.ok(entry, 'bistro emitter container');
-  const anchors = entry.emitters.map(emitter => emitter.anchor);
-  for (const anchor of ['Ventilador_1_Pas', 'Ventilador_2_Pas', 'Caixa_Registradora',
-    'Porta_Vaivem_Cozinha', 'Relogio_Parede', 'Radio_Cantina'])
-    assert.ok(anchors.includes(anchor), 'missing emitter ' + anchor);
-  for (const emitter of entry.emitters) {
-    assert.ok(emitter.position?.length === 3, emitter.anchor + ' position');
-    assert.ok(emitter.cue?.notes, emitter.anchor + ' cue notes');
-    assert.equal(emitter.cue.source, 'todo', emitter.anchor + ' has a TODO cue');
-    assert.equal(emitter.cue.volume, 0);
+test('each cantina audio anchor has one audible cue', () => {
+  const { ambience, music } = DEFAULT_AUDIO_CATALOG;
+  const cues = [...ambience.bistro, music.bistro].filter(cue => cue.anchor);
+  const anchors = ['Ventilador_1_Pas', 'Ventilador_2_Pas', 'Caixa_Registradora',
+    'Porta_Vaivem_Cozinha', 'Relogio_Parede', 'Radio_Cantina', 'Passa_Pratos',
+    'Bar_Balcao_e_Adega', 'Cozinha_Sala', 'Janela_Oeste_2', 'Rua_e_Calcada'];
+  for (const anchor of anchors) {
+    const matches = cues.filter(cue => cue.anchor === anchor);
+    assert.equal(matches.length, 1, anchor);
+    assert.match(matches[0].source, /^file:/);
+    assert.equal(matches[0].spatial, 'emitter');
   }
+});
+
+
+test('packed cantina fan rotors spin around their authored vertical axes', async () => {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
+    .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const doc = await io.readBinary(readFileSync(new URL('public/assets/cantina/cantina-room.glb', root)));
+  const source = new THREE.Group();
+  const cluster = new THREE.Group();
+  cluster.position.set(1, 0, 1);
+  cluster.rotation.y = Math.PI / 6;
+  source.add(cluster);
+  const expected = [];
+  const point = new THREE.Vector3();
+  for (const id of [1, 2]) {
+    const asset = doc.getRoot().listNodes().find(node => node.getName() === 'CantinaFan_' + id);
+    const hub = new THREE.Vector3(...asset.getExtras().rotationHub);
+    const packedOrigin = new THREE.Vector3(...asset.getTranslation());
+    assert.ok(Math.abs(packedOrigin.y - hub.y) > .001, 'packed node has a different origin');
+    const rotor = new THREE.Group();
+    rotor.name = asset.getName();
+    rotor.userData = asset.getExtras();
+    rotor.position.copy(packedOrigin);
+    rotor.scale.fromArray(asset.getScale());
+    source.add(rotor);
+    cluster.attach(rotor);
+    const roomShift = new THREE.Vector3(0, 0, layout.transform.z);
+    expected.push({ hub: hub.add(roomShift), packedOrigin: packedOrigin.add(roomShift) });
+  }
+  const { fans, update } = prepareCantinaRoom(THREE, source);
+  fans.children.forEach((pivot, index) => {
+    const { hub, packedOrigin } = expected[index];
+    assert.ok(pivot.position.distanceTo(hub) < 1e-6);
+    const rotor = pivot.children[0];
+    assert.ok(rotor.getWorldPosition(point).distanceTo(packedOrigin) < 1e-6);
+  });
+  fans.children.forEach((pivot, index) => {
+    const { hub } = expected[index];
+    const rotor = pivot.children[0];
+    update(0);
+    const tip = rotor.localToWorld(new THREE.Vector3(.5, .02, .3));
+    update(Math.PI / 2 / 1.25);
+    const turned = rotor.localToWorld(new THREE.Vector3(.5, .02, .3));
+    const expectedTip = tip.sub(hub).applyAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2).add(hub);
+    assert.ok(turned.distanceTo(expectedTip) < 1e-6);
+  });
 });
 
 test('cantina GLBs are small, named and inside the Quest budgets', async () => {
@@ -189,7 +237,8 @@ test('cantina GLBs are small, named and inside the Quest budgets', async () => {
     .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const roomFile = new URL('public/assets/cantina/cantina-room.glb', root);
   const propFile = new URL('public/assets/cantina/cantina-props.glb', root);
-  assert.ok(statSync(roomFile).size < 3 * 1024 * 1024, 'room GLB size');
+  // Lossless (float32 + meshopt, authored textures): a download budget, not a quality cap.
+  assert.ok(statSync(roomFile).size < 7 * 1024 * 1024, 'room GLB size');
   assert.ok(statSync(propFile).size < 1.5 * 1024 * 1024, 'prop GLB size');
   const room = await io.readBinary(readFileSync(roomFile));
   const props = await io.readBinary(readFileSync(propFile));
@@ -209,8 +258,10 @@ test('cantina GLBs are small, named and inside the Quest budgets', async () => {
   for (const mesh of props.getRoot().listMeshes())
     for (const primitive of mesh.listPrimitives())
       propTriangles += (primitive.getIndices()?.getCount() ?? 0) / 3;
-  // The room ships as authored: decimating Isa's low-poly pieces detached
-  // sills and frames. It merges into a handful of draw calls.
-  assert.ok(roomTriangles <= 140000, 'room triangles ' + roomTriangles);
+  // The room ships close to authored: decimating Isa's low-poly pieces
+  // detached sills and frames, and the seated view targets 300-420k triangles
+  // in total. It merges into a handful of draw calls.
+  // Authored 202k + shape-preserving lamp tessellation (scripts/light-tessellation.mjs).
+  assert.ok(roomTriangles <= 260000, 'room triangles ' + roomTriangles);
   assert.ok(propTriangles <= 40000, 'prop triangles ' + propTriangles);
 });

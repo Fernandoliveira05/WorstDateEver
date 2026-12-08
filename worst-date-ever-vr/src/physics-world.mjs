@@ -1,4 +1,6 @@
 import * as CANNON from 'cannon-es';
+import { Quaternion as Rotation, Vector3 } from 'three';
+import { createSolidContact } from './bedroom-solid-contact.js';
 
 // The headset presents at 72 Hz. Simulating at the display cadence avoids the
 // extra solver work of a 90 Hz fixed step while still giving the props and the
@@ -18,6 +20,57 @@ function toQuaternion(value) {
   return new CANNON.Quaternion();
 }
 
+const authoredMass = new WeakMap();
+const releasedProps = new WeakMap();
+
+/** Record the mass and local inertia after the authored collider is built. */
+export function authorBodyMass(body, mass = body.mass, allowSleep = body.allowSleep) {
+  const local = new CANNON.AABB();
+  const shapeBounds = new CANNON.AABB();
+  body.shapes.forEach((shape, index) => {
+    shape.calculateWorldAABB(body.shapeOffsets[index], body.shapeOrientations[index],
+      shapeBounds.lowerBound, shapeBounds.upperBound);
+    if (index === 0) local.copy(shapeBounds);
+    else local.extend(shapeBounds);
+  });
+  const half = local.upperBound.vsub(local.lowerBound).scale(.5);
+  const inertia = new CANNON.Vec3();
+  const minExtent = Math.min(half.x, half.y, half.z) * 2;
+  CANNON.Box.calculateInertia(half, mass, inertia);
+  const values = Object.freeze({
+    mass,
+    invMass: mass > 0 ? 1 / mass : 0,
+    inertia: Object.freeze(inertia),
+    invInertia: Object.freeze(new CANNON.Vec3(...inertia.toArray().map(
+      value => value > 0 && !body.fixedRotation ? 1 / value : 0))),
+    allowSleep,
+    minExtent
+  });
+  authoredMass.set(body, values);
+  applyMass(body, body.type === CANNON.Body.DYNAMIC ? values : null);
+  return values;
+}
+
+function bodyMass(body) {
+  return authoredMass.get(body) ??
+    authorBodyMass(body, body.mass || body.userData?.dynamicMass || 0);
+}
+
+function applyMass(body, values) {
+  body.mass = values?.mass ?? 0;
+  body.invMass = values?.invMass ?? 0;
+  if (values) {
+    body.inertia.copy(values.inertia);
+    body.invInertia.copy(values.invInertia);
+  } else {
+    body.inertia.setZero();
+    body.invInertia.setZero();
+  }
+  body.updateInertiaWorld(true);
+  body.updateSolveMassProperties();
+  body.aabbNeedsUpdate = true;
+}
+
 export function createPhysicsWorld() {
   const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
   world.broadphase = new CANNON.SAPBroadphase(world);
@@ -26,6 +79,7 @@ export function createPhysicsWorld() {
   world.solver.tolerance = 0.001;
   world.defaultContactMaterial.friction = 0.42;
   world.defaultContactMaterial.restitution = 0.04;
+  installReleaseSweep(world);
   return world;
 }
 
@@ -54,57 +108,96 @@ export function addDynamicBox(world, { size, mass, position, quaternion = null, 
   body.allowSleep = true;
   body.sleepSpeedLimit = 0.12;
   body.sleepTimeLimit = 0.7;
-  body.userData = { dynamicMass: mass, size: size.slice() };
+  body.userData = { size: size.slice() };
+  authorBodyMass(body);
   world.addBody(body);
   return body;
 }
 
 export function makeStatic(body) {
+  bodyMass(body);
   body.type = CANNON.Body.STATIC;
-  body.mass = 0;
   body.velocity.setZero();
   body.angularVelocity.setZero();
-  body.updateMassProperties();
-  body.aabbNeedsUpdate = true;
   body.sleep();
+  applyMass(body, null);
 }
 
 export function makeKinematic(body) {
+  bodyMass(body);
   body.type = CANNON.Body.KINEMATIC;
-  body.mass = 0;
   body.allowSleep = false;
   body.wakeUp();
-  body.updateMassProperties();
-  body.aabbNeedsUpdate = true;
+  applyMass(body, null);
 }
 
 /**
- * Hand-off from a kinematic hand to a dynamic prop.
- *
- * A throw keeps the hand's linear velocity (clamped). A non-throw release is a
- * placement, not an impact: the residual velocity of the hand drive must not
- * become a 5 m/s collision against the counter. Zero both velocities first so
- * `releaseDynamic` has nothing to carry over.
+ * A placement discards the hand drive's residual speed. Throws use sampled
+ * velocities, while an involuntary drop can retain the body's current motion.
  */
 export function releaseProp(body, {
-  throwIt = false, velocity = null, maxLinearSpeed = 6, maxAngularSpeed = 20
+  throwIt = false, velocity = null, angularVelocity = null, preserveMotion = false,
+  maxLinearSpeed = 6, maxAngularSpeed = 20
 } = {}) {
-  if (!throwIt) {
+  if (throwIt) {
+    if (velocity) body.velocity.copy(velocity);
+    if (angularVelocity) body.angularVelocity.copy(angularVelocity);
+  } else if (!preserveMotion) {
     body.velocity.setZero();
     body.angularVelocity.setZero();
-  } else if (velocity) {
-    body.velocity.set(velocity.x, velocity.y, velocity.z);
   }
   releaseDynamic(body, { maxLinearSpeed, maxAngularSpeed });
+  releasedProps.get(body.world)?.add(body);
+}
+
+// Cannon's discrete solver misses thin geometry crossed between steps. Sweep
+// fast free props against solid boxes/spheres, keeping the incoming velocity
+// so the next solver step still delivers the impact (including breakage).
+function installReleaseSweep(world) {
+  const free = new Set();
+  releasedProps.set(world, free);
+  const contacts = createSolidContact(world);
+  const excluded = new Set();
+  const target = new Vector3();
+  const rotation = new Rotation();
+  world.addEventListener('removeBody', ({ body }) => free.delete(body));
+  world.addEventListener('postStep', () => {
+    for (const body of free) {
+      if (body.type !== CANNON.Body.DYNAMIC || body.sleepState === CANNON.Body.SLEEPING) {
+        free.delete(body);
+        continue;
+      }
+      const extent = bodyMass(body).minExtent;
+      if (!body.collisionResponse || !extent ||
+          body.position.distanceSquared(body.previousPosition) <= (extent * .5) ** 2 ||
+          body.shapes.some(shape => !(shape instanceof CANNON.Box || shape instanceof CANNON.Sphere))) continue;
+      excluded.clear();
+      excluded.add(body);
+      target.copy(body.position);
+      rotation.copy(body.previousQuaternion);
+      body.position.copy(body.previousPosition);
+      const { next } = contacts.motion(body, target, rotation, excluded, obstacle =>
+        obstacle.type !== CANNON.Body.DYNAMIC && world.broadphase.needBroadphaseCollision(body, obstacle));
+      if (next.distanceToSquared(target) > .0025 ** 2) {
+        // Stop just inside contact instead of suspending the prop short of it.
+        target.sub(next).setLength(.0025);
+        next.add(target);
+        body.position.copy(next);
+        body.aabbNeedsUpdate = true;
+      } else {
+        body.position.copy(target);
+      }
+    }
+  });
 }
 
 export function releaseDynamic(body, { maxLinearSpeed = 6, maxAngularSpeed = 20 } = {}) {
+  releasedProps.get(body.world)?.delete(body);
+  const values = bodyMass(body);
   body.type = CANNON.Body.DYNAMIC;
-  body.mass = body.userData?.dynamicMass ?? 0.25;
-  body.allowSleep = true;
-  body.updateMassProperties();
+  body.allowSleep = values.allowSleep;
   body.wakeUp();
-  body.aabbNeedsUpdate = true;
+  applyMass(body, values);
 
   const linearSpeed = body.velocity.length();
   if (linearSpeed > maxLinearSpeed) {
@@ -159,9 +252,11 @@ export function moveKinematic(body, position, quaternion, deltaSeconds) {
 
 // Drive velocity before the solver step. Contact normals remove motion into
 // an existing obstacle while allowing the grip to slide along or withdraw.
-export function driveHeldBody(body, position, rotation, contacts, maxSpeed = 5.5) {
-  body.velocity.set((position.x - body.position.x) * 32,
-    (position.y - body.position.y) * 32, (position.z - body.position.z) * 32);
+// Pure position servo: the trailing distance is speed / gain, so 48 keeps a
+// 2 m/s hand swing within ~4 cm (32 trailed ~6 cm) and 8 m/s matches a throw.
+export function driveHeldBody(body, position, rotation, contacts, maxSpeed = 8) {
+  body.velocity.set((position.x - body.position.x) * 48,
+    (position.y - body.position.y) * 48, (position.z - body.position.z) * 48);
   const speed = body.velocity.length();
   if (speed > maxSpeed) body.velocity.scale(maxSpeed / speed, body.velocity);
   for (const hit of contacts) {

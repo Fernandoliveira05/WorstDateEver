@@ -5,12 +5,13 @@ import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { WebSocketServer } from 'ws';
 import { contract } from './contracts.mjs';
-import { orderFromSpeech, spokenMenuItem } from './menu-order.mjs';
+import { orderFromSpeech, spokenMenuItem } from '../../src/date/menu-order.mjs';
 import { recoveryLines, orderRecoveryLine } from '../../src/date/authored-speech.mjs';
 import { createDateSpeech } from './date-speech.mjs';
 import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createOpenAIProviders } from './providers.mjs';
 import { resolveEvent } from '../../src/date/event-core.mjs';
-import { applyApprovedDelta, createDateSession, choiceRelationshipDelta, exchangeKind, speechRelationshipDelta } from '../../src/date/session-core.mjs';
+import { applyApprovedDelta, authoredConversationDelta, createDateSession, normalizePlayerSpeech, repeatsPlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
+import { profiles } from '../../src/profiles.mjs';
 import { actionById, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
@@ -36,7 +37,6 @@ const replyPacket = contract('npc-reply');
 function voiceRecovery(personaId) {
   return { text: recoveryLines[personaId] ?? 'Desculpa, perdi a última parte. Repete pra mim?',
     emotion: 'neutral', gesture: 'shrug', intent: 'smalltalk',
-    relationshipDelta: { interest: 0, awkwardness: 0, patience: 0, safety: 0 },
     memory: { facts: [], contradictions: [], topics: [] },
     suggestedEventId: null, eventActionId: null };
 }
@@ -118,7 +118,7 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
       const session = createDateSession(handoff, id);
       const openingLine = personas.find(person => person.id === session.matchId)?.openingLine;
       sessions.set(id, { token, session: { ...session, phase: 'dialogue', arrivalState: 'seated' }, actions: [],
-        personalTurns: 0, lastExchange: null, history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
+        spokenLines: new Set(), history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
         memory: { facts: [], contradictions: [], topics: [] }, until: now + idle, next: 1 });
       respond(res, 201, { sessionId: id, token, socketPath: '/v1/voice/session/' + id });
     } catch { respond(res, 400, { error: 'bad_request' }); }
@@ -194,8 +194,11 @@ function syncContext(owner, actions) {
       } else {
         const choice = [...choices, ...physicalActions].find(item => item.id === entry.choiceId);
         if (!choice) return false;
-        snapshot = applyApprovedDelta(snapshot, choices.includes(choice) ? choiceRelationshipDelta(choice, actions.slice(0, i)) :
-          Object.fromEntries(keys.map((key, i) => [key, choice.delta[i]])));
+        const conversation = dialogue.conversations.find(item => item.id === snapshot.matchId);
+        const delta = choices.includes(choice) ?
+          authoredConversationDelta(choices, choice, actions.slice(0, i), conversation.turns.length) :
+          Object.fromEntries(keys.map((key, i) => [key, choice.delta[i]]));
+        snapshot = applyApprovedDelta(snapshot, delta);
         if (choice.context) summary = choice.context;
       }
     } catch { return false; }
@@ -232,6 +235,7 @@ function bindTurn(client, owner, providers, speech) {
     const activeEvent = events.find(item => item.id === owner.world?.event?.id);
     const validEventSuggestions = events.filter(item => item.venueIds.includes(venue.id) &&
       (!item.personaIds?.length || item.personaIds.includes(persona.id))).map(item => item.id);
+    const profile = profiles.find(item => item.id === persona.id);
     const candy = candyById(owner.session.candy);
     const candyContext = candy ? { name: candy.name, direction: candy.direction, rememberedMoment: owner.memorable ?? null } : null;
     const menu = owner.world?.menu;
@@ -241,12 +245,19 @@ function bindTurn(client, owner, providers, speech) {
     const hasCorrection = /\b(?:na verdade|quer dizer|mudei de ideia|em vez disso|melhor (?:um|uma|o|a))\b/i.test(text);
     let ordered = !initiative && !hasCorrection ?
       orderFromSpeech(text, venueItems, { allowBareName: Boolean(heldMenu || menu?.waiterNearby) }) : null;
-    const confirmOrder = item => send('order.accepted', { itemId: item.id, name: item.name });
-    if (ordered) confirmOrder(ordered);
-    const world = { ...owner.world, conversation: {
-      personalTurns: owner.personalTurns + owner.actions.filter(a => !a.eventId && choices.some(c => c.id === a.choiceId)).length,
-      previousExchange: owner.lastExchange
-    }, menu: { ...menu,
+    const addressedWaiter = Boolean(heldMenu || menu?.waiterNearby || menu?.orderOnly);
+    const confirmOrder = item => send('order.accepted', {
+      itemId: item.id, name: item.name, complete: addressedWaiter
+    });
+    const finishWaiterTurn = () => {
+      owner.until = Date.now() + idle;
+      client.close(1000, 'complete');
+    };
+    if (ordered) {
+      confirmOrder(ordered);
+      if (addressedWaiter) { finishWaiterTurn(); return; }
+    }
+    const world = { ...owner.world, menu: { ...menu,
       items: venueItems.map(({ id, name, aliases }) => ({ id, name, aliases })),
       confirmedOrder: ordered?.name ?? null } };
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
@@ -254,7 +265,7 @@ function bindTurn(client, owner, providers, speech) {
     let recovered = false;
     const dialogueStarted = performance.now();
     try {
-      fields = await replyWithRetry(providers, { persona, venue, text, initiative, candyContext, history: owner.history,
+      fields = await replyWithRetry(providers, { persona: { ...persona, profileBio: profile?.bio }, venue, text, initiative, candyContext, history: owner.history,
         eventDecisions: owner.eventDecisions ?? [],
         memory: owner.memory, relationship: owner.session.relationship, eventSummary: owner.summary ?? '',
         event: activeEvent ? { id: activeEvent.id, choices: activeEvent.choices.map(({ id, label }) => ({ id, label })) } : null,
@@ -275,30 +286,41 @@ function bindTurn(client, owner, providers, speech) {
     }
     if (!ordered && !initiative && fields.intent === 'order_food') {
       ordered = spokenMenuItem(text, venueItems, fields.requestedMenuItemId);
-      if (ordered) confirmOrder(ordered);
+      if (ordered) {
+        confirmOrder(ordered);
+        if (addressedWaiter) { finishWaiterTurn(); return; }
+      }
+    }
+    if (!initiative && menu?.orderOnly && !ordered) {
+      // The client discards any date reply on a waiter-only turn, so nothing
+      // here may touch the relationship, history or repetition memory.
+      owner.until = Date.now() + idle;
+      send('order.unrecognized');
+      client.close(1000, 'complete');
+      return;
     }
     const orderItemId = ordered?.id ?? null;
     if (recovered && ordered) fields.text = orderRecoveryLine(ordered.name);
     const suggestedEventId = validEventSuggestions.includes(fields.suggestedEventId) ? fields.suggestedEventId : null;
-    let eventActionId = owner.world?.event?.phase === 'choice_window' && owner.actions.length < 64 &&
+    let eventActionId = !initiative && owner.world?.event?.phase === 'choice_window' && owner.actions.length < 64 &&
       activeEvent?.choices.some(choice => choice.id === fields.eventActionId) ? fields.eventActionId : null;
     let resolvedEvent;
     if (eventActionId) {
       try { resolvedEvent = resolveEvent(owner.session, activeEvent, eventActionId); }
       catch { eventActionId = null; }
     }
-    const relationshipForImpact = (resolvedEvent?.session ?? owner.session).relationship;
-    const repeatedLine = owner.history.some(turn => turn.player && turn.player.trim().toLowerCase() === text.trim().toLowerCase());
-    const exchange = initiative || recovered ? 'routine' : exchangeKind(text, repeatedLine ? 'routine' : fields.exchange);
-    const relationshipDelta = speechRelationshipDelta(relationshipForImpact, fields.relationshipDelta,
-      { text: fields.text, intent: fields.intent, emotion: fields.emotion, initiative: initiative || recovered, exchange,
-        repeated: owner.lastExchange === 'compliment' });
+    const normalizedLine = normalizePlayerSpeech(text);
+    const relationshipDelta = speechRelationshipDelta(fields.playerAssessment, {
+      playerSaid: text, initiative: initiative || recovered,
+      repeated: repeatsPlayerSpeech(normalizedLine, owner.spokenLines), resolvedEvent: Boolean(resolvedEvent)
+    });
     const intent = orderItemId ? 'order_food' : fields.intent;
     const reply = { sessionId: id, turnId, personaId: persona.id,
       text: fields.text.trim().slice(0, 500), emotion: fields.emotion, gesture: fields.gesture, intent,
-      relationshipDelta, exchange, suggestedEventId, eventActionId, orderItemId };
+      relationshipDelta, suggestedEventId, eventActionId, orderItemId };
     if (!replyPacket(reply) || !persona.allowedGestures.includes(reply.gesture)) { fail('reply'); return; }
     owner.session = applyApprovedDelta(resolvedEvent?.session ?? owner.session, relationshipDelta);
+    if (normalizedLine && !initiative && !recovered) owner.spokenLines.add(normalizedLine);
     if (resolvedEvent) {
       owner.actions.push({ eventId: activeEvent.id, choiceId: eventActionId });
       owner.summary = resolvedEvent.contextSummary;
@@ -312,10 +334,6 @@ function bindTurn(client, owner, providers, speech) {
       contradictions: merge(owner.memory.contradictions, memory.contradictions, 6),
       topics: merge(owner.memory.topics, memory.topics, 8) };
     if (!initiative) owner.memorable = candyMoment(owner.session.candy, text, reply.text) ?? owner.memorable;
-    if (!initiative && !recovered) {
-      owner.lastExchange = exchange;
-      if (exchange === 'personal') owner.personalTurns++;
-    }
     owner.history = [...owner.history, { player: initiative ? '' : text, npc: reply.text }].slice(-8);
     if (speech) {
       try { reply.ttsRef = speech.register(persona.id, reply.text, reply.emotion); }

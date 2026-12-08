@@ -2,7 +2,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { SEAT_SLIDE, createBedroomPhysics } from '../src/bedroom-physics.js';
+import { createBedroomPhysics } from '../src/bedroom-physics.js';
 import { approachPoint } from '../src/hand-grab.mjs';
 import { gripSurface, palmSign } from '../src/grip-pose.mjs';
 import { bedroomGripZones } from '../src/bedroom-grips.mjs';
@@ -224,10 +224,11 @@ function exercise(def, { approach, hand, mode, pose = 'upright', rotation = null
     seatError = pose.position.distanceTo(wrist);
     seatAngle = pose.orientation.angleTo(basis) * 180 / Math.PI;
     jump = prop.body.position.distanceTo(initial);
-    // The prop turns fully into the grip and slides at most SEAT_SLIDE; the
-    // drawn hand snaps the rest (within the snap reach of handOnObject).
+    // The prop turns and slides fully into the authored grip over the ease-in,
+    // so its centre can travel further than the old slide cap; it must still
+    // settle near the authored pose and never fly off the hand.
     assert.ok(seatAngle < 20, `${label} seat rotation error ${seatAngle.toFixed(1)} deg`);
-    assert.ok(jump <= SEAT_SLIDE + .006, `${label} object slid ${mm(jump)} mm while seating`);
+    assert.ok(jump < .35, `${label} object slid ${mm(jump)} mm while seating`);
     assert.ok(seatError < .19, `${label} drawn wrist ${mm(seatError)} mm from the real wrist`);
   }
 

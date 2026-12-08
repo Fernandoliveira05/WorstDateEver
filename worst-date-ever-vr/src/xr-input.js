@@ -32,6 +32,14 @@ export function sampleSpace(THREE, scene, rig, space, frame = currentXrFrame(sce
   return { position, orientation };
 }
 
+// Transform a tracked-space contact point along with the collision wrist.
+export function physicalProbe(THREE, hand, point) {
+  if (!hand) return point;
+  const rotation = new THREE.Quaternion().copy(hand.body.quaternion).multiply(hand.rotation.clone().invert());
+  const corrected = point.clone().sub(hand.position).applyQuaternion(rotation).add(hand.body.position);
+  return hand.clipProbes ? hand.clipProbes([corrected])[0] : corrected;
+}
+
 export function pointRay(THREE, ray, pose) {
   ray.set(pose.position, new THREE.Vector3(0, 0, -1).applyQuaternion(pose.orientation).normalize());
 }

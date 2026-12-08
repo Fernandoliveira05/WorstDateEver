@@ -44,35 +44,62 @@ const ANATOMY = {
 // auto-calibrated from the loaded head. Keys are lowercase GLB/persona names.
 // Values are in head-bone-local metres.
 export const FACE_OVERRIDES = Object.freeze({
-  bia: { mouthWidth: 0.048, mouthZOffset: 0.0008 },
-  caio: { mouthWidth: 0.053 },
-  rafa: { mouthWidth: 0.051 },
-  luiza: { mouthWidth: 0.046, mouthZOffset: 0.0008 },
-  playerwoman: { mouthWidth: 0.047 },
-  playerman: { mouthWidth: 0.052 },
-  jacketwoman: { mouthWidth: 0.046 },
-  jacketman: { mouthWidth: 0.051 },
-  formalman: { mouthWidth: 0.052 },
-  formalwoman: { mouthWidth: 0.047 }
+  bia: { mouthWidth: 0.048, mouthZOffset: 0.0008 }
 });
 
 function boneLike(object) {
   return object && object.isBone;
 }
 
+function materialOf(mesh) {
+  return Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+}
+
+/** A whole mesh as a region, so merged and unmerged pieces share one API. */
+function wholeRegion(mesh) {
+  const geometry = mesh.geometry;
+  return {
+    mesh: mesh.name || '', material: materialOf(mesh)?.name || '',
+    vertexStart: 0, vertexCount: geometry.attributes.position.count,
+    indexStart: 0, indexCount: geometry.index ? geometry.index.count : geometry.attributes.position.count,
+    color: materialOf(mesh)?.color?.getHex?.() ?? 0xffffff
+  };
+}
+
+/** Region sources for every mesh: one per merged source region, or one per mesh. */
+function sourcesOf(meshes) {
+  const sources = [];
+  for (const mesh of meshes) {
+    const regions = mesh.userData?.regions;
+    if (regions?.length) for (const region of regions) sources.push({ mesh, region, merged: true });
+    else sources.push({ mesh, region: wholeRegion(mesh), merged: false });
+  }
+  return sources;
+}
+
+/** The authored colour of a source, even after the merged palette went white. */
+function sourceColorHex(source) {
+  if (source.merged) return source.region.color ?? 0xffffff;
+  return materialOf(source.mesh)?.color?.getHex?.() ?? 0xffffff;
+}
+
 /**
  * Head-bone-local bounds and vertex samples in metres. Every vertex is
  * skinned in the bind pose, transformed to world, then into head-bone local
- * space and scaled so 1 unit = 1 m.
+ * space and scaled so 1 unit = 1 m. If `source` is a merged region, only that
+ * region's vertices/triangles are sampled.
  */
-function headLocalVertices(THREE, mesh, headBone, boneScale, inverse) {
+function headLocalVertices(THREE, source, headBone, boneScale, inverse) {
+  const mesh = source.mesh;
+  const region = source.region;
   const position = mesh.geometry.attributes.position;
   const point = new THREE.Vector3();
   const bounds = new THREE.Box3();
-  const verts = new Float32Array(position.count * 3);
-  for (let i = 0; i < position.count; i++) {
-    point.fromBufferAttribute(position, i);
-    mesh.applyBoneTransform(i, point);
+  const verts = new Float32Array(region.vertexCount * 3);
+  for (let i = 0; i < region.vertexCount; i++) {
+    const at = region.vertexStart + i;
+    point.fromBufferAttribute(position, at);
+    mesh.applyBoneTransform(at, point);
     point.applyMatrix4(mesh.matrixWorld);
     point.applyMatrix4(inverse);
     point.multiplyScalar(boneScale);
@@ -81,7 +108,13 @@ function headLocalVertices(THREE, mesh, headBone, boneScale, inverse) {
     verts[i * 3 + 2] = point.z;
     bounds.expandByPoint(point);
   }
-  const index = mesh.geometry.index ? mesh.geometry.index.array : null;
+  const geometryIndex = mesh.geometry.index;
+  let index = null;
+  if (geometryIndex) {
+    index = new Uint32Array(region.indexCount);
+    for (let i = 0; i < region.indexCount; i++)
+      index[i] = geometryIndex.getX(region.indexStart + i) - region.vertexStart;
+  }
   return { bounds, verts, index };
 }
 
@@ -125,13 +158,16 @@ function frontSurfaceZ(verts, x, y, radiusX, radiusY, fallback) {
   return best === -Infinity ? fallback : best;
 }
 
-function meshBoundsLocal(THREE, mesh, headBone, boneScale, inverse) {
+function meshBoundsLocal(THREE, source, headBone, boneScale, inverse) {
+  const mesh = source.mesh;
+  const region = source.region;
   const position = mesh.geometry.attributes.position;
   const point = new THREE.Vector3();
   const bounds = new THREE.Box3();
-  for (let i = 0; i < position.count; i++) {
-    point.fromBufferAttribute(position, i);
-    mesh.applyBoneTransform(i, point);
+  for (let i = 0; i < region.vertexCount; i++) {
+    const at = region.vertexStart + i;
+    point.fromBufferAttribute(position, at);
+    mesh.applyBoneTransform(at, point);
     point.applyMatrix4(mesh.matrixWorld);
     point.applyMatrix4(inverse);
     point.multiplyScalar(boneScale);
@@ -140,16 +176,17 @@ function meshBoundsLocal(THREE, mesh, headBone, boneScale, inverse) {
   return bounds;
 }
 
-function cullBrowTriangles(THREE, mesh, headBone, boneScale, inverse, region) {
-  const geometry = mesh.geometry;
-  const index = geometry.index;
-  if (!index) return null;
-  const position = geometry.attributes.position;
+/** Head-bone-local position of every vertex in a region, indexed by global vertex. */
+function localVertices(THREE, source, headBone, boneScale, inverse) {
+  const mesh = source.mesh;
+  const region = source.region;
+  const position = mesh.geometry.attributes.position;
   const point = new THREE.Vector3();
-  const local = new Float32Array(position.count * 3);
-  for (let i = 0; i < position.count; i++) {
-    point.fromBufferAttribute(position, i);
-    mesh.applyBoneTransform(i, point);
+  const local = new Float32Array(region.vertexCount * 3);
+  for (let i = 0; i < region.vertexCount; i++) {
+    const at = region.vertexStart + i;
+    point.fromBufferAttribute(position, at);
+    mesh.applyBoneTransform(at, point);
     point.applyMatrix4(mesh.matrixWorld);
     point.applyMatrix4(inverse);
     point.multiplyScalar(boneScale);
@@ -157,28 +194,11 @@ function cullBrowTriangles(THREE, mesh, headBone, boneScale, inverse, region) {
     local[i * 3 + 1] = point.y;
     local[i * 3 + 2] = point.z;
   }
-  const kept = [];
-  for (let i = 0; i < index.count; i += 3) {
-    const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
-    const cx = (local[a * 3] + local[b * 3] + local[c * 3]) / 3;
-    const cy = (local[a * 3 + 1] + local[b * 3 + 1] + local[c * 3 + 1]) / 3;
-    const cz = (local[a * 3 + 2] + local[b * 3 + 2] + local[c * 3 + 2]) / 3;
-    const brow = Math.abs(cx) > region.innerX && Math.abs(cx) < region.outerX &&
-      cy > region.minY && cy < region.maxY && cz > region.minZ;
-    if (!brow) kept.push(a, b, c);
-  }
-  if (kept.length === index.count) return null;
-  const original = { array: index.array, count: index.count };
-  geometry.setIndex(kept);
-  return () => {
-    geometry.setIndex(new THREE.BufferAttribute(original.array, 1));
-    geometry.index.count = original.count;
-  };
+  return local;
 }
 
 function findHead(root) {
   let bone = null;
-  let skinMesh = null;
   const meshes = [];
   const bones = [];
   root.traverse(object => {
@@ -187,30 +207,43 @@ function findHead(root) {
   });
   bone = bones.find(candidate => /^head$/i.test(candidate.name)) ??
     bones.find(candidate => /head/i.test(candidate.name)) ?? bones[0] ?? null;
-  // Prefer the mesh that owns the face skin.
-  for (const mesh of meshes) {
-    if (!/head/i.test(mesh.name) && !/head/i.test(mesh.parent?.name ?? '')) continue;
-    const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-    if (material?.name === 'Skin') { skinMesh = mesh; break; }
-  }
-  if (!skinMesh) {
-    skinMesh = meshes.find(mesh => /head/i.test(mesh.name)) ?? meshes[0] ?? null;
-  }
-  return { bone, skinMesh, meshes };
+  const sources = sourcesOf(meshes);
+  const headSources = sources.filter(source => /head/i.test(source.region.mesh));
+  // Prefer the Skin primitive that belongs to the head mesh. Merged
+  // characters keep the source mesh name on each region.
+  let headSource = headSources.find(source => /^skin$/i.test(source.region.material)) ??
+    sources.find(source => /^skin$/i.test(source.region.material) && /head/i.test(source.region.mesh)) ??
+    headSources[0] ?? null;
+  const skinMesh = headSource?.mesh ?? null;
+  return { bone, skinMesh, headSource, sources, meshes };
 }
 
-function findOverlay(meshes, matcher) {
-  for (const mesh of meshes) {
-    const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-    if (!material) continue;
-    if (matcher(material.name, mesh)) return mesh;
+function findOverlay(sources, matcher) {
+  for (const source of sources) {
+    if (!source.region.material) continue;
+    if (matcher(source.region.material, source.region, source)) return source;
   }
   return null;
 }
 
 function styleForName(name) {
-  return /^(bia|luiza|playerwoman|jacketwoman|formalwoman)$/i.test(name ?? '')
+  return /^(bia|cowgirl|parkredhead|barblond|biawaitress|yuki)$/i.test(name ?? '')
     ? 'female' : 'male';
+}
+
+const clamp01 = value => Math.min(1, Math.max(0, value ?? 0));
+
+/** Mouth opening and width factor (1 = rest) from the shared contract. */
+export function mouthShape(params) {
+  const open = clamp01(Math.max(params.jaw ?? 0, params.lipOpen ?? 0)) * (1 - .5 * clamp01(params.lipPress));
+  const width = 1 + .2 * clamp01(params.smile) + .12 * clamp01(params.lipWidth) - .3 * clamp01(params.lipRound) -
+    .08 * clamp01(params.lipPress);
+  return { open, width };
+}
+
+/** Brow lift in -1..1 from the shared contract (sad lifts the inner brow). */
+export function browLift(params) {
+  return clamp01(params.browRaise) + .5 * clamp01(params.browSad) - clamp01(params.browFurrow);
 }
 
 /**
@@ -218,11 +251,167 @@ function styleForName(name) {
  * @param {object} characterRoot loaded gltf.scene (or any Object3D containing it)
  * @param {{ persona?: string, skinColor?: number, idleBlink?: boolean }} options
  */
+function createAuthoredFaceRig(THREE, root, options) {
+  const mouth = root.getObjectByName?.('FaceMouth');
+  if (!mouth?.isBone) return null;
+  const head = mouth.parent;
+  const sides = ['L', 'R'];
+  const eyes = sides.map(side => root.getObjectByName('FaceEye' + side));
+  const brows = sides.map(side => root.getObjectByName('FaceBrow' + side));
+  const rest = [...eyes, ...brows, mouth].map(bone => [bone, bone.position.clone(),
+    bone.rotation.clone(), bone.scale.clone()]);
+  const target = new THREE.Vector3();
+  let params = neutralFace();
+  let visible = true;
+  let idleBlink = options.idleBlink !== false;
+  let clock = 0;
+  let gazeX = 0, gazeY = 0;
+  const clamp = (value, min, max) => THREE.MathUtils.clamp(value, min, max);
+
+  const rig = {
+    group: null, mesh: null, parts: { eyes, brows, mouth }, anchors: {}, head,
+    get visible() { return visible; },
+    get params() { return params; },
+    set(values) { Object.assign(params, values); return rig; },
+    reset() { params = neutralFace(); return rig; },
+    setVisible(next) { visible = next; },
+    setIdleBlink(next) { idleBlink = next; },
+    update(dt, frame = {}) {
+      clock = (clock + dt) % 4.1;
+      if (!visible) return;
+      const blink = idleBlink && clock < .14 ? Math.sin(Math.PI * clock / .14) : 0;
+      if (frame.lookAt) {
+        head.worldToLocal(target.copy(frame.lookAt));
+        // Blender's bone-local Y runs up the skinned head and Z faces forward.
+        const front = Math.max(.20, target.z);
+        gazeX = THREE.MathUtils.damp(gazeX, clamp(target.x / front, -.18, .18), 13, dt);
+        gazeY = THREE.MathUtils.damp(gazeY, clamp((target.y - .32) / front, -.10, .10), 13, dt);
+      }
+      eyes.forEach((eye, index) => {
+        const [, position, rotation, scale] = rest[index];
+        const close = clamp(Math.max(blink, params['blink' + sides[index]]), 0, 1);
+        eye.scale.copy(scale).y *= 1 - .93 * close;
+        eye.position.copy(position);
+        eye.rotation.copy(rotation);
+        eye.rotation.y += gazeX;
+        eye.rotation.x -= gazeY;
+      });
+      // The shared 17-parameter contract (face-params.mjs). This rig used to
+      // read browInnerUp/browDown*/smileL/R, which nothing emits, so brows
+      // and smile never moved and visemes only opened the jaw.
+      const brow = browLift(params);
+      brows.forEach((bone, index) => { bone.position.copy(rest[index + 2][1]).y += .027 * brow; });
+      mouth.scale.copy(rest[4][3]);
+      const { open, width } = mouthShape(params);
+      mouth.scale.y *= .55 + .95 * open;
+      mouth.scale.x *= .86 * width;
+      return rig;
+    },
+    metrics: () => ({ triangles: 0, vertices: 0, drawCalls: 0, headBone: head.name, open: params.jaw }),
+    dispose() {
+      for (const [bone, position, rotation, scale] of rest) {
+        bone.position.copy(position);
+        bone.rotation.copy(rotation);
+        bone.scale.copy(scale);
+      }
+    }
+  };
+  return rig;
+}
+
+/**
+ * The teammate sculpts (Cowgirl, Roxo, Topete) model their eyes and mouth in
+ * the skin, so an overlay would draw a second face over theirs.  Instead the
+ * merged mesh's own vertices move: the dark eye vertices squash for a blink and
+ * the mouth vertices drop open from their top edge for lip sync.  Regions come
+ * from character-merge.mjs (material names `*_escuro`, `*_boca`, `*_lingua`);
+ * a sculpt without a mouth material keeps it in the dark region below the eyes.
+ */
+export function createModelledFaceRig(THREE, characterRoot, options = {}) {
+  let mesh = null;
+  characterRoot.traverse(node => { if (!mesh && node.isSkinnedMesh && node.userData.regions) mesh = node; });
+  const position = mesh?.geometry.attributes.position;
+  const vertices = test => (mesh?.userData.regions ?? []).filter(region => test(region.material))
+    .flatMap(region => Array.from({ length: region.vertexCount }, (_, i) => region.vertexStart + i));
+  let eyes = vertices(material => /_escuro$/i.test(material));
+  let mouth = vertices(material => /_(boca|lingua)$/i.test(material));
+  const y = index => position.getY(index);
+  if (position && !mouth.length && eyes.length > 1) {
+    // Split the dark region at its widest vertical gap: eyes above, mouth below.
+    const sorted = [...eyes].sort((a, b) => y(a) - y(b));
+    let cut = 0, gap = 0;
+    for (let i = 1; i < sorted.length; i++)
+      if (y(sorted[i]) - y(sorted[i - 1]) > gap) { gap = y(sorted[i]) - y(sorted[i - 1]); cut = i; }
+    if (gap > .02) { mouth = sorted.slice(0, cut); eyes = sorted.slice(cut); }
+  }
+  const rest = position ? Float32Array.from(position.array) : new Float32Array();
+  const centreX = eyes.length ? eyes.reduce((sum, i) => sum + position.getX(i), 0) / eyes.length : 0;
+  const sides = [eyes.filter(i => position.getX(i) >= centreX), eyes.filter(i => position.getX(i) < centreX)]
+    .map(list => ({ list, y: list.reduce((sum, i) => sum + rest[i * 3 + 1], 0) / Math.max(1, list.length) }));
+  const mouthTop = mouth.reduce((top, i) => Math.max(top, rest[i * 3 + 1]), -Infinity);
+  const mouthCentreX = mouth.length ? mouth.reduce((sum, i) => sum + rest[i * 3], 0) / mouth.length : 0;
+  let params = neutralFace();
+  let visible = true;
+  let idleBlink = options.idleBlink !== false;
+  let clock = 0;
+  const shown = { blinkL: 0, blinkR: 0, open: 0, width: 1 };
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function write(next) {
+    if (!position) return;
+    sides.forEach(({ list, y: centre }, index) => {
+      const squash = 1 - .93 * (index === 0 ? next.blinkL : next.blinkR);
+      for (const i of list) position.array[i * 3 + 1] = centre + (rest[i * 3 + 1] - centre) * squash;
+    });
+    const drop = 1 + 1.1 * next.open;
+    for (const i of mouth) {
+      position.array[i * 3 + 1] = mouthTop - (mouthTop - rest[i * 3 + 1]) * drop;
+      position.array[i * 3] = mouthCentreX + (rest[i * 3] - mouthCentreX) * next.width;
+    }
+    position.needsUpdate = true;
+    Object.assign(shown, next);
+  }
+
+  const rig = {
+    kind: 'modelled', group: null, mesh: null, parts: { eyes, mouth }, anchors: {}, head: null,
+    get visible() { return visible; },
+    get params() { return params; },
+    set(values) { Object.assign(params, values); return rig; },
+    reset() { params = neutralFace(); return rig; },
+    setVisible(next) { visible = next; },
+    setIdleBlink(next) { idleBlink = next; },
+    update(dt) {
+      clock = (clock + dt) % 4.1;
+      if (!visible) return rig;
+      const blink = idleBlink && clock < .14 ? Math.sin(Math.PI * clock / .14) : 0;
+      const next = {
+        blinkL: clamp(Math.max(blink, params.blinkL ?? 0), 0, 1),
+        blinkR: clamp(Math.max(blink, params.blinkR ?? 0), 0, 1),
+        ...mouthShape(params)
+      };
+      // Re-upload only when the face actually changes (most frames it rests).
+      if (Math.abs(next.blinkL - shown.blinkL) + Math.abs(next.blinkR - shown.blinkR) +
+        Math.abs(next.open - shown.open) + Math.abs(next.width - shown.width) > .002) write(next);
+      return rig;
+    },
+    metrics: () => ({ triangles: 0, vertices: eyes.length + mouth.length, drawCalls: 0, headBone: null,
+      lidCoverageL: shown.blinkL, lidCoverageR: shown.blinkR, open: shown.open }),
+    dispose() {
+      if (!position) return;
+      position.array.set(rest);
+      position.needsUpdate = true;
+    }
+  };
+  return rig;
+}
+
 export function createFaceRig(THREE, characterRoot, options = {}) {
+  const authored = createAuthoredFaceRig(THREE, characterRoot, options);
+  if (authored) return authored;
   const persona = (options.persona ?? '').toLowerCase();
-  const { bone: headBone, skinMesh, meshes } = findHead(characterRoot);
+  const { bone: headBone, skinMesh, headSource, sources, meshes } = findHead(characterRoot);
   if (!headBone) throw new Error('face-rig: no Head bone found');
-  if (!skinMesh) throw new Error('face-rig: no head skinned mesh found');
+  if (!skinMesh || !headSource) throw new Error('face-rig: no head skinned mesh found');
 
   // Make sure the model is posed and world matrices are current before
   // sampling bind-pose geometry. updateMatrixWorld(true) refreshes the whole
@@ -235,7 +424,7 @@ export function createFaceRig(THREE, characterRoot, options = {}) {
     Math.abs(boneScaleVector.z)) / 3 || 1;
   const inverse = new THREE.Matrix4().copy(headBone.matrixWorld).invert();
 
-  const head = headLocalVertices(THREE, skinMesh, headBone, boneScale, inverse);
+  const head = headLocalVertices(THREE, headSource, headBone, boneScale, inverse);
   const headBounds = head.bounds;
   const headWidth = Math.max(0.10, headBounds.max.x - headBounds.min.x);
   const style = styleForName(persona) === 'female' ? 'female' : 'male';
@@ -244,14 +433,13 @@ export function createFaceRig(THREE, characterRoot, options = {}) {
   // Auto-calibrate from the model's own eye / brow overlays when they are
   // separate primitives. Bia's and Luiza's brow geometry is fused into the
   // hair mesh, so those fall back to the measured anatomy constants above.
-  const eyeMesh = findOverlay(meshes, name => name === 'Eye' || name === 'Brown');
-  if (eyeMesh) {
-    const material = Array.isArray(eyeMesh.material) ? eyeMesh.material[0] : eyeMesh.material;
-    const bounds = meshBoundsLocal(THREE, eyeMesh, headBone, boneScale, inverse);
+  const eyeSource = findOverlay(sources, name => name === 'Eye' || name === 'Brown');
+  if (eyeSource) {
+    const bounds = meshBoundsLocal(THREE, eyeSource, headBone, boneScale, inverse);
     const size = bounds.getSize(new THREE.Vector3());
     // Brown is eyes on some characters and eyes+brows on Bia; only trust it
     // when its height matches an eye box.
-    if (material.name === 'Eye' || (material.name === 'Brown' && size.y < 0.032)) {
+    if (eyeSource.region.material === 'Eye' || (eyeSource.region.material === 'Brown' && size.y < 0.032)) {
       anatomy.eyeY = (bounds.min.y + bounds.max.y) / 2;
       anatomy.eyeSpan = Math.max(0.030, (size.x - anatomy.eyeWidth) / 2);
       anatomy.eyeWidth = Math.min(0.030, Math.max(0.022, size.x / 4.6));
@@ -259,13 +447,13 @@ export function createFaceRig(THREE, characterRoot, options = {}) {
     }
   }
 
-  const browMesh = findOverlay(meshes, (name, mesh) => {
+  const browSource = findOverlay(sources, (name, region) => {
     if (name === 'Eyebrows') return true;
     if (name !== 'Hair_Brown') return false;
-    return mesh.geometry.attributes.position.count <= 140;
+    return region.vertexCount <= 140;
   });
-  if (browMesh) {
-    const bounds = meshBoundsLocal(THREE, browMesh, headBone, boneScale, inverse);
+  if (browSource) {
+    const bounds = meshBoundsLocal(THREE, browSource, headBone, boneScale, inverse);
     anatomy.browY = (bounds.min.y + bounds.max.y) / 2;
   }
 
@@ -315,34 +503,103 @@ export function createFaceRig(THREE, characterRoot, options = {}) {
   };
 
   // Match the character's material colours so the face belongs to the model.
-  const skinMaterial = Array.isArray(skinMesh.material) ? skinMesh.material[0] : skinMesh.material;
-  if (options.skinColor == null && skinMaterial?.color) anchors.skinColor = skinMaterial.color.getHex();
-  const browMaterial = browMesh && (Array.isArray(browMesh.material) ? browMesh.material[0] : browMesh.material);
-  if (browMaterial?.color) anchors.browColor = browMaterial.color.getHex();
+  if (options.skinColor == null) anchors.skinColor = sourceColorHex(headSource);
+  if (browSource) anchors.browColor = sourceColorHex(browSource);
 
   // Replaced parts: the CC0 heads paint eyes and brows as small dark overlay
   // primitives. Hiding them lets the rig own eyes, brows and blinking instead
   // of stacking two pairs. Luiza's brows share the hair mesh, so her hair
   // index is filtered around the brow band instead.
+  //
+  // On a merged character the parts are not separate meshes anymore, so the
+  // rig removes those triangles from the merged index and restores it on
+  // dispose. Non-merged pieces keep the old per-mesh visibility behaviour so
+  // raw GLB tests exercise the same calibration path.
   const hidden = [];
-  let restoreHair = null;
-  for (const mesh of meshes) {
-    if (!/head/i.test(mesh.name)) continue;
-    const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-    const name = material?.name ?? '';
-    if (/^(eye|eyebrows|brown)$/i.test(name) ||
-      (name === 'Hair_Brown' && mesh.geometry.attributes.position.count <= 140)) {
-      hidden.push([mesh, mesh.visible]);
-      mesh.visible = false;
-    } else if (name === 'Hair_Brown') {
-      restoreHair = cullBrowTriangles(THREE, mesh, headBone, boneScale, inverse, {
-        innerX: 0.005,
-        outerX: Math.max(0.078, anatomy.eyeSpan + 0.032),
-        minY: anatomy.eyeY - 0.008,
-        maxY: anatomy.eyeY + 0.030,
-        minZ: eyeSurfaceZ - 0.016
-      });
+  const restores = [];
+  const mergedFilters = new Map();
+  const browBand = {
+    innerX: 0.005,
+    outerX: Math.max(0.078, anatomy.eyeSpan + 0.032),
+    minY: anatomy.eyeY - 0.008,
+    maxY: anatomy.eyeY + 0.030,
+    minZ: eyeSurfaceZ - 0.016
+  };
+
+  function mergedFilter(mesh) {
+    let entry = mergedFilters.get(mesh);
+    if (entry) return entry;
+    const index = mesh.geometry.index;
+    if (!index) return null;
+    entry = { index, removed: new Uint8Array(Math.floor(index.count / 3)) };
+    mergedFilters.set(mesh, entry);
+    return entry;
+  }
+
+  function removeSource(source) {
+    if (source.merged) {
+      const entry = mergedFilter(source.mesh);
+      if (!entry) return;
+      const from = Math.floor(source.region.indexStart / 3);
+      const to = Math.floor((source.region.indexStart + source.region.indexCount) / 3);
+      for (let triangle = from; triangle < to; triangle++) entry.removed[triangle] = 1;
+      return;
     }
+    hidden.push([source.mesh, source.mesh.visible]);
+    source.mesh.visible = false;
+  }
+
+  function cullBrowBand(source) {
+    const entry = source.merged ? mergedFilter(source.mesh) : null;
+    const mesh = source.mesh;
+    const local = localVertices(THREE, source, headBone, boneScale, inverse);
+    const index = mesh.geometry.index;
+    if (!index) return;
+    const from = Math.floor(source.region.indexStart / 3);
+    const to = Math.floor((source.region.indexStart + source.region.indexCount) / 3);
+    const isBrow = triangle => {
+      const ia = index.getX(triangle * 3) - source.region.vertexStart;
+      const ib = index.getX(triangle * 3 + 1) - source.region.vertexStart;
+      const ic = index.getX(triangle * 3 + 2) - source.region.vertexStart;
+      const cx = (local[ia * 3] + local[ib * 3] + local[ic * 3]) / 3;
+      const cy = (local[ia * 3 + 1] + local[ib * 3 + 1] + local[ic * 3 + 1]) / 3;
+      const cz = (local[ia * 3 + 2] + local[ib * 3 + 2] + local[ic * 3 + 2]) / 3;
+      return Math.abs(cx) > browBand.innerX && Math.abs(cx) < browBand.outerX &&
+        cy > browBand.minY && cy < browBand.maxY && cz > browBand.minZ;
+    };
+    if (entry) {
+      for (let triangle = from; triangle < to; triangle++) if (isBrow(triangle)) entry.removed[triangle] = 1;
+      return;
+    }
+    const kept = [];
+    for (let triangle = 0; triangle < Math.floor(index.count / 3); triangle++) {
+      if (triangle >= from && triangle < to && isBrow(triangle)) continue;
+      kept.push(index.getX(triangle * 3), index.getX(triangle * 3 + 1), index.getX(triangle * 3 + 2));
+    }
+    if (kept.length === index.count) return;
+    mesh.geometry.setIndex(kept);
+    restores.push(() => mesh.geometry.setIndex(index));
+  }
+
+  for (const source of sources) {
+    if (!/head/i.test(source.region.mesh)) continue;
+    const name = source.region.material;
+    if (/^(eye|eyebrows|brown)$/i.test(name) ||
+      (name === 'Hair_Brown' && source.region.vertexCount <= 140)) {
+      removeSource(source);
+    } else if (name === 'Hair_Brown') {
+      cullBrowBand(source);
+    }
+  }
+  for (const [mesh, entry] of mergedFilters) {
+    const kept = [];
+    const index = entry.index;
+    for (let triangle = 0; triangle < entry.removed.length; triangle++) {
+      if (entry.removed[triangle]) continue;
+      kept.push(index.getX(triangle * 3), index.getX(triangle * 3 + 1), index.getX(triangle * 3 + 2));
+    }
+    mesh.geometry.setIndex(kept);
+    restores.push(() => mesh.geometry.setIndex(index));
   }
 
   // Head world orbit for placing geometry in metres.
@@ -501,7 +758,7 @@ export function createFaceRig(THREE, characterRoot, options = {}) {
     material.dispose();
     group.removeFromParent();
     for (const [hiddenMesh, visible] of hidden) hiddenMesh.visible = visible;
-    restoreHair?.();
+    for (const restore of restores) restore();
   }
 
   const rig = {

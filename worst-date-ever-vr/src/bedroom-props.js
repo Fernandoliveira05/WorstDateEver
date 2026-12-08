@@ -1,3 +1,5 @@
+import { addBedroomLaptop } from './bedroom-laptop.js';
+import { hollowBoxShapes } from './interaction/containers.mjs';
 import { fitSourced } from './date/sourced.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { applySurfaceTexture, bedroomPalette } from './bedroom-style.js';
@@ -12,12 +14,9 @@ export function addBedroomProps(THREE, room, data, finishes) {
 
   const material = (color, roughness = .74, metalness = 0) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness });
-  const plum = material(p.plum), rose = material(p.rose), teal = material(p.teal);
-  const dark = material(0x352531, .58);
+  const plum = material(p.plum), rose = material(p.rose);
   const brass = material(p.brass, .49, .38);
   const cream = material(p.cream);
-  const weave = material(0xcc9f86, .92);
-  applySurfaceTexture(weave, finishes.fabricTexture, .77);
   applySurfaceTexture(rose, finishes.fabricTexture, .41);
 
   function add(parent, geometry, finish, at) {
@@ -42,9 +41,9 @@ export function addBedroomProps(THREE, room, data, finishes) {
   }
 
   const collider = (size, position) => ({ size, position, rotation: [0, 0, 0, 1], friction: .57, bounce: .07 });
-  function loose(object, name, mass, shapes) {
+  function loose(object, name, shapes) {
     objects.push([object.name, object]);
-    data.props.push({ id: object.name, name, mass, shapes });
+    data.props.push({ id: object.name, name, shapes });
   }
 
   function button(parent, size, pos, activate) {
@@ -59,8 +58,9 @@ export function addBedroomProps(THREE, room, data, finishes) {
     [.045, 0], [.051, .01], [.035, .063], [.047, .083]
   ].map(([r, y]) => new THREE.Vector2(r, y)), 24), plum, [0, 0, 0]);
   const glass = material(0xb4648e, .24);
+  glass.name = 'Lava_Glass';
   glass.transparent = true;
-  glass.opacity = .60;
+  glass.opacity = .40;
   glass.depthWrite = false;
   add(lamp, new THREE.CylinderGeometry(.026, .047, .205, 24), glass, [0, .181, 0]).renderOrder = 2;
   add(lamp, new THREE.CylinderGeometry(.022, .027, .045, 24), plum, [0, .302, 0]);
@@ -79,54 +79,31 @@ export function addBedroomProps(THREE, room, data, finishes) {
     wax.emissiveIntensity = glowing ? .85 : 0;
   });
 
-  // The desk top sits at y≈1.035. Keep the laptop and headphones on it
-  // instead of burying them inside the desk body.
-  const laptop = root('Notebook dobrável', [-.43, 1.035, 2.795]);
-  box(laptop, [.318, .026, .213], [0, .013, 0], plum, .010);
-  box(laptop, [.258, .005, .091], [0, .028, .018], dark, .006);
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 11; col++)
-      box(laptop, [.019, .0035, .015], [-.112 + col * .0224, .032, -.012 + row * .020], cream, .0014);
+  // Match the sampled top of the woven mat without changing its rim boxes.
+  const matIndex = data.colliders.findIndex(({ position: [x, y, z], shape }) =>
+    Math.abs(x - 1.41) < .005 && Math.abs(y - .912) < .005 &&
+    Math.abs(z - 2.75) < .005 && shape.size[0] > .3);
+  if (matIndex >= 0) {
+    const mat = data.colliders[matIndex];
+    const [x, y, z] = mat.position;
+    const [width, height, depth] = mat.shape.size;
+    const extra = .928 - (y + height / 2);
+    data.colliders[matIndex] = { ...mat, position: [x, y + extra / 2, z],
+      shape: { ...mat.shape, size: [width, height + extra, depth] } };
   }
-  box(laptop, [.089, .005, .056], [0, .029, -.065], teal, .006);
-  const lid = new THREE.Group();
-  lid.position.set(0, .039, .099);
-  laptop.add(lid);
-  box(lid, [.318, .017, .202], [0, 0, -.100], plum, .008);
-  const screen = new THREE.MeshBasicMaterial({ color: 0x3e2747 });
-  if (typeof document !== 'undefined') {
-    const canvas = document.createElement('canvas');
-    canvas.width = 360; canvas.height = 222;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#301d39'; ctx.fillRect(0, 0, 360, 222);
-    ctx.fillStyle = '#c77c93'; ctx.fillRect(20, 20, 320, 8);
-    ctx.fillStyle = '#f7efdf'; ctx.font = 'bold 25px system-ui';
-    ctx.fillText('Notas para o encontro', 26, 66);
-    ctx.font = '18px system-ui';
-    ctx.fillText('Levar as chaves.', 26, 113);
-    ctx.fillText('Conferir o endereço no celular.', 26, 146);
-    screen.map = new THREE.CanvasTexture(canvas);
-    screen.map.colorSpace = THREE.SRGBColorSpace;
-    screen.color.setHex(0xffffff);
-  }
-  add(lid, new THREE.PlaneGeometry(.28, .166).rotateZ(Math.PI).rotateX(Math.PI / 2), screen, [0, -.010, -.10]);
-  let lidTarget = 1.24;
-  lid.rotation.x = lidTarget;
-  button(laptop, [.042, .026, .023], [.108, .017, -.102], () => {
-    lidTarget = lidTarget ? 0 : 1.24;
-  });
-
-  for (const [object, shape] of [[lamp, collider([.102, .31, .102], [0, .155, 0])],
-    [laptop, collider([.318, .026, .213], [0, .013, 0])]]) {
-    data.colliders.push({ position: object.position.toArray(), rotation: [0, 0, 0, 1], shape });
-  }
+  objects.push(...addBedroomLaptop(THREE, group, data));
+  data.colliders.push({ profileId: lamp.name, position: lamp.position.toArray(), rotation: [0, 0, 0, 1],
+    shape: collider([.102, .31, .102], [0, .155, 0]) });
 
   for (const [id, x, height, finish] of [['plum', 1.39, .116, plum], ['rose', 1.73, .146, rose]]) {
     const storage = root('wardrobe-box-' + id, [x, 2.226, -1.85]);
     box(storage, [.257, height, .270], [0, height / 2, 0], finish, .012);
     box(storage, [.269, .028, .279], [0, height, 0], finish, .008);
     box(storage, [.064, .027, .008], [0, .057, .138], brass, .004);
-    loose(storage, 'Caixa de armazenamento', .35, [collider([.257, height + .014, .270], [0, (height + .014) / 2, 0])]);
+    loose(storage, 'Caixa de armazenamento', [
+      ...hollowBoxShapes([.257, height, .270], .018),
+      collider([.269, .028, .279], [0, height, 0])
+    ]);
   }
 
   const basket = root('laundry-basket', [2.02, .016, -.72]);
@@ -149,14 +126,7 @@ export function addBedroomProps(THREE, room, data, finishes) {
       box(basket, [.018, .018, .291], [side * .165, y, 0], rose, .006);
     }
   }
-  box(basket, [.15, .045, .105], [-.068, .048, -.040], weave, .014);
-  loose(basket, 'Cesto de roupa', .68, [
-    collider([.33, .032, .258], [0, .016, 0]),
-    ...[-1, 1].flatMap(side => [
-      collider([.36, .279, .039], [0, .145, side * .144]),
-      collider([.039, .279, .274], [side * .163, .145, 0])
-    ])
-  ]);
+  loose(basket, 'Cesto de roupa', hollowBoxShapes([.364, .285, .325], .033));
 
   const headphones = root('desk-headphones', [1.431, 1.035, 3.160]);
   const fittedHeadphones = fitSourced(THREE, finishes.headphones, [.18, .132, .072], [0, .067, 0]);
@@ -170,17 +140,28 @@ export function addBedroomProps(THREE, room, data, finishes) {
       box(headphones, [.014, .046, .033], [side * .087, .049, 0], brass, .005);
     }
   }
-  loose(headphones, 'Fones de ouvido', .21, [
+  loose(headphones, 'Fones de ouvido', [
     collider([.171, .027, .029], [0, .120, 0]),
     ...[-1, 1].map(x => collider([.049, .081, .068], [x * .068, .048, 0]))
   ]);
 
   const bottle = root('desk-water-bottle', [.64, 1.035, 3.27]);
-  add(bottle, new THREE.CylinderGeometry(.035, .039, .167, 20), teal, [0, .084, 0]);
-  add(bottle, new THREE.CylinderGeometry(.023, .035, .027, 20), teal, [0, .179, 0]);
-  add(bottle, new THREE.CylinderGeometry(.027, .027, .029, 20), brass, [0, .202, 0]);
-  add(bottle, new THREE.CylinderGeometry(.036, .037, .033, 20), cream, [0, .111, 0]);
-  loose(bottle, 'Garrafa térmica', .29, [collider([.079, .216, .079], [0, .108, 0])]);
+  const shell = material(0x5b969a, .25);
+  shell.name = 'Bottle_Glass';
+  shell.transparent = true;
+  shell.opacity = .34;
+  shell.depthWrite = false;
+  shell.side = THREE.DoubleSide;
+  const profile = [[0, .001], [.040, .001], [.040, .008], [.036, .159], [.024, .189], [.023, .215],
+    [.019, .215], [.019, .189], [.032, .159], [.035, .008], [0, .008]];
+  add(bottle, new THREE.LatheGeometry(profile.map(point => new THREE.Vector2(...point)), 24), shell, [0, 0, 0]);
+  add(bottle, new THREE.CylinderGeometry(.036, .037, .023, 24, 1, true), cream, [0, .079, 0]);
+  add(bottle, new THREE.CylinderGeometry(.025, .025, .011, 24, 1, true), brass, [0, .203, 0]);
+  loose(bottle, 'Garrafa térmica', [
+    { ...collider([.080, .159, .080], [0, .0805, 0]), cylinder: [.036, .040] },
+    { ...collider([.072, .030, .072], [0, .174, 0]), cylinder: [.024, .036] },
+    { ...collider([.050, .026, .050], [0, .202, 0]), cylinder: [.024, .025] }
+  ]);
 
   let previousTouch = -1;
   return {
@@ -196,7 +177,6 @@ export function addBedroomProps(THREE, room, data, finishes) {
       return false;
     },
     tick(delta, elapsed) {
-      lid.rotation.x = THREE.MathUtils.damp(lid.rotation.x, lidTarget, 10, delta);
       if (glowing) blobs.forEach((blob, i) => {
         const phase = elapsed * (1 + i * .17) + i * 2.4;
         blob.position.y = .13 + i * .052 + Math.sin(phase) * .033;

@@ -1,11 +1,13 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const base = `${import.meta.env?.BASE_URL ?? '/'}assets/sourced/`;
-const loader = new GLTFLoader();
+// Every shipped GLB is packed with lossless EXT_meshopt_compression.
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 
 // ?v busts the Quest cache after `npm run assets:optimize:sourced`.
-export function sourcedUrl(id) { return base + id + '.glb?v=4'; }
+export function sourcedUrl(id) { return base + id + '.glb?v=5'; }
 
 export function loadSourced(id) {
   if (!cache.has(id)) {
@@ -51,17 +53,6 @@ export function fitSourced(THREE, source, size, position, rotation = [0, 0, 0]) 
   });
   return fitted;
 }
-
-export const VENUE_MODELS = {
-  table: { sushi: 'dining-table', bistro: 'bistro-table', bar: 'round-table', cafe: 'round-table' },
-  chair: { sushi: 'dining-chair', bistro: 'upholstered-chair', bar: 'bar-stool', cafe: 'upholstered-chair' },
-  food: {
-    sushi: ['sushi-platter', 'sake-flask', 'shoyu-dish'],
-    bistro: ['cake-slice', 'coffee-cup'],
-    bar: ['beer-mug', 'petiscos-bowl', 'hot-sauce'],
-    cafe: ['cake-slice', 'coffee-cup']
-  }
-};
 
 export const PARK_MODELS = ['green-canopy-tree', 'pink-flowering-tree', 'park-bench', 'market-stand',
   'street-lamp', 'flower-patch', 'mushrooms', 'trash-bin', 'bike-rack', 'park-sign',

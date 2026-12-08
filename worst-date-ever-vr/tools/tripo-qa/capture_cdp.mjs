@@ -70,6 +70,15 @@ await new Promise((resolve, reject) => {
 });
 await send('Runtime.enable');
 await send('Page.enable');
+for (let i = 0; i < 120; i++) {
+  const response = await send('Runtime.evaluate', {
+    expression: 'location.origin === ' + JSON.stringify(new URL(page).origin) +
+      ' && document.readyState !== "loading"'
+  });
+  if (response.result.value) break;
+  if (i === 119) throw new Error('Timed out waiting for the capture page to navigate');
+  await new Promise(resolve => setTimeout(resolve, 250));
+}
 await new Promise(resolve => setTimeout(resolve, waitMs));
 
 const expression = `(async () => {

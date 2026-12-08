@@ -91,7 +91,7 @@ test('production dist copies the local model tree when built', t => {
   }
   assert.ok(existsSync(join(dist, 'assets/models/ATTRIBUTION.md')), 'dist attribution');
   const web = join(dist, 'assets/bedroom');
-  for (const file of ['scene.glb.gz', 'scene.json', 'PhoneWallpaper.png', 'Characters/Caio-Portrait.png']) {
+  for (const file of ['scene.glb.gz', 'scene.json', 'PhoneWallpaper.png', 'Characters/Roxo-Portrait.png']) {
     assert.ok(existsSync(join(web, file)), 'dist ' + file);
   }
 });

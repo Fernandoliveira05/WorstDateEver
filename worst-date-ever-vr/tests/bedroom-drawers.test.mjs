@@ -35,13 +35,16 @@ test('a drawer front, tray and handle stay together when opened after idling', (
     for (let step = 0; step < seconds * 120; step++) physics.tick(1 / 120);
   };
   const worldZ = part => part.getWorldPosition(new THREE.Vector3()).z;
+  // The physical slider settles with a little friction short of the exact
+  // travel limit, so the migration compares against a small tolerance.
+  const near = (a, b) => Math.abs(a - b) < .02;
 
   advance(4);
   assert.ok(physics.click(prop));
   advance(1);
-  assert.ok(Math.abs(box.body.position.z + .32) < 1e-6);
-  assert.ok(Math.abs(worldZ(front) - (.045 - .32)) < 1e-6);
-  assert.ok(Math.abs(worldZ(handle) - (-.03 - .32)) < 1e-6);
+  assert.ok(near(box.body.position.z, -.32), `drawer opened to ${box.body.position.z}`);
+  assert.ok(near(worldZ(front), .045 - .32));
+  assert.ok(near(worldZ(handle), -.03 - .32));
 
   advance(4);
   const grip = handle.getWorldPosition(new THREE.Vector3());
@@ -63,6 +66,6 @@ test('a drawer front, tray and handle stay together when opened after idling', (
   physics.updateGrab('hand', grip.clone().add(new THREE.Vector3(0, 0, .36)), new THREE.Quaternion());
   advance(1);
   physics.release('hand', false);
-  assert.ok(Math.abs(worldZ(front) - .045) < 1e-6);
-  assert.ok(Math.abs(worldZ(handle) + .03) < 1e-6);
+  assert.ok(near(worldZ(front), .045), `drawer closed to front ${worldZ(front)}`);
+  assert.ok(near(worldZ(handle), -.03));
 });

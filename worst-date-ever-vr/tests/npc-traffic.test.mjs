@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { npcStep, parkWalkerRoutes, venueNpcRoutes } from '../src/date/npc-traffic.mjs';
+import { navigateNpc, npcStep, parkWalkerRoutes, venueNpcRoutes } from '../src/date/npc-traffic.mjs';
 
 test('opposing park pedestrians use separate lanes', () => {
   assert.ok(parkWalkerRoutes[0][0][0] < parkWalkerRoutes[0][1][0]);
@@ -26,4 +26,54 @@ test('service routes start at their counters and stop beside the date table', ()
     assert.ok(routes.serviceEnd[0] >= .64 + .235);
     assert.notDeepEqual(routes.arrival.at(-1), routes.serviceEnd);
   }
+});
+
+test('a stalled walker detours around a table without crossing it', () => {
+  const obstacle = { size: [1.2, .8, 1], position: [0, .4, 0] };
+  const state = {};
+  let point = [-.9, 0];
+  let widest = 0;
+  for (let frame = 0; frame < 200; frame++) {
+    const result = navigateNpc(state, ...point, 1.3, 0, .05, 1.7, [obstacle], [], []);
+    assert.equal(result.snapped, false);
+    assert.ok(Math.hypot(result.next[0] - point[0], result.next[1] - point[1]) <= .08501);
+    point = result.next;
+    widest = Math.max(widest, Math.abs(point[1]));
+    if (result.arrived) break;
+  }
+  assert.ok(widest >= .7);
+  assert.ok(Math.hypot(point[0] - 1.3, point[1]) < .065);
+});
+
+test('an occupied route endpoint resolves to an unoccupied stance', () => {
+  const state = {};
+  let point = [0, 0];
+  const goal = [1, 0];
+  for (let frame = 0; frame < 160; frame++) {
+    const result = navigateNpc(state, ...point, ...goal, .05, 1.67, [], [{ x: 1, z: 0 }], []);
+    point = result.next;
+    if (result.arrived) {
+      assert.ok(Math.hypot(point[0] - 1, point[1]) >= .54);
+      return;
+    }
+  }
+  assert.fail('walker never arrived at a safe stance');
+});
+
+test('a disconnected route snaps to a safe node after the detour budget is exhausted', () => {
+  const wall = { size: [.4, 2, 100], position: [0, 1, 0] };
+  const state = {};
+  let point = [-.45, 0];
+  let snapped = false;
+  for (let frame = 0; frame < 110; frame++) {
+    const result = navigateNpc(state, ...point, 1, 0, .05, 1.67, [wall], [], [[-.45, 0, 0], [1, 0, 0]]);
+    point = result.next;
+    if (result.snapped) {
+      assert.ok(frame >= 79);
+      snapped = true;
+      break;
+    }
+  }
+  assert.ok(snapped);
+  assert.deepEqual(point, [1, 0]);
 });

@@ -70,8 +70,10 @@ function synthesizer({ base, elevenLabs, fetchImpl = fetch }) {
 
 export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), personas, dialogue, reactions,
   fetchImpl = fetch, lineLimit = 40 } = {}) {
-  const render = synthesizer({ base, elevenLabs, fetchImpl });
-  if (!render) return null;
+  const primary = synthesizer({ base, elevenLabs, fetchImpl });
+  if (!primary) return null;
+  const fallback = base && elevenLabs ? synthesizer({ base, elevenLabs: null, fetchImpl }) : null;
+  const render = fallback ? line => primary(line).catch(() => fallback(line)) : primary;
   const shared = [...dialogue.beats.map(beat => beat.cue), ...dialogue.outcomes.map(item => item.line),
     ...reactions.map(item => item.line), 'Chega. Eu vou embora.'];
   const authored = new Map(personas.map(person => {
@@ -132,9 +134,9 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
     const reply = replies.get(id);
     if (!reply || reply.expires < Date.now() || !cache.has(id)) { res.writeHead(404).end(); return; }
     try {
-      const { alignment } = await cached(id, reply);
+      const { alignment, type } = await cached(id, reply);
       const body = Buffer.from(JSON.stringify({ text: reply.text, persona: reply.persona,
-        provider: elevenLabs ? 'elevenlabs' : 'local', alignment: alignment ?? null }));
+        provider: type === 'audio/wav' ? 'local' : 'elevenlabs', alignment: alignment ?? null }));
       res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': body.length,
         'Cache-Control': 'private, max-age=30' });
       res.end(body);

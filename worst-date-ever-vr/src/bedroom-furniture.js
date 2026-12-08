@@ -2,7 +2,7 @@
 // Split their triangles out of those batches so the existing art can move.
 export function extractFurniture(THREE, root, monitor) {
   const specifications = [
-    { id: 'desk-chair', name: 'Cadeira', mass: 8, center: [1.27, .44, 2.14],
+    { id: 'desk-chair', name: 'Cadeira', center: [1.27, .44, 2.14],
       min: [1.005, -.015, 1.86], max: [1.535, .891, 2.45],
       material: /^room_(black(?:_\d+)?$|Surface-Weave-C5C7CB)/,
       boxes: [
@@ -11,7 +11,7 @@ export function extractFurniture(THREE, root, monitor) {
         [[1.27, .207, 2.14], [.105, .414, .11]],
         [[1.27, .075, 2.14], [.44, .092, .42]]
       ] },
-    { id: 'desk-monitor', name: 'Monitor', mass: 4.5, center: [.87, 1.09, 3.002],
+    { id: 'desk-monitor', name: 'Monitor', center: [.87, 1.09, 3.002],
       min: [.59, .896, 2.938], max: [1.15, 1.379, 3.139],
       material: /^room_(Paint-(3B404A|24262B|131618|85BA66)(?:_\d+)?$|Surface-Powdercoat-3B404A)/,
       boxes: [
@@ -58,6 +58,6 @@ export function extractFurniture(THREE, root, monitor) {
       position: position.map((value, axis) => value - spec.center[axis]),
       rotation: [0, 0, 0, 1], size, friction: .65, bounce: .035
     }));
-    return [{ object: group, def: { id: spec.id, name: spec.name, mass: spec.mass, shapes, heavy: true } }];
+    return [{ object: group, def: { id: spec.id, name: spec.name, shapes } }];
   });
 }

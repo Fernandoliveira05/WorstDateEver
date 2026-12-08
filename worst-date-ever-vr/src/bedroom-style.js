@@ -18,12 +18,23 @@ function bedroomTextures(root) {
 export function applySurfaceTexture(material, texture, strength) {
   if (!texture) return;
   material.map = texture;
-  material.customProgramCacheKey = () => 'bedroomSurfaceFinish:' + strength;
+  material.wdeSurfaceStrength = strength;
+  // Every surface finish shares one program (main.js uses the same key and
+  // shader body). The per-material strength lives in a uniform updated from
+  // `onBeforeRender`, so the program cache key no longer forks per finish.
+  let strengthUniform = null;
+  material.customProgramCacheKey = () => 'bedroomSurface';
   material.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-      vec4 detail = texture2D(map, vMapUv);
-      diffuseColor *= mix(vec4(1.), detail, ${strength.toFixed(2)});
-    `);
+    strengthUniform = { value: strength };
+    shader.uniforms.wdeSurfaceStrength = strengthUniform;
+    shader.fragmentShader = 'uniform float wdeSurfaceStrength;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
+      vec4 sampleColor = texture2D(map, vMapUv);
+      diffuseColor *= mix(vec4(1.), sampleColor, wdeSurfaceStrength);`);
+  };
+  const previous = material.onBeforeRender;
+  material.onBeforeRender = function (renderer, ...rest) {
+    if (strengthUniform) strengthUniform.value = strength;
+    if (previous) return previous.call(this, renderer, ...rest);
   };
 }
 
@@ -43,6 +54,7 @@ export function styleBedroom(THREE, root, data, node) {
       material.roughness = roughness;
       material.onBeforeCompile = original.onBeforeCompile;
       material.customProgramCacheKey = original.customProgramCacheKey;
+      material.wdeSurfaceStrength = original.wdeSurfaceStrength;
       const strength = { wood: .82, weave: .77, wall: .57, painted: .34, floor: 1 };
       const map = original.map ?? surfaces[terrain === 'wall' || terrain === 'painted' ? 'powdercoat' : terrain];
       if (terrain) applySurfaceTexture(material, map, strength[terrain]);
@@ -213,12 +225,12 @@ export function addBedAndShelf(THREE, root, data, shelfPlant) {
   rounded(shelf, [.79, .055, .253], [0, 0, 0], p.honey);
   const collider = (size, position = [0, 0, 0]) =>
     ({ size, position, rotation: [0, 0, 0, 1], friction: .64, bounce: .04 });
-  data.colliders.push({ position: shelf.position.toArray(), rotation: [0, 0, 0, 1],
+  data.colliders.push({ profileId: 'room-furnishing', position: shelf.position.toArray(), rotation: [0, 0, 0, 1],
     shape: collider([.79, .055, .253]) });
-  function loose(object, id, name, mass, shape) {
+  function loose(object, id, name, shape) {
     object.name = id;
     objects.push([id, object]);
-    data.props.push({ id, name, mass, shapes: [shape] });
+    data.props.push({ id, name, shapes: [shape] });
   }
   for (const x of [-.28, .28]) rounded(shelf, [.040, .115, .112], [x, -.08, -.055], p.oak);
   [p.plum, p.rose, p.teal, p.flax, p.clay].forEach((color, i) => {
@@ -230,13 +242,13 @@ export function addBedAndShelf(THREE, root, data, shelfPlant) {
     rounded(book, [w, h, .105], [0, 0, 0], color, .005);
     rounded(book, [w * .67, h * .86, .016], [0, 0, .052], p.cream, .003);
     for (const y of [-.032, .041]) rounded(book, [w * .64, .004, .002], [0, y, -.053], p.brass, .001);
-    loose(book, 'shelf-book-' + (i + 1), 'Livro da prateleira', .14 + .025 * i, collider([w, h, .111], [0, 0, .003]));
+    loose(book, 'shelf-book-' + (i + 1), 'Livro da prateleira', collider([w, h, .111], [0, 0, .003]));
   });
 
   const plant = new THREE.Group();
   plant.position.set(.265, .028, .014);
   shelf.add(plant);
-  loose(plant, 'shelf-plant', 'Vaso de planta', .37, collider([.133, .109, .133], [0, .0545, 0]));
+  loose(plant, 'shelf-plant', 'Vaso de planta', collider([.133, .109, .133], [0, .0545, 0]));
   const fittedPlant = fitSourced(THREE, shelfPlant, [.135, .23, .135], [0, .115, 0]);
   if (fittedPlant) plant.add(fittedPlant);
   else {

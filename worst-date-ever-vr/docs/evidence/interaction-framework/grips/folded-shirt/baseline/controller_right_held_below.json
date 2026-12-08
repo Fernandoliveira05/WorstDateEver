@@ -1,0 +1,55 @@
+{
+  "engine": "A-Frame / Three.js r184",
+  "renderer": "WebGL",
+  "scene": "bedroom runtime bench",
+  "lighting": "neutral bench",
+  "units": "meters",
+  "input_mode": "synthetic-controller",
+  "camera_position": [
+    -0.8065799436998152,
+    1.1785825999086637,
+    -0.02964884632949305
+  ],
+  "camera_orientation": [
+    -0.05691760621270976,
+    0.9404639818269487,
+    -0.19801258146896833,
+    -0.27033109804314187
+  ],
+  "camera_fov": 34,
+  "runtime_id": "wardrobe-shirt-1",
+  "state": "held",
+  "primary": "right",
+  "object_pose": {
+    "position": [
+      -0.5999999999999999,
+      1.35,
+      0.2999999999999998
+    ],
+    "rotation": [
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "holds": {
+    "right": {
+      "zone": "side-6",
+      "profile": "wrap",
+      "support": false,
+      "anchor_body_m": [
+        -1.6532731788489266e-17,
+        0,
+        -0.09
+      ]
+    }
+  },
+  "hand_joints_world": {},
+  "asset_id": "bedroom-folded-shirt",
+  "asset_sha256": "03d24a2052a86fba3de562d6ef1844bb02cfcdbadf678648cb3e8dfe7d0c7b54",
+  "image_sha256": "a5f35572ef25a8286125eccaed668f04fda7497eaa286c263cb7304d7bdef9ec",
+  "filename": "controller_right_held_below.png",
+  "timestamp": "2026-12-04T09:21:24.208Z",
+  "asset_source": "src/bedroom-wardrobe.js"
+}

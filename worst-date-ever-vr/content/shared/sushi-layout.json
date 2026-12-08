@@ -1,0 +1,1550 @@
+{
+  "tableHeight": 0.77,
+  "tables": [
+    [
+      -0.0,
+      0.0,
+      -0.27
+    ],
+    [
+      -2.6,
+      0.0,
+      -3.47
+    ],
+    [
+      2.6,
+      0.0,
+      -3.47
+    ],
+    [
+      -2.6,
+      0.0,
+      -5.87
+    ],
+    [
+      2.6,
+      0.0,
+      -5.87
+    ]
+  ],
+  "seats": [
+    {
+      "id": "player_seat",
+      "node": "Sushi_Cadeira_MesaJogador_Jogador",
+      "position": [
+        0.0,
+        0.0,
+        0.38
+      ],
+      "yaw": 3.141592653589793,
+      "padTop": 0.465
+    },
+    {
+      "id": "date_seat",
+      "node": "Sushi_Cadeira_MesaJogador_Date",
+      "position": [
+        0.0,
+        0.0,
+        -0.92
+      ],
+      "yaw": 0,
+      "padTop": 0.465
+    },
+    {
+      "id": "chat_near",
+      "node": "Sushi_Cadeira_Mesa0_A",
+      "position": [
+        -2.6,
+        0.0,
+        -2.85
+      ],
+      "yaw": 3.141592653589793,
+      "padTop": 0.465
+    },
+    {
+      "id": "chat_far",
+      "node": "Sushi_Cadeira_Mesa0_B",
+      "position": [
+        -2.6,
+        0.0,
+        -4.09
+      ],
+      "yaw": 0,
+      "padTop": 0.465
+    },
+    {
+      "id": "entry_guest",
+      "node": "Sushi_Cadeira_Mesa1_A",
+      "position": [
+        2.6,
+        0.0,
+        -2.85
+      ],
+      "yaw": 3.141592653589793,
+      "padTop": 0.465
+    },
+    {
+      "id": "spare_1",
+      "node": "Sushi_Cadeira_Mesa1_B",
+      "position": [
+        2.6,
+        0.0,
+        -4.09
+      ],
+      "yaw": 0,
+      "padTop": 0.465
+    },
+    {
+      "id": "spare_2",
+      "node": "Sushi_Cadeira_Mesa2_A",
+      "position": [
+        -2.6,
+        0.0,
+        -5.25
+      ],
+      "yaw": 3.141592653589793,
+      "padTop": 0.465
+    },
+    {
+      "id": "restroom_guest",
+      "node": "Sushi_Cadeira_Mesa2_B",
+      "position": [
+        -2.6,
+        0.0,
+        -6.49
+      ],
+      "yaw": 0,
+      "padTop": 0.465
+    },
+    {
+      "id": "spare_3",
+      "node": "Sushi_Cadeira_Mesa3_A",
+      "position": [
+        2.6,
+        0.0,
+        -5.25
+      ],
+      "yaw": 3.141592653589793,
+      "padTop": 0.465
+    },
+    {
+      "id": "spare_4",
+      "node": "Sushi_Cadeira_Mesa3_B",
+      "position": [
+        2.6,
+        0.0,
+        -6.49
+      ],
+      "yaw": 0,
+      "padTop": 0.465
+    }
+  ],
+  "colliders": [
+    {
+      "position": [
+        0.0,
+        -0.05,
+        -3.87
+      ],
+      "size": [
+        10.0,
+        0.1,
+        12.0
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        0.0,
+        1.6,
+        -9.94
+      ],
+      "size": [
+        10.0,
+        3.2,
+        0.15
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        5.07,
+        1.6,
+        -3.87
+      ],
+      "size": [
+        0.15,
+        3.2,
+        12.0
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        0.0,
+        0.645,
+        -8.27
+      ],
+      "size": [
+        8.3,
+        1.29,
+        0.8
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        -1.15,
+        1.6,
+        2.2
+      ],
+      "size": [
+        7.7,
+        3.2,
+        0.15
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        4.32,
+        1.6,
+        2.2
+      ],
+      "size": [
+        1.36,
+        3.2,
+        0.15
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        3.17,
+        2.675,
+        2.2
+      ],
+      "size": [
+        0.94,
+        1.05,
+        0.15
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        -5.07,
+        1.6,
+        -2.455
+      ],
+      "size": [
+        0.15,
+        3.2,
+        9.17
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        -5.07,
+        1.6,
+        -8.925
+      ],
+      "size": [
+        0.15,
+        3.2,
+        1.89
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        -5.07,
+        2.675,
+        -7.51
+      ],
+      "size": [
+        0.15,
+        1.05,
+        0.94
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        3.17,
+        -0.05,
+        2.54
+      ],
+      "size": [
+        1.06,
+        0.1,
+        0.82
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        2.605,
+        1.185,
+        2.54
+      ],
+      "size": [
+        0.15,
+        2.37,
+        0.82
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        3.735,
+        1.185,
+        2.54
+      ],
+      "size": [
+        0.15,
+        2.37,
+        0.82
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        3.17,
+        1.185,
+        3.025
+      ],
+      "size": [
+        1.28,
+        2.37,
+        0.15
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        -5.46,
+        -0.05,
+        -7.51
+      ],
+      "size": [
+        0.92,
+        0.1,
+        1.04
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        -5.46,
+        1.185,
+        -6.965
+      ],
+      "size": [
+        0.92,
+        2.37,
+        0.15
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        -5.46,
+        1.185,
+        -8.055
+      ],
+      "size": [
+        0.92,
+        2.37,
+        0.15
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        -5.995,
+        1.185,
+        -7.51
+      ],
+      "size": [
+        0.15,
+        2.37,
+        1.24
+      ],
+      "material": "wood",
+      "profile": "venue-structure"
+    },
+    {
+      "position": [
+        0.0,
+        0.745,
+        -0.27
+      ],
+      "size": [
+        1.1,
+        0.05,
+        0.8
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -0.5,
+        0.36,
+        0.08
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -0.5,
+        0.36,
+        -0.62
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        0.5,
+        0.36,
+        0.08
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        0.5,
+        0.36,
+        -0.62
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -2.6,
+        0.745,
+        -3.47
+      ],
+      "size": [
+        1.2,
+        0.05,
+        0.8
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -3.15,
+        0.36,
+        -3.12
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -3.15,
+        0.36,
+        -3.82
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -2.05,
+        0.36,
+        -3.12
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -2.05,
+        0.36,
+        -3.82
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        2.6,
+        0.745,
+        -3.47
+      ],
+      "size": [
+        1.2,
+        0.05,
+        0.8
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        2.05,
+        0.36,
+        -3.12
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        2.05,
+        0.36,
+        -3.82
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        3.15,
+        0.36,
+        -3.12
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        3.15,
+        0.36,
+        -3.82
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -2.6,
+        0.745,
+        -5.87
+      ],
+      "size": [
+        1.2,
+        0.05,
+        0.8
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -3.15,
+        0.36,
+        -5.52
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -3.15,
+        0.36,
+        -6.22
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -2.05,
+        0.36,
+        -5.52
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -2.05,
+        0.36,
+        -6.22
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        2.6,
+        0.745,
+        -5.87
+      ],
+      "size": [
+        1.2,
+        0.05,
+        0.8
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        2.05,
+        0.36,
+        -5.52
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        2.05,
+        0.36,
+        -6.22
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        3.15,
+        0.36,
+        -5.52
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        3.15,
+        0.36,
+        -6.22
+      ],
+      "size": [
+        0.075,
+        0.72,
+        0.075
+      ],
+      "material": "wood",
+      "profile": "venue-table"
+    },
+    {
+      "position": [
+        -2.7,
+        1.3,
+        -9.72
+      ],
+      "size": [
+        3.2,
+        0.04,
+        0.28
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        -2.7,
+        1.8,
+        -9.72
+      ],
+      "size": [
+        3.2,
+        0.04,
+        0.28
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        2.7,
+        1.3,
+        -9.72
+      ],
+      "size": [
+        3.2,
+        0.04,
+        0.28
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        2.7,
+        1.8,
+        -9.72
+      ],
+      "size": [
+        3.2,
+        0.04,
+        0.28
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        -3.0,
+        0.3775,
+        -7.72
+      ],
+      "size": [
+        0.4,
+        0.755,
+        0.4
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        -1.8,
+        0.3775,
+        -7.72
+      ],
+      "size": [
+        0.4,
+        0.755,
+        0.4
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        -0.6,
+        0.3775,
+        -7.72
+      ],
+      "size": [
+        0.4,
+        0.755,
+        0.4
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        0.6,
+        0.3775,
+        -7.72
+      ],
+      "size": [
+        0.4,
+        0.755,
+        0.4
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        1.8,
+        0.3775,
+        -7.72
+      ],
+      "size": [
+        0.4,
+        0.755,
+        0.4
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        3.0,
+        0.3775,
+        -7.72
+      ],
+      "size": [
+        0.4,
+        0.755,
+        0.4
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        4.3411,
+        1.1304,
+        -1.2712
+      ],
+      "size": [
+        0.5948,
+        2.2608,
+        0.7984
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    },
+    {
+      "position": [
+        -4.54,
+        1.1357,
+        -4.69
+      ],
+      "size": [
+        0.9605,
+        2.2714,
+        0.7442
+      ],
+      "material": "wood",
+      "profile": "venue-furniture-wood"
+    }
+  ],
+  "props": [
+    {
+      "id": "cup",
+      "node": "Sushi_Xicara_Jogador",
+      "position": [
+        0.3,
+        0.8025,
+        -0.07
+      ],
+      "size": [
+        0.0793,
+        0.065,
+        0.0793
+      ],
+      "mass": 0.11,
+      "material": "ceramic",
+      "kind": "cup",
+      "grip": "power",
+      "breakSpeed": 3,
+      "restock": true,
+      "profileId": "sushi-tea-cup"
+    },
+    {
+      "id": "sake-cup",
+      "node": "Sushi_Xicara_Date",
+      "position": [
+        0.14,
+        0.8025,
+        -0.55
+      ],
+      "size": [
+        0.0793,
+        0.065,
+        0.0793
+      ],
+      "mass": 0.11,
+      "material": "ceramic",
+      "grip": "power",
+      "breakSpeed": 3,
+      "profileId": "sushi-tea-cup"
+    },
+    {
+      "id": "sake-flask",
+      "node": "Sushi_Bule",
+      "position": [
+        0.43,
+        0.8771,
+        -0.57
+      ],
+      "size": [
+        0.1862,
+        0.2118,
+        0.166
+      ],
+      "mass": 0.35,
+      "material": "metal",
+      "grip": "power",
+      "profileId": "sushi-teapot"
+    },
+    {
+      "id": "shoyu-dish",
+      "node": "Sushi_Shoyu_Pratinho",
+      "position": [
+        -0.33,
+        0.7802,
+        -0.15
+      ],
+      "size": [
+        0.1,
+        0.0205,
+        0.1
+      ],
+      "mass": 0.13,
+      "material": "ceramic",
+      "grip": "lateral",
+      "breakSpeed": 3
+    },
+    {
+      "id": "chopsticks",
+      "node": "Sushi_Hashi",
+      "position": [
+        -0.27,
+        0.7745,
+        0.03
+      ],
+      "size": [
+        0.2322,
+        0.009,
+        0.0405
+      ],
+      "mass": 0.04,
+      "material": "wood",
+      "grip": "pinch"
+    },
+    {
+      "id": "flower-vase",
+      "node": "Sushi_Vasinho_Sakura",
+      "position": [
+        -0.416,
+        0.9679,
+        -0.4963
+      ],
+      "size": [
+        0.1105,
+        0.3957,
+        0.1149
+      ],
+      "mass": 0.24,
+      "material": "ceramic",
+      "grip": "power",
+      "breakSpeed": 3
+    },
+    {
+      "id": "sushi-platter",
+      "node": "Sushi_Tabua_Sushi",
+      "position": [
+        0.0,
+        0.7825,
+        -0.19
+      ],
+      "size": [
+        0.44,
+        0.025,
+        0.2
+      ],
+      "mass": 0.25,
+      "material": "wood",
+      "grip": "lateral",
+      "profileId": "sushi-board"
+    },
+    {
+      "id": "sushi-nigiri",
+      "node": "Sushi_Sushi_Nigiri_1",
+      "position": [
+        -0.15,
+        0.817,
+        -0.19
+      ],
+      "size": [
+        0.085,
+        0.042,
+        0.046
+      ],
+      "mass": 0.035,
+      "material": "food",
+      "edible": true,
+      "grip": "pinch",
+      "profileId": "sushi-nigiri",
+      "audioId": "sushi-nigiri"
+    },
+    {
+      "id": "sushi-nigiri-2",
+      "node": "Sushi_Sushi_Nigiri_2",
+      "position": [
+        -0.06,
+        0.817,
+        -0.19
+      ],
+      "size": [
+        0.085,
+        0.042,
+        0.046
+      ],
+      "mass": 0.035,
+      "material": "food",
+      "edible": true,
+      "grip": "pinch",
+      "profileId": "sushi-nigiri",
+      "audioId": "sushi-nigiri"
+    },
+    {
+      "id": "sushi-nigiri-3",
+      "node": "Sushi_Sushi_Nigiri_3",
+      "position": [
+        0.03,
+        0.817,
+        -0.19
+      ],
+      "size": [
+        0.085,
+        0.042,
+        0.046
+      ],
+      "mass": 0.035,
+      "material": "food",
+      "edible": true,
+      "grip": "pinch",
+      "profileId": "sushi-nigiri",
+      "audioId": "sushi-nigiri"
+    },
+    {
+      "id": "sushi-maki-1",
+      "node": "Sushi_Sushi_Maki_1",
+      "position": [
+        0.11,
+        0.815,
+        -0.19
+      ],
+      "size": [
+        0.054,
+        0.042,
+        0.054
+      ],
+      "mass": 0.035,
+      "material": "food",
+      "edible": true,
+      "grip": "pinch",
+      "profileId": "sushi-nigiri",
+      "audioId": "sushi-nigiri"
+    },
+    {
+      "id": "sushi-maki-2",
+      "node": "Sushi_Sushi_Maki_2",
+      "position": [
+        0.17,
+        0.815,
+        -0.19
+      ],
+      "size": [
+        0.054,
+        0.042,
+        0.054
+      ],
+      "mass": 0.035,
+      "material": "food",
+      "edible": true,
+      "grip": "pinch",
+      "profileId": "sushi-nigiri",
+      "audioId": "sushi-nigiri"
+    },
+    {
+      "id": "plate",
+      "node": "Sushi_Prato_Mesa0_1",
+      "position": [
+        0.31,
+        0.78,
+        -0.43
+      ],
+      "size": [
+        0.2351,
+        0.02,
+        0.2351
+      ],
+      "mass": 0.19,
+      "material": "ceramic",
+      "kind": "plate",
+      "grip": "lateral",
+      "breakSpeed": 3.3,
+      "restock": true
+    },
+    {
+      "id": "side-plate Prato_Mesa0_2",
+      "node": "Sushi_Prato_Mesa0_2",
+      "position": [
+        -2.5,
+        0.78,
+        -3.65
+      ],
+      "size": [
+        0.2351,
+        0.02,
+        0.2351
+      ],
+      "mass": 0.19,
+      "material": "ceramic",
+      "kind": "plate",
+      "grip": "lateral",
+      "breakSpeed": 3.3
+    },
+    {
+      "id": "side-mug Copo_Mesa0_1",
+      "node": "Sushi_Copo_Mesa0_1",
+      "position": [
+        -2.95,
+        0.805,
+        -3.35
+      ],
+      "size": [
+        0.0693,
+        0.07,
+        0.0693
+      ],
+      "mass": 0.09,
+      "material": "glass",
+      "kind": "cup",
+      "grip": "power",
+      "breakSpeed": 2.65,
+      "profileId": "sushi-water-glass",
+      "audioId": "water-glass"
+    },
+    {
+      "id": "side-mug Copo_Mesa0_2",
+      "node": "Sushi_Copo_Mesa0_2",
+      "position": [
+        -2.25,
+        0.805,
+        -3.59
+      ],
+      "size": [
+        0.0693,
+        0.07,
+        0.0693
+      ],
+      "mass": 0.09,
+      "material": "glass",
+      "kind": "cup",
+      "grip": "power",
+      "breakSpeed": 2.65,
+      "profileId": "sushi-water-glass",
+      "audioId": "water-glass"
+    },
+    {
+      "id": "side-plate Prato_Mesa1_1",
+      "node": "Sushi_Prato_Mesa1_1",
+      "position": [
+        2.5,
+        0.78,
+        -3.29
+      ],
+      "size": [
+        0.2351,
+        0.02,
+        0.2351
+      ],
+      "mass": 0.19,
+      "material": "ceramic",
+      "kind": "plate",
+      "grip": "lateral",
+      "breakSpeed": 3.3
+    },
+    {
+      "id": "side-plate Prato_Mesa1_2",
+      "node": "Sushi_Prato_Mesa1_2",
+      "position": [
+        2.7,
+        0.78,
+        -3.65
+      ],
+      "size": [
+        0.2351,
+        0.02,
+        0.2351
+      ],
+      "mass": 0.19,
+      "material": "ceramic",
+      "kind": "plate",
+      "grip": "lateral",
+      "breakSpeed": 3.3
+    },
+    {
+      "id": "side-mug Copo_Mesa1_1",
+      "node": "Sushi_Copo_Mesa1_1",
+      "position": [
+        2.25,
+        0.805,
+        -3.35
+      ],
+      "size": [
+        0.0693,
+        0.07,
+        0.0693
+      ],
+      "mass": 0.09,
+      "material": "glass",
+      "kind": "cup",
+      "grip": "power",
+      "breakSpeed": 2.65,
+      "profileId": "sushi-water-glass",
+      "audioId": "water-glass"
+    },
+    {
+      "id": "side-mug Copo_Mesa1_2",
+      "node": "Sushi_Copo_Mesa1_2",
+      "position": [
+        2.95,
+        0.805,
+        -3.59
+      ],
+      "size": [
+        0.0693,
+        0.07,
+        0.0693
+      ],
+      "mass": 0.09,
+      "material": "glass",
+      "kind": "cup",
+      "grip": "power",
+      "breakSpeed": 2.65,
+      "profileId": "sushi-water-glass",
+      "audioId": "water-glass"
+    },
+    {
+      "id": "side-plate Prato_Mesa2_1",
+      "node": "Sushi_Prato_Mesa2_1",
+      "position": [
+        -2.7,
+        0.78,
+        -5.69
+      ],
+      "size": [
+        0.2351,
+        0.02,
+        0.2351
+      ],
+      "mass": 0.19,
+      "material": "ceramic",
+      "kind": "plate",
+      "grip": "lateral",
+      "breakSpeed": 3.3
+    },
+    {
+      "id": "side-plate Prato_Mesa2_2",
+      "node": "Sushi_Prato_Mesa2_2",
+      "position": [
+        -2.5,
+        0.78,
+        -6.05
+      ],
+      "size": [
+        0.2351,
+        0.02,
+        0.2351
+      ],
+      "mass": 0.19,
+      "material": "ceramic",
+      "kind": "plate",
+      "grip": "lateral",
+      "breakSpeed": 3.3
+    },
+    {
+      "id": "side-mug Copo_Mesa2_1",
+      "node": "Sushi_Copo_Mesa2_1",
+      "position": [
+        -2.95,
+        0.805,
+        -5.75
+      ],
+      "size": [
+        0.0693,
+        0.07,
+        0.0693
+      ],
+      "mass": 0.09,
+      "material": "glass",
+      "kind": "cup",
+      "grip": "power",
+      "breakSpeed": 2.65,
+      "profileId": "sushi-water-glass",
+      "audioId": "water-glass"
+    },
+    {
+      "id": "side-mug Copo_Mesa2_2",
+      "node": "Sushi_Copo_Mesa2_2",
+      "position": [
+        -2.25,
+        0.805,
+        -5.99
+      ],
+      "size": [
+        0.0693,
+        0.07,
+        0.0693
+      ],
+      "mass": 0.09,
+      "material": "glass",
+      "kind": "cup",
+      "grip": "power",
+      "breakSpeed": 2.65,
+      "profileId": "sushi-water-glass",
+      "audioId": "water-glass"
+    },
+    {
+      "id": "side-plate Prato_Mesa3_1",
+      "node": "Sushi_Prato_Mesa3_1",
+      "position": [
+        2.5,
+        0.78,
+        -5.69
+      ],
+      "size": [
+        0.2351,
+        0.02,
+        0.2351
+      ],
+      "mass": 0.19,
+      "material": "ceramic",
+      "kind": "plate",
+      "grip": "lateral",
+      "breakSpeed": 3.3
+    },
+    {
+      "id": "side-plate Prato_Mesa3_2",
+      "node": "Sushi_Prato_Mesa3_2",
+      "position": [
+        2.7,
+        0.78,
+        -6.05
+      ],
+      "size": [
+        0.2351,
+        0.02,
+        0.2351
+      ],
+      "mass": 0.19,
+      "material": "ceramic",
+      "kind": "plate",
+      "grip": "lateral",
+      "breakSpeed": 3.3
+    },
+    {
+      "id": "side-mug Copo_Mesa3_1",
+      "node": "Sushi_Copo_Mesa3_1",
+      "position": [
+        2.25,
+        0.805,
+        -5.75
+      ],
+      "size": [
+        0.0693,
+        0.07,
+        0.0693
+      ],
+      "mass": 0.09,
+      "material": "glass",
+      "kind": "cup",
+      "grip": "power",
+      "breakSpeed": 2.65,
+      "profileId": "sushi-water-glass",
+      "audioId": "water-glass"
+    },
+    {
+      "id": "side-mug Copo_Mesa3_2",
+      "node": "Sushi_Copo_Mesa3_2",
+      "position": [
+        2.95,
+        0.805,
+        -5.99
+      ],
+      "size": [
+        0.0693,
+        0.07,
+        0.0693
+      ],
+      "mass": 0.09,
+      "material": "glass",
+      "kind": "cup",
+      "grip": "power",
+      "breakSpeed": 2.65,
+      "profileId": "sushi-water-glass",
+      "audioId": "water-glass"
+    },
+    {
+      "id": "bar-bottle",
+      "node": "Sushi_Garrafa_D0_0",
+      "position": [
+        1.25,
+        1.49,
+        -9.72
+      ],
+      "size": [
+        0.09,
+        0.34,
+        0.09
+      ],
+      "mass": 0.27,
+      "material": "glass",
+      "grip": "power",
+      "breakSpeed": 2.7,
+      "profileId": "sushi-sake-bottle"
+    }
+  ],
+  "menu": [
+    0.01,
+    0.781,
+    0.02
+  ],
+  "menuYaw": 1.5707963267948966,
+  "entrance": [
+    2.7,
+    0,
+    2.055
+  ],
+  "restroom": [
+    -5.0,
+    0,
+    -7.04
+  ],
+  "staff": [
+    -1.55,
+    0,
+    -9.12
+  ],
+  "lights": [
+    {
+      "position": [
+        0,
+        2.1,
+        -0.27
+      ],
+      "color": 16758150,
+      "intensity": 5,
+      "distance": 4.0
+    },
+    {
+      "position": [
+        0,
+        2.15,
+        -7.7
+      ],
+      "color": 16756629,
+      "intensity": 8,
+      "distance": 5
+    }
+  ],
+  "anchors": {
+    "sushi-speaker": [
+      0,
+      2.4,
+      -8.3
+    ],
+    "sushi-counter": [
+      0,
+      1.2,
+      -8.33
+    ],
+    "sushi-kitchen": [
+      0,
+      1.5,
+      -9.65
+    ],
+    "sushi-entry": [
+      3.17,
+      1.8,
+      2.05
+    ]
+  }
+}

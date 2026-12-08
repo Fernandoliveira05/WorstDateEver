@@ -1,4 +1,5 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const base = `${import.meta.env?.BASE_URL ?? '/'}assets/park/`;
@@ -7,9 +8,11 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 let sceneryPromise;
 let propsPromise;
+let dogPromise;
 
-export const PARK_SCENERY_URL = base + 'park-scenery.glb';
-export const PARK_PROPS_URL = base + 'park-props.glb';
+// ?v busts the headset cache after `npm run assets:optimize:venues`.
+export const PARK_SCENERY_URL = base + 'park-scenery.glb?v=2';
+export const PARK_PROPS_URL = base + 'park-props.glb?v=2';
 
 /**
  * Palette sampled from the authored dusk world in parque.blend. Kept local to
@@ -40,6 +43,50 @@ export function loadParkProps() {
     throw error;
   });
   return propsPromise;
+}
+
+/** One quadruped skinned draw, independent of the humanoid NPC solver. */
+export async function loadParkDog(THREE) {
+  dogPromise ??= loader.loadAsync(base + 'dalmatian.glb?v=2').catch(error => {
+    dogPromise = null;
+    throw error;
+  });
+  const { scene, animations } = await dogPromise;
+  const actor = cloneSkeleton(scene);
+  actor.name = 'Park Dalmatian';
+  actor.scale.setScalar(.74);
+  const mixer = new THREE.AnimationMixer(actor);
+  const clips = Object.fromEntries(animations.map(clip => [clip.name, mixer.clipAction(clip)]));
+  let active = clips.Idle.play();
+  let age = 0;
+  return {
+    actor,
+    update(dt) {
+      age = (age + dt) % 22;
+      // Approach the blanket, wait alongside it, then return to the path.
+      const progress = Math.min(age / 4.5, 1, (22 - age) / 4.5);
+      actor.position.set(THREE.MathUtils.lerp(-4.65, -1.55, progress), .012,
+        THREE.MathUtils.lerp(-2.54, -1.52, progress));
+      const walking = age < 4.5 || age >= 17.5;
+      const stopYaw = -.62;
+      const pathYaw = Math.atan2(3.10, 1.02);
+      const targetYaw = age < 4.5 ? pathYaw : walking ? pathYaw - Math.PI : stopYaw;
+      actor.rotation.y += Math.atan2(Math.sin(targetYaw - actor.rotation.y),
+        Math.cos(targetYaw - actor.rotation.y)) * Math.min(1, dt * 8);
+      const next = walking ? clips.Walk : age < 7 ? clips.Wag : age < 14 ? clips.Sit : clips.Idle;
+      if (next !== active) {
+        active.fadeOut(.24);
+        next.reset().fadeIn(.24).play();
+        active = next;
+      }
+      mixer.update(dt);
+    },
+    dispose() {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(actor);
+      actor.traverse(node => node.skeleton?.dispose());
+    }
+  };
 }
 
 export function parkPropNode(gltf, name) {
