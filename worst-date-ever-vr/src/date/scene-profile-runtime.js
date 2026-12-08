@@ -185,6 +185,16 @@ export function createSceneLiquids(THREE, root, props, events, options) {
   }
   if (!map.size) return { vessels: map, tick() {}, dispose() {} };
   const runtime = createLiquidRuntime(THREE, root, map, events, options);
+  // Mirror the bedroom physics props, where the live fill state lives on the
+  // prop itself (`prop.liquid.fillL`), so venue code and QA can read/refill a
+  // vessel without reaching into the runtime closure.
+  for (const prop of props) {
+    const entry = map.get(prop.id);
+    if (entry) prop.liquid = entry.liquid;
+  }
+  // The venue prop array is private to the scene builder; hang the vessel map
+  // off the table group so debug/QA tools can find a live fill state by name.
+  root.userData.liquidVessels = map;
   return { vessels: map, tick: (dt, mouth) => runtime.tick(dt, mouth), dispose() {} };
 }
 

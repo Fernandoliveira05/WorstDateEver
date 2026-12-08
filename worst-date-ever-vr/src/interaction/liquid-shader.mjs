@@ -7,7 +7,9 @@ export function createLiquidSurface(THREE, profile) {
   const normal = { value: new THREE.Vector3(0, 1, 0) };
   const offset = { value: 0 };
   const foam = { value: .0035 };
-  const top = { value: color.clone().lerp(new THREE.Color(0xffffff), .62) };
+  // The cross-section is the liquid, not foam: keep most of its colour and let
+  // the narrow meniscus band add the bright rim.
+  const top = { value: color.clone().lerp(new THREE.Color(0xffffff), .15) };
   // The liquid writes depth: the transparent shell is drawn after it, so the
   // front wall blends over the liquid and the back wall is occluded instead of
   // sorting through the fill.
@@ -34,9 +36,10 @@ export function createLiquidSurface(THREE, profile) {
   group.position.fromArray(profile.center);
   // Most vessels are upright; a few are authored leaning (see the audit tool).
   if (profile.rotation?.length === 4) group.quaternion.fromArray(profile.rotation);
-  const hull = new THREE.Mesh(new THREE.LatheGeometry([
+  const hullGeometry = new THREE.LatheGeometry([
     new THREE.Vector2(0, rings[0][0]), ...rings.map(([y, r]) => new THREE.Vector2(r, y))
-  ], segments), material);
+  ], segments);
+  const hull = new THREE.Mesh(hullGeometry, material);
   // Draw the liquid before the see-through shell (renderOrder 2 in
   // liquid-runtime), at every camera angle.
   hull.renderOrder = 1;
@@ -56,6 +59,30 @@ export function createLiquidSurface(THREE, profile) {
   cap.renderOrder = 1;
   cap.frustumCulled = false;
   group.add(cap);
+
+  // Some authored bottles only model the neck and shoulder as glass and bake
+  // the body into the liquid; at a partial fill the air then has no wall.  The
+  // same interior lathe draws the empty part as a clear inner wall.
+  if (profile.innerGlass) {
+    const air = new THREE.Mesh(hullGeometry, new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: .06, metalness: 0, transparent: true, opacity: .16,
+      side: THREE.DoubleSide, depthWrite: false
+    }));
+    air.material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, { liquidCenter: center, liquidNormal: normal, liquidOffset: offset });
+      shader.vertexShader = 'varying vec3 liquidWorld;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n liquidWorld = (modelMatrix * vec4(position, 1.0)).xyz;');
+      shader.fragmentShader = `varying vec3 liquidWorld;
+        uniform vec3 liquidCenter, liquidNormal;
+        uniform float liquidOffset;
+        ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float edge = dot(liquidWorld - liquidCenter, liquidNormal) - liquidOffset;
+        if (edge < -0.00006) discard;`);
+    };
+    air.renderOrder = 2;
+    air.frustumCulled = false;
+    group.add(air);
+  }
 
   const slices = rings.map(([y, r]) => Array.from({ length: segments }, (_, i) => {
     const angle = i / segments * 2 * Math.PI;

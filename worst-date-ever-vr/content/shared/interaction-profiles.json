@@ -5910,7 +5910,8 @@
         "center": [0, 0, 0],
         "color": "#c9861f",
         "flowLps": 0.2,
-        "shellOpacity": 0.5,
+        "shellOpacity": 0.34,
+        "shellColor": "#eaf1e6",
         "shellMaterials": [
           "DarkGreen"
         ]
@@ -6393,7 +6394,8 @@
         "rotation": [-0.035072, 0, 0.094389, 0.994917],
         "color": "#c07a1c",
         "flowLps": 0.2,
-        "shellOpacity": 0.55,
+        "shellOpacity": 0.34,
+        "shellColor": "#f7e6c6",
         "shellMaterials": [
           "Boteco_Amber"
         ]
@@ -6486,7 +6488,8 @@
         "center": [0, 0, 0],
         "color": "#e8e2b0",
         "flowLps": 0.2,
-        "shellOpacity": 0.55
+        "shellOpacity": 0.34,
+        "shellColor": "#f4f0e4"
       }
     },
     "beer-mug": {
@@ -7940,10 +7943,12 @@
         "center": [0, 0, 0],
         "color": "#6f1c2c",
         "flowLps": 0.18,
-        "shellOpacity": 0.55,
+        "shellOpacity": 0.34,
+        "shellColor": "#edf2ea",
         "shellMaterials": [
           "Cantina prop tinted glass"
-        ]
+        ],
+        "innerGlass": true
       }
     },
     "cantina-neighbour-wine-glass-1": {
@@ -8326,10 +8331,12 @@
         "center": [0, 0, 0],
         "color": "#6f1c2c",
         "flowLps": 0.18,
-        "shellOpacity": 0.55,
+        "shellOpacity": 0.34,
+        "shellColor": "#edf2ea",
         "shellMaterials": [
           "Cantina prop tinted glass"
-        ]
+        ],
+        "innerGlass": true
       }
     },
     "cantina-wine-glass": {
@@ -8555,7 +8562,8 @@
         "shellOpacity": 0.3,
         "shellMaterials": [
           "Cantina prop glass"
-        ]
+        ],
+        "innerGlass": true
       }
     },
     "cantina-vinegar": {
@@ -8645,7 +8653,8 @@
         "shellOpacity": 0.3,
         "shellMaterials": [
           "Cantina prop glass"
-        ]
+        ],
+        "innerGlass": true
       }
     },
     "picnic_basket": {
