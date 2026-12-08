@@ -427,7 +427,7 @@ export function createRagdollRig(THREE, {
     if (prop && (prop.owner || prop.broken || prop.cloth || prop.releasedAt == null ||
         !(world.time <= prop.npcImpactUntil))) return;
     const now = world.time;
-    const speed = contact.getImpactVelocityAlongNormal();
+    const speed = impactSpeed(contact.getImpactVelocityAlongNormal(), other.userData);
     if (speed < .7) return;
     const otherMass = other.mass || 1;
     const reduced = (entry.body.mass * otherMass) / (entry.body.mass + otherMass);
@@ -895,6 +895,17 @@ export function createRagdollRig(THREE, {
       point ?? pelvis.body.position, source, 1, null);
   };
   return state;
+}
+
+/**
+ * Closing speed used to classify a contact. A tracked-hand proxy can never
+ * strike harder than the real hand moves: the solver's relative velocity also
+ * contains the proxy's own catch-up after being pushed out of a limb and the
+ * limb's muscle spring-back, neither of which the player caused.
+ */
+export function impactSpeed(normalSpeed, userData = null) {
+  const tracked = userData?.hand ? userData.trackedSpeed : undefined;
+  return Number.isFinite(tracked) ? Math.min(normalSpeed, tracked) : normalSpeed;
 }
 
 function boneDepth(bone) {
