@@ -1,5 +1,11 @@
 # Liquid tint: liquid colour must live inside the glass
 
+> **Superseded.** The shell-tint and inner-glass parts of this change were
+> reverted in `c334124`: they made the authored Cantina bottle look worse and
+> did not fix the real problem. The floating drink came from a base-vs-centre
+> origin mismatch; see [../wine-fit/README.md](../wine-fit/README.md). The
+> 15%-white surface cap introduced here was kept in the replacement fix.
+
 Branch: `fix/liquid-tint`
 
 ## What was wrong

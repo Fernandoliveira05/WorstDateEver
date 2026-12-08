@@ -7,7 +7,10 @@ export function createLiquidSurface(THREE, profile) {
   const normal = { value: new THREE.Vector3(0, 1, 0) };
   const offset = { value: 0 };
   const foam = { value: .0035 };
-  const top = { value: color.clone().lerp(new THREE.Color(0xffffff), .62) };
+  // The cross-section is the drink, not foam: keep almost all of its colour
+  // and let the narrow meniscus band add the bright rim.  Mixing it 62% to
+  // white turned every red wine and olive oil surface into a pale disk.
+  const top = { value: color.clone().lerp(new THREE.Color(0xffffff), .15) };
   // The liquid writes depth: the transparent shell is drawn after it, so the
   // front wall blends over the liquid and the back wall is occluded instead of
   // sorting through the fill.
