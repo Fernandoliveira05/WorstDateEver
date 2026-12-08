@@ -3325,16 +3325,12 @@
     },
     "bar": {
       "layer": "diegetic",
-      "source": "jukebox encostado na parede",
+      "source": "rádio no balcão do boteco",
       "song": "bar",
       "spatial": "emitter",
-      "anchor": "jukebox",
-      "position": [
-        4.55,
-        1.0,
-        -4.75
-      ],
-      "notes": "A jukebox é um objeto do cenário; a música vem dela."
+      "anchor": "boteco-counter",
+      "position": [-3.4, 1.9, -7.3],
+      "notes": "Não existe jukebox no cenário: a música vinha de [4.55, 1, -4.75], a calçada vazia do outro lado da rua. Agora sai do balcão dentro do boteco (âncora boteco-counter) e chega à mesa pela porta. Falta um modelo visível de rádio/jukebox."
     },
     "picnic": {
       "layer": "nondiegetic",
@@ -3357,8 +3353,7 @@
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "entrance",
-      "notes": "O date entra no salão: sino/chime já existente.",
-      "sample": "ui.click"
+      "notes": "O date entra no salão: sino/chime procedural (780→520 Hz). Sem banco gravado: ui.click soava como clique de menu, não como sino."
     },
     "step": {
       "layer": "diegetic",
@@ -3398,8 +3393,7 @@
       "layer": "diegetic",
       "source": "synth:eat",
       "volume": 1.0,
-      "notes": "Mastigação procedural existente.",
-      "sample": "liquid.sip"
+      "notes": "Mastigação procedural (crocância + mastigadas, food-eating.js). Sem banco gravado: liquid.sip tocava um gole de bebida ao comer."
     },
     "menu_page": {
       "layer": "diegetic",
@@ -3531,11 +3525,9 @@
     },
     "interaction_bite": {
       "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "interaction_bite",
-      "notes": "Mordida/garfada durante o minigame.",
-      "sample": "liquid.sip"
+      "source": "synth:eat",
+      "volume": 0.8,
+      "notes": "Mordida/garfada durante o minigame: a mesma mastigação procedural de `eat`, um pouco mais baixa. Antes tocava liquid.sip (gole)."
     },
     "qte_start": {
       "layer": "nondiegetic",
@@ -3633,15 +3625,15 @@
     "basket_open": {
       "layer": "diegetic",
       "source": "file:assets/audio/sfx/mechanism/drawer-open-01.ogg",
-      "volume": 0,
-      "notes": "Tampa do cesto de piquenique abrindo: vime e tecido.",
+      "volume": 0.45,
+      "notes": "Tampa do cesto de piquenique abrindo. Era volume 0 (mudo). Provisório: gaveta de madeira; falta uma gravação de vime.",
       "sample": "mechanism.drawer-open"
     },
     "basket_close": {
       "layer": "diegetic",
       "source": "file:assets/audio/sfx/mechanism/drawer-close-01.ogg",
-      "volume": 0,
-      "notes": "Tampa do cesto de piquenique fechando: encaixe de vime.",
+      "volume": 0.45,
+      "notes": "Tampa do cesto de piquenique fechando. Era volume 0 (mudo). Provisório: gaveta de madeira; falta uma gravação de vime.",
       "sample": "mechanism.drawer-close"
     },
     "door_latch": {
@@ -3676,8 +3668,7 @@
       "layer": "nondiegetic",
       "source": "synth:bedroom-teleport",
       "volume": 1.0,
-      "notes": "Stinger de teleporte: tom procedural existente.",
-      "sample": "horror.stinger"
+      "notes": "Teleporte do quarto: tom procedural curto (sound.teleport). Sem banco gravado: horror.stinger tocava um susto a cada passo de locomoção."
     },
     "keyboard_break": {
       "layer": "diegetic",
@@ -3732,8 +3723,7 @@
       "layer": "nondiegetic",
       "source": "synth:bedroom-match",
       "volume": 1.0,
-      "notes": "Deu match: acorde ascendente procedural existente.",
-      "sample": "horror.stinger"
+      "notes": "Deu match: acorde ascendente procedural (sound.play). Sem banco gravado: horror.stinger tocava um susto no momento romântico."
     },
     "mint": {
       "layer": "metadiegetic",
@@ -8152,6 +8142,19 @@
         "stone": 0.03,
         "grass": 0.45,
         "door": 0.12
+      },
+      "venue": {
+        "wallGainDb": -12,
+        "wallLowpassHz": 800,
+        "glassGainDb": -7,
+        "glassLowpassHz": 2600,
+        "minGainDb": -26,
+        "layerGapM": 0.45,
+        "endClearanceM": 0.3,
+        "intervalS": 0.25,
+        "moveM": 0.15,
+        "ignoreMeshes": "Lantern|Foliage|sky|Glow|Tablecloth|Cruet|Curtain|Neon|Lampada|rotulo|Amber",
+        "notes": "Emissores posicionados dos salões (cozinha, rua, relógio...): raio da cabeça até o emissor contra a arquitetura do salão. Cada parede/vidro cruzado é uma camada. Mais brando que a parede do quarto (-20 dB/500 Hz) porque salões vazam por portas vaivém, passa-pratos e fachadas abertas. src/date/venue-occlusion.js."
       },
       "notes": "Oclusão/transmissão no estilo Steam Audio: ganho e resposta de frequência separados, ataque 0,1 s e liberação 0,3 s."
     },

@@ -148,7 +148,9 @@ export function prepareCantinaRoom(THREE, source) {
     ['Cozinha_Sala', -2.5, 1.4, -9.4],
     ['Janela_Oeste_2', -5.0, 1.7, -2.02],
     ['Rua_e_Calcada', -8, 1.0, 0],
-    ['Relogio_Parede', 0, 2.55, 6.94],
+    // On the clock face (CantinaRoom_Tex_Relogio_Mostrador, z 6.22), in front of
+    // the wall (z 6.28-6.48). It was at z 6.94: the tick came from outside.
+    ['Relogio_Parede', 0, 2.55, 6.18],
     ['Radio_Cantina', .8, 1.45, -6.6]
   ];
   for (const [name, x, y, z] of anchors) {

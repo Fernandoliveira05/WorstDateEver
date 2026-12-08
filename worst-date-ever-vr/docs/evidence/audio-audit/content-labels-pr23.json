@@ -1,0 +1,390 @@
+{
+ "cls-main/bistro-clock-01.ogg": {
+  "events": [
+   {
+    "label": "Tick-tock",
+    "max": 0.652,
+    "seconds": 20.0
+   },
+   {
+    "label": "Tick",
+    "max": 0.584,
+    "seconds": 20.0
+   },
+   {
+    "label": "Clock",
+    "max": 0.204,
+    "seconds": 20.0
+   },
+   {
+    "label": "Inside, small room",
+    "max": 0.094,
+    "seconds": 19.0
+   },
+   {
+    "label": "Camera",
+    "max": 0.113,
+    "seconds": 9.0
+   },
+   {
+    "label": "Vehicle",
+    "max": 0.063,
+    "seconds": 2.0
+   },
+   {
+    "label": "Creak",
+    "max": 0.078,
+    "seconds": 1.0
+   },
+   {
+    "label": "Mechanisms",
+    "max": 0.046,
+    "seconds": 2.0
+   }
+  ],
+  "status": "success",
+  "features": {
+   "duration": 20.0,
+   "channels": 1,
+   "sizeBytes": 155140,
+   "rms_dbfs": null,
+   "active_rms_dbfs": null,
+   "peak_amplitude": null,
+   "clipping_ratio": null,
+   "silence_ratio": null,
+   "spectral_centroid_hz": null,
+   "spectral_flatness": null,
+   "onset_rate_per_s": null,
+   "snr_db_estimate": null
+  }
+ },
+ "cls-main/bistro-fan-01.ogg": {
+  "events": [
+   {
+    "label": "Gong",
+    "max": 0.758,
+    "seconds": 20.0
+   },
+   {
+    "label": "Music",
+    "max": 0.235,
+    "seconds": 20.0
+   },
+   {
+    "label": "Vehicle",
+    "max": 0.142,
+    "seconds": 18.5
+   },
+   {
+    "label": "Ambient music",
+    "max": 0.104,
+    "seconds": 13.0
+   },
+   {
+    "label": "Sonar",
+    "max": 0.046,
+    "seconds": 2.0
+   },
+   {
+    "label": "White noise",
+    "max": 0.04,
+    "seconds": 1.0
+   }
+  ],
+  "status": "success",
+  "features": {
+   "duration": 20.0,
+   "channels": 1,
+   "sizeBytes": 93622,
+   "rms_dbfs": null,
+   "active_rms_dbfs": null,
+   "peak_amplitude": null,
+   "clipping_ratio": null,
+   "silence_ratio": null,
+   "spectral_centroid_hz": null,
+   "spectral_flatness": null,
+   "onset_rate_per_s": null,
+   "snr_db_estimate": null
+  }
+ },
+ "cls-main/bistro-kitchen-01.ogg": {
+  "events": [
+   {
+    "label": "Gong",
+    "max": 0.878,
+    "seconds": 17.0
+   },
+   {
+    "label": "Music",
+    "max": 0.448,
+    "seconds": 20.0
+   },
+   {
+    "label": "Vehicle",
+    "max": 0.31,
+    "seconds": 16.5
+   },
+   {
+    "label": "Timpani",
+    "max": 0.51,
+    "seconds": 1.5
+   },
+   {
+    "label": "Field recording",
+    "max": 0.109,
+    "seconds": 5.5
+   },
+   {
+    "label": "Car",
+    "max": 0.063,
+    "seconds": 6.0
+   },
+   {
+    "label": "Musical instrument",
+    "max": 0.113,
+    "seconds": 1.5
+   },
+   {
+    "label": "Rumble",
+    "max": 0.056,
+    "seconds": 4.0
+   }
+  ],
+  "status": "success",
+  "features": {
+   "duration": 20.0,
+   "channels": 1,
+   "sizeBytes": 122608,
+   "rms_dbfs": null,
+   "active_rms_dbfs": null,
+   "peak_amplitude": null,
+   "clipping_ratio": null,
+   "silence_ratio": null,
+   "spectral_centroid_hz": null,
+   "spectral_flatness": null,
+   "onset_rate_per_s": null,
+   "snr_db_estimate": null
+  }
+ },
+ "cls-main/bistro-kitchen-door-01.ogg": {
+  "events": [
+   {
+    "label": "Animal",
+    "max": 0.9,
+    "seconds": 4.0
+   },
+   {
+    "label": "Domestic animals, pets",
+    "max": 0.792,
+    "seconds": 3.5
+   },
+   {
+    "label": "Music",
+    "max": 0.142,
+    "seconds": 18.5
+   },
+   {
+    "label": "Cat",
+    "max": 0.501,
+    "seconds": 3.5
+   },
+   {
+    "label": "Speech",
+    "max": 0.118,
+    "seconds": 17.5
+   },
+   {
+    "label": "Door",
+    "max": 0.314,
+    "seconds": 3.0
+   },
+   {
+    "label": "Car alarm",
+    "max": 0.223,
+    "seconds": 3.0
+   },
+   {
+    "label": "Theremin",
+    "max": 0.272,
+    "seconds": 2.0
+   }
+  ],
+  "status": "success",
+  "features": {
+   "duration": 20.0,
+   "channels": 1,
+   "sizeBytes": 61970,
+   "rms_dbfs": null,
+   "active_rms_dbfs": null,
+   "peak_amplitude": null,
+   "clipping_ratio": null,
+   "silence_ratio": null,
+   "spectral_centroid_hz": null,
+   "spectral_flatness": null,
+   "onset_rate_per_s": null,
+   "snr_db_estimate": null
+  }
+ },
+ "cls-main/bistro-register-01.ogg": {
+  "events": [
+   {
+    "label": "Music",
+    "max": 0.15,
+    "seconds": 19.0
+   },
+   {
+    "label": "Speech",
+    "max": 0.067,
+    "seconds": 21.5
+   },
+   {
+    "label": "Vehicle",
+    "max": 0.251,
+    "seconds": 5.0
+   },
+   {
+    "label": "Cash register",
+    "max": 0.407,
+    "seconds": 2.5
+   },
+   {
+    "label": "Printer",
+    "max": 0.173,
+    "seconds": 4.5
+   },
+   {
+    "label": "Patter",
+    "max": 0.211,
+    "seconds": 3.5
+   },
+   {
+    "label": "Scissors",
+    "max": 0.257,
+    "seconds": 2.5
+   },
+   {
+    "label": "Mechanisms",
+    "max": 0.42,
+    "seconds": 1.0
+   }
+  ],
+  "status": "success",
+  "features": {
+   "duration": 24.0,
+   "channels": 1,
+   "sizeBytes": 63271,
+   "rms_dbfs": null,
+   "active_rms_dbfs": null,
+   "peak_amplitude": null,
+   "clipping_ratio": null,
+   "silence_ratio": null,
+   "spectral_centroid_hz": null,
+   "spectral_flatness": null,
+   "onset_rate_per_s": null,
+   "snr_db_estimate": null
+  }
+ },
+ "cls-main/diner-murmur-01.ogg": {
+  "events": [
+   {
+    "label": "Speech",
+    "max": 0.794,
+    "seconds": 1.5
+   },
+   {
+    "label": "Female speech, woman speaking",
+    "max": 0.122,
+    "seconds": 1.5
+   },
+   {
+    "label": "Narration, monologue",
+    "max": 0.092,
+    "seconds": 1.5
+   },
+   {
+    "label": "Conversation",
+    "max": 0.085,
+    "seconds": 1.5
+   },
+   {
+    "label": "Music",
+    "max": 0.081,
+    "seconds": 1.5
+   },
+   {
+    "label": "Inside, small room",
+    "max": 0.048,
+    "seconds": 1.5
+   },
+   {
+    "label": "Male speech, man speaking",
+    "max": 0.04,
+    "seconds": 1.0
+   }
+  ],
+  "status": "success",
+  "features": {
+   "duration": 1.5,
+   "channels": 1,
+   "sizeBytes": 12756,
+   "rms_dbfs": null,
+   "active_rms_dbfs": null,
+   "peak_amplitude": null,
+   "clipping_ratio": null,
+   "silence_ratio": null,
+   "spectral_centroid_hz": null,
+   "spectral_flatness": null,
+   "onset_rate_per_s": null,
+   "snr_db_estimate": null
+  }
+ },
+ "cls-main/waiter-murmur-01.ogg": {
+  "events": [
+   {
+    "label": "Speech",
+    "max": 0.856,
+    "seconds": 1.5
+   },
+   {
+    "label": "Speech synthesizer",
+    "max": 0.125,
+    "seconds": 1.5
+   },
+   {
+    "label": "Inside, small room",
+    "max": 0.087,
+    "seconds": 1.5
+   },
+   {
+    "label": "Narration, monologue",
+    "max": 0.077,
+    "seconds": 1.5
+   },
+   {
+    "label": "Male speech, man speaking",
+    "max": 0.058,
+    "seconds": 1.0
+   },
+   {
+    "label": "Music",
+    "max": 0.041,
+    "seconds": 1.0
+   }
+  ],
+  "status": "success",
+  "features": {
+   "duration": 1.5,
+   "channels": 1,
+   "sizeBytes": 14613,
+   "rms_dbfs": null,
+   "active_rms_dbfs": null,
+   "peak_amplitude": null,
+   "clipping_ratio": null,
+   "silence_ratio": null,
+   "spectral_centroid_hz": null,
+   "spectral_flatness": null,
+   "onset_rate_per_s": null,
+   "snr_db_estimate": null
+  }
+ }
+}

@@ -1406,6 +1406,7 @@ export function createAudioDesign({
         : 1;
       gain.gain.value = baseGain * baseVolume * cueScale;
       let voice = null;
+      let occlusion = null;
       if (spatial === 'object' || spatial === 'emitter') {
         if (!position) return false;
         voice = createFollowingEmitter(ctx, {
@@ -1413,8 +1414,16 @@ export function createAudioDesign({
           provider: config.anchor ? () => resolvePosition(entry) : null
         });
         if (voice) {
-          gain.connect(voice.panner);
+          // Walls and glass between the head and the emitter: a transparent
+          // low-pass + gain that `setOcclusion` drives (see venue-occlusion.js).
+          const lowpass = ctx.createBiquadFilter();
+          lowpass.type = 'lowpass';
+          lowpass.frequency.value = 20000;
+          lowpass.Q.value = .5;
+          const through = ctx.createGain();
+          gain.connect(lowpass).connect(through).connect(voice.panner);
           voice.panner.connect(bus);
+          occlusion = { lowpass, gain: through, value: { gain: 1, lowpassHz: 20000 } };
         } else gain.connect(bus);
       } else if (spatial === 'room') {
         gain.connect(roomGainFor(ctx, options.room ?? venueId, bus));
@@ -1467,7 +1476,7 @@ export function createAudioDesign({
 
       const crossfadeSeconds = Math.max(0, Number(sourceCue.crossfadeSeconds ?? sourceCue.crossfade ?? 0));
       const record = {
-        gain, voice, cue: sourceCue, category, stopLoop: null,
+        gain, voice, occlusion, cue: sourceCue, category, stopLoop: null,
         base: baseGain * baseVolume, scale: cueScale, sample: cue.sample ?? null
       };
       sources.push(record);
@@ -1530,6 +1539,36 @@ export function createAudioDesign({
           source: record.cue.source
         }));
       },
+      /**
+       * Positioned emitters with their current world position, for occlusion
+       * queries. `index` is stable for the life of this handle.
+       */
+      occludable() {
+        return sources.map((record, index) => record.occlusion && record.voice ?
+          { index, position: [...record.voice.position], value: { ...record.occlusion.value } } : null).filter(Boolean);
+      },
+      /**
+       * Applies an occlusion result ({ gain 0..1, lowpassHz }) to one emitter.
+       * Attack/release follow physicsAudio.occlusion (0.1 s / 0.3 s): a wall
+       * appearing muffles quickly, clearing it opens up more gently.
+       */
+      setOcclusion(index, { gain = 1, lowpassHz = 20000 } = {}, { attackS = .1, releaseS = .3 } = {}) {
+        const record = sources[index];
+        if (!record?.occlusion) return false;
+        const next = { gain: clamp(finiteValue(gain, 1), 0, 1), lowpassHz: clamp(finiteValue(lowpassHz, 20000), 80, 20000) };
+        const closing = next.gain < record.occlusion.value.gain || next.lowpassHz < record.occlusion.value.lowpassHz;
+        const tau = Math.max(.005, (closing ? attackS : releaseS) / 3);
+        const at = ctx.currentTime;
+        try {
+          record.occlusion.gain.gain.setTargetAtTime(next.gain, at, tau);
+          record.occlusion.lowpass.frequency.setTargetAtTime(next.lowpassHz, at, tau);
+        } catch {
+          record.occlusion.gain.gain.value = next.gain;
+          record.occlusion.lowpass.frequency.value = next.lowpassHz;
+        }
+        record.occlusion.value = next;
+        return true;
+      },
       /** Fades every cue whose original `sample` matches the selector. */
       setGroupScale(selector, value, seconds = 1.2) {
         const next = clamp(finiteValue(value, 0), 0, 1);
@@ -1552,6 +1591,7 @@ export function createAudioDesign({
           try { record.source?.stop(); } catch { /* not started */ }
           try { record.source?.disconnect(); } catch { /* noop */ }
           try { record.gain.disconnect(); } catch { /* noop */ }
+          try { record.occlusion?.lowpass.disconnect(); record.occlusion?.gain.disconnect(); } catch { /* noop */ }
           if (record.voice) record.voice.release();
         }
         sources.length = 0;
