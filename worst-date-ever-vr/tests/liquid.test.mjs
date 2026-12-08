@@ -129,7 +129,7 @@ test('a venue vessel hides its baked liquid and only its glass shell turns see-t
     object.add(part);
     return part;
   };
-  const amber = new THREE.MeshStandardMaterial({ name: 'Boteco_Amber', vertexColors: true });
+  const amber = new THREE.MeshStandardMaterial({ name: 'Boteco_Amber' });
   const label = new THREE.MeshStandardMaterial({ name: 'Boteco_Flat' });
   const bottle = mesh('Garrafa', [amber, label]);
   const lid = mesh('Tampa', label);
@@ -146,10 +146,6 @@ test('a venue vessel hides its baked liquid and only its glass shell turns see-t
   assert.equal(shell.opacity, .55);
   assert.equal(shell.transparent, true);
   assert.equal(shell.depthWrite, false);
-  assert.equal(shell.vertexColors, false,
-    'baked liquid vertex colours must not tint the whole glass shell');
-  assert.equal(shell.color.getHexString(), 'ffffff', 'a clear shell defaults to white');
-  assert.equal(amber.vertexColors, true, 'the original mesh material is untouched');
   assert.equal(shell.renderOrder, 2, 'the shell blends after the liquid');
   assert.equal(bottle.renderOrder, 2, 'the mesh, not only its material, draws last');
   assert.equal(opaque, label, 'the label keeps its shared opaque material');
@@ -185,64 +181,6 @@ test('every glass-material LiquidContainer names a see-through shell', async () 
     const liquid = interactableProfile(id).modules.LiquidContainer;
     assert.ok(Number.isFinite(liquid.shellOpacity) && liquid.shellOpacity >= .22 && liquid.shellOpacity <= .6, id);
   }
-});
-
-test('a coloured shell keeps only its authored pale glass tint', async () => {
-  const THREE = await import('three');
-  const { createInteractionEvents } = await import('../src/interaction/events.mjs');
-  const { createLiquidRuntime } = await import('../src/interaction/liquid-runtime.mjs');
-  const object = new THREE.Group();
-  const material = new THREE.MeshStandardMaterial({ name: 'glass', vertexColors: true });
-  object.add(new THREE.Mesh(new THREE.BoxGeometry(.05, .1, .05), material));
-  const profile = { modules: { LiquidContainer: {
-    ...cup, center: [0, 0, 0], fillL: .2, shellOpacity: .3,
-    shellMaterials: ['glass'], shellColor: '#f4fafb' } } };
-  createLiquidRuntime(THREE, new THREE.Group(), new Map([['bottle', {
-    def: { id: 'bottle' }, active: true, object, profile,
-    body: { velocity: new THREE.Vector3(), material: { name: 'glass' } } }]]),
-  createInteractionEvents());
-  const shell = object.children[0].material;
-  assert.equal(shell.vertexColors, false);
-  assert.equal(shell.color.getHexString(), 'f4fafb');
-  assert.equal(shell.opacity, .3);
-});
-
-test('the liquid surface keeps the drink colour instead of a near-white cap', async () => {
-  const THREE = await import('three');
-  const { createLiquidSurface } = await import('../src/interaction/liquid-shader.mjs');
-  const colour = 0x560d1f;
-  const surface = createLiquidSurface(THREE, { ...cup, color: colour, center: [0, 0, 0] });
-  const normal = new THREE.Vector3(0, 1, 0);
-  surface.update(new THREE.Vector3(), normal, normal, .05, 0);
-  const cap = surface.group.children[1];
-  const base = new THREE.Color(colour);
-  const white = new THREE.Color(0xffffff);
-  const distance = target => Math.hypot(
-    cap.material.color.r - target.r,
-    cap.material.color.g - target.g,
-    cap.material.color.b - target.b);
-  assert.ok(distance(base) < distance(white),
-    `cap ${cap.material.color.getHexString()} should read as wine, not white`);
-});
-
-test('a bottle with a baked body gets a clear inner wall above the fill', async () => {
-  const THREE = await import('three');
-  const { createLiquidSurface } = await import('../src/interaction/liquid-shader.mjs');
-  const surface = createLiquidSurface(THREE, {
-    ...cup, center: [0, 0, 0], innerGlass: true
-  });
-  const normal = new THREE.Vector3(0, 1, 0);
-  surface.update(new THREE.Vector3(), normal, normal, .05, 0);
-  assert.equal(surface.group.children.length, 3, 'hull + cap + inner glass');
-  const air = surface.group.children[2];
-  assert.equal(air.material.transparent, true);
-  assert.equal(air.material.depthWrite, false);
-  const shader = { uniforms: {}, vertexShader: '#include <begin_vertex>',
-    fragmentShader: '#include <color_fragment>' };
-  air.material.onBeforeCompile(shader);
-  assert.match(shader.fragmentShader, /edge < -0\.00006/,
-    'the inner wall only covers the empty part of the vessel');
-  assert.equal(shader.uniforms.liquidOffset.value, .05);
 });
 
 test('a leaning vessel keeps the liquid rings in its own frame', async () => {

@@ -24,12 +24,9 @@ export function createLiquidRuntime(THREE, root, props, events) {
         const copy = material.clone();
         copy.transparent = true;
         copy.opacity = profile.shellOpacity;
-        // Imported vessels bake the glass and the drink into the same vertex
-        // colours.  Keeping them would tint the whole bottle with the liquid
-        // colour, with no clear glass above the fill.  The shell is only the
-        // glass: drop the bake and let it use the authored pale tint (or white).
-        copy.vertexColors = false;
-        copy.color?.set?.(profile.shellColor ?? 0xffffff);
+        // A near-colourless clear shell lets the deeper liquid colour and its
+        // meniscus carry the contrast; tinted shells keep their authored colour.
+        if (profile.shellColor) copy.color?.set?.(profile.shellColor);
         if (Number.isFinite(copy.roughness)) copy.roughness = Math.min(copy.roughness, .12);
         if (Number.isFinite(copy.metalness)) copy.metalness = Math.min(copy.metalness, .05);
         // The opaque liquid (renderOrder 1) writes depth first; the shell
