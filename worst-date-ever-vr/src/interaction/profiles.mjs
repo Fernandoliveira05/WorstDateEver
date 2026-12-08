@@ -368,7 +368,10 @@ function composeLiquid(entry) {
     openingCover: Array.isArray(liquid.openingCover) ? clone(liquid.openingCover) : liquid.openingCover,
     shellOpacity: liquid.shellOpacity,
     shellColor: liquid.shellColor,
-    shellMaterials: Array.isArray(liquid.shellMaterials) ? clone(liquid.shellMaterials) : undefined
+    shellMaterials: Array.isArray(liquid.shellMaterials) ? clone(liquid.shellMaterials) : undefined,
+    // Some authored bottles model only the neck/shoulder as glass and bake the
+    // body into the liquid; draw the empty part of the interior as glass too.
+    innerGlass: Boolean(liquid.innerGlass)
   };
 }
 
