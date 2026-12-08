@@ -2,6 +2,7 @@
 // Unity implements the same transitions using the JSON contracts and test fixtures.
 import { candyById } from '../candies.mjs';
 import { eligibleProfiles } from '../profiles.mjs';
+import { createObjectiveState } from './objectives.mjs';
 
 const VENUES = Object.freeze({caio:'cafe', rafa:'sushi', bia:'bistro', luiza:'bar'});
 const SUPPORTED_SUBSTANCES = new Set(['none', 'weed', 'lsd', 'alcohol']);
@@ -30,7 +31,7 @@ export function createDateSession(handoff, sessionId, eventSeed = 1) {
     ...(handoff.candy ? { candy: handoff.candy } : {}),
     phase: 'waiting', arrivalState: 'not_started', eventSeed,
     turnSequence: 0, activeEventId: null, completedEventIds: [],
-    relationship: { ...INITIAL_RELATIONSHIP }
+    relationship: { ...INITIAL_RELATIONSHIP }, objectives: createObjectiveState(eventSeed)
   };
 }
 
@@ -106,29 +107,33 @@ export function speechRelationshipDelta(assessment, { playerSaid, initiative = f
   const { respect, politeness, empathy, compatibility, hostility, awkwardness, repetition } = assessment;
   // Positive signals cannot cancel out a threat or an insult in the same line.
   if (hostility > 0) {
-    return { interest: -6 - 2 * hostility, awkwardness: 2 + 2 * hostility,
+    return { interest: -8 - hostility, awkwardness: 2 + 3 * hostility,
       patience: -6 - 2 * hostility, safety: -4 - 3 * hostility };
   }
   if (respect < 0 || politeness < 0 || empathy < 0) {
     const severity = Math.max(-respect, -politeness, -empathy);
-    return { interest: -2 - 2 * severity, awkwardness: 2 * severity,
-      patience: -2 - 2 * severity, safety: -2 * Math.max(0, -respect, -empathy) };
+    const harm = severity === 2 ? 8 : 4;
+    return { interest: -harm, awkwardness: severity === 2 ? 6 : 2,
+      patience: -harm, safety: -3 * Math.max(0, -respect, -empathy) };
   }
   if (awkwardness > 0) {
-    return { interest: -awkwardness, awkwardness: 2 * awkwardness, patience: 0, safety: 0 };
+    return { interest: awkwardness === 2 ? -4 : -1, awkwardness: awkwardness === 2 ? 5 : 2,
+      patience: 0, safety: 0 };
   }
 
   // The authored choice already scores the event action. Familiar courtesies
   // and basic civility also need no stat change.
   if (resolvedEvent) return NO_SPEECH_IMPACT;
   const connection = 2 * compatibility + empathy;
-  if (connection < 0) return { ...NO_SPEECH_IMPACT, interest: -Math.ceil(-connection / 2) };
+  if (connection < 0) return { ...NO_SPEECH_IMPACT,
+    interest: connection <= -4 ? -5 : -Math.ceil(-connection / 2) };
   if (connection === 0 || repeated || repetition === 2) return NO_SPEECH_IMPACT;
   const scale = repetition === 1 ? .5 : 1;
-  return { interest: Math.floor(connection * scale),
-    awkwardness: 0 - Math.floor(Math.min(3, connection) * scale),
-    patience: Math.floor(Math.max(respect, politeness) * scale),
-    safety: Math.floor(empathy * scale) };
+  const strong = connection >= 4;
+  return { interest: Math.floor((strong ? 2 * connection - 2 : connection) * scale),
+    awkwardness: 0 - Math.floor((strong ? connection - 1 : Math.min(2, connection)) * scale),
+    patience: Math.floor(Math.max(respect, politeness) * (strong ? 2 : 1) * scale),
+    safety: Math.floor(empathy * (strong ? 2 : 1) * scale) };
 }
 
 export const venueForMatch = matchId => VENUES[matchId] ?? null;

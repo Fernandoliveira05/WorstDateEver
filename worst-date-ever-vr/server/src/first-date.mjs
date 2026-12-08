@@ -12,7 +12,8 @@ import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, c
 import { resolveEvent } from '../../src/date/event-core.mjs';
 import { applyApprovedDelta, authoredConversationDelta, createDateSession, normalizePlayerSpeech, repeatsPlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
 import { profiles } from '../../src/profiles.mjs';
-import { actionById, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
+import { actionById, amplifyPhysicalDelta, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
+import { objectiveBriefs, verifyObjectiveEvidence } from '../../src/date/objectives.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
 const { personas } = read('personas');
@@ -172,7 +173,7 @@ function syncContext(owner, actions) {
         // When the browser reconnects, the new voice session has no earlier
         // dialogue deltas. Historical reactions may differ from a fresh replay.
         if (owner.next !== 1 && response !== social.response) return false;
-        snapshot = applyApprovedDelta(snapshot, social.delta);
+        snapshot = applyApprovedDelta(snapshot, amplifyPhysicalDelta(social));
         summary = physicalSummary(actionId, mechanical, response, repeats, owner.session.matchId);
         decisions = [...decisions, { event: summary, playerChoice: actionById(actionId).label }].slice(-8);
         facts = [...new Set([...facts, summary])].slice(-10);
@@ -260,6 +261,7 @@ function bindTurn(client, owner, providers, speech) {
     const world = { ...owner.world, menu: { ...menu,
       items: venueItems.map(({ id, name, aliases }) => ({ id, name, aliases })),
       confirmedOrder: ordered?.name ?? null } };
+    const objectives = initiative ? [] : objectiveBriefs(owner.world?.objectives);
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
     let fields;
     let recovered = false;
@@ -269,7 +271,7 @@ function bindTurn(client, owner, providers, speech) {
         eventDecisions: owner.eventDecisions ?? [],
         memory: owner.memory, relationship: owner.session.relationship, eventSummary: owner.summary ?? '',
         event: activeEvent ? { id: activeEvent.id, choices: activeEvent.choices.map(({ id, label }) => ({ id, label })) } : null,
-        validEventSuggestions, world, signal: providerSignal }, providerSignal);
+        validEventSuggestions, world: { ...world, objectives }, signal: providerSignal }, providerSignal);
     } catch (error) {
       if (signal.aborted) return;
       console.warn('Date dialogue provider failed; using persona recovery line:', error.message);
@@ -310,14 +312,21 @@ function bindTurn(client, owner, providers, speech) {
       catch { eventActionId = null; }
     }
     const normalizedLine = normalizePlayerSpeech(text);
+    const repeated = repeatsPlayerSpeech(normalizedLine, owner.spokenLines);
     const relationshipDelta = speechRelationshipDelta(fields.playerAssessment, {
       playerSaid: text, initiative: initiative || recovered,
-      repeated: repeatsPlayerSpeech(normalizedLine, owner.spokenLines), resolvedEvent: Boolean(resolvedEvent)
+      repeated, resolvedEvent: Boolean(resolvedEvent)
     });
     const intent = orderItemId ? 'order_food' : fields.intent;
+    const replyText = fields.text.trim().slice(0, 500);
+    const objectiveIds = initiative || eventActionId ||
+      ['order_food', 'boundary', 'end_date'].includes(intent) ? [] :
+      verifyObjectiveEvidence(owner.world?.objectives, recovered ? null : fields.objectiveEvidence, {
+        playerText: text, replyText, gesture: fields.gesture, repeated
+      });
     const reply = { sessionId: id, turnId, personaId: persona.id,
-      text: fields.text.trim().slice(0, 500), emotion: fields.emotion, gesture: fields.gesture, intent,
-      relationshipDelta, suggestedEventId, eventActionId, orderItemId };
+      text: replyText, emotion: fields.emotion, gesture: fields.gesture, intent,
+      relationshipDelta, suggestedEventId, eventActionId, orderItemId, objectiveIds };
     if (!replyPacket(reply) || !persona.allowedGestures.includes(reply.gesture)) { fail('reply'); return; }
     owner.session = applyApprovedDelta(resolvedEvent?.session ?? owner.session, relationshipDelta);
     if (normalizedLine && !initiative && !recovered) owner.spokenLines.add(normalizedLine);

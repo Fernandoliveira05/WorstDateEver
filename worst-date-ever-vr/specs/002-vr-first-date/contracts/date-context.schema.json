@@ -179,6 +179,28 @@
               "menu"
             ]
           }
+        },
+        "dateStage": {
+          "enum": ["opening", "middle", "closing"]
+        },
+        "timeRemaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 420
+        },
+        "objectives": {
+          "type": "array",
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "progress", "complete"],
+            "properties": {
+              "id": { "type": "string" },
+              "progress": { "type": "integer", "minimum": 0, "maximum": 2 },
+              "complete": { "type": "boolean" }
+            }
+          }
         }
       }
     }

@@ -23,6 +23,67 @@ function setup(checkpoint, catalog = content('events').events) {
   });
 }
 
+test('objective clock starts at scene entry and counts through arrival', () => {
+  const date = setup();
+  assert.equal(date.view().timeRemaining, 420);
+  date.tick(1);
+  assert.equal(date.view().timeRemaining, 419);
+  date.tick(7);
+  assert.equal(date.view().timeRemaining, 412);
+});
+
+test('the bill and timer require the same objectives even at maximum interest', () => {
+  const initial = setup(undefined, []);
+  initial.tick(130);
+  const checkpoint = initial.snapshot();
+  checkpoint.personalTurns = 4;
+  checkpoint.session.relationship.interest = 100;
+  for (const count of [0, 2, 3]) {
+    const saved = { ...checkpoint, session: { ...checkpoint.session, objectives: checkpoint.session.objectives
+      .map((item, index) => ({ ...item, progress: index < count ? 2 : 0 })) } };
+    const byBill = setup(saved, []);
+    const byTimer = setup(saved, []);
+    assert.equal(byBill.choose('finish'), true);
+    byTimer.tick(300);
+    assert.equal(byBill.view().result, count === 3 ? 'good' : 'awkward');
+    assert.equal(byTimer.view().result, byBill.view().result);
+  }
+});
+
+test('the timer waits for credit from the last submitted speech turn', () => {
+  const initial = setup(undefined, []);
+  initial.tick(419);
+  const saved = initial.snapshot();
+  saved.session.relationship.interest = 100;
+  saved.session.objectives[0].progress = 2;
+  saved.session.objectives[1].progress = 2;
+  const date = setup(saved, []);
+  date.tick(1, false, true);
+  assert.equal(date.view().timeRemaining, 0);
+  assert.equal(date.view().session.phase, 'dialogue');
+  assert.equal(date.choose('honest'), false);
+  const objective = saved.session.objectives[2].id;
+  const reply = { sessionId: 'voice', turnId: 1, text: 'A resposta ao último assunto.', gesture: 'nod',
+    objectiveIds: [objective] };
+  assert.ok(date.remote(0, reply, 'Minha última fala.'));
+  assert.equal(date.view().objectiveProgress, 3);
+  assert.equal(date.remote(1, reply, 'Minha última fala.'), false);
+  date.tick(.01, false);
+  assert.equal(date.view().result, 'good');
+});
+
+test('browser speech recognition records a concrete plan without an AI reply', () => {
+  const initial = setup(undefined, []);
+  initial.tick(7.5);
+  const saved = initial.snapshot();
+  saved.session.objectives = [{ id: 'future', progress: 0, complete: false }];
+  const date = setup(saved, []);
+  assert.ok(date.remote(0, { text: 'Entendi. Me conta um pouco mais sobre isso?', gesture: 'nod' },
+    'E se a gente abrisse um cinema na Lua?'));
+  assert.equal(date.view().objectiveProgress, 1);
+  assert.equal(date.view().objectives.find(item => item.id === 'future').complete, true);
+});
+
 test('event clock pauses for speech and times out into a bounded response', () => {
   const date = setup();
   date.tick(7.5);
@@ -379,13 +440,13 @@ test('neutral, unassessed, or unspoken turns have no stat impact', () => {
 test('bounded scoring preserves saturation and prioritizes harm over rapport, even on repeat', () => {
   const relationship = { interest: 100, awkwardness: 0, patience: 100, safety: 100 };
   const delta = speechRelationshipDelta(compliment, spoken);
-  assert.deepEqual(delta, { interest: 6, awkwardness: -3, patience: 1, safety: 2 });
+  assert.deepEqual(delta, { interest: 10, awkwardness: -5, patience: 2, safety: 4 });
   assert.deepEqual(applyApprovedDelta({ relationship }, delta).relationship, relationship);
   assert.deepEqual(speechRelationshipDelta({ ...compliment, hostility: 2 },
     { ...spoken, repeated: true, resolvedEvent: true, emotion: 'warm' }),
-  { interest: -10, awkwardness: 6, patience: -10, safety: -10 });
+  { interest: -10, awkwardness: 8, patience: -10, safety: -10 });
   assert.deepEqual(speechRelationshipDelta({ ...neutralAssessment, compatibility: -2 }, spoken),
-    { ...noSpeechImpact, interest: -2 });
+    { ...noSpeechImpact, interest: -5 });
 });
 
 test('event opportunities respect context, rarity gates and repetition prevention', () => {

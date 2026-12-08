@@ -100,8 +100,9 @@ export function createDateCoordinator(THREE, io) {
 
   function restart() {
     if (!stage || cut) return;
-    voice.release();
+    if (!released) voice.release();
     released = true;
+    try { localStorage.removeItem(draftKey); } catch { /* Storage is optional. */ }
     cut = { time: 0, swap: () => {
       stage.dispose();
       stage = null;
@@ -132,8 +133,9 @@ export function createDateCoordinator(THREE, io) {
       if (!fade.visible) cut = null;
     }
     if (stage && !cut) {
-      director.tick(dt, !voice.state().busy && !stage.isInteracting());
-      const view = director.view();
+      const voiceState = voice.state();
+      director.tick(dt, !voiceState.busy && !stage.isInteracting(), voiceState.awaitingPlayerReply);
+      const view = director.view({ consumeRelationshipDelta: true });
       stage.tick(dt, view);
       if (view.qteReactionPending) director.markQteReacted();
       else if (view.wantsInitiative && voice.state().ready && !voice.state().busy && !stage.isInteracting()) {

@@ -192,6 +192,14 @@ export function physicalSocialResult(personaId, actionId, mechanical, relationsh
     delta: Object.fromEntries(Object.entries(delta).map(([key, value]) => [key, clamp(value, -10, 10)])) };
 }
 
+export function amplifyPhysicalDelta({ delta, outcome, response }) {
+  const scale = outcome === 'failure' || response === 'enthusiastic' ? 1.85 :
+    outcome === 'partial' ? 1 : 1.4;
+  return Object.fromEntries(Object.entries(delta).map(([key, value]) => [
+    key, Math.sign(value) * Math.min(10, Math.round(Math.abs(value) * scale))
+  ]));
+}
+
 export function physicalSummary(actionId, mechanical, social, repeats, personaId) {
   const action = actionById(actionId);
   const result = { complete: 'concluiu', success: 'executou bem', partial: 'quase perdeu o controle, mas terminou',

@@ -78,10 +78,10 @@ test('four routes can end offline and the contextual event catalog remains reach
 
 test('WebXR preserves the shared scenario routes with the current date balance', () => {
   const expected = {
-    caio: ['awkward', { interest: 63, awkwardness: 12, patience: 67, safety: 68 }],
+    caio: ['awkward', { interest: 75, awkwardness: 3, patience: 73, safety: 71 }],
     rafa: ['disaster', { interest: 22, awkwardness: 54, patience: 33, safety: 53 }],
-    bia: ['awkward', { interest: 57, awkwardness: 18, patience: 64, safety: 68 }],
-    luiza: ['awkward', { interest: 62, awkwardness: 12, patience: 67, safety: 68 }]
+    bia: ['awkward', { interest: 66, awkwardness: 15, patience: 67, safety: 68 }],
+    luiza: ['awkward', { interest: 74, awkwardness: 3, patience: 73, safety: 71 }]
   };
   for (const fixture of content('first-date-fixtures').fixtures) {
     const view = play(personas.find(person => person.id === fixture.matchId), fixture.seed, fixture.choice);
@@ -131,15 +131,22 @@ test('voice transport enforces session and turn order, derives context, and retu
       assert.ok(pcm.length >= 6400);
       assert.equal(sampleRate, 16000);
       transcriptSignal = signal;
-      return contexts.length ? 'Eu prefiro ir com calma.' : 'Gostei de você. Tinha que dizer.';
+      return contexts.length ? 'Eu prefiro ir com calma. E se a gente abrisse um cinema na Lua?' :
+        'Gostei de você. Tinha que dizer.';
     },
-    reply: async ({ persona, venue, initiative, history, memory, relationship, eventSummary, candyContext, text, signal }) => {
+    reply: async ({ persona, venue, initiative, history, memory, relationship, eventSummary, candyContext, text, world, signal }) => {
       assert.equal(persona.id, 'rafa');
       assert.equal(venue.id, 'sushi');
       if (!initiative) assert.notEqual(signal, transcriptSignal);
       contexts.push({ count: history.length, facts: memory.facts.slice(), initiative, interest: relationship.interest, eventSummary, candyContext, text, signal });
-      return { text: initiative ? 'Você ficou quieta. Em que está pensando?' : 'Eu também. E quase pedi hambúrguer.',
+      assert.deepEqual(world.objectives.map(item => item.id), initiative ? [] : ['work', 'self', 'future']);
+      return { text: initiative ? 'Você ficou quieta. Em que está pensando?' :
+        text.startsWith('Gostei') ? 'Eu também. E quase pedi hambúrguer.' : 'Combinado, mas eu passo essa viagem.',
         gesture: 'nod', intent: initiative ? 'ask_question' : 'smalltalk', emotion: 'warm',
+        objectiveEvidence: [
+          { id: 'self', playerQuote: 'Eu prefiro ir com calma', npcQuote: null },
+          { id: 'work', playerQuote: text, npcQuote: 'Sou dentista' }
+        ],
         playerAssessment: { respect: 0, politeness: 0,
           empathy: text.startsWith('Gostei') ? 1 : 0, compatibility: text.startsWith('Gostei') ? 2 : 0,
           hostility: 0, awkwardness: 0, repetition: 0 },
@@ -163,6 +170,8 @@ test('voice transport enforces session and turn order, derives context, and retu
   const [error] = await once(invalid, 'error');
   assert.match(error.message, /403/);
   const actions = [{ eventId: '', choiceId: 'honest' }, { eventId: 'water_spill', choiceId: 'help' }];
+  const world = { event: null, actors: [], held: [], objectives: ['work', 'self', 'future'].map(id =>
+    ({ id, progress: 0, complete: false })) };
   async function run(turnId, frames, context = actions) {
     const ws = socket(ticket.token);
     const packets = [];
@@ -170,7 +179,7 @@ test('voice transport enforces session and turn order, derives context, and retu
     const closed = once(ws, 'close');
     await once(ws, 'open');
     const send = body => ws.send(JSON.stringify({ sessionId: ticket.sessionId, turnId, ...body }));
-    send({ type: 'date.context', actions: context });
+    send({ type: 'date.context', actions: context, world });
     send({ type: 'audio.start', format: { encoding: 'pcm_s16le', sampleRateHz: 16000, channels: 1 } });
     for (const frame of frames) ws.send(frame);
     send({ type: 'audio.end' });
@@ -184,7 +193,7 @@ test('voice transport enforces session and turn order, derives context, and retu
     const closed = once(ws, 'close');
     await once(ws, 'open');
     const send = body => ws.send(JSON.stringify({ sessionId: ticket.sessionId, turnId, ...body }));
-    send({ type: 'date.context', actions: context });
+    send({ type: 'date.context', actions: context, world });
     send({ type: 'npc.initiate' });
     await closed;
     return packets;
@@ -194,14 +203,15 @@ test('voice transport enforces session and turn order, derives context, and retu
     assert.deepEqual(packets.map(packet => packet.type), ['transcript.final', 'npc.reply']);
     assert.equal(packets[0].language, 'pt-BR');
     assert.ok(contract('npc-reply')(packets[1].reply));
-    assert.equal(packets[1].reply.relationshipDelta.interest, turn === 1 ? 5 : 0);
+    assert.equal(packets[1].reply.relationshipDelta.interest, turn === 1 ? 8 : 0);
+    assert.deepEqual(packets[1].reply.objectiveIds, turn === 1 ? [] : ['future', 'self']);
   }
-  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,57],[2,62]]);
+  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,57],[2,65]]);
   assert.match(contexts[1].eventSummary, /segurou o copo/);
   assert.equal(contexts[0].candyContext.name, 'Paçoca');
   assert.equal(contexts[0].candyContext.rememberedMoment, null);
   assert.equal(contexts[0].text, 'Gostei de você. Tinha que dizer.');
-  assert.equal(contexts[1].text, 'Eu prefiro ir com calma.');
+  assert.equal(contexts[1].text, 'Eu prefiro ir com calma. E se a gente abrisse um cinema na Lua?');
   assert.equal(contexts[1].candyContext.rememberedMoment, 'aquele elogio direto');
   assert.equal((await run(2, []))[0].reason, 'sequence');
   assert.equal((await run(3, [Buffer.alloc(6400)]))[0].reason, 'silence');
@@ -209,9 +219,10 @@ test('voice transport enforces session and turn order, derives context, and retu
   assert.equal((await run(4, [], [...actions,
     { eventId: 'physical', choiceId: 'toast:complete:refuse' }]))[0].reason, 'context');
   const proactive = await initiate(4, [...actions,
-    { eventId: 'physical', choiceId: 'toast:complete:accept' }]);
+    { eventId: 'physical', choiceId: 'toast:complete:enthusiastic' }]);
   assert.equal(proactive[0].type, 'npc.reply');
   assert.equal(proactive[0].reply.intent, 'ask_question');
+  assert.deepEqual(proactive[0].reply.objectiveIds, []);
   assert.ok(Object.values(proactive[0].reply.relationshipDelta).every(value => value === 0));
   assert.deepEqual(contexts[1].facts, ['jogadora gosta de sushi']);
   assert.equal(contexts.at(-1).initiative, true);

@@ -2,7 +2,7 @@ import { sampleViewerPose } from './xr-input.js';
 
 const mode = 'immersive-vr';
 const startupTimeoutMs = 25000;
-const framebufferScale = .8;
+const framebufferScale = 1;
 
 export function wireVrEntry(scene, controls, browser = window) {
   const { button, status, createLoadingScreen, trace } = controls;

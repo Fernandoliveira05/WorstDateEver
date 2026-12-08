@@ -173,6 +173,21 @@ test('a failed synthesis answers 502 and is retried next time', async () => {
   assert.equal(retried.status, 200);
 });
 
+test('missing persona voices use their own local voice and cached delivery respects emotion', async () => {
+  const calls = [];
+  const speech = createDateSpeech({ ...content, base: 'http://tts.local', elevenLabs,
+    fetchImpl: async (url, options) => {
+      calls.push({ host: new URL(url).hostname, body: JSON.parse(options.body) });
+      return new Response(synthesis());
+    } });
+  for (const emotion of ['warm', 'annoyed', 'warm'])
+    await speech.say(request({ persona: 'bia', text: 'Tudo bem.', emotion }), response());
+  assert.equal(calls.length, 2);
+  assert.notDeepEqual(calls[0].body.voice_settings, calls[1].body.voice_settings);
+  await speech.say(request({ persona: 'rafa', text: 'Tudo bem.' }), response());
+  assert.deepEqual(calls[2], { host: 'tts.local', body: { persona: 'rafa', text: 'Tudo bem.' } });
+});
+
 test('the configured local synthesizer serves a clip when the primary voice is unavailable', async () => {
   const requests = [];
   const fetchImpl = async url => {

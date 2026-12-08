@@ -10,6 +10,7 @@ import { alignmentDuration, decodeBase64, envelopeLevel, estimateSpeechDuration,
   normalizeAlignment, smoothLevel } from './speech-timeline.js';
 import { categoryBus, clearDuckSource, createFollowingEmitter, layerBus, setDuckSource }
   from '../audio-design.mjs';
+import clips from '../../content/shared/speech-clips.json' with { type: 'json' };
 
 // One AudioContext for every NPC player. A MediaElementAudioSourceNode can
 // only exist once per Audio element, so the analyser graph is built lazily and
@@ -67,13 +68,15 @@ export function createNpcSpeech(persona, {
   audio: audioElement = null,
   contextFactory = null
 } = {}) {
+  persona = typeof persona === 'string' ? persona : persona?.id;
   const audio = audioElement ?? new Audio();
   audio.volume = .84;
-  const base = new URL(import.meta.env?.VITE_DATE_VOICE_URL || '/', location.href);
+  const base = new URL(import.meta.env?.VITE_DATE_VOICE_URL || globalThis.document?.baseURI || '/', location.href);
   if (base.origin !== location.origin) audio.crossOrigin = 'anonymous';
   let source;
   let generation = 0;
   let startupTimer;
+  let awaitingPlayback = false;
   let request;
   let objectUrl;
   let serverVoice = true;
@@ -152,6 +155,7 @@ export function createNpcSpeech(persona, {
 
   function stop() {
     generation++;
+    awaitingPlayback = false;
     clearTimeout(startupTimer);
     request?.abort();
     request = null;
@@ -255,7 +259,7 @@ export function createNpcSpeech(persona, {
     } catch { /* alignment is optional; the line still plays */ }
   }
 
-  async function synthesize(token, text) {
+  async function synthesize(token, text, emotion) {
     if (!serverVoice || !fetchImpl) { browserSpeech(text, rateFor()); return; }
     const controller = new AbortController();
     request = controller;
@@ -263,7 +267,7 @@ export function createNpcSpeech(persona, {
       const response = await fetchImpl(new URL('v1/date/speech/say?format=json', base), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ persona, text }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(18000)])
+        body: JSON.stringify({ persona, text, emotion }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(18000)])
       });
       if (generation !== token) return;
       // No voice configured on the server: stop asking for this date.
@@ -307,14 +311,16 @@ export function createNpcSpeech(persona, {
     if (!view || !view.caption || (!view.speechRef && (view.gesture === 'none' ||
       view.caption === view.beat?.presentation.line))) return;
     const ref = /^\/v1\/date\/speech\/clip\/[a-z0-9-]+$/.test(view.speechRef ?? '') ? view.speechRef : null;
-    if (!ref) {
+    const file = clips[persona]?.[view.caption];
+    if (!ref && !file) {
       const key = 'line:' + persona + ':' + view.caption;
       if (!repeat && source === key) return;
       stop();
       source = key;
-      void synthesize(generation, view.caption);
+      void synthesize(generation, view.caption, view.emotion);
       return;
     }
+    const assetBase = new URL('assets/date/speech/', globalThis.document?.baseURI || location.href);
     const url = file ? new URL(file, assetBase).href : new URL(ref, base).href;
     if (!repeat && source === url) return;
     stop();
@@ -322,29 +328,37 @@ export function createNpcSpeech(persona, {
     line = { text: view.caption, persona, alignment: null, source: 'elevenlabs', startedAt: now(), duration: null };
     audio.src = url;
     const token = generation;
+    awaitingPlayback = true;
     let failed = false;
     const fallback = () => {
       if (generation !== token || failed) return;
       failed = true;
+      awaitingPlayback = false;
       clearTimeout(startupTimer);
       audio.onplaying = null;
+      audio.onerror = null;
       endDucking();
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
-      browserSpeech(view.caption, rateFor());
+      if (file) void synthesize(token, view.caption, view.emotion);
+      else browserSpeech(view.caption, rateFor());
     };
     startupTimer = setTimeout(fallback, 18000);
     audio.onplaying = () => {
+      if (generation !== token || failed) return;
+      awaitingPlayback = false;
       clearTimeout(startupTimer);
       // The clip request populated the cache, so alignment never synthesizes twice.
-      if (generation === token && line && !line.alignment) void loadClipAlignment(url, token);
+      if (!file && line && !line.alignment) void loadClipAlignment(url, token);
       if (generation === token) { ensureAnalyser(); beginDucking(); }
     };
     audio.onended = () => endDucking();
-    audio.onpause = audio.onerror = () => endDucking();
+    audio.onpause = () => endDucking();
+    audio.onerror = fallback;
     void audio.play().then(() => {
-      if (generation !== token) return;
+      if (generation !== token || failed) return;
+      awaitingPlayback = false;
       clearTimeout(startupTimer);
       ensureAnalyser();
     }).catch(fallback);
@@ -380,7 +394,7 @@ export function createNpcSpeech(persona, {
   }
 
   function playing() {
-    return Boolean(source && (request ||
+    return Boolean(source && (awaitingPlayback || request ||
       (line?.source === 'browser' && elapsed() <= line.duration + 2 &&
         (globalThis.speechSynthesis?.speaking ?? false)) ||
       isAudioPlaying()));
