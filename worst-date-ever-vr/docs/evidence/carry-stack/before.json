@@ -1,0 +1,476 @@
+{
+  "scenario": "carry-stack",
+  "seconds": 10.1,
+  "pass": true,
+  "spot": [
+    0.36,
+    0,
+    0.31
+  ],
+  "results": [
+    {
+      "name": "plate-biscuits",
+      "sleepingBeforeGrab": [
+        "wde_106",
+        "plate-biscuit-1",
+        "plate-biscuit-2",
+        "plate-biscuit-3"
+      ],
+      "cargoInPlace": 3,
+      "physicalHand": true,
+      "approachGapCm": 7.53,
+      "attempts": [
+        [
+          "side-2",
+          true,
+          true,
+          null
+        ]
+      ],
+      "zone": "side-2",
+      "grabbed": true,
+      "reach": {
+        "seconds": 1.667,
+        "finalErrorCm": 0.01,
+        "finalAngleDeg": 0.1,
+        "sagCm": -0.01
+      },
+      "lift": {
+        "maxLagCm": 28.15,
+        "settle": {
+          "seconds": null,
+          "finalErrorCm": 3.25,
+          "finalAngleDeg": 0,
+          "sagCm": -3.25
+        }
+      },
+      "follow": {
+        "0.5": {
+          "meanLagCm": 4.09,
+          "maxLagCm": 10.65,
+          "settle": {
+            "seconds": 0,
+            "finalErrorCm": 0,
+            "finalAngleDeg": 0,
+            "sagCm": 0
+          }
+        },
+        "1.5": {
+          "meanLagCm": 39.37,
+          "maxLagCm": 52.98,
+          "settle": {
+            "seconds": null,
+            "finalErrorCm": 48.38,
+            "finalAngleDeg": 0.7,
+            "sagCm": -0.02
+          }
+        }
+      },
+      "glitches": {
+        "nan": false,
+        "maxJumpCm": 2.44,
+        "maxHandGapCm": 10,
+        "releases": [],
+        "stillHeld": true,
+        "cargoMaxDriftCm": 2.5,
+        "cargoMaxSpeed": 1.47,
+        "cargoLost": []
+      }
+    },
+    {
+      "name": "basket-full",
+      "sleepingBeforeGrab": [
+        "laundry-basket",
+        "basket-block-1",
+        "basket-block-2",
+        "basket-block-3",
+        "basket-block-4",
+        "basket-block-5",
+        "basket-block-6"
+      ],
+      "cargoInPlace": 6,
+      "physicalHand": true,
+      "approachGapCm": 0.15,
+      "attempts": [
+        [
+          "rim-z-1",
+          true,
+          true,
+          null
+        ]
+      ],
+      "zone": "rim-z-1",
+      "grabbed": true,
+      "reach": {
+        "seconds": 1.694,
+        "finalErrorCm": 0,
+        "finalAngleDeg": 0,
+        "sagCm": 0
+      },
+      "lift": {
+        "maxLagCm": 10.8,
+        "settle": {
+          "seconds": null,
+          "finalErrorCm": 7.53,
+          "finalAngleDeg": 0,
+          "sagCm": -7.53
+        }
+      },
+      "follow": {
+        "0.5": {
+          "meanLagCm": 3.61,
+          "maxLagCm": 9.93,
+          "settle": {
+            "seconds": 0.111,
+            "finalErrorCm": 0,
+            "finalAngleDeg": 0,
+            "sagCm": 0
+          }
+        },
+        "1.5": {
+          "meanLagCm": 40.24,
+          "maxLagCm": 54.05,
+          "settle": {
+            "seconds": null,
+            "finalErrorCm": 53.88,
+            "finalAngleDeg": 0.4,
+            "sagCm": -0.02
+          }
+        }
+      },
+      "glitches": {
+        "nan": false,
+        "maxJumpCm": 2.59,
+        "maxHandGapCm": 10,
+        "releases": [],
+        "stillHeld": true,
+        "cargoMaxDriftCm": 2.13,
+        "cargoMaxSpeed": 1.55,
+        "cargoLost": []
+      }
+    },
+    {
+      "name": "basket-empty",
+      "sleepingBeforeGrab": [
+        "laundry-basket"
+      ],
+      "cargoInPlace": 0,
+      "physicalHand": true,
+      "approachGapCm": 0.15,
+      "attempts": [
+        [
+          "rim-z-1",
+          true,
+          true,
+          null
+        ]
+      ],
+      "zone": "rim-z-1",
+      "grabbed": true,
+      "reach": {
+        "seconds": 1.708,
+        "finalErrorCm": 0,
+        "finalAngleDeg": 0,
+        "sagCm": 0
+      },
+      "lift": {
+        "maxLagCm": 12.23,
+        "settle": {
+          "seconds": null,
+          "finalErrorCm": 2.76,
+          "finalAngleDeg": 0,
+          "sagCm": -2.76
+        }
+      },
+      "follow": {
+        "0.5": {
+          "meanLagCm": 2.11,
+          "maxLagCm": 6.87,
+          "settle": {
+            "seconds": 0,
+            "finalErrorCm": 0,
+            "finalAngleDeg": 0,
+            "sagCm": 0
+          }
+        },
+        "1.5": {
+          "meanLagCm": 18.71,
+          "maxLagCm": 20.41,
+          "settle": {
+            "seconds": 0.139,
+            "finalErrorCm": 0,
+            "finalAngleDeg": 0,
+            "sagCm": 0
+          }
+        }
+      },
+      "glitches": {
+        "nan": false,
+        "maxJumpCm": 2.83,
+        "maxHandGapCm": 10,
+        "releases": [],
+        "stillHeld": true
+      }
+    },
+    {
+      "name": "book-stack",
+      "sleepingBeforeGrab": [
+        "shelf-book-4",
+        "shelf-book-3"
+      ],
+      "cargoInPlace": 1,
+      "physicalHand": true,
+      "approachGapCm": 3.04,
+      "attempts": [
+        [
+          "side-2",
+          true,
+          true,
+          null
+        ]
+      ],
+      "zone": "side-2",
+      "grabbed": true,
+      "reach": {
+        "seconds": null,
+        "finalErrorCm": 15,
+        "finalAngleDeg": 0,
+        "sagCm": 15
+      },
+      "lift": {
+        "maxLagCm": 55,
+        "settle": {
+          "seconds": null,
+          "finalErrorCm": 55,
+          "finalAngleDeg": 0,
+          "sagCm": 55
+        }
+      },
+      "follow": {
+        "0.5": {
+          "meanLagCm": 67.97,
+          "maxLagCm": 85.57,
+          "settle": {
+            "seconds": null,
+            "finalErrorCm": 88.77,
+            "finalAngleDeg": 0,
+            "sagCm": 55
+          }
+        },
+        "1.5": {
+          "meanLagCm": 61.7,
+          "maxLagCm": 68.81,
+          "settle": {
+            "seconds": null,
+            "finalErrorCm": 55,
+            "finalAngleDeg": 0,
+            "sagCm": 55
+          }
+        }
+      },
+      "glitches": {
+        "nan": false,
+        "maxJumpCm": 0,
+        "maxHandGapCm": 10.03,
+        "releases": [],
+        "stillHeld": true,
+        "cargoMaxDriftCm": 0.33,
+        "cargoMaxSpeed": 0,
+        "cargoLost": []
+      }
+    },
+    {
+      "name": "book-single",
+      "sleepingBeforeGrab": [
+        "shelf-book-4"
+      ],
+      "cargoInPlace": 0,
+      "physicalHand": true,
+      "approachGapCm": 3.22,
+      "attempts": [
+        [
+          "side-2",
+          true,
+          true,
+          null
+        ]
+      ],
+      "zone": "side-2",
+      "grabbed": true,
+      "reach": {
+        "seconds": 0.264,
+        "finalErrorCm": 0,
+        "finalAngleDeg": 0,
+        "sagCm": 0
+      },
+      "lift": {
+        "maxLagCm": 1.38,
+        "settle": {
+          "seconds": 0,
+          "finalErrorCm": 0,
+          "finalAngleDeg": 0,
+          "sagCm": 0
+        }
+      },
+      "follow": {
+        "0.5": {
+          "meanLagCm": 0.53,
+          "maxLagCm": 0.66,
+          "settle": {
+            "seconds": 0,
+            "finalErrorCm": 0,
+            "finalAngleDeg": 0,
+            "sagCm": 0
+          }
+        },
+        "1.5": {
+          "meanLagCm": 1.59,
+          "maxLagCm": 1.97,
+          "settle": {
+            "seconds": 0,
+            "finalErrorCm": 0,
+            "finalAngleDeg": 0,
+            "sagCm": 0
+          }
+        }
+      },
+      "glitches": {
+        "nan": false,
+        "maxJumpCm": 2.8,
+        "maxHandGapCm": 3.1,
+        "releases": [],
+        "stillHeld": true
+      }
+    },
+    {
+      "name": "box-stack",
+      "sleepingBeforeGrab": [
+        "wardrobe-storage-box-1",
+        "wardrobe-storage-box-2"
+      ],
+      "cargoInPlace": 1,
+      "physicalHand": true,
+      "approachGapCm": 0.09,
+      "attempts": [
+        [
+          "side-2",
+          true,
+          true,
+          null
+        ]
+      ],
+      "zone": "side-2",
+      "grabbed": true,
+      "reach": {
+        "seconds": null,
+        "finalErrorCm": 15,
+        "finalAngleDeg": 0,
+        "sagCm": 15
+      },
+      "lift": {
+        "maxLagCm": 55,
+        "settle": {
+          "seconds": null,
+          "finalErrorCm": 55,
+          "finalAngleDeg": 0,
+          "sagCm": 55
+        }
+      },
+      "follow": {
+        "0.5": {
+          "meanLagCm": 67.99,
+          "maxLagCm": 85.65,
+          "settle": {
+            "seconds": null,
+            "finalErrorCm": 88.99,
+            "finalAngleDeg": 0,
+            "sagCm": 55
+          }
+        },
+        "1.5": {
+          "meanLagCm": 61.82,
+          "maxLagCm": 68.97,
+          "settle": {
+            "seconds": null,
+            "finalErrorCm": 55,
+            "finalAngleDeg": 0,
+            "sagCm": 55
+          }
+        }
+      },
+      "glitches": {
+        "nan": false,
+        "maxJumpCm": 0,
+        "maxHandGapCm": 10.02,
+        "releases": [],
+        "stillHeld": true,
+        "cargoMaxDriftCm": 0.07,
+        "cargoMaxSpeed": 0,
+        "cargoLost": []
+      }
+    },
+    {
+      "name": "box-single",
+      "sleepingBeforeGrab": [
+        "wardrobe-storage-box-1"
+      ],
+      "cargoInPlace": 0,
+      "physicalHand": true,
+      "approachGapCm": 0.11,
+      "attempts": [
+        [
+          "side-2",
+          true,
+          true,
+          null
+        ]
+      ],
+      "zone": "side-2",
+      "grabbed": true,
+      "reach": {
+        "seconds": 1.681,
+        "finalErrorCm": 0,
+        "finalAngleDeg": 0,
+        "sagCm": 0
+      },
+      "lift": {
+        "maxLagCm": 11.49,
+        "settle": {
+          "seconds": null,
+          "finalErrorCm": 1.61,
+          "finalAngleDeg": 0,
+          "sagCm": 1.61
+        }
+      },
+      "follow": {
+        "0.5": {
+          "meanLagCm": 1.92,
+          "maxLagCm": 6.41,
+          "settle": {
+            "seconds": 0,
+            "finalErrorCm": 0,
+            "finalAngleDeg": 0,
+            "sagCm": 0
+          }
+        },
+        "1.5": {
+          "meanLagCm": 18.36,
+          "maxLagCm": 20.02,
+          "settle": {
+            "seconds": null,
+            "finalErrorCm": 2.2,
+            "finalAngleDeg": 0,
+            "sagCm": 0
+          }
+        }
+      },
+      "glitches": {
+        "nan": false,
+        "maxJumpCm": 2.83,
+        "maxHandGapCm": 10,
+        "releases": [],
+        "stillHeld": true
+      }
+    }
+  ]
+}

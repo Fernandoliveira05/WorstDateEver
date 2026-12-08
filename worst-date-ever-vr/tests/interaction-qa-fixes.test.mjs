@@ -34,7 +34,7 @@ test('a held support container compensates the mass of its contents', () => {
   let sag = 0;
   for (let i = 0; i < 240; i++) {
     // Hold the plate at its starting height while the biscuits settle onto it.
-    driveBody(plate, vec(0, 1, 0), new CANNON.Quaternion(), { ...drive, mass: carriedMass });
+    driveBody(plate, vec(0, 1, 0), new CANNON.Quaternion(), { ...drive, load: carriedMass - plate.mass });
     world.step(dt);
     if (i > 30) sag = Math.max(sag, Math.abs(plate.position.y - 1));
   }
