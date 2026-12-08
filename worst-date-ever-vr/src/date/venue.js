@@ -3110,7 +3110,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
-  return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
+  return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces,
+    // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.
+    npcs: () => movingActors, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     turnMenuPage, menuHands,
     skillInput: (direction, cut) => physicalScene.input(direction, cut),
     skillSlash: (side, x, y, z) => physicalScene.slash(side, x, y, z),
