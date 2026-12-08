@@ -1,4 +1,16 @@
 /** Development-only ragdoll overlay: colliders, joints, COM, support, contacts. */
+// Draw a body's first shape where the solver has it: body pose composed with
+// the shape's local offset and orientation.
+function placeShape(mesh, body) {
+  const q = body.quaternion;
+  const offset = body.shapeOffsets?.[0];
+  const local = body.shapeOrientations?.[0];
+  const world = offset ? q.vmult(offset) : { x: 0, y: 0, z: 0 };
+  mesh.position.set(body.position.x + world.x, body.position.y + world.y, body.position.z + world.z);
+  const r = local ? q.mult(local) : q;
+  mesh.quaternion.set(r.x, r.y, r.z, r.w);
+}
+
 export function createRagdollDebugger(THREE, parent) {
   const root = new THREE.Group();
   root.name = 'NPC ragdoll debug';
@@ -72,9 +84,7 @@ export function createRagdollDebugger(THREE, parent) {
         lineMaterial(0x6de3ff));
       mesh.material.depthTest = false;
       geometry.dispose();
-      mesh.position.set(entry.body.position.x, entry.body.position.y, entry.body.position.z);
-      mesh.quaternion.set(entry.body.quaternion.x, entry.body.quaternion.y,
-        entry.body.quaternion.z, entry.body.quaternion.w);
+      placeShape(mesh, entry.body);
       root.add(mesh);
       view.bodies.push({ entry, mesh, colour: new THREE.Color() });
     }
@@ -164,9 +174,7 @@ export function createRagdollDebugger(THREE, parent) {
     if (!view) return;
     for (const item of view.bodies) {
       const { entry, mesh } = item;
-      mesh.position.set(entry.body.position.x, entry.body.position.y, entry.body.position.z);
-      mesh.quaternion.set(entry.body.quaternion.x, entry.body.quaternion.y,
-        entry.body.quaternion.z, entry.body.quaternion.w);
+      placeShape(mesh, entry.body);
       const speed = entry.body.velocity.length();
       const muscle = entry.muscleStrength ?? 0;
       item.colour.setHSL(speed > .9 ? .01 : speed > .2 ? .12 : .48,

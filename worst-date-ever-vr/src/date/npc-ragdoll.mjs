@@ -187,6 +187,15 @@ export function createRagdollRig(THREE, {
   const ragdollMaterial = world.userData.npcRagdollMaterial;
   const actor = character.actor;
   const bones = character.bones;
+  // Every body starts in the actor's frame and the collision shape carries the
+  // bone's orientation as a local offset. cannon-es builds a cone-twist joint's
+  // twist reference from `axis.tangents()` in each body's local frame; with
+  // per-bone body frames (GLB bones are rolled arbitrarily) those references
+  // disagreed in the bind pose and the first solver step spun the limbs at up
+  // to 100 rad/s whenever a rig was created. A shared bind frame makes the
+  // bind pose exactly twist-free. The muscles, the hinge limits and the
+  // skeleton sync all work through bone<->body offsets and are unaffected.
+  const bindFrame = toCannonQuat(actor.getWorldQuaternion(new THREE.Quaternion()));
   const state = {
     id: 'ragdoll-' + rigIndex,
     name: profile.name ?? actor.name ?? 'NPC',
@@ -238,7 +247,7 @@ export function createRagdollRig(THREE, {
     const body = new CANNON.Body({
       mass: spec.mass,
       position: vec3(centre.x, centre.y, centre.z),
-      quaternion: boneQuat.clone(),
+      quaternion: bindFrame.clone(),
       linearDamping: .045,
       angularDamping: .16,
       allowSleep: true
@@ -253,8 +262,11 @@ export function createRagdollRig(THREE, {
     body.collisionFilterGroup = 2;
     body.collisionFilterMask = -1;
     body.userData = { ragdollId: state.id, ragdollKey: spec.key, ragdollRig: state, npc: true };
+    // The bone's orientation inside the shared body frame.
+    const shapeQuat = bindFrame.conjugate().mult(boneQuat);
     if (spec.kind === 'box') {
-      body.addShape(new CANNON.Box(vec3(spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2)));
+      body.addShape(new CANNON.Box(vec3(spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2)),
+        vec3(0, 0, 0), shapeQuat);
     } else if (spec.kind === 'foot') {
       const actorQuat = toCannonQuat(actor.getWorldQuaternion(new THREE.Quaternion()));
       const shapeQuat = body.quaternion.conjugate().mult(actorQuat);
@@ -266,7 +278,7 @@ export function createRagdollRig(THREE, {
       const shapeOffset = spec.key.startsWith('upperArm') ? .045 :
         spec.key.startsWith('thigh') ? .055 : 0;
       body.addShape(new CANNON.Cylinder(spec.radius, spec.radius, Math.max(.06, length * .91), 8),
-        new CANNON.Vec3(0, shapeOffset, 0));
+        shapeQuat.vmult(new CANNON.Vec3(0, shapeOffset, 0)), shapeQuat);
     } else {
       body.addShape(new CANNON.Sphere(spec.radius));
     }
@@ -721,9 +733,12 @@ export function createRagdollRig(THREE, {
     for (const entry of state.entries) {
       const body = entry.body;
       const parent = entry.bone.parent;
-      desiredPositionC.copy(body.position).vadd(body.quaternion.vmult(entry.boneFromBodyPos));
+      // cannon-es vadd/mult only write in place when given a target; without
+      // one they return a new object. The untargeted form left every bone at
+      // its body's centre (hips +4 cm, head +20 cm the moment a rig took over).
+      body.position.vadd(body.quaternion.vmult(entry.boneFromBodyPos), desiredPositionC);
       desiredPosition.set(desiredPositionC.x, desiredPositionC.y, desiredPositionC.z);
-      desiredQuaternion.copy(body.quaternion).mult(entry.bodyToBoneQuat);
+      body.quaternion.mult(entry.bodyToBoneQuat, desiredQuaternion);
       if (parent) {
         parent.updateWorldMatrix(true, false);
         parent.worldToLocal(desiredPosition);
