@@ -8,7 +8,7 @@
 // grab + updateGrab every frame) and records:
 //   reach      time for the body to land within 1 cm / 5 deg of the hold target
 //   lift       0.4 m eased lift (peak ~1 m/s), settle time afterwards, steady vertical sag
-//   follow     steady lag while the hand moves at 0.5 and 1.5 m/s
+//   follow     steady lag while the hand moves at 0.5 and 1.5 m/s (0.7 m, eased ends)
 //   handGap    how far the rendered (physical) hand is pulled off the controller
 //   glitches   NaN, per-frame jumps > 5 cm, releases (slip/overload), cargo lost
 //
@@ -19,30 +19,38 @@ import { installPageApi } from './lib/runtime-page-api.mjs';
 
 const cases = process.argv.slice(2).filter(arg => arg !== '--trace');
 const trace = process.argv.includes('--trace');
+const forceZone = process.env.QA_ZONE || '';
 
 await runScenario('carry-stack', async ({ evaluate }) => {
   await evaluate(installPageApi);
   return evaluate(`(() => {
     const only = ${JSON.stringify(cases)};
     const tracing = ${trace};
+    const forceZone = ${JSON.stringify(forceZone)};
     const q = window.__qa;
     const THREE = q.THREE;
     const physics = q.physics;
     const hands = physics.physicalHands;
     const dt = 1 / 72;
     let clock = 0;
+    let cases = 0;
     const eye = q.camera.getWorldPosition(new THREE.Vector3());
     // Clear floor patch in front of the spawn point for the stacks.
-    const spot = new THREE.Vector3(eye.x, 0, eye.z - .75);
+    // (Open floor beside the spawn point; the bed corner is at x < -0.23, z < -0.09.)
+    const spot = new THREE.Vector3(eye.x + .4, 0, eye.z - .35);
     const parked = new THREE.Vector3(eye.x + 1.6, 0, eye.z + .4);
 
     function settle(seconds) { q.tick(Math.round(seconds / dt)); clock += seconds; }
     function aabb(prop) { prop.body.aabbNeedsUpdate = true; prop.body.updateAABB(); return prop.body.aabb; }
-    function restOn(prop, below, x, z) {
+    // Rest a prop on the floor at (x, z), or congruently on top of another
+    // (same body origin xz and orientation, so identical props stack flush).
+    function restOn(prop, below, x, z, rotation = new THREE.Quaternion()) {
+      const turn = below ? new THREE.Quaternion().copy(below.body.quaternion) : rotation;
       const lift = below ? aabb(below).upperBound.y : 0;
-      q.place(prop, new THREE.Vector3(x, 0, z), new THREE.Quaternion());
+      if (below) { x = below.body.position.x; z = below.body.position.z; }
+      q.place(prop, new THREE.Vector3(x, 0, z), turn);
       const box = aabb(prop);
-      q.place(prop, new THREE.Vector3(x, prop.body.position.y - box.lowerBound.y + lift + .002, z), new THREE.Quaternion());
+      q.place(prop, new THREE.Vector3(x, prop.body.position.y - box.lowerBound.y + lift + .002, z), turn);
     }
     function holdTarget(held) {
       const offset = held.seat?.offset ?? held.gripOffset ?? held.offset;
@@ -59,6 +67,16 @@ await runScenario('carry-stack', async ({ evaluate }) => {
       const prop = q.prop(grabId);
       const sleeping = [grabId, ...cargo].filter(id => q.prop(id).body.sleepState === 2);
       out.sleepingBeforeGrab = sleeping;
+      // Cargo really resting on/in the grabbed body before the grab.
+      const settled = aabb(prop);
+      out.cargoInPlace = cargo.filter(id => {
+        const { x, y, z } = q.prop(id).body.position;
+        return x >= settled.lowerBound.x && x <= settled.upperBound.x && z >= settled.lowerBound.z &&
+          z <= settled.upperBound.z && y > prop.body.position.y;
+      }).length;
+      if (tracing) out.setupDebug = { lower: [settled.lowerBound, settled.upperBound].map(v => [v.x, v.y, v.z].map(n => +n.toFixed(3))),
+        cargo: cargo.map(id => { const b = q.prop(id).body; b.updateAABB();
+          return [b.position, b.aabb.lowerBound, b.aabb.upperBound].map(v => [v.x, v.y, v.z].map(n => +n.toFixed(3))); }) };
       // Controller grab on an authored zone that faces the player or up:
       // contact on the zone, wrist 9 cm out along its normal (plus a little up).
       const bodyRotation = new THREE.Quaternion().copy(prop.body.quaternion);
@@ -66,7 +84,8 @@ await runScenario('carry-stack', async ({ evaluate }) => {
       const zones = (prop.def.gripZones ?? []).filter(zone => zone.right_hand_allowed)
         .map(zone => ({ zone, normal: new THREE.Vector3(...zone.local_normal).normalize().applyQuaternion(bodyRotation),
           anchor: new THREE.Vector3(...zone.local_position_m).applyQuaternion(bodyRotation).add(bodyPosition) }))
-        .sort((a, b) => (b.normal.z + b.normal.y * .5) - (a.normal.z + a.normal.y * .5));
+        .sort((a, b) => (b.normal.z + b.normal.y * .5) - (a.normal.z + a.normal.y * .5))
+        .filter(entry => !forceZone || entry.zone.zone_id === forceZone);
       let contact, wrist, grabbed = false;
       let rotation = new THREE.Quaternion();
       const pose = () => { hands.setPose('right', wrist, rotation, clock, wrist, { open: false }); };
@@ -96,7 +115,8 @@ await runScenario('carry-stack', async ({ evaluate }) => {
         out.physicalHand = Boolean(hands.get('right'));
         out.approachGapCm = hands.get('right') ? +(hands.get('right').body.position.distanceTo(goal) * 100).toFixed(2) : null;
         grabbed = physics.grab('right', contact, rotation, prop, { from: wrist, wrist });
-        (out.attempts ??= []).push([zone.zone_id, out.physicalHand, grabbed]);
+        (out.attempts ??= []).push([zone.zone_id, out.physicalHand, grabbed,
+          grabbed ? null : physics.canReachPoint(wrist, contact, new Set([prop.body]))]);
         if (grabbed) { out.zone = zone.zone_id; break; }
       }
       out.grabbed = grabbed;
@@ -137,7 +157,9 @@ await runScenario('carry-stack', async ({ evaluate }) => {
           out.trace.push({ f: frameIndex, wrist: r(point), handBody: r(hand?.body.position), prop: r(p), target: r(target.p),
             vel: +prop.body.velocity.length().toFixed(2),
             cargoOut: cargo.filter(id => new THREE.Vector3().copy(q.prop(id).body.position).distanceTo(new THREE.Vector3().copy(p)) > .3).length,
-            asleep: cargo.filter(id => q.prop(id).body.sleepState === 2).length });
+            asleep: cargo.filter(id => q.prop(id).body.sleepState === 2).length,
+            touching: physics.world.contacts.filter(c => c.bi === prop.body || c.bj === prop.body)
+              .map(c => (c.bi === prop.body ? c.bj : c.bi)).map(b => b.userData?.interactionId ?? b.type).join(',') });
         }
         return { error: target.p.distanceTo(new THREE.Vector3().copy(p)),
           angle: THREE.MathUtils.radToDeg(target.q.angleTo(new THREE.Quaternion().copy(prop.body.quaternion))),
@@ -157,9 +179,9 @@ await runScenario('carry-stack', async ({ evaluate }) => {
         return { seconds: first === null ? null : +first.toFixed(3), finalErrorCm: +(sample.error * 100).toFixed(2),
           finalAngleDeg: +sample.angle.toFixed(1), sagCm: +(sample.sag * 100).toFixed(2) };
       };
-      // Natural pickup: the wrist rises 15 cm in 0.15 s (cosine ease), then holds still.
+      // Natural pickup: the wrist rises 15 cm in 0.25 s (cosine ease, peak 1.2 g), then holds still.
       const pickup = wristStart.clone().add(new THREE.Vector3(0, .15, 0));
-      const pickupFrames = Math.round(.15 / dt);
+      const pickupFrames = Math.round(.25 / dt);
       const ease = t => .5 - Math.cos(Math.PI * Math.min(1, t)) * .5;
       let streak = 0, reached = null, sample = null;
       for (let i = 1; i <= 216 && physics.hand.get('right'); i++) {
@@ -187,24 +209,25 @@ await runScenario('carry-stack', async ({ evaluate }) => {
       let base = lifted.clone();
       for (const speed of [.5, 1.5]) {
         if (!physics.hand.get('right')) break;
-        // 0.15 s ease-in to the cruise speed, 0.6 m cruise, 0.15 s ease-out;
-        // lag is sampled over the cruise only.
-        const ramp = .15, cruise = .6 / speed, total = cruise + 2 * ramp;
-        const rampDistance = speed * ramp / 2;
+        // 0.15 s ease-in, cruise, 0.15 s ease-out over 0.7 m; lag is sampled
+        // over the cruise only. Out toward the player (free space) at 0.5 m/s,
+        // back to the start at 1.5 m/s.
+        const ramp = .15, rampDistance = speed * ramp / 2, length = .7;
+        const cruise = (length - 2 * rampDistance) / speed, total = cruise + 2 * ramp;
         const travel = t => t < ramp ? speed * t * t / (2 * ramp)
           : t < ramp + cruise ? rampDistance + speed * (t - ramp)
           : rampDistance + speed * cruise + speed * (t - ramp - cruise) - speed * (t - ramp - cruise) ** 2 / (2 * ramp);
         const frames = Math.round(total / dt);
         const lags = [];
-        const direction = speed === .5 ? 1 : -1;
-        const length = 2 * rampDistance + speed * cruise;
+        const towardPlayer = new THREE.Vector3(eye.x - lifted.x, 0, eye.z - lifted.z).normalize();
+        const direction = towardPlayer.multiplyScalar(speed === .5 ? 1 : -1);
         for (let i = 1; i <= frames; i++) {
           const t = Math.min(total, i * dt);
-          const s = frame(base.clone().add(new THREE.Vector3(direction * travel(t), 0, 0)));
+          const s = frame(base.clone().addScaledVector(direction, travel(t)));
           if (!s) break;
           if (t > ramp + .1 && t <= ramp + cruise) lags.push(s.error);
         }
-        base = base.clone().add(new THREE.Vector3(direction * length, 0, 0));
+        base = base.clone().addScaledVector(direction, length);
         const steady = lags;
         out.follow[speed] = physics.hand.get('right') ? {
           meanLagCm: +(steady.reduce((a, b) => a + b, 0) / Math.max(1, steady.length) * 100).toFixed(2),
@@ -225,6 +248,11 @@ await runScenario('carry-stack', async ({ evaluate }) => {
       physics.release('right', false, 'input');
       hands.clear();
       settle(1);
+      // Clear the floor patch for the next case.
+      [grabId, ...cargo].forEach((id, i) => q.place(q.prop(id),
+        new THREE.Vector3(eye.x + ((cases % 6) - 2.5) * .35, .3, eye.z + .55 + i * .35)));
+      cases++;
+      settle(.5);
       return out;
     }
 
@@ -241,30 +269,33 @@ await runScenario('carry-stack', async ({ evaluate }) => {
     const plate = q.prop('wde_106');
     const biscuits = plate.profile.modules.Container.contents;
     const want = name => !only.length || only.includes(name);
-    if (want('basket-full')) results.push(run('basket-full', { grabId: 'laundry-basket', setup: () => resetBasket(true), cargo: blocks }));
-    if (want('basket-empty')) results.push(run('basket-empty', { grabId: 'laundry-basket', setup: () => resetBasket(false) }));
     const platePose = q.bodyPose(plate);
     const biscuitPoses = new Map(biscuits.map(id => [id, q.bodyPose(q.prop(id))]));
     // The plate (and its biscuits, same relative layout) on the clear floor patch.
     const plateSetup = () => {
       const lift = new THREE.Vector3(spot.x - platePose.p.x, 0, spot.z - platePose.p.z);
-      restOn(plate, null, spot.x, spot.z);
+      restOn(plate, null, spot.x, spot.z, new THREE.Quaternion().copy(plate.body.quaternion));
       lift.y = plate.body.position.y - platePose.p.y;
       for (const id of biscuits) q.place(q.prop(id), biscuitPoses.get(id).p.clone().add(lift).add(new THREE.Vector3(0, .004, 0)), biscuitPoses.get(id).q);
     };
     if (want('plate-biscuits')) results.push(run('plate-biscuits', { grabId: 'wde_106', setup: plateSetup, cargo: biscuits }));
-    const pair = (name, lower, upper) => {
+    if (want('basket-full')) results.push(run('basket-full', { grabId: 'laundry-basket', setup: () => resetBasket(true), cargo: blocks }));
+    if (want('basket-empty')) results.push(run('basket-empty', { grabId: 'laundry-basket', setup: () => resetBasket(false) }));
+    const pair = (name, lower, upper, rotation) => {
       if (want(name + '-stack')) results.push(run(name + '-stack', { grabId: lower, cargo: [upper], setup: () => {
-        restOn(q.prop(lower), null, spot.x, spot.z);
-        restOn(q.prop(upper), q.prop(lower), spot.x, spot.z);
+        restOn(q.prop(lower), null, spot.x, spot.z, rotation);
+        settle(.5);
+        restOn(q.prop(upper), q.prop(lower));
       } }));
       if (want(name + '-single')) results.push(run(name + '-single', { grabId: lower, setup: () => {
-        restOn(q.prop(upper), null, parked.x, parked.z - .5);
-        restOn(q.prop(lower), null, spot.x, spot.z);
+        restOn(q.prop(upper), null, parked.x, parked.z - .5, rotation);
+        restOn(q.prop(lower), null, spot.x, spot.z, rotation);
       } }));
     };
-    pair('book', 'shelf-book-4', 'shelf-book-3');
-    pair('box', 'wardrobe-storage-box-1', 'wardrobe-storage-box-2');
+    // Books lie flat (their thin side is local x).
+    const flat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+    pair('book', 'shelf-book-4', 'shelf-book-3', flat);
+    pair('box', 'wardrobe-storage-box-1', 'wardrobe-storage-box-2', new THREE.Quaternion());
     return { pass: true, spot: spot.toArray().map(v => +v.toFixed(2)), results };
   })()`);
 });

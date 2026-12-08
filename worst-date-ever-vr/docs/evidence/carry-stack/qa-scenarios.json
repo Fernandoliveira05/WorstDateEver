@@ -1,0 +1,530 @@
+{
+  "qa-basket-carry": {
+    "before": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "itemCount": 6,
+        "contentMassKg": 0.51,
+        "grabbed": true,
+        "lift": {
+          "startY": 0,
+          "endY": 1.16,
+          "riseM": 1.16,
+          "driveUpForceN": 2.448,
+          "contentWeightN": 5.008,
+          "containerWeightN": 6.678
+        },
+        "carry": {
+          "maxDriftCm": 0.09,
+          "minLocalY": 0.0541,
+          "maxItemSpeed": 1.503,
+          "maxTiltDeg": 8
+        },
+        "invert": {
+          "basketY": 1.16,
+          "dropped": [
+            "basket-block-1",
+            "basket-block-2",
+            "basket-block-3",
+            "basket-block-4",
+            "basket-block-5",
+            "basket-block-6"
+          ]
+        }
+      }
+    },
+    "after": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "itemCount": 6,
+        "contentMassKg": 0.51,
+        "grabbed": true,
+        "lift": {
+          "startY": -0.001,
+          "endY": 0.899,
+          "riseM": 0.9,
+          "driveUpForceN": 2.448,
+          "contentWeightN": 5.008,
+          "containerWeightN": 6.678
+        },
+        "carry": {
+          "maxDriftCm": 0.26,
+          "minLocalY": 0.0541,
+          "maxItemSpeed": 1.502,
+          "maxTiltDeg": 8
+        },
+        "invert": {
+          "basketY": 0.899,
+          "dropped": [
+            "basket-block-1",
+            "basket-block-2",
+            "basket-block-3",
+            "basket-block-4",
+            "basket-block-5",
+            "basket-block-6"
+          ]
+        }
+      }
+    }
+  },
+  "03-heavy-object": {
+    "before": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "oneGrab": {
+          "ok": true,
+          "zone": "top",
+          "error": null
+        },
+        "oneHand": {
+          "heldSeconds": 1.99,
+          "secondStrain": 1.94,
+          "strainCount": 9,
+          "dropEvents": 1,
+          "dropReasons": [
+            "overload"
+          ],
+          "stillHeld": false,
+          "startY": 1.348,
+          "endY": 1.202
+        },
+        "twoGrab": {
+          "right": {
+            "ok": true,
+            "zone": "back-right"
+          },
+          "left": {
+            "ok": true,
+            "zone": "back-left",
+            "error": null
+          }
+        },
+        "twoHands": {
+          "lostAt": null,
+          "stillHeld": true,
+          "dropEvents": 0,
+          "seconds": 3.61,
+          "liftM": 0.4
+        }
+      }
+    },
+    "after": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "oneGrab": {
+          "ok": true,
+          "zone": "top",
+          "error": null
+        },
+        "oneHand": {
+          "heldSeconds": 1.99,
+          "secondStrain": 1.94,
+          "strainCount": 9,
+          "dropEvents": 1,
+          "dropReasons": [
+            "overload"
+          ],
+          "stillHeld": false,
+          "startY": 1.348,
+          "endY": 1.248
+        },
+        "twoGrab": {
+          "right": {
+            "ok": true,
+            "zone": "back-right"
+          },
+          "left": {
+            "ok": true,
+            "zone": "back-left",
+            "error": null
+          }
+        },
+        "twoHands": {
+          "lostAt": null,
+          "stillHeld": true,
+          "dropEvents": 0,
+          "seconds": 3.61,
+          "liftM": 0.4
+        }
+      }
+    }
+  },
+  "qa-heavy-object": {
+    "before": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "grabbedOneHand": true,
+        "oneHand": {
+          "heldAtEnd": false,
+          "dropAtSeconds": 1.986,
+          "dropReason": "overload",
+          "strainCount": 9,
+          "firstStrainAt": 0,
+          "maxStrain": 0.971
+        },
+        "twoHandGrab": {
+          "right": true,
+          "left": true,
+          "hands": "right"
+        },
+        "twoHand": {
+          "heldSeconds": 10,
+          "stillHeld": "right",
+          "releases": []
+        }
+      }
+    },
+    "after": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "grabbedOneHand": true,
+        "oneHand": {
+          "heldAtEnd": false,
+          "dropAtSeconds": 1.986,
+          "dropReason": "overload",
+          "strainCount": 9,
+          "firstStrainAt": 0,
+          "maxStrain": 0.971
+        },
+        "twoHandGrab": {
+          "right": true,
+          "left": true,
+          "hands": "right"
+        },
+        "twoHand": {
+          "heldSeconds": 10,
+          "stillHeld": "right",
+          "releases": []
+        }
+      }
+    }
+  },
+  "02-plate-carry": {
+    "before": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "itemCount": 3,
+        "before": [
+          "plate-biscuit-1",
+          "plate-biscuit-2",
+          "plate-biscuit-3"
+        ],
+        "start": [
+          1.2,
+          1.393,
+          0.5
+        ],
+        "grab": true,
+        "after": [
+          "plate-biscuit-1",
+          "plate-biscuit-2",
+          "plate-biscuit-3"
+        ],
+        "belowPlate": [],
+        "carry": {
+          "seconds": 0.99,
+          "distanceM": 1.029,
+          "maxDriftCm": 1.3,
+          "minLocalY": 0.0157,
+          "maxItemSpeed": 1.529,
+          "maxPlateSpeed": 1.498,
+          "maxTiltDeg": 20,
+          "endPosition": [
+            1.2,
+            1.743,
+            -0.529
+          ]
+        }
+      }
+    },
+    "after": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "itemCount": 3,
+        "before": [
+          "plate-biscuit-1",
+          "plate-biscuit-2",
+          "plate-biscuit-3"
+        ],
+        "start": [
+          1.2,
+          1.393,
+          0.5
+        ],
+        "grab": true,
+        "after": [
+          "plate-biscuit-1",
+          "plate-biscuit-2",
+          "plate-biscuit-3"
+        ],
+        "belowPlate": [],
+        "carry": {
+          "seconds": 0.99,
+          "distanceM": 0.942,
+          "maxDriftCm": 1.26,
+          "minLocalY": 0.0161,
+          "maxItemSpeed": 1.187,
+          "maxPlateSpeed": 1.137,
+          "maxTiltDeg": 20,
+          "endPosition": [
+            1.2,
+            1.743,
+            -0.442
+          ]
+        }
+      }
+    }
+  },
+  "qa-plate-carry": {
+    "before": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "itemCount": 3,
+        "contentMassKg": 0.105,
+        "grabbed": true,
+        "lift": {
+          "startY": 0.914,
+          "endY": 1.579,
+          "riseM": 0.665,
+          "driveUpForceN": 0.828,
+          "contentWeightN": 1.031,
+          "containerWeightN": 2.259
+        },
+        "carry": {
+          "maxDriftCm": 0.1,
+          "minLocalY": 0.0158,
+          "maxItemSpeed": 1.503,
+          "maxTiltDeg": 10
+        },
+        "invert": {
+          "plateY": 1.579,
+          "dropped": [
+            "plate-biscuit-1",
+            "plate-biscuit-2",
+            "plate-biscuit-3"
+          ]
+        }
+      }
+    },
+    "after": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "itemCount": 3,
+        "contentMassKg": 0.105,
+        "grabbed": true,
+        "lift": {
+          "startY": 0.914,
+          "endY": 1.464,
+          "riseM": 0.55,
+          "driveUpForceN": 0.828,
+          "contentWeightN": 1.031,
+          "containerWeightN": 2.259
+        },
+        "carry": {
+          "maxDriftCm": 0,
+          "minLocalY": 0.0166,
+          "maxItemSpeed": 1.499,
+          "maxTiltDeg": 10
+        },
+        "invert": {
+          "plateY": 1.464,
+          "dropped": [
+            "plate-biscuit-1",
+            "plate-biscuit-2",
+            "plate-biscuit-3"
+          ]
+        }
+      }
+    }
+  },
+  "qa-follow": {
+    "before": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "slow": {
+          "grabbed": true,
+          "speed": 1,
+          "frames": 36,
+          "maxLagCm": 1.32,
+          "meanLagCm": 1.067,
+          "wholeArcMaxCm": 1.32,
+          "steadyFrames": 25
+        },
+        "fast": {
+          "grabbed": true,
+          "speed": 2.5,
+          "frames": 15,
+          "maxLagCm": 3.146,
+          "meanLagCm": 2.469,
+          "wholeArcMaxCm": 3.146,
+          "steadyFrames": 10
+        }
+      }
+    },
+    "after": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "slow": {
+          "grabbed": true,
+          "speed": 1,
+          "frames": 36,
+          "maxLagCm": 1.32,
+          "meanLagCm": 1.067,
+          "wholeArcMaxCm": 1.32,
+          "steadyFrames": 25
+        },
+        "fast": {
+          "grabbed": true,
+          "speed": 2.5,
+          "frames": 15,
+          "maxLagCm": 3.146,
+          "meanLagCm": 2.469,
+          "wholeArcMaxCm": 3.146,
+          "steadyFrames": 10
+        }
+      }
+    }
+  },
+  "qa-throw": {
+    "before": {
+      "pass": false,
+      "failedChecks": [
+        "heavyTravelsLess"
+      ],
+      "detail": {
+        "light": {
+          "grabbed": true,
+          "thrown": true,
+          "releaseSpeed": 7.142,
+          "releaseVelocity": [
+            0.001,
+            5.047,
+            -5.053
+          ],
+          "throwEvents": 1,
+          "peakBodySpeed": 7.984,
+          "rangeM": 5.857,
+          "flightSeconds": 1.28,
+          "apexM": 2.88,
+          "returned": true,
+          "massKg": 0.29
+        },
+        "heavy": {
+          "grabbed": true,
+          "thrown": true,
+          "releaseSpeed": 7.142,
+          "releaseVelocity": [
+            0,
+            5.047,
+            -5.053
+          ],
+          "throwEvents": 1,
+          "peakBodySpeed": 7.984,
+          "rangeM": 5.857,
+          "flightSeconds": 1.28,
+          "apexM": 2.88,
+          "returned": true,
+          "massKg": 1
+        }
+      }
+    },
+    "after": {
+      "pass": false,
+      "failedChecks": [
+        "heavyTravelsLess"
+      ],
+      "detail": {
+        "light": {
+          "grabbed": true,
+          "thrown": true,
+          "releaseSpeed": 7.145,
+          "releaseVelocity": [
+            0.004,
+            5.049,
+            -5.056
+          ],
+          "throwEvents": 1,
+          "peakBodySpeed": 7.984,
+          "rangeM": 5.861,
+          "flightSeconds": 1.28,
+          "apexM": 2.88,
+          "returned": true,
+          "massKg": 0.29
+        },
+        "heavy": {
+          "grabbed": true,
+          "thrown": true,
+          "releaseSpeed": 7.145,
+          "releaseVelocity": [
+            0,
+            5.051,
+            -5.053
+          ],
+          "throwEvents": 1,
+          "peakBodySpeed": 7.984,
+          "rangeM": 5.858,
+          "flightSeconds": 1.28,
+          "apexM": 2.88,
+          "returned": true,
+          "massKg": 1
+        }
+      }
+    }
+  },
+  "04-throw": {
+    "before": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "slow": {
+          "handSpeed": 3,
+          "releaseSpeed": 3.15,
+          "horizontalDistance": 1.29
+        },
+        "fast": {
+          "handSpeed": 6,
+          "releaseSpeed": 6.3,
+          "horizontalDistance": 1.66
+        },
+        "heavy": {
+          "handSpeed": 6,
+          "releaseSpeed": 3.45,
+          "horizontalDistance": 0.99
+        }
+      }
+    },
+    "after": {
+      "pass": true,
+      "failedChecks": [],
+      "detail": {
+        "slow": {
+          "handSpeed": 3,
+          "releaseSpeed": 3.15,
+          "horizontalDistance": 1.29
+        },
+        "fast": {
+          "handSpeed": 6,
+          "releaseSpeed": 6.3,
+          "horizontalDistance": 1.66
+        },
+        "heavy": {
+          "handSpeed": 6,
+          "releaseSpeed": 3.45,
+          "horizontalDistance": 0.99
+        }
+      }
+    }
+  }
+}
