@@ -3,6 +3,20 @@ import { authoredSpeech } from '../../src/date/authored-speech.mjs';
 
 const PERSONAS = ['caio', 'rafa', 'bia', 'luiza'];
 
+// Keep the voice recognizably the same person while allowing the conversational
+// delivery to breathe. Higher stability made every reply sound flat; pushing
+// style too far made short PT-BR lines sound acted, so the range is deliberately
+// restrained.
+const emotionVoiceSettings = {
+  neutral:     { stability: 0.46, style: 0.16 },
+  curious:     { stability: 0.40, style: 0.24 },
+  warm:        { stability: 0.38, style: 0.28 },
+  awkward:     { stability: 0.54, style: 0.14 },
+  embarrassed: { stability: 0.50, style: 0.18 },
+  annoyed:     { stability: 0.44, style: 0.23 },
+  surprised:   { stability: 0.33, style: 0.34 }
+};
+
 /**
  * ElevenLabs voices from the environment: ELEVENLABS_API_KEY plus one
  * ELEVENLABS_VOICE_ID_<PERSONA> per character. Returns null when unset.
@@ -39,13 +53,22 @@ function alignmentFrom(value) {
  */
 function synthesizer({ base, elevenLabs, fetchImpl = fetch }) {
   if (elevenLabs) {
-    return async ({ persona, text }) => {
+    return async ({ persona, text, emotion }) => {
       const voice = elevenLabs.voices[persona] ?? Object.values(elevenLabs.voices)[0];
       const response = await fetchImpl('https://api.elevenlabs.io/v1/text-to-speech/' +
         encodeURIComponent(voice) + '/with-timestamps?output_format=mp3_44100_64', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'xi-api-key': elevenLabs.key },
-        body: JSON.stringify({ text, model_id: elevenLabs.model, language_code: 'pt' }),
+        body: JSON.stringify({
+          text,
+          model_id: elevenLabs.model,
+          language_code: 'pt',
+          voice_settings: {
+            ...(emotionVoiceSettings[emotion] ?? emotionVoiceSettings.neutral),
+            similarity_boost: 0.78,
+            use_speaker_boost: true
+          }
+        }),
         signal: AbortSignal.timeout(15000)
       });
       if (!response.ok) throw new Error('Voice unavailable (' + response.status + ')');
@@ -86,7 +109,7 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
   const budget = new Map();
 
   function register(persona, text, emotion) {
-    if (!base && !voices.has(persona)) return undefined;
+    if (!base && !elevenLabs?.voices?.[persona]) return undefined;
     const now = Date.now();
     for (const [id, value] of replies) if (value.expires < now) replies.delete(id);
     if (replies.size >= 64) replies.delete(replies.keys().next().value);

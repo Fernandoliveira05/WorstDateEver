@@ -37,7 +37,7 @@ function geminiText(body) {
   return value;
 }
 
-async function geminiRequest(env, model, body, signal) {
+async function geminiRequest(env, model, body, signal, retryRateLimit = true) {
   const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
     encodeURIComponent(model) + ':generateContent';
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -52,7 +52,7 @@ async function geminiRequest(env, model, body, signal) {
       error.status = response.status;
       throw error;
     } catch (error) {
-      const transient = !error.status || error.status >= 500;
+      const transient = !error.status || error.status >= 500 || (retryRateLimit && error.status === 429);
       if (signal?.aborted || !transient || attempt === 2) throw error;
       await delay(220 * 2 ** attempt + Math.floor(Math.random() * 90), undefined, { signal });
     }
@@ -165,14 +165,16 @@ export function createGeminiProviders(env = process.env) {
         { inlineData: { mimeType: 'audio/wav', data: wav(pcm, sampleRate).toString('base64') } }
       ] }],
       generationConfig: { temperature: 0, maxOutputTokens: 300 }
-    }, signal);
+    }, signal, false);
     return geminiText(body);
   };
   // ElevenLabs Scribe (~0.3 s, no shared per-minute quota) leads when a key is
   // configured; Gemini covers it. Gemini alone 429'd and dropped turns.
   const scribe = elevenLabsTranscriber(env);
+  const whisper = env.DATE_WHISPER_URL ? localWhisper(env.DATE_WHISPER_URL) : null;
   return {
-    transcribe: scribe ? withTranscriptionFallback(scribe, gemini) : gemini,
+    transcribe: scribe ? withTranscriptionFallback(scribe, gemini) :
+      whisper ? withTranscriptionFallback(gemini, whisper) : gemini,
     async reply({ persona, venue, text, initiative, candyContext, history, eventDecisions = [], memory, relationship, eventSummary, event,
       validEventSuggestions, world, signal }) {
       const request = {

@@ -10,6 +10,7 @@ import { alignmentDuration, decodeBase64, envelopeLevel, estimateSpeechDuration,
   normalizeAlignment, smoothLevel } from './speech-timeline.js';
 import { categoryBus, clearDuckSource, createFollowingEmitter, layerBus, setDuckSource }
   from '../audio-design.mjs';
+import clips from '../../content/shared/speech-clips.json' with { type: 'json' };
 
 // One AudioContext for every NPC player. A MediaElementAudioSourceNode can
 // only exist once per Audio element, so the analyser graph is built lazily and
@@ -67,9 +68,10 @@ export function createNpcSpeech(persona, {
   audio: audioElement = null,
   contextFactory = null
 } = {}) {
+  persona = typeof persona === 'string' ? persona : persona?.id;
   const audio = audioElement ?? new Audio();
   audio.volume = .84;
-  const base = new URL(import.meta.env?.VITE_DATE_VOICE_URL || '/', location.href);
+  const base = new URL(import.meta.env?.VITE_DATE_VOICE_URL || globalThis.document?.baseURI || '/', location.href);
   if (base.origin !== location.origin) audio.crossOrigin = 'anonymous';
   let source;
   let generation = 0;
@@ -307,7 +309,8 @@ export function createNpcSpeech(persona, {
     if (!view || !view.caption || (!view.speechRef && (view.gesture === 'none' ||
       view.caption === view.beat?.presentation.line))) return;
     const ref = /^\/v1\/date\/speech\/clip\/[a-z0-9-]+$/.test(view.speechRef ?? '') ? view.speechRef : null;
-    if (!ref) {
+    const file = clips[persona]?.[view.caption];
+    if (!ref && !file) {
       const key = 'line:' + persona + ':' + view.caption;
       if (!repeat && source === key) return;
       stop();
@@ -315,6 +318,7 @@ export function createNpcSpeech(persona, {
       void synthesize(generation, view.caption);
       return;
     }
+    const assetBase = new URL('assets/date/speech/', base);
     const url = file ? new URL(file, assetBase).href : new URL(ref, base).href;
     if (!repeat && source === url) return;
     stop();

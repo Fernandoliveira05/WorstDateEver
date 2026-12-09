@@ -954,6 +954,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const box = canvas.getBoundingClientRect();
     const pointer = new THREE.Vector2((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2);
     view.updateWorldMatrix(true, false);
+    ray.far = 4.7;
     ray.setFromCamera(pointer, view);
     return view.getWorldQuaternion(new THREE.Quaternion());
   }
@@ -980,6 +981,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     canvas.addEventListener('contextmenu', event => event.preventDefault());
     canvas.addEventListener('pointerdown', event => {
       if (immersive || event.button === 1) return;
+      if (event.button === 0 && date?.active()?.exitResult()) return;
       if (event.button === 2 && dispensed?.held === 'mouse') {
         finish('mouse', false);
         return;
@@ -1108,6 +1110,12 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     // [4] A/X, [5] B/Y, [6] thumbrest (optional). Capacitive touch drives the
     // free hand fingers; grabbing still uses the squeeze threshold below.
     readControllerFingerInput(gamepad, control.fingerInput);
+    if (side === 'left' && venue) {
+      const held = Boolean(gamepad?.buttons[5]?.pressed); // Y on Quest Touch
+      venue.setObjectivesHeld('controller', held);
+      if (held && !control.objectivesHeld) haptic('left', .24);
+      control.objectivesHeld = held;
+    }
     const trigger = gamepad?.buttons[0]?.pressed ? Math.max(.6, gamepad.buttons[0].value ?? 0) : gamepad?.buttons[0]?.value ?? 0;
     const squeeze = gamepad?.buttons[1]?.pressed ? Math.max(.6, gamepad.buttons[1].value ?? 0) : gamepad?.buttons[1]?.value ?? 0;
     const fingerInput = control.fingerInput;
@@ -1189,7 +1197,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         });
         if (grabbed) control.action = 1;
       } else if (pressed[0] && !previous[0]) {
-        if (activateXrMenu(menuHit)) {
+        if (venue?.exitResult() || activateXrMenu(menuHit)) {
           control.action = 0;
         } else if (venue?.skillPlaying() && !venue.dancePlaying()) venue.skillInput(side);
         else {
@@ -1251,7 +1259,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     if (side === 'left' && venue) {
       const held = Boolean(gamepad?.buttons[4]?.pressed);
-      if (held && !control.muteHeld && !venue.isInteracting()) {
+      if (held && !control.muteHeld) {
         date.voice().toggleMute();
         haptic('left', .38);
       }
@@ -1831,6 +1839,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (aim) pointRay(THREE, ray, aim);
       else ray.set(hand.pinchPosition, new THREE.Vector3(0,0,-1).applyQuaternion(rotation));
       ray.far = 4.7;
+      stage.focus(ray);
       const menuHit = menu.hit(ray);
       if (menuHit) menuHover ??= menuHit;
       control.menuPoint = menuHit?.point;
@@ -1851,10 +1860,12 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const grabbing = Boolean(actions.grab) || grabState.holding || Boolean(pinchHit);
       const pinchStart = hand.justPinched && !grabbing;
       const nativeSelect = controllerButtons?.read(hand.source)[0] ?? false;
-      const menuSelected = (pinchStart || (nativeSelect && !control.handSelect)) && activateXrMenu(menuHit);
-      control.handSelect = nativeSelect;
+      const selectHeld = hand.pinched || nativeSelect;
+      const selectStart = !grabbing && !control.handSelect && (pinchStart || nativeSelect);
+      const menuSelected = selectStart && activateXrMenu(menuHit);
+      control.handSelect = selectHeld;
       // Pinch: buttons, cards, lids, doors and far props along the ray.
-      if (!menuSelected && pinchStart && !dateKeys.has(side) && !stage.holding?.(side))
+      if (!menuSelected && selectStart && !dateKeys.has(side) && !stage.holding?.(side))
         stage.press(side, ray, rotation, hand.pinchPosition, false, hand.wristPosition);
       let adaptiveHold = null;
       if (grabState.holding && stage.updateGrasp) {
@@ -2441,6 +2452,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       control.landing = control.action = null;
       control.buttons = [false, false];
       control.voiceHeld = control.muteHeld = control.gestureHeld = control.menuHeld = control.handSelect = false;
+      control.objectivesHeld = false;
+      date.active()?.setObjectivesHeld('controller', false);
       control.stick.set(0,0);
     }
     date.voice()?.release();
@@ -2480,6 +2493,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     if (event.repeat) return;
     if (date.active()) {
+      if (['Enter', 'NumpadEnter', 'Space', 'Escape'].includes(event.code) && date.active().exitResult()) {
+        event.preventDefault();
+        return;
+      }
       if (['PageUp', 'PageDown'].includes(event.code) &&
           date.active().turnMenuPage(event.code === 'PageDown' ? 1 : -1)) event.preventDefault();
       if (date.getView()?.qte && ['Digit1','Digit2','Digit3'].includes(event.code)) {
@@ -2499,6 +2516,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (event.code === 'KeyV' || event.code === 'KeyM') date.voice().toggleMute();
       if (event.code === 'KeyG' && !date.active().isInteracting()) date.voice().choose('middle_finger');
       if (event.code === 'KeyT') date.active().replaySpeech();
+      if (event.code === 'KeyO') date.active().setObjectivesHeld('keyboard', true);
       return;
     }
     if (readFrom && ['Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(event.code)) {
@@ -2511,7 +2529,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (event.code === 'KeyR') scenePhysics.recover(scenePhysics.props.get(data.phone.id));
     if (event.code === 'KeyQ') readPhone();
   });
+  window.addEventListener('blur', () => date.active()?.setObjectivesHeld('keyboard', false));
   window.addEventListener('keyup', event => {
+    if (event.code === 'KeyO') date.active()?.setObjectivesHeld('keyboard', false);
     const handKey = { KeyA: 'left', KeyD: 'right' }[event.code];
     const cutKey = { KeyW: 'up', KeyS: 'down', ArrowUp: 'up', ArrowDown: 'down',
       ArrowLeft: 'left', ArrowRight: 'right' }[event.code];

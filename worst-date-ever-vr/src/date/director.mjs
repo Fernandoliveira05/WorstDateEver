@@ -4,8 +4,9 @@ import { DEFAULT_EVENT_CONFIG, evaluateEventOpportunity, nextEventCheck, resolve
 import { eventFeedback } from './event-feedback.mjs';
 import { qteConfig, qteWorldDelta, qteWorldSpeed } from './qte.mjs';
 import { FRIEND_VISIT } from './event-visitor.mjs';
-import { actionById, physicalLine, physicalSocialResult, physicalSummary } from './physical-interactions.mjs';
+import { actionById, amplifyPhysicalDelta, physicalLine, physicalSocialResult, physicalSummary } from './physical-interactions.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
+import { DATE_DURATION_SECONDS, createObjectiveState, dateStage, objectiveProgress, updateObjectives } from './objectives.mjs';
 
 const dimensions = ['interest', 'awkwardness', 'patience', 'safety'];
 const RESPONSE_HOLD = 5.5;
@@ -14,9 +15,10 @@ const arrival = [
   [1, 'DATE_ENTERS'], [5, 'DATE_REACHES_TABLE'], [6.5, 'DATE_STARTS_SITTING'], [7.4, 'DATE_SEATED']
 ];
 
-export function dateOutcome({ interest, awkwardness, patience, safety }) {
+export function dateOutcome({ interest, awkwardness, patience, safety }, objectivesCompleted = null) {
   if (interest <= 38 || awkwardness >= 48 || patience < 40 || safety < 60) return 'disaster';
-  if (interest >= 63 && awkwardness <= 26) return 'good';
+  if (interest >= 63 && awkwardness <= 26 &&
+    (objectivesCompleted === null || objectivesCompleted === 0 || objectivesCompleted >= 3)) return 'good';
   return 'awkward';
 }
 
@@ -96,6 +98,8 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   let qteRecovery = 0;
   let lastQteReacted = null;
   let worldDelta = 0;
+  let pendingRelationshipDelta = null;
+  let objectives = createObjectiveState(seed);
   const actions = [];
   const orders = [];
   const appliedRemoteTurns = new Map();
@@ -114,6 +118,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       Array.isArray(checkpoint.actions) && checkpoint.actions.length <= 64 &&
       Number.isInteger(checkpoint.talkTurns) && checkpoint.talkTurns >= 0) {
       session = saved;
+      objectives = Array.isArray(saved.objectives) ? saved.objectives : createObjectiveState(seed);
       time = checkpoint.time;
       arrivalCursor = arrival.filter(([at]) => at <= time).length;
       nextBeat = Number.isFinite(checkpoint.nextBeat) ? checkpoint.nextBeat : time;
@@ -158,6 +163,24 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
         Math.max(0, Math.min(qteConfig(event?.id)?.recovery ?? 0, checkpoint.qteRecovery)) : 0;
       lastQteReacted = typeof checkpoint.lastQteReacted === 'string' ? checkpoint.lastQteReacted : null;
     }
+  }
+
+  function applyDelta(delta) {
+    const before = session.relationship;
+    session = applyApprovedDelta(session, delta);
+    recordRelationshipChange(before, session.relationship);
+    return session;
+  }
+
+  function recordRelationshipChange(before, after) {
+    pendingRelationshipDelta = Object.fromEntries(dimensions.map(key => [
+      key, (pendingRelationshipDelta?.[key] ?? 0) + after[key] - before[key]
+    ]));
+  }
+
+  function updateObjectiveState(input) {
+    objectives = updateObjectives(objectives, input);
+    session = { ...session, objectives };
   }
 
   function leaveDate(line, delay = 1.4, preserveSpeech = false) {
@@ -217,6 +240,10 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     }
     if (session.phase === 'ending' && time >= endingAt) session = advanceDatePhase(session, 'END_COMPLETE');
     if (session.phase !== 'dialogue') return;
+    if (time >= DATE_DURATION_SECONDS) {
+      finishDate(dateOutcome(session.relationship, objectiveProgress(objectives)));
+      return;
+    }
 
     if (beat?.phase === 'announce' && time >= beat.at + 1.2) beat.phase = 'animate';
     if (beat?.phase === 'animate' && time >= beat.at +
@@ -293,7 +320,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     }
     if (beat && beat.phase !== 'cooldown') return false;
     if (id === 'finish' && time >= conversationReadyAt && canAskForBill()) {
-      const outcome = dateOutcome(session.relationship);
+    const outcome = dateOutcome(session.relationship);
       if (outcome === 'good' && !hasConnection()) {
         finishDate('awkward');
         finalFeedback = 'A conversa foi agradável. Vocês ainda estavam se conhecendo quando pediram a conta.';
@@ -308,7 +335,8 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     if (!extra && (!choice || !option)) return false;
     const captionKey = extra?.line ?? option.reply;
     const delta = extra?.delta ?? authoredConversationDelta(dialogue.choices, choice, actions, conversation.turns.length);
-    session = { ...applyApprovedDelta(session, delta), turnSequence: session.turnSequence + 1 };
+    applyDelta(delta);
+    session = { ...session, turnSequence: session.turnSequence + 1 };
     if (extra) {
       candyConversation = true;
       const name = candyById(session.candy).name;
@@ -342,7 +370,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     const item = reactions.find(entry => entry.id === id);
     if (!item) return false;
     const delta = Object.fromEntries(dimensions.map((key, index) => [key, item.delta[index]]));
-    session = applyApprovedDelta(session, delta);
+    applyDelta(delta);
     if (actions.length < 64) actions.push({ eventId: '', choiceId: id });
     reaction = { id, speed, direction, at: time };
     revision++;
@@ -364,7 +392,8 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       actions.length >= 64) return null;
     const repeats = actions.filter(item => item.eventId === 'physical' && item.choiceId.startsWith(actionId + ':')).length;
     const social = physicalSocialResult(persona.id, actionId, mechanical, session.relationship, repeats);
-    session = applyApprovedDelta(session, social.delta);
+    social.delta = amplifyPhysicalDelta(social);
+    applyDelta(social.delta);
     actions.push({ eventId: 'physical', choiceId: actionId + ':' + mechanical + ':' + social.response });
     caption = physicalLine(persona.id, actionId, social.outcome, repeats);
     speechRef = null;
@@ -424,11 +453,16 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       lastEventAt = time;
       nextBeat = Math.max(nextBeat, time + beat.definition.cooldownSeconds);
     }
+    const exchange = reply.exchange ?? (playerSaid ? 'personal' : 'routine');
+    updateObjectiveState({ playerText: playerSaid, replyText: line, exchange, intent: reply.intent,
+      memory: reply.memory?.facts ?? [], ordered: Boolean(reply.orderItemId) });
+    if (playerSaid && exchange === 'personal') personalTurns++;
     memorable = candyMoment(session.candy, playerSaid, line) ?? memorable;
     caption = line;
     speechRef = reply.ttsRef ?? null;
     gesture = reply.gesture;
-    session = { ...updated, turnSequence: turn + 1 };
+    recordRelationshipChange(session.relationship, updated.relationship);
+    session = { ...updated, objectives, turnSequence: turn + 1 };
     talkTurns++;
     lastIntent = reply.intent ?? 'smalltalk';
     lastEmotion = reply.emotion ?? 'neutral';
@@ -454,7 +488,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     return true;
   }
 
-  function view() {
+  function view({ consumeRelationshipDelta = false } = {}) {
     let choices = [];
     let fallbackChoices = [];
     if (session.phase === 'dialogue') {
@@ -473,11 +507,18 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     }
     const qteReactionKey = beat?.phase === 'resolve' && qteConfig(beat.definition.id) ?
       [beat.definition.id, beat.at, beat.resolvedAt].join(':') : null;
-    return { session, time, worldDelta, timeScale: qteWorldSpeed(beat, qteRecovery),
+    const relationshipDelta = pendingRelationshipDelta;
+    if (consumeRelationshipDelta) pendingRelationshipDelta = null;
+    return { session: { ...session, objectives }, time, dateStage: dateStage(time), timeLimit: DATE_DURATION_SECONDS,
+      timeRemaining: Math.max(0, Math.ceil(DATE_DURATION_SECONDS - time)),
+      worldDelta, timeScale: qteWorldSpeed(beat, qteRecovery),
       qte: beat?.phase === 'qte' ? { remaining: qteRemaining, duration: qteConfig(beat.definition.id).duration } : null,
       beat, caption, gesture, result, departureAt, finalFeedback,
       orders: orders.slice(),
-      intent: lastIntent, emotion: lastEmotion,
+      intent: lastIntent, emotion: lastEmotion, round: lastIntent === 'ask_question' ? 'answer' :
+        (session.phase === 'dialogue' && time >= nextInitiativeAt ? 'question' : 'conversation'),
+      objectiveProgress: objectiveProgress(objectives),
+      objectives: objectives.map(item => ({ ...item })), relationshipDelta,
       summary, memorable, choices, actions: actions.slice(),
       fallbackChoices,
       canSpeak: session.phase === 'dialogue' && beat?.phase !== 'qte' && time >= conversationReadyAt,
@@ -496,7 +537,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   function deferInitiative(seconds = 8) { nextInitiativeAt = Math.max(nextInitiativeAt, time + seconds); }
 
   function snapshot() {
-    return { session, time, nextBeat, lastEventAt, suggestedEventId, eventRolls, conversationReadyAt, nextInitiativeAt,
+    return { session: { ...session, objectives }, time, nextBeat, lastEventAt, suggestedEventId, eventRolls, conversationReadyAt, nextInitiativeAt,
       endingAt, departureAt, finalFeedback, result, caption, gesture, talkTurns,
       personalTurns, authoredTurns: [...authoredTurns], boundaryStreak, lastIntent, lastEmotion,
       summary, memorable, candyConversation, actions: actions.slice(), orders: orders.slice(),

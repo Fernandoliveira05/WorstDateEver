@@ -23,6 +23,15 @@ function setup(checkpoint, catalog = content('events').events) {
   });
 }
 
+test('objective clock starts at scene entry and counts through arrival', () => {
+  const date = setup();
+  assert.equal(date.view().timeRemaining, 420);
+  date.tick(1);
+  assert.equal(date.view().timeRemaining, 419);
+  date.tick(7);
+  assert.equal(date.view().timeRemaining, 412);
+});
+
 test('event clock pauses for speech and times out into a bounded response', () => {
   const date = setup();
   date.tick(7.5);
@@ -379,13 +388,13 @@ test('neutral, unassessed, or unspoken turns have no stat impact', () => {
 test('bounded scoring preserves saturation and prioritizes harm over rapport, even on repeat', () => {
   const relationship = { interest: 100, awkwardness: 0, patience: 100, safety: 100 };
   const delta = speechRelationshipDelta(compliment, spoken);
-  assert.deepEqual(delta, { interest: 6, awkwardness: -3, patience: 1, safety: 2 });
+  assert.deepEqual(delta, { interest: 10, awkwardness: -5, patience: 2, safety: 4 });
   assert.deepEqual(applyApprovedDelta({ relationship }, delta).relationship, relationship);
   assert.deepEqual(speechRelationshipDelta({ ...compliment, hostility: 2 },
     { ...spoken, repeated: true, resolvedEvent: true, emotion: 'warm' }),
-  { interest: -10, awkwardness: 6, patience: -10, safety: -10 });
+  { interest: -10, awkwardness: 8, patience: -10, safety: -10 });
   assert.deepEqual(speechRelationshipDelta({ ...neutralAssessment, compatibility: -2 }, spoken),
-    { ...noSpeechImpact, interest: -2 });
+    { ...noSpeechImpact, interest: -5 });
 });
 
 test('event opportunities respect context, rarity gates and repetition prevention', () => {

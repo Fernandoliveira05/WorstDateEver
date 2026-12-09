@@ -61,6 +61,7 @@ import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene
 import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs';
 import { advanceGripLoad } from '../interaction/body-drive.mjs';
 import { applyBackfaceCulling } from '../backface-culling.mjs';
+import { DATE_DURATION_SECONDS, objectiveDefinition } from './objectives.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
@@ -1075,6 +1076,33 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   }
   const date = actors[0];
+  const dateHead = date.bones.Head;
+  const headModelBounds = new THREE.Box3();
+  if (dateHead) {
+    // Measure the rendered head and hair once in the standing pose. Cache
+    // the envelope in head space so it follows each model's seated pose.
+    date.actor.updateWorldMatrix(true, false);
+    date.actor.updateMatrixWorld(true);
+    const headBones = new Set();
+    dateHead.traverse(bone => headBones.add(bone));
+    const inverseHead = dateHead.matrixWorld.clone().invert();
+    const vertex = new THREE.Vector3();
+    date.actor.traverse(mesh => {
+      if (!mesh.isMesh || !mesh.geometry.attributes.position) return;
+      const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+      if (!mesh.isSkinnedMesh || !skinIndex || !skinWeight) return;
+      const headJoints = mesh.skeleton.bones.map(bone => headBones.has(bone));
+      for (let i = 0; i < position.count; i++) {
+        let headWeight = 0;
+        for (let joint = 0; joint < 4; joint++) {
+          if (headJoints[skinIndex.getComponent(i, joint)]) headWeight += skinWeight.getComponent(i, joint);
+        }
+        if (headWeight < .5) continue;
+        mesh.getVertexPosition(i, vertex).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverseHead);
+        headModelBounds.expandByPoint(vertex);
+      }
+    });
+  }
   const physicalScene = createPhysicalScene(THREE, { parent: tableProps, camera, date, props: propsById,
     venueId: venue.id, audio: audioCue, isVr, surfaceHeight,
     complete: (id, mechanical) => voice.physical(id, mechanical) });
@@ -1131,7 +1159,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   heading.position.z = .012;
   heading.userData.action = () => replaySpeech();
   captionRig.add(heading);
-  const speakerTab = textPlane(THREE, .36, .073, persona.id.toUpperCase(), 720, 146,
+  const speakerTab = textPlane(THREE, .40, .082, persona.id.toUpperCase(), 720, 166,
     { kind: 'speaker-tab', hud: true });
   speakerTab.position.set(-.43, .181, .025);
   captionRig.add(speakerTab);
@@ -1203,17 +1231,25 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     label.userData.draw(card.userData.text ?? '');
     card.userData.width = width;
   }
-  const status = textPlane(THREE, 1.15, CAPTION_UI.statusHeight, '', 1725, CAPTION_UI.statusCanvas,
-    { kind: 'status', hud: true });
-  status.position.set(0, -.211, .02);
+  const playerCaption = textPlane(THREE, 1.18, .155, '', 1400, 184, { kind: 'player-caption', hud: true });
+  playerCaption.position.set(0, -.264, .012);
+  playerCaption.visible = false;
+  captionRig.add(playerCaption);
+  let lastTranscript = '', transcriptLines = [], transcriptStart = 0, transcriptPage = -1;
+  const status = textPlane(THREE, 1.05, .062, '', 1400, 92, { kind: 'status', hud: true });
+  status.position.set(0, -.235, .02);
   captionRig.add(status);
   const orderHud = textPlane(THREE, 1.03, .072, '', 1545, 108, { kind: 'order-status', hud: true });
   orderHud.position.set(0, .37, .035);
   orderHud.visible = false;
   captionRig.add(orderHud);
-  const micMeter = textPlane(THREE, .42, .073, '', 525, 91, { kind: 'mic-meter', hud: true });
-  micMeter.position.set(.43, .181, .028);
+  const micMeter = textPlane(THREE, .62, .11, '', 620, 110, { kind: 'mic-meter', hud: true });
+  micMeter.position.set(.38, .238, .028);
+  micMeter.userData.action = () => voice.toggleMute();
   captionRig.add(micMeter);
+  const micIcon = createMicIcon(THREE);
+  micIcon.position.set(-.254, .003, .028);
+  micMeter.add(micIcon);
   let lastMicKey = '';
   let micClock = 0;
   let lastOrderHint;
@@ -1242,9 +1278,30 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let gazeVisible = true;
   let gazeAwayFor = 0;
   let menuPresence = 1;
+  const objectiveHolds = new Set();
   const feelingBars = createFeelingBars(THREE);
-  camera?.add(feelingBars);
-  feelingBars.position.set(.78, -.18, -CAPTION_UI.distance);
+  const feelingAnchor = new THREE.Vector3();
+  const currentHeadBounds = new THREE.Box3();
+  let sideButtonClearance = .25;
+  const buttonCorner = new THREE.Vector3();
+  const viewerInPanel = new THREE.Vector3();
+  const panelOffset = new THREE.Vector3();
+  let feelingAnchorReady = false;
+  interfaces.add(feelingBars);
+  feelingBars.visible = false;
+  const objectiveHud = createObjectiveHud(THREE);
+  camera?.add(objectiveHud);
+  objectiveHud.position.set(0, 0, -1.25);
+  objectiveHud.visible = false;
+  objectiveHud.renderOrder = 10100;
+  objectiveHud.scale.setScalar(1.18);
+  const timerHud = createDateTimerHud(THREE);
+  timerHud.scale.setScalar(1.5);
+  const notebookHint = createNotebookHint(THREE);
+  camera?.add(timerHud, notebookHint);
+  const relationshipToast = createRelationshipToast(THREE);
+  camera?.add(relationshipToast);
+  relationshipToast.position.set(.83, .14, -1.47);
   const eventCue = textPlane(THREE, EVENT_VISUAL_STYLE.cueWidth, EVENT_VISUAL_STYLE.cueHeight,
     '', 1152, 368, { kind: 'event-cue' });
   eventCue.name = 'Venue event marker';
@@ -1852,9 +1909,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       face.aabbNeedsUpdate = true;
       torso.position.copy(facePoint.clone().add(new THREE.Vector3(0,-.36,-.08)));
       torso.aabbNeedsUpdate = true;
-      if (feelingBars.visible) {
-        feelingBars.userData.draw(view.session.relationship, t);
-      }
     } else {
       facePoint.set(0,-4,0);
       face.position.copy(facePoint);
@@ -2129,6 +2183,31 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (viewerPosition && viewerDirection)
       liquids.tick(worldDt, mouthPoint(THREE, viewerPosition(), viewerDirection()));
     npcPhysics.commit(worldDt);
+    if (head && !headModelBounds.isEmpty()) {
+      head.updateWorldMatrix(true, false);
+      currentHeadBounds.copy(headModelBounds).applyMatrix4(head.matrixWorld);
+      const headWidth = Math.abs(dateRight.x) * (currentHeadBounds.max.x - currentHeadBounds.min.x) +
+        Math.abs(dateRight.z) * (currentHeadBounds.max.z - currentHeadBounds.min.z);
+      sideButtonClearance = THREE.MathUtils.clamp(headWidth * .5 + .10, .25, .43);
+    }
+    if (feelingBars.visible) {
+      // Read the final head pose after physics so the hair cannot move into the panel.
+      head.getWorldPosition(feelingAnchor);
+      const scale = THREE.MathUtils.clamp(playerPosition.distanceTo(feelingAnchor) * .82, .72, 1.85);
+      feelingBars.scale.setScalar(scale);
+      const panelHalfHeight = feelingBars.geometry.parameters.height * scale / 2;
+      const crown = headModelBounds.isEmpty() ? feelingAnchor.y + .28 :
+        Math.max(feelingAnchor.y + .18, currentHeadBounds.max.y);
+      feelingAnchor.y = crown + panelHalfHeight + .10;
+      interfaces.worldToLocal(feelingAnchor);
+      if (feelingAnchorReady) panelOffset.lerp(feelingAnchor, 1 - Math.exp(-12 * dt));
+      else panelOffset.copy(feelingAnchor);
+      panelOffset.y = Math.max(panelOffset.y, feelingAnchor.y);
+      feelingBars.position.copy(panelOffset);
+      feelingAnchorReady = true;
+      feelingBars.lookAt(playerPosition);
+      feelingBars.userData.draw(view.session.relationship, t);
+    } else feelingAnchorReady = false;
     updateFaces(worldDt);
     candyGlimpseAllowed = !qteActive && !physicalScene.state() &&
       !(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
@@ -2142,9 +2221,42 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
     voice.tick(voiceBlocked);
     const voiceState = voice.state();
-    music.tick(dt);
-    const duckLevel = voiceState.busy || voiceState.recording ? 1 : 0;
-    if (duckLevel !== lastDuck) { lastDuck = duckLevel; duckAudio(duckLevel); }
+    micIcon.userData.update(voiceState, dt);
+    const objectivesOpen = objectiveHolds.size > 0;
+    if (objectivesOpen) objectiveHud.userData.draw(view.objectives, view.objectiveProgress, view.dateStage);
+    const vrHud = isVr();
+    const hudDepth = 1.55;
+    const halfHeight = vrHud ? .77 : hudDepth * Math.tan((perspectiveCamera?.fov ?? 60) * Math.PI / 360);
+    const halfWidth = vrHud ? .90 : halfHeight * (perspectiveCamera?.aspect ?? 1);
+    const timerHalfHeight = timerHud.geometry.parameters.height * timerHud.scale.y / 2;
+    timerHud.position.set(0, halfHeight - timerHalfHeight - .018, -hudDepth);
+    const hintScale = Math.min(vrHud ? 1.8 : 1.45, halfWidth / .22);
+    notebookHint.scale.setScalar(hintScale);
+    notebookHint.position.set(Math.min(0, .19 * hintScale + .04 - halfWidth), -halfHeight + .13, -hudDepth);
+    timerHud.userData.draw(view.timeRemaining);
+    notebookHint.userData.draw(objectivesOpen, vrHud, view.objectiveProgress);
+    const relationshipChange = view.relationshipDelta;
+    relationshipToast.userData.update(relationshipChange, dt);
+    if (relationshipChange && Object.values(relationshipChange).some(value => value !== 0)) {
+      const overall = relationshipChange.interest + relationshipChange.patience +
+        relationshipChange.safety - relationshipChange.awkwardness;
+      if (overall) audioCue(overall > 0 ? 'interaction_success' : 'interaction_fail', facePoint,
+        { volume: .3, spatial: true });
+    }
+    if (voiceState.transcript !== lastTranscript) {
+      lastTranscript = voiceState.transcript;
+      transcriptLines = lastTranscript ? playerCaption.userData.wrap('Você: ' + lastTranscript) : [];
+      transcriptStart = t;
+      transcriptPage = -1;
+    }
+    const page = Math.floor((t - transcriptStart) / 6);
+    playerCaption.visible = page * 2 < transcriptLines.length;
+    if (playerCaption.visible && page !== transcriptPage) {
+      transcriptPage = page;
+      playerCaption.userData.draw(transcriptLines.slice(page * 2, page * 2 + 2));
+    }
+    status.scale.y = voiceState.error ? 1.9 : 1;
+    status.position.y = playerCaption.visible ? -.414 : -.245;
     const waiterReady = tableService?.phase === 'ready';
     const orderHint = activeServiceNotice(t) || ((menuState.held || waiterReady) && !qteActive ? (
       voiceState.muted ? 'Microfone mudo · ative para ditar o pedido' :
@@ -2162,26 +2274,36 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (micClock >= 1 / 15) {
       micClock = 0;
       const meterLabel = voiceState.muted ? 'Mudo' :
-        voiceState.unavailable ? 'Sem microfone' :
-          voiceState.busy || voiceBlocked ? 'Aguardando' :
-            voiceState.speaking ? 'Você está falando' : 'Ouvindo';
+        voiceState.unavailable ? 'Microfone indisponível' :
+          voiceState.speaking ? 'Você está falando' :
+            voiceState.busy || voiceBlocked ? 'Aguardando resposta' : 'Ouvindo';
       const meterTone = voiceState.muted ? 'muted' :
         voiceState.unavailable ? 'off' :
-          voiceState.busy || voiceBlocked ? 'waiting' :
-            voiceState.speaking ? 'speaking' : 'listening';
-      const meterKey = meterLabel + '|' + meterTone + '|' + Math.round(voiceState.level * 8);
+          voiceState.speaking ? 'speaking' :
+            voiceState.busy || voiceBlocked ? 'waiting' : 'listening';
+      const shortcut = isVr() ? 'X' : 'M';
+      const meterKey = shortcut + meterLabel + '|' + meterTone + '|' + Math.round(voiceState.level * 8);
       if (meterKey !== lastMicKey) {
         lastMicKey = meterKey;
-        micMeter.userData.draw(meterLabel, voiceState.level, meterTone);
+        micMeter.userData.draw([meterLabel, shortcut + (voiceState.muted ? ' · Ativar microfone' : ' · Silenciar')], voiceState.level, meterTone);
       }
     }
     micMeter.visible = view.session.phase === 'dialogue';
+    const dateHudVisible = !['waiting', 'completed'].includes(view.session.phase);
+    objectiveHud.visible = dateHudVisible && objectivesOpen;
+    timerHud.visible = view.session.phase !== 'completed';
+    notebookHint.visible = dateHudVisible;
+    relationshipToast.visible = dateHudVisible && relationshipToast.userData.visible;
     const spoken = view.caption + '|' + (view.speechRef ?? '');
     if (voiceState.busy) speech.stop();
     else if (spoken !== lastSpoken) {
       lastSpoken = spoken;
       speech.say(view);
     }
+    const duck = voiceState.busy || voiceState.recording || speech.playing();
+    music.tick(dt, { duck });
+    const duckLevel = duck ? 1 : 0;
+    if (duckLevel !== lastDuck) { lastDuck = duckLevel; duckAudio(duckLevel); }
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const skill = physicalScene.state();
     if (!skill) {
@@ -2238,8 +2360,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         if (skillGuideClock >= .033) { skillGuide.userData.draw(skill); skillGuideClock = 0; }
       }
     }
-    if (beat || view.session.phase !== 'dialogue') interactionMenu = 'root';
     const eventChoice = beat && ['qte', 'animate', 'choice_window'].includes(beat.phase);
+    if (eventChoice || view.session.phase !== 'dialogue') interactionMenu = 'root';
     const contextualChoices = eventChoice ? view.choices : view.choices.filter(choice => choice.id === 'finish');
     const actions = contextualChoices.map(choice => ({
       key: 'choice:' + choice.id,
@@ -2262,12 +2384,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (interactionMenu === 'root') {
         if (availablePhysical.length) utilities.push({ key: 'interact', label: 'Interagir',
           action: () => { interactionMenu = 'categories'; } });
-        if (voiceState.ready && !voiceState.unavailable && !voiceBlocked && (!menuState.held || voiceState.manual))
+        if (voiceState.ready && voiceState.manual && !voiceBlocked)
           utilities.push({ key: 'mute',
-            label: voiceState.manual ? (voiceState.recording ? 'Enviar fala' : 'Falar') :
-              voiceState.muted ? 'Ativar microfone' : 'Silenciar microfone',
-            action: voice.toggle, tone: voiceState.muted || voiceState.recording ? 'recording' : 'voice' });
-        utilities.push({ key: 'recenter', label: 'Centralizar', action: recenter });
+            label: voiceState.recording ? 'Enviar fala' : 'Falar',
+            action: voice.toggle, tone: voiceState.recording ? 'recording' : 'voice' });
       } else if (interactionMenu === 'categories') {
         for (const category of actionCategories.filter(item => availablePhysical.some(action => action.category === item)))
           utilities.push({ key: 'category:' + category, label: category,
@@ -2283,11 +2403,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         utilities.push({ key: 'back', label: 'Voltar', action: () => { interactionMenu = 'categories'; } });
       }
     }
+    const showRecenter = !skill && !eventChoice && view.session.phase === 'dialogue' && interactionMenu === 'root';
+    if (showRecenter) utilities.push({ key: 'recenter', label: 'Centralizar', action: recenter });
     const remaining = beat?.phase === 'choice_window' && Number.isFinite(beat.closesAt) ?
       Math.max(0, Math.ceil(beat.closesAt - t)) : null;
-    const voiceMessage = voiceState.message ?? '';
-    const statusLine = [view.reflecting ? 'Ouça a resposta antes de continuar' : '',
-      !menuState.held || voiceMessage.startsWith('Você: ') ? voiceMessage : '',
+    const statusLine = voiceState.error ? voiceState.message : [view.reflecting ? 'Ouça a resposta antes de continuar' : '',
+      view.round === 'answer' && view.canSpeak ? 'Ela quer ouvir você' : '',
+      view.timeRemaining <= 30 && view.session.phase === 'dialogue' ? 'Últimos segundos · faça uma última pergunta ou peça a conta' : '',
+      !menuState.held && voiceState.message ? voiceState.message : '',
       remaining == null ? '' : remaining + ' s para decidir'
     ].filter(Boolean).join('  ·  ');
     const label = [view.caption, view.result, statusLine, ...actions.map(action => action.label),
@@ -2296,14 +2419,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       lastView = label;
       heading.userData.draw(view.caption);
       status.visible = Boolean(statusLine);
-      if (status.visible) status.userData.draw(statusLine);
+      if (status.visible) status.userData.draw(statusLine, null, voiceState.error ? 'error' : 'default');
       panelSurface.userData.draw();
     }
     const available = [...actions, ...utilities];
     const eventNeedsChoice = eventChoice;
     menuPresence = THREE.MathUtils.clamp(menuPresence + dt /
       (gazeVisible || eventNeedsChoice ? INTERACTION_STYLE.gazeEnterSeconds : -INTERACTION_STYLE.gazeExitSeconds), 0, 1);
-    const slots = qteActive || skill ? qteMenuSlots(available.length) : arcSlots(available.length);
+    // Keep the right-hand slot reserved while speech changes the other actions.
+    const slotCount = showRecenter ? Math.max(3, available.length) : available.length;
+    const slots = qteActive || skill ? qteMenuSlots(slotCount) : arcSlots(slotCount);
     const eventPlacement = eventArcPlacement(beat);
     if (qteActive && !qteMenuLocked) {
       qteMenuCenter.fromArray(qteMenuAnchor(qteFocusPoint.toArray(), playerPosition.toArray(),
@@ -2312,7 +2437,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       qteMenuRight.crossVectors(worldUp, qteMenuFacing).normalize();
       qteMenuLocked = true;
     }
-    const width = cardWidth(available.length);
+    const width = cardWidth(slotCount);
     const activeKeys = new Set();
     available.forEach((option, index) => {
       activeKeys.add(option.key);
@@ -2327,10 +2452,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         data.text = option.label;
         drawCard(card, width);
       }
-      const slot = slots[index];
+      let slot = slots[index];
+      if (!eventChoice && !qteActive && !skill) {
+        // Reserve the space in front of the face for the character. Fan the
+        // buttons around both sides, with Centralizar in the upper right.
+        const position = option.key === 'recenter' ? 1 : index + (showRecenter && index >= 1 ? 1 : 0);
+        const side = position % 2 ? 1 : -1;
+        const row = Math.floor(position / 2);
+        slot = { x: side * (sideButtonClearance + width * .55 + .085 * Math.min(row, 2)), y: .22 - row * .22,
+          depth: INTERACTION_STYLE.depth, tilt: -side * INTERACTION_STYLE.tilt };
+      }
+      const slotY = slot.y - (eventChoice && !qteActive && !skill ? eventPlacement.drop : 0);
       data.target.copy(qteActive ? qteMenuCenter : skill ? skillMenuCenter : optionCenter)
         .addScaledVector(qteActive ? qteMenuRight : skill ? skillMenuRight : dateRight, slot.x)
-        .addScaledVector(worldUp, slot.y - (qteActive || skill ? 0 : eventPlacement.drop))
+        .addScaledVector(worldUp, slotY)
         .addScaledVector(qteActive ? qteMenuFacing : skill ? skillMenuFacing : dateForward,
           qteActive || skill ? 0 : slot.depth + eventPlacement.forward)
         .addScaledVector(worldUp, -INTERACTION_STYLE.gazeRise * (1 - menuPresence));
@@ -2367,6 +2502,33 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       data.label.material.opacity = data.opacity * menuPresence;
       card.visible = data.opacity > 0 && menuPresence > .04;
       if (card.visible) keepCardClear(card);
+    }
+    if (feelingBars.visible) {
+      // Project the visible cards onto the panel plane from the player's eye.
+      // Include their animated tilt and focus scale, even during fade-out.
+      viewerInPanel.copy(playerPosition);
+      feelingBars.worldToLocal(viewerInPanel);
+      let lift = 0;
+      for (const card of cards.values()) {
+        if (!card.visible) continue;
+        let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+        for (const x of [-1, 1]) for (const y of [-1, 1]) {
+          buttonCorner.set(x * (card.userData.width / 2 + .035), y * (INTERACTION_STYLE.cardHeight / 2 + .025), 0);
+          card.localToWorld(buttonCorner);
+          feelingBars.worldToLocal(buttonCorner);
+          const depth = viewerInPanel.z - buttonCorner.z;
+          if (depth <= 0) continue;
+          const ratio = viewerInPanel.z / depth;
+          const px = viewerInPanel.x + (buttonCorner.x - viewerInPanel.x) * ratio;
+          const py = viewerInPanel.y + (buttonCorner.y - viewerInPanel.y) * ratio;
+          left = Math.min(left, px); right = Math.max(right, px);
+          bottom = Math.min(bottom, py); top = Math.max(top, py);
+        }
+        if (right >= -.30 && left <= .30 && top >= -.10 && bottom <= .10) {
+          lift = Math.max(lift, top + .11);
+        }
+      }
+      feelingBars.translateY(Math.min(lift * feelingBars.scale.y, .10));
     }
     failureScreen.update(view, dt);
   }
@@ -2727,17 +2889,22 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return true;
   }
 
+  function menuButtonHit(ray) {
+    if (!ray) return null;
+    const targets = [tutorialButton, skillHelp, skillCancel].filter(item => item.visible && item.parent?.visible);
+    for (const card of cards.values()) {
+      if (card.visible && card.userData.action) targets.push(...card.children);
+    }
+    for (const target of targets) target.updateWorldMatrix(true, false);
+    return ray.intersectObjects(targets, false)[0];
+  }
+
   function press(id, ray, rotation, directPoint, grab, wrist = ray.ray.origin) {
     if (failureScreen.visible) {
       if (failureScreen.ready && !grab) restart();
       return true;
     }
-    const interactiveButtons = [...cards.values()].filter(card => card.visible && card.userData.action);
-    const minigameButtons = [tutorialButton, skillHelp, skillCancel].filter(item => item.visible && item.parent?.visible);
-    const replay = speech.canSay(current);
-    const buttonHits = ray.intersectObjects([...(replay ? [heading] : []), ...minigameButtons,
-      ...interactiveButtons.flatMap(card => card.children)]);
-    const button = buttonHits[0];
+    const button = !grab && menuButtonHit(ray);
     if (!grab && button) {
       const card = button.object.userData.card;
       if (card) {
@@ -2746,6 +2913,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         drawCard(card, card.userData.width);
         card.userData.action?.();
       } else button.object.userData.action?.();
+      return true;
+    }
+    if (!grab && micMeter.visible && ray.intersectObject(micMeter).length) {
+      micMeter.userData.action();
+      return true;
+    }
+    if (!grab && speech.canSay(current) && ray.intersectObject(heading).length) {
+      replaySpeech();
       return true;
     }
     const skillState = physicalScene.state();
@@ -2807,9 +2982,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   function focus(ray) {
     if (failureScreen.visible) return;
     const minigameButtons = [tutorialButton, skillHelp, skillCancel].filter(item => item.visible && item.parent?.visible);
-    const hit = ray?.intersectObjects([...minigameButtons,
-      ...[...cards.values()].filter(card => card.visible && card.userData.action)
-        .flatMap(card => card.children)])[0];
+    const hit = menuButtonHit(ray);
     const next = hit?.object.userData.card ?? null;
     for (const item of minigameButtons) {
       const focused = hit?.object === item;
@@ -3097,6 +3270,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const names = ['date','bathroom_guest','diner','table_companion','arriving_guest','waiter'];
     const beat = current.beat;
     return {
+      dateStage: current.dateStage,
+      timeRemaining: current.timeRemaining,
+      objectives: current.objectives?.map(({ id, progress, complete }) => ({ id, progress, complete })) ?? [],
       event: beat ? { id: beat.definition.id, phase: beat.phase,
         remaining: Math.max(0, Math.min(90, Math.ceil((beat.closesAt ?? current.time) - current.time))) } : null,
       actors: actors.map(({ actor }, index) => {
@@ -3126,6 +3302,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
+    exitResult() {
+      if (!failureScreen.visible) return false;
+      if (failureScreen.ready) restart();
+      return true;
+    },
+    setObjectivesHeld(source, held) {
+      if (held) objectiveHolds.add(source);
+      else objectiveHolds.delete(source);
+    },
     turnMenuPage, menuHands,
     skillInput: (direction, cut) => physicalScene.input(direction, cut),
     skillSlash: (side, x, y, z) => physicalScene.slash(side, x, y, z),
@@ -3171,16 +3356,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       parkDog?.dispose();
       if (typeof window !== 'undefined') window.removeEventListener('pointerdown', unlockMusic);
       music.dispose();
+      if (lastDuck === 1) duckAudio(0);
       impacts.dispose();
       physicalScene.dispose();
       failureScreen.dispose();
       camera?.remove(captionRig);
       for (const mesh of captionRig.children) {
+        if (!mesh.isMesh) continue;
         mesh.geometry.dispose();
         mesh.material.map.dispose();
         mesh.material.dispose();
       }
-      camera?.remove(feelingBars);
+      micIcon.userData.dispose();
+      feelingBars.removeFromParent();
+      camera?.remove(objectiveHud);
+      timerHud.removeFromParent();
+      notebookHint.removeFromParent();
+      camera?.remove(relationshipToast);
       camera?.remove(eventFlash);
       camera?.remove(eventNotice);
       eventNotice.geometry.dispose();
@@ -3202,6 +3394,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       feelingBars.geometry.dispose();
       feelingBars.material.map?.dispose();
       feelingBars.material.dispose();
+      objectiveHud.userData.dispose();
+      timerHud.userData.dispose();
+      notebookHint.userData.dispose();
+      relationshipToast.userData.dispose();
       group.removeFromParent();
       const geometry = new Set();
       const materials = new Set();
@@ -3260,12 +3456,12 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
   };
   if (kind === 'player-caption') {
     mesh.userData.wrap = text => {
-      context.font = `650 48px ${hudFont}`;
+      context.font = `650 62px ${hudFont}`;
       const lines = [];
       let line = '';
       for (const word of text.trim().split(/\s+/)) {
         const candidate = line ? line + ' ' + word : word;
-        if (line && context.measureText(candidate).width > w - 100) {
+        if (line && context.measureText(candidate).width > w - 116) {
           lines.push(line);
           line = word;
         } else line = candidate;
@@ -3643,13 +3839,10 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
         isMuted ? '#f29eaa88' : '#ffffff22');
       context.textAlign = 'left';
       context.fillStyle = isMuted ? '#ffd3da' : '#f2e6ef';
-      let size = 40;
-      context.font = `650 ${size}px ${font}`;
-      while (size > 32 && context.measureText(text).width > w * .58) {
-        size -= 1;
-        context.font = `650 ${size}px ${font}`;
-      }
-      context.fillText(text, 18, h * .53, w * .58);
+      context.font = `700 35px ${font}`;
+      context.fillText(text[0] ?? '', 116, h * .34, w * .55);
+      context.font = `650 29px ${font}`;
+      context.fillText(text[1] ?? '', 116, h * .76, w * .55);
       const bars = 5;
       const barWidth = Math.max(5, w * .028);
       const gap = barWidth * .55;
@@ -3678,17 +3871,30 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
       return;
     }
     if (kind === 'player-caption') {
-      round(3, 3, w - 6, h - 6, 26, '#281b32f5', '#e3b6d0');
+      round(3, 3, w - 6, h - 6, 30, '#281b32f5', '#e3b6d0');
       context.textAlign = 'left';
       context.fillStyle = '#fff5fa';
-      context.font = `650 48px ${font}`;
+      context.font = `650 62px ${font}`;
       const lines = Array.isArray(text) ? text : [];
-      lines.forEach((line, i) => context.fillText(line, 50, h / 2 + (i - (lines.length - 1) / 2) * 58, w - 100));
+      lines.forEach((line, i) => context.fillText(line, 58, h / 2 + (i - (lines.length - 1) / 2) * 72, w - 116));
       map.needsUpdate = true;
       return;
     }
     if (kind === 'status') {
-      round(2, 2, w - 4, h - 4, 16, '#38162df4', '#f9a8d46f');
+      if (tone === 'error') {
+        round(2, 2, w - 4, h - 4, 16, '#4b1832', '#ffa8ca');
+        context.font = `700 38px ${font}`;
+        context.fillStyle = '#fff6fa';
+        context.textAlign = 'center';
+        const words = text.split(/\s+/);
+        let first = words.shift();
+        while (words.length && context.measureText(first + ' ' + words[0]).width < w - 80) first += ' ' + words.shift();
+        context.fillText(first, w / 2, words.length ? h * .27 : h / 2, w - 64);
+        if (words.length) context.fillText(words.join(' '), w / 2, h * .74, w - 64);
+        map.needsUpdate = true;
+        return;
+      }
+      round(2, 2, w - 4, h - 4, 16, '#38162dcc', '#f9a8d433');
       context.textAlign = 'center';
       context.fillStyle = '#dfcfc5';
       context.font = `560 54px ${font}`;
@@ -3840,8 +4046,8 @@ function createFailureScreen(THREE, camera, getViewer, scene) {
     paint.fillStyle = '#38162d';
     lines.forEach((part, index) => paint.fillText(part, 800, 343 + index * 75, 1340));
     paint.fillStyle = '#a44970';
-    paint.font = `700 ${END_SCREEN.cuePx}px ${hudFont}`;
-    paint.fillText('APERTE PARA SAIR', 800, 558);
+    paint.font = `700 35px ${hudFont}`;
+    paint.fillText('VOLTAR AO QUARTO · ENTER, CLIQUE OU GATILHO', 800, 558);
     texture.needsUpdate = true;
   }
 
@@ -3850,10 +4056,11 @@ function createFailureScreen(THREE, camera, getViewer, scene) {
     get ready() { return ready; },
     update(view, dt = 0) {
       const elapsed = view.departureAt == null ? -1 : view.time - view.departureAt;
-      const progress = THREE.MathUtils.clamp((elapsed - 4.1) / 1.1, 0, 1);
+      const complete = view.session.phase === 'completed';
+      const progress = complete ? 1 : THREE.MathUtils.clamp((elapsed - 4.1) / 1.1, 0, 1);
       const opacity = progress * progress * (3 - 2 * progress);
       white.visible = group.visible = progress > 0;
-      ready = progress >= .99;
+      ready = complete;
       if (!group.visible) {
         follow.reset();
         return;
@@ -3883,62 +4090,277 @@ function createFailureScreen(THREE, camera, getViewer, scene) {
 }
 
 function createFeelingBars(THREE) {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 720, height: 236 });
+  const mesh = canvasHud(THREE, 840, 240);
+  mesh.name = 'Date feelings';
+  // Keep the character from occluding the meters and draw buttons over them.
+  applyUiLayer(mesh, UI_LAYER.worldCue);
+  const { paint, texture } = mesh.userData;
+  const needs = [
+    ['interest', 'Interesse'], ['awkwardness', 'Tensão'],
+    ['patience', 'Paciência'], ['safety', 'Conforto']
+  ];
+  const last = new Map();
+  let rendered;
+  function pill(x, y, width, height, radius, color) {
+    paint.fillStyle = color;
+    paint.beginPath();
+    paint.roundRect(x, y, width, height, radius);
+    paint.fill();
+  }
+  mesh.userData.draw = (values, now = 0) => {
+    const cells = needs.map(([id, label]) => {
+      const value = values[id];
+      const prior = last.get(id);
+      if (!prior || prior.value !== value) {
+        last.set(id, { value, delta: prior ? value - prior.value : 0, at: now });
+      }
+      const { delta, at } = last.get(id);
+      const health = id === 'awkwardness' ? 100 - value : value;
+      return { label, value, health, change: now - at < 1.5 ? delta : 0 };
+    });
+    const key = cells.map(cell => cell.value + '/' + cell.change).join('|');
+    if (rendered === key) return;
+    rendered = key;
+    paint.clearRect(0, 0, 840, 240);
+    pill(0, 0, 840, 240, 24, '#d383aa');
+    pill(4, 4, 832, 232, 20, '#341d30');
+    cells.forEach(({ label, value, health, change }, index) => {
+      const x = 18 + (index % 2) * 405;
+      const y = 10 + Math.floor(index / 2) * 110;
+      paint.fillStyle = '#fff4f9';
+      paint.font = '38px sans-serif';
+      paint.fillStyle = '#ffa9d0';
+      paint.fillText(['♥', 'ϟ', '⌛︎', '☕︎'][index], x + 14, y + 48, 40);
+      paint.fillStyle = '#fff4f9';
+      paint.font = `700 39px ${hudFont}`;
+      paint.fillText(label, x + 63, y + 49, 194);
+      paint.textAlign = 'right';
+      paint.font = `650 32px ${hudFont}`;
+      paint.fillText(change ? `${value} (${change > 0 ? '+' : ''}${change})` : String(value), x + 376, y + 49);
+      paint.textAlign = 'left';
+      const color = health < 35 ? '#ff937f' : health < 65 ? '#dfa5c7' : '#ff69b2';
+      pill(x + 18, y + 69, 358, 22, 11, '#704760');
+      if (value > 0) pill(x + 18, y + 69, 358 * value / 100, 22, 11, color);
+    });
+    texture.needsUpdate = true;
+  };
+  return mesh;
+}
+
+function createMicIcon(THREE) {
+  const group = new THREE.Group();
+  group.name = 'Date microphone status';
+  const bodyMaterial = new THREE.MeshBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: .98,
+    depthTest: false, depthWrite: false, toneMapped: false });
+  const darkMaterial = new THREE.MeshBasicMaterial({ color: 0x38162d, transparent: true, opacity: .98,
+    depthTest: false, depthWrite: false, toneMapped: false });
+  const grilleMaterial = new THREE.MeshBasicMaterial({ color: 0xffe7f3, transparent: true, opacity: .9,
+    depthTest: false, depthWrite: false, toneMapped: false });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.036, .036, .102, 24), darkMaterial);
+  body.renderOrder = 10024;
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.036, 20, 10), bodyMaterial);
+  cap.scale.y = .28;
+  cap.position.y = .052;
+  cap.renderOrder = 10025;
+  const cradle = new THREE.Mesh(new THREE.TorusGeometry(.056, .007, 8, 24, Math.PI), bodyMaterial);
+  cradle.rotation.z = Math.PI;
+  cradle.position.y = -.008;
+  cradle.renderOrder = 10024;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .032, 10), bodyMaterial);
+  stem.position.y = -.060;
+  stem.renderOrder = 10024;
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(.058, .009, .018), bodyMaterial);
+  foot.position.y = -.076;
+  foot.renderOrder = 10024;
+  const grille = new THREE.Group();
+  for (const y of [.024, .004, -.016]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(.044, .006, .006), grilleMaterial);
+    bar.position.set(0, y, -.038);
+    bar.renderOrder = 10026;
+    grille.add(bar);
+  }
+  const halo = new THREE.Mesh(new THREE.RingGeometry(.075, .083, 32), bodyMaterial.clone());
+  halo.position.z = -.003;
+  halo.renderOrder = 10023;
+  const slash = new THREE.Mesh(new THREE.CapsuleGeometry(.008, .16, 4, 8), grilleMaterial);
+  slash.rotation.z = Math.PI / 4;
+  slash.position.z = .048;
+  slash.renderOrder = 10027;
+  slash.visible = false;
+  group.add(halo, body, cap, grille, cradle, stem, foot, slash);
+  group.scale.setScalar(.98);
+  group.userData.visible = true;
+  group.userData.update = (state, dt) => {
+    const tone = state.unavailable ? 0x8a7081 : state.muted ? 0x7a6876 : state.speaking ? 0xff5eae : 0xf9a8d4;
+    bodyMaterial.color.setHex(tone);
+    slash.visible = state.muted;
+    halo.material.color.setHex(tone);
+    const pulse = state.speaking ? 1 + Math.min(.18, state.level * .22) : 1;
+    group.scale.setScalar(.57 * pulse);
+    halo.material.opacity = state.muted || state.unavailable ? .18 : state.speaking ? .52 + state.level * .25 : .28;
+    group.userData.visible = !state.unavailable;
+  };
+  group.userData.dispose = () => {
+    const resources = new Set();
+    group.traverse(child => {
+      if (!child.isMesh) return;
+      resources.add(child.geometry);
+      resources.add(child.material);
+    });
+    for (const resource of resources) resource.dispose();
+  };
+  return group;
+}
+
+function canvasHud(THREE, width, height, position = [0, 0, 0]) {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
   const paint = canvas.getContext('2d');
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(.62, .203), new THREE.MeshBasicMaterial({
-    map: texture, transparent: true, toneMapped: false, depthWrite: false, depthTest: false
-  }));
-  mesh.name = 'Date feelings';
-  mesh.renderOrder = UI_LAYER.hudMeter;
-  const rows = [['interest','Interesse','#f472b6'],['awkwardness','Tensão','#ec4899'],
-    ['patience','Paciência','#f9a8d4'],['safety','Conforto','#fbcfe8']];
-  let previous, previousValues, changes = {}, changedAt = 0, rendered;
-  mesh.userData.draw = (values, now = 0) => {
-    const key = rows.map(([name]) => values[name]).join(',');
-    if (previous !== key) {
-      changes = previousValues ? Object.fromEntries(rows.map(([name]) => [name,
-        values[name] - previousValues[name]]).filter(([, delta]) => delta !== 0)) : {};
-      previousValues = { ...values };
-      previous = key;
-      changedAt = now;
-    }
-    const age = now - changedAt;
-    const pulse = Object.keys(changes).length && age < 1.3 ? Math.floor(age * 10) : -1;
-    const frame = key + ':' + pulse;
-    if (rendered === frame) return;
-    rendered = frame;
-    paint.clearRect(0,0,720,236);
-    paint.fillStyle = '#38162de8';
-    paint.beginPath();
-    paint.roundRect(4,4,712,228,24);
-    paint.fill();
-    paint.lineWidth = 4;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width / 1500, height / 1500),
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  mesh.position.set(...position);
+  mesh.renderOrder = 10022;
+  mesh.userData.paint = paint;
+  mesh.userData.texture = texture;
+  mesh.userData.dispose = () => { mesh.geometry.dispose(); texture.dispose(); mesh.material.dispose(); };
+  return mesh;
+}
+
+function createObjectiveHud(THREE) {
+  const mesh = canvasHud(THREE, 1040, 440);
+  let rendered = '';
+  mesh.userData.draw = (objectives = [], progress = 0, stage = 'opening', remaining = 420) => {
+    const key = `${progress}|${stage}|${remaining}|${objectives.map(item => item.progress).join('')}`;
+    if (key === rendered) return;
+    rendered = key;
+    const { paint, texture } = mesh.userData;
+    paint.clearRect(0, 0, 1040, 440);
+    paint.fillStyle = '#fff4df';
+    paint.beginPath(); paint.roundRect(4, 4, 1032, 432, 24); paint.fill();
     paint.strokeStyle = '#f9a8d4';
+    paint.lineWidth = 7;
     paint.stroke();
-    paint.font = `650 38px ${hudFont}`;
-    rows.forEach(([name,label,color], index) => {
-      const y = 25 + index * 53;
-      paint.fillStyle = '#fff5fa';
-      paint.fillText(label, 28, y + 27);
-      paint.fillStyle = '#693653';
-      paint.fillRect(215, y, 470, 28);
-      paint.fillStyle = color;
-      paint.fillRect(215, y, 470 * values[name] / 100, 28);
-      if (pulse >= 0 && changes[name]) {
-        paint.textAlign = 'right';
-        paint.font = `750 34px ${hudFont}`;
-        paint.shadowColor = '#38162d';
-        paint.shadowBlur = 5;
-        paint.fillStyle = '#fff5fa';
-        paint.fillText((changes[name] > 0 ? '+' : '') + changes[name], 675, y + 26);
-        paint.shadowBlur = 0;
-        paint.textAlign = 'left';
-        paint.font = `650 38px ${hudFont}`;
-      }
+    paint.fillStyle = '#edc4ba';
+    paint.fillRect(55, 8, 2, 423);
+    paint.fillStyle = '#c9c0b2';
+    for (let row = 0; row < 7; row++) paint.fillRect(24, 102 + row * 47, 990, 2);
+    paint.fillStyle = '#655562';
+    for (let x = 92; x < 1000; x += 76) {
+      paint.beginPath(); paint.roundRect(x, 0, 9, 18, 4); paint.fill();
+    }
+    paint.textAlign = 'left';
+    paint.fillStyle = '#38162d';
+    paint.font = `800 34px ${hudFont}`;
+    paint.fillText('Objetivos da noite', 62, 56);
+    paint.textAlign = 'right';
+    paint.font = `750 30px ${hudFont}`;
+    paint.fillStyle = '#7b3458';
+    paint.fillText(`${progress}/7`, 885, 48);
+    paint.fillStyle = '#a54b77';
+    paint.fillText(`${stage === 'opening' ? 'COMEÇO' : stage === 'middle' ? 'MEIO' : 'FIM'}`, 1005, 48);
+    paint.textAlign = 'left';
+    objectives.slice(0, 7).forEach((item, index) => {
+      const definition = objectiveDefinition(item.id);
+      const y = 94 + index * 47;
+      const complete = item.complete || item.progress >= 2;
+      paint.fillStyle = complete ? '#d94f91' : item.progress ? '#b8668e' : '#a9879a';
+      paint.beginPath(); paint.arc(35, y - 8, complete ? 13 : 10, 0, Math.PI * 2); paint.fill();
+      paint.fillStyle = '#38162d';
+      paint.font = `620 27px ${hudFont}`;
+      paint.fillText(definition?.label ?? item.id, 70, y, 740);
+      paint.textAlign = 'right';
+      paint.fillStyle = complete ? '#c43e7d' : item.progress ? '#a54b77' : '#7b6470';
+      paint.font = `700 24px ${hudFont}`;
+      paint.fillText(complete ? 'OK' : item.progress ? 'em andamento' : 'a descobrir', 1004, y);
+      paint.textAlign = 'left';
     });
     texture.needsUpdate = true;
+  };
+  mesh.userData.draw([], 0, 'opening', 420);
+  return mesh;
+}
+
+function createDateTimerHud(THREE) {
+  const mesh = canvasHud(THREE, 440, 152);
+  const { paint, texture } = mesh.userData;
+  let previous;
+  mesh.userData.draw = remaining => {
+    const seconds = Math.max(0, Math.ceil(remaining));
+    if (previous === seconds) return;
+    previous = seconds;
+    paint.clearRect(0, 0, 440, 152);
+    paint.fillStyle = '#35192ef5';
+    paint.beginPath();
+    paint.moveTo(0, 0); paint.lineTo(440, 0); paint.lineTo(406, 150);
+    paint.lineTo(34, 150); paint.closePath(); paint.fill();
+    paint.fillStyle = seconds <= 30 ? '#ff986e' : '#ff9ec9';
+    paint.fillRect(34, 143, 372 * seconds / DATE_DURATION_SECONDS, 7);
+    paint.textAlign = 'center';
+    paint.font = `700 25px ${hudFont}`;
+    paint.fillText('TEMPO DOS OBJETIVOS', 220, 34);
+    paint.font = `800 88px ${hudFont}`;
+    paint.fillStyle = '#fff4fa';
+    paint.fillText(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, 220, 121);
+    texture.needsUpdate = true;
+  };
+  return mesh;
+}
+
+function createNotebookHint(THREE) {
+  const mesh = canvasHud(THREE, 570, 110);
+  const { paint, texture } = mesh.userData;
+  let previous;
+  mesh.userData.draw = (open, vr, progress) => {
+    const key = [open, vr, progress].join('|');
+    if (key === previous) return;
+    previous = key;
+    paint.clearRect(0, 0, 570, 110);
+    paint.fillStyle = '#35192ef0';
+    paint.beginPath(); paint.roundRect(2, 2, 566, 106, 18); paint.fill();
+    paint.fillStyle = '#ffb1d1';
+    paint.beginPath(); paint.roundRect(16, 23, 64, 64, vr ? 32 : 12); paint.fill();
+    paint.textAlign = 'center';
+    paint.fillStyle = '#35192e';
+    paint.font = `800 40px ${hudFont}`;
+    paint.fillText(vr ? 'Y' : 'O', 48, 69);
+    paint.textAlign = 'left';
+    paint.fillStyle = '#fff4fa';
+    paint.font = `700 32px ${hudFont}`;
+    paint.fillText(open ? 'Solte para fechar o bloco' : 'Segure para ver os objetivos', 100, 49, 452);
+    paint.fillStyle = '#edc3d6';
+    paint.font = `600 25px ${hudFont}`;
+    paint.fillText(`${vr ? 'Controle esquerdo' : 'Teclado'} · ${progress}/7 cumpridos`, 100, 85);
+    texture.needsUpdate = true;
+  };
+  return mesh;
+}
+
+function createRelationshipToast(THREE) {
+  const mesh = canvasHud(THREE, 330, 108);
+  let life = 0;
+  let text = '';
+  mesh.userData.visible = false;
+  mesh.material.opacity = 0;
+  mesh.userData.update = (delta, dt) => {
+    if (delta && Object.values(delta).some(value => value)) {
+      const amount = Object.entries(delta).reduce((sum, [key, value]) => sum + (key === 'awkwardness' ? -value : value), 0);
+      if (amount) { text = amount > 0 ? `♥  +${amount}` : `♥  ${amount}`; life = 1.25; mesh.userData.visible = true; }
+    }
+    life = Math.max(0, life - dt);
+    mesh.material.opacity = Math.min(1, life * 3.5);
+    mesh.scale.setScalar(1 + Math.max(0, Math.min(.10, (1.25 - life) * .08)));
+    if (!text) return;
+    const { paint, texture } = mesh.userData;
+    paint.clearRect(0, 0, 330, 108);
+    paint.font = `750 48px ${hudFont}`;
+    paint.textAlign = 'center';
+    paint.fillStyle = '#f9a8d4';
+    paint.shadowColor = '#38162d'; paint.shadowBlur = 10;
+    paint.fillText(text, 165, 68);
+    paint.shadowBlur = 0;
+    texture.needsUpdate = true;
+    if (!life) mesh.userData.visible = false;
   };
   return mesh;
 }

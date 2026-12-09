@@ -112,6 +112,21 @@
           "maximum": 100
         }
       }
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "progress", "complete"],
+        "properties": {
+          "id": { "type": "string" },
+          "progress": { "type": "integer", "minimum": 0, "maximum": 2 },
+          "complete": { "type": "boolean" }
+        }
+      }
     }
   }
 }

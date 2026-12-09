@@ -78,10 +78,10 @@ test('four routes can end offline and the contextual event catalog remains reach
 
 test('WebXR preserves the shared scenario routes with the current date balance', () => {
   const expected = {
-    caio: ['awkward', { interest: 63, awkwardness: 12, patience: 67, safety: 68 }],
+    caio: ['awkward', { interest: 75, awkwardness: 3, patience: 73, safety: 71 }],
     rafa: ['disaster', { interest: 22, awkwardness: 54, patience: 33, safety: 53 }],
-    bia: ['awkward', { interest: 57, awkwardness: 18, patience: 64, safety: 68 }],
-    luiza: ['awkward', { interest: 62, awkwardness: 12, patience: 67, safety: 68 }]
+    bia: ['awkward', { interest: 66, awkwardness: 15, patience: 67, safety: 68 }],
+    luiza: ['awkward', { interest: 74, awkwardness: 3, patience: 73, safety: 71 }]
   };
   for (const fixture of content('first-date-fixtures').fixtures) {
     const view = play(personas.find(person => person.id === fixture.matchId), fixture.seed, fixture.choice);
@@ -194,9 +194,9 @@ test('voice transport enforces session and turn order, derives context, and retu
     assert.deepEqual(packets.map(packet => packet.type), ['transcript.final', 'npc.reply']);
     assert.equal(packets[0].language, 'pt-BR');
     assert.ok(contract('npc-reply')(packets[1].reply));
-    assert.equal(packets[1].reply.relationshipDelta.interest, turn === 1 ? 5 : 0);
+    assert.equal(packets[1].reply.relationshipDelta.interest, turn === 1 ? 8 : 0);
   }
-  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,57],[2,62]]);
+  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,57],[2,65]]);
   assert.match(contexts[1].eventSummary, /segurou o copo/);
   assert.equal(contexts[0].candyContext.name, 'Paçoca');
   assert.equal(contexts[0].candyContext.rememberedMoment, null);
@@ -209,7 +209,7 @@ test('voice transport enforces session and turn order, derives context, and retu
   assert.equal((await run(4, [], [...actions,
     { eventId: 'physical', choiceId: 'toast:complete:refuse' }]))[0].reason, 'context');
   const proactive = await initiate(4, [...actions,
-    { eventId: 'physical', choiceId: 'toast:complete:accept' }]);
+    { eventId: 'physical', choiceId: 'toast:complete:enthusiastic' }]);
   assert.equal(proactive[0].type, 'npc.reply');
   assert.equal(proactive[0].reply.intent, 'ask_question');
   assert.ok(Object.values(proactive[0].reply.relationshipDelta).every(value => value === 0));

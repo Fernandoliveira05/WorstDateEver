@@ -12,7 +12,7 @@ import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, c
 import { resolveEvent } from '../../src/date/event-core.mjs';
 import { applyApprovedDelta, authoredConversationDelta, createDateSession, normalizePlayerSpeech, repeatsPlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
 import { profiles } from '../../src/profiles.mjs';
-import { actionById, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
+import { actionById, amplifyPhysicalDelta, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
 const { personas } = read('personas');
@@ -172,7 +172,7 @@ function syncContext(owner, actions) {
         // When the browser reconnects, the new voice session has no earlier
         // dialogue deltas. Historical reactions may differ from a fresh replay.
         if (owner.next !== 1 && response !== social.response) return false;
-        snapshot = applyApprovedDelta(snapshot, social.delta);
+        snapshot = applyApprovedDelta(snapshot, amplifyPhysicalDelta(social));
         summary = physicalSummary(actionId, mechanical, response, repeats, owner.session.matchId);
         decisions = [...decisions, { event: summary, playerChoice: actionById(actionId).label }].slice(-8);
         facts = [...new Set([...facts, summary])].slice(-10);

@@ -33,6 +33,8 @@ const messages = {
  */
 export function createDateVoice({ handoff, director, observe }) {
   let active, ticket, consented = false, message = '', recording = false;
+  let transcript = '';
+  let lastError = '';
   let level = 0, muted = false, blocked = false, stopped = false;
   let menuHeld = false;
   let capture = null, captureStarting = false, captureFailed = false;
@@ -59,7 +61,7 @@ export function createDateVoice({ handoff, director, observe }) {
       view.actions.length === turn.actions.length && view.reaction === turn.reaction;
   }
 
-  function endTurn(status = '', keepTicket = false) {
+  function endTurn(status = '', keepTicket = false, failed = Boolean(status)) {
     const turn = active;
     active = null;
     recording = false;
@@ -76,6 +78,7 @@ export function createDateVoice({ handoff, director, observe }) {
     }
     vad.reset();
     message = status;
+    lastError = failed ? status : '';
   }
 
   function cancel() {
@@ -102,14 +105,14 @@ export function createDateVoice({ handoff, director, observe }) {
     }
   }
 
-  function stop() {
+  function stop(sendPartial = false) {
     const turn = active;
     if (!turn || turn.ended) return;
-    if (turn.recognition) { turn.recognition.stop(); return; }
+    if (turn.recognition) { turn.ended = true; turn.recognition.stop(); return; }
     if (turn.mode !== 'audio') return;
     turn.ended = true;
     recording = false;
-    if (turn.samples < 3200) {
+    if (turn.samples < (sendPartial ? 1 : 3200)) {
       endTurn('Fale por um instante antes de enviar.');
       return;
     }
@@ -166,7 +169,7 @@ export function createDateVoice({ handoff, director, observe }) {
             if (accepted) message = 'Pedido anotado · ' + reply.name;
             if (reply.complete) {
               ticket.next++;
-              endTurn(accepted ? message : messages.reply, true);
+              endTurn(accepted ? message : messages.reply, true, !accepted);
             }
             return;
           }
@@ -188,12 +191,16 @@ export function createDateVoice({ handoff, director, observe }) {
             endTurn(messages[reply.reason] ?? messages.provider, canRetry);
             return;
           }
-          if (reply.type === 'transcript.final') { turn.transcript = reply.text; message = 'Você: ' + reply.text.slice(0,145); return; }
+          if (reply.type === 'transcript.final') {
+            transcript = turn.transcript = reply.text;
+            message = '';
+            return;
+          }
           if (reply.type === 'npc.reply' && reply.reply?.sessionId === turn.sessionId &&
             reply.reply?.personaId === handoff.matchId && reply.reply.turnId === turn.wire &&
             (!view.canSpeak || director.remote(turn.sequence, reply.reply, turn.transcript))) {
             ticket.next++;
-            endTurn(message, true);
+            endTurn(message, true, false);
           } else endTurn(messages.reply);
         } catch { endTurn(messages.reply); }
       };
@@ -259,7 +266,7 @@ export function createDateVoice({ handoff, director, observe }) {
   }
 
   function onFrame(data) {
-    if (!data || stopped || browserVoice) return;
+    if (!data || stopped || muted || browserVoice) return;
     const samples = data.byteLength / 2;
     if (!samples) return;
     const frame = new Int16Array(data);
@@ -364,13 +371,14 @@ export function createDateVoice({ handoff, director, observe }) {
         const source = context.createMediaStreamSource(stream);
         source.connect(processor).connect(mute).connect(context.destination);
         capture = { context, stream, processor, source, mute };
+        for (const track of stream.getAudioTracks()) track.enabled = !muted;
         captureFailed = false;
         consented = true;
         message = muted ? 'Microfone mudo · faça o sinal de silêncio ou aperte o botão para ativar' :
           'Microfone ativo · fale quando quiser';
         stream.getTracks().forEach(track => track.addEventListener('ended', () => {
           if (capture?.stream === stream) {
-            message = messages.device;
+            lastError = message = messages.device;
             void closeCapture();
           }
         }));
@@ -379,7 +387,7 @@ export function createDateVoice({ handoff, director, observe }) {
         if (context && context.state !== 'closed') void context.close().catch(() => {});
         if (token !== captureToken) return;
         captureFailed = true;
-        message = error?.name === 'NotAllowedError' ? messages.permission : messages.device;
+        lastError = message = error?.name === 'NotAllowedError' ? messages.permission : messages.device;
       } finally {
         if (token === captureToken) captureStarting = false;
       }
@@ -390,12 +398,15 @@ export function createDateVoice({ handoff, director, observe }) {
     const next = Boolean(value);
     if (next === muted) return muted;
     muted = next;
+    for (const track of capture?.stream.getAudioTracks() ?? []) track.enabled = !muted;
     if (muted) {
-      if (recording) endTurn('Microfone mudo.');
+      if (active && !active.ended && ['audio', 'browser'].includes(active.mode)) stop(true);
+      activity = { speaking: false, end: null, start: false };
+      level = 0;
       vad.reset();
       ring = [];
       ringMs = 0;
-      message = 'Microfone mudo · faça o sinal de silêncio ou aperte o botão para ativar';
+      if (!active && !lastError) message = 'Microfone mudo';
     } else {
       vad.reset();
       ring = [];
@@ -410,7 +421,7 @@ export function createDateVoice({ handoff, director, observe }) {
   async function release() {
     stopped = true;
     captureToken++;
-    endTurn('Microfone desligado.');
+    endTurn('Microfone desligado.', false, false);
     await closeCapture();
   }
 
@@ -430,11 +441,12 @@ export function createDateVoice({ handoff, director, observe }) {
       recognition.onresult = event => {
         if (active !== turn) return;
         const said = event.results[0][0].transcript;
+        transcript = said;
         const items = menuCatalog.venues[view.session.venueId] ?? [];
         const order = director.view().session.phase === 'dialogue' &&
           orderFromSpeech(said, items, { allowBareName: Boolean(turn.menu) });
         if (order && director.acceptOrder(turn.sequence, order.id, 'browser:' + ++browserTurn)) {
-          endTurn('Pedido anotado · ' + order.name, true);
+          endTurn('Pedido anotado · ' + order.name, true, false);
           return;
         }
         const latest = director.view();
@@ -442,7 +454,7 @@ export function createDateVoice({ handoff, director, observe }) {
         const reply = latest.canSpeak && localSpokenReply(
           handoff.candy, handoff.matchId, latest.session.relationship, said, latest.memorable);
         if (reply) director.remote(turn.sequence, reply, said);
-        endTurn('Você: ' + said.slice(0,145), true);
+        endTurn('', true);
       };
       recognition.onerror = event => {
         if (active === turn) endTurn(event.error === 'not-allowed' ? messages.permission : messages.device);
@@ -492,7 +504,8 @@ export function createDateVoice({ handoff, director, observe }) {
     state: () => {
       const audioTurn = Boolean(active?.mode === 'audio' && !active.ended);
       return {
-        ready, recording, consented, message, level: muted ? 0 : Math.min(1, level),
+        ready, recording, consented, message, transcript, error: Boolean(message && message === lastError),
+        level: muted ? 0 : Math.min(1, level),
         busy: Boolean(active), speaking: Boolean(activity.speaking) || audioTurn,
         muted, listening: Boolean(capture), menuRecording: recording && Boolean(active?.menu),
         manual: Boolean(Recognition && (browserVoice || captureFailed)),
