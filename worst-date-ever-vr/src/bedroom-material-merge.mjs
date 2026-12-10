@@ -93,6 +93,8 @@ export function mergePropMaterials(THREE, root, { groups = null, exclude = () =>
     if (Object.keys(mesh.geometry?.morphAttributes ?? {}).length) return;
     if (!mesh.geometry?.attributes?.position) return;
     if (exclude(mesh)) return;
+    // Already-merged geometry (the city chunks) opts out with userData.noBatch.
+    for (let object = mesh; object; object = object.parent) if (object.userData?.noBatch) return;
     const material = mesh.material;
     if (!flatColorMaterial(material)) return;
     if (material.isMeshStandardMaterial && material.metalness >= METALLIC_FLOOR) {

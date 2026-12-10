@@ -1,0 +1,10 @@
+# Soltorch license: shipping the bird inside the game is allowed, redistributing
+# the asset files themselves (blend, loose textures, FBX) is not. This repo is
+# public, so the source and the derived .blend stay local. Regenerate with:
+#   python3 tools/blender/bird/fetch_source.py && blender -b --python tools/blender/bird/build_bird.py
+source/*
+!source/README.md
+bird.blend
+bird.blend1
+build/
+bird_sabia_tex.png

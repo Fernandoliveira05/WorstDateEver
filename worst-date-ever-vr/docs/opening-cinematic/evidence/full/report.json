@@ -1,0 +1,484 @@
+{
+  "base": "http://127.0.0.1:5191/",
+  "startedAt": "2026-12-10T16:31:44.011Z",
+  "checkpoints": [
+    {
+      "name": "00-begin-gate",
+      "note": "",
+      "state": "INITIALIZING",
+      "clock": 0,
+      "bird": 0
+    },
+    {
+      "name": "01-behind-the-bird",
+      "note": "",
+      "state": "BIRD_FOLLOW",
+      "clock": 0.65,
+      "bird": 2.65
+    },
+    {
+      "name": "02-wide-open-wings",
+      "note": "",
+      "state": "BIRD_FOLLOW",
+      "clock": 2.63,
+      "bird": 4.63
+    },
+    {
+      "name": "03-into-bird-pov",
+      "note": "",
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 3.64,
+      "bird": 9.64
+    },
+    {
+      "name": "04-low-flight-over-city",
+      "note": "",
+      "state": "CITY_DESCENT",
+      "clock": 1.57,
+      "bird": 14.68
+    },
+    {
+      "name": "05-cars-passing-underneath",
+      "note": "car within 7 m below the bird",
+      "state": "CITY_DESCENT",
+      "clock": 4.25,
+      "bird": 17.36
+    },
+    {
+      "name": "06-approaching-the-house",
+      "note": "",
+      "state": "HOUSE_APPROACH",
+      "clock": 1.14,
+      "bird": 25.41
+    },
+    {
+      "name": "07-braking-spread-wings",
+      "note": "",
+      "state": "BRAKING",
+      "clock": 0.24,
+      "bird": 26.7
+    },
+    {
+      "name": "08-feet-contact-sill",
+      "note": "",
+      "state": "WINDOW_LANDING",
+      "clock": 1.01,
+      "bird": 28.31
+    },
+    {
+      "name": "09-perched-stable",
+      "note": "",
+      "state": "WINDOW_LANDING",
+      "clock": 3.22,
+      "bird": 30.52
+    },
+    {
+      "name": "10-view-through-open-window",
+      "note": "",
+      "state": "LOOKING_INSIDE",
+      "clock": 3.63,
+      "bird": 34.7
+    },
+    {
+      "name": "12-curtains-react",
+      "note": "camera crossing the clear pane; curtain airflow",
+      "state": "WINDOW_ENTRY",
+      "clock": 2.37,
+      "bird": 38.84
+    },
+    {
+      "name": "11-entering-bedroom",
+      "note": "",
+      "state": "WINDOW_ENTRY",
+      "clock": 4.05,
+      "bird": 40.52
+    },
+    {
+      "name": "13-anonymous-sleeper",
+      "note": "",
+      "state": "BED_REVEAL",
+      "clock": 6.55,
+      "bird": 50.02
+    },
+    {
+      "name": "14-toward-the-phone",
+      "note": "",
+      "state": "PHONE_FOCUS",
+      "clock": 9.03,
+      "bird": 60.5
+    },
+    {
+      "name": "15-first-ring-vibration",
+      "note": "",
+      "state": "FIRST_PHONE_RING",
+      "clock": 1.63,
+      "bird": 66.1
+    },
+    {
+      "name": "16-ring-stopped",
+      "note": "",
+      "state": "FIRST_PHONE_RING",
+      "clock": 3.77,
+      "bird": 68.24
+    },
+    {
+      "name": "17-main-menu",
+      "note": "",
+      "state": "MAIN_MENU_IDLE",
+      "clock": 1.06,
+      "bird": 70.76
+    },
+    {
+      "name": "18a-start-hover",
+      "note": "",
+      "state": "MAIN_MENU_IDLE",
+      "clock": 5.35,
+      "bird": 75.05
+    },
+    {
+      "name": "18b-start-press",
+      "note": "",
+      "state": "MAIN_MENU_IDLE",
+      "clock": 6.06,
+      "bird": 75.76
+    },
+    {
+      "name": "19-second-ring",
+      "note": "",
+      "state": "SECOND_PHONE_RING",
+      "clock": 1.03,
+      "bird": 77.81
+    },
+    {
+      "name": "20-wake-up-eyelids",
+      "note": "",
+      "state": "WAKE_UP",
+      "clock": 2.05,
+      "bird": 79.36
+    },
+    {
+      "name": "21-first-person-phone-ringing",
+      "note": "",
+      "state": "FIRST_PERSON_GAMEPLAY",
+      "clock": 1.4,
+      "bird": 79.36
+    },
+    {
+      "name": "21b-phone-picked-up",
+      "note": "",
+      "state": "FIRST_PERSON_GAMEPLAY",
+      "clock": 1.99,
+      "bird": 79.36
+    }
+  ],
+  "checks": {
+    "carUnderLowPass": true,
+    "reliefVisible": true,
+    "firstRingDisplacementMm": 0.77,
+    "menuWaits": true,
+    "hoverId": "start",
+    "stillRinging": true,
+    "birdHidden": true,
+    "farRestored": 170,
+    "cityDetail": "window",
+    "openingFinished": true,
+    "storyPhase": "intro",
+    "cameraJumps": []
+  },
+  "perf": {
+    "INITIALIZING": {
+      "frames": 12,
+      "drawCallsMax": 111,
+      "drawCallsMedian": 111,
+      "trianglesMax": 433155,
+      "trianglesMedian": 433155,
+      "frameMsMedian": 54.5,
+      "frameMsP95": 324.7
+    },
+    "CITY_ESTABLISHING": {
+      "frames": 42,
+      "drawCallsMax": 161,
+      "drawCallsMedian": 159,
+      "trianglesMax": 570932,
+      "trianglesMedian": 570932,
+      "frameMsMedian": 53.5,
+      "frameMsP95": 201.4
+    },
+    "BIRD_FOLLOW": {
+      "frames": 127,
+      "drawCallsMax": 159,
+      "drawCallsMedian": 159,
+      "trianglesMax": 570932,
+      "trianglesMedian": 570932,
+      "frameMsMedian": 31.2,
+      "frameMsP95": 42.5
+    },
+    "BIRD_POV_TRANSITION": {
+      "frames": 247,
+      "drawCallsMax": 159,
+      "drawCallsMedian": 157,
+      "trianglesMax": 570932,
+      "trianglesMedian": 536846,
+      "frameMsMedian": 29.1,
+      "frameMsP95": 37.9
+    },
+    "CITY_DESCENT": {
+      "frames": 440,
+      "drawCallsMax": 154,
+      "drawCallsMedian": 150,
+      "trianglesMax": 493233,
+      "trianglesMedian": 434197,
+      "frameMsMedian": 26.9,
+      "frameMsP95": 34.5
+    },
+    "HOUSE_APPROACH": {
+      "frames": 80,
+      "drawCallsMax": 255,
+      "drawCallsMedian": 149,
+      "trianglesMax": 604012,
+      "trianglesMedian": 417728,
+      "frameMsMedian": 28,
+      "frameMsP95": 36.2
+    },
+    "BRAKING": {
+      "frames": 25,
+      "drawCallsMax": 257,
+      "drawCallsMedian": 148,
+      "trianglesMax": 619994,
+      "trianglesMedian": 402986,
+      "frameMsMedian": 33.4,
+      "frameMsP95": 53.2
+    },
+    "WINDOW_LANDING": {
+      "frames": 122,
+      "drawCallsMax": 257,
+      "drawCallsMedian": 141,
+      "trianglesMax": 620074,
+      "trianglesMedian": 371247,
+      "frameMsMedian": 29.3,
+      "frameMsP95": 47.9
+    },
+    "LOOKING_INSIDE": {
+      "frames": 173,
+      "drawCallsMax": 230,
+      "drawCallsMedian": 149,
+      "trianglesMax": 544508,
+      "trianglesMedian": 408892,
+      "frameMsMedian": 29.8,
+      "frameMsP95": 46.6
+    },
+    "WINDOW_ENTRY": {
+      "frames": 227,
+      "drawCallsMax": 225,
+      "drawCallsMedian": 139,
+      "trianglesMax": 544508,
+      "trianglesMedian": 387346,
+      "frameMsMedian": 29.8,
+      "frameMsP95": 45.5
+    },
+    "BED_REVEAL": {
+      "frames": 236,
+      "drawCallsMax": 178,
+      "drawCallsMedian": 100,
+      "trianglesMax": 446372,
+      "trianglesMedian": 289776,
+      "frameMsMedian": 33,
+      "frameMsP95": 49.4
+    },
+    "PHONE_FOCUS": {
+      "frames": 420,
+      "drawCallsMax": 87,
+      "drawCallsMedian": 79,
+      "trianglesMax": 269830,
+      "trianglesMedian": 254818,
+      "frameMsMedian": 30.9,
+      "frameMsP95": 41.6
+    },
+    "FIRST_PHONE_RING": {
+      "frames": 159,
+      "drawCallsMax": 72,
+      "drawCallsMedian": 71,
+      "trianglesMax": 205866,
+      "trianglesMedian": 204562,
+      "frameMsMedian": 32.5,
+      "frameMsP95": 47.2
+    },
+    "MAIN_MENU_IDLE": {
+      "frames": 213,
+      "drawCallsMax": 71,
+      "drawCallsMedian": 71,
+      "trianglesMax": 204526,
+      "trianglesMedian": 204514,
+      "frameMsMedian": 31.2,
+      "frameMsP95": 41.3
+    },
+    "START_PRESSED": {
+      "frames": 15,
+      "drawCallsMax": 71,
+      "drawCallsMedian": 71,
+      "trianglesMax": 204514,
+      "trianglesMedian": 204514,
+      "frameMsMedian": 33.4,
+      "frameMsP95": 74.2
+    },
+    "SECOND_PHONE_RING": {
+      "frames": 81,
+      "drawCallsMax": 71,
+      "drawCallsMedian": 71,
+      "trianglesMax": 204550,
+      "trianglesMedian": 204514,
+      "frameMsMedian": 31.8,
+      "frameMsP95": 41.8
+    },
+    "WAKE_UP": {
+      "frames": 159,
+      "drawCallsMax": 87,
+      "drawCallsMedian": 85,
+      "trianglesMax": 272308,
+      "trianglesMedian": 261839,
+      "frameMsMedian": 34.1,
+      "frameMsP95": 49.5
+    },
+    "FIRST_PERSON_GAMEPLAY": {
+      "frames": 993,
+      "drawCallsMax": 86,
+      "drawCallsMedian": 75,
+      "trianglesMax": 272306,
+      "trianglesMedian": 209678,
+      "frameMsMedian": 28,
+      "frameMsP95": 46.2
+    }
+  },
+  "errors": [],
+  "console": [],
+  "durations": {
+    "CITY_ESTABLISHING": 2,
+    "BIRD_FOLLOW": 4,
+    "BIRD_POV_TRANSITION": 7.112,
+    "CITY_DESCENT": 11.151,
+    "HOUSE_APPROACH": 2.2,
+    "BRAKING": 0.836,
+    "WINDOW_LANDING": 3.767,
+    "LOOKING_INSIDE": 5.4,
+    "WINDOW_ENTRY": 7,
+    "BED_REVEAL": 8,
+    "PHONE_FOCUS": 13,
+    "FIRST_PHONE_RING": 5.2,
+    "START_PRESSED": 0.55,
+    "WAKE_UP": 5.5
+  },
+  "anchors": {
+    "landing": {
+      "id": "opening.window_landing",
+      "kind": "surface",
+      "about": "Top of the exterior sill under the bedroom window: where the bird's feet land. `normal` is the outward wall normal; `up` the sill surface normal; the bird faces `facing` (into the room).",
+      "position": [
+        1.642,
+        1.032,
+        3.74
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "width": 1.83,
+      "depth": 0.375,
+      "sillTop": 1.032,
+      "edge": 3.775,
+      "edgeInset": 0.035,
+      "pane": "east",
+      "sill": {
+        "min": [
+          0.32,
+          0.977,
+          3.4
+        ],
+        "max": [
+          2.15,
+          1.032,
+          3.775
+        ]
+      },
+      "opening": {
+        "xMin": 0.41999996700000003,
+        "xMax": 2.05,
+        "yMin": 1.02,
+        "yMax": 2.1899999809999997
+      }
+    },
+    "opening": {
+      "position": [
+        1.7,
+        1.539,
+        3.22
+      ],
+      "target": [
+        1.7,
+        1.539,
+        2.22
+      ],
+      "inward": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "halfWidth": 0.405,
+      "sillY": 1.03,
+      "topY": 2.048,
+      "faceIn": 3.045,
+      "faceOut": 3.395,
+      "panes": [
+        [
+          0.77,
+          1.539,
+          3.22
+        ],
+        [
+          1.7,
+          1.539,
+          3.22
+        ]
+      ]
+    }
+  },
+  "video": {
+    "file": "opening-full.mp4",
+    "frames": 2918,
+    "fps": 30,
+    "seconds": 92.7
+  },
+  "clearance": {
+    "ok": true,
+    "samples": 2139,
+    "worst": {
+      "distance": 0.022552321337174663,
+      "tag": "player_muro",
+      "kind": "wall",
+      "t": 0.483,
+      "state": "BRAKING",
+      "position": [
+        2.432,
+        1.876,
+        5.848
+      ]
+    },
+    "violations": [],
+    "violationCount": 0
+  }
+}

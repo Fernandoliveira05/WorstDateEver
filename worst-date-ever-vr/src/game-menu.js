@@ -271,7 +271,8 @@ export function createGameMenu(THREE, scene, artwork, options) {
 
   openButton.addEventListener('click', () => group.visible ? close() : show());
   window.addEventListener('keydown', event => {
-    if (event.repeat) return;
+    // The opening cinematic owns the keyboard (Esc skips it) until gameplay.
+    if (event.repeat || options.blocked?.()) return;
     if (event.key === 'Escape') {
       if (!group.visible) show();
       else if (view === 'main') close();

@@ -1,3 +1,4 @@
+import './xr-emulation.js';
 import { bufferedGrip } from './interaction/grab-motion.mjs';
 import { hapticPulse } from './interaction/events.mjs';
 import { candyAtmosphere, candyById } from './candies.mjs';
@@ -55,12 +56,36 @@ import { simplifyStreetGeometry } from './bedroom-street-lod.mjs';
 import { runtimeCounts } from './render-budget.mjs';
 import { precompileScene, warmVenue } from './date/venue-warmup.mjs';
 import { createLightBudget } from './light-budget.mjs';
+import { openingMode, OPENING_STATES, S as OPENING } from './cinematic/opening-states.mjs';
+import { createOpeningSequence } from './cinematic/opening-sequence-controller.js';
+import { createAnchorRegistry, registerSceneAnchorComponent } from './cinematic/scene-anchor.js';
+import { computeBedroomAnchors } from './cinematic/bedroom-anchors.mjs';
+import { createPhoneScreenMenu } from './cinematic/phone-screen-menu.js';
+import { createPhoneVibration } from './cinematic/phone-vibration.js';
+import { createOpeningAudio } from './cinematic/opening-audio.js';
+import { createEyelids } from './cinematic/wake-up-transition.js';
+import { createSleepingBedRelief } from './cinematic/sleeping-bed-relief.js';
+import { createCurtainAirflow } from './cinematic/curtain-reactive.js';
+import { createOpeningUi } from './cinematic/opening-ui.js';
+import { loadBird } from './cinematic/bird-controller.js';
+import { planOpeningFlight } from './cinematic/opening-shots-plan.mjs';
+import { installOpeningShots, findInnerPerch } from './cinematic/opening-shots.js';
+import { OPENING_SHOTS } from './cinematic/opening-shots.config.mjs';
+import { createOpeningCityAudio } from './cinematic/opening-city-audio.js';
+import { createOpeningMusic } from './cinematic/opening-music.js';
+import { OPENING_TIMELINE } from './cinematic/opening-timeline.mjs';
+import { colliderBoxes } from './cinematic/opening-clearance.mjs';
+import { createXrCinematicRig, XR_COMFORT } from './cinematic/xr-cinematic-rig.js';
 
 const THREE = AFRAME.THREE;
 const startupOptions = new URLSearchParams(location.search);
 const DATE_SHADOWS = startupOptions.has('dateShadows');
 const compatibilityMode = startupOptions.get('vr') === 'compat';
 const vrTrace = createVrTrace(startupOptions);
+// ?opening=off|phone|menu|<STATE>; QA harness URLs (?perf, ?venue, …) default to off.
+const OPENING_MODE = openingMode(startupOptions);
+if (OPENING_MODE.enabled) document.body.classList.add('opening');
+registerSceneAnchorComponent(AFRAME);
 const vrEntry = wireVrEntry(document.getElementById('scene'), {
   button: document.getElementById('enter-vr'),
   status: document.getElementById('vr-status'),
@@ -93,6 +118,13 @@ async function loadScene(signal, report) {
 }
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
+// The opening's bird (Shots 01–07) downloads while the bedroom loads.
+const openingBird = OPENING_MODE.enabled
+  ? loadBird(THREE, loader).catch(error => { console.error('[opening] bird unavailable', error); return null; })
+  : Promise.resolve(null);
+const openingBounds = OPENING_MODE.enabled && (import.meta.env.DEV || startupOptions.has('openingQA'))
+  ? fetch(`${import.meta.env.BASE_URL}assets/city/city-bounds.json`).then(r => r.ok ? r.json() : null).catch(() => null)
+  : Promise.resolve(null);
 const clone = vector => vector.clone();
 const up = new THREE.Vector3(0, 1, 0);
 AFRAME.registerComponent('wde-bedroom', {
@@ -240,6 +272,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let venueMetrics;
   let middleFingerUntil = 0;
   const roomControls = document.getElementById('controls');
+  // Opening cinematic (src/cinematic). Null when ?opening=off or a QA URL.
+  let opening = null;
+  let openingShots = null;
+  let openingRoomLevel = 1;
 
   function viewer() {
     const reference = scene.renderer?.xr.getReferenceSpace();
@@ -310,7 +346,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   ]);
   const dynamicBedroomObjects = [...dynamicBedroomIds].map(node).filter(Boolean);
   freezeStaticTransforms(root, { dynamic: dynamicBedroomObjects, skipSubtrees: false });
-  const streetLights = dressBedroomStreet(THREE, root, imported);
+  const streetLights = await dressBedroomStreet(THREE, root, imported, { loader, data });
   const upgrade = upgradeBedroom(THREE, root, data, node, imported);
   data = upgrade.data;
   for (const [id, object] of upgrade.objects) named.set(id, object);
@@ -501,7 +537,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const phone = createPhone(THREE, node(data.phone.id), data.phone, assets, updateStory, brandArt, state => { void date?.start(state); });
   const menu = createGameMenu(THREE, scene, brandArt, {
     cycleWindow: phone.cycleWindow, toggleEffects: phone.toggleEffects,
-    quit: () => { void scene.xrSession?.end().catch(console.warn); }
+    quit: () => { void scene.xrSession?.end().catch(console.warn); },
+    blocked: () => Boolean(opening?.capturesInput)
   });
   // Quest can reuse XRFrame data for bulk fillPoses while getJointPose still
   // advances. Correctness is the default; bulk sampling is an explicit opt-in.
@@ -628,7 +665,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   function applyRoomTime(position) {
     // The corridor is always night. Every other room follows the story, so a
     // saved windowTime can only change the look before the night hub begins.
-    const next = requestedTime !== 2 && upgrade.corridorContains(position) ? 2 : requestedTime;
+    const story = opening?.forcesDay ? 1 : requestedTime;
+    const next = story !== 2 && upgrade.corridorContains(position) ? 2 : story;
     if (scenery.time !== next || scenery.reduced !== requestedReduced) {
       scenery.setTime(next, requestedReduced);
       setDefaultFill(Boolean(date?.active()));
@@ -990,10 +1028,22 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     } else if (inputs.delete(id) || scenePhysics.hand.has(id)) scenePhysics.release(id, commit);
   }
 
+  // During the opening the canvas only talks to the phone's screen menu: the
+  // pointer ray is hit-tested against the real screen mesh, in screen pixels.
+  function openingPointer(kind, event) {
+    if (kind === 'down') sound.unlock();
+    setDesktopRay(event);
+    const hit = ray.intersectObject(phone.screen, false)[0];
+    const result = opening.pointer(kind, hit ? phone.position(hit.point) : null);
+    if (kind === 'move') canvas.style.cursor = result ? 'pointer' : '';
+    return result;
+  }
+
   function wireDesktop() {
     canvas = scene.canvas;
     canvas.addEventListener('contextmenu', event => event.preventDefault());
     canvas.addEventListener('pointerdown', event => {
+      if (!immersive && opening?.capturesInput) { if (event.button === 0) openingPointer('down', event); return; }
       if (immersive || event.button === 1) return;
       if (event.button === 2 && dispensed?.held === 'mouse') {
         finish('mouse', false);
@@ -1014,6 +1064,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (look) look.mouseDown = false;
     });
     canvas.addEventListener('pointermove', event => {
+      if (!immersive && opening?.capturesInput) { openingPointer('move', event); return; }
       if (immersive) return;
       const orientation = setDesktopRay(event);
       menu.hover(menu.hit(ray));
@@ -1029,6 +1080,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (phoneRays.has('mouse')) movePhoneRay('mouse', pointOnScreen());
     });
     canvas.addEventListener('pointerup', event => {
+      if (!immersive && opening?.capturesInput) {
+        if (event.button === 0) openingPointer('up', event);
+        canvas.style.cursor = '';
+        return;
+      }
       if (desktopMenuPress && event.button === 0) {
         const start = desktopMenuPress;
         desktopMenuPress = undefined;
@@ -2186,6 +2242,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       logRuntimeBudget(date?.active() ? 'date' : 'bedroom');
     }
     menuHover = null;
+    // Before the physics step: the phone's vibration moves its body this frame.
+    opening?.tick(delta);
+    openingShots?.tick(delta);
     date.tick(delta);
     if (date.active()) {
       scenePhysics.physicalHands.clear();
@@ -2207,8 +2266,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       poseAvatar(delta);
       return;
     }
-    if (immersive) moveXR(delta);
-    else if (!readFrom) {
+    // While the opening runs in the headset, controllers and hands only talk
+    // to the film (gate, skip) and the phone menu: no locomotion or grabbing.
+    const openingXr = immersive && Boolean(opening?.capturesInput);
+    if (immersive && !openingXr) moveXR(delta);
+    else if (!immersive && !readFrom && !opening?.ownsCamera) {
       const goal = camera.object3D.position;
       const end = walkBedroom(desktopLast, goal, scenePhysics.playerObstacles(), data.start[1]);
       camera.object3D.position.copy(end);
@@ -2217,7 +2279,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       desktopLast.copy(end);
     }
     menu.follow(viewer(), immersive);
-    if (immersive) {
+    if (opening && !openingXr && fingertipMarkers.left.visible | fingertipMarkers.right.visible)
+      fingertipMarkers.left.visible = fingertipMarkers.right.visible = false;
+    if (openingXr) openingXrInput(delta);
+    else if (immersive) {
       // Headsets with a broken floor put the eyes near the ground; lift the rig
       // once so the player stands at a normal height.
       if (!heightCheck.done) {
@@ -2296,7 +2361,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     scenery.setCorridor(inCorridor);
     sound.setCorridor(inCorridor);
     if (bedroomAudio) {
-      bedroomAudio.setRoomGain('bedroom', inCorridor ? 0 : 1);
+      bedroomAudio.setRoomGain('bedroom', inCorridor ? 0 : openingRoomLevel);
       bedroomAudio.setRoomGain('corridor', inCorridor ? 1 : 0);
     }
     ensureHorrorAudio()?.setRoom(inCorridor ? 'corridor' : 'bedroom');
@@ -2311,7 +2376,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       }
     }
     for (const cloth of curtainMeshes) cloth.tick(delta);
-    poseAvatar(delta);
+    if (!openingXr) poseAvatar(delta);
     if (narrationUntil && elapsed > narrationUntil) {
       narrationUntil = 0;
       narrator.textContent = '';
@@ -2409,7 +2474,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     lastMenuAction = -Infinity;
     snapHeld = false;
     document.body.classList.add('immersive');
-    menu.show();
+    // Entered through COMEÇAR: the opening keeps the eyes shut and wakes the
+    // player up beside the phone; the pause menu stays closed.
+    const openingWake = Boolean(opening?.capturesInput);
+    opening?.setImmersive(true);
+    if (!openingWake) menu.show();
     scenery.setImmersive(true);
     avatar.setImmersive(true);
     controllerButtons = nativeControllerButtons(scene.xrSession ?? scene.renderer.xr.getSession());
@@ -2418,7 +2487,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     teleportSide = null;
     teleport.hide();
     for (const side of ['left', 'right']) { controls[side].teleport.cancel(); controls[side].aim.reset(); }
-    if (phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
+    if (openingWake) { /* the opening speaks for itself */ }
+    else if (phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
     else show('Perto: feche a mão no objeto ou use o botão lateral. Longe: aponte e use a pinça ou o gatilho. Sem controle: feche a mão no objeto para segurar; para andar, faça a pinça apontando para o chão, mova até o anel e solte.', 9);
     // The room keeps its authored lighting, including the window and lamp.
     // Skip the extra full-scene shadow pass in immersive bedroom frames.
@@ -2432,6 +2502,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   scene.addEventListener('exit-vr', () => {
     compatibility?.restore();
     immersive = false;
+    opening?.setImmersive(false);
     scenePhysics.physicalHands.clear();
     scene.renderer.shadowMap.enabled = false;
     scene.renderer.shadowMap.autoUpdate = true;
@@ -2481,6 +2552,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   document.getElementById('changeTime').addEventListener('click', phone.cycleWindow);
   window.addEventListener('keydown', event => {
     if (event.defaultPrevented) return;
+    if (opening?.capturesInput) {
+      if (!event.repeat && opening.key(event.code)) event.preventDefault();
+      return;
+    }
     const handKey = { KeyA: 'left', KeyD: 'right' }[event.code];
     const cutKey = { KeyW: 'up', KeyS: 'down', ArrowUp: 'up', ArrowDown: 'down',
       ArrowLeft: 'left', ArrowRight: 'right' }[event.code];
@@ -2648,11 +2723,360 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       rigObject.position.add(goal.sub(rigObject.localToWorld(headLocal)));
     }
   });
+
+  // --- opening in the headset ----------------------------------------------
+  // While the opening captures input in XR, the controllers and hands only
+  // start the film (gate), hold-to-skip, and use the phone's screen menu:
+  // controller laser + trigger, hand pinch-ray, or a direct index-finger poke
+  // on the real screen. No locomotion, teleport or grabbing until gameplay.
+  const openingXrState = {
+    skipHeld: 0,
+    left: { select: false, down: null, poke: null, hoverId: null },
+    right: { select: false, down: null, poke: null, hoverId: null }
+  };
+  const fingertipMarkers = {};
+  for (const side of ['left', 'right']) {
+    const marker = new THREE.Mesh(new THREE.SphereGeometry(.0075, 12, 8),
+      new THREE.MeshBasicMaterial({ color: 0xf6dcdf, transparent: true, opacity: .9, depthTest: false, toneMapped: false }));
+    marker.renderOrder = 120;
+    marker.visible = false;
+    marker.name = 'Abertura · ponta do dedo ' + side;
+    xrVisuals.add(marker);
+    fingertipMarkers[side] = marker;
+  }
+  const openingIndex = state => OPENING_STATES.indexOf(state);
+
+  function openingXrInput(delta) {
+    handPose.update();
+    // The hand-tracking diagnostic toast belongs to a plain VR entry, not to
+    // the film (it would cover "O celular está tocando" at the wake-up).
+    handStatusShown = true;
+    const state = opening.state;
+    const gate = state === OPENING.INITIALIZING;
+    const menuOpen = state === OPENING.MAIN_MENU_IDLE;
+    const preMenu = openingIndex(state) > openingIndex(OPENING.INITIALIZING) && openingIndex(state) < openingIndex(OPENING.MAIN_MENU_IDLE);
+    const sources = Array.from(xrSources());
+    let skipping = false;
+    let hover = null, hoverSide = null;
+    for (const side of ['left', 'right']) {
+      const control = controls[side];
+      const memory = openingXrState[side];
+      const webHand = handPose.getHand(side);
+      control.marker.visible = false;
+      let aim = null, select = false, skipButton = false, tip = null;
+      if (webHand.active) {
+        aim = webHand.source?.targetRaySpace ? sampleSpace(THREE, scene, rig.object3D, webHand.source.targetRaySpace) : null;
+        select = Boolean(webHand.pinched);
+        tip = webHand.indexTipWorld;
+        xrHands.update(side, webHand, menuOpen);
+      } else {
+        xrHands.update(side, null);
+        const source = sources.find(item => item.handedness === side && !item.hand && item.targetRayMode !== 'gaze');
+        const sampled = source ? controllerSpaces(THREE, scene, rig.object3D, source, side) : null;
+        aim = sampled?.aim ?? null;
+        const buttons = source?.gamepad?.buttons ?? [];
+        select = Boolean(buttons[0]?.pressed);
+        skipButton = Boolean(buttons[5]?.pressed);
+      }
+      const pressed = select && !memory.select;
+      const released = !select && memory.select;
+      memory.select = select;
+      if (gate && pressed) { opening.begin(); haptic(side, .35, 50); }
+      if (preMenu && (skipButton || (webHand.active && select))) skipping = true;
+      fingertipMarkers[side].visible = Boolean(menuOpen && tip);
+      if (tip) fingertipMarkers[side].position.copy(tip);
+      if (!menuOpen || !aim) {
+        displayRay(control, null);
+        memory.down = memory.poke = null;
+        continue;
+      }
+      // Ray (controller laser or hand pinch-ray) against the real screen.
+      pointRay(THREE, ray, aim);
+      ray.far = 3;
+      const hit = ray.intersectObject(phone.screen, false)[0];
+      const at = hit ? phone.position(hit.point) : null;
+      displayRay(control, aim, hit ? hit.distance : 1.1);
+      control.line.material.depthTest = false;
+      control.line.renderOrder = 110;
+      control.line.material.opacity = at?.inside ? .95 : .6;
+      if (at?.inside) { hover ??= at; hoverSide ??= side; }
+      if (pressed && at?.inside) { memory.down = at; opening.pointer('down', at); haptic(side, .45, 45); }
+      if (released && memory.down) { opening.pointer('up', at?.inside ? at : memory.down); memory.down = null; }
+      // Direct index-finger poke on the glass.
+      if (tip) {
+        const touch = phone.position(tip);
+        const near = touch.inside && touch.z < .05 && touch.z > -.04;
+        if (near && !memory.down) { hover = touch; hoverSide = side; }
+        if (!memory.poke && near && touch.z < .008) { memory.poke = touch; opening.pointer('down', touch); }
+        else if (memory.poke && (touch.z > .02 || !touch.inside)) {
+          opening.pointer('up', touch.inside ? touch : memory.poke);
+          memory.poke = null;
+        }
+      }
+    }
+    if (menuOpen) {
+      const id = opening.pointer('move', hover);
+      for (const side of ['left', 'right']) {
+        const memory = openingXrState[side];
+        const mine = side === hoverSide ? id ?? null : null;
+        if (mine && mine !== memory.hoverId) haptic(side, .18, 25);
+        memory.hoverId = mine;
+      }
+    }
+    // Hold B/Y (or keep a pinch) to skip to the phone menu.
+    openingXrState.skipHeld = skipping ? openingXrState.skipHeld + delta : 0;
+    const hold = XR_COMFORT.skipHold;
+    opening.setSkipProgress(openingXrState.skipHeld > .2 ? (openingXrState.skipHeld - .2) / (hold - .2) : 0);
+    if (openingXrState.skipHeld >= hold) {
+      openingXrState.skipHeld = 0;
+      opening.setSkipProgress(0);
+      if (opening.skip()) for (const side of ['left', 'right']) haptic(side, .5, 80);
+    }
+  }
+
+  // --- opening cinematic ---------------------------------------------------
+  // The real bedroom (window, bed, nightstand, phone) is measured into named
+  // anchors; the controller plays the shots, rings the real iClona and shows
+  // the main menu on its screen, then wakes the player up beside it.
+  function measureBedroomAnchors() {
+    const boxOf = object => {
+      const box = new THREE.Box3().setFromObject(object);
+      return { min: box.min.toArray(), max: box.max.toArray() };
+    };
+    const curtains = data.curtains.map(node).filter(Boolean).map(boxOf);
+    // The sill: the widest horizontal board just under the curtains.
+    const curtainBox = new THREE.Box3();
+    for (const box of curtains) curtainBox.union(new THREE.Box3(new THREE.Vector3(...box.min), new THREE.Vector3(...box.max)));
+    let windowSill = null, best = 0;
+    root.traverse(mesh => {
+      if (!mesh.isMesh || !mesh.geometry) return;
+      const box = new THREE.Box3().setFromObject(mesh);
+      const size = box.getSize(new THREE.Vector3());
+      const thin = Math.min(size.x, size.z), wide = Math.max(size.x, size.z);
+      if (size.y > .14 || wide < .8 || wide > 3.2 || thin < .12 || thin > .7) return;
+      if (box.max.y < curtainBox.min.y - .05 || box.min.y > curtainBox.min.y + .4) return;
+      const center = box.getCenter(new THREE.Vector3());
+      if (Math.abs(center.z - (curtainBox.min.z + curtainBox.max.z) / 2) > .45 &&
+        Math.abs(center.x - (curtainBox.min.x + curtainBox.max.x) / 2) > .45) return;
+      if (wide > best) { best = wide; windowSill = { min: box.min.toArray(), max: box.max.toArray() }; }
+    });
+    windowSill ??= { min: [curtainBox.min.x + .1, curtainBox.min.y + .06, curtainBox.min.z], max: [curtainBox.max.x - .1, curtainBox.min.y + .15, curtainBox.max.z + .25] };
+    // Bed: the authored frame plus the headboard (the long axis runs to it).
+    const frame = root.getObjectByName('Costuras e madeira da cama');
+    const bedBox = new THREE.Box3().setFromObject(frame ?? root.getObjectByName('Clothing and bedding'));
+    const cover = new THREE.Box3();
+    frame?.traverse(mesh => { if (mesh.isMesh && /Colcha|Manta/.test(mesh.name)) cover.union(new THREE.Box3().setFromObject(mesh)); });
+    const bed = { min: bedBox.min.toArray(), max: bedBox.max.toArray() };
+    if (!cover.isEmpty()) bed.max[1] = cover.max.y;
+    const phoneScreen = phone.screen;
+    phoneScreen.updateWorldMatrix(true, false);
+    const rotation = phoneScreen.getWorldQuaternion(new THREE.Quaternion());
+    return {
+      measured: { windowSill, curtains, bed, bedBox },
+      anchors: computeBedroomAnchors({
+        windowSill, curtains, bed,
+        phone: {
+          position: phoneScreen.getWorldPosition(new THREE.Vector3()).toArray(),
+          normal: new THREE.Vector3(0, 0, 1).applyQuaternion(rotation).toArray(),
+          up: new THREE.Vector3(0, 1, 0).applyQuaternion(rotation).toArray()
+        },
+        roomPoint: data.start, standHeight: data.start[1]
+      })
+    };
+  }
+
+  // Hide everything of the bedroom except the city/exterior chain (the opening
+  // flight never sees the room while the window is out of view). The previous
+  // visibility of each object is restored exactly.
+  let interiorHidden = null;
+  function setBedroomInteriorVisible(visible) {
+    if (visible) {
+      for (const [object, was] of interiorHidden ?? []) object.visible = was;
+      interiorHidden = null;
+      return;
+    }
+    if (interiorHidden) return;
+    interiorHidden = new Map();
+    const keep = new Set();
+    const exterior = root.userData.city?.group;
+    for (let a = exterior; a; a = a.parent) keep.add(a);
+    const walk = parent => {
+      for (const child of parent.children) {
+        if (keep.has(child)) { walk(child); continue; }
+        if (/Exterior|Street|street_/.test(child.name) || child === exterior) continue;
+        interiorHidden.set(child, child.visible);
+        child.visible = false;
+      }
+    };
+    walk(room.object3D);
+  }
+
+  async function setupOpening() {
+    const { anchors: bedroomAnchors, measured } = measureBedroomAnchors();
+    const anchors = createAnchorRegistry(THREE).setAll(bedroomAnchors);
+    // One source of truth for the window: the city's generator derives the
+    // exterior sill and the landing from the bedroom colliders
+    // (tools/city/anchors.mjs); it replaces the room-side estimate, which only
+    // sees the inner sill board. The bedroom keeps the pane/interior anchors.
+    const city = root.userData.city ?? null;
+    for (const [id, anchor] of Object.entries(city?.anchors ?? {})) {
+      if (id.startsWith('opening.') && id !== 'opening.window_exterior') anchors.set(id, anchor);
+    }
+    const pane = anchors.get('opening.window_opening');
+    const cityLanding = city?.anchors?.['opening.window_landing'];
+    if (cityLanding && pane && Math.abs(cityLanding.position[0] - pane.position[0]) > .12) {
+      console.warn('[opening] the city landing and the bedroom pane disagree', cityLanding.position, pane.position);
+    }
+    // Mattress top area for the sleeper (the long axis runs to the headboard).
+    const mattress = { min: [...measured.bed.min], max: [...measured.bed.max] };
+    const longZ = (mattress.max[2] - mattress.min[2]) >= (mattress.max[0] - mattress.min[0]);
+    const roomSide = longZ ? data.start[2] > (mattress.min[2] + mattress.max[2]) / 2 : data.start[0] > (mattress.min[0] + mattress.max[0]) / 2;
+    if (longZ) { if (roomSide) mattress.min[2] += .12; else mattress.max[2] -= .12; }
+    const coverMaterial = (() => {
+      let found = null;
+      root.traverse(mesh => { if (!found && mesh.isMesh && mesh.name === 'Colcha acolchoada') found = mesh.material; });
+      return found;
+    })();
+    const relief = createSleepingBedRelief(THREE, {
+      parent: scene.object3D, bed: mattress, headAtMin: roomSide, material: coverMaterial,
+      props: [...scenePhysics.props.values()].filter(prop => prop.def.id !== data.phone.id),
+      onVisibilityChange() { propBatches?.syncVisibility(); scenePhysics.garmentBatches?.syncVisibility(); }
+    });
+    const airflow = createCurtainAirflow(THREE, { disturb, curtains: curtainMeshes.map(item => item.mesh),
+      inward: anchors.get('opening.window_opening').inward });
+    const phoneProp = scenePhysics.props.get(data.phone.id);
+    const audio = createOpeningAudio({
+      getContext: () => sound.context ?? null,
+      phonePosition: () => node(data.phone.id).getWorldPosition(new THREE.Vector3()).toArray(),
+      base: `${import.meta.env.BASE_URL}assets/audio/opening/`
+    });
+    const vibration = createPhoneVibration(THREE, { prop: phoneProp, scenePhysics }, {
+      onBurst: (strength, profile) => audio.buzz(profile, strength)
+    });
+    const screenMenu = createPhoneScreenMenu({ phone, artwork: brandArt, onStart: () => controller.start(),
+      onFeedback: id => { if (id !== 'start') audio.tap(); } });
+    // Head-locked on the render camera: in XR that is the tracked head.
+    const eyelids = createEyelids(THREE, scene.camera);
+    const xrRig = createXrCinematicRig(THREE, {
+      rig: rig.object3D, cameraEntity: camera.object3D, viewCamera: scene.camera, promptParent: scene.object3D,
+      headPose: () => sampleViewerPose(currentXrFrame(scene), scene.renderer?.xr.getReferenceSpace(), scene.time)
+    });
+    const wasd = () => camera.components['wasd-controls'];
+    let ui = null;
+    // Shots 01–07: the bird's real route sets the flight states' durations.
+    const bird = await openingBird;
+    let plan = null;
+    if (bird && city?.anchors?.['opening.flight_route'] && cityLanding) {
+      try {
+        plan = planOpeningFlight({ route: city.anchors['opening.flight_route'], landing: cityLanding,
+          meta: bird.meta, config: OPENING_SHOTS, sequence: bird.sequence });
+        if (plan.warnings.length) console.warn('[opening] flight plan', plan.warnings);
+      } catch (error) { console.error('[opening] flight plan failed', error); plan = null; }
+    }
+    const controller = createOpeningSequence({
+      THREE, cameraObject: camera.object3D, threeCamera: scene.camera, anchors, menu: screenMenu, vibration, audio,
+      eyelids, relief, airflow, startAt: OPENING_MODE.startAt,
+      xr: xrRig, rig: rig.object3D, viewCamera: scene.camera,
+      timeline: plan ? { durations: plan.durations } : undefined,
+      vr: { supported: () => vrEntry?.supported?.() ?? Promise.resolve(false), request: () => vrEntry?.request?.() ?? false },
+      ui: { state: (...args) => ui?.state(...args), tick: (...args) => ui?.tick(...args) },
+      hooks: {
+        unlockAudio() { sound.unlock(); },
+        onState(state) {
+          if (state === OPENING.WINDOW_ENTRY) openingRoomLevel = 1;
+        },
+        onPerspectiveSwitch() {
+          // Eyes shut: the room returns to the story's own time of day.
+          applyRoomTime(viewer().getWorldPosition(new THREE.Vector3()));
+        },
+        placePlayer(spawn, { immersive: inHeadset } = {}) {
+          if (!spawn) return;
+          const goal = new THREE.Vector3().fromArray(spawn.position);
+          const target = new THREE.Vector3().fromArray(spawn.target);
+          if (!inHeadset) { locateDesktop(goal, target.clone().sub(goal).normalize()); desktopLast.copy(goal); return; }
+          // Tracking stays native: turn and shift the rig around the viewer once.
+          const head = viewer();
+          const rigObject = rig.object3D;
+          const headLocal = rigObject.worldToLocal(head.getWorldPosition(new THREE.Vector3()));
+          const forward = head.getWorldDirection(new THREE.Vector3()).setY(0);
+          const want = target.clone().sub(goal).setY(0);
+          if (forward.lengthSq() > .01 && want.lengthSq() > .01) {
+            // getWorldDirection on a camera is its view direction.
+            const turn = Math.atan2(forward.x, forward.z) - Math.atan2(want.x, want.z);
+            rigObject.rotateY(-turn);
+          }
+          rigObject.updateMatrixWorld(true);
+          const now = rigObject.localToWorld(headLocal.clone());
+          rigObject.position.x += goal.x - now.x;
+          rigObject.position.z += goal.z - now.z;
+        },
+        releaseCamera(desktopPose, spawn) {
+          if (desktopPose) {
+            const goal = new THREE.Vector3().fromArray(spawn?.position ?? desktopPose.position.toArray());
+            goal.y = data.start[1];
+            locateDesktop(goal, desktopPose.direction);
+            desktopLast.copy(goal);
+          }
+          camera.setAttribute('look-controls', 'enabled', true);
+          wasd()?.play();
+          avatar.object.visible = true;
+        },
+        onGameplay() {
+          openingRoomLevel = 1;
+          updateStory(phone.getState());
+          if (phone.getState().phase === 'intro') show('O celular está tocando. Pegue-o na mesa de cabeceira.', 8);
+        },
+        phoneHeld: () => Boolean(phoneProp?.held),
+        onFinished() {
+          if (phone.getState().phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
+        }
+      }
+    });
+    // Entrance jazz: fades in with the city, silent by the first ring.
+    const music = createOpeningMusic({ getContext: () => sound.context ?? null,
+      src: `${import.meta.env.BASE_URL}assets/audio/opening/entrance-jazz.mp3`,
+      durations: OPENING_TIMELINE.durations });
+    controller.on('state', detail => music.onState(detail));
+    if (plan) {
+      const cityAudio = createOpeningCityAudio({ getContext: () => sound.context ?? null,
+        base: `${import.meta.env.BASE_URL}assets/audio/`, config: OPENING_SHOTS.audio });
+      const unlock = controller.on('state', () => { if (sound.context) void cityAudio.load(); });
+      void unlock;
+      const innerPerch = findInnerPerch(THREE, root, { opening: anchors.get('opening.window_opening'),
+        landing: plan.landing.contact, config: OPENING_SHOTS.perch.innerPerch,
+        exclude: curtainMeshes.map(item => item.mesh) });
+      if (!innerPerch.ok) console.warn('[opening] tight inner perch', JSON.stringify(innerPerch));
+      const ambientBirds = scenery.birds.map(item => ({ item, y: item.origin.y }));
+      const bounds = await openingBounds;
+      openingShots = installOpeningShots({
+        THREE, opening: controller, bird, plan, city, threeCamera: scene.camera, parent: scene.object3D, anchors,
+        config: OPENING_SHOTS, audio: cityAudio, airflow, innerPerch,
+        hooks: {
+          ambientBirds(visible) { for (const { item, y } of ambientBirds) item.origin.y = visible ? y : y - 400; },
+          interior(visible) { setBedroomInteriorVisible(visible); }
+        },
+        clearance: bounds ? { cityBounds: bounds, colliders: colliderBoxes(data), opening: city.window?.opening } : null
+      });
+    }
+    ui = createOpeningUi(document, { onBegin: () => controller.begin(), onBeginVr: () => controller.beginVr(),
+      onSkip: () => controller.skip(), vrSupported: () => vrEntry?.supported?.() ?? Promise.resolve(false) });
+    ui?.state(controller.state);
+    // The cinematic owns the desktop camera and hides the player's body.
+    camera.setAttribute('look-controls', 'enabled', false);
+    wasd()?.pause();
+    avatar.object.visible = false;
+    // The room tone only fades in once the camera comes through the window.
+    const startIndex = OPENING_STATES.indexOf(OPENING_MODE.startAt ?? OPENING.INITIALIZING);
+    openingRoomLevel = startIndex < OPENING_STATES.indexOf(OPENING.WINDOW_ENTRY) ? 0 : 1;
+    return controller;
+  }
   // Exposed for the QA/benchmark harness (`?perf` / `?benchmark`) and for the
   // dev console. The headless perf benchmark reads `scenePhysics` and the scene
   // renderer through this object on a production build.
-  if (import.meta.env.DEV || startupOptions.has('perf') || startupOptions.has('benchmark')) {
+  if (import.meta.env.DEV || startupOptions.has('perf') || startupOptions.has('benchmark') || startupOptions.has('openingQA') || startupOptions.has('xremu')) {
     window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose,
+      get opening() { return opening; },
+      get openingShots() { return openingShots; },
       xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS,
       audio: {
         design: () => venueAudio,
@@ -2674,8 +3098,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       preference: 'all', matchId, substance: 'none', ...(debugCandy ? { candy: debugCandy } : {}) }));
   }
   updateStory(phone.getState());
-  menu.show();
-  menu.follow(viewer(), false);
+  if (OPENING_MODE.enabled) opening = await setupOpening();
+  if (!opening) {
+    menu.show();
+    menu.follow(viewer(), false);
+  }
   if (new URLSearchParams(location.search).has('simple')) {
     room.object3D.visible = false;
     menu.close();
@@ -2691,7 +3118,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     cube.name = 'VR simple cube';
     scene.object3D.add(floor, cube);
   }
-  if (phone.getState().phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
+  if (!opening && phone.getState().phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
   if (startupOptions.has('perf')) logRuntimeBudget('bedroom');
   const precompile = () => precompileScene({ renderer: scene.renderer, scene: scene.object3D, camera: scene.camera,
     around: fn => lightBudget.around(scene.object3D, scene.camera, fn) });

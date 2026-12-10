@@ -1,0 +1,383 @@
+{
+  "base": "http://127.0.0.1:5196/",
+  "startedAt": "2026-12-10T18:25:39.336Z",
+  "runs": {
+    "A": {
+      "checkpoints": [
+        {
+          "name": "00-gate-choice",
+          "note": "DOM gate: ENTRAR EM VR / ASSISTIR NO NAVEGADOR",
+          "state": "INITIALIZING",
+          "clock": 0,
+          "immersive": false,
+          "fade": 0
+        },
+        {
+          "name": "01-fade-in-city",
+          "note": "black fade-in on city ambience",
+          "state": "CITY_ESTABLISHING",
+          "clock": 1.13,
+          "immersive": true,
+          "fade": 0.37
+        },
+        {
+          "name": "02-city-flight-behind-bird",
+          "note": "",
+          "state": "BIRD_FOLLOW",
+          "clock": 2.33,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "03-into-bird-pov",
+          "note": "",
+          "state": "BIRD_POV_TRANSITION",
+          "clock": 4.59,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "04-bird-pov-low-flight",
+          "note": "",
+          "state": "CITY_DESCENT",
+          "clock": 1.59,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "05-dip-to-black-pov-to-external",
+          "note": "perspective change: dip",
+          "state": "HOUSE_APPROACH",
+          "clock": 1.23,
+          "immersive": true,
+          "fade": 1
+        },
+        {
+          "name": "06-external-three-quarter",
+          "note": "",
+          "state": "HOUSE_APPROACH",
+          "clock": 1.94,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "07-landing-on-sill",
+          "note": "",
+          "state": "WINDOW_LANDING",
+          "clock": 1.25,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "08-looking-inside",
+          "note": "",
+          "state": "LOOKING_INSIDE",
+          "clock": 2.54,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "09-bedroom-entry",
+          "note": "",
+          "state": "WINDOW_ENTRY",
+          "clock": 3.57,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "10-bed-anonymous-sleeper",
+          "note": "",
+          "state": "BED_REVEAL",
+          "clock": 3.54,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "11-ring-1-lit-vibrating",
+          "note": "",
+          "state": "FIRST_PHONE_RING",
+          "clock": 2.37,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "12-menu-in-vr",
+          "note": "",
+          "state": "MAIN_MENU_IDLE",
+          "clock": 0.94,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "13-controller-ray-hover-comecar",
+          "note": "",
+          "state": "MAIN_MENU_IDLE",
+          "clock": 2.98,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "14-trigger-press",
+          "note": "",
+          "state": "MAIN_MENU_IDLE",
+          "clock": 3.63,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "15-ring-2-incoming",
+          "note": "",
+          "state": "SECOND_PHONE_RING",
+          "clock": 0.99,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "16-eyelids-closing",
+          "note": "",
+          "state": "WAKE_UP",
+          "clock": 0.66,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "17-eyelids-opening",
+          "note": "",
+          "state": "WAKE_UP",
+          "clock": 2.4,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "18-gameplay-phone-ringing",
+          "note": "first person, normal locomotion, phone still ringing",
+          "state": "FIRST_PERSON_GAMEPLAY",
+          "clock": 1.87,
+          "immersive": true,
+          "fade": 0
+        }
+      ],
+      "checks": {
+        "vrButtonOffered": true,
+        "immersiveFromGate": true,
+        "headFreeCityFlight": {
+          "baseline": {
+            "meanAbs": 2.077,
+            "changedFraction": 0.02874
+          },
+          "headTurned": {
+            "meanAbs": 57.488,
+            "changedFraction": 0.66536
+          },
+          "cameraTurnedRad": 0.6688,
+          "expectedTurnRad": 0.6688,
+          "cameraMovedM": 0.1657,
+          "rigMovedM": 0.0047,
+          "rigTurnedRad": 0.00002,
+          "headFree": true
+        },
+        "birdPovHeadLockedOverlays": {
+          "visible": [],
+          "fade": 0,
+          "shaderOverlays": 0
+        },
+        "menuWaitsInVr": true,
+        "headFreeMenu": {
+          "baseline": {
+            "meanAbs": 0.077,
+            "changedFraction": 0.0008
+          },
+          "headTurned": {
+            "meanAbs": 41.373,
+            "changedFraction": 0.50566
+          },
+          "cameraTurnedRad": 0.6688,
+          "expectedTurnRad": 0.6688,
+          "cameraMovedM": 0.1655,
+          "rigMovedM": 0,
+          "rigTurnedRad": 0,
+          "headFree": true
+        },
+        "phoneViewDistanceM": 0.588,
+        "hoverId": "start",
+        "reachedSecondRing": true,
+        "gameplay": {
+          "active": true,
+          "state": "FIRST_PERSON_GAMEPLAY",
+          "phoneId": "wde_51",
+          "ownsRig": false,
+          "immersive": true
+        }
+      },
+      "comfort": {
+        "frames": 3660,
+        "maxRigPitch": 0,
+        "maxRigRoll": 0,
+        "maxRigYawRateRadPerS": 0.55,
+        "maxYawRateAt": "CITY_DESCENT@4.334",
+        "headVsTrackedErrorM": {
+          "min": 0.0281,
+          "median": 0.0281,
+          "max": 0.0281
+        }
+      },
+      "perState": {
+        "CITY_ESTABLISHING": {
+          "frames": 62,
+          "calls": 328,
+          "avgFrameMs": 32.9
+        },
+        "BIRD_FOLLOW": {
+          "frames": 289,
+          "calls": 326,
+          "avgFrameMs": 23.1
+        },
+        "BIRD_POV_TRANSITION": {
+          "frames": 305,
+          "calls": 326,
+          "avgFrameMs": 23.4
+        },
+        "CITY_DESCENT": {
+          "frames": 505,
+          "calls": 310,
+          "avgFrameMs": 22.1
+        },
+        "HOUSE_APPROACH": {
+          "frames": 88,
+          "calls": 302,
+          "avgFrameMs": 25.3
+        },
+        "BRAKING": {
+          "frames": 38,
+          "calls": 302,
+          "avgFrameMs": 22.3
+        },
+        "WINDOW_LANDING": {
+          "frames": 156,
+          "calls": 300,
+          "avgFrameMs": 24.3
+        },
+        "LOOKING_INSIDE": {
+          "frames": 228,
+          "calls": 300,
+          "avgFrameMs": 23.7
+        },
+        "WINDOW_ENTRY": {
+          "frames": 289,
+          "calls": 300,
+          "avgFrameMs": 24.3
+        },
+        "BED_REVEAL": {
+          "frames": 362,
+          "calls": 159,
+          "avgFrameMs": 22.1
+        },
+        "PHONE_FOCUS": {
+          "frames": 521,
+          "calls": 126,
+          "avgFrameMs": 25
+        },
+        "FIRST_PHONE_RING": {
+          "frames": 171,
+          "calls": 104,
+          "avgFrameMs": 30.7
+        },
+        "MAIN_MENU_IDLE": {
+          "frames": 310,
+          "calls": 120,
+          "avgFrameMs": 23.9
+        },
+        "START_PRESSED": {
+          "frames": 21,
+          "calls": 118,
+          "avgFrameMs": 26
+        },
+        "SECOND_PHONE_RING": {
+          "frames": 106,
+          "calls": 114,
+          "avgFrameMs": 24.7
+        },
+        "WAKE_UP": {
+          "frames": 209,
+          "calls": 114,
+          "avgFrameMs": 26.4
+        },
+        "FIRST_PERSON_GAMEPLAY": {
+          "frames": 81,
+          "calls": 122,
+          "avgFrameMs": 29.2
+        }
+      }
+    },
+    "B": {
+      "checkpoints": [
+        {
+          "name": "20-xr-gate-prompt",
+          "note": "entered VR through #enter-vr while the gate showed",
+          "state": "INITIALIZING",
+          "clock": 0,
+          "immersive": true,
+          "fade": 1
+        },
+        {
+          "name": "21-finger-hover-comecar",
+          "note": "index finger 4 cm above COMEÇAR",
+          "state": "MAIN_MENU_IDLE",
+          "clock": 2.12,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "22-finger-poke-comecar",
+          "note": "",
+          "state": "MAIN_MENU_IDLE",
+          "clock": 3.26,
+          "immersive": true,
+          "fade": 0
+        }
+      ],
+      "checks": {
+        "xrGatePrompt": true,
+        "pinchBegins": true,
+        "fingerHover": "start",
+        "pokeStarted": true,
+        "stateAfterPoke": "SECOND_PHONE_RING"
+      }
+    },
+    "C": {
+      "checkpoints": [
+        {
+          "name": "30-entered-vr-mid-film",
+          "note": "film continues in the headset from the current state",
+          "state": "BIRD_FOLLOW",
+          "clock": 1.68,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "31-hold-b-skip-indicator",
+          "note": "radial skip indicator (B held)",
+          "state": "BIRD_FOLLOW",
+          "clock": 2.88,
+          "immersive": true,
+          "fade": 0
+        },
+        {
+          "name": "32-after-skip-menu",
+          "note": "",
+          "state": "MAIN_MENU_IDLE",
+          "clock": 1.06,
+          "immersive": true,
+          "fade": 0
+        }
+      ],
+      "checks": {
+        "continuedState": "BIRD_FOLLOW",
+        "xrFilmMidSequence": true,
+        "skipToMenu": true
+      }
+    }
+  },
+  "errors": [],
+  "finishedAt": "2026-12-10T18:27:37.483Z"
+}

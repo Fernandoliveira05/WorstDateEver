@@ -115,6 +115,17 @@ test('warmVenue gives up after its timeout and still restores the camera', async
   assert.equal(camera.layers.mask, 1);
 });
 
+test('a background precompile never writes the camera mask (VR loading switches it meanwhile)', async () => {
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()));
+  const camera = new THREE.PerspectiveCamera();
+  let slices = 0;
+  await warmVenue({ renderer: fakeRenderer({ readyAfter: 2 }), scene, camera, hold: false, sliceMs: 0,
+    nextSlice: async () => { slices++; camera.layers.set(3); } });   // the VR loading screen takes the camera
+  assert.ok(slices > 0);
+  assert.equal(camera.layers.mask, 1 << 3, 'the loading layer is left alone');
+});
+
 test('lightFreeChunks never splits a light into a compiled chunk', () => {
   const root = new THREE.Group();
   const lit = new THREE.Group();

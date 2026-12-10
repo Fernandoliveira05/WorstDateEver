@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "about": "Street network of the shared outdoor city, in game metres (x east, z toward the street in front of the bedroom window, y up). tools/city/build-city.py builds the asphalt, sidewalks and blocks from it; src/city/city-roads.mjs builds the traffic lane graph from it. Nodes with one street are city-edge spawn/sink points. Street `weight` biases traffic routing (the player's street and the avenue are busier).",
+  "bounds": { "min": [-86, -82], "max": [86, 90] },
+  "levels": { "ground": -0.16, "sidewalk": -0.12, "road": -0.27 },
+  "sidewalk": 2.5,
+  "laneOffset": 1.75,
+  "nodes": {
+    "H1W": [-86, -42], "C1": [-38, -42], "C2": [40, -42], "H1E": [86, -42],
+    "H2W": [-86, 12], "C3": [-38, 12], "C4": [40, 12], "H2E": [86, 12],
+    "H3W": [-86, 66], "C5": [-38, 66], "C6": [40, 66], "H3E": [86, 66],
+    "V1N": [-38, -82], "V1S": [-38, 90],
+    "V2N": [40, -82], "V2S": [40, 90]
+  },
+  "streets": [
+    { "id": "rua-ipe", "name": "Rua Ipê Amarelo", "path": ["H1W", "C1", "C2", "H1E"], "width": 7, "speed": 8.5 },
+    { "id": "rua-acacias", "name": "Rua das Acácias", "path": ["H2W", "C3", "C4", "H2E"], "width": 7, "speed": 8.5, "weight": 3 },
+    { "id": "rua-jacaranda", "name": "Rua Jacarandá", "path": ["H3W", "C5", "C6", "H3E"], "width": 7, "speed": 8.5 },
+    { "id": "rua-quaresmeiras", "name": "Rua das Quaresmeiras", "path": ["V1N", "C1", "C3", "C5", "V1S"], "width": 7, "speed": 8.5 },
+    { "id": "avenida-brasil", "name": "Avenida Brasil", "path": ["V2N", "C2", "C4", "C6", "V2S"], "width": 8.4, "speed": 10.5, "laneOffset": 2.1, "weight": 2 }
+  ],
+  "player": {
+    "about": "The lot that contains the exported bedroom. The bedroom origin is the city origin; its window faces +z onto Rua das Acácias.",
+    "street": "rua-acacias",
+    "lot": { "min": [-12.6, -14], "max": [4.75, 6.0] }
+  }
+}

@@ -1287,3 +1287,52 @@ export function createAudioDesign({
     }
   };
 }
+
+// --- category volumes ------------------------------------------------------
+// Independent player-facing volumes, orthogonal to the diegetic/meta/non-
+// diegetic layers above: a category gain sits in front of a layer bus, so the
+// opening's phone (interaction), city/room beds (environment), score (music)
+// and the narrator (narration) can be balanced separately. Values persist in
+// localStorage when available.
+
+export const AUDIO_CATEGORIES = Object.freeze(['narration', 'environment', 'music', 'interaction']);
+const CATEGORY_STORAGE_KEY = 'wde.audio.categories.v1';
+const categoryVolumes = Object.fromEntries(AUDIO_CATEGORIES.map(name => [name, 1]));
+try {
+  const saved = JSON.parse(globalThis.localStorage?.getItem(CATEGORY_STORAGE_KEY) ?? 'null');
+  for (const name of AUDIO_CATEGORIES) if (Number.isFinite(saved?.[name])) categoryVolumes[name] = clamp(saved[name], 0, 1);
+} catch { /* storage may be blocked */ }
+const categoryNodes = new Map(); // category -> Set<GainNode>
+const categoryCache = new WeakMap(); // context -> Map<key, GainNode>
+
+/** A gain node for `category` feeding `layer` on this context (cached). */
+export function categoryBus(context, category = 'interaction', layer = 'diegetic') {
+  if (!context) return null;
+  const name = AUDIO_CATEGORIES.includes(category) ? category : 'interaction';
+  let cache = categoryCache.get(context);
+  if (!cache) { cache = new Map(); categoryCache.set(context, cache); }
+  const key = name + ':' + layer;
+  if (cache.has(key)) return cache.get(key);
+  const target = layerBus(context, layer);
+  if (!target) return null;
+  const gain = context.createGain();
+  gain.gain.value = categoryVolumes[name];
+  gain.connect(target);
+  cache.set(key, gain);
+  if (!categoryNodes.has(name)) categoryNodes.set(name, new Set());
+  categoryNodes.get(name).add(gain);
+  return gain;
+}
+
+export function categoryVolume(category) { return categoryVolumes[category] ?? 1; }
+
+export function setCategoryVolume(category, value) {
+  if (!AUDIO_CATEGORIES.includes(category)) return false;
+  const volume = clamp(Number(value) || 0, 0, 1);
+  categoryVolumes[category] = volume;
+  for (const node of categoryNodes.get(category) ?? []) {
+    try { node.gain.setTargetAtTime(volume, node.context.currentTime, .05); } catch { node.gain.value = volume; }
+  }
+  try { globalThis.localStorage?.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(categoryVolumes)); } catch { /* noop */ }
+  return true;
+}

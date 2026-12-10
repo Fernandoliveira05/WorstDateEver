@@ -137,7 +137,7 @@ export function createPropBatches(THREE, root, {
     if (!mesh.isMesh || mesh.isSkinnedMesh || mesh.isInstancedMesh) return;
     if (!mesh.geometry?.attributes?.position) return;
     if (Object.keys(mesh.geometry.morphAttributes ?? {}).length) return;
-    if (mesh.renderOrder !== 0 || exclude(mesh)) return;
+    if (mesh.renderOrder !== 0 || exclude(mesh) || optedOut(mesh)) return;
     const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     if (!materials.length || materials.some(material => materialSignature(material) === null)) return;
     candidates.add(mesh);
@@ -391,6 +391,12 @@ const sameElements = (a, b) => {
 };
 
 /** True when `mesh` and every ancestor up to (and including) `root` is visible. */
+/** True when the mesh or an ancestor opts out of batching (`userData.noBatch`). */
+export function optedOut(mesh) {
+  for (let object = mesh; object; object = object.parent) if (object.userData?.noBatch) return true;
+  return false;
+}
+
 function visibleUnder(mesh, root) {
   if (mesh.parent === null) return false;
   for (let object = mesh; object; object = object.parent) {

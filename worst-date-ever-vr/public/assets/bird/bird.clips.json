@@ -1,0 +1,95 @@
+{
+  "fps": 24,
+  "source": "Soltorch Games - Animated Low Poly Bird: American Robin (free sample), retinted as sabia-laranjeira",
+  "axes": {
+    "up": "+Y",
+    "forward": "+Z",
+    "left": "+X",
+    "units": "meters",
+    "origin": "between the feet on the contact plane"
+  },
+  "clips": {
+    "Idle": {
+      "frames": 120,
+      "seconds": 5.0,
+      "loop": true
+    },
+    "Fly_Flap": {
+      "frames": 16,
+      "seconds": 0.6667,
+      "loop": true
+    },
+    "Fly_Glide": {
+      "frames": 48,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "Bank_Left": {
+      "frames": 48,
+      "seconds": 2.0,
+      "loop": true,
+      "left_wing_down_deg": 18
+    },
+    "Bank_Right": {
+      "frames": 48,
+      "seconds": 2.0,
+      "loop": true,
+      "left_wing_down_deg": -18
+    },
+    "Descend": {
+      "frames": 48,
+      "seconds": 2.0,
+      "loop": true,
+      "nose_up_deg": -12
+    },
+    "Brake_Flare": {
+      "frames": 16,
+      "seconds": 0.6667,
+      "loop": true,
+      "nose_up_deg": 32
+    },
+    "Landing": {
+      "frames": 52,
+      "seconds": 2.1667,
+      "loop": false,
+      "contact_frame": 20,
+      "contact_seconds": 0.8333,
+      "root_start_offset_gltf": [
+        0.0,
+        0.3400000035762787,
+        -0.8999999761581421
+      ],
+      "entry_speed_mps": 2.309
+    },
+    "Perch_Idle": {
+      "frames": 120,
+      "seconds": 5.0,
+      "loop": true
+    },
+    "Head_Turn": {
+      "frames": 120,
+      "seconds": 5.0,
+      "loop": false
+    },
+    "Takeoff": {
+      "frames": 46,
+      "seconds": 1.9167,
+      "loop": false,
+      "liftoff_frame": 10,
+      "root_end_offset_gltf": [
+        0.0,
+        0.45,
+        1.3
+      ]
+    },
+    "Hop_In": {
+      "frames": 50,
+      "seconds": 2.0833,
+      "loop": false,
+      "liftoff_frame": 6,
+      "touchdown_frame": 34,
+      "liftoff_seconds": 0.25,
+      "touchdown_seconds": 1.4167
+    }
+  }
+}

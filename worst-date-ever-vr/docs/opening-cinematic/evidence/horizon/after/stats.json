@@ -1,0 +1,210 @@
+{
+ "a-follow-start-fwd": {
+  "calls": 160,
+  "tris": 570246
+ },
+ "a-follow-start-left": {
+  "calls": 33,
+  "tris": 171525
+ },
+ "a-follow-start-right": {
+  "calls": 30,
+  "tris": 115935
+ },
+ "a-follow-start-back": {
+  "calls": 20,
+  "tris": 50110
+ },
+ "a-follow-start-up": {
+  "calls": 31,
+  "tris": 142627
+ },
+ "a-follow-start-down-left": {
+  "calls": 38,
+  "tris": 226147
+ },
+ "a-follow-start-down-right": {
+  "calls": 31,
+  "tris": 136336
+ },
+ "b-high-start-fwd": {
+  "calls": 160,
+  "tris": 570246
+ },
+ "b-high-start-left": {
+  "calls": 34,
+  "tris": 190909
+ },
+ "b-high-start-right": {
+  "calls": 30,
+  "tris": 115935
+ },
+ "b-high-start-back": {
+  "calls": 20,
+  "tris": 50110
+ },
+ "b-high-start-up": {
+  "calls": 33,
+  "tris": 166625
+ },
+ "b-high-start-down-left": {
+  "calls": 38,
+  "tris": 228451
+ },
+ "b-high-start-down-right": {
+  "calls": 31,
+  "tris": 136336
+ },
+ "c-rooftops-fwd": {
+  "calls": 160,
+  "tris": 570246
+ },
+ "c-rooftops-left": {
+  "calls": 37,
+  "tris": 236511
+ },
+ "c-rooftops-right": {
+  "calls": 33,
+  "tris": 178631
+ },
+ "c-rooftops-back": {
+  "calls": 28,
+  "tris": 86923
+ },
+ "c-rooftops-up": {
+  "calls": 42,
+  "tris": 313907
+ },
+ "c-rooftops-down-left": {
+  "calls": 40,
+  "tris": 262143
+ },
+ "c-rooftops-down-right": {
+  "calls": 33,
+  "tris": 178631
+ },
+ "d-mid-descent-fwd": {
+  "calls": 153,
+  "tris": 456477
+ },
+ "d-mid-descent-left": {
+  "calls": 157,
+  "tris": 532287
+ },
+ "d-mid-descent-right": {
+  "calls": 32,
+  "tris": 162196
+ },
+ "d-mid-descent-back": {
+  "calls": 34,
+  "tris": 206968
+ },
+ "d-mid-descent-up": {
+  "calls": 39,
+  "tris": 269628
+ },
+ "d-mid-descent-down-left": {
+  "calls": 157,
+  "tris": 509264
+ },
+ "d-mid-descent-down-right": {
+  "calls": 32,
+  "tris": 162196
+ },
+ "e-low-street-fwd": {
+  "calls": 155,
+  "tris": 487664
+ },
+ "e-low-street-left": {
+  "calls": 36,
+  "tris": 238145
+ },
+ "e-low-street-right": {
+  "calls": 98,
+  "tris": 341941
+ },
+ "e-low-street-back": {
+  "calls": 33,
+  "tris": 178631
+ },
+ "e-low-street-up": {
+  "calls": 39,
+  "tris": 271227
+ },
+ "e-low-street-down-left": {
+  "calls": 37,
+  "tris": 228161
+ },
+ "e-low-street-down-right": {
+  "calls": 68,
+  "tris": 316329
+ },
+ "f-house-approach-fwd": {
+  "calls": 152,
+  "tris": 447860
+ },
+ "f-house-approach-left": {
+  "calls": 36,
+  "tris": 236541
+ },
+ "f-house-approach-right": {
+  "calls": 70,
+  "tris": 311170
+ },
+ "f-house-approach-back": {
+  "calls": 36,
+  "tris": 227220
+ },
+ "f-house-approach-up": {
+  "calls": 41,
+  "tris": 242912
+ },
+ "f-house-approach-down-left": {
+  "calls": 41,
+  "tris": 247489
+ },
+ "f-house-approach-down-right": {
+  "calls": 92,
+  "tris": 353384
+ },
+ "w0-window-out": {
+  "calls": 76,
+  "tris": 341849
+ },
+ "w0-window-lean-left": {
+  "calls": 48,
+  "tris": 252598
+ },
+ "w0-window-lean-right": {
+  "calls": 66,
+  "tris": 313671
+ },
+ "w0-window-lean-up": {
+  "calls": 50,
+  "tris": 295239
+ },
+ "w1-window-out": {
+  "calls": 75,
+  "tris": 341833
+ },
+ "w1-window-lean-left": {
+  "calls": 47,
+  "tris": 259494
+ },
+ "w1-window-lean-right": {
+  "calls": 63,
+  "tris": 302135
+ },
+ "w2-window-out": {
+  "calls": 94,
+  "tris": 345213
+ },
+ "w2-window-lean-left": {
+  "calls": 48,
+  "tris": 265026
+ },
+ "w2-window-lean-right": {
+  "calls": 151,
+  "tris": 307445
+ }
+}

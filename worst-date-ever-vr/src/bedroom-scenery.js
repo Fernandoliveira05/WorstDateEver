@@ -30,6 +30,9 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
   const roseTint = new THREE.Color('#f1aac9');
   const clearTint = new THREE.Color('#d9ebfb');
 
+  // The shared outdoor city (bedroom-street.js) replaces the exported street:
+  // its traffic, walkers' sidewalks and horizon come from src/city/.
+  const city = root.userData.city ?? null;
   const ambient = new THREE.HemisphereLight(0xffe5c8, 0x766778, 1.3);
   root.add(ambient);
   ambient.layers.enable(27);
@@ -113,6 +116,25 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
       }
       gl_FragColor=vec4(col,1.);
     }`, { side: THREE.BackSide });
+  // The sky box (±89 m around the room) is shaded by view direction only, so
+  // it can travel with the eye: the opening flight starts 136 m out and would
+  // otherwise leave it and see the void. Re-centred on the camera and sized to
+  // its far plane every draw (no allocation); it writes no depth, so its size
+  // never hides anything.
+  function followCamera(object) {
+    object.geometry.computeBoundingBox();
+    const box = object.geometry.boundingBox;
+    const centre = box.getCenter(new THREE.Vector3());
+    const corner = box.max.distanceTo(centre) || 1;
+    const offset = new THREE.Matrix4();
+    object.frustumCulled = false;
+    object.onBeforeRender = (_renderer, _scene, camera) => {
+      const scale = camera.far * .9 / corner;
+      const e = camera.matrixWorld.elements;
+      offset.makeScale(scale, scale, scale).setPosition(e[12] - centre.x * scale, e[13] - centre.y * scale, e[14] - centre.z * scale);
+      object.matrixWorld.copy(offset);
+    };
+  }
   const atmosphere = [];
   const mountainMeshes = [];
   for (const [id, effect] of Object.entries(data.specials)) {
@@ -126,7 +148,9 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
         object.renderOrder = -100;
         sky.depthWrite = false;
         atmosphere.push(sky);
+        if (city) followCamera(object);
       } else if (effect === 'MountainHaze') {
+        if (city) continue;   // the city's own skyline and haze are the horizon
         // Collected below into one vertex-tinted mesh (13 groups, ~3 meshes
         // each, all sharing the same haze shader but a different tint).
         mountainMeshes.push(object);
@@ -253,7 +277,8 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
   // debris add draw calls to a 192x300 reflection barely anyone can resolve;
   // they keep rendering in the main pass. Skinned meshes (avatar/hands) stay.
   const addReflectionLayer = object => {
-    if (outside.has(object) || object.name.startsWith('street_') || object.name === 'Neighborhood meshes') return;
+    if (outside.has(object) || object.name.startsWith('street_') || object.name === 'Neighborhood meshes' ||
+      object === city?.group) return;
     if (object.isMesh && !object.isPoints) {
       const geometry = object.geometry;
       if (!geometry?.boundingSphere) geometry?.computeBoundingSphere?.();
@@ -338,6 +363,11 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
   const paneColors = data.window.panes.map(id => meshOf(node(id))).filter(Boolean);
   const clouds = data.window.clouds.map(id => {
     const object = node(id);
+    if (city) {
+      // Above the city's rooftops (they sat at 9 m, inside the blocks).
+      object.position.add(new THREE.Vector3(0, 16, 28));
+      object.scale.multiplyScalar(2.2);
+    }
     return { object, origin: object.position.clone(), meshes: colorMeshes(object) };
   });
   function colorMeshes(object) {
@@ -355,7 +385,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
   }
   for (const pane of paneColors) { pane.material = pane.material.clone(); pane.material.wdeAnimated = true; }
 
-  const cars = data.cars.map(car => ({
+  const cars = (city ? [] : data.cars).map(car => ({
     ...car, object: node(car.id), path: route(THREE, car.route, true), distance: car.Initial,
     speed: car.TopSpeed, spin: 0, wheels: car.wheels.map(node),
     lamps: { rear: car.rear.flatMap(id => colorMeshes(node(id))), front: car.front.flatMap(id => colorMeshes(node(id))) }
@@ -373,7 +403,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
     if (curtain) windowBounds.expandByObject(curtain);
   }
   windowBounds.expandByScalar(.25);
-  const windowInView = createWindowVisibility(THREE, windowBounds);
+  const windowInView = createWindowVisibility(THREE, windowBounds, { roofY: (city?.window?.room?.max?.[1] ?? Infinity) + .3 });
   let inCorridor = false;
   let exteriorVisible = true;
   function updateExterior(xrCamera) {
@@ -391,7 +421,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
   // (one per body part/material) and all four routes are visible at once from
   // the window. Keep the two nearest silhouettes; the rest of the street traffic
   // (cars, signals, birds) still sells the neighbourhood through the glass.
-  const walkers = data.walkers.slice(0, 2).map(def => {
+  const walkers = data.walkers.slice(0, 2).map((def, i) => city?.walks[i] ? { ...def, route: city.walks[i] } : def).map(def => {
     const object = new THREE.Group();
     object.name = def.name;
     streetPeople.add(object);
@@ -432,7 +462,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
     time = next;
     effectsReduced = reduced;
     const night = time === 2;
-    streetLights?.(night);
+    streetLights?.(night, time);
     const day = time === 1;
     node(data.window.fixtures).visible = night;
     node(data.window.beams).visible = time === 0;
@@ -467,6 +497,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
   function tick(delta) {
     clock += delta;
     frame++;
+    if (exteriorVisible) city?.tick(delta);
     const phase = clock % 29;
     const stage = phase < 18 ? 0 : phase < 20 ? 1 : 2;
     const lampColors = [0xd72413, 0xffaa28, 0x35d06b];
@@ -545,15 +576,17 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
   };
 }
 
-export function createWindowVisibility(THREE, bounds) {
+export function createWindowVisibility(THREE, bounds, { roofY = Infinity } = {}) {
   const frustum = new THREE.Frustum();
   const clipFromWorld = new THREE.Matrix4();
   return eyes => {
     if (bounds.isEmpty() || !eyes.length) return true;
     // One eye can see the window at the edge of its view before the other.
-    // Keep the exterior visible if the viewer gets close to the wall opening.
+    // Keep the exterior visible if the viewer gets close to the wall opening,
+    // or is above the roof (the opening flight in a headset).
     return eyes.some(eye => {
       if (eye.matrixWorld.elements[14] >= bounds.min.z) return true;
+      if (eye.matrixWorld.elements[13] >= roofY) return true;
       clipFromWorld.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
       return frustum.setFromProjectionMatrix(clipFromWorld).intersectsBox(bounds);
     });

@@ -120,6 +120,11 @@ export async function warmVenue({
   if (!renderer || !scene || !camera) return { compiled: false, textures: 0, programs: 0, ms: 0 };
   const started = now();
   const savedMask = camera.layers.mask;
+  // Only a holding warm-up owns the camera mask. A background precompile
+  // (hold: false) must never write it: the VR loading screen switches the
+  // same camera to its own layer meanwhile, and restoring a stale mask hid
+  // the loading panel so the immersive start never confirmed.
+  const restore = () => { if (hold) camera.layers.mask = savedMask; };
   const late = () => now() - started > timeoutMs;
   let sliceStart = now();
   const pace = async () => {
@@ -165,7 +170,7 @@ export async function warmVenue({
     }
     // Light counts are part of every program's cache key: gather them with the
     // camera's real layers, then go back to the fade-only mask.
-    camera.layers.mask = savedMask;
+    restore();
     for (const chunk of lightFreeChunks(scene)) {
       // `around` applies the same per-frame light selection the real frames
       // use (light-budget.mjs), so the compiled cache keys match them.
@@ -174,7 +179,7 @@ export async function warmVenue({
         hide();
         await nextSlice();
         sliceStart = now();
-        camera.layers.mask = savedMask;
+        restore();
       }
     }
     hide();
@@ -194,7 +199,7 @@ export async function warmVenue({
     result.ms = Math.round(now() - started);
     return result;
   } finally {
-    camera.layers.mask = savedMask;
+    restore();
     if (debug) debug.checkShaderErrors = checkShaderErrors;
   }
 }

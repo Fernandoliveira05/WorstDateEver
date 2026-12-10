@@ -108,6 +108,9 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
   let speech = null;
   let voiceAction = 0;
   let focus = -1, focusOwner;
+  // The opening cinematic paints the same screen (dark, ringing, main menu)
+  // through an overlay. While it is set, the app UI is not drawn or hit.
+  let overlay = null;
 
   function clearGuide(id) {
     if (id !== undefined && id !== focusOwner) return;
@@ -520,6 +523,12 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     ctx.beginPath();
     ctx.roundRect(0, 0, WIDTH, HEIGHT, 42);
     ctx.clip();
+    if (overlay) {
+      overlay(ctx, overlayKit);
+      ctx.restore();
+      texture.needsUpdate = true;
+      return;
+    }
     backdrop();
     if (home) launcher();
     else app();
@@ -552,6 +561,7 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
   }
 
   function guide(id, at) {
+    if (overlay) return null;
     const next = at ? guidedPhoneButton(at, hits, focusOwner === id ? focus : -1) : -1;
     if (next < 0) { clearGuide(id); return null; }
     if (next !== focus || id !== focusOwner) {
@@ -573,7 +583,7 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
   }
 
   function press(id, at) {
-    if (!at.inside || gesture) return false;
+    if (overlay || !at.inside || gesture) return false;
     const swipe = !home && state.phase === PHASES.BROWSE && at.x > 20 && at.x < 400 && at.y > 125 && at.y < 594;
     gesture = { id, at, swipe, phase: state.phase, delta: 0 };
     return true;
@@ -608,10 +618,24 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     draw();
   }
 
+  const overlayKit = { WIDTH, HEIGHT, images, box, text, copy, title, heartMark, backdrop, statusBar };
+  function setOverlay(paint) {
+    overlay = paint ?? null;
+    if (overlay) { gesture = null; focus = -1; focusOwner = undefined; }
+    draw();
+  }
+  /** Shows the launcher (home screen) — used when the opening hands the phone back. */
+  function goHome() { home = true; focus = -1; focusOwner = undefined; draw(); }
+  function setWindowTime(value) {
+    if (NIGHT_PHASES.includes(state.phase) || state.windowTime === value) return;
+    state.windowTime = value;
+    save();
+  }
+
   artwork.then(({ heart }) => { images.heart = heart; draw(); }).catch(console.warn);
   for (const [id, name] of Object.entries(portrait)) load(id, `Characters/${name}-Portrait.png`);
   draw();
   return { screen, position, guide, clearGuide, pokeTarget, press, touch, drag, release, getState: () => state, windowTime, cycleWindow, toggleEffects, selectItem,
     isHubOpen: () => !home && HUB_PHASES.includes(state.phase),
-    appearance, eatCandy, reset, cancelSpeech, draw };
+    appearance, eatCandy, reset, cancelSpeech, draw, setOverlay, hasOverlay: () => Boolean(overlay), goHome, setWindowTime };
 }

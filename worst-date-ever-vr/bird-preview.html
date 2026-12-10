@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bird Preview</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #b9c6cf; font: 13px system-ui, sans-serif; color: #271836; }
+    #ui { position: fixed; left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 20px); z-index: 2; }
+    #ui button { border: 0; border-radius: 6px; padding: 6px 9px; background: #f6dcdfee; color: #271836; font-weight: 650; cursor: pointer; }
+    #ui button.on { background: #271836; color: #f6dcdf; }
+    #hud { position: fixed; left: 10px; bottom: 10px; padding: 6px 10px; border-radius: 6px; background: #271836d0; color: #f6dcdf; z-index: 2; font-variant-numeric: tabular-nums; }
+    body.shot #ui, body.shot #hud { display: none; }
+  </style>
+</head>
+<body>
+  <div id="ui"></div>
+  <div id="hud"></div>
+  <script type="module">
+    // Standalone bird harness (not part of the game build).
+    //   npx vite --port 5182  ->  http://localhost:5182/bird-preview.html
+    // URL params:
+    //   clip=<name>            play one clip in place (orbit camera)
+    //   seq=1                  full flight -> brake -> land -> perch -> head turn -> hop
+    //   t=<s>                  freeze at time t (clip-local or sequence clock)
+    //   cam=orbit|back|side|front|q|follow|track|pov|sill|feet|sillwide|inside|room
+    //   shot=1                 hide UI (screenshots)
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+    import { loadBird } from './src/cinematic/bird-controller.js';
+    import { BIRD_CLIPS } from './src/cinematic/bird-animation-controller.js';
+    import { yawRotate } from './src/cinematic/bird-flight-path.mjs';
+
+    const params = new URLSearchParams(location.search);
+    if (params.has('shot')) document.body.classList.add('shot');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true;
+    document.body.append(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#bcd0dc');
+    scene.fog = new THREE.Fog('#bcd0dc', 30, 120);
+    const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .01, 300);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    scene.add(new THREE.HemisphereLight('#fff3e2', '#6f6a5c', 1.6));
+    const sun = new THREE.DirectionalLight('#ffe6c4', 2.4);
+    sun.position.set(6, 14, -8);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 40 });
+    scene.add(sun, sun.target);
+
+    // --- fake window: wall plane z = 0 (street at -Z, room at +Z), sill top y = 3.
+    const SILL = { top: 3, outer: -.12, inner: .12, half: .55 };
+    const wallMat = new THREE.MeshStandardMaterial({ color: '#d9b8a0', roughness: .9, flatShading: true });
+    const woodMat = new THREE.MeshStandardMaterial({ color: '#8a5a3c', roughness: .7, flatShading: true });
+    const box = (w, h, d, mat, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
+    };
+    box(SILL.half * 2 + .1, .05, SILL.inner - SILL.outer, woodMat, 0, SILL.top - .025, (SILL.inner + SILL.outer) / 2);
+    box(4, SILL.top - .05, .2, wallMat, 0, (SILL.top - .05) / 2, 0);                  // below the window
+    box(4, 1.2, .2, wallMat, 0, SILL.top + 1.2 + .6, 0);                              // above
+    box(1.4, 1.2, .2, wallMat, -SILL.half - .7, SILL.top + .6, 0);                    // left
+    box(1.4, 1.2, .2, wallMat, SILL.half + .7, SILL.top + .6, 0);                     // right
+    const desk = box(.9, .05, .5, woodMat, .15, 2.55, .85);                            // inner perch for Hop_In
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#7d8a6e' }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(8, 400), new THREE.MeshStandardMaterial({ color: '#4a4a50' }));
+    road.rotation.x = -Math.PI / 2; road.position.set(9, .01, -40); scene.add(road);
+    for (let i = 0; i < 18; i++) {                                                     // scale cues along the route
+      const h = 4 + (i * 37 % 9);
+      box(5, h, 5, new THREE.MeshStandardMaterial({ color: ['#c9a27e', '#9fb7a6', '#d8c79b', '#b98d7e'][i % 4], flatShading: true }),
+        i % 2 ? 16 : 2, h / 2, -14 - i * 7);
+    }
+
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const bird = await loadBird(THREE, loader);
+    scene.add(bird.object3D);
+    const ROUTE = [[16, 10, -46], [10, 8, -30], [3, 5.6, -14], [.4, 4, -5.5]];
+    const contactInfo = { position: [0, SILL.top, SILL.outer], normal: [0, 0, -1], edgeInset: .035 };
+    bird.setRoute(ROUTE, { speed: [[0, 7.5], [.7, 6.5], [1, 5.5]], flaps: [{ at: .4, beats: 2 }, { at: 3.1, beats: 2 }] });
+    const landing = bird.landAt(contactInfo);
+    const marks0 = bird.marks();
+    bird.headTurn(marks0.landed + .4);
+    bird.hopInto({ position: [.15, 2.575, .8], forward: [0, 0, 1] }, marks0.landed + .4 + 5.4);
+    const marks = bird.marks();
+
+    const mode = params.get('clip') ? 'clip' : 'seq';
+    let clipName = params.get('clip') || 'Fly_Glide';
+    let camMode = params.get('cam') || (mode === 'clip' ? 'q' : 'follow');
+    let frozen = params.has('t') ? +params.get('t') : null;
+    let t = frozen ?? 0, paused = frozen !== null;
+
+    // Clip mode: bird at the origin of a clear area, deterministic clip time.
+    const clipAnchor = new THREE.Vector3(0, 1.2, -8);
+    function applyClip(time) {
+      bird.object3D.position.copy(clipAnchor);
+      bird.object3D.rotation.set(0, 0, 0);
+      bird.animator.setPose([{ name: clipName, time, weight: 1 }]);
+    }
+
+    const tmpP = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), look = new THREE.Vector3();
+    const contact = new THREE.Vector3(...landing.contact);
+    function placeCamera() {
+      controls.enabled = camMode === 'orbit';
+      if (camMode === 'orbit') return;
+      const o = bird.object3D;
+      const views = { back: [0, .3, -.75], side: [.75, .06, 0], front: [0, .1, .75], q: [.48, .22, .55], top: [0, .8, -.05] };
+      if (views[camMode]) {
+        const off = views[camMode];
+        const center = mode === 'clip' ? clipAnchor.clone().add(new THREE.Vector3(0, .08, 0)) : o.position.clone().add(new THREE.Vector3(0, .08, 0));
+        camera.position.copy(center).add(new THREE.Vector3(...yawRotate(off, o.rotation.y)));
+        camera.lookAt(center);
+      } else if (camMode === 'follow') {
+        camera.position.copy(o.position).add(new THREE.Vector3(...yawRotate([0, .32, -1.15], o.rotation.y)));
+        camera.lookAt(look.copy(o.position).add(new THREE.Vector3(...yawRotate([0, .05, 2], o.rotation.y))));
+      } else if (camMode === 'pov') {
+        bird.getHeadPose(tmpP, tmpQ);
+        camera.position.copy(tmpP); camera.quaternion.copy(tmpQ);
+      } else if (camMode === 'track') {                      // 3/4 front tracking shot (braking reveal)
+        camera.position.copy(o.position).add(new THREE.Vector3(...yawRotate([.75, .22, .95], o.rotation.y)));
+        camera.lookAt(look.copy(o.position).add(new THREE.Vector3(0, .08, 0)));
+      } else if (camMode === 'sill') {                       // foot-contact close-up, 3/4 from outside
+        camera.position.copy(contact).add(new THREE.Vector3(.36, .1, -.34));
+        camera.lookAt(look.copy(contact).add(new THREE.Vector3(0, .06, .01)));
+      } else if (camMode === 'feet') {                       // toe grip macro
+        camera.position.copy(contact).add(new THREE.Vector3(.13, .035, -.11));
+        camera.lookAt(look.copy(contact).add(new THREE.Vector3(0, .012, .005)));
+      } else if (camMode === 'room') {
+        camera.position.copy(contact).add(new THREE.Vector3(.35, .55, -.55));
+        camera.lookAt(look.set(.15, 2.6, .8));
+      } else if (camMode === 'sillwide') {
+        camera.position.copy(contact).add(new THREE.Vector3(1.1, .45, -1.3));
+        camera.lookAt(look.copy(contact).add(new THREE.Vector3(0, .1, -.2)));
+      } else if (camMode === 'inside') {                     // behind the perched bird, looking into the room
+        camera.position.copy(contact).add(new THREE.Vector3(.05, .2, -.38));
+        camera.lookAt(look.copy(contact).add(new THREE.Vector3(0, .05, .8)));
+      }
+    }
+
+    const ui = document.getElementById('ui');
+    const hud = document.getElementById('hud');
+    const button = (label, fn, on) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; if (on) b.className = 'on'; ui.append(b); return b; };
+    const go = q => { location.search = new URLSearchParams(q).toString(); };
+    button('Sequência', () => go({ seq: 1, cam: 'follow' }), mode === 'seq');
+    for (const name of BIRD_CLIPS) button(name, () => go({ clip: name, cam: 'q' }), mode === 'clip' && clipName === name);
+    for (const c of ['orbit', 'back', 'side', 'q', 'follow', 'track', 'pov', 'sill', 'feet', 'sillwide', 'inside', 'room'])
+      button('📷 ' + c, () => { camMode = c; if (c === 'orbit') controls.target.copy(bird.object3D.position); });
+    button('⏯', () => { paused = !paused; });
+
+    function frame(dt) {
+      if (!paused) t += dt;
+      if (mode === 'clip') applyClip(t); else bird.seek(t);
+      placeCamera();
+      if (controls.enabled) controls.update();
+      hud.textContent = mode === 'clip' ? `${clipName} t=${t.toFixed(2)}s` :
+        `t=${t.toFixed(2)}s  ${bird.phase}  contact=${marks.contact.toFixed(2)} landed=${marks.landed.toFixed(2)} hop=${marks.hopStart.toFixed(2)}`;
+      renderer.render(scene, camera);
+    }
+    let last = performance.now();
+    renderer.setAnimationLoop(now => { frame(Math.min(.1, (now - last) / 1000)); last = now; });
+    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+    // Hooks for tools/blender/bird/shoot_preview.mjs
+    window.preview = {
+      ready: true, marks, landing, bird,
+      set(options) {
+        if (options.cam) camMode = options.cam;
+        if (options.t !== undefined) { t = options.t; paused = true; }
+        frame(0);
+        return { t, phase: bird.phase, position: bird.object3D.position.toArray() };
+      }
+    };
+  </script>
+</body>
+</html>

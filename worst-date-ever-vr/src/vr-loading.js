@@ -1,6 +1,9 @@
 const loadingLayer = 3;
 const warmupLayer = 4;
 const meshesPerFrame = 12;
+// The IWER emulator (?xremu) renders in software at a few frames per second:
+// warm up in bigger batches there so QA does not wait minutes for the room.
+const emulatedBatch = typeof location !== 'undefined' && new URLSearchParams(location.search).has('xremu') ? 400 : 0;
 
 export function createVrLoadingScreen(THREE, scene, compatibilityMode, trace) {
   const { camera, renderer, object3D } = scene;
@@ -97,7 +100,7 @@ export function createVrLoadingScreen(THREE, scene, compatibilityMode, trace) {
         revealRoom();
         return false;
       }
-      batch = pending.slice(nextMesh, nextMesh + meshesPerFrame);
+      batch = pending.slice(nextMesh, nextMesh + (emulatedBatch || meshesPerFrame));
       nextMesh += batch.length;
       for (const mesh of batch) mesh.layers.enable(warmupLayer);
       trace?.mark('batch', nextMesh);

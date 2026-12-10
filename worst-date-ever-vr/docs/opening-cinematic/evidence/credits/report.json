@@ -1,0 +1,1675 @@
+{
+  "base": "http://localhost:5198/",
+  "startedAt": "2026-12-10T17:26:11.706Z",
+  "shots": [
+    {
+      "file": "t0-2s.png",
+      "t": 0.9,
+      "state": "CITY_ESTABLISHING",
+      "clock": 0.9,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": true,
+          "opacity": 0.975
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t0-6s.png",
+      "t": 1.3,
+      "state": "CITY_ESTABLISHING",
+      "clock": 1.3,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 0.01
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t1-0s.png",
+      "t": 1.8,
+      "state": "CITY_ESTABLISHING",
+      "clock": 1.8,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 0.103
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t1-4s.png",
+      "t": 2.14,
+      "state": "BIRD_FOLLOW",
+      "clock": 0.14,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 0.209
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t1-8s.png",
+      "t": 2.85,
+      "state": "BIRD_FOLLOW",
+      "clock": 0.85,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 0.487
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t2-2s.png",
+      "t": 3.37,
+      "state": "BIRD_FOLLOW",
+      "clock": 1.37,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 0.699
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t2-6s.png",
+      "t": 3.89,
+      "state": "BIRD_FOLLOW",
+      "clock": 1.89,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 0.876
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t3-0s.png",
+      "t": 4.38,
+      "state": "BIRD_FOLLOW",
+      "clock": 2.38,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 0.98
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 0.023
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t3-4s.png",
+      "t": 4.9,
+      "state": "BIRD_FOLLOW",
+      "clock": 2.9,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 0.138
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t3-8s.png",
+      "t": 5.41,
+      "state": "BIRD_FOLLOW",
+      "clock": 3.41,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 0.314
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t4-2s.png",
+      "t": 5.89,
+      "state": "BIRD_FOLLOW",
+      "clock": 3.89,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 0.511
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t4-6s.png",
+      "t": 6.37,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 0.37,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": true,
+          "opacity": 0.796
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 0.703
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t5-0s.png",
+      "t": 6.85,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 0.85,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 0.865
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t5-4s.png",
+      "t": 7.31,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 1.31,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 0.969
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 0.024
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t5-8s.png",
+      "t": 7.8,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 1.8,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 0.13
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t6-2s.png",
+      "t": 8.22,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 2.22,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 0.271
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t6-6s.png",
+      "t": 8.64,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 2.64,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 0.433
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t7-0s.png",
+      "t": 9.13,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 3.13,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 0.638
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t7-4s.png",
+      "t": 9.64,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 3.64,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": true,
+          "opacity": 0.057
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 0.835
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t7-8s.png",
+      "t": 10.15,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 4.15,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 0.965
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 0.007
+        }
+      ]
+    },
+    {
+      "file": "t8-2s.png",
+      "t": 10.72,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 4.72,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 0.112
+        }
+      ]
+    },
+    {
+      "file": "t8-6s.png",
+      "t": 11.23,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 5.23,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 0.275
+        }
+      ]
+    },
+    {
+      "file": "t9-0s.png",
+      "t": 11.72,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 5.72,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 0.468
+        }
+      ]
+    },
+    {
+      "file": "t9-4s.png",
+      "t": 12.25,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 6.25,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": true,
+          "opacity": 0.88
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 0.681
+        }
+      ]
+    },
+    {
+      "file": "t9-8s.png",
+      "t": 12.79,
+      "state": "BIRD_POV_TRANSITION",
+      "clock": 6.79,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 0.866
+        }
+      ]
+    },
+    {
+      "file": "t10-2s.png",
+      "t": 13.36,
+      "state": "CITY_DESCENT",
+      "clock": 0.25,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 0.984
+        }
+      ]
+    },
+    {
+      "file": "t10-6s.png",
+      "t": 13.87,
+      "state": "CITY_DESCENT",
+      "clock": 0.76,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 1
+        }
+      ]
+    },
+    {
+      "file": "t11-0s.png",
+      "t": 14.34,
+      "state": "CITY_DESCENT",
+      "clock": 1.23,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 1
+        }
+      ]
+    },
+    {
+      "file": "t11-4s.png",
+      "t": 14.83,
+      "state": "CITY_DESCENT",
+      "clock": 1.72,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 1
+        }
+      ]
+    },
+    {
+      "file": "t11-8s.png",
+      "t": 15.28,
+      "state": "CITY_DESCENT",
+      "clock": 2.17,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": true,
+          "opacity": 0.623
+        }
+      ]
+    },
+    {
+      "file": "t12-2s.png",
+      "t": 15.71,
+      "state": "CITY_DESCENT",
+      "clock": 2.59,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t12-6s.png",
+      "t": 16.18,
+      "state": "CITY_DESCENT",
+      "clock": 3.06,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t13-0s.png",
+      "t": 16.67,
+      "state": "CITY_DESCENT",
+      "clock": 3.56,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t13-4s.png",
+      "t": 17.16,
+      "state": "CITY_DESCENT",
+      "clock": 4.05,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t13-8s.png",
+      "t": 17.8,
+      "state": "CITY_DESCENT",
+      "clock": 4.69,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t14-2s.png",
+      "t": 18.27,
+      "state": "CITY_DESCENT",
+      "clock": 5.16,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t14-6s.png",
+      "t": 18.77,
+      "state": "CITY_DESCENT",
+      "clock": 5.66,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t15-0s.png",
+      "t": 19.24,
+      "state": "CITY_DESCENT",
+      "clock": 6.13,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t15-4s.png",
+      "t": 19.66,
+      "state": "CITY_DESCENT",
+      "clock": 6.55,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t15-8s.png",
+      "t": 20.09,
+      "state": "CITY_DESCENT",
+      "clock": 6.98,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t16-2s.png",
+      "t": 20.53,
+      "state": "CITY_DESCENT",
+      "clock": 7.42,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t16-6s.png",
+      "t": 21.07,
+      "state": "CITY_DESCENT",
+      "clock": 7.96,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "file": "t17-0s.png",
+      "t": 21.62,
+      "state": "CITY_DESCENT",
+      "clock": 8.51,
+      "credits": [
+        {
+          "text": "Worst Date Ever",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Pietra Batista",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Leonardo Ogata",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Ian Simão",
+          "visible": false,
+          "opacity": 0
+        },
+        {
+          "text": "Fernando Oliveira",
+          "visible": false,
+          "opacity": 0
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "fontLoaded": true,
+  "placements": [
+    {
+      "kind": "title",
+      "text": "Worst Date Ever",
+      "time": null,
+      "arc": 15.228195437478403,
+      "side": 0,
+      "lateral": 0,
+      "lift": 0,
+      "width": 5,
+      "height": 3.4246575342465753,
+      "fade": {
+        "inNear": 9,
+        "inFar": 22,
+        "outNear": 0.06,
+        "outFar": 1.1,
+        "behindNear": 0.2,
+        "behindFar": -1.5
+      },
+      "subtitle": null,
+      "position": [
+        60.79237779173554,
+        24.768161910743803,
+        103.86502543471074
+      ],
+      "right": [
+        0.9383431168171101,
+        0,
+        -0.34570535882735637
+      ],
+      "normal": [
+        0.34570535882735637,
+        0,
+        0.9383431168171101
+      ],
+      "bounds": {
+        "min": [
+          58.42577767816312,
+          23.055833143620514,
+          102.94446145063333
+        ],
+        "max": [
+          63.15897790530796,
+          26.480490677867092,
+          104.78558941878816
+        ]
+      },
+      "nudged": null
+    },
+    {
+      "kind": "name",
+      "text": "Pietra Batista",
+      "time": null,
+      "arc": 38.070488593696005,
+      "fraction": 0.25,
+      "side": 1,
+      "lateral": 2.5,
+      "lift": 0.15,
+      "width": 3.6470000000000002,
+      "height": 1.05,
+      "fade": {
+        "inNear": 10,
+        "inFar": 32,
+        "outNear": 0.7,
+        "outFar": 1.6,
+        "behindNear": 0.5,
+        "behindFar": -3.2
+      },
+      "subtitle": "Um jogo de",
+      "position": [
+        55.33860093264203,
+        21.604003690544747,
+        81.77670981180393
+      ],
+      "right": [
+        0.9367590691827851,
+        0,
+        -0.3499749223927369
+      ],
+      "normal": [
+        0.3499749223927369,
+        0,
+        0.9367590691827851
+      ],
+      "bounds": {
+        "min": [
+          53.609422274643656,
+          21.07900369054475,
+          81.0823249966698
+        ],
+        "max": [
+          57.067779590640406,
+          22.129003690544746,
+          82.47109462693805
+        ]
+      },
+      "nudged": null
+    },
+    {
+      "kind": "name",
+      "text": "Leonardo Ogata",
+      "time": null,
+      "arc": 56.34432311867009,
+      "fraction": 0.37,
+      "side": -1,
+      "lateral": 2.5,
+      "lift": 0.15,
+      "width": 3.8,
+      "height": 0.9290953545232274,
+      "fade": {
+        "inNear": 10,
+        "inFar": 32,
+        "outNear": 0.7,
+        "outFar": 1.6,
+        "behindNear": 0.5,
+        "behindFar": -3.2
+      },
+      "subtitle": null,
+      "position": [
+        44.00759834910454,
+        18.588193570492987,
+        66.77400583849065
+      ],
+      "right": [
+        0.9371349973613693,
+        0,
+        -0.3489670424560267
+      ],
+      "normal": [
+        0.3489670424560267,
+        0,
+        0.9371349973613693
+      ],
+      "bounds": {
+        "min": [
+          42.20610383157058,
+          18.123645893231373,
+          66.05474035798252
+        ],
+        "max": [
+          45.8090928666385,
+          19.0527412477546,
+          67.49327131899878
+        ]
+      },
+      "nudged": null
+    },
+    {
+      "kind": "name",
+      "text": "Ian Simão",
+      "time": null,
+      "arc": 74.61815764364417,
+      "fraction": 0.49,
+      "side": 1,
+      "lateral": 2.5,
+      "lift": 0.15,
+      "width": 2.786,
+      "height": 1.05,
+      "fade": {
+        "inNear": 10,
+        "inFar": 32,
+        "outNear": 0.7,
+        "outFar": 1.6,
+        "behindNear": 0.5,
+        "behindFar": -3.2
+      },
+      "subtitle": null,
+      "position": [
+        43.94874700335668,
+        13.357830540833609,
+        48.59745762702784
+      ],
+      "right": [
+        0.978768544356989,
+        0,
+        -0.2049686233970964
+      ],
+      "normal": [
+        0.2049686233970964,
+        0,
+        0.978768544356989
+      ],
+      "bounds": {
+        "min": [
+          42.573024303663566,
+          12.832830540833609,
+          48.25321022197427
+        ],
+        "max": [
+          45.32446970304979,
+          13.88283054083361,
+          48.941705032081416
+        ]
+      },
+      "nudged": null
+    },
+    {
+      "kind": "name",
+      "text": "Fernando Oliveira",
+      "time": null,
+      "arc": 92.89199216861824,
+      "fraction": 0.61,
+      "side": -1,
+      "lateral": 2.5,
+      "lift": 0.15,
+      "width": 3.8,
+      "height": 0.8526551982049363,
+      "fade": {
+        "inNear": 10,
+        "inFar": 32,
+        "outNear": 0.7,
+        "outFar": 1.6,
+        "behindNear": 0.5,
+        "behindFar": -3.2
+      },
+      "subtitle": null,
+      "position": [
+        37.56308469825173,
+        8.05773595331633,
+        31.739003960719405
+      ],
+      "right": [
+        0.9999881106040392,
+        0,
+        -0.004876335772276962
+      ],
+      "normal": [
+        0.004876335772276962,
+        0,
+        0.9999881106040392
+      ],
+      "bounds": {
+        "min": [
+          35.662814707957715,
+          7.631408354213862,
+          31.669739636115835
+        ],
+        "max": [
+          39.46335468854574,
+          8.484063552418798,
+          31.808268285322974
+        ]
+      },
+      "nudged": null
+    }
+  ],
+  "finalState": "CITY_DESCENT"
+}

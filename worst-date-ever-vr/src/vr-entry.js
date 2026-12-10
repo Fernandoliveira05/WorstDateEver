@@ -1,7 +1,8 @@
 import { sampleViewerPose } from './xr-input.js';
 
 const mode = 'immersive-vr';
-const startupTimeoutMs = 25000;
+// The emulated headset (?xremu, headless QA) renders far slower than a Quest.
+const startupTimeoutMs = typeof location !== 'undefined' && new URLSearchParams(location.search).has('xremu') ? 240000 : 25000;
 const framebufferScale = .8;
 
 export function wireVrEntry(scene, controls, browser = window) {
@@ -21,18 +22,25 @@ export function wireVrEntry(scene, controls, browser = window) {
     startup = null;
   }
 
+  // Without WebXR the game stays in the browser; the opening's COMEÇAR still
+  // works and simply skips the immersive request.
+  const unavailable = { loading: false, tock() {}, request: async () => false, supported: async () => false };
   if (!browser.isSecureContext) {
     report('Abra a versão HTTPS para usar VR.');
-    return;
+    return unavailable;
   }
   if (!xr?.requestSession) {
     report('WebXR indisponível. Abra este link diretamente no Meta Quest Browser.');
-    return;
+    return unavailable;
   }
   scene.addEventListener('bedroom-ready', () => { button.disabled = false; }, { once: true });
 
-  button.addEventListener('click', async () => {
-    if (requesting || scene.xrSession) return;
+  button.addEventListener('click', () => { void request(); });
+
+  // Resolves true once the immersive session is presenting, false when it was
+  // refused or failed. Call it inside a user gesture (button click, COMEÇAR).
+  async function request() {
+    if (requesting || scene.xrSession) return Boolean(scene.xrSession);
     requesting = true;
     button.disabled = true;
     report('Abrindo VR…');
@@ -147,7 +155,7 @@ export function wireVrEntry(scene, controls, browser = window) {
       let floor;
       try { floor = await session.requestReferenceSpace('local-floor'); }
       catch { /* A standing-height offset is used with local tracking below. */ }
-      if (ended || failure) return;
+      if (ended || failure) return false;
 
       manager.enabled = true;
       // The loading panel is rendered in the scene without extra compositor layers.
@@ -155,7 +163,7 @@ export function wireVrEntry(scene, controls, browser = window) {
       manager.setFramebufferScaleFactor(params.get('vr') === 'compat' ? .65 : framebufferScale);
       manager.setReferenceSpaceType(floor ? 'local-floor' : 'local');
       await manager.setSession(session);
-      if (ended || failure) return;
+      if (ended || failure) return false;
       if (!floor) {
         const local = manager.getReferenceSpace();
         manager.setReferenceSpace(local.getOffsetReferenceSpace(new browser.XRRigidTransform({ y: -1.65 })));
@@ -173,20 +181,28 @@ export function wireVrEntry(scene, controls, browser = window) {
       scene.addState('vr-mode');
       scene.emit('enter-vr', { target: scene });
       scene.resize();
+      return true;
     } catch (error) {
       trace?.mark('error');
       fail('Falha ao entrar em VR (' + (error.name || 'Erro') + '). ' +
         (error.message || 'Tente abrir o link em uma nova aba no Quest Browser.'));
       console.warn('WebXR entry failed', error);
+      return false;
     } finally {
       if (!ended) {
         requesting = false;
         if (!session) button.disabled = false;
       }
     }
-  });
+  }
+  let support;
   return {
     get loading() { return Boolean(startup); },
-    tock() { onFrame?.(); }
+    tock() { onFrame?.(); },
+    request,
+    supported() {
+      support ??= Promise.resolve(xr.isSessionSupported?.(mode)).then(Boolean).catch(() => false);
+      return support;
+    }
   };
 }

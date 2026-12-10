@@ -1,0 +1,299 @@
+{
+  "base": "http://localhost:5183/",
+  "startedAt": "2026-12-10T14:56:21.667Z",
+  "frames": [
+    {
+      "name": "10-view-through-window",
+      "state": "LOOKING_INSIDE",
+      "note": "stub exterior hold until the bird shot lands"
+    },
+    {
+      "name": "11-window-entry.mp4",
+      "frames": 388,
+      "fps": 30
+    },
+    {
+      "name": "11a-entry-approach",
+      "state": "WINDOW_ENTRY",
+      "note": ""
+    },
+    {
+      "name": "12-curtains-react",
+      "state": "WINDOW_ENTRY",
+      "note": "camera crossing the far pane; right curtain pushed"
+    },
+    {
+      "name": "11b-entry-inside",
+      "state": "WINDOW_ENTRY",
+      "note": ""
+    },
+    {
+      "name": "13a-bed-relief",
+      "state": "BED_REVEAL",
+      "note": ""
+    },
+    {
+      "name": "13b-bed-relief-close",
+      "state": "PHONE_FOCUS",
+      "note": ""
+    },
+    {
+      "name": "14a-toward-phone",
+      "state": "PHONE_FOCUS",
+      "note": ""
+    },
+    {
+      "name": "14b-toward-phone",
+      "state": "PHONE_FOCUS",
+      "note": ""
+    },
+    {
+      "name": "14c-toward-phone",
+      "state": "FIRST_PHONE_RING",
+      "note": ""
+    },
+    {
+      "name": "15-first-ring-lit",
+      "state": "FIRST_PHONE_RING",
+      "note": ""
+    },
+    {
+      "name": "16-ring-stopped",
+      "state": "FIRST_PHONE_RING",
+      "note": ""
+    },
+    {
+      "name": "15-first-ring-to-menu.mp4",
+      "frames": 281,
+      "fps": 30
+    },
+    {
+      "name": "17-main-menu",
+      "state": "MAIN_MENU_IDLE",
+      "note": ""
+    },
+    {
+      "name": "17b-settings",
+      "state": "MAIN_MENU_IDLE",
+      "note": ""
+    },
+    {
+      "name": "18a-start-hover",
+      "state": "MAIN_MENU_IDLE",
+      "note": ""
+    },
+    {
+      "name": "18b-start-pressed-down",
+      "state": "MAIN_MENU_IDLE",
+      "note": ""
+    },
+    {
+      "name": "18c-start-released",
+      "state": "SECOND_PHONE_RING",
+      "note": ""
+    },
+    {
+      "name": "19-second-ring",
+      "state": "SECOND_PHONE_RING",
+      "note": ""
+    },
+    {
+      "name": "20a-wake-eyes-closing",
+      "state": "WAKE_UP",
+      "note": ""
+    },
+    {
+      "name": "20b-wake-eyelids",
+      "state": "WAKE_UP",
+      "note": ""
+    },
+    {
+      "name": "20c-wake-opening",
+      "state": "WAKE_UP",
+      "note": ""
+    },
+    {
+      "name": "19-second-ring-wake-gameplay.mp4",
+      "frames": 439,
+      "fps": 30
+    },
+    {
+      "name": "21a-first-person-phone-ringing",
+      "state": "FIRST_PERSON_GAMEPLAY",
+      "note": ""
+    },
+    {
+      "name": "21b-phone-picked-up",
+      "state": "FIRST_PERSON_GAMEPLAY",
+      "note": ""
+    }
+  ],
+  "checks": {
+    "reliefVisible": true,
+    "firstRingDisplacementMm": 0.02,
+    "restAfterFirstRingMm": 0,
+    "waitsWithoutTimeout": true,
+    "hoverId": "start",
+    "stillRinging": true,
+    "samePhoneObject": 1,
+    "lookEnabled": true,
+    "openingFinished": true,
+    "storyPhase": "intro"
+  },
+  "errors": [],
+  "anchors": {
+    "gameplay.wake_spawn": {
+      "position": [
+        0.117,
+        1.53,
+        -0.884
+      ],
+      "target": [
+        0.2,
+        0.959,
+        -1.7
+      ],
+      "low": [
+        0.141,
+        1.16,
+        -1.123
+      ]
+    },
+    "opening.bed_focus": {
+      "position": [
+        -0.59,
+        1.164,
+        0.539
+      ],
+      "target": [
+        -0.94,
+        0.744,
+        -0.698
+      ],
+      "sleeper": [
+        -0.94,
+        0.664,
+        -0.698
+      ],
+      "headward": [
+        -1,
+        0,
+        0
+      ]
+    },
+    "opening.phone_closeup": {
+      "position": [
+        0.2,
+        1.221,
+        -1.6
+      ],
+      "target": [
+        0.2,
+        0.959,
+        -1.704
+      ]
+    },
+    "opening.phone_focus": {
+      "position": [
+        0.2,
+        1.38,
+        -1.45
+      ],
+      "target": [
+        0.2,
+        0.959,
+        -1.704
+      ]
+    },
+    "opening.window_exterior": {
+      "position": [
+        1.7,
+        1.659,
+        4.47
+      ],
+      "target": [
+        1.7,
+        1.539,
+        1.22
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ]
+    },
+    "opening.window_interior": {
+      "position": [
+        1.491,
+        1.53,
+        2.425
+      ],
+      "target": [
+        -0.94,
+        0.744,
+        -0.698
+      ]
+    },
+    "opening.window_landing": {
+      "position": [
+        1.7,
+        1.03,
+        3.325
+      ],
+      "target": [
+        1.7,
+        1.03,
+        1.395
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "inward": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "opening.window_opening": {
+      "position": [
+        1.7,
+        1.539,
+        3.22
+      ],
+      "target": [
+        1.7,
+        1.539,
+        2.22
+      ],
+      "inward": [
+        0,
+        0,
+        -1
+      ],
+      "tangent": [
+        1,
+        0,
+        0
+      ],
+      "halfWidth": 0.405,
+      "sillY": 1.03,
+      "topY": 2.048,
+      "faceIn": 3.045,
+      "faceOut": 3.395,
+      "panes": [
+        [
+          0.77,
+          1.539,
+          3.22
+        ],
+        [
+          1.7,
+          1.539,
+          3.22
+        ]
+      ]
+    }
+  }
+}

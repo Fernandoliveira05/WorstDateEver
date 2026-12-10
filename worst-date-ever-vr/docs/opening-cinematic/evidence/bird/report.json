@@ -1,0 +1,125 @@
+{
+  "shots": [
+    "01-glide-wings-open-behind",
+    "02-glide-three-quarter",
+    "03-flap-downstroke",
+    "04-flap-upstroke",
+    "05-bank-left-behind",
+    "06-descend-behind",
+    "07-brake-flare-three-quarter",
+    "08-brake-flare-side",
+    {
+      "name": "10-seq-follow-behind",
+      "t": 1,
+      "phase": "flight"
+    },
+    {
+      "name": "11-seq-pov",
+      "t": 4.2,
+      "phase": "flight"
+    },
+    {
+      "name": "12-seq-pov-low",
+      "t": 5.618,
+      "phase": "flight"
+    },
+    {
+      "name": "13-seq-brake-wings-spread",
+      "t": 7.268,
+      "phase": "braking"
+    },
+    {
+      "name": "14-seq-legs-reach",
+      "t": 8.272,
+      "phase": "landing"
+    },
+    {
+      "name": "14b-seq-approach-wide",
+      "t": 8.172,
+      "phase": "landing"
+    },
+    {
+      "name": "15-seq-foot-contact",
+      "t": 8.542,
+      "phase": "settling"
+    },
+    {
+      "name": "16-seq-stabilise",
+      "t": 8.972,
+      "phase": "settling"
+    },
+    {
+      "name": "17-seq-wings-fold",
+      "t": 9.372,
+      "phase": "settling"
+    },
+    {
+      "name": "18-seq-perch",
+      "t": 10.205,
+      "phase": "perched"
+    },
+    {
+      "name": "18b-seq-toe-grip-macro",
+      "t": 10.205,
+      "phase": "perched"
+    },
+    {
+      "name": "18c-seq-toe-contact-macro",
+      "t": 8.622,
+      "phase": "settling"
+    },
+    {
+      "name": "19-seq-head-left",
+      "t": 11.155,
+      "phase": "perched"
+    },
+    {
+      "name": "20-seq-head-right",
+      "t": 12.155,
+      "phase": "perched"
+    },
+    {
+      "name": "21-seq-head-inside-tilt",
+      "t": 13.655,
+      "phase": "perched"
+    },
+    {
+      "name": "22-seq-hop-airborne",
+      "t": 16.405,
+      "phase": "hopping"
+    },
+    {
+      "name": "23-seq-hop-landed",
+      "t": 18.138,
+      "phase": "perched"
+    }
+  ],
+  "contact": [
+    {
+      "t": 8.572,
+      "toeMinAboveSill_mm": -0.24,
+      "anyOverSillMin_mm": -0.24
+    },
+    {
+      "t": 8.922,
+      "toeMinAboveSill_mm": -0.48,
+      "anyOverSillMin_mm": -0.48
+    },
+    {
+      "t": 10.055,
+      "toeMinAboveSill_mm": -0.59,
+      "anyOverSillMin_mm": -0.59
+    },
+    {
+      "t": 12.255,
+      "toeMinAboveSill_mm": -0.53,
+      "anyOverSillMin_mm": -0.53
+    },
+    {
+      "t": 15.555,
+      "toeMinAboveSill_mm": -0.23,
+      "anyOverSillMin_mm": -0.23
+    }
+  ],
+  "errors": []
+}
