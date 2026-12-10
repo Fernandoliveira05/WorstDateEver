@@ -28,7 +28,8 @@ const steady = {
   drawCalls: 200,
   triangles: 500_000,
   programs: 40,
-  lights: 4,
+  // Real-time (per-fragment) lights; the rest are vertex lights.
+  lights: 1,
   skinnedMeshes: 24
 };
 
@@ -40,7 +41,7 @@ export const BUDGETS = {
   // Night shows the street through the window on top of the bedroom, so its
   // triangle ceiling is the intended 550k (steady's 500k is the closed-room
   // idle figure); draw calls stay at the 200 ceiling.
-  'night': { ...steady, triangles: 550_000, lights: 4 },
+  'night': { ...steady, triangles: 550_000 },
   'night-switch': { maxLongTaskMs: 50, totalBlockingMs: 50 },
   // The transition is judged on blocking only: no single task may freeze the
   // headset; the fade keeps head tracking alive meanwhile.

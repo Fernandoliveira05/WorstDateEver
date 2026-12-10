@@ -67,7 +67,7 @@ test('four routes can end offline and the contextual event catalog remains reach
   const expected = ['cafe', 'sushi', 'bistro', 'bar'];
   const hands = personas.map((persona, i) => play(persona, 19234 * i, 'honest'));
   assert.deepEqual(hands.map(view => view.session.venueId), expected);
-  assert.ok(hands.every(view => view.result === 'good'));
+  assert.ok(hands.every(view => view.result === 'awkward'));
   for (const event of catalog) assert.ok(personas.some(persona => eligibleEvents({ catalog,
     venueId: { caio:'cafe', rafa:'sushi', bia:'bistro', luiza:'bar' }[persona.id], personaId: persona.id,
     time: 200, talkTurns: 4, relationship: { interest:50, awkwardness:20, patience:70, safety:100 }
@@ -78,10 +78,10 @@ test('four routes can end offline and the contextual event catalog remains reach
 
 test('WebXR preserves the shared scenario routes with the current date balance', () => {
   const expected = {
-    caio: ['good', { interest: 75, awkwardness: 3, patience: 73, safety: 71 }],
+    caio: ['awkward', { interest: 75, awkwardness: 3, patience: 73, safety: 71 }],
     rafa: ['disaster', { interest: 22, awkwardness: 54, patience: 33, safety: 53 }],
-    bia: ['good', { interest: 66, awkwardness: 15, patience: 67, safety: 68 }],
-    luiza: ['good', { interest: 74, awkwardness: 3, patience: 73, safety: 71 }]
+    bia: ['awkward', { interest: 66, awkwardness: 15, patience: 67, safety: 68 }],
+    luiza: ['awkward', { interest: 74, awkwardness: 3, patience: 73, safety: 71 }]
   };
   for (const fixture of content('first-date-fixtures').fixtures) {
     const view = play(personas.find(person => person.id === fixture.matchId), fixture.seed, fixture.choice);
@@ -131,15 +131,25 @@ test('voice transport enforces session and turn order, derives context, and retu
       assert.ok(pcm.length >= 6400);
       assert.equal(sampleRate, 16000);
       transcriptSignal = signal;
-      return contexts.length ? 'Eu prefiro ir com calma.' : 'Gostei de você. Tinha que dizer.';
+      return contexts.length ? 'Eu prefiro ir com calma. E se a gente abrisse um cinema na Lua?' :
+        'Gostei de você. Tinha que dizer.';
     },
-    reply: async ({ persona, venue, initiative, history, memory, relationship, eventSummary, candyContext, text, signal }) => {
+    reply: async ({ persona, venue, initiative, history, memory, relationship, eventSummary, candyContext, text, world, signal }) => {
       assert.equal(persona.id, 'rafa');
       assert.equal(venue.id, 'sushi');
       if (!initiative) assert.notEqual(signal, transcriptSignal);
       contexts.push({ count: history.length, facts: memory.facts.slice(), initiative, interest: relationship.interest, eventSummary, candyContext, text, signal });
-      return { text: initiative ? 'Você ficou quieta. Em que está pensando?' : 'Eu também. E quase pedi hambúrguer.',
+      assert.deepEqual(world.objectives.map(item => item.id), initiative ? [] : ['work', 'self', 'future']);
+      return { text: initiative ? 'Você ficou quieta. Em que está pensando?' :
+        text.startsWith('Gostei') ? 'Eu também. E quase pedi hambúrguer.' : 'Combinado, mas eu passo essa viagem.',
         gesture: 'nod', intent: initiative ? 'ask_question' : 'smalltalk', emotion: 'warm',
+        objectiveEvidence: [
+          { id: 'self', playerQuote: 'Eu prefiro ir com calma', npcQuote: null },
+          { id: 'work', playerQuote: text, npcQuote: 'Sou dentista' }
+        ],
+        playerAssessment: { respect: 0, politeness: 0,
+          empathy: text.startsWith('Gostei') ? 1 : 0, compatibility: text.startsWith('Gostei') ? 2 : 0,
+          hostility: 0, awkwardness: 0, repetition: 0 },
         memory: { facts: initiative ? [] : ['jogadora gosta de sushi'], contradictions: [], topics: ['comida'] } };
     }
   } });
@@ -160,6 +170,8 @@ test('voice transport enforces session and turn order, derives context, and retu
   const [error] = await once(invalid, 'error');
   assert.match(error.message, /403/);
   const actions = [{ eventId: '', choiceId: 'honest' }, { eventId: 'water_spill', choiceId: 'help' }];
+  const world = { event: null, actors: [], held: [], objectives: ['work', 'self', 'future'].map(id =>
+    ({ id, progress: 0, complete: false })) };
   async function run(turnId, frames, context = actions) {
     const ws = socket(ticket.token);
     const packets = [];
@@ -167,7 +179,7 @@ test('voice transport enforces session and turn order, derives context, and retu
     const closed = once(ws, 'close');
     await once(ws, 'open');
     const send = body => ws.send(JSON.stringify({ sessionId: ticket.sessionId, turnId, ...body }));
-    send({ type: 'date.context', actions: context });
+    send({ type: 'date.context', actions: context, world });
     send({ type: 'audio.start', format: { encoding: 'pcm_s16le', sampleRateHz: 16000, channels: 1 } });
     for (const frame of frames) ws.send(frame);
     send({ type: 'audio.end' });
@@ -181,7 +193,7 @@ test('voice transport enforces session and turn order, derives context, and retu
     const closed = once(ws, 'close');
     await once(ws, 'open');
     const send = body => ws.send(JSON.stringify({ sessionId: ticket.sessionId, turnId, ...body }));
-    send({ type: 'date.context', actions: context });
+    send({ type: 'date.context', actions: context, world });
     send({ type: 'npc.initiate' });
     await closed;
     return packets;
@@ -191,14 +203,15 @@ test('voice transport enforces session and turn order, derives context, and retu
     assert.deepEqual(packets.map(packet => packet.type), ['transcript.final', 'npc.reply']);
     assert.equal(packets[0].language, 'pt-BR');
     assert.ok(contract('npc-reply')(packets[1].reply));
-    assert.ok(Object.values(packets[1].reply.relationshipDelta).some(value => value !== 0));
+    assert.equal(packets[1].reply.relationshipDelta.interest, turn === 1 ? 8 : 0);
+    assert.deepEqual(packets[1].reply.objectiveIds, turn === 1 ? [] : ['future', 'self']);
   }
-  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,57],[2,63]]);
+  assert.deepEqual(contexts.map(context => [context.count, context.interest]), [[1,57],[2,65]]);
   assert.match(contexts[1].eventSummary, /segurou o copo/);
   assert.equal(contexts[0].candyContext.name, 'Paçoca');
   assert.equal(contexts[0].candyContext.rememberedMoment, null);
   assert.equal(contexts[0].text, 'Gostei de você. Tinha que dizer.');
-  assert.equal(contexts[1].text, 'Eu prefiro ir com calma.');
+  assert.equal(contexts[1].text, 'Eu prefiro ir com calma. E se a gente abrisse um cinema na Lua?');
   assert.equal(contexts[1].candyContext.rememberedMoment, 'aquele elogio direto');
   assert.equal((await run(2, []))[0].reason, 'sequence');
   assert.equal((await run(3, [Buffer.alloc(6400)]))[0].reason, 'silence');
@@ -209,6 +222,7 @@ test('voice transport enforces session and turn order, derives context, and retu
     { eventId: 'physical', choiceId: 'toast:complete:enthusiastic' }]);
   assert.equal(proactive[0].type, 'npc.reply');
   assert.equal(proactive[0].reply.intent, 'ask_question');
+  assert.deepEqual(proactive[0].reply.objectiveIds, []);
   assert.ok(Object.values(proactive[0].reply.relationshipDelta).every(value => value === 0));
   assert.deepEqual(contexts[1].facts, ['jogadora gosta de sushi']);
   assert.equal(contexts.at(-1).initiative, true);
@@ -224,7 +238,7 @@ test('a resolved QTE prompts an immediate character response without a player tr
     reply: async context => {
       seen.push(context);
       return { text: 'Nossa, essa passou perto!', gesture: 'nod', intent: 'smalltalk',
-        emotion: 'awkward', relationshipDelta: {}, memory: { facts: [], contradictions: [], topics: [] },
+        emotion: 'awkward', memory: { facts: [], contradictions: [], topics: [] },
         suggestedEventId: null, eventActionId: null };
     }
   } });
@@ -251,4 +265,96 @@ test('a resolved QTE prompts an immediate character response without a player tr
   assert.match(seen[0].eventSummary, /segurou o copo/);
   assert.equal(seen[0].eventDecisions[0].playerChoice, 'Segurar o copo');
   assert.ok(Object.values(packets[0].reply.relationshipDelta).every(value => value === 0));
+});
+
+test('waiter turns confirm a nearby bare menu item without waiting for the date model', async t => {
+  const utterances = ['Chá verde, por favor', 'O que você gosta de comer?', 'Me vê edamame'];
+  const replies = [];
+  const server = createFirstDateServer({ speech: null, providers: {
+    transcribe: async () => utterances.shift(),
+    reply: async ({ text }) => {
+      replies.push(text);
+      return { text: 'Eu gosto de experimentar coisas novas.', emotion: 'warm', gesture: 'nod',
+        intent: 'smalltalk', memory: { facts: [], contradictions: [], topics: [] } };
+    }
+  } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const response = await fetch(base + '/v1/date/session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry)
+  });
+  const ticket = await response.json();
+  async function speak(turnId, waiterNearby) {
+    const ws = new WebSocket(base.replace(/^http/, 'ws') + ticket.socketPath + '?token=' + ticket.token);
+    const closed = once(ws, 'close');
+    const packets = [];
+    ws.on('message', payload => packets.push(JSON.parse(payload.toString())));
+    await once(ws, 'open');
+    const send = fields => ws.send(JSON.stringify({ sessionId: ticket.sessionId, turnId, ...fields }));
+    send({ type: 'date.context', actions: [],
+      world: { event: null, actors: [], held: [], menu: { page: 0, held: false, waiterNearby } } });
+    send({ type: 'audio.start', format: { encoding: 'pcm_s16le', sampleRateHz: 16000, channels: 1 } });
+    ws.send(Buffer.alloc(6400, 0x13));
+    send({ type: 'audio.end' });
+    await closed;
+    return packets;
+  }
+  const first = await speak(1, true);
+  assert.deepEqual(first.map(packet => packet.type), ['transcript.final', 'order.accepted']);
+  assert.equal(first[1].itemId, 'sushi-cha-verde');
+  assert.equal(first[1].complete, true);
+  const second = await speak(2, true);
+  assert.deepEqual(second.map(packet => packet.type), ['transcript.final', 'npc.reply']);
+  assert.deepEqual(replies, ['O que você gosta de comer?']);
+  const third = await speak(3, false);
+  assert.deepEqual(third.map(packet => packet.type), ['transcript.final', 'order.accepted', 'npc.reply']);
+  assert.equal(third[1].itemId, 'sushi-edamame');
+  assert.equal(third[1].complete, false);
+  assert.equal(third[2].reply.orderItemId, 'sushi-edamame');
+});
+
+test('a waiter-only turn without an order changes no server state the client would discard', async t => {
+  const utterances = ['Só um minuto, seu idiota', 'Desculpa, eu me exaltei.'];
+  const calls = [];
+  const hostile = { respect: -2, politeness: -2, empathy: -1, compatibility: -1, hostility: 2, awkwardness: 0, repetition: 0 };
+  const server = createFirstDateServer({ speech: null, providers: {
+    transcribe: async () => utterances.shift(),
+    reply: async ({ text, relationship, history }) => {
+      calls.push({ text, relationship: { ...relationship }, history: history.map(entry => entry.player) });
+      return { text: 'Tudo bem.', emotion: 'warm', gesture: 'nod', intent: 'smalltalk',
+        playerAssessment: hostile, memory: { facts: [], contradictions: [], topics: [] } };
+    }
+  } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const response = await fetch(base + '/v1/date/session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry)
+  });
+  const ticket = await response.json();
+  async function speak(turnId, menu) {
+    const ws = new WebSocket(base.replace(/^http/, 'ws') + ticket.socketPath + '?token=' + ticket.token);
+    const closed = once(ws, 'close');
+    const packets = [];
+    ws.on('message', payload => packets.push(JSON.parse(payload.toString())));
+    await once(ws, 'open');
+    const send = fields => ws.send(JSON.stringify({ sessionId: ticket.sessionId, turnId, ...fields }));
+    send({ type: 'date.context', actions: [], world: { event: null, actors: [], held: [], menu } });
+    send({ type: 'audio.start', format: { encoding: 'pcm_s16le', sampleRateHz: 16000, channels: 1 } });
+    ws.send(Buffer.alloc(6400, 0x13));
+    send({ type: 'audio.end' });
+    await closed;
+    return packets;
+  }
+  const waiterOnly = await speak(1, { page: 0, held: false, waiterNearby: true, orderOnly: true });
+  assert.deepEqual(waiterOnly.map(packet => packet.type), ['transcript.final', 'order.unrecognized']);
+  const next = await speak(2, { page: 0, held: false, waiterNearby: false });
+  assert.deepEqual(next.map(packet => packet.type), ['transcript.final', 'npc.reply']);
+  // The discarded waiter turn left neither a score nor a history entry behind.
+  assert.deepEqual(calls[1].relationship, calls[0].relationship);
+  assert.deepEqual(calls[1].history, calls[0].history);
+  assert.ok(!calls[1].history.includes('Só um minuto, seu idiota'));
 });

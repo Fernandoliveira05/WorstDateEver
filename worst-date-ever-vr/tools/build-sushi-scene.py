@@ -1,7 +1,7 @@
 """Export the authored Japanese restaurant and its gameplay layout with Blender.
 
 blender --factory-startup -b assets/cenarios/japones.blend --python tools/build-sushi-scene.py
-node tools/optimize-cantina.mjs --max-texture 2048 public/assets/sushi/{room,props}.glb
+node scripts/optimize-assets.mjs venues
 
 The static room is one mesh with one lightmap atlas: Cycles bakes the
 artist's own lanterns, LED strip, sign spot and shoji glow, and the result is
@@ -91,7 +91,7 @@ def rounded_size(low, high):
     return [round(high[i] - low[i], 4) for i in (0, 2, 1)]
 
 
-def export_mesh(source, origin=Vector((0, Z_OFFSET, 0)), ratio=1):
+def export_mesh(source, origin=Vector((0, Z_OFFSET, 0))):
     mesh = bpy.data.meshes.new_from_object(source.evaluated_get(DEPSGRAPH))
     mesh.transform(mesh_matrix(source, origin))
     obj = bpy.data.objects.new('Export_' + source.name, mesh)
@@ -120,25 +120,15 @@ def export_mesh(source, origin=Vector((0, Z_OFFSET, 0)), ratio=1):
         mesh.materials.append(material)
     for face, index in zip(mesh.polygons, indices):
         face.material_index = index
-    if ratio < 1:
-        bpy.context.view_layer.objects.active = obj
-        decimate = obj.modifiers.new('Runtime triangle budget', 'DECIMATE')
-        decimate.ratio = ratio
-        bpy.ops.object.modifier_apply(modifier=decimate.name)
     return obj
 
 
-def raw_mesh(source, ratio=1):
+def raw_mesh(source):
     """World-space copy that keeps the authored materials for the Cycles bake."""
     mesh = bpy.data.meshes.new_from_object(source.evaluated_get(DEPSGRAPH))
     mesh.transform(mesh_matrix(source, Vector((0, Z_OFFSET, 0))))
     obj = bpy.data.objects.new('Bake_' + source.name, mesh)
     bpy.context.collection.objects.link(obj)
-    if ratio < 1:
-        bpy.context.view_layer.objects.active = obj
-        decimate = obj.modifiers.new('Runtime triangle budget', 'DECIMATE')
-        decimate.ratio = ratio
-        bpy.ops.object.modifier_apply(modifier=decimate.name)
     return obj
 
 
@@ -312,8 +302,9 @@ def main():
     replaced = {'Cube', 'Parede_Frente', 'Parede_Esq', 'Lambri_Esq'}
     statics = [obj for obj in start + walls if obj.type == 'MESH' and obj.name not in names | replaced]
     lantern_sources = [obj for obj in statics if obj.name.startswith('Lanterna_')]
-    room = [raw_mesh(obj, ratio=.8 if obj.name.startswith(('Garrafa_', 'Pote_')) else 1)
-            for obj in statics if obj not in lantern_sources]
+    # Lossless asset policy (docs/perf-lossless-2026-12-07.md): no decimation,
+    # no texture downscaling. Geometry ships exactly as authored.
+    room = [raw_mesh(obj) for obj in statics if obj not in lantern_sources]
     strip_material = bpy.data.materials.new('SushiLEDSource')
     strip_material.use_nodes = True
     strip_shader = principled(strip_material)
@@ -358,7 +349,7 @@ def main():
     (ROOT / 'content/shared/sushi-layout.json').write_text(json.dumps(dict(
         tableHeight=TOP,
         tables=[position(table.matrix_world.translation) for table in tables],
-        seats=seats, colliders=colliders, props=props, menu=[0, TOP + .011, -.035],
+        seats=seats, colliders=colliders, props=props, menu=[.01, TOP + .011, .02], menuYaw=math.pi / 2,
         entrance=[2.70, 0, 2.055], restroom=[-5.0, 0, -7.04],
         staff=[-1.55, 0, -9.12],
         lights=[dict(position=[0, 2.10, -.27], color=0xffb586, intensity=5, distance=4.0),

@@ -22,7 +22,9 @@ export const RAGDOLL_LIMITS = Object.freeze({
   instabilityRagdoll: 1.35,
   settleSpeed: 0.55,
   settleTime: 0.75,
-  recoverySeconds: 2.4
+  recoverySeconds: 2.4,
+  settleTimeout: 8,
+  recoveryTimeout: 8
 });
 
 const JOINT_LIMITS = {
@@ -185,6 +187,15 @@ export function createRagdollRig(THREE, {
   const ragdollMaterial = world.userData.npcRagdollMaterial;
   const actor = character.actor;
   const bones = character.bones;
+  // Every body starts in the actor's frame and the collision shape carries the
+  // bone's orientation as a local offset. cannon-es builds a cone-twist joint's
+  // twist reference from `axis.tangents()` in each body's local frame; with
+  // per-bone body frames (GLB bones are rolled arbitrarily) those references
+  // disagreed in the bind pose and the first solver step spun the limbs at up
+  // to 100 rad/s whenever a rig was created. A shared bind frame makes the
+  // bind pose exactly twist-free. The muscles, the hinge limits and the
+  // skeleton sync all work through bone<->body offsets and are unaffected.
+  const bindFrame = toCannonQuat(actor.getWorldQuaternion(new THREE.Quaternion()));
   const state = {
     id: 'ragdoll-' + rigIndex,
     name: profile.name ?? actor.name ?? 'NPC',
@@ -236,7 +247,7 @@ export function createRagdollRig(THREE, {
     const body = new CANNON.Body({
       mass: spec.mass,
       position: vec3(centre.x, centre.y, centre.z),
-      quaternion: boneQuat.clone(),
+      quaternion: bindFrame.clone(),
       linearDamping: .045,
       angularDamping: .16,
       allowSleep: true
@@ -251,8 +262,11 @@ export function createRagdollRig(THREE, {
     body.collisionFilterGroup = 2;
     body.collisionFilterMask = -1;
     body.userData = { ragdollId: state.id, ragdollKey: spec.key, ragdollRig: state, npc: true };
+    // The bone's orientation inside the shared body frame.
+    const shapeQuat = bindFrame.conjugate().mult(boneQuat);
     if (spec.kind === 'box') {
-      body.addShape(new CANNON.Box(vec3(spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2)));
+      body.addShape(new CANNON.Box(vec3(spec.size[0] / 2, spec.size[1] / 2, spec.size[2] / 2)),
+        vec3(0, 0, 0), shapeQuat);
     } else if (spec.kind === 'foot') {
       const actorQuat = toCannonQuat(actor.getWorldQuaternion(new THREE.Quaternion()));
       const shapeQuat = body.quaternion.conjugate().mult(actorQuat);
@@ -264,7 +278,7 @@ export function createRagdollRig(THREE, {
       const shapeOffset = spec.key.startsWith('upperArm') ? .045 :
         spec.key.startsWith('thigh') ? .055 : 0;
       body.addShape(new CANNON.Cylinder(spec.radius, spec.radius, Math.max(.06, length * .91), 8),
-        new CANNON.Vec3(0, shapeOffset, 0));
+        shapeQuat.vmult(new CANNON.Vec3(0, shapeOffset, 0)), shapeQuat);
     } else {
       body.addShape(new CANNON.Sphere(spec.radius));
     }
@@ -425,7 +439,7 @@ export function createRagdollRig(THREE, {
     if (prop && (prop.owner || prop.broken || prop.cloth || prop.releasedAt == null ||
         !(world.time <= prop.npcImpactUntil))) return;
     const now = world.time;
-    const speed = contact.getImpactVelocityAlongNormal();
+    const speed = impactSpeed(contact.getImpactVelocityAlongNormal(), other.userData);
     if (speed < .7) return;
     const otherMass = other.mass || 1;
     const reduced = (entry.body.mass * otherMass) / (entry.body.mass + otherMass);
@@ -651,49 +665,23 @@ export function createRagdollRig(THREE, {
     }
     state.smoothFastest = state.smoothFastest == null ? fastest :
       state.smoothFastest * .93 + fastest * .07;
-    if (state.state === 'ragdoll') {
-      if (!state.downed && state.musclesEnabled && state.stateTime > 1.1 &&
-        state.smoothFastest < RAGDOLL_LIMITS.settleSpeed) {
-        state.settleTime = (state.settleTime ?? 0) + dt;
-        if (state.settleTime > RAGDOLL_LIMITS.settleTime) {
-          const pelvisEntry = state.byKey.get('pelvis');
-          const error = pelvisEntry ? Math.hypot(
-            pelvisEntry.body.position.x - pelvisEntry.targetPos.x,
-            pelvisEntry.body.position.y - pelvisEntry.targetPos.y,
-            pelvisEntry.body.position.z - pelvisEntry.targetPos.z) : 0;
-          const head = state.byKey.get('head')?.body.position;
-          // Only stand the character back up when the settled body is close
-          // enough to its support to get up naturally. A body that has been
-          // knocked across the floor stays physically downed; it must not be
-          // yanked back into the chair or teleported into animation.
-          if (error < .55) {
-            enterState('recovery');
-          } else {
-            state.downed = true;
-            state.settleTime = 0;
-            for (const entry of state.entries) entry.body.sleep();
-          }
-        }
-      } else if (!state.downed) {
-        state.settleTime = Math.max(0, (state.settleTime ?? 0) - dt * 2);
+    if (state.state === 'ragdoll' && state.musclesEnabled && !state.downed) {
+      const quiet = state.stateTime > 1.1 && state.smoothFastest < RAGDOLL_LIMITS.settleSpeed;
+      state.settleTime = Math.max(0, (state.settleTime ?? 0) + dt * (quiet ? 1 : -2));
+      if (state.settleTime > RAGDOLL_LIMITS.settleTime || state.stateTime >= RAGDOLL_LIMITS.settleTimeout) {
+        // A displaced body stays down. Nearby bodies can attempt recovery
+        // even when contact jitter prevents the settle timer from completing.
+        if (pelvisTargetError() < .55) enterState('recovery');
+        else settleDowned();
       }
     } else if (state.state === 'recovery') {
-      const pelvisEntry = state.byKey.get('pelvis');
-      const error = pelvisEntry ? Math.hypot(
-        pelvisEntry.body.position.x - pelvisEntry.targetPos.x,
-        pelvisEntry.body.position.y - pelvisEntry.targetPos.y,
-        pelvisEntry.body.position.z - pelvisEntry.targetPos.z) : 0;
       const head = state.byKey.get('head')?.body.position;
       if ((state.recoveryRamp ?? 0) >= .999 && state.stateTime > RAGDOLL_LIMITS.recoverySeconds &&
-        error < .46 && (!head || head.y > .35)) {
+        pelvisTargetError() < .46 && (!head || head.y > .35)) {
         enterState(state.seated ? 'seated' : 'active');
-      } else if (state.stateTime > Math.max(8, RAGDOLL_LIMITS.recoverySeconds * 2)) {
-        // Stop a failed get-up instead of endlessly dragging the body toward a
-        // target it cannot reach. Remain a settled physical body.
-        state.downed = true;
-        enterState('ragdoll');
-        state.downed = true;
-        for (const entry of state.entries) entry.body.sleep();
+      } else if (state.stateTime >= RAGDOLL_LIMITS.recoveryTimeout) {
+        // End an obstructed get-up without pulling the body through geometry.
+        settleDowned();
       }
     } else if (state.state === 'partial' || state.state === 'staggering') {
       if (state.stateTime > (state.state === 'partial' ? .55 : 1.25)) {
@@ -701,6 +689,19 @@ export function createRagdollRig(THREE, {
       }
     }
     state.debug?.update(state, dt);
+  }
+
+  function pelvisTargetError() {
+    const entry = state.byKey.get('pelvis');
+    return entry ? Math.hypot(entry.body.position.x - entry.targetPos.x,
+      entry.body.position.y - entry.targetPos.y, entry.body.position.z - entry.targetPos.z) : 0;
+  }
+
+  function settleDowned() {
+    enterState('ragdoll');
+    state.downed = true;
+    state.settleTime = 0;
+    for (const entry of state.entries) entry.body.sleep();
   }
 
   function syncSkeleton() {
@@ -732,9 +733,12 @@ export function createRagdollRig(THREE, {
     for (const entry of state.entries) {
       const body = entry.body;
       const parent = entry.bone.parent;
-      desiredPositionC.copy(body.position).vadd(body.quaternion.vmult(entry.boneFromBodyPos));
+      // cannon-es vadd/mult only write in place when given a target; without
+      // one they return a new object. The untargeted form left every bone at
+      // its body's centre (hips +4 cm, head +20 cm the moment a rig took over).
+      body.position.vadd(body.quaternion.vmult(entry.boneFromBodyPos), desiredPositionC);
       desiredPosition.set(desiredPositionC.x, desiredPositionC.y, desiredPositionC.z);
-      desiredQuaternion.copy(body.quaternion).mult(entry.bodyToBoneQuat);
+      body.quaternion.mult(entry.bodyToBoneQuat, desiredQuaternion);
       if (parent) {
         parent.updateWorldMatrix(true, false);
         parent.worldToLocal(desiredPosition);
@@ -906,6 +910,17 @@ export function createRagdollRig(THREE, {
       point ?? pelvis.body.position, source, 1, null);
   };
   return state;
+}
+
+/**
+ * Closing speed used to classify a contact. A tracked-hand proxy can never
+ * strike harder than the real hand moves: the solver's relative velocity also
+ * contains the proxy's own catch-up after being pushed out of a limb and the
+ * limb's muscle spring-back, neither of which the player caused.
+ */
+export function impactSpeed(normalSpeed, userData = null) {
+  const tracked = userData?.hand ? userData.trackedSpeed : undefined;
+  return Number.isFinite(tracked) ? Math.min(normalSpeed, tracked) : normalSpeed;
 }
 
 function boneDepth(bone) {

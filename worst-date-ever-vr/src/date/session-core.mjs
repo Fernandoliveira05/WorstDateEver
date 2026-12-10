@@ -2,11 +2,15 @@
 // Unity implements the same transitions using the JSON contracts and test fixtures.
 import { candyById } from '../candies.mjs';
 import { eligibleProfiles } from '../profiles.mjs';
+import { createObjectiveState } from './objectives.mjs';
 
 const VENUES = Object.freeze({caio:'cafe', rafa:'sushi', bia:'bistro', luiza:'bar'});
 const SUPPORTED_SUBSTANCES = new Set(['none', 'weed', 'lsd', 'alcohol']);
 export const INITIAL_RELATIONSHIP = Object.freeze({ interest: 42, awkwardness: 24, patience: 58, safety: 65 });
-export const SPEECH_IMPACT = Object.freeze({ min: 5, multiplier: 3, bonus: 2, max: 10 });
+const NO_SPEECH_IMPACT = Object.freeze({ interest: 0, awkwardness: 0, patience: 0, safety: 0 });
+export const PLAYER_ASSESSMENT_MINIMUMS = Object.freeze({
+  respect: -2, politeness: -2, empathy: -2, compatibility: -2, hostility: 0, awkwardness: 0, repetition: 0
+});
 
 export function validateSceneHandoff(state) {
   return Boolean(state && state.schemaVersion === 1 && state.phase === 'exit' &&
@@ -27,7 +31,7 @@ export function createDateSession(handoff, sessionId, eventSeed = 1) {
     ...(handoff.candy ? { candy: handoff.candy } : {}),
     phase: 'waiting', arrivalState: 'not_started', eventSeed,
     turnSequence: 0, activeEventId: null, completedEventIds: [],
-    relationship: { ...INITIAL_RELATIONSHIP }
+    relationship: { ...INITIAL_RELATIONSHIP }, objectives: createObjectiveState(eventSeed)
   };
 }
 
@@ -56,61 +60,80 @@ export function applyApprovedDelta(session, delta = {}) {
   return {...session,relationship:result};
 }
 
-export function evaluateReplyTone({ text = '', intent = 'smalltalk', emotion = 'neutral' } = {}) {
-  const line = String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  if (intent === 'end_date' || intent === 'boundary' ||
-    /\b(?:nao gostei|pare com isso|chega|vou embora|nao quero continuar|me incomoda|me desrespeitou|foi rude|nao foi legal)\b/.test(line))
-    return 'negative';
-  if (/\b(?:gostei|adorei|que bom|me conta mais|quero saber mais|isso e legal|engracad[oa]|divertid[oa])\b/.test(line))
-    return 'positive';
-  if (/\b(?:constrangid[oa]|sem graca|estranh[oa]|desconfortavel)\b/.test(line)) return 'uneasy';
-  if (emotion === 'annoyed') return 'negative';
-  if (emotion === 'warm' || emotion === 'curious') return 'positive';
-  if (emotion === 'awkward' || emotion === 'embarrassed') return 'uneasy';
-  return 'neutral';
+export function normalizePlayerSpeech(text) {
+  return String(text ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-export function speechRelationshipDelta(relationship, proposed = {}, context = {}) {
-  const { initiative = false } = context;
-  const keys = ['interest', 'awkwardness', 'patience', 'safety'];
-  if (initiative) return { interest: 0, awkwardness: 0, patience: 0, safety: 0 };
-  const tone = evaluateReplyTone(context);
-  const delta = Object.fromEntries(keys.map(key => [key,
-    Math.max(-SPEECH_IMPACT.max, Math.min(SPEECH_IMPACT.max,
-      Number.isInteger(proposed?.[key]) && proposed[key] !== 0 ?
-        Math.sign(proposed[key]) * Math.max(SPEECH_IMPACT.min,
-          Math.min(SPEECH_IMPACT.max, Math.abs(proposed[key]) * SPEECH_IMPACT.multiplier + SPEECH_IMPACT.bonus)) : 0))]));
-  if (tone === 'positive') {
-    delta.interest = Math.max(6, delta.interest);
-    delta.awkwardness = Math.min(-4, delta.awkwardness);
-    delta.patience = Math.max(4, delta.patience);
-    delta.safety = Math.max(4, delta.safety);
-  } else if (tone === 'negative') {
-    delta.interest = Math.min(-7, delta.interest);
-    delta.awkwardness = Math.max(6, delta.awkwardness);
-    delta.patience = Math.min(-7, delta.patience);
-    delta.safety = Math.min(context.intent === 'boundary' ? -9 : -5, delta.safety);
-  } else if (tone === 'uneasy') {
-    delta.interest = Math.min(-4, delta.interest);
-    delta.awkwardness = Math.max(6, delta.awkwardness);
-    delta.patience = Math.min(-4, delta.patience);
-    delta.safety = Math.min(-4, delta.safety);
+// Compare normalized word counts so punctuation, accents, small additions and
+// word order do not turn the same line into a fresh source of rapport.
+export function repeatsPlayerSpeech(line, previousLines) {
+  const words = line.split(' ');
+  const wordCounts = new Map();
+  for (const word of words) wordCounts.set(word, (wordCounts.get(word) ?? 0) + 1);
+  for (const previous of previousLines) {
+    if (previous === line) return true;
+    const other = previous.split(' ');
+    if (Math.min(words.length, other.length) < 3 ||
+        Math.min(words.length, other.length) / Math.max(words.length, other.length) < .75) continue;
+    const available = new Map(wordCounts);
+    let overlap = 0;
+    for (const word of other) {
+      const left = available.get(word) ?? 0;
+      if (!left) continue;
+      available.set(word, left - 1);
+      overlap++;
+    }
+    if (overlap / Math.max(words.length, other.length) >= .75) return true;
   }
-  if (keys.some(key => Math.max(0, Math.min(100, relationship[key] + delta[key])) !== relationship[key]))
-    return delta;
+  return false;
+}
 
-  const preferences = tone === 'negative' ?
-    [['patience', -4], ['safety', -3], ['interest', -4], ['awkwardness', 3]] :
-    tone === 'uneasy' ?
-      [['awkwardness', 4], ['patience', -2], ['interest', -2]] :
-      [['interest', 3], ['awkwardness', -2], ['patience', 2]];
-  for (const [key, amount] of [...preferences,
-    ['interest', 2], ['interest', -2], ['awkwardness', 2], ['awkwardness', -2],
-    ['patience', 2], ['patience', -2], ['safety', 2], ['safety', -2]]) {
-    if (relationship[key] + amount < 0 || relationship[key] + amount > 100) continue;
-    return { interest: 0, awkwardness: 0, patience: 0, safety: 0, [key]: amount };
+export function authoredConversationDelta(choices, choice, history, turnCount) {
+  const priorTurns = history.filter(({ eventId, choiceId }) =>
+    !eventId && choices.some(option => option.id === choiceId)).length;
+  const [interest, awkwardness, patience, safety] = choice.delta;
+  if (priorTurns >= turnCount && interest > 0) return NO_SPEECH_IMPACT;
+  return { interest, awkwardness, patience, safety };
+}
+
+export function speechRelationshipDelta(assessment, { playerSaid, initiative = false,
+  repeated = false, resolvedEvent = false } = {}) {
+  if (initiative || !normalizePlayerSpeech(playerSaid) ||
+      !Object.entries(PLAYER_ASSESSMENT_MINIMUMS).every(([key, min]) =>
+        Number.isInteger(assessment?.[key]) && assessment[key] >= min && assessment[key] <= 2))
+    return NO_SPEECH_IMPACT;
+
+  const { respect, politeness, empathy, compatibility, hostility, awkwardness, repetition } = assessment;
+  // Positive signals cannot cancel out a threat or an insult in the same line.
+  if (hostility > 0) {
+    return { interest: -8 - hostility, awkwardness: 2 + 3 * hostility,
+      patience: -6 - 2 * hostility, safety: -4 - 3 * hostility };
   }
-  return delta;
+  if (respect < 0 || politeness < 0 || empathy < 0) {
+    const severity = Math.max(-respect, -politeness, -empathy);
+    const harm = severity === 2 ? 8 : 4;
+    return { interest: -harm, awkwardness: severity === 2 ? 6 : 2,
+      patience: -harm, safety: -3 * Math.max(0, -respect, -empathy) };
+  }
+  if (awkwardness > 0) {
+    return { interest: awkwardness === 2 ? -4 : -1, awkwardness: awkwardness === 2 ? 5 : 2,
+      patience: 0, safety: 0 };
+  }
+
+  // The authored choice already scores the event action. Familiar courtesies
+  // and basic civility also need no stat change.
+  if (resolvedEvent) return NO_SPEECH_IMPACT;
+  const connection = 2 * compatibility + empathy;
+  if (connection < 0) return { ...NO_SPEECH_IMPACT,
+    interest: connection <= -4 ? -5 : -Math.ceil(-connection / 2) };
+  if (connection === 0 || repeated || repetition === 2) return NO_SPEECH_IMPACT;
+  const scale = repetition === 1 ? .5 : 1;
+  const strong = connection >= 4;
+  return { interest: Math.floor((strong ? 2 * connection - 2 : connection) * scale),
+    awkwardness: 0 - Math.floor((strong ? connection - 1 : Math.min(2, connection)) * scale),
+    patience: Math.floor(Math.max(respect, politeness) * (strong ? 2 : 1) * scale),
+    safety: Math.floor(empathy * (strong ? 2 : 1) * scale) };
 }
 
 export const venueForMatch = matchId => VENUES[matchId] ?? null;

@@ -1,7 +1,8 @@
 """Export Isadora's Dalmatian as one skinned, vertex-coloured GLB.
 
 blender --factory-startup -b assets/cachorro-parque-npc.blend --python tools/build-park-dog.py
-node tools/optimize-cantina.mjs public/assets/park/dalmatian.glb
+node tools/normalize-characters.mjs dalmatian   # grounds Idle/Walk/Wag (the Walk lifted every paw 4 cm)
+node scripts/optimize-assets.mjs venues
 """
 
 import math
@@ -55,10 +56,8 @@ def join_skin():
     bpy.ops.object.select_all(action='DESELECT')
     BODY.select_set(True)
     bpy.context.view_layer.objects.active = BODY
-    decimate = BODY.modifiers.new('Preserve blended weights', 'DECIMATE')
-    decimate.ratio = .24
-    bpy.ops.object.modifier_move_up(modifier=decimate.name)
-    bpy.ops.object.modifier_apply(modifier=decimate.name)
+    # Lossless asset policy (docs/perf-lossless-2026-12-07.md): no decimation,
+    # no texture downscaling. Geometry ships exactly as authored.
 
     # Rigid facial accessories and collar join the skinned mesh with unit
     # weights on their authored bone. Use the rest transform before reparenting.

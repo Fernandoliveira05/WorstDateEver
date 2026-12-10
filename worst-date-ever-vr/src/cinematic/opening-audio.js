@@ -1,8 +1,8 @@
 // Phone sounds of the opening: positional at the real iClona, routed through
-// the `interaction` category (see categoryBus in audio-design.mjs). Narration
+// the `interaction` category (see volumeBus in audio-design.mjs). Narration
 // and environment cues reuse the same category system when they are wired.
 
-import { categoryBus, createFollowingEmitter } from '../audio-design.mjs';
+import { volumeBus, createFollowingEmitter } from '../audio-design.mjs';
 
 const FILES = Object.freeze({
   ringFirst: 'ring-first.ogg',
@@ -46,9 +46,9 @@ export function createOpeningAudio({ getContext, phonePosition, base }) {
       emitter?.release?.();
       emitter = createFollowingEmitter(ctx, { mode: 'object', provider: phonePosition });
       emitterContext = ctx;
-      emitter?.panner.connect(categoryBus(ctx, 'interaction', 'diegetic') ?? ctx.destination);
+      emitter?.panner.connect(volumeBus(ctx, 'interaction', 'diegetic') ?? ctx.destination);
     }
-    return emitter?.panner ?? categoryBus(ctx, 'interaction', 'diegetic') ?? ctx.destination;
+    return emitter?.panner ?? volumeBus(ctx, 'interaction', 'diegetic') ?? ctx.destination;
   }
 
   function play(key, { gain = 1, loop = false, when = 0 } = {}) {

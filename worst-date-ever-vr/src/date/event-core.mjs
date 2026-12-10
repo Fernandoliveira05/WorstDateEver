@@ -1,5 +1,7 @@
 // Reference deterministic scheduler and event resolution. No physics or LLM code here.
 // An actual director owns visual scheduling, animation/event queues and spatial safety.
+import { applyApprovedDelta } from './session-core.mjs';
+
 export function seededRandom(seed) {
   let s = seed >>> 0;
   return () => {
@@ -73,15 +75,16 @@ export function resolveEvent(session, definition, choiceId) {
   if (session.phase !== 'dialogue') throw new Error('Events require seated dialogue phase');
   if (session.completedEventIds.includes(definition.id)) throw new Error('Event already completed');
   if (!definition.venueIds.includes(session.venueId)) throw new Error('Invalid venue');
+  if (definition.personaIds?.length && !definition.personaIds.includes(session.matchId))
+    throw new Error('Invalid persona');
   const choice = definition.choices.find(c => c.id === choiceId);
   if (!choice) throw new Error('Not an approved event choice');
-  const relationship = {...session.relationship};
   for (const [key, raw] of Object.entries(choice.relationshipDelta)) {
-    if (!(key in relationship) || !Number.isInteger(raw) || raw < -10 || raw > 10) throw new Error('Invalid event delta');
-    relationship[key] = Math.max(0, Math.min(100, relationship[key] + raw));
+    if (!Object.hasOwn(session.relationship, key) || !Number.isInteger(raw)) throw new Error('Invalid event delta');
   }
+  const updated = applyApprovedDelta(session, choice.relationshipDelta);
   return {
-    session:{...session, relationship, completedEventIds:[...session.completedEventIds,definition.id],activeEventId:null},
+    session:{...updated, completedEventIds:[...session.completedEventIds,definition.id],activeEventId:null},
     contextSummary:definition.summaryTemplate.replace('{choice}', choice.contextSummary ?? choiceId)
   };
 }

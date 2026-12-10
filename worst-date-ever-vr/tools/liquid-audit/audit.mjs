@@ -105,6 +105,46 @@ export function bounds(tris) {
   return box;
 }
 
+// Scan each welded component separately so toppings, stems, handles and lids
+// cannot be mistaken for the rim of the vessel underneath them.
+function baseShell(tris) {
+  const roots = new Map();
+  function root(key) {
+    let parent = key;
+    while (roots.has(parent)) parent = roots.get(parent);
+    while (roots.has(key) && roots.get(key) !== parent) {
+      const next = roots.get(key);
+      roots.set(key, parent);
+      key = next;
+    }
+    return parent;
+  }
+  const keys = [];
+  let floor = Infinity, base;
+  for (let i = 0; i < tris.length; i += 3) {
+    const vertex = [tris[i], tris[i + 1], tris[i + 2]];
+    const key = vertex.map(value => Math.round(value * 1e6)).join();
+    keys.push(key);
+    if (vertex[1] < floor) {
+      floor = vertex[1];
+      base = key;
+    }
+  }
+  for (let i = 0; i < keys.length; i += 3) {
+    const a = root(keys[i]);
+    for (const key of [keys[i + 1], keys[i + 2]]) {
+      const other = root(key);
+      if (other !== a) roots.set(other, a);
+    }
+  }
+  const bottom = root(base);
+  const shell = [];
+  for (let i = 0; i < keys.length; i += 3) {
+    if (root(keys[i]) === bottom) shell.push(...tris.subarray(i * 3, i * 3 + 9));
+  }
+  return Float64Array.from(shell);
+}
+
 /** Segments where the horizontal plane y crosses each surface triangle. */
 function segmentsAt(tris, y) {
   const segments = [];
@@ -419,7 +459,7 @@ async function providers() {
   }
   const shoyu = await glb('shoyu', 'assets/hand-qa/candidates/shoyu-dish.glb');
 
-  const nodeFrame = (scene, name, { zeroPosition = false, holderY = 0 } = {}) => {
+  const nodeFrame = (scene, name, { zeroPosition = false, centerNode = false, holderY = 0 } = {}) => {
     const node = scene.getObjectByName(name);
     if (!node) throw new Error('missing node ' + name);
     const nodeWorld = node.matrixWorld.clone();
@@ -429,6 +469,15 @@ async function providers() {
       const inverse = nodeWorld.clone().invert();
       const meshes = collect(node).map(m => ({ geometry: m.geometry, materials: m.materials,
         matrix: frame.clone().multiply(inverse).multiply(m.matrix) }));
+      // CantinaGLB nodes keep their origin at the base while the game places
+      // the prop, its body and its liquid profile around the bounding-box
+      // centre.  Mirror that re-centre here so the fixture is in the same
+      // frame the renderer uses.
+      if (centerNode && meshes.length) {
+        const centre = bounds(triangles(meshes)).getCenter(new THREE.Vector3());
+        const shift = new THREE.Matrix4().makeTranslation(-centre.x, -centre.y, -centre.z);
+        for (const m of meshes) m.matrix.premultiply(shift);
+      }
       if (holderY) for (const m of meshes) m.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, holderY, 0));
       return meshes;
     }
@@ -506,8 +555,8 @@ export async function measureAll() {
       source = `boteco/props.glb#${def.node}`;
     } else if (cantinaProps[id]) {
       const def = cantinaProps[id];
-      meshes = p.nodeFrame(cantinaScene, def.node, { zeroPosition: true });
-      source = `cantina/cantina-props.glb#${def.node} (position zeroed)`;
+      meshes = p.nodeFrame(cantinaScene, def.node, { zeroPosition: true, centerNode: true });
+      source = `cantina/cantina-props.glb#${def.node} (position zeroed, centred)`;
     } else if (parkProps[id]) {
       const def = parkProps[id];
       meshes = p.nodeFrame(parkScene, def.node, { holderY: -def.size[1] / 2 });
@@ -696,11 +745,18 @@ function measureWall(tris, ax, az, floor, top) {
     const loops = sliceLoops(tris, y);
     const loop = cavityLoop(loops);
     if (!loop) continue;
-    const { min } = radial(loop.points, ax, az);
-    if (!Number.isFinite(min)) continue;
+    const points = loop.points;
     // Near the floor the bottom surface itself is the limiting radius of the
     // bottom disk: a bowl curves up and a wider disk would sink into the base.
-    let limit = min;
+    let limit = Infinity;
+    for (let j = 0; j < points.length; j++) {
+      const [x0, z0] = points[j];
+      const [x1, z1] = points[(j + 1) % points.length];
+      const dx = x1 - x0, dz = z1 - z0;
+      const lengthSquared = dx * dx + dz * dz;
+      const t = lengthSquared ? Math.max(0, Math.min(1, ((ax - x0) * dx + (az - z0) * dz) / lengthSquared)) : 0;
+      limit = Math.min(limit, Math.hypot(x0 + t * dx - ax, z0 + t * dz - az));
+    }
     if (y <= floor + band) {
       for (const points of loops) {
         const all = radial(points, ax, az).min;
@@ -824,7 +880,9 @@ export async function auditAll({ verbose = false } = {}) {
   for (const [id, entry] of Object.entries(sources)) {
     const { profile, module, meshes, source } = entry;
     if (!meshes.length) throw new Error('no meshes for ' + id);
-    const original = triangles(meshes);
+    const allTriangles = triangles(meshes);
+    const original = ['sushi-ramen', 'flower-vase', 'cantina-flower-vase', 'sushi-teapot'].includes(id)
+      ? baseShell(allTriangles) : allTriangles;
     const originalBox = bounds(original);
     const frame = axisFrame(original, originalBox);
     const tris = transformTriangles(original, localFrame(frame.center, frame.quaternion));

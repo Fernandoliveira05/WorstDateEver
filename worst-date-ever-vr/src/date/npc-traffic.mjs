@@ -30,33 +30,209 @@ export function venueNpcRoutes(picnic) {
   };
 }
 
+// Straight, speed-bounded approach (no obstacle test): the last few
+// centimetres onto a seat, whose own chair is one of the stepper's obstacles.
+export function approachPoint(x, z, targetX, targetZ, maxStep) {
+  const dx = targetX - x, dz = targetZ - z;
+  const length = Math.hypot(dx, dz);
+  if (length <= maxStep || length < 1e-6) return [targetX, targetZ];
+  return [x + dx / length * maxStep, z + dz / length * maxStep];
+}
+
+const radius = .235;
+const actorSpacing = .54;
+
+function clearance(x, z, ox, oz, w, d) {
+  return Math.hypot(Math.max(0, Math.abs(x - ox) - w / 2),
+    Math.max(0, Math.abs(z - oz) - d / 2));
+}
+
+function safe(x, z, stationary, occupied) {
+  return stationary.every(({ position: [ox, , oz], size: [w, , d] }) =>
+    clearance(x, z, ox, oz, w, d) >= radius) &&
+    occupied.every(other => Math.hypot(x - other.x, z - other.z) >= actorSpacing);
+}
+
 function clear(x, z, x0, z0, stationary, occupied) {
-  const radius = .235;
   for (const { position: [ox, , oz], size: [w, , d] } of stationary) {
-    const distance = (x, z) => Math.hypot(Math.max(0, Math.abs(x - ox) - w / 2),
-      Math.max(0, Math.abs(z - oz) - d / 2));
-    const next = distance(x, z);
-    if (next < radius && next < distance(x0, z0) + .0001) return false;
+    const next = clearance(x, z, ox, oz, w, d);
+    if (next < radius && next < clearance(x0, z0, ox, oz, w, d) + .0001) return false;
   }
   return occupied.every(({ x: ox, z: oz }) => {
     const next = Math.hypot(x - ox, z - oz);
-    return next >= .54 || next > Math.hypot(x0 - ox, z0 - oz) + .0001;
+    return next >= actorSpacing || next > Math.hypot(x0 - ox, z0 - oz) + .0001;
   });
 }
 
+const sideStepAngles = [0, .54, -.54, 1.08, -1.08, 1.49, -1.49];
+// While passing, the free tangent around the other actor often lies between
+// the coarse angles; a finer fan on the committed side finds it before the
+// stepper falls back to the opposite side (and walks backwards).
+const sideStepsPositive = [0, .27, .54, .81, 1.08, 1.29, 1.49, -.54, -1.08, -1.49];
+const sideStepsNegative = sideStepsPositive.map(angle => -angle);
+export const sideStepMinDistance = .12;
+
 // The authored paths keep people in the aisles. A short step check also lets
 // somebody yield or pass around another actor sharing an intersection.
-export function npcStep(x, z, targetX, targetZ, maxStep, stationary, occupied) {
+// `memory` (optional, per walker) keeps the side of a pass: re-choosing the
+// side every frame made a walker passing a standing actor zig-zag 3.4 cm left
+// and right per frame (18 direction reversals in one pass).
+export function npcStep(x, z, targetX, targetZ, maxStep, stationary, occupied, memory = null) {
   const dx = targetX - x, dz = targetZ - z;
   const length = Math.hypot(dx, dz);
   if (length < 1e-5 || maxStep <= 0) return [x, z];
   const step = Math.min(length, maxStep);
   const nx = dx / length, nz = dz / length;
-  for (const angle of [0, .54, -.54, 1.08, -1.08, 1.49, -1.49]) {
+  // Side-steps are for passing an obstacle on the way. Within a few cm of a
+  // goal that is itself blocked (an endpoint inside a chair's clearance) they
+  // only alternate left/right every frame, so hold position there instead.
+  const side = memory?.side ?? 0;
+  const angles = length < sideStepMinDistance ? [0] : side > 0 ? sideStepsPositive :
+    side < 0 ? sideStepsNegative : sideStepAngles;
+  for (const angle of angles) {
     const c = Math.cos(angle), s = Math.sin(angle);
     const tx = x + (nx * c - nz * s) * step;
     const tz = z + (nz * c + nx * s) * step;
-    if (clear(tx, tz, x, z, stationary, occupied)) return [tx, tz];
+    if (clear(tx, tz, x, z, stationary, occupied)) {
+      if (memory) memory.side = angle === 0 ? 0 : Math.sign(angle);
+      return [tx, tz];
+    }
   }
   return [x, z];
+}
+
+const gridSize = .35;
+const directions = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+
+function detour(x, z, target, stationary, occupied) {
+  // Already beside the target with a clear line: walk straight to it. The grid
+  // search below always steps out by at least one cell first, which turned a
+  // few-centimetre correction into a 35 cm out-and-back loop.
+  if (Math.hypot(x - target[0], z - target[1]) < gridSize &&
+      clear(target[0], target[1], x, z, stationary, occupied) &&
+      clear((x + target[0]) / 2, (z + target[1]) / 2, x, z, stationary, occupied)) return [target];
+  const start = { x, z, i: 0, j: 0, cost: 0, parent: null };
+  const frontier = [start];
+  const costs = new Map([['0,0', 0]]);
+  const distance = node => Math.hypot(node.x - target[0], node.z - target[1]);
+  start.total = distance(start);
+  for (let checked = 0; frontier.length && checked < 360; checked++) {
+    frontier.sort((a, b) => b.total - a.total);
+    const node = frontier.pop();
+    if (node.cost !== costs.get(node.i + ',' + node.j)) continue;
+    if (distance(node) < gridSize && node.parent &&
+        safe((node.x + target[0]) / 2, (node.z + target[1]) / 2, stationary, occupied)) {
+      const path = [target];
+      for (let step = node; step.parent; step = step.parent) path.unshift([step.x, step.z]);
+      return path;
+    }
+    for (const [di, dj] of directions) {
+      const i = node.i + di, j = node.j + dj;
+      const nx = x + i * gridSize, nz = z + j * gridSize;
+      const cost = node.cost + Math.hypot(di, dj) * gridSize;
+      const key = i + ',' + j;
+      if (cost >= (costs.get(key) ?? Infinity) || !safe(nx, nz, stationary, occupied) ||
+          !clear((nx + node.x) / 2, (nz + node.z) / 2, node.x, node.z, stationary, occupied)) continue;
+      const step = { x: nx, z: nz, i, j, cost, parent: node };
+      step.total = cost + distance(step);
+      costs.set(key, cost);
+      frontier.push(step);
+    }
+  }
+  return [];
+}
+
+// The nearest free stance to a blocked goal, on the walker's side of it: the
+// first ring with a free point wins and, within it, the point closest to the
+// walker (the old first-direction pick could send a seated NPC around its own
+// chair to the far side).
+function reachableGoal(x, z, stationary, occupied, fromX = x, fromZ = z) {
+  if (safe(x, z, stationary, occupied)) return [x, z];
+  for (const distance of [gridSize / 2, gridSize, gridSize * 1.5, gridSize * 2]) {
+    let best = null, bestDistance = Infinity;
+    for (const [dx, dz] of directions) {
+      const length = Math.hypot(dx, dz);
+      const point = [x + dx * distance / length, z + dz * distance / length];
+      if (!safe(...point, stationary, occupied)) continue;
+      const away = Math.hypot(point[0] - fromX, point[1] - fromZ);
+      if (away < bestDistance) { best = point; bestDistance = away; }
+    }
+    if (best) return best;
+  }
+  return null;
+}
+
+// A walker stalled this close to a blocked goal has arrived: it holds its
+// stance instead of re-planning (and wandering) every retry interval.
+const settleRadius = .5;
+const reverseHoldDistance = .35;
+
+// Track net displacement over a window so alternating steps at a corner
+// count as a stall. Retain a detour while its moving waypoint stays nearby.
+export function navigateNpc(state, x, z, goalX, goalZ, dt, speed, stationary, occupied, route) {
+  const maxStep = dt * speed;
+  state.elapsed = (state.elapsed ?? 0) + dt;
+  state.window ??= [x, z];
+  if (Math.hypot(x - state.window[0], z - state.window[1]) >= .15) {
+    state.window = [x, z];
+    state.elapsed = 0;
+  }
+  const goalShift = state.target ? Math.hypot(goalX - state.target[0], goalZ - state.target[1]) : 0;
+  if (goalShift > .8 || goalShift > .065 && Math.hypot(x - state.goal[0], z - state.goal[1]) < .065) {
+    state.target = null;
+    state.path = null;
+  }
+  if (state.settled && (Math.hypot(goalX - state.settled[0], goalZ - state.settled[1]) > .065 ||
+      Math.hypot(x - state.settled[2], z - state.settled[3]) > .065)) state.settled = null;
+  if (state.settled) return { next: [x, z], snapped: false, arrived: true, settled: true };
+  if (state.elapsed >= .8 && (state.retryAt ?? 0) <= state.elapsed &&
+      Math.hypot(x - goalX, z - goalZ) > .06) {
+    state.retryAt = state.elapsed + .8;
+    const target = reachableGoal(goalX, goalZ, stationary, occupied, x, z);
+    const here = Math.hypot(x - goalX, z - goalZ);
+    if (here < settleRadius && safe(x, z, stationary, occupied) &&
+        (!target || Math.hypot(target[0] - goalX, target[1] - goalZ) > here - .05)) {
+      // Nothing free is meaningfully closer to the goal than where we stand.
+      state.settled = [goalX, goalZ, x, z];
+      state.target = null;
+      state.path = null;
+      return { next: [x, z], snapped: false, arrived: true, settled: true };
+    }
+    if (target) {
+      state.target = [goalX, goalZ];
+      state.goal = target;
+      state.path = detour(x, z, target, stationary, occupied);
+    }
+  }
+  if (state.elapsed === 0) state.retryAt = 0;
+  const recovering = state.target && state.goal && safe(...state.goal, stationary, occupied);
+  const goal = recovering ? state.goal : [goalX, goalZ];
+  if (recovering && state.path?.length && Math.hypot(x - state.path[0][0], z - state.path[0][1]) < .045)
+    state.path.shift();
+  const target = (recovering && state.path?.[0]) || goal;
+  let next = npcStep(x, z, ...target, maxStep, stationary, occupied, state);
+  // A walker that got slightly ahead of its moving goal while passing someone
+  // waits for the goal to catch up rather than stepping back towards it (a
+  // back-and-forth twitch); only a reversal next to the goal is suppressed.
+  const stepX = next[0] - x, stepZ = next[1] - z;
+  if (!recovering && state.side && state.heading &&
+      stepX * state.heading[0] + stepZ * state.heading[1] < 0 &&
+      Math.hypot(x - target[0], z - target[1]) < reverseHoldDistance) next = [x, z];
+  else state.heading = Math.hypot(stepX, stepZ) > 1e-4 ? [stepX, stepZ] : null;
+  let snapped = false;
+  if (state.elapsed >= 4 && Math.hypot(x - goal[0], z - goal[1]) > .065) {
+    const options = [...route.map(([rx, , rz]) => [rx, rz]), goal];
+    const distance = point => Math.hypot(point[0] - goal[0], point[1] - goal[1]);
+    const node = options.sort((a, b) => distance(a) - distance(b)).find(point =>
+      distance(point) + .15 < distance([x, z]) && safe(...point, stationary, occupied));
+    if (node) {
+      next = node;
+      snapped = true;
+      state.elapsed = 0;
+      state.retryAt = 0;
+      state.window = node;
+      state.path = null;
+    }
+  }
+  return { next, snapped, arrived: Math.hypot(next[0] - goal[0], next[1] - goal[1]) < .065, settled: false };
 }

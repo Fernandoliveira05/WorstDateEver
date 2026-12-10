@@ -20,7 +20,7 @@ namespace WorstDateEver
         [Serializable] private sealed class Control { public string type, sessionId; public int turnId = 1; }
         [Serializable] private sealed class Open { public string type = "audio.start", sessionId; public int turnId = 1; public Format format; }
         [Serializable] private sealed class Reply { public string sessionId, personaId, text, gesture; public int turnId; }
-        [Serializable] private sealed class Packet { public string type, sessionId, text; public int turnId; public Reply reply; }
+        [Serializable] private sealed class Packet { public string type, sessionId, text, reason; public int turnId, nextTurnId; public Reply reply; }
 
         private const int SampleRate = 16000, MaxSeconds = 10;
         private FirstDateStory story;
@@ -204,6 +204,12 @@ namespace WorstDateEver
                     if (packet is null || packet.sessionId != ticket.sessionId || packet.turnId != wire)
                         throw new InvalidOperationException();
                     token.ThrowIfCancellationRequested();
+                    if (packet.type == "voice.error" && packet.reason == "limit" && packet.nextTurnId == wire + 1)
+                    {
+                        ticket.next = packet.nextTurnId;
+                        Message = "Serviço de voz ocupado. Escolha uma frase ou tente falar mais tarde.";
+                        return;
+                    }
                     if (packet.type == "transcript.final" && packet.text != null)
                     {
                         Message = "Você: " + packet.text.Substring(0, Mathf.Min(145, packet.text.Length));

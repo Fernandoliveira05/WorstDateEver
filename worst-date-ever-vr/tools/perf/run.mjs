@@ -43,7 +43,12 @@ const verbose = args.includes('--verbose');
 const INSTRUMENT = `(() => {
   const sceneEl = document.querySelector('a-scene');
   const renderer = sceneEl.renderer;
-  const P = window.__perf = { frames: [], longtasks: [] };
+  const P = window.__perf = { frames: [], longtasks: [], gpu: [] };
+  // GPU time per frame (all passes) from timer queries, when the driver exposes them.
+  const gl = renderer.getContext();
+  const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  const queries = [];
+  P.gpuTimer = Boolean(timer);
   new PerformanceObserver(list => {
     for (const entry of list.getEntries()) P.longtasks.push([entry.startTime, entry.duration]);
   }).observe({ type: 'longtask' });
@@ -54,7 +59,16 @@ const INSTRUMENT = `(() => {
   renderer.setAnimationLoop((time, frame) => {
     renderer.info.reset();
     const start = performance.now();
+    let query = null;
+    if (timer) { query = gl.createQuery(); gl.beginQuery(timer.TIME_ELAPSED_EXT, query); }
     sceneEl.render(time, frame);
+    if (query) { gl.endQuery(timer.TIME_ELAPSED_EXT); queries.push([start, query]); }
+    while (queries.length && gl.getQueryParameter(queries[0][1], gl.QUERY_RESULT_AVAILABLE)) {
+      const [at, done] = queries.shift();
+      if (!gl.getParameter(timer.GPU_DISJOINT_EXT)) P.gpu.push([at, gl.getQueryParameter(done, gl.QUERY_RESULT) / 1e6]);
+      gl.deleteQuery(done);
+    }
+    if (P.gpu.length > 20000) P.gpu.splice(0, 10000);
     P.frames.push([start, performance.now() - start, renderer.info.render.calls, renderer.info.render.triangles]);
     if (P.frames.length > 20000) P.frames.splice(0, 10000);
   });
@@ -82,7 +96,30 @@ const INSTRUMENT = `(() => {
     }); } finally { bedroom.lightBudget?.restore(); }
     let awakeBodies = 0;
     for (const body of bedroom.scenePhysics.world.bodies) if (body.type === 1 && body.sleepState !== 2) awakeBodies++;
-    return { meshes, skinnedMeshes, lights, shadowLights, programs: programs.size,
+    // Memory: JS heap plus an estimate of GPU-resident geometry and textures
+    // (unique buffers / images in the rendered graph, textures with mips).
+    const geometries = new Set(), textures = new Set();
+    sceneEl.object3D.traverse(object => {
+      if (object.geometry) geometries.add(object.geometry);
+      for (const material of Array.isArray(object.material) ? object.material : object.material ? [object.material] : []) {
+        for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+        for (const uniform of Object.values(material.uniforms ?? {})) if (uniform?.value?.isTexture) textures.add(uniform.value);
+      }
+    });
+    let geometryBytes = 0, textureBytes = 0;
+    for (const geometry of geometries) {
+      for (const attribute of Object.values(geometry.attributes ?? {})) geometryBytes += attribute.array?.byteLength ?? 0;
+      geometryBytes += geometry.index?.array?.byteLength ?? 0;
+    }
+    for (const texture of textures) {
+      const image = texture.image;
+      const w = image?.width ?? image?.videoWidth ?? 0, h = image?.height ?? image?.videoHeight ?? 0;
+      textureBytes += w * h * 4 * (texture.generateMipmaps === false ? 1 : 4 / 3);
+    }
+    return { jsHeapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e5) / 10,
+      geometryMB: Math.round(geometryBytes / 1e5) / 10, textureMB: Math.round(textureBytes / 1e5) / 10,
+      vertexLights: bedroom.lightBudget?.stats?.vertexLights ?? 0,
+      meshes, skinnedMeshes, lights, shadowLights, programs: programs.size,
       programsCompiled: renderer.info.programs?.length ?? 0, awakeBodies,
       bedroomMounted: bedroom.root.parent ? 1 : 0,
       bedroomWorldTime: bedroom.scenePhysics.world.time,
@@ -94,12 +131,16 @@ const INSTRUMENT = `(() => {
     const cpu = frames.map(frame => frame[1]).sort((a, b) => a - b);
     const longtasks = P.longtasks.filter(([start, duration]) => start + duration >= from && start <= to);
     const pick = q => cpu.length ? cpu[Math.min(cpu.length - 1, Math.floor(q * cpu.length))] : 0;
+    const gpu = P.gpu.filter(([start]) => start >= from && start <= to).map(([, ms]) => ms).sort((a, b) => a - b);
     return {
       frames: frames.length,
       seconds: (to - from) / 1000,
       frameCpuAvgMs: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
       frameCpuP95Ms: pick(.95),
       frameCpuMaxMs: cpu.at(-1) ?? 0,
+      fps: frames.length / Math.max(.001, (to - from) / 1000),
+      frameGpuAvgMs: gpu.length ? gpu.reduce((a, b) => a + b, 0) / gpu.length : null,
+      frameGpuP95Ms: gpu.length ? gpu[Math.min(gpu.length - 1, Math.floor(.95 * gpu.length))] : null,
       drawCalls: frames.length ? Math.max(...frames.map(frame => frame[2])) : 0,
       triangles: frames.length ? Math.max(...frames.map(frame => frame[3])) : 0,
       longTasks: longtasks.length,
@@ -170,7 +211,9 @@ async function record(name, from, extra = {}) {
   const m = metrics;
   console.log(`${broken.length ? 'FAIL' : 'ok  '} ${name.padEnd(20)} maxLT ${fmt(m.maxLongTaskMs)}ms TBT ${fmt(m.totalBlockingMs)}ms ` +
     `cpu avg/p95 ${fmt(m.frameCpuAvgMs)}/${fmt(m.frameCpuP95Ms)}ms dc ${m.drawCalls} tri ${m.triangles} prog ${m.programs} ` +
-    `lights ${m.lights} skinned ${m.skinnedMeshes} awake ${m.awakeBodies}` + (m.note ? ` (${m.note})` : ''));
+    `lights ${m.lights}+${m.vertexLights}v skinned ${m.skinnedMeshes} awake ${m.awakeBodies} fps ${fmt(m.fps)} ` +
+    `gpu avg/p95 ${m.frameGpuAvgMs === null ? 'n/a' : fmt(m.frameGpuAvgMs) + '/' + fmt(m.frameGpuP95Ms) + 'ms'} ` +
+    `mem js ${m.jsHeapMB} geo ${m.geometryMB} tex ${m.textureMB}MB` + (m.note ? ` (${m.note})` : ''));
   for (const failure of broken) console.log('       ✗ ' + failure);
   await shot(name + (extra.venue ? '-' + extra.venue : ''));
   return metrics;
@@ -180,6 +223,10 @@ const fmt = value => (typeof value === 'number' ? (Math.round(value * 10) / 10).
 try {
   const B = `document.querySelector('a-scene')?.components['wde-bedroom']?.bedroom`;
   await page.waitFor(`document.getElementById('loading')?.hidden === true && !!(${B})`, 240000, 'the bedroom to load');
+  // Navigation start -> bedroom interactive (polled every 250 ms).
+  const bedroomLoadMs = Math.round(await evaluate('performance.now()'));
+  console.log(`bedroom loaded in ${bedroomLoadMs} ms`);
+  results.push({ name: 'bedroom-load', metrics: { loadMs: bedroomLoadMs }, failures: [] });
   await evaluate(INSTRUMENT);
   await sleep(3000); // let first-frame uploads and the settle burst pass
 
@@ -219,7 +266,7 @@ try {
     await page.waitFor(`!!(${B}).date.active() && !(${B}).date.starting()`, 180000, `the ${venue} date to open`);
     const entryMs = (await now()) - from;
     await sleep(1500);
-    await record(`date-entry`, from, { venue, note: `${venue}, ready in ${Math.round(entryMs)} ms` });
+    await record(`date-entry`, from, { venue, loadMs: Math.round(entryMs), note: `${venue}, ready in ${Math.round(entryMs)} ms` });
 
     // 5. Date running.
     const worldTime = await evaluate('window.__perf.counts().bedroomWorldTime');

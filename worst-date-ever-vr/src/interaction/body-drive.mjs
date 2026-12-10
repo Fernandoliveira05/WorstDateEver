@@ -24,19 +24,36 @@ export function driveBody(body, position, rotation, {
   gain = 180, damping = 25, angularGain = 160, angularDamping = 24,
   maxForce, maxTorque, maxSpeed = 4, maxSpin = 14, velocity = Vec3.ZERO, angularVelocity = Vec3.ZERO,
   gravity = Vec3.ZERO, acceleration = Infinity, maxCorrection = Infinity,
-  // A support container carries its loose contents through contacts, so the
-  // gravity compensation must use the total carried mass or the plate sags
-  // (and, with a loaded plate, falls) even though the hand is at the target.
-  mass = body.mass
+  mass = body.mass,
+  // Mass riding on the body (a container's contents, a book on the held
+  // book) presses on it through contacts, so gravity compensation covers it
+  // too or the held body sags under the load. It is a static load only: the
+  // acceleration term keeps the body's own mass, because scaling it by the
+  // carried mass multiplies the effective damping (80/s x 1/120 s x ratio)
+  // past the explicit-step stability limit once the rider outweighs the body.
+  load = 0
 }) {
-  const force = new Vec3(position.x, position.y, position.z).vsub(body.position).scale(gain / damping);
+  const force = new Vec3(position.x, position.y, position.z).vsub(body.position);
+  const distance = force.length();
+  force.scale(gain / damping, force);
   clampMagnitude(force, maxCorrection);
+  // Under an acceleration cap the stiff drive saturates into bang-bang and
+  // overshoots (a plate rang +-10 cm for 1.5 s). Approach no faster than the
+  // cap can stop within the remaining error.
+  if (Number.isFinite(acceleration)) clampMagnitude(force, Math.sqrt(1.6 * acceleration * distance));
   force.vadd(velocity, force);
   clampMagnitude(force, maxSpeed);
   force.vsub(body.velocity, force);
   force.scale(damping, force);
-  clampMagnitude(force, acceleration).vsub(gravity, force);
-  force.scale(mass, force);
+  // The cap is the acceleration of the whole carried assembly: the capped
+  // force covers the load's inertia too (else biscuits riding by friction
+  // slow a 6 m/s² plate to ~4 m/s²). Below the cap the gains stay normalised
+  // to the body's own mass, which keeps the step stable.
+  clampMagnitude(force, acceleration * (mass + Math.max(0, load)) / mass).scale(mass, force);
+  const supported = mass + Math.max(0, load);
+  force.x -= gravity.x * supported;
+  force.y -= gravity.y * supported;
+  force.z -= gravity.z * supported;
   const requestedForce = force.length();
   body.force.vadd(clampMagnitude(force, maxForce), body.force);
 
@@ -53,11 +70,25 @@ export function driveBody(body, position, rotation, {
   return requestedForce;
 }
 
+/** Hold acceleration for a flat support surface (plate, tray): about the
+ * static friction limit (~0.6 g) of loose food or cutlery on it. */
+export const FLAT_SUPPORT_ACCELERATION = 6;
+/** Spin cap for a flat support surface, rad/s. */
+export const FLAT_SUPPORT_SPIN = 6;
+
+/** A plate or tray keeps loose contents by friction alone; a basket or box
+ * holds them with its walls (or lid) and follows the hand like any prop. */
+export function flatSupport(profile) {
+  const container = profile?.modules.Container;
+  return Boolean(container?.supportSurface && container.open && !container.hollow);
+}
+
+/** `mass` is everything the hand lifts: the body plus any carried load. */
 export function holdDriveOptions(profile, mass, gravity, hands = 1, age = 0) {
   const grip = profile?.modules.GrabProfile;
   const strength = profile?.strength.value;
   const capacity = handCapacityKg(strength) * hands;
-  const container = profile?.modules.Container?.supportSurface;
+  const flat = flatSupport(profile);
   // Mass-normalised acceleration drive: driveBody scales force by mass, so the
   // same gains give every object the same acceleration. Light and medium props
   // (at or under the one-hand budget) therefore follow the hand 1:1, and only
@@ -80,9 +111,13 @@ export function holdDriveOptions(profile, mass, gravity, hands = 1, age = 0) {
     // the hand. Past the budget it keeps 1.4 g so a heavy prop sags and lags.
     maxForce: Math.min((grip?.maxForceN ?? 220) * hands, capacity * 9.81 * (heavy ? 1.4 : 2.5)),
     maxTorque: (grip?.maxTorqueNm ?? 28) * hands,
-    maxSpeed: (container ? 1.7 : 8) / Math.sqrt(weight),
-    maxSpin: (container ? 2.2 : 16) / Math.sqrt(weight),
-    acceleration: container ? 3.6 : Infinity,
+    // Only the friction-limited flat support keeps an acceleration cap. Speed
+    // itself never spills contents, so no container gets a speed cap (the
+    // old 1.7 m/s, 3.6 m/s², 2.2 rad/s container limits made a light basket
+    // take ~1.8 s to reach the hand and trail a 0.5 m/s hand by ~35 cm).
+    maxSpeed: 8 / Math.sqrt(weight),
+    maxSpin: (flat ? FLAT_SUPPORT_SPIN : 16) / Math.sqrt(weight),
+    acceleration: flat ? FLAT_SUPPORT_ACCELERATION : Infinity,
     // The hand velocity feedforward carries the motion; the error-driven part
     // is capped so a prop pushed into a wall rests against it without chatter.
     // 1.5 m/s lets a prop that fell behind catch up faster than the old 1 m/s

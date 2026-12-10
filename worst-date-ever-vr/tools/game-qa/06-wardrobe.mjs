@@ -101,7 +101,6 @@ await runScenario('6-wardrobe', async ({ evaluate, screenshot }) => {
     result.detail.taken = taken;
     result.detail.render = {
       batches: q.bedroom.propBatches?.batches ?? 0,
-      streetLodMeshes: q.bedroom.streetLod?.meshes ?? 0,
       closedInteriorHidden,
       openInteriorVisible: interior.visible,
       hardwareVisibleInBothStates: closedHardwareVisible && hardware.every(visible)

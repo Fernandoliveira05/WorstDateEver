@@ -34,7 +34,10 @@ test('authored characters are skinned, budgeted and carry every clip', async () 
     assert.ok(skinned >= 1, `${name}: skinned mesh`);
     // The staff and guests ship at their sculpt's own density (4.7-7.4k, no
     // decimation); Paty is the one dense source and is reduced to ~30k.
-    assert.ok(triangles >= 4000 && triangles <= 30000, `${name}: ${triangles} triangles`);
+    // Lossless asset policy: the date (Paty's sculpt) ships at its authored
+    // ~60k triangles; NPCs stay light.
+    const limit = name === 'Bia' ? 64000 : 30000;
+    assert.ok(triangles >= 4000 && triangles <= limit, `${name}: ${triangles} triangles`);
     for (const clip of CLIPS)
       assert.ok(animations.some(animation => animation.name.split('|').at(-1) === clip), `${name}: ${clip} clip`);
     for (const bone of ['Hips', 'Head', 'UpperArm.L', 'LowerLeg.R'])

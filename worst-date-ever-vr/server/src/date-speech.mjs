@@ -2,6 +2,20 @@ import { randomUUID } from 'node:crypto';
 
 const PERSONAS = ['caio', 'rafa', 'bia', 'luiza'];
 
+// Keep the voice recognizably the same person while allowing the conversational
+// delivery to breathe. Higher stability made every reply sound flat; pushing
+// style too far made short PT-BR lines sound acted, so the range is deliberately
+// restrained.
+const emotionVoiceSettings = {
+  neutral:     { stability: 0.46, style: 0.16 },
+  curious:     { stability: 0.40, style: 0.24 },
+  warm:        { stability: 0.38, style: 0.28 },
+  awkward:     { stability: 0.54, style: 0.14 },
+  embarrassed: { stability: 0.50, style: 0.18 },
+  annoyed:     { stability: 0.44, style: 0.23 },
+  surprised:   { stability: 0.33, style: 0.34 }
+};
+
 /**
  * ElevenLabs voices from the environment: ELEVENLABS_API_KEY plus one
  * ELEVENLABS_VOICE_ID_<PERSONA> per character. Returns null when unset.
@@ -38,13 +52,23 @@ function alignmentFrom(value) {
  */
 function synthesizer({ base, elevenLabs, fetchImpl = fetch }) {
   if (elevenLabs) {
-    return async ({ persona, text }) => {
-      const voice = elevenLabs.voices[persona] ?? Object.values(elevenLabs.voices)[0];
+    return async ({ persona, text, emotion }) => {
+      const voice = elevenLabs.voices[persona];
+      if (!voice) throw new Error('Voice not configured for ' + persona);
       const response = await fetchImpl('https://api.elevenlabs.io/v1/text-to-speech/' +
         encodeURIComponent(voice) + '/with-timestamps?output_format=mp3_44100_64', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'xi-api-key': elevenLabs.key },
-        body: JSON.stringify({ text, model_id: elevenLabs.model, language_code: 'pt' }),
+        body: JSON.stringify({
+          text,
+          model_id: elevenLabs.model,
+          language_code: 'pt',
+          voice_settings: {
+            ...(emotionVoiceSettings[emotion] ?? emotionVoiceSettings.neutral),
+            similarity_boost: 0.78,
+            use_speaker_boost: true
+          }
+        }),
         signal: AbortSignal.timeout(15000)
       });
       if (!response.ok) throw new Error('Voice unavailable (' + response.status + ')');
@@ -69,8 +93,10 @@ function synthesizer({ base, elevenLabs, fetchImpl = fetch }) {
 
 export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), personas, dialogue, reactions,
   fetchImpl = fetch, lineLimit = 40 } = {}) {
-  const render = synthesizer({ base, elevenLabs, fetchImpl });
-  if (!render) return null;
+  const primary = synthesizer({ base, elevenLabs, fetchImpl });
+  if (!primary) return null;
+  const fallback = base && elevenLabs ? synthesizer({ base, elevenLabs: null, fetchImpl }) : null;
+  const render = fallback ? line => primary(line).catch(() => fallback(line)) : primary;
   const shared = [...dialogue.beats.map(beat => beat.cue), ...dialogue.outcomes.map(item => item.line),
     ...reactions.map(item => item.line), 'Chega. Eu vou embora.'];
   const authored = new Map(personas.map(person => {
@@ -82,12 +108,13 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
   const cache = new Map();
   const budget = new Map();
 
-  function register(persona, text) {
+  function register(persona, text, emotion) {
+    if (!base && !elevenLabs?.voices?.[persona]) return undefined;
     const now = Date.now();
     for (const [id, value] of replies) if (value.expires < now) replies.delete(id);
     if (replies.size >= 64) replies.delete(replies.keys().next().value);
     const id = randomUUID();
-    replies.set(id, { persona, text, expires: now + 90000 });
+    replies.set(id, { persona, text, emotion, expires: now + 90000 });
     return '/v1/date/speech/clip/' + id;
   }
 
@@ -130,9 +157,9 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
     const reply = replies.get(id);
     if (!reply || reply.expires < Date.now() || !cache.has(id)) { res.writeHead(404).end(); return; }
     try {
-      const { alignment } = await cached(id, reply);
+      const { alignment, type } = await cached(id, reply);
       const body = Buffer.from(JSON.stringify({ text: reply.text, persona: reply.persona,
-        provider: elevenLabs ? 'elevenlabs' : 'local', alignment: alignment ?? null }));
+        provider: type === 'audio/wav' ? 'local' : 'elevenlabs', alignment: alignment ?? null }));
       res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': body.length,
         'Cache-Control': 'private, max-age=30' });
       res.end(body);
@@ -165,14 +192,16 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
       body += chunk;
       if (body.length > 2048) { res.writeHead(413).end(); return; }
     }
-    let persona, text;
-    try { ({ persona, text } = JSON.parse(body)); } catch { res.writeHead(400).end(); return; }
+    let persona, text, emotion;
+    try { ({ persona, text, emotion } = JSON.parse(body)); } catch { res.writeHead(400).end(); return; }
     text = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '';
     if (!PERSONAS.includes(persona) || !text || text.length > 400) { res.writeHead(400).end(); return; }
+    if (!base && !elevenLabs?.voices[persona]) { res.writeHead(404).end(); return; }
+    if (!Object.hasOwn(emotionVoiceSettings, emotion)) emotion = 'neutral';
     // ?format=json returns { audio(base64), type, alignment }; the binary
     // response stays the default for older clients.
     const format = new URL(req.url, 'http://localhost').searchParams.get('format') === 'json' ? 'json' : 'audio';
-    const key = persona + ':' + text;
+    const key = emotion === 'neutral' ? persona + ':' + text : JSON.stringify([persona, text, emotion]);
     if (!cache.has(key)) {
       const now = Date.now();
       const entry = budget.get(client);
@@ -181,7 +210,7 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
       window.count++;
       budget.set(client, window);
     }
-    await send(res, key, { persona, text }, false, format);
+    await send(res, key, { persona, text, emotion }, false, format);
   }
 
   return { register, serve, say, provider: elevenLabs ? 'elevenlabs' : 'local' };

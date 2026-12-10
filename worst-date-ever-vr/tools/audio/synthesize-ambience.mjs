@@ -103,9 +103,10 @@ function pluck(buf, rng, at, freq, durationS, decay, level) {
 
 // --- individual beds --------------------------------------------------------
 
-// The crowd/murmur/cutlery/clink/knife generators below are retained for
-// reference only. The shipped versions of those beds are real field recordings
-// and are not rendered by the BEDS table.
+// The crowd/murmur/cutlery/clink/knife generators below, plus the bistro fan,
+// kitchen, kitchen-door, register, clock and NPC-murmur generators, are kept
+// for reference only. The shipped versions of every one of those beds are real
+// recordings and are not rendered by the empty BEDS table.
 
 /** Outdoor crowd murmur with slow movement and occasional laughs (bar). */
 function barCrowd(rng, length) {
@@ -253,6 +254,99 @@ function sushiKoto(rng, length) {
     at += 0.7 + rng() * 1.4;
   }
   lowpass(buf, 0.02); // soft, distant
+  return buf;
+}
+
+/** Ceiling fan: low motor hum with a slow blade wobble (bistro). */
+function bistroFan(rng, length) {
+  const buf = pink(rng, length);
+  lowpass(buf, 0.004); // air roar around the blades
+  for (let i = 0; i < length; i++) {
+    const t = i / SR;
+    const wobble = 0.82 + 0.18 * Math.sin(2 * Math.PI * 0.7 * t);
+    buf[i] = buf[i] * 0.22 + wobble * (
+      0.055 * Math.sin(2 * Math.PI * 58 * t) +
+      0.024 * Math.sin(2 * Math.PI * 116 * t) +
+      0.009 * Math.sin(2 * Math.PI * 174 * t)
+    );
+  }
+  return buf;
+}
+
+/** Kitchen: distant clatter and pot clanks. */
+function bistroKitchen(rng, length) {
+  const buf = new Float32Array(length);
+  for (let at = 0.7; at < length / SR - 0.2; ) {
+    if (rng() < 0.62) {
+      transient(buf, rng, seconds(at), { freq: 120 + rng() * 90, decay: 0.07, level: 0.45 });
+      transient(buf, rng, seconds(at) + 40, { freq: 1700 + rng() * 1400, decay: 0.03, level: 0.24 });
+    }
+    at += 1.3 + rng() * 3.4;
+  }
+  lowpass(buf, 0.05);
+  return buf;
+}
+
+/** Spring door: low thumps with short creaks at the pass-through. */
+function bistroKitchenDoor(rng, length) {
+  const buf = new Float32Array(length);
+  for (const at of [5.4, 15.8]) {
+    transient(buf, rng, seconds(at), { freq: 78, decay: 0.16, level: 0.75 });
+    transient(buf, rng, seconds(at) + 120, { freq: 320, decay: 0.09, level: 0.22, wave: 'noise' });
+  }
+  lowpass(buf, 0.05); // heard through the wall
+  return buf;
+}
+
+/** Nonverbal, vowel-like syllables for background diner and waiter cues. */
+function npcMurmur(rng, length) {
+  const buf = new Float32Array(length);
+  const vowels = [[350, 1900], [500, 1150], [730, 1380], [450, 850]];
+  let start = 0;
+  for (const [first, second] of vowels) {
+    const duration = seconds(.18 + .16 * rng());
+    const pitch = 105 + rng() * 65;
+    let phase = 0;
+    for (let i = 0; i < duration && start + i < length; i++) {
+      const progress = i / duration;
+      phase += 2 * Math.PI * pitch * (1 + .09 * Math.sin(progress * Math.PI)) / SR;
+      const envelope = Math.sin(progress * Math.PI) ** 2;
+      let sample = 0;
+      for (let harmonic = 1; harmonic <= 16; harmonic++) {
+        const hz = harmonic * pitch;
+        const formants = Math.exp(-(((hz - first) / 155) ** 2) / 2) +
+          .45 * Math.exp(-(((hz - second) / 220) ** 2) / 2);
+        sample += Math.sin(phase * harmonic) * formants / harmonic;
+      }
+      buf[start + i] = sample * envelope;
+    }
+    start += duration + seconds(.04);
+  }
+  return buf;
+}
+
+/** Cash register: drawer thump, mechanical keys and a chime (bistro). */
+function bistroRegister(rng, length) {
+  const buf = new Float32Array(length);
+  for (const at of [2.4, 11.6, 21.2]) {
+    transient(buf, rng, seconds(at), { freq: 128, decay: 0.1, level: 0.8 });
+    transient(buf, rng, seconds(at) + 70, { freq: 900 + rng() * 300, decay: 0.02, level: 0.2 });
+    transient(buf, rng, seconds(at) + 160, { freq: 1680, decay: 0.26, level: 0.32 });
+    transient(buf, rng, seconds(at) + 200, { freq: 2240, decay: 0.2, level: 0.16 });
+  }
+  lowpass(buf, 0.09);
+  return buf;
+}
+
+/** Wall clock: alternating tick/tock once per second (bistro). */
+function bistroClock(rng, length) {
+  const buf = new Float32Array(length);
+  for (let at = 0.3, n = 0; at < length / SR; at += 1, n++) {
+    const freq = n % 2 === 0 ? 3100 : 2350;
+    transient(buf, rng, seconds(at), { freq, decay: 0.012, level: 0.22 });
+    transient(buf, rng, seconds(at), { freq: freq * 0.5, decay: 0.02, level: 0.08 });
+  }
+  lowpass(buf, 0.12);
   return buf;
 }
 

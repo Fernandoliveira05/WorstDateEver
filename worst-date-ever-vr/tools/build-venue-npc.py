@@ -2,7 +2,14 @@
 
 blender --factory-startup -b assets/source/characters/japones-01-kenji-garcom.blend \
   --python tools/build-venue-npc.py -- Kenji
-node tools/optimize-cantina.mjs --keep-floats public/assets/bedroom/Characters/Kenji.glb
+node tools/normalize-characters.mjs Kenji   # spec scale/origin, Walk, grounding, hand bones
+
+The Walk authored below swings stiff legs from a fixed hip and never plants a
+foot; tools/normalize-characters.mjs replaces it with the teammate-authored gait
+mapped onto this rig (tools/character-spec.json clipSources), scales the export
+to real-world size from the Neck joint and grounds every standing clip.
+
+node scripts/optimize-assets.mjs characters
 """
 
 import math

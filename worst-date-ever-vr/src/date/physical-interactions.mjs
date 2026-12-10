@@ -185,9 +185,19 @@ export function physicalSocialResult(personaId, actionId, mechanical, relationsh
   const response = refusal ? 'refuse' : social >= 2 ? 'enthusiastic' : social >= 0 ? 'accept' : 'awkward';
   const outcome = physicalOutcome(actionId, mechanical, response);
   const delta = { ...PHYSICAL_DELTAS[actionId][outcome] };
+  if (repeats >= 2 || refusal || response === 'awkward' && mechanical === 'success')
+    delta.interest = Math.min(0, delta.interest);
   if (repeats >= 2) delta.patience -= Math.min(3, repeats);
   return { response, outcome,
     delta: Object.fromEntries(Object.entries(delta).map(([key, value]) => [key, clamp(value, -10, 10)])) };
+}
+
+export function amplifyPhysicalDelta({ delta, outcome, response }) {
+  const scale = outcome === 'failure' || response === 'enthusiastic' ? 1.85 :
+    outcome === 'partial' ? 1 : 1.4;
+  return Object.fromEntries(Object.entries(delta).map(([key, value]) => [
+    key, Math.sign(value) * Math.min(10, Math.round(Math.abs(value) * scale))
+  ]));
 }
 
 export function physicalSummary(actionId, mechanical, social, repeats, personaId) {

@@ -11,7 +11,8 @@ export async function loadAuthoredVenue(THREE, id) {
   const layout = id === 'sushi' ? sushiLayout : botecoLayout;
   const dir = id === 'sushi' ? 'sushi' : 'boteco';
   if (!cache.has(id)) cache.set(id, Promise.all(['room', 'props'].map(name =>
-    loader.loadAsync(base + dir + '/' + name + '.glb').then(gltf => gltf.scene)
+    // ?v busts the headset cache after the lossless rebuild.
+    loader.loadAsync(base + dir + '/' + name + '.glb?v=2').then(gltf => gltf.scene)
   )).catch(error => { cache.delete(id); throw error; }));
   const [roomSource, propSource] = await cache.get(id);
   const room = roomSource.clone(true);

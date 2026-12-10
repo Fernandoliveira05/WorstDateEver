@@ -2,7 +2,14 @@
 
 blender --factory-startup -b assets/source/characters/paty-suavizada.blend \
   --python tools/build-paty-date.py
-node tools/optimize-cantina.mjs --keep-floats public/assets/bedroom/Characters/Bia.glb
+node tools/normalize-characters.mjs Bia   # spec scale/origin, Walk, grounding
+
+tools/normalize-characters.mjs then brings the export to tools/character-spec.json:
+real-world scale by skeleton, soles on the origin, the shared teammate Walk
+(the procedural one in build-venue-npc.py never plants a foot) and per-frame
+grounding of the standing clips.
+
+node scripts/optimize-assets.mjs characters
 
 Paty is a sculpted, chibi-proportioned figure (6.6 Blender units, head about a
 third of the height) with a posed left arm holding her phone and the right
@@ -26,7 +33,7 @@ spec.loader.exec_module(npc)
 
 OBJECTS = bpy.data.objects
 PIVOT = OBJECTS['Paty · pivô da personagem']
-HEIGHT = 1.62  # runtime fitCharacter rescales; keep metric proportions here
+HEIGHT = 1.62  # tools/normalize-characters.mjs sets the final scale from the Neck joint
 DEPSGRAPH = bpy.context.evaluated_depsgraph_get()
 
 
@@ -213,12 +220,9 @@ def main():
     rig = create_rig(marks)
     # The modelled phone stays in her hand; it is part of who she is.
     body = npc.build_mesh(rig, parts, weights(marks), name='Bia', keep=('Celular',))
-    # The sculpt is ~60k triangles at subdivision 1; the date budget is ~30k.
-    bpy.context.view_layer.objects.active = body
-    decimate = body.modifiers.new('Date triangle budget', 'DECIMATE')
-    decimate.ratio = .5
-    bpy.ops.object.modifier_move_to_index(modifier=decimate.name, index=0)
-    bpy.ops.object.modifier_apply(modifier=decimate.name)
+    # Lossless asset policy (docs/perf-lossless-2026-12-07.md): no decimation,
+    # no texture downscaling. Geometry ships exactly as authored. The sculpt ships at
+    # its full ~60k triangles.
     body.location.z = 0
     rig.location.z = 0
     npc.author_clips(rig)

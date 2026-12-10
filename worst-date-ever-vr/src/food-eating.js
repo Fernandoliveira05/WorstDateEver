@@ -228,7 +228,7 @@ function noiseBuffer(context) {
  * Bite and chew sound: a loud crunch, then a few softer chews with a low,
  * mouth-closed thump under each.
  */
-export function playEatSound(context, offset, { reduced = false, output = context.destination, volume = 1, spatial = false } = {}) {
+export function playEatSound(context, offset, { reduced = false, output = context.destination, volume = 1, spatial = false, own } = {}) {
   if (!context || context.state !== 'running') return;
   const base = context.currentTime + .005;
   const distance = spatial ? 0 : offset.length();
@@ -268,7 +268,10 @@ export function playEatSound(context, offset, { reduced = false, output = contex
     thump.start(at);
     thump.stop(at + .12);
     nodes.push(noise, band, crunch, thump, body);
+    own?.(() => { noise.stop(); thump.stop(); });
   }
-  setTimeout(() => nodes.forEach(node => node.disconnect()), 1300);
+  const disconnect = () => nodes.forEach(node => node.disconnect());
+  const timer = setTimeout(disconnect, 1300);
+  own?.(() => { clearTimeout(timer); disconnect(); });
   return true;
 }

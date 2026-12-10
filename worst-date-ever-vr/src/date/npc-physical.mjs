@@ -66,6 +66,33 @@ export function objectImpactKind(speed, mass) {
   return 'punch';
 }
 
+/**
+ * Drive speed limit for a tracked-hand proxy. The proxy is a dynamic body so
+ * the solver can resolve it against the ragdoll, but it must never move much
+ * faster than the real hand: a hand resting on an NPC used to be pushed out by
+ * the contact and pulled back at up to 9 m/s, hammering the limb it rested on
+ * (registered as pushes/slaps, which made the date leave).
+ */
+export function handDriveLimit(trackedSpeed) {
+  const speed = Number.isFinite(trackedSpeed) ? Math.max(0, trackedSpeed) : 0;
+  return Math.min(9, Math.max(HAND_DRIVE_FLOOR, speed * 1.6));
+}
+const HAND_DRIVE_FLOOR = .8;
+
+/**
+ * Hysteresis for a hand near a rig: the rig is created on contact and kept
+ * while the hand stays within this margin of any body part, so a hand
+ * hovering or resting at the edge of the contact zone cannot create and
+ * destroy a rig several times a second.
+ */
+export const HAND_KEEPALIVE_MARGIN = .09;
+
+export function handNearSensor(handPosition, centre, radius, margin = HAND_KEEPALIVE_MARGIN) {
+  const dx = handPosition.x - centre.x, dy = handPosition.y - centre.y, dz = handPosition.z - centre.z;
+  const reach = radius + .068 + margin;
+  return dx * dx + dy * dy + dz * dz <= reach * reach;
+}
+
 function kindForImpulse(impulse) {
   if (impulse >= 5.2) return 'punch';
   if (impulse >= 2.3) return 'slap';
@@ -220,6 +247,7 @@ export function createNpcPhysicalSystem(THREE, {
       hand.previous = null;
       hand.active = false;
       hand.speed = 0;
+      hand.body.userData.trackedSpeed = 0;
       hand.sweepPending = false;
       hand.body.position.set(0, -60, 0);
       hand.body.velocity.setZero();
@@ -233,12 +261,14 @@ export function createNpcPhysicalSystem(THREE, {
         hand.previous = next;
         hand.target = next;
         hand.speed = 0;
+        hand.body.userData.trackedSpeed = 0;
         hand.sweepPending = false;
         hand.body.position.set(next.x, next.y, next.z);
         hand.body.velocity.setZero();
         return null;
       }
       hand.speed = speed;
+      hand.body.userData.trackedSpeed = speed;
     } else {
       hand.body.position.set(next.x, next.y, next.z);
       hand.body.velocity.setZero();
@@ -272,7 +302,8 @@ export function createNpcPhysicalSystem(THREE, {
       const desiredY = dy / safe;
       const desiredZ = dz / safe;
       const desiredLength = Math.hypot(desiredX, desiredY, desiredZ);
-      const scale = desiredLength > 9 ? 9 / desiredLength : .72;
+      const limit = handDriveLimit(hand.speed);
+      const scale = desiredLength * .72 > limit ? limit / desiredLength : .72;
       body.velocity.x += (desiredX * scale - body.velocity.x) * .55;
       body.velocity.y += (desiredY * scale - body.velocity.y) * .55;
       body.velocity.z += (desiredZ * scale - body.velocity.z) * .55;
@@ -404,6 +435,19 @@ export function createNpcPhysicalSystem(THREE, {
       const limb = hand === contact.bi ? contact.bj : contact.bi;
       if (limb.userData?.ragdollRig) limb.userData.ragdollRig.lastContactAt = world.time;
     }
+    // A hand still hovering at the body keeps its rig (see HAND_KEEPALIVE_MARGIN).
+    const nearHands = [...hands.values()].filter(hand => hand.active && hand.target);
+    if (nearHands.length) {
+      for (const [character, rig] of rigs) {
+        const sensor = sensors.get(character);
+        if (!sensor) continue;
+        const near = sensor.colliders.some(collider => {
+          collider.bone.getWorldPosition(collider.centre);
+          return nearHands.some(hand => handNearSensor(hand.target, collider.centre, collider.radius));
+        });
+        if (near) rig.lastContactAt = world.time;
+      }
+    }
     for (const [character, handoff] of returns) {
       samplePose(handoff.pose);
       handoff.elapsed += dt;
@@ -416,6 +460,10 @@ export function createNpcPhysicalSystem(THREE, {
       if (t === 1) returns.delete(character);
     }
     for (const [character, rig] of rigs) {
+      if (!character.actor.visible) {
+        detach(character, rig);
+        continue;
+      }
       samplePose(rig.pose);
       rig.commit(dt);
       if (rig.diagnostic || !['active', 'seated'].includes(rig.state) ||

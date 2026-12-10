@@ -49,7 +49,7 @@ async function open(url) {
   await send('Runtime.enable');
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-  return { ws, send, logs };
+  return { ws, send, logs, targetId: target.id };
 }
 
 async function evaluate(send, expression) {
@@ -83,9 +83,19 @@ async function session() {
   const loadedMs = Date.now() - t0;
   // Keep the A-Frame loop out of the way; every measured step is an explicit
   // date tick so simulation time and wall time do not drift together.
-  await evaluate(page.send, `(()=>{const d=window.__wde.date;for(let i=0;i<420;i++)d.tick(1/30);window.__wde.scene.pause();return true})()`);
+  await evaluate(page.send, `(async () => {
+    const { date, scene } = window.__wde;
+    for (let i = 0; date.starting() && i < 120; i++) {
+      date.tick(1/30);
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    if (date.starting()) throw new Error('date did not exit warm-up');
+    scene.pause();
+    scene.renderer.setAnimationLoop(null);
+    for (let i = 0; i < 420; i++) date.tick(1/30);
+  })()`);
   await evaluate(page.send, helpers);
-  const info = await evaluate(page.send, `(()=>{const a=window.__wde.date.active();const np=a.npcPhysics;np.setDebug(true);const r=[...np.rigs.values()][0];
+  const info = await evaluate(page.send, `(()=>{const a=window.__wde.date.active();const np=a.npcPhysics;np.setDebug(true);const r=np.diagnosticRig(0);
     const actor=a.group.getObjectByName('Venue actor 0');
     return {phase:window.__wde.date.getView().session.phase,worldTime:+np.world.time.toFixed(3),rigs:np.rigs.size,
       state:r?.state ?? 'animation',seated:r?.seated ?? Boolean(actor.userData.activity?.startsWith('seated')),sensors:np.debugSensors().length,viewer:window.__wde.camera.object3D.getWorldPosition(new AFRAME.THREE.Vector3()).toArray(),
@@ -317,8 +327,8 @@ async function screenshot(page, dir, name) {
 }
 
 async function close(page) {
-  await page.send('Page.close').catch(() => {});
-  page.ws.close();
+  try { await fetch(`${CDP}/json/close/${page.targetId}`, { signal: AbortSignal.timeout(3000) }); }
+  finally { page.ws.close(); }
 }
 
 const results = { meta: { startedAt: new Date().toISOString(), cdp: CDP, base: BASE, out: OUT }, idle: null, hits: {} };

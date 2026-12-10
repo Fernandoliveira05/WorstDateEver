@@ -37,19 +37,26 @@ export function candyReply(id, persona, relationship) {
   }
 }
 
+export const candyMemories = {
+  pacoca: 'aquele elogio direto',
+  tamarindo: 'aquela piada que a gente inventou',
+  morango: 'aquele momento de carinho',
+  hortela: 'quando a gente parou para se entender'
+};
+
 export function candyMoment(id, playerSaid, npcSaid) {
   const fold = text => (text ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const line = fold(playerSaid);
   if (/\b(nao|nem)\s+(gostei|adorei|amei|quero|acho)\b/.test(line)) return null;
   if (id === 'pacoca' && /(gostei de voce|voce e (lind|bonit|incrivel)|quero te (beijar|ver de novo)|me atrai)/.test(line))
-    return 'aquele elogio direto';
+    return candyMemories.pacoca;
   if (id === 'tamarindo' && /(e se |imagina |parece que )/.test(line) &&
       /(risos?|hahaha|engrac|piada|adorei|fofoca)/.test(fold(npcSaid)))
-    return 'aquela piada que a gente inventou';
+    return candyMemories.tamarindo;
   if (id === 'morango' && /(gosto de estar|adorei (te|ficar|estar)|me sinto bem|segurar sua mao|carinho)/.test(line))
-    return 'aquele momento de carinho';
+    return candyMemories.morango;
   if (id === 'hortela' && /(desculpa|entendi errado|vamos com calma|quis dizer|podemos recomecar)/.test(line))
-    return 'quando a gente parou para se entender';
+    return candyMemories.hortela;
   return null;
 }
 
@@ -74,24 +81,34 @@ export function candyAtmosphere(id, reduced = false) {
 }
 
 // Used when the browser can transcribe but no conversational service is reachable.
+export const localReplies = {
+  slow: 'Tudo bem. Vamos no seu ritmo.',
+  remember: 'Também lembrei. O que ficou com você depois disso?',
+  joke: 'Essa piada daria uma boa história. Como ela acaba?',
+  clarify: 'Valeu por falar. O que você quis dizer?',
+  menu: 'Também estava pensando no cardápio. O que você pediria?',
+  question: 'Boa pergunta. Quero saber primeiro o que você acha.',
+  continue: 'Entendi. Me conta um pouco mais sobre isso?'
+};
+
 export function localSpokenReply(id, persona, relationship, said, previous) {
   const line = (said ?? '').trim();
   if (!line) return null;
   const tone = line.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   if (/\b(devagar|com calma|ainda nao|prefiro esperar|nao quero)\b/.test(tone))
-    return { text: 'Tudo bem. Vamos no seu ritmo.', gesture: 'nod', relationshipDelta: { patience: 2 } };
+    return { text: 'Tudo bem. Vamos no seu ritmo.', gesture: 'nod' };
   if (previous && /\b(antes|daquela|daquele|lembra|retomar)\b/.test(tone))
-    return { text: 'Também lembrei. O que ficou com você depois disso?', gesture: 'nod' };
+    return { text: localReplies.remember, gesture: 'nod' };
   if (id === 'tamarindo' && /\b(e se|imagina)\b/.test(tone))
-    return { text: 'Essa piada daria uma boa história. Como ela acaba?', gesture: 'laugh', relationshipDelta: { awkwardness: -1 } };
+    return { text: 'Essa piada daria uma boa história. Como ela acaba?', gesture: 'laugh' };
   if (candyMoment(id, line, '')) {
     const reply = candyReply(id, persona, relationship);
-    return { text: reply.line, gesture: reply.gesture, relationshipDelta: reply.delta };
+    return { text: reply.line, gesture: reply.gesture };
   }
   if (/\b(desculpa|foi mal|entendi errado)\b/.test(tone))
-    return { text: 'Valeu por falar. O que você quis dizer?', gesture: 'nod', relationshipDelta: { awkwardness: -2 } };
+    return { text: 'Valeu por falar. O que você quis dizer?', gesture: 'nod' };
   if (/\b(comida|prato|sobremesa|cardapio)\b/.test(tone))
-    return { text: 'Também estava pensando no cardápio. O que você pediria?', gesture: 'nod' };
-  return { text: line.endsWith('?') ? 'Boa pergunta. Quero saber primeiro o que você acha.' :
-    'Entendi. Me conta um pouco mais sobre isso?', gesture: 'nod' };
+    return { text: localReplies.menu, gesture: 'nod' };
+  return { text: line.endsWith('?') ? localReplies.question :
+    localReplies.continue, gesture: 'nod' };
 }

@@ -22,6 +22,9 @@ test('each authored persona has a distinct spoken voice and emotional reaction',
   assert.match(directions[3], /Direta, calorosa/);
 });
 
+const playerAssessment = { respect: 0, politeness: 0, empathy: 0, compatibility: 0,
+  hostility: 0, awkwardness: 0, repetition: 0 };
+
 const env = {
   GEMINI_API_KEY: 'test-key',
   DATE_GEMINI_STT_MODEL: 'gemini-stt-test',
@@ -37,7 +40,7 @@ test('Gemini provider sends WAV audio and requests structured dialogue', async t
   const requests = [];
   const reply = {
     text: 'Tá, essa eu não esperava.', emotion: 'surprised', gesture: 'laugh', intent: 'smalltalk',
-    relationshipDelta: { interest: 1, awkwardness: 0, patience: 0, safety: 0 },
+    playerAssessment,
     memory: { facts: [], contradictions: [], topics: ['música'] },
     suggestedEventId: null, eventActionId: null
   };
@@ -70,6 +73,10 @@ test('Gemini provider sends WAV audio and requests structured dialogue', async t
   assert.equal(requests[1].body.generationConfig.thinkingConfig.thinkingLevel, 'LOW');
   assert.equal(requests[1].body.generationConfig.maxOutputTokens, 4096);
   assert.equal(requests[1].body.generationConfig.responseJsonSchema.properties.text.maxLength, undefined);
+  const schema = requests[1].body.generationConfig.responseJsonSchema.properties;
+  assert.deepEqual(schema.playerAssessment.required, Object.keys(playerAssessment));
+  assert.equal(schema.relationshipDelta, undefined);
+  assert.match(requests[1].body.systemInstruction.parts[0].text, /Assess it separately from your reply/);
   assert.match(requests[1].body.systemInstruction.parts[0].text, /Responda à fala atual como esta pessoa/);
 });
 
@@ -77,7 +84,7 @@ test('Gemini receives the selected persona voice as a system instruction', async
   const originalFetch = globalThis.fetch;
   const instructions = [];
   const reply = { text: 'Tá bom.', emotion: 'neutral', gesture: 'nod', intent: 'smalltalk',
-    relationshipDelta: { interest: 1, awkwardness: 0, patience: 0, safety: 0 },
+    playerAssessment,
     memory: { facts: [], contradictions: [], topics: [] }, suggestedEventId: null, eventActionId: null };
   globalThis.fetch = async (_url, options) => {
     instructions.push(JSON.parse(options.body).systemInstruction.parts[0].text);
@@ -100,7 +107,7 @@ test('Gemini retries a transient failure and an incomplete dialogue response', a
   const originalFetch = globalThis.fetch;
   const requests = [];
   const reply = { text: 'Vamos continuar conversando.', emotion: 'warm', gesture: 'nod', intent: 'smalltalk',
-    relationshipDelta: { interest: 0, awkwardness: 0, patience: 0, safety: 0 },
+    playerAssessment,
     memory: { facts: [], contradictions: [], topics: [] }, suggestedEventId: null, eventActionId: null };
   const responses = [
     { ok: false, status: 503 },
@@ -122,4 +129,29 @@ test('Gemini retries a transient failure and an incomplete dialogue response', a
   assert.equal(requests.length, 3);
   assert.equal(requests[0].generationConfig.maxOutputTokens, 4096);
   assert.equal(requests[2].generationConfig.maxOutputTokens, 8192);
+});
+
+test('Gemini throttling uses the configured Whisper fallback for the same recording', async t => {
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push({ url, options });
+    if (requests.length === 1) return new Response(null, { status: 429 });
+    return Response.json({ text: 'Oi!' });
+  });
+  const signal = new AbortController().signal;
+  const audio = { pcm: Buffer.alloc(3200, 17), sampleRate: 16000, signal };
+  const provider = createGeminiProviders({ ...env, DATE_WHISPER_URL: 'http://localhost:8788' });
+  assert.equal(await provider.transcribe(audio), 'Oi!');
+  assert.equal(requests.length, 2);
+  assert.equal(String(requests[1].url), 'http://localhost:8788/transcribe');
+  assert.equal(requests[1].options.signal, signal);
+  const sent = JSON.parse(requests[0].options.body).contents[0].parts[1].inlineData.data;
+  assert.deepEqual(requests[1].options.body, Buffer.from(sent, 'base64'));
+});
+
+test('Gemini reports a rate limit immediately when no fallback is configured', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 429 }));
+  await assert.rejects(createGeminiProviders(env).transcribe({ pcm: Buffer.alloc(3200), sampleRate: 16000 }),
+    { status: 429 });
+  assert.equal(fetch.mock.callCount(), 1);
 });

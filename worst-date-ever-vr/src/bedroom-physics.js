@@ -1,5 +1,5 @@
 import * as CANNON from 'cannon-es';
-import { createPhysicsWorld, driveHeldBody, releaseDynamic } from './physics-world.mjs';
+import { authorBodyMass, createPhysicsWorld, driveHeldBody, makeStatic, releaseDynamic, releaseProp } from './physics-world.mjs';
 import { softMaterial } from './bedroom-soft-materials.js';
 import { createSolidContact } from './bedroom-solid-contact.js';
 import { authoredGrip, objectGrip, gripSurface, twoHandPose } from './grip-pose.mjs';
@@ -17,7 +17,7 @@ import { advanceGripLoad, clampMagnitude, driveBody, guardMotion, holdDriveOptio
 import { closestCatchTime, createThrowHistory } from './interaction/grab-motion.mjs';
 import { createPhysicalHands } from './interaction/physical-hands.mjs';
 import { createInteractionEvents, hapticPulse, observeImpacts } from './interaction/events.mjs';
-import { plateShapes, wakeContainerContents } from './interaction/containers.mjs';
+import { collectRiders, plateShapes, wakeContainerContents } from './interaction/containers.mjs';
 import { createHingeMechanism, createSliderMechanism } from './interaction/mechanism-runtime.mjs';
 import { captureHingeGrip } from './interaction/hinge-grip.mjs';
 import { jointEvent } from './interaction/mechanisms.mjs';
@@ -174,7 +174,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       position: v(pose.position), quaternion: q(pose.rotation),
       linearDamping: .14, angularDamping: .25, material: profile ? runtime.materials[profile.modules.PhysicsBody.material] : material(first)
     });
-    runtime.apply(body, profile, mass, config.id ?? profile?.id);
     const shapes = profile?.modules.Container?.kind === 'support' && profile.modules.PhysicsBody.collider === 'compound'
       ? plateShapes(first) : config.shapes;
     for (const shape of shapes) {
@@ -184,6 +183,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (!profile) solid.material = material(shape);
       body.addShape(solid, v(shape.position), q(shape.rotation));
     }
+    runtime.apply(body, profile, mass, config.id ?? profile?.id);
     world.addBody(body);
     watchImpacts(body);
     return body;
@@ -312,7 +312,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
           shape.material = prop.body.material;
           prop.body.addShape(shape, v(center));
         }
-        prop.body.updateMassProperties();
+        authorBodyMass(prop.body);
       }
     }
     // The visual grasp proxy is measured from the real model geometry and
@@ -934,9 +934,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       }
     }
     if (!prop.pull) {
-      if (prop.body.type !== types.DYNAMIC) releaseDynamic(prop.body);
-      else prop.body.wakeUp();
-      if (prop.profile?.modules.Container) wakeContainerContents(prop.body, world.bodies);
+      releaseDynamic(prop.body, { maxLinearSpeed: 9, maxAngularSpeed: 24 });
+      // Anything resting on the prop (container contents or a stacked prop)
+      // wakes with it; asleep it would be solved as infinite mass on top.
+      wakeContainerContents(prop.body, world.bodies);
     }
     emitGrip('grab', held, { hands: 1 });
     return true;
@@ -1075,6 +1076,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     if (prop.pull?.wardrobe) prop.pull.wardrobe.target = null;
     if (prop.pull || (laptop?.connected && prop === laptop.lid)) return true;
     const body = prop.body;
+    let launch;
     if (throwObject) {
       sampleThrow(held);
       const grab = prop.profile?.modules.GrabProfile;
@@ -1087,16 +1089,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         const inward = sample.linear.dot(contact.ni);
         if (sign * inward > 0) sample.linear.addScaledVector(-inward, contact.ni, sample.linear);
       }
-      if (sample.linear.length() > .55 || sample.angular.length() > 3) {
-        body.velocity.copy(sample.linear);
-        body.angularVelocity.copy(sample.angular);
-        emitGrip('throw', held, { velocity: sample.linear, angularVelocity: sample.angular });
-      }
-    } else if (reason === 'cancel') {
-      body.velocity.setZero();
-      body.angularVelocity.setZero();
+      if (sample.linear.length() > .55 || sample.angular.length() > 3) launch = sample;
     }
-    body.wakeUp();
+    releaseProp(body, { throwIt: Boolean(launch), velocity: launch?.linear, angularVelocity: launch?.angular,
+      preserveMotion: !throwObject && reason !== 'cancel',
+      maxLinearSpeed: 9, maxAngularSpeed: 24 });
+    if (launch) emitGrip('throw', held, { velocity: launch.linear, angularVelocity: launch.angular });
     if (reason === 'overload' || reason === 'tracking-lost' || reason === 'slip') {
       body.force.setZero();
       body.torque.setZero();
@@ -1137,12 +1135,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     body.velocity.setZero();
     body.angularVelocity.setZero();
     body.aabbNeedsUpdate = true;
-    if (prop.def.isKinematic) {
-      body.type = types.STATIC;
-      body.mass = 0;
-      body.updateMassProperties();
-    }
-    body.wakeUp();
+    if (prop.def.isKinematic) makeStatic(body);
+    else body.wakeUp();
     if (frozenSubtrees.has(prop)) { setSubtreeAutoUpdate(prop.object, true); frozenSubtrees.delete(prop); }
     setPose(prop.object, body.position, body.quaternion);
   }
@@ -1520,6 +1514,23 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   // Used for props and for the debris fragments that never go through the
   // prop settle path.
   const restDwell = new WeakMap();
+  // Bodies resting on or touching a held prop (see collectRiders), rebuilt at
+  // the start of every step from the previous step's contacts.
+  let riders = new Map();
+  const ridingBodies = new Set();
+  function updateRiders() {
+    const heldBodies = new Set();
+    for (const held of hand.values())
+      if (!held.prop.pull && !held.prop.soft && held.prop.body.type === types.DYNAMIC) heldBodies.add(held.prop.body);
+    riders = collectRiders(heldBodies, world.contacts);
+    ridingBodies.clear();
+    for (const { bodies } of riders.values()) for (const body of bodies) {
+      ridingBodies.add(body);
+      // wakeUp() every step also resets cannon's SLEEPY timer, so a rider on a
+      // hand held still never drops to sleep (and to infinite solver mass).
+      body.wakeUp();
+    }
+  }
   // Per-soft-group displacement dwell (see settleSleep): persists across steps.
   const groupDwell = new WeakMap();
   function sleepWhenResting(body) {
@@ -1540,7 +1551,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   function settleSleep() {
     for (const prop of props.values()) {
       const body = prop.body;
-      if (!prop.active || prop.held || prop.pull || prop.soft ||
+      if (!prop.active || prop.held || prop.pull || prop.soft || ridingBodies.has(body) ||
           body.type !== types.DYNAMIC || !body.allowSleep) continue;
       if (body.sleepState === types.SLEEPING) { settleAge.delete(prop.def.id); continue; }
       // Translation may use the full sleep limit; a ball rolling at up to
@@ -1720,12 +1731,19 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       frogLaunch = null;
     }
     let carryingContainer = false;
+    updateRiders();
     physicalHands.step(fixedStep, id => {
       const held = hand.get(id);
       if (!held || held.remote) return null;
       const physical = physicalHands.get(id);
       const { prop } = held;
-      const ignore = prop.soft?.parts.map(part => part.body) ?? [prop.body];
+      held.handYield = null;
+      // The carrying hand does not collide with what rides on its prop: the
+      // stiff hand proxy overlapping a book on the held book (or the basket
+      // blocks next to the rim) would fling it out or shove the wrist, and the
+      // shoved wrist reads as an obstruction that drags the prop back.
+      const ignore = [...(prop.soft?.parts.map(part => part.body) ?? [prop.body]),
+        ...(riders.get(prop.body)?.bodies ?? [])];
       if (held.adaptive) return { ignore };
       const rotation = new THREE.Quaternion().copy(prop.body.quaternion);
       const wrist = held.grip.position.clone().applyQuaternion(rotation).add(prop.body.position);
@@ -1737,7 +1755,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       // feed back through the wrist gap (below) and compound into more lag;
       // a prop pinned by a wall or sagging under its weight still pulls it.
       const pull = Math.max(0, offset.length() - HAND_YIELD_DEADZONE);
-      return { ignore, position: offset.setLength(Math.min(pull, .10)).multiplyScalar(ease).add(physical.position),
+      held.handYield = offset.setLength(Math.min(pull, .10)).multiplyScalar(ease).clone();
+      return { ignore, position: offset.add(physical.position),
         rotation: physical.rotation.clone().slerp(rotation.multiply(held.grip.orientation), ease) };
     });
     for (const held of [...hand.values()]) {
@@ -1793,7 +1812,12 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         // The physical hand always trails the tracked one by about a physics
         // step while it moves; only displacement past HAND_YIELD_DEADZONE is an
         // obstruction worth passing on, so free motion follows 1:1.
+        // The hand's own yield toward a lagging or sagging prop is commanded,
+        // not an obstruction: counting it closed a loop (prop lags, hand
+        // yields, the target moves back toward the prop, the prop lags more)
+        // that left a light basket 35-60 cm behind a 0.5 m/s hand.
         const gap = new THREE.Vector3().copy(proxy.body.position).sub(proxy.position);
+        if (item.handYield) gap.sub(item.handYield);
         const blocked = Math.max(0, gap.length() - HAND_YIELD_DEADZONE);
         return item.point.clone().addScaledVector(gap.setLength(blocked), .65);
       };
@@ -1817,7 +1841,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         wakeContainerContents(prop.body, world.bodies);
       }
       const body = prop.body;
-      const drive = holdDriveOptions(prop.profile, body.mass, world.gravity, hands, held.age);
+      // Everything resting on the held body (contents, a stacked book) is
+      // carried weight: counted once, for gravity and the strength budget.
+      const carried = Math.max(riders.get(body)?.load ?? 0, cargo ? carriedContentMass(prop, container) : 0);
+      const drive = holdDriveOptions(prop.profile, body.mass + carried, world.gravity, hands, held.age);
       const physicalDrive = cargo || physical || (held.partner && physicalHands.get(held.partner.id));
       if (laptop?.connected && held.lidOffset) {
         const anchorTarget = held.lidOffset.clone().applyQuaternion(held.orientation).add(physicalPoint(held));
@@ -1826,7 +1853,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       }
       const effort = physicalDrive ? driveBody(body, target, ideal, {
         ...drive,
-        mass: body.mass + (cargo ? carriedContentMass(prop, container) : 0),
+        load: carried,
         // Feed the tracked hand's velocity so a light/medium object matches the
         // hand instead of trailing it. A blocked wrist contributes no feedforward.
         velocity: feedforward(held)?.linear,

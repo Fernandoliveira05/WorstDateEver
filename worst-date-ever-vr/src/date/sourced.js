@@ -1,11 +1,13 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const base = `${import.meta.env?.BASE_URL ?? '/'}assets/sourced/`;
-const loader = new GLTFLoader();
+// Every shipped GLB is packed with lossless EXT_meshopt_compression.
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 
 // ?v busts the Quest cache after `npm run assets:optimize:sourced`.
-export function sourcedUrl(id) { return base + id + '.glb?v=4'; }
+export function sourcedUrl(id) { return base + id + '.glb?v=5'; }
 
 export function loadSourced(id) {
   if (!cache.has(id)) {

@@ -3,7 +3,7 @@ import { sampleViewerPose } from './xr-input.js';
 const mode = 'immersive-vr';
 // The emulated headset (?xremu, headless QA) renders far slower than a Quest.
 const startupTimeoutMs = typeof location !== 'undefined' && new URLSearchParams(location.search).has('xremu') ? 240000 : 25000;
-const framebufferScale = .8;
+const framebufferScale = 1;
 
 export function wireVrEntry(scene, controls, browser = window) {
   const { button, status, createLoadingScreen, trace } = controls;
@@ -117,6 +117,7 @@ export function wireVrEntry(scene, controls, browser = window) {
     };
     try {
       // Keep the request in this click so the browser can use its user activation.
+      controls.unlockAudio?.();
       const { optionalFeatures = [] } = scene.systems.webxr.sessionConfiguration;
       const params = new URLSearchParams(browser.location.search);
       const requested = [...new Set(optionalFeatures.filter(feature => feature !== 'hand-tracking'))];

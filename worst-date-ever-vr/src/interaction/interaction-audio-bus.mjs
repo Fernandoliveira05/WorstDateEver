@@ -454,6 +454,11 @@ export function createInteractionAudioSubscriber({
 
   return {
     handle, attach, detach, resetContinuous,
+    reset() {
+      resetContinuous();
+      resolver.reset();
+      lastBreakAt.clear();
+    },
     update(at = readTime()) {
       resolver.setNow(at);
       emit(onContinuous, { commands: voices.update(at) });

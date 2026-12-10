@@ -117,7 +117,7 @@
         {
           "id": "ignore",
           "label": "Continuar conversando",
-          "relationshipDelta": { "interest": 2 },
+          "relationshipDelta": { "interest": 0 },
           "contextSummary": "continuou a conversa"
         }
       ],

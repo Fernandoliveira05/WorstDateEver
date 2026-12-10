@@ -7,15 +7,16 @@ import { createDateDirector } from './director.mjs';
 import { validateSceneHandoff } from './session-core.mjs';
 import { createVenue } from './venue.js';
 import { createDateVoice } from './voice.js';
+import { UI_LAYER } from '../ui-layout.mjs';
 
 const draftKey = 'worst-date-ever-first-date-progress-v1';
 
 export function createDateCoordinator(THREE, io) {
-  const fade = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({
-    color: 0x160f1a, depthTest: false, depthWrite: false, transparent: true, opacity: 0, toneMapped: false
+  const fade = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({
+    color: 0x160f1a, depthTest: false, depthWrite: false, transparent: true, opacity: 0, toneMapped: false, fog: false
   }));
-  fade.position.z = -.19;
-  fade.renderOrder = 10000;
+  fade.position.z = -.55;
+  fade.renderOrder = UI_LAYER.transition;
   fade.visible = false;
   fade.frustumCulled = false;
   io.camera.add(fade);
@@ -99,8 +100,9 @@ export function createDateCoordinator(THREE, io) {
 
   function restart() {
     if (!stage || cut) return;
-    voice.release();
+    if (!released) voice.release();
     released = true;
+    try { localStorage.removeItem(draftKey); } catch { /* Storage is optional. */ }
     cut = { time: 0, swap: () => {
       stage.dispose();
       stage = null;
@@ -131,12 +133,11 @@ export function createDateCoordinator(THREE, io) {
       if (!fade.visible) cut = null;
     }
     if (stage && !cut) {
-      director.tick(dt, !voice.state().busy && !stage.isInteracting());
-      const view = director.view();
-      if (!view.canSpeak && voice.state().busy) voice.cancel();
+      const voiceState = voice.state();
+      director.tick(dt, !voiceState.busy && !stage.isInteracting(), voiceState.awaitingPlayerReply);
+      const view = director.view({ consumeRelationshipDelta: true });
       stage.tick(dt, view);
-      if (view.qteReactionPending && view.canSpeak && voice.state().ready && !voice.state().busy &&
-        voice.initiate(true)) director.markQteReacted();
+      if (view.qteReactionPending) director.markQteReacted();
       else if (view.wantsInitiative && voice.state().ready && !voice.state().busy && !stage.isInteracting()) {
         director.deferInitiative(10);
         voice.initiate();

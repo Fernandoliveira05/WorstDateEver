@@ -5,12 +5,15 @@ import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { WebSocketServer } from 'ws';
 import { contract } from './contracts.mjs';
-import { orderFromSpeech, spokenMenuItem } from './menu-order.mjs';
+import { orderFromSpeech, spokenMenuItem } from '../../src/date/menu-order.mjs';
+import { recoveryLines, orderRecoveryLine } from '../../src/date/authored-speech.mjs';
 import { createDateSpeech } from './date-speech.mjs';
 import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createOpenAIProviders } from './providers.mjs';
 import { resolveEvent } from '../../src/date/event-core.mjs';
-import { applyApprovedDelta, createDateSession, speechRelationshipDelta } from '../../src/date/session-core.mjs';
-import { actionById, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
+import { applyApprovedDelta, authoredConversationDelta, createDateSession, normalizePlayerSpeech, repeatsPlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
+import { profiles } from '../../src/profiles.mjs';
+import { actionById, amplifyPhysicalDelta, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
+import { objectiveBriefs, verifyObjectiveEvidence } from '../../src/date/objectives.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
 const { personas } = read('personas');
@@ -33,15 +36,8 @@ const contextPacket = contract('date-context');
 const replyPacket = contract('npc-reply');
 
 function voiceRecovery(personaId) {
-  const lines = {
-    caio: 'Desculpa, eu estava montando uma resposta bonita e perdi a última parte. Repete pra mim? Quero entender, não improvisar uma tese.',
-    rafa: 'Foi mal, viajei aqui tentando pensar numa resposta boa. Repete a última parte? Prometo não fingir que ouvi.',
-    bia: 'Pera, me distraí por um segundo. Repete essa última parte? Não vou fingir que ouvi só pra parecer plena.',
-    luiza: 'Desculpa, me distraí no meio. Repete pra mim? Quero ouvir direito, uai.'
-  };
-  return { text: lines[personaId] ?? 'Desculpa, perdi a última parte. Repete pra mim?',
+  return { text: recoveryLines[personaId] ?? 'Desculpa, perdi a última parte. Repete pra mim?',
     emotion: 'neutral', gesture: 'shrug', intent: 'smalltalk',
-    relationshipDelta: { interest: 0, awkwardness: 0, patience: 0, safety: 0 },
     memory: { facts: [], contradictions: [], topics: [] },
     suggestedEventId: null, eventActionId: null };
 }
@@ -123,7 +119,7 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
       const session = createDateSession(handoff, id);
       const openingLine = personas.find(person => person.id === session.matchId)?.openingLine;
       sessions.set(id, { token, session: { ...session, phase: 'dialogue', arrivalState: 'seated' }, actions: [],
-        history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
+        spokenLines: new Set(), history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
         memory: { facts: [], contradictions: [], topics: [] }, until: now + idle, next: 1 });
       respond(res, 201, { sessionId: id, token, socketPath: '/v1/voice/session/' + id });
     } catch { respond(res, 400, { error: 'bad_request' }); }
@@ -177,7 +173,7 @@ function syncContext(owner, actions) {
         // When the browser reconnects, the new voice session has no earlier
         // dialogue deltas. Historical reactions may differ from a fresh replay.
         if (owner.next !== 1 && response !== social.response) return false;
-        snapshot = applyApprovedDelta(snapshot, social.delta);
+        snapshot = applyApprovedDelta(snapshot, amplifyPhysicalDelta(social));
         summary = physicalSummary(actionId, mechanical, response, repeats, owner.session.matchId);
         decisions = [...decisions, { event: summary, playerChoice: actionById(actionId).label }].slice(-8);
         facts = [...new Set([...facts, summary])].slice(-10);
@@ -199,7 +195,11 @@ function syncContext(owner, actions) {
       } else {
         const choice = [...choices, ...physicalActions].find(item => item.id === entry.choiceId);
         if (!choice) return false;
-        snapshot = applyApprovedDelta(snapshot, Object.fromEntries(keys.map((key, i) => [key, choice.delta[i]])));
+        const conversation = dialogue.conversations.find(item => item.id === snapshot.matchId);
+        const delta = choices.includes(choice) ?
+          authoredConversationDelta(choices, choice, actions.slice(0, i), conversation.turns.length) :
+          Object.fromEntries(keys.map((key, i) => [key, choice.delta[i]]));
+        snapshot = applyApprovedDelta(snapshot, delta);
         if (choice.context) summary = choice.context;
       }
     } catch { return false; }
@@ -236,6 +236,7 @@ function bindTurn(client, owner, providers, speech) {
     const activeEvent = events.find(item => item.id === owner.world?.event?.id);
     const validEventSuggestions = events.filter(item => item.venueIds.includes(venue.id) &&
       (!item.personaIds?.length || item.personaIds.includes(persona.id))).map(item => item.id);
+    const profile = profiles.find(item => item.id === persona.id);
     const candy = candyById(owner.session.candy);
     const candyContext = candy ? { name: candy.name, direction: candy.direction, rememberedMoment: owner.memorable ?? null } : null;
     const menu = owner.world?.menu;
@@ -245,25 +246,39 @@ function bindTurn(client, owner, providers, speech) {
     const hasCorrection = /\b(?:na verdade|quer dizer|mudei de ideia|em vez disso|melhor (?:um|uma|o|a))\b/i.test(text);
     let ordered = !initiative && !hasCorrection ?
       orderFromSpeech(text, venueItems, { allowBareName: Boolean(heldMenu || menu?.waiterNearby) }) : null;
-    const confirmOrder = item => send('order.accepted', { itemId: item.id, name: item.name });
-    if (ordered) confirmOrder(ordered);
+    const addressedWaiter = Boolean(heldMenu || menu?.waiterNearby || menu?.orderOnly);
+    const confirmOrder = item => send('order.accepted', {
+      itemId: item.id, name: item.name, complete: addressedWaiter
+    });
+    const finishWaiterTurn = () => {
+      owner.until = Date.now() + idle;
+      client.close(1000, 'complete');
+    };
+    if (ordered) {
+      confirmOrder(ordered);
+      if (addressedWaiter) { finishWaiterTurn(); return; }
+    }
     const world = { ...owner.world, menu: { ...menu,
       items: venueItems.map(({ id, name, aliases }) => ({ id, name, aliases })),
       confirmedOrder: ordered?.name ?? null } };
+    const objectives = initiative ? [] : objectiveBriefs(owner.world?.objectives);
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
     let fields;
     let recovered = false;
+    const dialogueStarted = performance.now();
     try {
-      fields = await replyWithRetry(providers, { persona, venue, text, initiative, candyContext, history: owner.history,
+      fields = await replyWithRetry(providers, { persona: { ...persona, profileBio: profile?.bio }, venue, text, initiative, candyContext, history: owner.history,
         eventDecisions: owner.eventDecisions ?? [],
         memory: owner.memory, relationship: owner.session.relationship, eventSummary: owner.summary ?? '',
         event: activeEvent ? { id: activeEvent.id, choices: activeEvent.choices.map(({ id, label }) => ({ id, label })) } : null,
-        validEventSuggestions, world, signal: providerSignal }, providerSignal);
+        validEventSuggestions, world: { ...world, objectives }, signal: providerSignal }, providerSignal);
     } catch (error) {
       if (signal.aborted) return;
       console.warn('Date dialogue provider failed; using persona recovery line:', error.message);
       fields = voiceRecovery(persona.id);
       recovered = true;
+    } finally {
+      console.info('Date voice dialogue ms', Math.round(performance.now() - dialogueStarted), 'turn', turnId);
     }
     if (signal.aborted) return;
     if (!usableReply(fields, persona)) {
@@ -273,27 +288,48 @@ function bindTurn(client, owner, providers, speech) {
     }
     if (!ordered && !initiative && fields.intent === 'order_food') {
       ordered = spokenMenuItem(text, venueItems, fields.requestedMenuItemId);
-      if (ordered) confirmOrder(ordered);
+      if (ordered) {
+        confirmOrder(ordered);
+        if (addressedWaiter) { finishWaiterTurn(); return; }
+      }
+    }
+    if (!initiative && menu?.orderOnly && !ordered) {
+      // The client discards any date reply on a waiter-only turn, so nothing
+      // here may touch the relationship, history or repetition memory.
+      owner.until = Date.now() + idle;
+      send('order.unrecognized');
+      client.close(1000, 'complete');
+      return;
     }
     const orderItemId = ordered?.id ?? null;
-    if (recovered && ordered) fields.text = `Fechado, ${ordered.name}. Já anotei seu pedido.`;
+    if (recovered && ordered) fields.text = orderRecoveryLine(ordered.name);
     const suggestedEventId = validEventSuggestions.includes(fields.suggestedEventId) ? fields.suggestedEventId : null;
-    let eventActionId = owner.world?.event?.phase === 'choice_window' && owner.actions.length < 64 &&
+    let eventActionId = !initiative && owner.world?.event?.phase === 'choice_window' && owner.actions.length < 64 &&
       activeEvent?.choices.some(choice => choice.id === fields.eventActionId) ? fields.eventActionId : null;
     let resolvedEvent;
     if (eventActionId) {
       try { resolvedEvent = resolveEvent(owner.session, activeEvent, eventActionId); }
       catch { eventActionId = null; }
     }
-    const relationshipForImpact = (resolvedEvent?.session ?? owner.session).relationship;
-    const relationshipDelta = speechRelationshipDelta(relationshipForImpact, fields.relationshipDelta,
-      { text: fields.text, intent: fields.intent, emotion: fields.emotion, initiative: initiative || recovered });
+    const normalizedLine = normalizePlayerSpeech(text);
+    const repeated = repeatsPlayerSpeech(normalizedLine, owner.spokenLines);
+    const relationshipDelta = speechRelationshipDelta(fields.playerAssessment, {
+      playerSaid: text, initiative: initiative || recovered,
+      repeated, resolvedEvent: Boolean(resolvedEvent)
+    });
     const intent = orderItemId ? 'order_food' : fields.intent;
+    const replyText = fields.text.trim().slice(0, 500);
+    const objectiveIds = initiative || eventActionId ||
+      ['order_food', 'boundary', 'end_date'].includes(intent) ? [] :
+      verifyObjectiveEvidence(owner.world?.objectives, recovered ? null : fields.objectiveEvidence, {
+        playerText: text, replyText, gesture: fields.gesture, repeated
+      });
     const reply = { sessionId: id, turnId, personaId: persona.id,
-      text: fields.text.trim().slice(0, 500), emotion: fields.emotion, gesture: fields.gesture, intent,
-      relationshipDelta, suggestedEventId, eventActionId, orderItemId };
+      text: replyText, emotion: fields.emotion, gesture: fields.gesture, intent,
+      relationshipDelta, suggestedEventId, eventActionId, orderItemId, objectiveIds };
     if (!replyPacket(reply) || !persona.allowedGestures.includes(reply.gesture)) { fail('reply'); return; }
     owner.session = applyApprovedDelta(resolvedEvent?.session ?? owner.session, relationshipDelta);
+    if (normalizedLine && !initiative && !recovered) owner.spokenLines.add(normalizedLine);
     if (resolvedEvent) {
       owner.actions.push({ eventId: activeEvent.id, choiceId: eventActionId });
       owner.summary = resolvedEvent.contextSummary;
@@ -309,7 +345,7 @@ function bindTurn(client, owner, providers, speech) {
     if (!initiative) owner.memorable = candyMoment(owner.session.candy, text, reply.text) ?? owner.memorable;
     owner.history = [...owner.history, { player: initiative ? '' : text, npc: reply.text }].slice(-8);
     if (speech) {
-      try { reply.ttsRef = speech.register(persona.id, reply.text); }
+      try { reply.ttsRef = speech.register(persona.id, reply.text, reply.emotion); }
       catch { /* The browser can still read the validated caption. */ }
     }
     owner.until = Date.now() + idle;
@@ -359,7 +395,7 @@ function bindTurn(client, owner, providers, speech) {
       catch (error) {
         if (!controller.signal.aborted) {
           console.warn('Date voice initiative reply failed:', error.message);
-          fail(signal.aborted ? 'timeout' : 'dialogue');
+          fail(signal.aborted ? 'timeout' : error.status === 429 ? 'limit' : 'dialogue');
         }
       }
       return;
@@ -383,8 +419,10 @@ function bindTurn(client, owner, providers, speech) {
       for (let i = 0; i < pcm.length; i += 2) power += (pcm.readInt16LE(i) / 32768) ** 2;
       if (pcm.length < turn.rate * .4 || power / (pcm.length / 2) < .000012) { fail('silence'); return; }
       phaseSignal = AbortSignal.any([turn.abort.signal, AbortSignal.timeout(25000)]);
+      const transcriptionStarted = performance.now();
       const text = (await providers.transcribe({ pcm, sampleRate: turn.rate, signal: phaseSignal }))?.trim().slice(0, 1000);
       if (turn.abort.signal.aborted) return;
+      console.info('Date voice transcription ms', Math.round(performance.now() - transcriptionStarted), 'turn', turnId);
       if (!text) { fail('silence'); return; }
       send('transcript.final', { text, language: 'pt-BR' });
       phase = 'reply';
@@ -393,7 +431,7 @@ function bindTurn(client, owner, providers, speech) {
     } catch (error) {
       if (!turn.abort.signal.aborted) {
         console.warn('Date voice ' + phase + ' failed:', error.message);
-        fail(phaseSignal?.aborted ? 'timeout' : phase);
+        fail(phaseSignal?.aborted ? 'timeout' : error.status === 429 ? 'limit' : phase);
       }
     }
   });

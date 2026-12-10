@@ -66,7 +66,7 @@ cues: [
 - The menu appears at about 73 s.
 - Use `scheduleOf(timeline)` to get absolute start times and `narrationSlots(timeline)` to get the ordered script lines.
 
-**Narration is not voiced yet.** Every script line (n01–n13) is a `narration` cue. The controller emits it as `opening.on('narration', cue => …)` at the scripted moment. To voice it, attach audio or subtitles to that event and route the audio through `categoryBus(ctx, 'narration', 'nondiegetic')`.
+**Narration is not voiced yet.** Every script line (n01–n13) is a `narration` cue. The controller emits it as `opening.on('narration', cue => …)` at the scripted moment. To voice it, attach audio or subtitles to that event and route the audio through `volumeBus(ctx, 'narration', 'nondiegetic')`.
 
 ## Controller API (for city and bird shots)
 
@@ -239,7 +239,7 @@ Poll the page slowly (≥ 200 ms): fast `Runtime.evaluate` polling starves the e
 
 ## Audio buses
 
-`audio-design.mjs` provides four category gains: `narration`, `environment`, `music` and `interaction`. Use `categoryBus(ctx, category, layer)` to get one; it feeds the existing diegetic, metadiegetic and nondiegetic layer buses.
+`audio-design.mjs` provides four category gains: `narration`, `environment`, `music` and `interaction`. Use `volumeBus(ctx, category, layer)` to get one; it feeds the matching mix bus (`categoryBus`: narration→dialogue, environment→ambience, music→music, interaction→sfx), so the mix levels and dialogue ducking still apply.
 
 `setCategoryVolume` and `categoryVolume` set and read the volumes, which are saved in `localStorage['wde.audio.categories.v1']`. The phone's Ajustes screen changes the same four values.
 

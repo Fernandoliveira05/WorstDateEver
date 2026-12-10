@@ -2767,8 +2767,6 @@
           4.7
         ],
         "spatial": "emitter",
-        "refDistance": 2,
-        "maxDistance": 30,
         "notes": "Pássaros do lado de fora da janela, ao amanhecer."
       },
       {
@@ -2781,8 +2779,6 @@
           5.4
         ],
         "spatial": "emitter",
-        "refDistance": 2.4,
-        "maxDistance": 32,
         "notes": "Cachorro distante latindo no bairro."
       },
       {
@@ -2795,8 +2791,6 @@
           -1.2
         ],
         "spatial": "emitter",
-        "refDistance": 1.2,
-        "maxDistance": 12,
         "notes": "Ventilador de teto ligado: zumbido e pás."
       },
       {
@@ -2810,8 +2804,6 @@
           4.6
         ],
         "spatial": "emitter",
-        "refDistance": 2.8,
-        "maxDistance": 40,
         "notes": "Rua do lado de fora da janela: carros passando no asfalto molhado."
       },
       {
@@ -2824,8 +2816,6 @@
           2.2
         ],
         "spatial": "emitter",
-        "refDistance": 1.4,
-        "maxDistance": 16,
         "notes": "Geladeira elétrica/compressor do quarto, zumbido baixo."
       },
       {
@@ -2839,8 +2829,6 @@
           4.7
         ],
         "spatial": "emitter",
-        "refDistance": 2,
-        "maxDistance": 30,
         "loop": true,
         "crossfadeSeconds": 2,
         "notes": "Noite do lado de fora da janela: grilos, vento e trânsito distante. Loop gravado; fallback silencioso se o arquivo faltar."
@@ -2856,8 +2844,6 @@
           4.6
         ],
         "spatial": "emitter",
-        "refDistance": 2.8,
-        "maxDistance": 40,
         "loop": true,
         "crossfadeSeconds": 2,
         "notes": "Rua molhada do lado de fora: carros passando. Amostra gravada; fallback silencioso."
@@ -2891,9 +2877,6 @@
           2.2,
           5.04
         ],
-        "refDistance": 1.3,
-        "rolloff": 1.2,
-        "maxDistance": 14,
         "notes": "Zumbido elétrico da lâmpada do corredor: emissor no ponto da lâmpada."
       },
       {
@@ -2906,8 +2889,6 @@
           5.0
         ],
         "spatial": "emitter",
-        "refDistance": 3,
-        "maxDistance": 40,
         "notes": "Cidade distante: carros passando na rua molhada, no fim do corredor.",
         "sample": "ambience.street",
         "loop": true,
@@ -2944,40 +2925,41 @@
           -7.9
         ],
         "spatial": "emitter",
-        "refDistance": 2,
-        "maxDistance": 18,
         "loop": true,
         "crossfadeSeconds": 2,
         "notes": "Talheres e louça batendo na cozinha/pass, atrás do passa-pratos."
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/bar-clinks-01.ogg",
+        "volume": 0.26,
         "anchor": "Bar_Balcao_e_Adega",
-        "position": [
-          2.65,
-          1.2,
-          -6.9
-        ],
         "spatial": "emitter",
-        "refDistance": 1.2,
-        "maxDistance": 12,
-        "notes": "Máquina de café e vapor no balcão da cantina."
+        "loop": true,
+        "notes": "Copos e garrafas no balcão da cantina."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/wind-leaves-01.ogg",
+        "volume": 0.2,
+        "anchor": "Janela_Oeste_2",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Vento junto à janela oeste.",
+        "sample": "ambience.wind",
+        "crossfadeSeconds": 2
       },
       {
         "layer": "diegetic",
         "source": "file:assets/audio/sfx/ambience/street-traffic-01.ogg",
-        "volume": 0.14,
-        "anchor": "Janela_Oeste_2",
+        "volume": 0.29,
+        "anchor": "Rua_e_Calcada",
         "position": [
           -5.15,
           1.7,
           -2.0
         ],
         "spatial": "emitter",
-        "refDistance": 2.6,
-        "maxDistance": 30,
         "notes": "Rua do lado de fora das janelas oeste: carros e passos na calçada.",
         "sample": "ambience.street",
         "loop": true,
@@ -2985,114 +2967,49 @@
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/bistro-kitchen-01.ogg",
+        "volume": 0.55,
+        "anchor": "Cozinha_Sala",
         "spatial": "emitter",
-        "emitters": [
-          {
-            "anchor": "Ventilador_1_Pas",
-            "position": [
-              -1.2,
-              2.8,
-              1.58
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.4,
-            "maxDistance": 9,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Ventilador de teto sobre a mesa do jogador: zumbido de motor e pás cortando o ar."
-            }
-          },
-          {
-            "anchor": "Ventilador_2_Pas",
-            "position": [
-              1.2,
-              2.8,
-              -3.02
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.4,
-            "maxDistance": 9,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Ventilador de teto sobre o salão: zumbido de motor e pás."
-            }
-          },
-          {
-            "anchor": "Caixa_Registradora",
-            "position": [
-              4.25,
-              1.07,
-              -6.62
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.2,
-            "maxDistance": 10,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Caixa registradora no balcão: teclas, gaveta e troco."
-            }
-          },
-          {
-            "anchor": "Porta_Vaivem_Cozinha",
-            "position": [
-              -3.8,
-              1.2,
-              -7.75
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.4,
-            "maxDistance": 11,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Porta vaivém da cozinha: mola, rangido e batida leve."
-            }
-          },
-          {
-            "anchor": "Relogio_Parede",
-            "position": [
-              0,
-              2.55,
-              6.94
-            ],
-            "spatial": "emitter",
-            "refDistance": 1,
-            "maxDistance": 8,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Relógio de parede da cantina: tique-taque baixo."
-            }
-          },
-          {
-            "anchor": "Radio_Cantina",
-            "position": [
-              0.8,
-              1.45,
-              -6.6
-            ],
-            "spatial": "emitter",
-            "refDistance": 1.4,
-            "maxDistance": 12,
-            "cue": {
-              "layer": "diegetic",
-              "source": "todo",
-              "volume": 0,
-              "notes": "Rádio da cantina (fonte sugerida no balcão): música italiana baixa entre as conversas."
-            }
-          }
-        ],
-        "notes": "Fontes pontuais da cantina: ventiladores de teto, caixa, porta da cozinha, relógio e rádio sugerido no balcão."
+        "loop": true,
+        "notes": "Panelas e louça dentro da cozinha."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/bistro-register-01.ogg",
+        "volume": 0.55,
+        "anchor": "Caixa_Registradora",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Gaveta, teclas e sino no balcão."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/bistro-clock-01.ogg",
+        "volume": 0.17,
+        "anchor": "Relogio_Parede",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Tique-taque do relógio de parede."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/bistro-fan-01.ogg",
+        "volume": 0.25,
+        "anchor": "Ventilador_1_Pas",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Motor do primeiro ventilador."
+      },
+      {
+        "layer": "diegetic",
+        "source": "file:assets/audio/sfx/ambience/bistro-fan-01.ogg",
+        "volume": 0.25,
+        "anchor": "Ventilador_2_Pas",
+        "spatial": "emitter",
+        "loop": true,
+        "notes": "Motor do segundo ventilador.",
+        "startOffset": 7
       }
     ],
     "sushi": [
@@ -3113,8 +3030,6 @@
         "volume": 0.22,
         "anchor": "sushi-counter",
         "spatial": "emitter",
-        "refDistance": 1.1,
-        "maxDistance": 10,
         "loop": true,
         "crossfadeSeconds": 2,
         "notes": "Faca batendo na tábua atrás do balcão."
@@ -3126,8 +3041,6 @@
         "volume": 0.16,
         "anchor": "sushi-kitchen",
         "spatial": "emitter",
-        "refDistance": 1.5,
-        "maxDistance": 14,
         "loop": true,
         "crossfadeSeconds": 2,
         "notes": "Koto/shamisen suave vindo da cozinha, sob a playlist do salão."
@@ -3138,12 +3051,11 @@
         "volume": 0.12,
         "anchor": "sushi-entry",
         "spatial": "emitter",
-        "refDistance": 3,
-        "maxDistance": 36,
         "notes": "Tráfego distante na avenida.",
         "sample": "ambience.street",
         "loop": true,
-        "crossfadeSeconds": 2
+        "crossfadeSeconds": 2,
+        "category": "street"
       }
     ],
     "bar": [
@@ -3169,29 +3081,9 @@
           -7.3
         ],
         "spatial": "emitter",
-        "refDistance": 1.2,
-        "maxDistance": 12,
         "loop": true,
         "crossfadeSeconds": 2,
         "notes": "Copos e garrafas se tocando no balcão."
-      },
-      {
-        "layer": "diegetic",
-        "source": "file:assets/audio/sfx/ambience/bar-radio-01.ogg",
-        "sample": "ambience.bar-radio",
-        "volume": 0.18,
-        "anchor": "jukebox",
-        "position": [
-          4.55,
-          1.0,
-          -4.75
-        ],
-        "spatial": "emitter",
-        "refDistance": 1.4,
-        "maxDistance": 20,
-        "loop": true,
-        "crossfadeSeconds": 2,
-        "notes": "Pagode/rádio distante abafado, saindo de trás da jukebox, sob a música principal."
       },
       {
         "layer": "diegetic",
@@ -3205,8 +3097,6 @@
           -4.6
         ],
         "spatial": "emitter",
-        "refDistance": 3,
-        "maxDistance": 36,
         "loop": true,
         "crossfadeSeconds": 2,
         "notes": "Rua do lado de fora do boteco: trânsito distante."
@@ -3234,9 +3124,7 @@
               -2.43,
               4.1,
               -7.66
-            ],
-            "refDistance": 3,
-            "maxDistance": 30
+            ]
           },
           {
             "anchor": "park-anchor-birds-lawn",
@@ -3244,9 +3132,7 @@
               7.87,
               2.2,
               -9.47
-            ],
-            "refDistance": 3,
-            "maxDistance": 30
+            ]
           },
           {
             "anchor": "park-anchor-birds-far",
@@ -3254,9 +3140,7 @@
               -16.13,
               2.4,
               7.42
-            ],
-            "refDistance": 3,
-            "maxDistance": 30
+            ]
           }
         ],
         "notes": "Pássaros nas três árvores autorais do parque; cada emissor fica na copa (âncoras park-anchor-birds-*)."
@@ -3281,8 +3165,6 @@
           -12.0
         ],
         "spatial": "emitter",
-        "refDistance": 3.5,
-        "maxDistance": 34,
         "notes": "Crianças e pessoas perto da pista, à direita do gramado (âncora park-anchor-visitors).",
         "anchor": "park-anchor-visitors"
       },
@@ -3296,11 +3178,8 @@
           -60.0
         ],
         "spatial": "emitter",
-        "refDistance": 8,
-        "maxDistance": 120,
         "notes": "Trânsito distante na direção dos prédios do fundo (âncora park-anchor-city).",
-        "anchor": "park-anchor-city",
-        "rolloff": 0.45
+        "anchor": "park-anchor-city"
       },
       {
         "layer": "diegetic",
@@ -3314,9 +3193,7 @@
               2.0,
               0.5,
               -17.0
-            ],
-            "refDistance": 4,
-            "maxDistance": 42
+            ]
           },
           {
             "anchor": "park-anchor-track-south",
@@ -3324,9 +3201,7 @@
               2.0,
               0.5,
               8.5
-            ],
-            "refDistance": 4,
-            "maxDistance": 42
+            ]
           }
         ],
         "notes": "Passos de corredores na pista de corrida, nas duas retas (âncoras park-anchor-track-north/south)."
@@ -3375,8 +3250,6 @@
           1.5
         ],
         "spatial": "emitter",
-        "refDistance": 1.2,
-        "maxDistance": 12,
         "notes": "Máquina de espresso e vapor."
       },
       {
@@ -3389,8 +3262,6 @@
           1.0
         ],
         "spatial": "emitter",
-        "refDistance": 2,
-        "maxDistance": 18,
         "notes": "Murmúrio de mesas vizinhas."
       },
       {
@@ -3417,14 +3288,12 @@
       "song": "bistro",
       "spatial": "emitter",
       "position": [
-        4.76,
-        1.15,
-        -3.57
+        0.8,
+        1.45,
+        -6.6
       ],
-      "refDistance": 1.3,
-      "rolloff": 0.8,
-      "maxDistance": 26,
-      "notes": "A música sai do rádio no balcão; por isso é diegética e posicionada. Duas faixas licenciadas em loop."
+      "notes": "A música sai do rádio no balcão; por isso é diegética e posicionada. Duas faixas licenciadas em loop.",
+      "anchor": "Radio_Cantina"
     },
     "sushi": {
       "layer": "diegetic",
@@ -3442,26 +3311,16 @@
         2.4,
         -8.3
       ],
-      "refDistance": 1.6,
-      "rolloff": 0.8,
-      "maxDistance": 28,
       "notes": "Playlist ambiente do restaurante, saindo da caixa do balcão. Duas faixas licenciadas em loop."
     },
     "bar": {
       "layer": "diegetic",
-      "source": "jukebox encostado na parede",
+      "source": "rádio no balcão do boteco",
       "song": "bar",
       "spatial": "emitter",
-      "anchor": "jukebox",
-      "position": [
-        4.55,
-        1.0,
-        -4.75
-      ],
-      "refDistance": 1.4,
-      "rolloff": 0.75,
-      "maxDistance": 30,
-      "notes": "A jukebox é um objeto do cenário; a música vem dela."
+      "anchor": "boteco-counter",
+      "position": [-3.4, 1.9, -7.3],
+      "notes": "Não existe jukebox no cenário: a música vinha de [4.55, 1, -4.75], a calçada vazia do outro lado da rua. Agora sai do balcão dentro do boteco (âncora boteco-counter) e chega à mesa pela porta. Falta um modelo visível de rádio/jukebox."
     },
     "picnic": {
       "layer": "nondiegetic",
@@ -3484,8 +3343,7 @@
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "entrance",
-      "notes": "O date entra no salão: sino/chime já existente.",
-      "sample": "ui.click"
+      "notes": "O date entra no salão: sino/chime procedural (780→520 Hz). Sem banco gravado: ui.click soava como clique de menu, não como sino."
     },
     "step": {
       "layer": "diegetic",
@@ -3497,8 +3355,9 @@
     },
     "ambience": {
       "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
+      "source": "file:assets/audio/sfx/ambience/diner-murmur-01.ogg",
+      "category": "dialogue",
+      "volume": 0.3,
       "kind": "ambience",
       "notes": "Pulso de ambiência já existente, a cada 6 s."
     },
@@ -3524,8 +3383,7 @@
       "layer": "diegetic",
       "source": "synth:eat",
       "volume": 1.0,
-      "notes": "Mastigação procedural existente.",
-      "sample": "liquid.sip"
+      "notes": "Mastigação procedural (crocância + mastigadas, food-eating.js). Sem banco gravado: liquid.sip tocava um gole de bebida ao comer."
     },
     "menu_page": {
       "layer": "diegetic",
@@ -3657,11 +3515,9 @@
     },
     "interaction_bite": {
       "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "interaction_bite",
-      "notes": "Mordida/garfada durante o minigame.",
-      "sample": "liquid.sip"
+      "source": "synth:eat",
+      "volume": 0.8,
+      "notes": "Mordida/garfada durante o minigame: a mesma mastigação procedural de `eat`, um pouco mais baixa. Antes tocava liquid.sip (gole)."
     },
     "qte_start": {
       "layer": "nondiegetic",
@@ -3705,15 +3561,17 @@
     },
     "wrong_order": {
       "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
+      "source": "file:assets/audio/sfx/ambience/waiter-murmur-01.ogg",
+      "category": "dialogue",
+      "volume": 0.72,
       "kind": "wrong_order",
       "notes": "Garçom traz o pedido errado."
     },
     "loud_guest": {
       "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
+      "source": "file:assets/audio/sfx/ambience/diner-murmur-01.ogg",
+      "category": "dialogue",
+      "volume": 0.85,
       "kind": "loud_guest",
       "notes": "Cliente fala alto na mesa ao lado."
     },
@@ -3757,15 +3615,15 @@
     "basket_open": {
       "layer": "diegetic",
       "source": "file:assets/audio/sfx/mechanism/drawer-open-01.ogg",
-      "volume": 0,
-      "notes": "Tampa do cesto de piquenique abrindo: vime e tecido.",
+      "volume": 0.45,
+      "notes": "Tampa do cesto de piquenique abrindo. Era volume 0 (mudo). Provisório: gaveta de madeira; falta uma gravação de vime.",
       "sample": "mechanism.drawer-open"
     },
     "basket_close": {
       "layer": "diegetic",
       "source": "file:assets/audio/sfx/mechanism/drawer-close-01.ogg",
-      "volume": 0,
-      "notes": "Tampa do cesto de piquenique fechando: encaixe de vime.",
+      "volume": 0.45,
+      "notes": "Tampa do cesto de piquenique fechando. Era volume 0 (mudo). Provisório: gaveta de madeira; falta uma gravação de vime.",
       "sample": "mechanism.drawer-close"
     },
     "door_latch": {
@@ -3800,8 +3658,7 @@
       "layer": "nondiegetic",
       "source": "synth:bedroom-teleport",
       "volume": 1.0,
-      "notes": "Stinger de teleporte: tom procedural existente.",
-      "sample": "horror.stinger"
+      "notes": "Teleporte do quarto: tom procedural curto (sound.teleport). Sem banco gravado: horror.stinger tocava um susto a cada passo de locomoção."
     },
     "keyboard_break": {
       "layer": "diegetic",
@@ -3856,8 +3713,7 @@
       "layer": "nondiegetic",
       "source": "synth:bedroom-match",
       "volume": 1.0,
-      "notes": "Deu match: acorde ascendente procedural existente.",
-      "sample": "horror.stinger"
+      "notes": "Deu match: acorde ascendente procedural (sound.play). Sem banco gravado: horror.stinger tocava um susto no momento romântico."
     },
     "mint": {
       "layer": "metadiegetic",
@@ -6614,6 +6470,97 @@
         "peakDb": -1.899069,
         "loop": true
       },
+      "ambience/bistro-fan-01.ogg": {
+        "file": "ambience/bistro-fan-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Fan",
+        "author": "Gravity Sound",
+        "license": "CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Fan_(Gravity_Sound).wav",
+        "durationS": 20.0,
+        "lufs": -41.2,
+        "rmsDb": -39.723837,
+        "peakDb": -26.568653,
+        "loop": true
+      },
+      "ambience/bistro-kitchen-01.ogg": {
+        "file": "ambience/bistro-kitchen-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Ambient Kitchen Sounds",
+        "author": "Wilfredo Rodríguez (Wilfredor)",
+        "license": "CC0 1.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Ambient_Kitchen_Sounds.wav",
+        "durationS": 20.0,
+        "lufs": -30.0,
+        "rmsDb": -29.202989,
+        "peakDb": -13.522639,
+        "loop": true
+      },
+      "ambience/bistro-kitchen-door-01.ogg": {
+        "file": "ambience/bistro-kitchen-door-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Squeaky door",
+        "author": "leonmire",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:Squeaky_door.ogg",
+        "durationS": 20.0,
+        "lufs": -26.8,
+        "rmsDb": -32.625983,
+        "peakDb": -7.699912,
+        "loop": true
+      },
+      "ambience/bistro-register-01.ogg": {
+        "file": "ambience/bistro-register-01.ogg",
+        "source": "Wikimedia Commons / SoundBible",
+        "title": "Cash register",
+        "author": "Sami Laaksonen (Work With Sounds); SoundBible",
+        "license": "CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:WWS_Cashregister.ogg",
+        "durationS": 24.0,
+        "lufs": -28.2,
+        "rmsDb": -37.893425,
+        "peakDb": -8.340698,
+        "loop": true
+      },
+      "ambience/bistro-clock-01.ogg": {
+        "file": "ambience/bistro-clock-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "LA2 kitchen clock",
+        "author": "LA2",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:LA2_kitchen_clock.ogg",
+        "durationS": 20.0,
+        "lufs": -36.3,
+        "rmsDb": -40.853414,
+        "peakDb": -13.598499,
+        "loop": true
+      },
+      "ambience/diner-murmur-01.ogg": {
+        "file": "ambience/diner-murmur-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "Kyoto women conversation in 1964",
+        "author": "National Institute for Japanese Language (Yukio Uemura, Munemasa Tokugawa)",
+        "license": "CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Kyoto_women_conversation_in_1964.ogg",
+        "durationS": 1.5,
+        "lufs": -28.9,
+        "rmsDb": -27.577796,
+        "peakDb": -10.955397,
+        "loop": false
+      },
+      "ambience/waiter-murmur-01.ogg": {
+        "file": "ambience/waiter-murmur-01.ogg",
+        "source": "Wikimedia Commons",
+        "title": "American English Dialect Recordings - Smith Island - 18 year old male - selection",
+        "author": "Library of Congress, Archive of Folk Culture",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:American_English_Dialect_Recordings_-_Smith_Island_-_18_year_old_male_-_selection.ogg",
+        "durationS": 1.5,
+        "lufs": -26.1,
+        "rmsDb": -25.986865,
+        "peakDb": -11.774891,
+        "loop": false
+      },
       "ambience/sushi-room-tone-01.ogg": {
         "file": "ambience/sushi-room-tone-01.ogg",
         "source": "Wikimedia Commons",
@@ -8185,6 +8132,19 @@
         "stone": 0.03,
         "grass": 0.45,
         "door": 0.12
+      },
+      "venue": {
+        "wallGainDb": -12,
+        "wallLowpassHz": 800,
+        "glassGainDb": -7,
+        "glassLowpassHz": 2600,
+        "minGainDb": -26,
+        "layerGapM": 0.45,
+        "endClearanceM": 0.3,
+        "intervalS": 0.25,
+        "moveM": 0.15,
+        "ignoreMeshes": "Lantern|Foliage|sky|Glow|Tablecloth|Cruet|Curtain|Neon|Lampada|rotulo|Amber",
+        "notes": "Emissores posicionados dos salões (cozinha, rua, relógio...): raio da cabeça até o emissor contra a arquitetura do salão. Cada parede/vidro cruzado é uma camada. Mais brando que a parede do quarto (-20 dB/500 Hz) porque salões vazam por portas vaivém, passa-pratos e fachadas abertas. src/date/venue-occlusion.js."
       },
       "notes": "Oclusão/transmissão no estilo Steam Audio: ganho e resposta de frequência separados, ataque 0,1 s e liberação 0,3 s."
     },

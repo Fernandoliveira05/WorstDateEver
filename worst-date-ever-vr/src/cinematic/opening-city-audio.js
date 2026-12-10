@@ -6,10 +6,10 @@
 //   one-shots wing flaps (synced to Fly_Flap / Brake_Flare / Hop_In beats),
 //             chirps, foot tap, feather rustle — positional at the bird;
 //             car passes — positional at the passing car, following it.
-// Everything is routed through categoryBus (audio-design.mjs), so the volume
+// Everything is routed through volumeBus (audio-design.mjs), so the volume
 // sliders on the phone's Ajustes screen apply. Narration is not voiced here.
 
-import { categoryBus } from '../audio-design.mjs';
+import { volumeBus } from '../audio-design.mjs';
 
 const FILES = Object.freeze({
   traffic: 'sfx/ambience/street-traffic-01.ogg',
@@ -68,7 +68,7 @@ export function createOpeningCityAudio({ getContext, base, config }) {
   function oneShot(key, { gain = 1, position = null, refDistance = .6, rate = 1, category = 'environment' } = {}) {
     const ctx = context();
     const buffer = buffers.get(key);
-    const bus = ctx && categoryBus(ctx, category, 'diegetic');
+    const bus = ctx && volumeBus(ctx, category, 'diegetic');
     if (!ctx || !buffer || !bus) return null;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -89,7 +89,7 @@ export function createOpeningCityAudio({ getContext, base, config }) {
     let voice = beds.get(key);
     if (!voice) {
       const buffer = buffers.get(key);
-      const bus = categoryBus(ctx, 'environment', 'diegetic');
+      const bus = volumeBus(ctx, 'environment', 'diegetic');
       if (!buffer || !bus || target <= 0) return;
       const source = ctx.createBufferSource();
       source.buffer = buffer;

@@ -1,7 +1,7 @@
 export const EVENT_PRESENTATION = Object.freeze({
   water_spill: { title: 'ÁGUA DERRAMADA', anchor: [-.34, 1.17, -.20], gesture: 'startle' },
   wrong_order: { title: 'PEDIDO ERRADO', anchor: [.23, 1.18, -.20], gesture: 'shrug' },
-  loud_guest: { title: 'CLIENTE BARULHENTO', anchor: [-2.9, 1.95, -1.3], gesture: 'look_away' },
+  loud_guest: { title: 'GARGALHADA NA MESA AO LADO', anchor: [-2.9, 1.95, -1.3], gesture: 'look_away' },
   bathroom_mishap: { title: 'PORTA EMPERRADA', anchor: [-5.08, 2.48, -6.12], gesture: 'look_away' },
   dropped_menu: { title: 'CARDÁPIO CAIU', anchor: [0, 1.13, .12], gesture: 'startle',
     arcDrop: .98, arcForward: .38 },

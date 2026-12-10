@@ -2,7 +2,7 @@
 // fully faded out by the time the phone first rings (end of PHONE_FOCUS).
 // Plays through the 'music' category bus so the Ajustes volume applies, and
 // streams from a media element so the 2 MB track never blocks the cinematic.
-import { categoryBus } from '../audio-design.mjs';
+import { volumeBus } from '../audio-design.mjs';
 import { OPENING_STATES, S } from './opening-states.mjs';
 
 const RING_INDEX = OPENING_STATES.indexOf(S.FIRST_PHONE_RING);
@@ -25,7 +25,7 @@ export function createOpeningMusic({ getContext, src, durations, volume = .5, fa
     gain = ctx.createGain();
     gain.gain.value = 0;
     ctx.createMediaElementSource(element).connect(gain);
-    gain.connect(categoryBus(ctx, 'music', 'nondiegetic') ?? ctx.destination);
+    gain.connect(volumeBus(ctx, 'music', 'nondiegetic') ?? ctx.destination);
     return true;
   }
 

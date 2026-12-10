@@ -2,6 +2,7 @@ import { createStandaloneHand } from './avatar-hands.js';
 import { fitCharacter } from './bedroom-scenery.js';
 import { mergeCharacterSkins } from './date/character-merge.mjs';
 import { shareSkeletons } from './date/skeleton-share.mjs';
+import { findClip } from './date/npc-animation.js';
 
 export function createAvatar(THREE, root, load, loadHand) {
   const avatar = new THREE.Group();
@@ -61,8 +62,10 @@ export function createAvatar(THREE, root, load, loadHand) {
         const mergedAvatar = mergeCharacterSkins(THREE, model, { name: `${key} merged` }).mesh;
         mergedAvatar?.layers.set(26);
         const mixer = new THREE.AnimationMixer(model);
-        const walk = animations.find(clip => /\|Walk$/.test(clip.name));
-        const idle = animations.find(clip => /\|Idle$/.test(clip.name));
+        // The GLB clip names carry no `Armature|` prefix; the old /\|Walk$/
+        // never matched, so the mirror body had no Idle or Walk at all.
+        const walk = findClip(animations, 'walk');
+        const idle = findClip(animations, 'idle');
         const clips = { walk: walk && mixer.clipAction(walk), idle: idle && mixer.clipAction(idle) };
         const named = (name, side) => bones[`${name}.${side}`] || bones[`${name}_${side}`] ||
           Object.values(bones).find(o => o.name.toLowerCase().replace(/[^a-z]/g, '') === (name + side).toLowerCase());

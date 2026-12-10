@@ -1,3 +1,18 @@
+/**
+ * Clip names every human character GLB carries (tools/character-spec.json
+ * requiredClips, enforced by tests/character-spec.test.mjs), keyed by the role
+ * the NPC and avatar code use. Exporters may prefix a name with
+ * `Armature|`; findClip matches the last segment.
+ */
+export const NPC_CLIPS = Object.freeze({
+  idle: 'Idle', walk: 'Walk', sit: 'Sit', talk: 'Talk', wave: 'Wave', eat: 'Eat', drink: 'Drink', react: 'React'
+});
+
+export function findClip(animations, key) {
+  const name = NPC_CLIPS[key] ?? key;
+  return animations.find(clip => clip.name.split('|').at(-1) === name) ?? null;
+}
+
 export function createNpcAnimation(THREE, actor, bones) {
   const overlays = [bones.Head, bones.Jaw, bones.Abdomen, bones.Torso, bones.Spine, bones.Chest,
     bones.WristL, bones.WristR,

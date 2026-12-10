@@ -18,6 +18,12 @@ What it does:
   * exports a GLB (Y-up, skins + all actions, no lights/cameras) to
     public/assets/bedroom/Characters/<Name>.glb
   * verifies the exported GLB by parsing its JSON chunk
+
+Then run `node tools/normalize-characters.mjs <Name>`: it scales the export to
+real-world size from the Neck joint, removes the Walk root motion (the actor is
+moved by the navigation), maps the venue rig's Sit/Talk/Wave/Eat/Drink/React
+onto this rig, adds the hand/head end bones and grounds the standing clips
+(tools/character-spec.json).
 """
 
 import bpy

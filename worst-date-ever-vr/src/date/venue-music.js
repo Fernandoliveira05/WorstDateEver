@@ -1,3 +1,4 @@
+import { outputContext } from '../game-audio.js';
 // Tiny procedural soundtrack engine. No external audio files: each venue gets
 // a deterministic, low-volume loop plus a room-tone layer. The scheduler is
 // driven by the venue tick so it stops cleanly when the date ends.
@@ -5,7 +6,7 @@
 // The output is routed through the catalog's layer bus (diegetic for radios and
 // jukeboxes, nondiegetic for score) so music obeys the same ducking rules as
 // every other cue.
-import { createSpatialEmitter, layerBus, loadAudioBuffer, registerSpatialContext } from '../audio-design.mjs';
+import { categoryBus, createSpatialEmitter, disposeSpatialContext, layerBus, loadAudioBuffer, registerSpatialContext } from '../audio-design.mjs';
 
 export const VENUE_SONGS = {
   picnic: {
@@ -79,10 +80,12 @@ export function relationshipToFeeling(relationship = {}) {
 
 export function createVenueMusic(venueId, {
   reduced = false, layer = 'nondiegetic', position = null, anchor = null, spatial = null,
-  files = [], label = null
+  files = [], label = null, contextFactory = null
 } = {}) {
   const song = songFor(venueId);
   let context, master, compressor, delay, feedback, ambientGain, noise, fileGain;
+  let damp, fileGeneration = 0;
+  const scheduled = new Set();
   let feelFilter, feelLevel = 1;
   let horrorCutoff = 18000;
   let mood = relationshipToFeeling();
@@ -103,8 +106,8 @@ export function createVenueMusic(venueId, {
   function build() {
     if (context) return true;
     const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-    if (!Audio) return false;
-    context = new Audio();
+    context = contextFactory ? contextFactory() : Audio ? new Audio() : null;
+    if (!context) return false;
     registerSpatialContext(context);
     compressor = context.createDynamicsCompressor();
     compressor.threshold.value = -18;
@@ -119,7 +122,7 @@ export function createVenueMusic(venueId, {
     delay.delayTime.value = song.color === 'park' ? .19 : .23;
     feedback = context.createGain();
     feedback.gain.value = .16;
-    const damp = context.createBiquadFilter();
+    damp = context.createBiquadFilter();
     damp.type = 'lowpass'; damp.frequency.value = 2200;
     delay.connect(damp).connect(feedback).connect(delay);
     master.connect(compressor);
@@ -127,11 +130,10 @@ export function createVenueMusic(venueId, {
     // without a source stays head-locked on the nondiegetic bus.
     if (emitterMode === 'emitter') {
       emitter = createSpatialEmitter(context, {
-        position: emitterPosition, mode: 'emitter',
-        cue: { refDistance: 1.4, rolloff: .75, maxDistance: 28 }
+        position: emitterPosition, mode: 'emitter', category: 'radio'
       });
     }
-    const bus = layerBus(context, layer) ?? context.destination;
+    const bus = categoryBus(context, 'music', layer) ?? layerBus(context, layer) ?? context.destination;
     // The horror director can darken/duck the whole song without cutting it;
     // the filter is transparent (18 kHz, unity) until setFeeling() is called.
     feelFilter = context.createBiquadFilter();
@@ -177,6 +179,19 @@ export function createVenueMusic(venueId, {
     return true;
   }
 
+  function trackScheduled(source, ...nodes) {
+    const cleanup = () => {
+      scheduled.delete(stop);
+      for (const node of [source, ...nodes]) node.disconnect();
+    };
+    const stop = () => {
+      try { source.stop(); } catch { /* already ended */ }
+      cleanup();
+    };
+    scheduled.add(stop);
+    source.onended = cleanup;
+  }
+
   function tone(time, frequency, duration, wave = song.wave, level = .045, cutoff = 1800, pan = 0) {
     const osc = context.createOscillator();
     const gain = context.createGain();
@@ -194,7 +209,7 @@ export function createVenueMusic(venueId, {
     if (song.color !== 'neon') filter.connect(delay);
     osc.start(time);
     osc.stop(time + duration + .03);
-    osc.onended = () => { osc.disconnect(); gain.disconnect(); filter.disconnect(); panner.disconnect(); };
+    trackScheduled(osc, gain, filter, panner);
   }
 
   function hit(time, kind) {
@@ -213,7 +228,7 @@ export function createVenueMusic(venueId, {
     src.connect(filter).connect(gain).connect(panner).connect(master);
     src.start(time);
     src.stop(time + .24);
-    src.onended = () => { src.disconnect(); filter.disconnect(); gain.disconnect(); panner.disconnect(); };
+    trackScheduled(src, filter, gain, panner);
   }
 
   function ambient(time = context.currentTime) {
@@ -250,7 +265,7 @@ export function createVenueMusic(venueId, {
     osc.connect(gain).connect(filter).connect(panner).connect(output);
     osc.start(time);
     osc.stop(time + duration + .03);
-    osc.onended = () => { osc.disconnect(); gain.disconnect(); filter.disconnect(); panner.disconnect(); };
+    trackScheduled(osc, gain, filter, panner);
   }
 
   /** Sparse dissonant rub that rises with awkwardness. */
@@ -275,7 +290,7 @@ export function createVenueMusic(venueId, {
     src.connect(filter).connect(gain).connect(emotionGains.tension);
     src.start(time);
     src.stop(time + .11);
-    src.onended = () => { src.disconnect(); filter.disconnect(); gain.disconnect(); };
+    trackScheduled(src, filter, gain);
   }
 
   /** Retunes the soft warmth pad to the current chord (octave down). */
@@ -355,8 +370,9 @@ export function createVenueMusic(venueId, {
     const source = tracks[fileIndex % tracks.length];
     fileState = 'loading';
     applyLevel();
+    const generation = ++fileGeneration;
     loadAudioBuffer(context, source).then(buffer => {
-      if (!running) return;
+      if (!running || generation !== fileGeneration) return;
       const node = context.createBufferSource();
       node.buffer = buffer;
       node.loop = tracks.length === 1;
@@ -366,12 +382,14 @@ export function createVenueMusic(venueId, {
       fileState = 'playing';
       applyLevel(true);
       node.onended = () => {
+        node.disconnect();
         if (!running || fileNode !== node) return;
         fileNode = null;
         fileIndex = (fileIndex + 1) % tracks.length;
         startFile();
       };
     }).catch(error => {
+      if (!running || generation !== fileGeneration) return;
       fileState = 'failed';
       applyLevel(true);
       if (isDev()) console.debug?.('[venue-music] faixa indisponível, usando síntese', source,
@@ -381,6 +399,7 @@ export function createVenueMusic(venueId, {
   }
 
   function stopFile() {
+    fileGeneration++;
     if (!fileNode) return;
     try { fileNode.stop(); } catch { /* already stopped */ }
     try { fileNode.disconnect(); } catch { /* noop */ }
@@ -398,7 +417,7 @@ export function createVenueMusic(venueId, {
       step = (step + 1) % 32;
     }
     ambientTimer -= .18;
-    if (ambientTimer <= 0 && ambientNodes.length < 2) {
+    if (ambientTimer <= 0 && !ambientNodes.length) {
       ambientTimer = 5.5;
       ambient(context.currentTime + .05);
     }
@@ -440,6 +459,7 @@ export function createVenueMusic(venueId, {
       if (!running) return;
       running = false;
       stopFile();
+      for (const stop of scheduled) stop();
       fileState = tracks.length ? 'idle' : 'off';
       if (context) master.gain.setTargetAtTime(.0001, context.currentTime, .25);
       for (const node of ambientNodes) {
@@ -513,9 +533,20 @@ export function createVenueMusic(venueId, {
       this.stop();
       emitter?.disconnect();
       emitter = null;
-      try { feelFilter?.disconnect(); } catch { /* noop */ }
-      try { fileGain?.disconnect(); } catch { /* noop */ }
-      if (context) void context.close().catch(() => {});
+      for (const osc of [droneOsc, ...warmthOscs]) {
+        if (!osc) continue;
+        try { osc.stop(); } catch { /* already stopped */ }
+        osc.disconnect();
+      }
+      for (const node of [master, compressor, delay, feedback, damp, ambientGain, feelFilter,
+        fileGain, ...Object.values(emotionGains ?? {})]) node?.disconnect();
+      if (context && !contextFactory) {
+        disposeSpatialContext(context);
+        void context.close().catch(() => {});
+      }
+      droneOsc = null;
+      warmthOscs = [];
+      emotionGains = null;
       context = undefined;
     }
   };

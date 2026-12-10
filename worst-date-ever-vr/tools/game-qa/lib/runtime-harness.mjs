@@ -23,6 +23,8 @@ import WebSocket from 'ws';
 
 const ROOT = new URL('../../../', import.meta.url).pathname;
 const PLAYER = (process.env.WDE_QA_CHROMIUM || 'chromium').trim();
+// WDE_QA_DIST picks another build folder (e.g. `npm run build -- --outDir dist-carry`).
+const DIST = (process.env.WDE_QA_DIST || 'dist').trim();
 const DEBUG = process.env.WDE_QA_DEBUG === '1';
 const debug = (...args) => { if (DEBUG) console.error('[qa]', ...args); };
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -50,7 +52,7 @@ async function waitFor(check, { timeout = 30000, interval = 100, label = 'condit
 }
 
 function spawnPreview(port) {
-  const child = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
+  const child = spawn('npx', ['vite', 'preview', '--outDir', DIST, '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
     cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: process.env
   });
   const log = [];
@@ -134,8 +136,8 @@ async function connectTarget(webSocketDebuggerUrl) {
 }
 
 export function ensureDist() {
-  return access(join(ROOT, 'dist/index.html')).catch(() => {
-    throw new Error('dist/index.html is missing. Run `npm run build` first.');
+  return access(join(ROOT, DIST, 'index.html')).catch(() => {
+    throw new Error(`${DIST}/index.html is missing. Run \`npm run build\` first.`);
   });
 }
 

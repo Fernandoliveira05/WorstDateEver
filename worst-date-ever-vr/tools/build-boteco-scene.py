@@ -2,7 +2,7 @@
 
 blender --factory-startup -b assets/source/scenarios/bar-de-rua.blend -t 6 \
   --python tools/build-boteco-scene.py
-node tools/optimize-cantina.mjs public/assets/boteco/{room,props}.glb
+node scripts/optimize-assets.mjs venues
 """
 
 import json
@@ -114,7 +114,7 @@ def palette(material, image):
     return result
 
 
-def convert(source, origin=None, ratio=1, omit=()):
+def convert(source, origin=None, omit=()):
     depsgraph = bpy.context.evaluated_depsgraph_get()
     mesh = bpy.data.meshes.new_from_object(source.evaluated_get(depsgraph))
     matrix = FRAME @ source.matrix_world
@@ -157,11 +157,6 @@ def convert(source, origin=None, ratio=1, omit=()):
         face.material_index = index
     mesh.color_attributes.active_color = attr
     mesh.color_attributes.render_color_index = list(mesh.color_attributes).index(attr)
-    if ratio < 1:
-        bpy.context.view_layer.objects.active = obj
-        decimate = obj.modifiers.new('Street triangle budget', 'DECIMATE')
-        decimate.ratio = ratio
-        bpy.ops.object.modifier_apply(modifier=decimate.name)
     return obj
 
 
@@ -238,15 +233,9 @@ def main():
     for obj in original:
         if obj.name in used:
             continue
-        faces = len(obj.data.polygons)
-        # Triangles are cheap next to draw calls on Quest: keep the deck, the
-        # bar and the furniture as authored and only thin the dense neon
-        # lettering and the far neighbourhood/cars.
-        far = any(c.name in {'04_Vizinhanca', '06_Carros'} for c in obj.users_collection)
-        ratio = .6 if faces > 10000 else .8 if far and faces > 900 else 1
-        if obj.name == 'Cordao_de_Lampadas':
-            ratio = 1  # preserve every individual filament bulb
-        scenery.append(convert(obj, ratio=ratio))
+        # Lossless asset policy (docs/perf-lossless-2026-12-07.md): no decimation,
+        # no texture downscaling. Geometry ships exactly as authored.
+        scenery.append(convert(obj))
     select(scenery)
     bpy.ops.object.join()
     room = bpy.context.object
@@ -263,7 +252,7 @@ def main():
     export('props', live)
     (ROOT / 'content/shared/boteco-layout.json').write_text(json.dumps(dict(
         tableHeight=.75, tables=[xyz(table.matrix_world.translation) for table in tables],
-        seats=seats, props=props, colliders=colliders, menu=[-.22, .762, -.155],
+        seats=seats, props=props, colliders=colliders, menu=[-.16, .761, -.035], menuYaw=math.pi / 2,
         entrance=[-1.40, 0, 1.6], restroom=[-2.64, 0, -4.08],
         staff=[-3.26, 0, -7.75],
         lights=[dict(position=[-.45, 2.85, -.64], color=0xffb475, intensity=6, distance=5),

@@ -133,3 +133,53 @@ test('a hollow bucket retains a centered or bottom-origin authored box', async (
     assert.ok(body.aabb.upperBound.distanceTo(before.upperBound) < 1e-8, body.aabb.upperBound.toString());
   }
 });
+
+test('loose sushi dishes spawn flush with the tabletop and clear of the authored tableware', async () => {
+  const { tabletopPlacement } = await import('../src/date/scene-profile-runtime.js');
+  const { default: layout } = await import('../content/shared/sushi-layout.json', { with: { type: 'json' } });
+  const table = layout.colliders.find(collider => collider.profile === 'venue-table' && collider.position[0] === 0);
+  const props = [...layout.props];
+  const size = [.19, .12, .19];
+  const position = tabletopPlacement([-.34, 0, -.49], size, table, props);
+  assert.ok(position);
+  assert.ok(Math.abs(position[1] - size[1] / 2 - layout.tableHeight) < 1e-9);
+  assert.ok(Math.abs(position[0] - table.position[0]) + size[0] / 2 <= table.size[0] / 2 + 1e-9);
+  assert.ok(Math.abs(position[2] - table.position[2]) + size[2] / 2 <= table.size[2] / 2 + 1e-9);
+  for (const prop of props) {
+    const [x, y, z] = prop.position;
+    const [w, h, d] = prop.size;
+    const overlaps = Math.abs(position[0] - x) < (size[0] + w) / 2 &&
+      Math.abs(position[1] - y) < (size[1] + h) / 2 &&
+      Math.abs(position[2] - z) < (size[2] + d) / 2;
+    assert.ok(!overlaps, prop.id);
+  }
+  props.push({ position, size });
+  assert.ok(tabletopPlacement([-.32, 0, -.30], [.08, .069, .038], table, props), 'room for the onigiri');
+});
+
+test('Cantina counter and cruet tray support heights follow the exported geometry', async () => {
+  const { fitCantinaSupports } = await import('../src/date/scene-profile-runtime.js');
+  const { loadGlb } = await import('../tools/liquid-audit/_glb.mjs');
+  const { default: layout } = await import('../content/shared/cantina-layout.json', { with: { type: 'json' } });
+  const { scene: room } = await loadGlb(new URL('../public/assets/cantina/cantina-room.glb', import.meta.url).pathname);
+  room.position.z = layout.transform.z;
+  room.updateMatrixWorld(true);
+  const supports = fitCantinaSupports(THREE, { room, layout });
+  const world = createPhysicsWorld();
+  const cases = [
+    ['bar', ['cantina-bar-glass', 'cantina-tiramisu']],
+    ['cruet-tray', ['cantina-olive-oil', 'cantina-vinegar']]
+  ];
+  for (const [type, ids] of cases) {
+    const { size, position } = supports.find(collider => collider.type === type);
+    const platform = addStaticBox(world, size, position);
+    for (const id of ids) {
+      const prop = layout.props.find(entry => entry.id === id);
+      const [x, y, z] = prop.position;
+      const ray = new THREE.Raycaster(new THREE.Vector3(x, y + .03, z), new THREE.Vector3(0, -1, 0), 0, .06);
+      const meshTop = ray.intersectObject(room, true)[0].point.y;
+      const top = platform.position.y + size[1] / 2;
+      assert.ok(Math.abs(top - meshTop) < .0003, id);
+    }
+  }
+});
