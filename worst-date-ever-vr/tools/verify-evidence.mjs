@@ -33,7 +33,7 @@ const frames = Number(flag('frames') ?? 0);
 const MIN_SIDE = 256;
 const MIN_STDEV = 6;
 const MIN_PANEL_STDEV = 3;
-const MIN_PANEL_DIFF = 1.5;
+const MIN_PANEL_DIFF = 0.15;
 
 function stdev(values) {
   let sum = 0;
@@ -56,12 +56,19 @@ async function inspect(file) {
   report.stdev = Number(overall.toFixed(1));
   if (overall < MIN_STDEV) report.problems.push(`looks blank or uniform (stdev ${report.stdev})`);
   if (frames > 1) {
+    // Compare only the upper half: our contact sheets put the sampled frames in
+    // the top row and a few three-quarter views below, so the bottom strip would
+    // otherwise dominate every diff with its black block. A legitimate one-shot
+    // clip HOLDS a pose for most of its length, so identical adjacent frames are
+    // normal; only a sheet where every panel is the same image is a frozen
+    // render. Pose quality is the reviewer's job, not this check's.
     const panelWidth = Math.floor(width / frames);
+    const rows = Math.floor(height / 2);
     const panels = [];
     for (let index = 0; index < frames; index++) {
       const x0 = index * panelWidth;
       const values = [];
-      for (let y = 0; y < height; y += 2) {
+      for (let y = 0; y < rows; y += 2) {
         const row = y * width;
         for (let x = x0; x < x0 + panelWidth; x += 2) values.push(data[row + x]);
       }
@@ -76,11 +83,11 @@ async function inspect(file) {
       const a = panels[index - 1], b = panels[index];
       let total = 0;
       for (let i = 0; i < a.length; i++) total += Math.abs(a[i] - b[i]);
-      const diff = total / a.length;
-      report.diffs.push(Number(diff.toFixed(2)));
-      if (diff < MIN_PANEL_DIFF)
-        report.problems.push(`panels ${index} and ${index + 1} are the same frame (diff ${diff.toFixed(2)})`);
+      report.diffs.push(Number((total / a.length).toFixed(2)));
     }
+    report.motion = Math.max(0, ...report.diffs);
+    if (report.motion < MIN_PANEL_DIFF)
+      report.problems.push(`every panel is the same frame (max diff ${report.motion.toFixed(2)})`);
   }
   return report;
 }

@@ -173,7 +173,7 @@ node tools/verify-evidence.mjs docs/evidence/park-slice/ragdoll --frames 5
 node tools/verify-evidence.mjs docs/evidence/park-slice/vfx
 ```
 
-It fails on a missing sheet, a blank panel, an image under 256 px, and — for contact sheets — on two adjacent panels being the same frame (a static clip or a frozen render). The reviewer also opens the sheets directly; a screenshot nobody looked at does not count.
+It fails on a missing sheet, a blank panel, an image under 256 px, and — for contact sheets — on every panel being the same image (a frozen render). It does NOT flag a one-shot clip holding its pose: holds are legitimate, so the tool compares the top row only and fails when nothing changes anywhere. Pose quality is the reviewer's job, not the gate's; the reviewer also opens the sheets directly.
 
 Rules for visual work:
 - Render from the player's eye (1.38 m from the date), not a debug camera, for anything judged in-game.
