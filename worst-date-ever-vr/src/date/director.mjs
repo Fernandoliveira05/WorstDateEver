@@ -7,6 +7,7 @@ import { qteConfig, qteWorldDelta, qteWorldSpeed } from './qte.mjs';
 import { FRIEND_VISIT } from './event-visitor.mjs';
 import { actionById, amplifyPhysicalDelta, physicalLine, physicalSocialResult, physicalSummary } from './physical-interactions.mjs';
 import { isPersonaGesture } from './date-actions.mjs';
+import { compactImpact, describeImpact } from './impact-event.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, applyObjectiveState, completeObjectives, createObjectiveState, dateStage,
   objectiveProgress, planObjectivesFromSpeech, restoreObjectives } from './objectives.mjs';
@@ -105,6 +106,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   let objectives = createObjectiveState(seed);
   const actions = [];
   const orders = [];
+  const impacts = [];
   const appliedRemoteTurns = new Map();
   if (checkpoint) {
     const saved = checkpoint.session;
@@ -375,7 +377,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     return true;
   }
 
-  function react(id, speed = 0, direction = 0) {
+  function react(id, speed = 0, direction = 0, impact = null) {
     if (session.phase !== 'dialogue' || time >= DATE_DURATION_SECONDS ||
         reaction && time - reaction.at < .65) return false;
     const item = reactions.find(entry => entry.id === id);
@@ -383,12 +385,20 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     const delta = Object.fromEntries(dimensions.map((key, index) => [key, item.delta[index]]));
     applyDelta(delta);
     if (actions.length < 64) actions.push({ eventId: '', choiceId: id });
-    reaction = { id, speed, direction, at: time };
+    // The impact carries the actor-local side, region and the striking object
+    // so the caption and the server log can name what actually happened.
+    reaction = { id, speed, direction, at: time,
+      ...(impact ? { region: impact.region, object: impact.objectKind, source: impact.source,
+        severity: impact.severity } : {}) };
     revision++;
     speechRef = null;
     caption = item.line;
     gesture = item.gesture;
-    summary = item.context;
+    summary = impact ? describeImpact(impact) : item.context;
+    if (impact) {
+      impacts.push(compactImpact(impact));
+      if (impacts.length > 24) impacts.shift();
+    }
     conversationReadyAt = time + RESPONSE_HOLD;
     nextInitiativeAt = conversationReadyAt + 18 + eventRand() * 14;
     if (session.relationship.safety <= 40) {
@@ -541,6 +551,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       objectiveProgress: objectiveProgress(objectives),
       objectives: objectives.map(item => ({ ...item })), relationshipDelta,
       summary, memorable, choices, actions: actions.slice(),
+      impacts: impacts.slice(),
       fallbackChoices,
       canSpeak: session.phase === 'dialogue' && time < DATE_DURATION_SECONDS &&
         beat?.phase !== 'qte' && time >= conversationReadyAt,

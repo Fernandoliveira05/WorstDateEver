@@ -170,7 +170,8 @@ function installReleaseSweep(world) {
       const extent = bodyMass(body).minExtent;
       if (!body.collisionResponse || !extent ||
           body.position.distanceSquared(body.previousPosition) <= (extent * .5) ** 2 ||
-          body.shapes.some(shape => !(shape instanceof CANNON.Box || shape instanceof CANNON.Sphere))) continue;
+          body.shapes.some(shape => !(shape instanceof CANNON.Box || shape instanceof CANNON.Sphere ||
+            shape instanceof CANNON.Cylinder))) continue;
       excluded.clear();
       excluded.add(body);
       target.copy(body.position);

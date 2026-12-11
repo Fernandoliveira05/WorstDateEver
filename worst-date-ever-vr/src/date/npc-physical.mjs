@@ -9,6 +9,7 @@
 import * as CANNON from 'cannon-es';
 import { createRagdollRig, RAGDOLL_LIMITS } from './npc-ragdoll.mjs';
 import { createRagdollDebugger } from './npc-ragdoll-debug.mjs';
+import { buildImpactEvent } from './impact-event.mjs';
 
 const PROFILES = {
   caio: { sensitivity: .92, patience: 2, tolerance: .30, name: 'Caio' },
@@ -196,24 +197,43 @@ export function createNpcPhysicalSystem(THREE, {
     return rig;
   }
 
-  function handleRigImpact(character, { entry, impulse, point, source, sourceMass, other, severity }) {
+  function handleRigImpact(character, { rig, entry, impulse, point, source, sourceMass, other, severity, direction, speed }) {
     const effective = severity ?? impulse;
     const kind = kindForImpulse(effective);
     const dateRig = character === date;
-    const side = point && character.actor
-      ? Math.sign(temp.copy(point).sub(character.actor.position).x) || 1
-      : 1;
     const handId = other?.userData?.hand;
+    const prop = other?.userData?.prop;
+    const actorQuaternion = character.actor.getWorldQuaternion(new THREE.Quaternion());
+    const impact = buildImpactEvent({
+      t: world.time,
+      prop,
+      objectId: handId ? String(handId) : (prop?.id != null ? String(prop.id) : null),
+      mass: sourceMass ?? prop?.body?.mass,
+      speed: Number.isFinite(speed) ? speed
+        : (direction ? Math.hypot(direction.x, direction.y, direction.z) : 0),
+      impulse,
+      worldDir: direction,
+      actorQuaternion: { x: actorQuaternion.x, y: actorQuaternion.y, z: actorQuaternion.z, w: actorQuaternion.w },
+      part: entry.key,
+      bone: entry.bone?.name ?? entry.key,
+      point,
+      rawSeverity: effective,
+      source,
+      actorState: rig?.state ?? 'active',
+      actor: dateRig ? 'date' : 'guest',
+      kind
+    });
     if (handId) onHaptic(String(handId).replace(/^controller-|^hand-/, ''),
       Math.min(1, impulse / 4.5));
     audio('impact', point, { intensity: Math.min(2.2, impulse), kind, source });
     events.push({ character, rig: character === date ? 'date' : 'guest', part: entry.key,
       point: point.clone(), impulse, severity: effective, kind, source, sourceMass,
-      hand: handId ?? null });
+      hand: handId ?? null, event: impact });
     if (events.length > 48) events.shift();
     if (dateRig) {
+      // The side is actor-local (impact.localDir), never the world X sign.
       onSocial(kind === 'punch' || kind === 'slap' ? 'impact_hard' : 'impact_light',
-        Math.min(9, 1 + effective * 1.5), side);
+        Math.min(9, 1 + effective * 1.5), impact.localDir, impact);
     }
     // Physical motion has already been resolved by the collision solver. No
     // manual impulse is added here: doing so would double-count momentum.
@@ -334,10 +354,17 @@ export function createNpcPhysicalSystem(THREE, {
 
   function activateSensors(dt) {
     const activeHands = [...hands.values()].filter(hand => hand.active);
-    const thrown = props.filter(prop => prop.body && !prop.owner && !prop.broken && !prop.cloth &&
-      prop.releasedAt != null && world.time <= prop.npcImpactUntil &&
-      prop.body.velocity.length() >= .9 && objectImpactKind(prop.body.velocity.length(), prop.body.mass));
-    if (!activeHands.length && !thrown.length && !debuggerView) return;
+    // Light props (a .008 kg strawberry, a biscuit, a napkin) must also wake
+    // the rig: the old speed×mass ≥ .35 gate meant they never did. A thrown
+    // prop only counts inside its post-release window; a held prop swung into
+    // the body counts too (source "held").
+    const sweptProps = props.filter(prop => {
+      if (!prop.body || prop.broken || prop.cloth) return false;
+      if (prop.owner) return prop.body.velocity.length() >= 1.0;
+      return prop.releasedAt != null && world.time <= prop.npcImpactUntil &&
+        prop.body.velocity.length() >= .9;
+    });
+    if (!activeHands.length && !sweptProps.length && !debuggerView) return;
     for (const [character, sensor] of sensors) {
       if (rigs.has(character) || !character.actor.visible) continue;
       if (distanceToViewer(character) > 7.0) continue;
@@ -365,7 +392,7 @@ export function createNpcPhysicalSystem(THREE, {
       if (!activate) {
         const previous = sensorPrevious;
         const current = sensorCurrent;
-        for (const { body } of thrown) {
+        for (const { body } of sweptProps) {
           previous.copy(body.position);
           current.copy(previous).addScaledVector(body.velocity, dt);
           for (const collider of sensor.colliders) {
@@ -393,13 +420,9 @@ export function createNpcPhysicalSystem(THREE, {
   }
 
   function detach(character, rig) {
-    for (const { constraint } of rig.constraints) world.removeConstraint(constraint);
-    if (rig.seatAnchor) {
-      if (rig.seatAnchor.attached) world.removeConstraint(rig.seatAnchor.constraint);
-      world.removeBody(rig.seatAnchor.anchor);
-    }
-    for (const entry of rig.entries) world.removeBody(entry.body);
-    rig.detached = true;
+    // The rig removes its own bodies, constraints (including the hard joint
+    // limits) and its per-substep force hook.
+    rig.dispose();
     rigs.delete(character);
     debuggerView?.removeRig?.(rig);
     character.referenceFrozen = false;
@@ -466,9 +489,15 @@ export function createNpcPhysicalSystem(THREE, {
       }
       samplePose(rig.pose);
       rig.commit(dt);
-      if (rig.diagnostic || !['active', 'seated'].includes(rig.state) ||
-          world.time - Math.max(rig.startedAt, rig.lastImpact?.at ?? 0,
-            rig.lastContactAt ?? 0) < .35) continue;
+      // A settled active/seated body hands back to animation after a quiet
+      // window. A downed body does the same once its hold expires: the rig
+      // raises `releaseRequested` when the knockdown deadline has passed and
+      // the body cannot get up, and the blend-out hands the pose back to
+      // animation (the get-up clip itself is the reaction machine's job).
+      const settled = ['active', 'seated'].includes(rig.state) &&
+        world.time - Math.max(rig.startedAt, rig.lastImpact?.at ?? 0,
+          rig.lastContactAt ?? 0) >= .35;
+      if (rig.diagnostic || (!settled && !rig.releaseRequested)) continue;
       for (const part of rig.pose) {
         part.fromPosition = part.node.position.clone();
         part.fromRotation = part.node.quaternion.clone();
@@ -571,14 +600,7 @@ export function createNpcPhysicalSystem(THREE, {
   }
 
   function dispose() {
-    for (const rig of rigs.values()) {
-      for (const { constraint } of rig.constraints) world.removeConstraint(constraint);
-      if (rig.seatAnchor) {
-        if (rig.seatAnchor.attached) world.removeConstraint(rig.seatAnchor.constraint);
-        world.removeBody(rig.seatAnchor.anchor);
-      }
-      for (const entry of rig.entries) world.removeBody(entry.body);
-    }
+    for (const rig of rigs.values()) rig.dispose();
     rigs.clear();
     for (const hand of hands.values()) world.removeBody(hand.body);
     hands.clear();
@@ -593,6 +615,7 @@ export function createNpcPhysicalSystem(THREE, {
     setMusclesEnabled, setState, rigFor, debugState, debugSensors, setDebug, dispose,
     get world() { return world; },
     get events() { return events; },
+    get impacts() { return events.map(entry => entry.event).filter(Boolean); },
     get rigs() { return rigs; },
     get hands() { return hands; },
     get debugger() { return debuggerView; },

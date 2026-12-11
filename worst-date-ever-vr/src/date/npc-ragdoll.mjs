@@ -1,4 +1,6 @@
 import * as CANNON from 'cannon-es';
+import { onSubstep } from '../physics-substep.mjs';
+import { MATERIALS } from '../interaction/profiles.mjs';
 
 /**
  * Articulated active ragdoll for the venue NPCs.
@@ -24,7 +26,41 @@ export const RAGDOLL_LIMITS = Object.freeze({
   settleTime: 0.75,
   recoverySeconds: 2.4,
   settleTimeout: 8,
-  recoveryTimeout: 8
+  recoveryTimeout: 8,
+  // A knockdown lasts at least this long. The deadline is set once when the
+  // rig enters `ragdoll`; further hits while down still move the body but
+  // never push the deadline back (settleTimeout stays the hard cap).
+  knockdownSeconds: 3,
+  // A body that cannot get up stays on the floor this long, then hands the
+  // pose back to animation through a blend instead of sleeping forever.
+  downedHoldSeconds: 4,
+  // Thrown/held props register a hit down to this impulse (N·s). A .008 kg
+  // strawberry at 3 m/s is .024 N·s: it barely moves the body but is reported.
+  propImpulseFloor: .004
+});
+
+/**
+ * Anatomical elbow/knee range, measured from a straight limb (radians).
+ * Enforced by a hard one-sided limit equation in every rig state.
+ */
+export const HINGE_RANGES = Object.freeze({
+  elbow: Object.freeze({ extension: .06, flexion: 2.55 }),
+  knee: Object.freeze({ extension: .04, flexion: 2.45 })
+});
+
+/**
+ * Asymmetric swing/twist ranges for the ball joints, in the parent trunk
+ * frame (U up along the trunk segment, F forward, O outward for that side).
+ * `centre` is [flexion, abduction] of the cone axis from the limb hanging
+ * straight down; half-angles are per tangent direction (forward/back,
+ * outward-or-up/inward-or-down), so the cone is not symmetric about the
+ * creation pose. Twist is [internal, external] about the limb, mirrored per side.
+ */
+export const SWING_RANGES = Object.freeze({
+  hip: Object.freeze({ centre: [.87, .17], tangent: 'out', forward: 1.31, back: 1.19,
+    outward: .66, inward: .56, twist: [-.6, .75] }),
+  shoulder: Object.freeze({ centre: [.61, .96], tangent: 'up', forward: 2.0, back: 1.48,
+    outward: 2.09, inward: 1.48, twist: [-1.1, 1.3] })
 });
 
 const JOINT_LIMITS = {
@@ -78,6 +114,203 @@ const HINGE_JOINTS = new Set(['elbow', 'knee']);
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const vec3 = (x, y, z) => new CANNON.Vec3(x, y, z);
 const zero = () => new CANNON.Vec3();
+
+/**
+ * Elbow/knee hinge axis in world space at rig creation.
+ *
+ * The old derivation used limb × forearm, which is ~0 for a straight limb and
+ * then fell back to the actor's X axis with an arbitrary sign, so a straight
+ * knee could "flex" forwards. The axis now comes from the rig's bend plane:
+ * when the bind pose is visibly bent (≥ ~10°) the measured plane is used,
+ * oriented to agree with anatomy; otherwise the anatomical plane (elbows flex
+ * toward the actor's front, knees toward its back); and only when the limb
+ * lies in that plane, the actor's lateral axis with the anatomical sign.
+ * A positive rotation about the returned axis is always flexion.
+ */
+export function hingeAxisWorld(joint, limbDir, childDir, actorQuaternion) {
+  const limb = limbDir.clone();
+  if (limb.length() < 1e-6) limb.set(0, -1, 0);
+  limb.normalize();
+  const forward = actorQuaternion.vmult(vec3(0, 0, 1));
+  const left = actorQuaternion.vmult(vec3(1, 0, 0));
+  const bend = joint === 'knee' ? forward.negate() : forward;
+  const anatomical = limb.cross(bend);
+  const anatomicalStrong = anatomical.length() > .3;
+  const measured = childDir.length() > 1e-6 ? limb.cross(childDir.unit()) : zero();
+  if (measured.length() > .17) {
+    measured.normalize();
+    if (anatomicalStrong && measured.dot(anatomical) < 0) measured.negate(measured);
+    return measured;
+  }
+  if (anatomicalStrong) return anatomical.unit();
+  return joint === 'knee' ? left.unit() : left.negate().unit();
+}
+
+/** Swing deviation of child limb direction `d` (parent frame) from a swing limit. */
+function swingMeasure(limit, d) {
+  const cos = clamp(limit.centre.dot(d), -1, 1);
+  const theta = Math.acos(cos);
+  const tx = d.x - limit.centre.x * cos, ty = d.y - limit.centre.y * cos, tz = d.z - limit.centre.z * cos;
+  const length = Math.hypot(tx, ty, tz);
+  if (length < 1e-7) return { theta, limit: Math.min(limit.uPos, limit.uNeg, limit.vPos, limit.vNeg),
+    tu: 0, tv: 0, tangent: null };
+  const tu = (tx * limit.u.x + ty * limit.u.y + tz * limit.u.z) / length;
+  const tv = (tx * limit.v.x + ty * limit.v.y + tz * limit.v.z) / length;
+  const au = tu >= 0 ? limit.uPos : limit.uNeg;
+  const av = tv >= 0 ? limit.vPos : limit.vNeg;
+  // Quadrant-wise ellipse: a different half-angle on each side of each axis.
+  const bound = 1 / Math.sqrt((tu / au) ** 2 + (tv / av) ** 2);
+  return { theta, limit: bound, tu, tv, tangent: [tx / length, ty / length, tz / length] };
+}
+
+/**
+ * One-sided angular limit row: C ≥ 0 is admissible. Built like a contact
+ * (SPOOK, force ≥ 0) so it only ever pushes the joint back into range, and it
+ * is speculative: the row is active a little before the limit so a fast limb
+ * is stopped at the bound instead of after passing it.
+ */
+class AngularLimitEquation extends CANNON.Equation {
+  constructor(bi, bj, maxForce) {
+    super(bi, bj, 0, maxForce);
+    this.C = 0;
+    this.enabled = false;
+  }
+
+  computeB(h) {
+    return -this.C * this.a - this.computeGW() * this.b - h * this.computeGiMf();
+  }
+}
+
+const LIMIT_MARGIN = .08;
+
+/**
+ * Hard anatomical limits between two ragdoll bodies, active in every rig
+ * state (the soft reference-tracking limit only runs while muscles are on).
+ * Limits are expressed relative to the creation pose, where both bodies share
+ * the actor frame, so the bind relative rotation is the identity.
+ *   hinge: { axis (parent local), lower, upper }  rotation about the hinge
+ *   swing: { centre, u, v (parent local), limb (child local), uPos..vNeg }
+ *   twist: { axis (child local), lower, upper }   swing-twist decomposition
+ */
+export class JointLimitConstraint extends CANNON.Constraint {
+  constructor(parentBody, childBody, limits, maxForce = 2e4) {
+    super(parentBody, childBody, { collideConnected: false, wakeUpBodies: false });
+    this.limits = limits.map(limit => ({ ...limit,
+      rows: limit.kind === 'swing' ? [new AngularLimitEquation(parentBody, childBody, maxForce)] :
+        [new AngularLimitEquation(parentBody, childBody, maxForce),
+          new AngularLimitEquation(parentBody, childBody, maxForce)] }));
+    this.equations.push(...this.limits.flatMap(limit => limit.rows));
+    this.relative = new CANNON.Quaternion();
+    this.axis = new CANNON.Vec3();
+    this.direction = new CANNON.Vec3();
+    this.dt = 0;
+  }
+
+  relativeRotation() {
+    const rel = this.bodyA.quaternion.conjugate(this.relative).mult(this.bodyB.quaternion, this.relative);
+    if (rel.w < 0) { rel.x = -rel.x; rel.y = -rel.y; rel.z = -rel.z; rel.w = -rel.w; }
+    return rel;
+  }
+
+  /** Current value of every limit, for tests, debug and tuning. */
+  measure() {
+    const rel = this.relativeRotation();
+    return this.limits.map(limit => {
+      if (limit.kind === 'swing') {
+        const d = rel.vmult(limit.limb, this.direction);
+        const { theta, limit: bound } = swingMeasure(limit, d);
+        return { name: limit.name, kind: 'swing', value: theta, lower: 0, upper: bound };
+      }
+      const value = 2 * Math.atan2(rel.x * limit.axis.x + rel.y * limit.axis.y + rel.z * limit.axis.z, rel.w);
+      return { name: limit.name, kind: limit.kind, value, lower: limit.lower, upper: limit.upper };
+    });
+  }
+
+  update() {
+    const dt = this.bodyA.world?.dt || 1 / 72;
+    if (dt !== this.dt) {
+      this.dt = dt;
+      for (const eq of this.equations) eq.setSpookParams(1e7, 4, dt);
+    }
+    const rel = this.relativeRotation();
+    const qa = this.bodyA.quaternion;
+    for (const limit of this.limits) {
+      if (limit.kind === 'swing') {
+        const row = limit.rows[0];
+        const d = rel.vmult(limit.limb, this.direction);
+        const { theta, limit: bound, tangent } = swingMeasure(limit, d);
+        row.C = bound - theta;
+        row.enabled = row.C < LIMIT_MARGIN && Boolean(tangent);
+        if (!row.enabled) continue;
+        // Rotating the child about centre × tangent increases the swing angle.
+        const c = limit.centre;
+        this.axis.set(c.y * tangent[2] - c.z * tangent[1], c.z * tangent[0] - c.x * tangent[2],
+          c.x * tangent[1] - c.y * tangent[0]);
+        if (this.axis.length() < 1e-7) { row.enabled = false; continue; }
+        this.axis.normalize();
+        qa.vmult(this.axis, this.axis);
+        setRow(row, this.axis);
+        continue;
+      }
+      const local = limit.axis;
+      const value = 2 * Math.atan2(rel.x * local.x + rel.y * local.y + rel.z * local.z, rel.w);
+      // Twist is measured about the child's axis; hinge about the parent's.
+      // At the bind pose they coincide, and the hinge keeps them aligned.
+      (limit.kind === 'twist' ? this.bodyB.quaternion : qa).vmult(local, this.axis);
+      const [upper, lower] = limit.rows;
+      upper.C = limit.upper - value;
+      upper.enabled = upper.C < LIMIT_MARGIN;
+      if (upper.enabled) setRow(upper, this.axis);
+      lower.C = value - limit.lower;
+      lower.enabled = lower.C < LIMIT_MARGIN;
+      if (lower.enabled) setRow(lower, this.axis.negate(this.direction));
+    }
+  }
+}
+
+// C decreases when the child spins about +axis relative to the parent.
+function setRow(row, axis) {
+  row.jacobianElementA.spatial.setZero();
+  row.jacobianElementB.spatial.setZero();
+  row.jacobianElementA.rotational.copy(axis);
+  axis.negate(row.jacobianElementB.rotational);
+}
+
+const ragdollPaired = new WeakMap();
+
+/**
+ * The ragdoll material used to be paired with `world.defaultMaterial` only,
+ * which no body carries, so every ragdoll contact fell back to the world's
+ * default contact. Pair it with every material actually present instead. The
+ * authored ragdoll friction (.23 against a .42 surface) is scaled by the
+ * catalog friction of the other material so cloth grips more than plastic.
+ * Bodies with no material at all still use the world default contact.
+ */
+export function pairRagdollMaterials(world, material) {
+  let paired = ragdollPaired.get(world);
+  if (!paired) ragdollPaired.set(world, paired = { set: new WeakSet([material]), step: -1 });
+  if (paired.step === world.stepnumber) return;
+  paired.step = world.stepnumber;
+  const consider = other => {
+    if (!other || paired.set.has(other)) return;
+    paired.set.add(other);
+    if (world.getContactMaterial(material, other)) return;
+    const catalog = MATERIALS[other.name];
+    const base = world.defaultContactMaterial;
+    const friction = catalog?.dynamicFriction ?? (other.friction >= 0 ? other.friction : base.friction);
+    const restitution = catalog?.restitution ?? (other.restitution >= 0 ? other.restitution : base.restitution);
+    world.addContactMaterial(new CANNON.ContactMaterial(material, other, {
+      friction: clamp(.55 * friction, .12, .4),
+      restitution: Math.min(.06, .02 + restitution * .1),
+      contactEquationStiffness: 1e8, contactEquationRelaxation: 3,
+      frictionEquationStiffness: 1e8, frictionEquationRelaxation: 3
+    }));
+  };
+  for (const body of world.bodies) {
+    consider(body.material);
+    for (const shape of body.shapes) consider(shape.material);
+  }
+}
 
 /**
  * Signed shortest rotation about `axis` that takes the reference frame to the
@@ -341,6 +574,56 @@ export function createRagdollRig(THREE, {
   state.pelvisBindLocalPos = pelvis.bone.position.clone();
   state.pelvisBindLocalQuat = pelvis.bone.quaternion.clone();
 
+  /**
+   * Trunk frame of a parent body at creation, expressed in that body's local
+   * frame: U along the trunk segment (bone -> child bone), F forward, L left.
+   * Built from bone positions, never from bone axes (GLB bones are rolled).
+   */
+  function trunkFrame(parent) {
+    const from = parent.boneBindWorldPos;
+    const to = parent.childBone ? parent.childBone.getWorldPosition(new THREE.Vector3()) : null;
+    const actorQuat = bindFrame;
+    let up = to ? vec3(to.x - from.x, to.y - from.y, to.z - from.z) : actorQuat.vmult(vec3(0, 1, 0));
+    if (up.length() < 1e-4) up = actorQuat.vmult(vec3(0, 1, 0));
+    up.normalize();
+    const leftActor = actorQuat.vmult(vec3(1, 0, 0));
+    const left = leftActor.vsub(up.scale(leftActor.dot(up)));
+    if (left.length() < 1e-4) left.copy(leftActor);
+    left.normalize();
+    const forward = left.cross(up).unit();
+    const toLocal = parent.body.quaternion.conjugate();
+    return { up: toLocal.vmult(up), forward: toLocal.vmult(forward), left: toLocal.vmult(left) };
+  }
+
+  function swingTwistLimits(spec, anatomy, parent, axisA, axisB) {
+    const frame = trunkFrame(parent);
+    const sign = spec.side === 'right' ? -1 : 1;
+    const out = frame.left.scale(sign);
+    const [flexion, abduction] = anatomy.centre;
+    const centre = frame.up.scale(-Math.cos(flexion) * Math.cos(abduction))
+      .vadd(frame.forward.scale(Math.sin(flexion) * Math.cos(abduction)))
+      .vadd(out.scale(Math.sin(abduction))).unit();
+    const u = frame.forward.vsub(centre.scale(frame.forward.dot(centre))).unit();
+    const reference = anatomy.tangent === 'up' ? frame.up : out;
+    let v = reference.vsub(centre.scale(reference.dot(centre)));
+    v = v.vsub(u.scale(v.dot(u))).unit();
+    const [internal, external] = anatomy.twist;
+    const swing = { kind: 'swing', name: spec.key, centre, u, v, limb: axisB.clone(),
+      uPos: anatomy.forward, uNeg: anatomy.back, vPos: anatomy.outward, vNeg: anatomy.inward };
+    // Never start outside the anatomical cone: widen the quadrant the
+    // creation pose sits in rather than yanking the limb on the first step.
+    const start = swingMeasure(swing, axisA);
+    if (start.theta > start.limit - .05) {
+      const grow = (start.theta + .05) / Math.max(.05, start.limit);
+      if (start.tu >= 0) swing.uPos *= grow; else swing.uNeg *= grow;
+      if (start.tv >= 0) swing.vPos *= grow; else swing.vNeg *= grow;
+    }
+    const twist = { kind: 'twist', name: spec.key, axis: axisB.clone(),
+      lower: sign > 0 ? internal : -external, upper: sign > 0 ? external : -internal };
+    return [swing, twist];
+  }
+
+  const limits = [];
   for (const entry of state.entries) {
     const spec = entry.spec;
     if (!spec.parent) continue;
@@ -371,13 +654,7 @@ export function createRagdollRig(THREE, {
         parent.body.position.z - jointWorld.z);
       const childDir = vec3(entry.body.position.x - jointWorld.x, entry.body.position.y - jointWorld.y,
         entry.body.position.z - jointWorld.z);
-      let hingeWorld = parentDir.cross(childDir);
-      if (hingeWorld.length() < 1e-5) {
-        hingeWorld = new THREE.Vector3(1, 0, 0)
-          .applyQuaternion(actor.getWorldQuaternion(new THREE.Quaternion()));
-        hingeWorld = vec3(hingeWorld.x, hingeWorld.y, hingeWorld.z);
-      }
-      hingeWorld.normalize();
+      const hingeWorld = hingeAxisWorld(spec.joint, parentDir.negate(), childDir, bindFrame);
       const hingeA = parent.body.quaternion.conjugate().vmult(hingeWorld).unit();
       const hingeB = entry.body.quaternion.conjugate().vmult(hingeWorld).unit();
       constraint = new CANNON.HingeConstraint(parent.body, entry.body, {
@@ -386,16 +663,37 @@ export function createRagdollRig(THREE, {
       });
       hinge = { axisA: hingeA, axisB: hingeB, maxDeviation: spec.joint === 'knee' ? .46 : .62,
         stiffness: spec.mass * 16, damping: spec.mass * 3.0 };
+      // Bind flexion: the rig is built from the current (animated) pose, so
+      // the straight-limb limits are shifted by however bent the limb already is.
+      const range = HINGE_RANGES[spec.joint];
+      const limb = parentDir.negate().unit();
+      const forearm = childDir.unit();
+      const bindFlexion = Math.atan2(limb.cross(forearm).dot(hingeWorld), limb.dot(forearm));
+      limits.push(new JointLimitConstraint(parent.body, entry.body, [{
+        kind: 'hinge', name: spec.key, axis: hingeA,
+        lower: Math.min(-.02, -range.extension - bindFlexion),
+        upper: Math.max(.02, range.flexion - bindFlexion)
+      }]));
     } else {
       constraint = new CANNON.ConeTwistConstraint(parent.body, entry.body, {
         pivotA, pivotB, axisA, axisB,
         angle: limit.angle, twistAngle: limit.twist,
         maxForce: jointForce, collideConnected: connectedCollision
       });
+      // The symmetric cone above is only an outer safety bound centred on the
+      // creation pose. Hips and shoulders also get an anatomical, asymmetric
+      // swing cone plus asymmetric twist in the trunk frame.
+      const anatomy = SWING_RANGES[spec.joint];
+      if (anatomy) {
+        limits.push(new JointLimitConstraint(parent.body, entry.body,
+          swingTwistLimits(spec, anatomy, parent, axisA, axisB)));
+      }
     }
     world.addConstraint(constraint);
     state.constraints.push({ constraint, parent, child: entry, hinge, joint: jointWorld.clone() });
   }
+  for (const limit of limits) world.addConstraint(limit);
+  state.limits = limits;
 
   // Bounded seated support. This is not a weld: it only holds the pelvis
   // against the seat while the character is upright, and is released the
@@ -436,23 +734,28 @@ export function createRagdollRig(THREE, {
     const prop = other.userData?.prop;
     const hand = other.userData?.hand;
     if (!prop && !hand) return;
-    if (prop && (prop.owner || prop.broken || prop.cloth || prop.releasedAt == null ||
-        !(world.time <= prop.npcImpactUntil))) return;
+    // A held prop swung into the body is a hit too (source "held"); a thrown
+    // one only counts inside its post-release window.
+    const held = Boolean(prop?.owner);
+    if (prop && (prop.broken || prop.cloth ||
+        (!held && (prop.releasedAt == null || !(world.time <= prop.npcImpactUntil))))) return;
     const now = world.time;
     const speed = impactSpeed(contact.getImpactVelocityAlongNormal(), other.userData);
-    if (speed < .7) return;
-    const otherMass = other.mass || 1;
+    // Light props register down to a tiny momentum; hands and held props keep
+    // a speed floor so resting/pressing contact is not a stream of hits.
+    if (speed < (prop && !held ? .5 : held ? 1.0 : .7)) return;
+    const otherMass = prop?.body?.mass || other.mass || 1;
     const reduced = (entry.body.mass * otherMass) / (entry.body.mass + otherMass);
     const impulse = speed * reduced;
-    if (impulse < .12) return;
+    if (impulse < (prop ? RAGDOLL_LIMITS.propImpulseFloor : .12)) return;
     const key = entry.key + '|' + (prop?.id ?? hand) + '|' + Math.floor(now / .18);
     if (rig.lastCollisionKey === key) return;
     rig.lastCollisionKey = key;
     const onFirstBody = contact.bi === entry.body;
     const point = entry.body.position.vadd(onFirstBody ? contact.ri : contact.rj);
     const direction = onFirstBody ? contact.ni.negate() : contact.ni.clone();
-    applyPhysicalImpact(rig, entry, impulse, point, prop ? 'object' : 'hand',
-      prop?.body?.mass ?? otherMass, other, direction);
+    applyPhysicalImpact(rig, entry, impulse, point, prop ? (held ? 'held' : 'object') : 'hand',
+      prop?.body?.mass ?? otherMass, other, direction, speed);
   }
 
   function updateReference() {
@@ -572,22 +875,35 @@ export function createRagdollRig(THREE, {
     pelvis.body.wakeUp();
   }
 
+  /**
+   * Per-frame bookkeeping only: reference pose, support, state timers and the
+   * muscle level. The forces themselves are applied by applyForces() before
+   * every physics substep, so a frame with 0, 1, 2 or 3 substeps delivers
+   * exactly the impulse its simulated time calls for.
+   */
   function prepare(dt) {
     if (!actor.visible) return;
     state.stateTime += dt;
     clampVelocities();
+    pairRagdollMaterials(world, ragdollMaterial);
     state.seated = Boolean(actor.userData.activity?.startsWith('seated'));
     updateReference();
     updateSupport();
     for (const entry of state.entries) entry.weakness = Math.max(0, entry.weakness - dt);
     state.muscle = targetMuscle(dt);
-    for (const entry of state.entries) {
-      applyMuscle(entry, dt);
-      if (entry.key === 'pelvis') applyRootStability(entry, dt);
-    }
-    applyHingeLimits(dt);
-    applyBalance(dt);
+    state.armed = true;
   }
+
+  function applyForces(h) {
+    if (!state.armed || state.detached || !actor.visible) return;
+    for (const entry of state.entries) {
+      applyMuscle(entry, h);
+      if (entry.key === 'pelvis') applyRootStability(entry, h);
+    }
+    applyHingeLimits(h);
+    applyBalance(h);
+  }
+  const removeSubstep = onSubstep(world, applyForces);
 
   function clampVelocities() {
     for (const entry of state.entries) {
@@ -665,10 +981,19 @@ export function createRagdollRig(THREE, {
     }
     state.smoothFastest = state.smoothFastest == null ? fastest :
       state.smoothFastest * .93 + fastest * .07;
-    if (state.state === 'ragdoll' && state.musclesEnabled && !state.downed) {
+    if (state.state === 'ragdoll' && state.downed) {
+      // Never sleep on the floor forever: after the hold, ask the owner to
+      // blend the pose back to animation (npc-physical returns handoff).
+      if (state.knockdown && world.time >= state.knockdown.downedUntil) state.releaseRequested = true;
+    } else if (state.state === 'ragdoll' && state.musclesEnabled) {
       const quiet = state.stateTime > 1.1 && state.smoothFastest < RAGDOLL_LIMITS.settleSpeed;
       state.settleTime = Math.max(0, (state.settleTime ?? 0) + dt * (quiet ? 1 : -2));
-      if (state.settleTime > RAGDOLL_LIMITS.settleTime || state.stateTime >= RAGDOLL_LIMITS.settleTimeout) {
+      // Recovery is driven by the single knockdown deadline (set on entering
+      // the state, never extended by re-hits); the body must also have come
+      // to rest, and settleTimeout since the knockdown is the hard cap.
+      const due = !state.knockdown || world.time >= state.knockdown.deadline;
+      if ((due && state.settleTime > RAGDOLL_LIMITS.settleTime) ||
+          state.stateTime >= RAGDOLL_LIMITS.settleTimeout) {
         // A displaced body stays down. Nearby bodies can attempt recovery
         // even when contact jitter prevents the settle timer from completing.
         if (pelvisTargetError() < .55) enterState('recovery');
@@ -701,6 +1026,9 @@ export function createRagdollRig(THREE, {
     enterState('ragdoll');
     state.downed = true;
     state.settleTime = 0;
+    if (state.knockdown) {
+      state.knockdown.downedUntil ??= world.time + RAGDOLL_LIMITS.downedHoldSeconds;
+    }
     for (const entry of state.entries) entry.body.sleep();
   }
 
@@ -765,6 +1093,11 @@ export function createRagdollRig(THREE, {
     if (next === 'ragdoll') {
       state.recoveryRamp = 0;
       state.instability = Math.max(state.instability, 1);
+      // The one knockdown deadline. Set here, on entering, and nowhere else.
+      state.knockdown = { startedAt: world.time,
+        deadline: world.time + RAGDOLL_LIMITS.knockdownSeconds, hits: 0, downedUntil: null };
+    } else if (next === 'active' || next === 'seated') {
+      state.knockdown = null;
     }
     if (next === 'recovery') {
       state.recoveryRamp = 0;
@@ -789,10 +1122,12 @@ export function createRagdollRig(THREE, {
   }
 
   function applyPhysicalImpact(rig, entry, impulse, point, source, sourceMass, other,
-    direction = null) {
+    direction = null, speed = null) {
+    // A hit while down wakes the body (the solver applies the impulse) but
+    // does not touch stateTime or the knockdown deadline.
     rig.downed = false;
     rig.settleTime = 0;
-    if (rig.state === 'ragdoll') rig.stateTime = 0;
+    if (rig.state === 'ragdoll' && rig.knockdown) rig.knockdown.hits++;
     for (const bodyEntry of rig.entries) bodyEntry.body.wakeUp();
     const severity = impactSeverity(impulse, entry, direction, point);
     rig.totalImpulse += impulse;
@@ -806,7 +1141,7 @@ export function createRagdollRig(THREE, {
     if (strong) enterState('ragdoll');
     else if (stagger && rig.state !== 'ragdoll') enterState('staggering');
     else if (partial && rig.state !== 'ragdoll' && rig.state !== 'staggering') enterState('partial');
-    onImpact({ rig, entry, impulse, severity, point, direction, source, sourceMass, other });
+    onImpact({ rig, entry, impulse, severity, point, direction, source, sourceMass, other, speed });
     rig.debug?.impact(entry, severity, point, source);
   }
 
@@ -815,7 +1150,7 @@ export function createRagdollRig(THREE, {
     if (!entry) return false;
     state.downed = false;
     state.settleTime = 0;
-    if (state.state === 'ragdoll') state.stateTime = 0;
+    if (state.state === 'ragdoll' && state.knockdown) state.knockdown.hits++;
     for (const bodyEntry of state.entries) bodyEntry.body.wakeUp();
     const point = worldPoint ?? entry.body.position;
     entry.body.wakeUp();
@@ -881,8 +1216,29 @@ export function createRagdollRig(THREE, {
       supportRadius: state.support.radius, settleTime: state.settleTime ?? 0,
       downed: Boolean(state.downed), pelvis: body('pelvis'), chest: body('chest'),
       head: body('head'), handL: body('handL'), handR: body('handR'),
-      footL: body('footL'), footR: body('footR'), fastest: state.fastest ?? 0
+      footL: body('footL'), footR: body('footR'), fastest: state.fastest ?? 0,
+      knockdown: state.knockdown ? { ...state.knockdown } : null,
+      releaseRequested: Boolean(state.releaseRequested)
     };
+  }
+
+  /** Current value of every hard joint limit (hinge/swing/twist). */
+  function jointLimits() {
+    return state.limits.flatMap(limit => limit.measure());
+  }
+
+  /** Remove every body, constraint and listener this rig added to the world. */
+  function dispose() {
+    if (state.detached) return;
+    state.detached = true;
+    removeSubstep();
+    for (const { constraint } of state.constraints) world.removeConstraint(constraint);
+    for (const limit of state.limits) world.removeConstraint(limit);
+    if (state.seatAnchor) {
+      if (state.seatAnchor.attached) world.removeConstraint(state.seatAnchor.constraint);
+      world.removeBody(state.seatAnchor.anchor);
+    }
+    for (const entry of state.entries) world.removeBody(entry.body);
   }
 
   if (!state.musclesEnabled) {
@@ -901,6 +1257,9 @@ export function createRagdollRig(THREE, {
   state.commit = commit;
   state.snapshot = snapshot;
   state.enterState = enterState;
+  state.applyForces = applyForces;
+  state.jointLimits = jointLimits;
+  state.dispose = dispose;
   state.updateImpact = (impulse, point, source = 'test') => {
     // Accept a scalar impulse or a vector; classification only.
     const magnitude = typeof impulse === 'number' ? Math.abs(impulse)

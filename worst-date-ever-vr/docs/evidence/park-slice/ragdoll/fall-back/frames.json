@@ -1,0 +1,214 @@
+[
+  {
+    "f": 0,
+    "s": null
+  },
+  {
+    "f": "020",
+    "s": {
+      "state": "ragdoll",
+      "downed": false,
+      "release": false,
+      "knockdown": {
+        "deadline": 21.03333333333339,
+        "hits": 0
+      },
+      "pelvis": [
+        -0.01,
+        0.26,
+        -0.61
+      ],
+      "head": [
+        0,
+        0.8,
+        -0.64
+      ],
+      "fastest": 5.296,
+      "lowestY": 0.003,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": -0.007,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "shinR",
+          "value": -0.01,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": 0.485,
+          "lower": -0.281,
+          "upper": 2.329
+        },
+        {
+          "name": "lowerArmR",
+          "value": 0.561,
+          "lower": -0.02,
+          "upper": 2.771
+        }
+      ],
+      "impacts": 0
+    }
+  },
+  {
+    "f": "050",
+    "s": {
+      "state": "ragdoll",
+      "downed": false,
+      "release": false,
+      "knockdown": {
+        "deadline": 21.03333333333339,
+        "hits": 0
+      },
+      "pelvis": [
+        -0.01,
+        0.17,
+        -0.67
+      ],
+      "head": [
+        -0.02,
+        0.74,
+        -0.69
+      ],
+      "fastest": 5.645,
+      "lowestY": 0.006,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": 0.07,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "shinR",
+          "value": 0.083,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": 1.097,
+          "lower": -0.281,
+          "upper": 2.329
+        },
+        {
+          "name": "lowerArmR",
+          "value": 1.393,
+          "lower": -0.02,
+          "upper": 2.771
+        }
+      ],
+      "impacts": 0
+    }
+  },
+  {
+    "f": "090",
+    "s": {
+      "state": "ragdoll",
+      "downed": false,
+      "release": false,
+      "knockdown": {
+        "deadline": 21.03333333333339,
+        "hits": 0
+      },
+      "pelvis": [
+        -0.01,
+        0.13,
+        -0.72
+      ],
+      "head": [
+        -0.1,
+        0.63,
+        -1.03
+      ],
+      "fastest": 3.961,
+      "lowestY": 0.006,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": 0.253,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "shinR",
+          "value": 0.326,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": 1.683,
+          "lower": -0.281,
+          "upper": 2.329
+        },
+        {
+          "name": "lowerArmR",
+          "value": 1.461,
+          "lower": -0.02,
+          "upper": 2.771
+        }
+      ],
+      "impacts": 0
+    }
+  },
+  {
+    "f": "150",
+    "s": {
+      "state": "ragdoll",
+      "downed": false,
+      "release": false,
+      "knockdown": {
+        "deadline": 21.03333333333339,
+        "hits": 0
+      },
+      "pelvis": [
+        0.01,
+        0.13,
+        -0.8
+      ],
+      "head": [
+        -0.01,
+        0.11,
+        -1.36
+      ],
+      "fastest": 5.148,
+      "lowestY": 0,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": 0.482,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "shinR",
+          "value": 0.547,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": 0.901,
+          "lower": -0.281,
+          "upper": 2.329
+        },
+        {
+          "name": "lowerArmR",
+          "value": 2.124,
+          "lower": -0.02,
+          "upper": 2.771
+        }
+      ],
+      "impacts": 0
+    }
+  }
+]

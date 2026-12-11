@@ -1,0 +1,202 @@
+[
+  {
+    "f": 0,
+    "s": null
+  },
+  {
+    "f": "010-contact",
+    "s": {
+      "state": "active",
+      "downed": false,
+      "release": false,
+      "knockdown": null,
+      "pelvis": [
+        0,
+        0.3,
+        -0.66
+      ],
+      "head": [
+        0,
+        0.99,
+        -0.7
+      ],
+      "fastest": 0,
+      "lowestY": 0.011,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": 0,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "shinR",
+          "value": 0,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": 0,
+          "lower": -0.281,
+          "upper": 2.329
+        },
+        {
+          "name": "lowerArmR",
+          "value": 0,
+          "lower": -0.02,
+          "upper": 2.771
+        }
+      ],
+      "impacts": 0
+    }
+  },
+  {
+    "f": "020",
+    "s": {
+      "state": "active",
+      "downed": false,
+      "release": false,
+      "knockdown": null,
+      "pelvis": [
+        0,
+        0.3,
+        -0.66
+      ],
+      "head": [
+        0,
+        0.99,
+        -0.7
+      ],
+      "fastest": 1.549,
+      "lowestY": 0.006,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": -0.016,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "shinR",
+          "value": -0.013,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": -0.094,
+          "lower": -0.281,
+          "upper": 2.329
+        },
+        {
+          "name": "lowerArmR",
+          "value": 0.126,
+          "lower": -0.02,
+          "upper": 2.771
+        }
+      ],
+      "impacts": 1
+    }
+  },
+  {
+    "f": "080",
+    "s": {
+      "state": "active",
+      "downed": false,
+      "release": false,
+      "knockdown": null,
+      "pelvis": [
+        0,
+        0.3,
+        -0.66
+      ],
+      "head": [
+        -0.06,
+        0.98,
+        -0.67
+      ],
+      "fastest": 1.769,
+      "lowestY": 0.007,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": -0.02,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "shinR",
+          "value": -0.02,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": -0.076,
+          "lower": -0.281,
+          "upper": 2.329
+        },
+        {
+          "name": "lowerArmR",
+          "value": 0.036,
+          "lower": -0.02,
+          "upper": 2.771
+        }
+      ],
+      "impacts": 2
+    }
+  },
+  {
+    "f": "120",
+    "s": {
+      "state": "active",
+      "downed": false,
+      "release": false,
+      "knockdown": null,
+      "pelvis": [
+        0,
+        0.3,
+        -0.66
+      ],
+      "head": [
+        -0.17,
+        0.96,
+        -0.63
+      ],
+      "fastest": 1.493,
+      "lowestY": 0.007,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": -0.02,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "shinR",
+          "value": -0.02,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": -0.124,
+          "lower": -0.281,
+          "upper": 2.329
+        },
+        {
+          "name": "lowerArmR",
+          "value": -0.007,
+          "lower": -0.02,
+          "upper": 2.771
+        }
+      ],
+      "impacts": 2
+    }
+  }
+]
