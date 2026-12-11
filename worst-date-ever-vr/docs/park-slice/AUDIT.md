@@ -121,6 +121,7 @@ Integration branch: `feat/opening-cinematic` (base `bcd26c5`). Full suite after 
 | 2026-12-10 | AUDIT committed so every worktree can read it | `85407c2` | — |
 | 2026-12-10 | T1 grass ground reviewed and merged (branch `t3/2883c7f8`) — lawn resolves to a `grass` material (restitution `.02`, min-combine), keep its `soundMaterial`, grass row in the audio matrix | merge of `970fc75` | 940 → 942 tests, 0 fail |
 | 2026-12-10 | T10+T11 reviewed and merged (branch `t3/park-entry-session-memory`) — `POST /api/dates/park/start` shares `openDateSession()`, ticket reuse in `voice.js`, `PLAYABLE = {caio}` deck, DateMemory (96-turn ring, weighted event log, 420 s + 5 min expiry, rollback on rejected context), park skips every `localStorage` checkpoint read/write | merge of `3c15ee0` | 972 tests, 0 fail |
+| 2026-12-10 | T13 reviewed and merged (branch `t3/animate-park-ambience`) — lanes from `park-layout.json`, two joggers on the authored track, dog walker looping both lanes with a wrist-to-collar leash and a `dog-state.mjs` machine (`stage.dog()` for T14), chatting pair alternating `Talk`/nod, children labels gone. Perf 9 skinned / 89 draws / 241k tris (budget 24/200/500k). Cyclist left out: no license-safe bicycle model in the repo | merge of `9a65593` | 979 tests, 0 fail |
 
 Task state (2026-12-10, 23:3x America/Sao_Paulo):
 
@@ -132,7 +133,7 @@ Task state (2026-12-10, 23:3x America/Sao_Paulo):
 | T7a audio subset | `t3/animate-park-ambience` | running (paid Flash) |
 | T8 catalog + controller | `t3/date-action-controller` | **merged** |
 | T10+T11 park entry + memory | `t3/park-entry-session-memory` | **merged** |
-| T13 ambient NPCs | `t3/park-liveliness-npcs` | running (paid Flash) |
+| T13 ambient NPCs | `t3/animate-park-ambience` | **merged** |
 | T15 Blender clips | `t3/animate-roxo-clips-*` | on DeepSeek V4 Pro, staged: seated clips first, then standing/get-up |
 | T6a VFX assets | new worktree | running (paid Flash); asset module only, no event wiring |
 | T9 conversation machine | new worktree | running (DeepSeek V4 Pro); T8 adapter was the dependency |
