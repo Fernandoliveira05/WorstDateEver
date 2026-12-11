@@ -327,6 +327,15 @@ function createAuthoredFaceRig(THREE, root, options) {
  * from character-merge.mjs (material names `*_escuro`, `*_boca`, `*_lingua`);
  * a sculpt without a mouth material keeps it in the dark region below the eyes.
  */
+/** Reference outer-brow half-span the modelled offsets were tuned on (metres). */
+export const MODELLED_BROW_REFERENCE = .07;
+
+/** Expression offset scale for a modelled face from its outer-brow half-span. */
+export function modelledFaceScale(browHalfSpan) {
+  return Number.isFinite(browHalfSpan) && browHalfSpan > MODELLED_BROW_REFERENCE
+    ? Math.min(3, browHalfSpan / MODELLED_BROW_REFERENCE) : 1;
+}
+
 export function createModelledFaceRig(THREE, characterRoot, options = {}) {
   let mesh = null;
   characterRoot.traverse(node => { if (!mesh && node.isSkinnedMesh && node.userData.regions) mesh = node; });
@@ -382,6 +391,12 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
   const browMaxX = brows.reduce((w, i) => Math.max(w, Math.abs(x(i) - centreX)), 0) || 1;
   const browInner = brows.map(i => Math.max(0, Math.min(1, 1 - Math.abs(x(i) - centreX) / browMaxX)));
   const browSide = brows.map(i => (x(i) >= centreX ? 1 : -1));
+  // The brow/mouth offsets below are absolute (metres) and were sized for a
+  // human-scale face (outer brow tip ~7 cm from the centre line). Roxo's
+  // stylised face is twice that wide, so the same 9 mm furrow and 10 mm sneer
+  // read as nothing at 1.38 m (QA run 2). Scale them with the measured brows;
+  // never shrink a smaller face. Neutral is unchanged (every weight is 0).
+  const faceScale = modelledFaceScale(brows.length ? browMaxX : 0);
 
   const mouthTop = mouth.reduce((top, i) => Math.max(top, rest[i * 3 + 1]), -Infinity);
   const mouthBottom = mouth.reduce((bottom, i) => Math.min(bottom, rest[i * 3 + 1]), Infinity);
@@ -416,8 +431,8 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
     for (let k = 0; k < mouth.length; k++) {
       const i = mouth[k];
       position.array[i * 3 + 1] = mouthTop - (mouthTop - rest[i * 3 + 1]) * drop +
-        mouthCorner[k] * (next.smile * 0.009 - next.frown * 0.009) +
-        next.sneer * 0.010 * mouthUpper[k] * (mouthSx[k] < 0 ? 1 : -0.3);
+        (mouthCorner[k] * (next.smile * 0.009 - next.frown * 0.009) +
+        next.sneer * 0.010 * mouthUpper[k] * (mouthSx[k] < 0 ? 1 : -0.3)) * faceScale;
       position.array[i * 3] = mouthCentreX + (rest[i * 3] - mouthCentreX) * next.width;
     }
     // Brows: raise/lower, inner-down-together (pain) and inner-up (worry).
@@ -427,8 +442,8 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
       const lift = next.browRaise * 0.010;
       const furrow = next.browFurrow * (-0.009 * inner + 0.002 * outer);
       const sad = next.browSad * (0.010 * inner - 0.007 * outer);
-      position.array[i * 3 + 1] += lift + furrow + sad;
-      position.array[i * 3] += -side * next.browFurrow * 0.006 * inner;
+      position.array[i * 3 + 1] += (lift + furrow + sad) * faceScale;
+      position.array[i * 3] += -side * next.browFurrow * 0.006 * inner * faceScale;
     }
     position.needsUpdate = true;
     Object.assign(shown, next);
@@ -467,7 +482,7 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
     },
     metrics: () => ({ triangles: 0, vertices: eyes.length + mouth.length, drawCalls: 0, headBone: null,
       lidCoverageL: shown.blinkL, lidCoverageR: shown.blinkR, open: shown.open,
-      browY: shown.browRaise, frown: shown.frown, sneer: shown.sneer }),
+      browY: shown.browRaise, frown: shown.frown, sneer: shown.sneer, faceScale }),
     dispose() {
       if (!position) return;
       position.array.set(rest);

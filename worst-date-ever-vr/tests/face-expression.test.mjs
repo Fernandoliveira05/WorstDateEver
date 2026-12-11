@@ -89,10 +89,13 @@ test('brow amplitudes are clamped and neutral is a no-op', async () => {
     rig.reset().set(neutralFace()).update(0);
     assert.equal(movedVertices(position, rest).size, 0, `${name}: neutral is a no-op`);
 
-    // Overshoot is clamped: the lift is bounded by the rig's amplitude.
+    // Overshoot is clamped: the lift is bounded by the rig's amplitude (10 mm
+    // on a human-scale face, scaled with the measured brow span).
     rig.reset().set({ browRaise: 5 }).update(0);
     const lift = rig.parts.brows.map(i => position.getY(i) - rest[i * 3 + 1]);
-    assert.ok(Math.max(...lift) <= 0.0101, `${name}: browRaise is clamped (${Math.max(...lift)})`);
+    const scale = rig.metrics().faceScale;
+    assert.ok(scale >= 1 && scale <= 3, `${name}: face scale ${scale}`);
+    assert.ok(Math.max(...lift) <= 0.0101 * scale, `${name}: browRaise is clamped (${Math.max(...lift)})`);
 
     rig.reset().set({ browFurrow: -2 }).update(0);
     assert.equal(movedVertices(position, rest).size, 0, `${name}: negative furrow clamps to 0`);
@@ -169,4 +172,20 @@ test('blink and mouth still behave after adding brow/sneer controls', async () =
     rig.dispose();
     assert.ok(Math.abs(span(rig.parts.eyes) - eyeRest) < 1e-6, `${name}: dispose restores the sculpt`);
   }
+});
+
+test('Roxo pain and disgust move the brows/mouth enough to read at 1.38 m (QA run 2)', async () => {
+  const { rig, position, rest } = await loadModelled('Roxo');
+  // Roxo's outer brow tip is ~14 cm from the centre line: twice the human
+  // face the offsets were tuned on, so they are scaled ~2x.
+  assert.ok(rig.metrics().faceScale > 1.8, `Roxo face scale ${rig.metrics().faceScale}`);
+  const browMove = () => Math.max(...rig.parts.brows.map(i =>
+    Math.hypot(position.getX(i) - rest[i * 3], position.getY(i) - rest[i * 3 + 1])));
+  rig.reset().set(emotionLayer('impact', 1, neutralFace())).update(0);
+  assert.ok(browMove() > .015, `pain moves the inner brows >15 mm (${browMove()})`);
+  const mouthMove = () => Math.max(...rig.parts.mouth.map(i => Math.abs(position.getY(i) - rest[i * 3 + 1])));
+  rig.reset().set(emotionLayer('disgust', 1, neutralFace())).update(0);
+  assert.ok(browMove() > .015, `disgust furrows the brows >15 mm (${browMove()})`);
+  assert.ok(mouthMove() > .015, `disgust sneers the lip >15 mm (${mouthMove()})`);
+  rig.dispose();
 });

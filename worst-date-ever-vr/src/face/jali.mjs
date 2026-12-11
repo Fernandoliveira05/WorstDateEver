@@ -483,10 +483,16 @@ export const EMOTION_LAYERS = Object.freeze({
   eat: emotion({ smile: 0.25, browRaise: 0.05 }),
   // Pain: inner brows down and together, eyes squeezed, mouth pulled open and
   // flat. Reached by the catalog's pain action (`faceLayer: "impact"`).
-  impact: emotion({ browFurrow: 0.9, blinkL: 0.65, blinkR: 0.65, jaw: 0.55, lipOpen: 0.45 }),
+  // The squeeze stays under .5: the modelled rig squashes the whole dark
+  // region (brows included) toward the eyes on a blink, and at .65 the brows
+  // flattened into thin lines that hid the furrow (QA run 2). The corners
+  // pull down so the open mouth reads as a wince, not surprise.
+  impact: emotion({ browFurrow: 1, blinkL: 0.45, blinkR: 0.45, jaw: 0.55, lipOpen: 0.45, frown: 0.55 }),
   // Disgust: inner brows drop together (furrow) and the upper lip raises on one
   // side (sneer), which pulls the nose side up too.
-  disgust: emotion({ browFurrow: 0.9, browSad: 0.1, sneer: 0.95 }),
+  // A one-sided squint on the sneer side and pulled-down corners make it read
+  // at 1.38 m (QA run 2: it was indistinguishable from neutral on Roxo).
+  disgust: emotion({ browFurrow: 1, browSad: 0.1, sneer: 1, frown: 0.35, blinkR: 0.3 }),
   middle_finger: emotion({ browFurrow: 0.55, sneer: 0.65, smile: 0.1 }),
   nod: emotion({ smile: 0.1 }),
   shrug: emotion({ browRaise: 0.2, browSad: 0.1 }),
