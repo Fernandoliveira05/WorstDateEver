@@ -207,17 +207,24 @@ def author_seated(rig):
     kf = [(1, {}), (12, look(1.0)), (30, look(1.0)), (36, look(0.0))]
     author_clip(rig, 'Seated_LookAway', 'seated', kf)
 
-    # 4. Seated_Laugh — 1.5 s one-shot: head back, chest bounce, hand to belly.
+    # 4. Seated_Laugh — 1.5 s one-shot: head back, chest bounce, right hand
+    # to the belly and back. The hand starts and ends on the knee so the clip
+    # chains from the cross-legged floor pose (contract §8/§10).
     def laugh(ph):  # ph 0..1, a two-beat bounce
         bob = abs(math.sin(ph * math.pi))
         back = math.sin(ph * math.pi)  # head back during the laugh
+        hold = math.sin(ph * math.pi)  # hand-to-belly envelope (0 at ends, 1 mid)
+        # Right hand: knee (-0.326,-0.331,0.42) -> belly (-0.06,-0.18,0.55).
+        hx = -0.326 + (-0.06 - -0.326) * hold
+        hy = -0.331 + (-0.18 - -0.331) * hold
+        hz = 0.42 + (0.55 - 0.42) * hold
         return {
             'Head': ('rot', compose(q((1, 0, 0), -0.35 * back), q((0, 0, 1), 0.05 * math.sin(ph * 4 * math.pi)))),
             'Neck': ('rot', q((1, 0, 0), -0.12 * back)),
             'Chest': ('rot', q((1, 0, 0), -0.10 * bob)),
             'Abdomen': ('rot', q((1, 0, 0), -0.05 * bob)),
-            'IK_ARM_R': ('ik_arm', Vector((-0.06, -0.18, 0.55)), Vector((-0.25, 0.10, 0.45))),
-            'Wrist.R': ('rot', q((1, 0, 0), 0.1)),
+            'IK_ARM_R': ('ik_arm', Vector((hx, hy, hz)), Vector((-0.35, 0.15, 0.30))),
+            'Wrist.R': ('rot', q((1, 0, 0), 0.1 * hold)),
         }
     kf = []
     for f in range(1, 37, 3):
@@ -228,8 +235,8 @@ def author_seated(rig):
     # 5. Seated_Shrug — 1.5 s one-shot: shoulders up, palms out.
     def shrug(amount):
         return {
-            'Shoulder.L': ('rot', q((0, 0, 1), -0.25 * amount)),
-            'Shoulder.R': ('rot', q((0, 0, 1), 0.25 * amount)),
+            'Shoulder.L': ('rot', q((1, 0, 0), 0.25 * amount)),
+            'Shoulder.R': ('rot', q((1, 0, 0), 0.25 * amount)),
             'IK_ARM_L': ('ik_arm', Vector((0.30, -0.30, 0.50)), Vector((0.30, 0.05, 0.55))),
             'IK_ARM_R': ('ik_arm', Vector((-0.30, -0.30, 0.50)), Vector((-0.30, 0.05, 0.55))),
             'Wrist.L': ('rot', q((0, 0, 1), 0.9 * amount)),
@@ -250,15 +257,16 @@ def author_seated(rig):
     kf = [(1, {}), (12, point(1.0)), (30, point(1.0)), (36, point(0.0))]
     author_clip(rig, 'Seated_Point', 'seated', kf)
 
-    # 7. Seated_CheckPhone — 3 s one-shot: hand up to face, head down.
+    # 7. Seated_CheckPhone — 3 s one-shot: both hands hold a phone, head down.
     def phone(ph):  # 0..1
-        hold = 1.0 if 0.25 < ph < 0.75 else 0.0
         lift = min(1.0, ph * 4) * (1.0 - max(0.0, (ph - 0.7) * 4))
         return {
             'Head': ('rot', q((1, 0, 0), 0.35 * lift)),
             'Neck': ('rot', q((1, 0, 0), 0.15 * lift)),
-            'IK_ARM_R': ('ik_arm', Vector((-0.03, -0.18, 0.78)), Vector((-0.20, 0.0, 0.60))),
-            'IK_ARM_L': ('ik_arm', Vector((0.03, -0.20, 0.72)), Vector((0.20, 0.0, 0.55))),
+            # Hands hold the phone low and slightly apart so the elbows stay
+            # down at the sides instead of flaring up to the face.
+            'IK_ARM_R': ('ik_arm', Vector((-0.08, -0.24, 0.62)), Vector((-0.28, 0.10, 0.45))),
+            'IK_ARM_L': ('ik_arm', Vector((0.08, -0.24, 0.62)), Vector((0.28, 0.10, 0.45))),
         }
     kf = []
     for f in range(1, 73, 3):
@@ -297,14 +305,14 @@ def author_seated(rig):
     kf.append((48, disgust(1.0)))
     author_clip(rig, 'Seated_Disgust', 'seated', kf)
 
-    # 10. Seated_Pain_Head — 1.5 s one-shot: hands to head, head drops.
+    # 10. Seated_Pain_Head — 1.5 s one-shot: hands to the sides of the head, head drops.
     def pain(ph):
         lift = min(1.0, ph * 4) * (1.0 - max(0.0, (ph - 0.7) * 4))
         return {
-            'Head': ('rot', q((1, 0, 0), 0.4 * lift)),
-            'Neck': ('rot', q((1, 0, 0), 0.2 * lift)),
-            'IK_ARM_L': ('ik_arm', Vector((0.10, -0.10, 1.05)), Vector((0.25, 0.0, 0.85))),
-            'IK_ARM_R': ('ik_arm', Vector((-0.10, -0.10, 1.05)), Vector((-0.25, 0.0, 0.85))),
+            'Head': ('rot', q((1, 0, 0), 0.28 * lift)),
+            'Neck': ('rot', q((1, 0, 0), 0.16 * lift)),
+            'IK_ARM_L': ('ik_arm', Vector((0.14, -0.02, 1.16)), Vector((0.30, 0.03, 1.15))),
+            'IK_ARM_R': ('ik_arm', Vector((-0.14, -0.02, 1.16)), Vector((-0.30, 0.03, 1.15))),
         }
     kf = []
     for f in range(1, 37, 3):
@@ -330,17 +338,18 @@ def author_seated(rig):
     kf.append((72, dizzy(1.0)))
     author_clip(rig, 'Seated_Dizzy', 'seated', kf)
 
-    # 12. Seated_LeanBack — 1.5 s one-shot (full body): lean back, arms brace.
+    # 12. Seated_LeanBack — 1.5 s one-shot (full body): lean back, arms out/back
+    # for balance (a recoil away, not a reach toward the stimulus).
     def lean(ph):
-        back = math.sin(min(1.0, ph * 2) * math.pi)  # lean back then settle
+        back = math.sin(ph * math.pi)  # lean back then return, spanning the clip
         return {
             'Hips': ('rot', q((1, 0, 0), -0.25 * back)),
             'Abdomen': ('rot', q((1, 0, 0), -0.22 * back)),
             'Chest': ('rot', q((1, 0, 0), -0.18 * back)),
             'Neck': ('rot', q((1, 0, 0), -0.12 * back)),
             'Head': ('rot', q((1, 0, 0), -0.06 * back)),
-            'IK_ARM_L': ('ik_arm', Vector((0.10, -0.55, 0.32)), Vector((0.30, 0.15, 0.45))),
-            'IK_ARM_R': ('ik_arm', Vector((-0.10, -0.55, 0.32)), Vector((-0.30, 0.15, 0.45))),
+            'IK_ARM_L': ('ik_arm', Vector((0.28, 0.08, 0.48)), Vector((0.34, -0.06, 0.55))),
+            'IK_ARM_R': ('ik_arm', Vector((-0.28, 0.08, 0.48)), Vector((-0.34, -0.06, 0.55))),
         }
     kf = []
     for f in range(1, 37, 3):
@@ -362,6 +371,10 @@ def author_standing(rig):
             'Root': (0, 0, -drop),
             'IK_LEG_L': ('ik_leg', Vector((0.14, foot_y, foot_z)), pole),
             'IK_LEG_R': ('ik_leg', Vector((-0.14, foot_y, foot_z)), Vector((-pole.x, pole.y, pole.z))),
+            'Foot.L': Vector((0.0, -0.99, -0.02)),
+            'Toe.L': Vector((0.0, -1.0, 0.0)),
+            'Foot.R': Vector((0.0, -0.99, -0.02)),
+            'Toe.R': Vector((0.0, -1.0, 0.0)),
             'Abdomen': ('rot', q((1, 0, 0), -0.10 * (1.0 - e))),
             'Chest': ('rot', q((1, 0, 0), -0.08 * (1.0 - e))),
             'Neck': ('rot', q((1, 0, 0), 0.08 * (1.0 - e))),
@@ -386,6 +399,10 @@ def author_standing(rig):
             'Root': (0, 0, -drop),
             'IK_LEG_L': ('ik_leg', Vector((0.14, foot_y, foot_z)), pole),
             'IK_LEG_R': ('ik_leg', Vector((-0.14, foot_y, foot_z)), Vector((-pole.x, pole.y, pole.z))),
+            'Foot.L': Vector((0.0, -0.99, -0.02)),
+            'Toe.L': Vector((0.0, -1.0, 0.0)),
+            'Foot.R': Vector((0.0, -0.99, -0.02)),
+            'Toe.R': Vector((0.0, -1.0, 0.0)),
             'Abdomen': ('rot', q((1, 0, 0), -0.10 * e)),
             'Chest': ('rot', q((1, 0, 0), -0.08 * e)),
             'Neck': ('rot', q((1, 0, 0), 0.08 * e)),
@@ -399,22 +416,27 @@ def author_standing(rig):
     kf.append((40, down(1.0)))
     author_clip(rig, 'Sit_Down_To_Floor', 'standing', kf)
 
-    # 15. GetUp_From_Back — 2.42 s: reclined on the ground (on back) -> standing.
+    # 15. GetUp_From_Back — 2.42 s: lying on the back -> standing. The start is
+    # flattened so it chains from the ragdoll "down on back" pose (head/hips low).
     def from_back(ph):
         e = ph
         lie = 1.0 - e
-        drop = 0.50 * lie
+        drop = 0.64 * lie
         return {
             'Root': (0, 0, -drop),
-            'Hips': ('rot', q((1, 0, 0), -0.75 * lie)),
+            'Hips': ('rot', q((1, 0, 0), -1.05 * lie)),
             'Abdomen': ('rot', q((1, 0, 0), -0.25 * lie)),
-            'Chest': ('rot', q((1, 0, 0), -0.15 * lie)),
-            'Neck': ('rot', q((1, 0, 0), 0.15 * lie)),
-            'Head': ('rot', q((1, 0, 0), 0.10 * lie)),
-            'IK_LEG_L': ('ik_leg', Vector((0.16, -0.05, 0.20 * lie + STAND_ANKLE_Z * e)), Vector((0.25, -0.05, 0.35))),
-            'IK_LEG_R': ('ik_leg', Vector((-0.16, -0.05, 0.20 * lie + STAND_ANKLE_Z * e)), Vector((-0.25, -0.05, 0.35))),
-            'IK_ARM_L': ('ik_arm', Vector((0.28, 0.25 * lie, 0.15 * lie + 0.55 * e)), Vector((0.30, 0.25, 0.30))),
-            'IK_ARM_R': ('ik_arm', Vector((-0.28, 0.25 * lie, 0.15 * lie + 0.55 * e)), Vector((-0.30, 0.25, 0.30))),
+            'Chest': ('rot', q((1, 0, 0), -0.12 * lie)),
+            'Neck': ('rot', q((1, 0, 0), 0.20 * lie)),
+            'Head': ('rot', q((1, 0, 0), 0.12 * lie)),
+            'IK_LEG_L': ('ik_leg', Vector((0.16, -0.05, 0.12 * lie + STAND_ANKLE_Z * e)), Vector((0.25, -0.05, 0.35))),
+            'IK_LEG_R': ('ik_leg', Vector((-0.16, -0.05, 0.12 * lie + STAND_ANKLE_Z * e)), Vector((-0.25, -0.05, 0.35))),
+            'Foot.L': Vector((0.0, -0.99, -0.02)),
+            'Toe.L': Vector((0.0, -1.0, 0.0)),
+            'Foot.R': Vector((0.0, -0.99, -0.02)),
+            'Toe.R': Vector((0.0, -1.0, 0.0)),
+            'IK_ARM_L': ('ik_arm', Vector((0.30, 0.10 * lie, 0.22 * lie + 0.55 * e)), Vector((0.30, 0.25, 0.30))),
+            'IK_ARM_R': ('ik_arm', Vector((-0.30, 0.10 * lie, 0.22 * lie + 0.55 * e)), Vector((-0.30, 0.25, 0.30))),
         }
     kf = []
     for f in range(1, 59, 4):
@@ -422,22 +444,27 @@ def author_standing(rig):
     kf.append((58, from_back(1.0)))
     author_clip(rig, 'GetUp_From_Back', 'standing', kf)
 
-    # 16. GetUp_From_Front — 2.42 s: crouched forward (face-down) -> standing.
+    # 16. GetUp_From_Front — 2.42 s: face-down on the ground -> standing. The
+    # start is flattened so it chains from the ragdoll "down on front" pose.
     def from_front(ph):
         e = ph
         lie = 1.0 - e
-        drop = 0.45 * lie
+        drop = 0.55 * lie
         return {
             'Root': (0, 0, -drop),
-            'Hips': ('rot', q((1, 0, 0), 0.55 * lie)),
+            'Hips': ('rot', q((1, 0, 0), 0.85 * lie)),
             'Abdomen': ('rot', q((1, 0, 0), 0.30 * lie)),
             'Chest': ('rot', q((1, 0, 0), 0.15 * lie)),
-            'Neck': ('rot', q((1, 0, 0), 0.30 * lie)),
-            'Head': ('rot', q((1, 0, 0), 0.10 * lie)),
+            'Neck': ('rot', q((1, 0, 0), 0.25 * lie)),
+            'Head': ('rot', q((1, 0, 0), 0.08 * lie)),
             'IK_LEG_L': ('ik_leg', Vector((0.16, -0.05, STAND_ANKLE_Z)), Vector((0.25, -0.05, 0.30))),
             'IK_LEG_R': ('ik_leg', Vector((-0.16, -0.05, STAND_ANKLE_Z)), Vector((-0.25, -0.05, 0.30))),
-            'IK_ARM_L': ('ik_arm', Vector((0.18, -0.25, 0.25 * lie + 0.55 * e)), Vector((0.30, 0.05, 0.30))),
-            'IK_ARM_R': ('ik_arm', Vector((-0.18, -0.25, 0.25 * lie + 0.55 * e)), Vector((-0.30, 0.05, 0.30))),
+            'Foot.L': Vector((0.0, -0.99, -0.02)),
+            'Toe.L': Vector((0.0, -1.0, 0.0)),
+            'Foot.R': Vector((0.0, -0.99, -0.02)),
+            'Toe.R': Vector((0.0, -1.0, 0.0)),
+            'IK_ARM_L': ('ik_arm', Vector((0.18, -0.25, 0.30 * lie + 0.55 * e)), Vector((0.30, 0.05, 0.30))),
+            'IK_ARM_R': ('ik_arm', Vector((-0.18, -0.25, 0.30 * lie + 0.55 * e)), Vector((-0.30, 0.05, 0.30))),
         }
     kf = []
     for f in range(1, 59, 4):
@@ -465,7 +492,7 @@ def author_standing(rig):
 
     # 18. Stand_StepBack — 1.5 s: step back (root shifts backward) and return.
     def stepback(ph):
-        shift = math.sin(min(1.0, ph * 2) * math.pi)
+        shift = math.sin(ph * math.pi)
         return {
             'Root': (0, 0.22 * shift, 0),
             'Hips': ('rot', q((1, 0, 0), -0.06 * shift)),
