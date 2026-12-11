@@ -395,7 +395,7 @@ function impactSeverity(impulse, entry, direction = null, point = null) {
 
 export function createRagdollRig(THREE, {
   character, world, profile = {}, onImpact = () => {}, debug = null, rigIndex = 0,
-  musclesEnabled = true
+  musclesEnabled = true, onRagdollSound = () => {}
 }) {
   if (!world.userData) world.userData = {};
   // Articulated joints need more than the Cannon default of 10 iterations to
@@ -729,11 +729,30 @@ export function createRagdollRig(THREE, {
     hTorque: new CANNON.Vec3()
   };
 
+  function handleGroundImpact(rig, entry, other, contact) {
+    // Only the heavy trunk bodies read as a "body hitting the ground"; a hand
+    // or foot settling onto grass is not a fall. A rig-wide cooldown keeps a
+    // multi-body landing from stacking several thuds in the same frame.
+    if (entry.key !== 'pelvis' && entry.key !== 'chest') return;
+    const now = world.time;
+    if (now - (rig.lastFallSoundAt ?? -Infinity) < .6) return;
+    const speed = impactSpeed(contact.getImpactVelocityAlongNormal(), other.userData);
+    if (speed < 1.4) return;
+    rig.lastFallSoundAt = now;
+    const point = entry.body.position.vadd(contact.bi === entry.body ? contact.ri : contact.rj);
+    onRagdollSound({ kind: 'fall', point, speed, body: entry.key, impulse: speed * entry.body.mass });
+  }
+
   function handleCollision(rig, entry, { body: other, contact }) {
     if (!other || other.userData?.ragdollRig === rig) return;
     const prop = other.userData?.prop;
     const hand = other.userData?.hand;
-    if (!prop && !hand) return;
+    if (!prop && !hand) {
+      // A static floor/ground (or any non-actor body): report a body-impact
+      // thud so a fall is heard, without disturbing the prop/hand hit path.
+      handleGroundImpact(rig, entry, other, contact);
+      return;
+    }
     // A held prop swung into the body is a hit too (source "held"); a thrown
     // one only counts inside its post-release window.
     const held = Boolean(prop?.owner);
@@ -1102,6 +1121,10 @@ export function createRagdollRig(THREE, {
     if (next === 'recovery') {
       state.recoveryRamp = 0;
       state.instability = 0;
+      // The get-up effort: one short breath/grunt as the body pushes up.
+      const pelvis = state.byKey.get('pelvis')?.body.position;
+      if (pelvis) onRagdollSound({ kind: 'recovery',
+        point: { x: pelvis.x, y: pelvis.y, z: pelvis.z } });
     }
     if (state.seatAnchor) {
       const attached = state.musclesEnabled && next !== 'ragdoll' && next !== 'recovery';

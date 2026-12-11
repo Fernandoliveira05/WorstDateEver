@@ -1155,6 +1155,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     profile: persona.id,
     onHaptic: haptic, onSocial: (action, speed, side, event) => react(action, speed, side, event),
     viewerPosition, audio: audioCue,
+    onRagdollSound: (character, { kind, point, speed }) => {
+      const at = new THREE.Vector3(point.x ?? point[0] ?? 0, point.y ?? point[1] ?? 0,
+        point.z ?? point[2] ?? 0);
+      audioCue(kind === 'fall' ? 'ragdoll_fall' : 'ragdoll_recovery', at, { speed });
+    },
     debug: typeof location !== 'undefined' && /ragdoll/i.test(
       new URLSearchParams(location.search).get('debug') ?? '')
   });

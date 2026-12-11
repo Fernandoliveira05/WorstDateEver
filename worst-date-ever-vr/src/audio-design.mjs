@@ -15,6 +15,7 @@ import {
   sampleBankCrossfade, sampleBankFiles, sampleBankGainDb, sampleBankLoop,
   sampleBanksForScope, sampleFileSource
 } from './interaction/sample-library.mjs';
+import { resolveCharacterHit } from './date/character-hit-audio.mjs';
 
 export const DEFAULT_AUDIO_CATALOG = audioCatalog;
 
@@ -1357,6 +1358,41 @@ export function createAudioDesign({
     return playCue(cue, { ...options, event, offset, section: 'events' });
   }
 
+  /**
+   * Plays a character hit from the authoritative ImpactEvent. The region and
+   * severity pick the `character.<region>.<tier>` bank, the gain follows the
+   * event severity (never a speed guess), and the sound is HRTF-positioned at
+   * the hit point. A missing bank falls back to a soft cloth thud instead of
+   * the old constant wood knock.
+   */
+  function playCharacterHit(event, options = {}) {
+    if (!ctx || !event) return false;
+    const hit = resolveCharacterHit(event, sampleCatalog);
+    const position = toPositionArray(options.position ?? event?.point) ?? options.position;
+    const volume = clamp(finiteValue(options.volume, hit.gain), 0, 1);
+    if (!hit.fallback) {
+      return playCue({ layer: 'diegetic', source: 'todo', sample: hit.bank, volume: 1,
+        spatial: 'object', category: 'impact' }, {
+        ...options, event: 'character_impact', section: 'events', position, volume
+      });
+    }
+    logTodo(`character:${hit.region}:${hit.tier}`,
+      { notes: 'banco de impacto de personagem ausente; thud de tecido como fallback' });
+    return playCue({ layer: 'diegetic', source: 'synth:prop', volume: .8, category: 'impact' }, {
+      ...options, event: 'character_impact', section: 'events',
+      position, volume: volume * .7, material: 'cloth'
+    });
+  }
+
+  /** Plays a named `character.*` bank (fall / recovery) positionally at a point. */
+  function playCharacterCue(bank, options = {}) {
+    if (!ctx || !bank) return false;
+    return playCue({ layer: 'diegetic', source: 'todo', sample: bank, volume: 1,
+      spatial: 'object', category: 'impact' }, {
+      ...options, event: options.event ?? 'character_cue', section: 'events'
+    });
+  }
+
   /** Maps the old venue-sound signature (eat / prop_impact / prop_break / kind). */
   function playLegacy(kind, offset = ZERO_OFFSET, options = {}) {
     if (kind === 'eat') return playEvent('eat', offset, options);
@@ -1692,6 +1728,8 @@ export function createAudioDesign({
     playObject,
     playEvent,
     playPropImpact,
+    playCharacterHit,
+    playCharacterCue,
     playLegacy,
     startAmbience,
     setRoomGain(room, value) { return ctx ? setRoomGain(ctx, room, value) : false; },

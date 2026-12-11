@@ -7009,6 +7009,510 @@
         "lufs": -23.1,
         "rmsDb": -20.984152,
         "peakDb": -2.5
+      },
+      "character/arm-hard-01.ogg": {
+        "file": "character/arm-hard-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character arm-hard-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": -19.5,
+        "rmsDb": -20.147,
+        "peakDb": -2.326
+      },
+      "character/arm-hard-02.ogg": {
+        "file": "character/arm-hard-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character arm-hard-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": -17.11,
+        "rmsDb": -17.674,
+        "peakDb": -1.714
+      },
+      "character/arm-hard-03.ogg": {
+        "file": "character/arm-hard-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character arm-hard-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": -18.92,
+        "rmsDb": -19.531,
+        "peakDb": -1.997
+      },
+      "character/arm-light-01.ogg": {
+        "file": "character/arm-light-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character arm-light-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.11,
+        "lufs": -21.83,
+        "rmsDb": -22.204,
+        "peakDb": -6.98
+      },
+      "character/arm-light-02.ogg": {
+        "file": "character/arm-light-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character arm-light-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.11,
+        "lufs": -22.97,
+        "rmsDb": -23.528,
+        "peakDb": -6.483
+      },
+      "character/arm-light-03.ogg": {
+        "file": "character/arm-light-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character arm-light-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.11,
+        "lufs": -22.81,
+        "rmsDb": -23.307,
+        "peakDb": -6.221
+      },
+      "character/arm-medium-01.ogg": {
+        "file": "character/arm-medium-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character arm-medium-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.14,
+        "lufs": -19.83,
+        "rmsDb": -20.403,
+        "peakDb": -4.389
+      },
+      "character/arm-medium-02.ogg": {
+        "file": "character/arm-medium-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character arm-medium-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.14,
+        "lufs": -20.4,
+        "rmsDb": -20.979,
+        "peakDb": -4.161
+      },
+      "character/arm-medium-03.ogg": {
+        "file": "character/arm-medium-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character arm-medium-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.14,
+        "lufs": -20.2,
+        "rmsDb": -20.855,
+        "peakDb": -4.294
+      },
+      "character/fall-01.ogg": {
+        "file": "character/fall-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character fall-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.36,
+        "lufs": -18.46,
+        "rmsDb": -15.931,
+        "peakDb": -1.963
+      },
+      "character/fall-02.ogg": {
+        "file": "character/fall-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character fall-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.38,
+        "lufs": -18.74,
+        "rmsDb": -16.231,
+        "peakDb": -2.04
+      },
+      "character/fall-03.ogg": {
+        "file": "character/fall-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character fall-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.4,
+        "lufs": -18.93,
+        "rmsDb": -16.449,
+        "peakDb": -1.849
+      },
+      "character/head-hard-01.ogg": {
+        "file": "character/head-hard-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character head-hard-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.2,
+        "lufs": -19.33,
+        "rmsDb": -21.039,
+        "peakDb": -2.412
+      },
+      "character/head-hard-02.ogg": {
+        "file": "character/head-hard-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character head-hard-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.2,
+        "lufs": -17.67,
+        "rmsDb": -19.432,
+        "peakDb": -1.979
+      },
+      "character/head-hard-03.ogg": {
+        "file": "character/head-hard-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character head-hard-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.2,
+        "lufs": -20.96,
+        "rmsDb": -22.72,
+        "peakDb": -1.531
+      },
+      "character/head-light-01.ogg": {
+        "file": "character/head-light-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character head-light-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.12,
+        "lufs": -23.69,
+        "rmsDb": -25.165,
+        "peakDb": -6.871
+      },
+      "character/head-light-02.ogg": {
+        "file": "character/head-light-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character head-light-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.12,
+        "lufs": -22.67,
+        "rmsDb": -24.154,
+        "peakDb": -6.118
+      },
+      "character/head-light-03.ogg": {
+        "file": "character/head-light-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character head-light-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.12,
+        "lufs": -22.2,
+        "rmsDb": -23.764,
+        "peakDb": -7.029
+      },
+      "character/head-medium-01.ogg": {
+        "file": "character/head-medium-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character head-medium-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.16,
+        "lufs": -21.28,
+        "rmsDb": -23.06,
+        "peakDb": -4.032
+      },
+      "character/head-medium-02.ogg": {
+        "file": "character/head-medium-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character head-medium-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.16,
+        "lufs": -20.67,
+        "rmsDb": -22.251,
+        "peakDb": -3.229
+      },
+      "character/head-medium-03.ogg": {
+        "file": "character/head-medium-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character head-medium-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.16,
+        "lufs": -22.08,
+        "rmsDb": -23.775,
+        "peakDb": -3.533
+      },
+      "character/leg-hard-01.ogg": {
+        "file": "character/leg-hard-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character leg-hard-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": -18.39,
+        "rmsDb": -18.743,
+        "peakDb": -1.957
+      },
+      "character/leg-hard-02.ogg": {
+        "file": "character/leg-hard-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character leg-hard-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": -17.12,
+        "rmsDb": -17.193,
+        "peakDb": -1.467
+      },
+      "character/leg-hard-03.ogg": {
+        "file": "character/leg-hard-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character leg-hard-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": -17.92,
+        "rmsDb": -18.136,
+        "peakDb": -2.586
+      },
+      "character/leg-light-01.ogg": {
+        "file": "character/leg-light-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character leg-light-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.11,
+        "lufs": -25.21,
+        "rmsDb": -25.507,
+        "peakDb": -6.854
+      },
+      "character/leg-light-02.ogg": {
+        "file": "character/leg-light-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character leg-light-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.11,
+        "lufs": -21.79,
+        "rmsDb": -21.699,
+        "peakDb": -6.431
+      },
+      "character/leg-light-03.ogg": {
+        "file": "character/leg-light-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character leg-light-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.11,
+        "lufs": -24.35,
+        "rmsDb": -24.339,
+        "peakDb": -6.682
+      },
+      "character/leg-medium-01.ogg": {
+        "file": "character/leg-medium-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character leg-medium-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.14,
+        "lufs": -20.51,
+        "rmsDb": -20.811,
+        "peakDb": -4.32
+      },
+      "character/leg-medium-02.ogg": {
+        "file": "character/leg-medium-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character leg-medium-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.14,
+        "lufs": -19.24,
+        "rmsDb": -19.405,
+        "peakDb": -3.727
+      },
+      "character/leg-medium-03.ogg": {
+        "file": "character/leg-medium-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character leg-medium-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.14,
+        "lufs": -21.96,
+        "rmsDb": -22.205,
+        "peakDb": -4.424
+      },
+      "character/recovery-01.ogg": {
+        "file": "character/recovery-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character recovery-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.31,
+        "lufs": -23.18,
+        "rmsDb": -22.492,
+        "peakDb": -4.866
+      },
+      "character/recovery-02.ogg": {
+        "file": "character/recovery-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character recovery-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.34,
+        "lufs": -22.83,
+        "rmsDb": -22.166,
+        "peakDb": -5.193
+      },
+      "character/recovery-03.ogg": {
+        "file": "character/recovery-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character recovery-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.34,
+        "lufs": -23.54,
+        "rmsDb": -22.903,
+        "peakDb": -5.829
+      },
+      "character/torso-hard-01.ogg": {
+        "file": "character/torso-hard-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character torso-hard-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.22,
+        "lufs": -14.39,
+        "rmsDb": -11.981,
+        "peakDb": -1.999
+      },
+      "character/torso-hard-02.ogg": {
+        "file": "character/torso-hard-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character torso-hard-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.22,
+        "lufs": -14.99,
+        "rmsDb": -12.592,
+        "peakDb": -1.937
+      },
+      "character/torso-hard-03.ogg": {
+        "file": "character/torso-hard-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character torso-hard-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.22,
+        "lufs": -13.98,
+        "rmsDb": -11.564,
+        "peakDb": -2.151
+      },
+      "character/torso-light-01.ogg": {
+        "file": "character/torso-light-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character torso-light-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.14,
+        "lufs": -18.01,
+        "rmsDb": -16.271,
+        "peakDb": -6.181
+      },
+      "character/torso-light-02.ogg": {
+        "file": "character/torso-light-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character torso-light-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.14,
+        "lufs": -17.52,
+        "rmsDb": -15.792,
+        "peakDb": -6.029
+      },
+      "character/torso-light-03.ogg": {
+        "file": "character/torso-light-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character torso-light-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.14,
+        "lufs": -18.5,
+        "rmsDb": -16.757,
+        "peakDb": -5.907
+      },
+      "character/torso-medium-01.ogg": {
+        "file": "character/torso-medium-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character torso-medium-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.18,
+        "lufs": -16.57,
+        "rmsDb": -14.554,
+        "peakDb": -4.117
+      },
+      "character/torso-medium-02.ogg": {
+        "file": "character/torso-medium-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character torso-medium-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.18,
+        "lufs": -16.17,
+        "rmsDb": -14.142,
+        "peakDb": -3.995
+      },
+      "character/torso-medium-03.ogg": {
+        "file": "character/torso-medium-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural character torso-medium-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.18,
+        "lufs": -16.44,
+        "rmsDb": -14.407,
+        "peakDb": -4.113
       }
     },
     "banks": {
@@ -7971,6 +8475,146 @@
       "footsteps.grass-departure": {
         "files": [
           "footsteps/grass-departure-01.ogg"
+        ],
+        "loop": false,
+        "gainDb": -1.0,
+        "source": "samples+fallback"
+      },
+      "character.head.light": {
+        "files": [
+          "character/head-light-01.ogg",
+          "character/head-light-02.ogg",
+          "character/head-light-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.head.medium": {
+        "files": [
+          "character/head-medium-01.ogg",
+          "character/head-medium-02.ogg",
+          "character/head-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.head.hard": {
+        "files": [
+          "character/head-hard-01.ogg",
+          "character/head-hard-02.ogg",
+          "character/head-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.torso.light": {
+        "files": [
+          "character/torso-light-01.ogg",
+          "character/torso-light-02.ogg",
+          "character/torso-light-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.torso.medium": {
+        "files": [
+          "character/torso-medium-01.ogg",
+          "character/torso-medium-02.ogg",
+          "character/torso-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.torso.hard": {
+        "files": [
+          "character/torso-hard-01.ogg",
+          "character/torso-hard-02.ogg",
+          "character/torso-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.arm.light": {
+        "files": [
+          "character/arm-light-01.ogg",
+          "character/arm-light-02.ogg",
+          "character/arm-light-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.arm.medium": {
+        "files": [
+          "character/arm-medium-01.ogg",
+          "character/arm-medium-02.ogg",
+          "character/arm-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.arm.hard": {
+        "files": [
+          "character/arm-hard-01.ogg",
+          "character/arm-hard-02.ogg",
+          "character/arm-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.leg.light": {
+        "files": [
+          "character/leg-light-01.ogg",
+          "character/leg-light-02.ogg",
+          "character/leg-light-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.leg.medium": {
+        "files": [
+          "character/leg-medium-01.ogg",
+          "character/leg-medium-02.ogg",
+          "character/leg-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.leg.hard": {
+        "files": [
+          "character/leg-hard-01.ogg",
+          "character/leg-hard-02.ogg",
+          "character/leg-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.fall": {
+        "files": [
+          "character/fall-01.ogg",
+          "character/fall-02.ogg",
+          "character/fall-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": 0.0,
+        "source": "samples+fallback"
+      },
+      "character.recovery": {
+        "files": [
+          "character/recovery-01.ogg",
+          "character/recovery-02.ogg",
+          "character/recovery-03.ogg"
         ],
         "loop": false,
         "gainDb": -1.0,
