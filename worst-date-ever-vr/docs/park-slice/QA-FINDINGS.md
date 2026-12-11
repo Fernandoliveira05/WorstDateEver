@@ -6,6 +6,27 @@ Written as the review goes, so a crash does not lose the analysis.
 Severity: **S1** a player sees it every session / breaks a promised behaviour ·
 **S2** visible in a common path · **S3** polish / evidence quality.
 
+## Summary (end of run)
+
+Suite: **1094 tests, 1093 pass, 0 fail, 1 skip** (`dist/` not built, pre-existing).
+Was 1086 at the start of this run; +8 tests, one per fix plus the knockdown chain.
+
+| # | Sev | Defect | Status |
+|---|---|---|---|
+| D1 | S1 | Knockdown never stays down, never gets up, date left 12–14 cm low | **fixed** `71ec73d`, live evidence `a6fd5bb` |
+| D2 | S2 | Full-strength head redness paints the face like a mask | **fixed** `67df13c`, re-captured `72f2bab` |
+| D3 | S2 | Roxo's pain face barely reads at 1.38 m; disgust ≈ neutral | **fixed (improved)** `8a9de26` |
+| D4 | S2 | Every torso hit sample stops dead ~20 dB under its peak (click) | **fixed** `2574c0f` |
+| D5 | S2 | After a woozy get-up the floor-seated date is forced into `Stand_Dizzy` | **fixed** `34fb47b` |
+| D6 | S2 | `Seated_CrossArms` never crosses the arms (forearms buried in the torso) | open — Blender |
+| D7 | S2 | `Seated_Wave` reads as a reach/point, not a wave | open — Blender |
+| D8 | S2 | A 160 g papaya tossed at 5.6 m/s into the neck is a full 7 s knockout | open — design call |
+| D9 | S3 | One throw that rolls on the body fires up to 7 ImpactEvents (7 flesh hits + redness) | open — headset listen |
+| D10 | S3 | `GetUp_From_Back` rises as a rigid plank pivoting on the feet | open — Blender (hidden on the seated park date) |
+| D11 | S3 | T5 `reactions/` evidence is invalid (stubbed harness, legless frames) | superseded by `knockdown-live/` |
+| D12 | S3 | T3 `ragdoll/downed/blend-*` are the same frame: the blend-out is never shown | open — evidence |
+| D13 | S3 | Dev trap: a stale :8787 server or a missing `DATE_ALLOWED_ORIGINS` makes the park date fail with a console-only error | note |
+
 ## Defect list (ordered by what a player notices)
 
 ### D1 · S1 · A knockdown never stays down, never gets up, and leaves the date sitting low
@@ -43,7 +64,136 @@ Root causes (three, not one):
    and a re-hit while down (`applyPhysicalImpact` clears `downed`) could make the
    rig self-recover under a machine that still thinks the date is down.
 
-Fix: see "Fixes" below. **Status: fixed in `71ec73d`, verified live.**
+**Status: fixed in `71ec73d`, verified live** — see F1 under "Fixes".
+
+### D2 · S2 · Head redness is a mask — fixed `67df13c`
+
+`reactions/head-high.png` and `vfx/redness-head-full.png`: the head flush was a
+26–40 cm quad (eye width × 4.6) at opacity 1 with `depthTest: false`, over a face
+~29 cm wide, so most of the face turned red. Now `headBlushPatch()`: ~3.6 eye
+half-spans across (≤ 22 cm), centred under the eye line, opacity capped at 60 %;
+strength still scales it. Test: `hit-vfx.test.mjs` (size vs face, under the eyes,
+opacity cap). Re-captured from the venue at eye height (`vfx/`, 15 images pass the
+gate): a cheek/nose flush, eyes and X eyes stay readable.
+
+### D3 · S2 · Pain/disgust do not read on Roxo — fixed (improved) `8a9de26`
+
+`faces/at-138m/face-roxo-{pain,disgust}.png`: pain showed only the blink and jaw
+(brows squashed flat onto the eyes), disgust was indistinguishable from neutral.
+Root cause: the modelled rig's brow/mouth offsets are absolute (9 mm furrow, 6 mm
+pinch, 10 mm sneer) and were tuned on a human-scale face, while Roxo's outer brow
+tip is 14.3 cm from the centre line (measured in the face-debug page; mesh in
+metres). Blink and jaw are relative scalings, which is why only they showed.
+Offsets now scale with the measured brow span (`modelledFaceScale`, ×2.04 on Roxo,
+never < 1, neutral untouched); pain squeezes at .45 (was .65) and pulls the
+corners down; disgust adds a one-sided squint. Tests: the clamp test now bounds by
+the reported scale; a new test asserts Roxo pain/disgust move brows and lip
+> 15 mm. Re-captured `at-138m/face-roxo-{neutral,pain,disgust}.png`: pain reads as
+a wince, disgust as a sneer with a squint. Still a headset judgement: the moustache
+hides the mouth corners, so `frown` adds little on Roxo. Topete and Cowgirl were
+re-captured too and are unbroken (Topete's brows are separate meshes the rig does
+not drive; out of this slice).
+
+### D4 · S2 · Torso hit samples click — fixed `2574c0f`
+
+Spectrograms looked flat, so I decoded all 42 samples and measured the envelope:
+they decay, but all nine `torso-*` samples end ~20 dB under the peak with final
+samples up to ±0.1 FS (the generator cuts them at ~2.4× the thump decay). Torso is
+where most throws land. `render()` now applies a 25 ms raised-cosine release; all
+42 regenerated from the same seeds (RMS within 0.03 dB, peaks identical). The
+measurement table gains a `tail dB` column (now ≤ −35 dB) and a test holds it
+≤ −30 dB.
+
+### D5 · S2 · Standing dizzy clip on the seated date — fixed `34fb47b`
+
+`venue.js` forced `clip: 'Stand_Dizzy'` after every woozy get-up; the catalog maps
+seated dizziness to `Seated_Dizzy`. The machine now reads the same posture the
+ActionController uses and hands `Seated_Dizzy`/`Stand_Dizzy` to `onStandDizzy`.
+Test in `hit-reactions.test.mjs`.
+
+### D6 · S2 · `Seated_CrossArms` does not cross the arms — open
+
+`roxo-actions/Seated_CrossArms.png`, three-quarter row: at the hold the forearms
+are inside the torso and only the hands peek out at belly height on either side of
+the vest. `roxo_clips.py` puts both hand IK targets at y = −0.10 (inside the body)
+— REFERENCES.md says "forearms cross in front of the chest". Needs the Blender
+pass (targets in front of the chest, re-export through the lossless pipeline).
+
+### D7 · S2 · `Seated_Wave` reads as reaching — open
+
+`roxo-actions/Seated_Wave.png`: the arm is held straight forward at chest height
+the whole clip; the ±10 cm wag is invisible. The IK target is 55 cm in front at
+shoulder height; REFERENCES.md calls for a raised hand. Blender pass.
+
+### D8 · S2 · Knockdown threshold vs a gentle fruit toss — design call
+
+Live drive (`drive/run1-thresholds.json`): a 160 g papaya at 5.6 m/s into the neck
+→ severity .48 → full ragdoll + ~7 s on the floor. Strawberry (8 g) at 6 m/s on
+the head → .043 (pain only) and a re-throw → .003: the light-prop rule holds. Torso
+throws up to severity .39 → `partial` only. Whether a soft fruit toss should
+knock him out is a design/headset call; the table is `REACTION_THRESHOLDS`.
+
+### D9 · S3 · Secondary bounces re-fire hits — open
+
+`drive/run3-short-release.json`, papaya at 4 m/s: 7 ImpactEvents in 1.5 s as it
+rolled over chest/neck (speeds .57–1.84 m/s). The rig gates thrown props at
+0.5 m/s per (part, prop, 180 ms) and the flesh bank gain floor is .30, so each is
+an audible hit plus redness/flinch. Listen in a headset before tuning.
+
+### D10 · S3 · `GetUp_From_Back` is a plank — open
+
+`roxo-actions/GetUp_From_Back.png`: the straight body rotates up about the feet,
+no knee tuck or hand push (REFERENCES.md: roll, push, knee under).
+`GetUp_From_Front` is similar. On the floor-seated park date the floor-sit IK pins
+the hips, so it plays as "sit back up" and reads fine (`knockdown-live/getup-mid`);
+any standing date would show the plank.
+
+### D11 · S3 · T5 reaction evidence is invalid — superseded
+
+`reactions/*.png`: every frame except `baseline` has no legs (the harness
+re-sampled the mixer without the floor-sit IK, so the standing legs sink under the
+blanket); `downed-rehit` and `getup-0..2` show the date upright; `torso-flinch`
+carries stale head redness from the previous shot (its `reset()` never clears
+redness) and no visible chest redness. The harness (`tools/hit-qa/capture.mjs`)
+stubs `onRagdoll` and feeds a fake rig state, which is why D1 got through review.
+Replaced as evidence by `knockdown-live/` (the real chain).
+
+### D12 · S3 · Downed blend-out never shown
+
+`ragdoll/downed/blend-000/003/006/012.png` are the same lying pose. The real
+release + blend is now shown by `knockdown-live/getup-start` → `getup-end`.
+
+### D13 · Note · Dev setup traps
+
+An older date server on :8787 (no `/api/dates/park/start`) answers 404 through
+the Vite proxy, and a server without `DATE_ALLOWED_ORIGINS` answers 403: both make
+the park date fail with only `console.error("…falha ao preparar o salão…")` and
+the menu stays up. By design (`parkTicketFailureIsFatal`), but worth an on-screen
+message. I ran this branch's server key-less on :8797 with the Vite origin allowed.
+
+## Live drives (no headset)
+
+All through the real venue (`date.tick` per frame, venue grab/move/release, hand
+proxies), headless Chromium + SwiftShader, 960×540, one browser at a time.
+
+- **Knockdown, re-hit, get-up, seat**: D1 table above.
+- **Stacked pickup** (`drive/run2-stacks-rim.json`): grabbing the lower body at
+  its rim and lifting 25 cm over 1 s — cheese plate + bread: both up 24.6/24.2 cm,
+  max drift 6 mm; board + sandwich: 24.5/23.6 cm, 2.1 cm; crate + strawberry:
+  24.4/22.5 cm, 2.8 cm. Grabbing near the centre takes the rider (by design).
+- **Throw**: every release above 0.8 m/s emitted the `throw` whoosh with its speed
+  (release speed is clamped at 8 m/s); impacts carry `source: thrown`, mass, region.
+- **Light prop**: strawberry 8 g → severity .043/.003, `flinch` + pain, never a
+  ragdoll.
+- **Head thresholds**: .043 → pain, .48 → ragdoll observed; the .18–.45 dizzy
+  band was not hit live (throws kept landing on the chest because the grab offset
+  moves the prop below the hand), so the band rests on the unit table.
+- **Downed + re-hit**: deadline unchanged (26.92 before and after), body woken
+  and re-settled.
+- **Conversation states / objective judge**: not driven live. With no provider key
+  the server answers `voice_disabled` and the judge is off (= the old client-side
+  scoring, covered by the judge fixture tests in the suite). Driving them needs a
+  mic and a provider key — see below.
 
 ## Fixes
 
@@ -100,8 +250,38 @@ the ~6.8 s spent down (≈2.8 s settle + the 4 s fixed hold).
 
 ## Evidence reviewed
 
-(filled in as images are opened)
+Opened (montaged per directory, suspicious frames at full size):
+
+- `park-slice/knockdown-live/` (8, new): correct — see D1.
+- `park-slice/reactions/` (8): invalid — D11; `head-high` shows the mask (D2).
+- `park-slice/vfx/` (15, old and re-captured): spirals and X eyes read, X eyes
+  follow a turned head, puff lands on the blanket, arm redness at the elbow;
+  head redness was a mask (D2, fixed); torso redness reads as a vertical glow on
+  the vest rather than a bruise (cosmetic).
+- `park-slice/faces/` (15) and `faces/at-138m/` (5): D3. The at-138m set is a
+  700 px head crop, not the player's view — in the venue at 960×540 the face is
+  ~100 px wide, so legibility there is worse than the crops suggest. Cowgirl and
+  Topete disgust ≈ neutral (not in this slice).
+- `park-slice/ragdoll/` (fall-front/side/back × 5, light-prop × 5, downed × 8):
+  falls land plausibly, no limb hyperextension or ground clipping visible; the
+  long pink "arm" in `downed/*` is a foreshortened forearm, not a stretch; the
+  light-prop contact barely moves him (correct); blend frames identical (D12).
+- `park-slice/audio/` (8 spectrograms + table): spectrogram colour range hides the
+  decay; decoded envelopes found D4. Design direction (head bright, torso low) holds.
+- `roxo-actions/` (19 sheets) against `REFERENCES.md`: CheckPhone, Disgust (head
+  recoil), Dizzy, Idle_Shift, Laugh, LeanBack, LookAway, Pain_Head (hands to the
+  temples), Point, Shrug, Sit_Down_To_Floor, Stand_Up_From_Floor,
+  Stand_Disgust_Leave, Stand_Dizzy, Stand_StepBack read correctly; CrossArms (D6),
+  Wave (D7), GetUp_From_Back/Front (D10) do not.
 
 ## Needs a headset or a mic
 
-(filled in at the end)
+- Feel of the knockdown: ~2.8 s settle + 4 s fixed hold on the floor, the 0.4 s
+  blend from the ragdoll pose into the get-up, and the sit-up at 72/90 Hz.
+- D8: whether a soft fruit toss to the head should knock him out.
+- D9 and D4: the hit sounds by region, repeated bounce hits, positional audio.
+- Legibility of the new blush and pain/disgust faces at 1.38 m in evening light.
+- Stacked pickup with real hand tracking vs controller, and a fast flick.
+- Conversation machine (VAD cancelling a spontaneous line, turn-taking) — mic.
+- Objective judge with a real provider key (second LLM call per turn, cooldown).
+- NPC density / draw calls on Quest (`npm run perf -- --venue caio`).
