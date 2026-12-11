@@ -8,7 +8,7 @@ import { FRIEND_VISIT } from './event-visitor.mjs';
 import { actionById, amplifyPhysicalDelta, physicalLine, physicalSocialResult, physicalSummary } from './physical-interactions.mjs';
 import { isPersonaGesture } from './date-actions.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
-import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, completeObjectives, createObjectiveState, dateStage,
+import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, applyObjectiveState, completeObjectives, createObjectiveState, dateStage,
   objectiveProgress, planObjectivesFromSpeech, restoreObjectives } from './objectives.mjs';
 
 const dimensions = ['interest', 'awkwardness', 'patience', 'safety'];
@@ -473,8 +473,10 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       nextBeat = Math.max(nextBeat, time + beat.definition.cooldownSeconds);
     }
     const spoken = Boolean(normalizePlayerSpeech(playerSaid));
+    const authoritative = isRemote && Array.isArray(reply.objectiveState);
+    if (authoritative) objectives = applyObjectiveState(objectives, reply.objectiveState);
     if (spoken && !reply.eventActionId && !reply.orderItemId &&
-        !['order_food', 'boundary', 'end_date'].includes(reply.intent)) {
+        !['order_food', 'boundary', 'end_date'].includes(reply.intent) && !authoritative) {
       const earned = isRemote && Array.isArray(reply.objectiveIds) ?
         reply.objectiveIds : planObjectivesFromSpeech(objectives, playerSaid);
       objectives = completeObjectives(objectives, earned);

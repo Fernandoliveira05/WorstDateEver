@@ -79,6 +79,21 @@
       "uniqueItems": true,
       "items": { "type": "string", "minLength": 1, "maxLength": 32 }
     },
+    "objectiveState": {
+      "type": "array",
+      "maxItems": 7,
+      "description": "Server-owned judge state (authoritative). Present only when the objective judge is enabled; the client applies it instead of objectiveIds.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "progress", "complete"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "progress": { "type": "integer", "minimum": 0, "maximum": 2 },
+          "complete": { "type": "boolean" }
+        }
+      }
+    },
     "relationshipDelta": {
       "type": "object",
       "additionalProperties": false,
