@@ -1,10 +1,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createFaceRig, FACE_PARAMS } from './face-rig.js';
+import { createFaceRig, createModelledFaceRig, FACE_PARAMS } from './face-rig.js';
+import { emotionLayer } from './jali.mjs';
+import { shareSkeletons } from '../date/skeleton-share.mjs';
+import { mergeCharacterSkins } from '../date/character-merge.mjs';
 
 const CHARACTERS = ['Bia', 'Cowgirl', 'Roxo', 'Topete', 'Kenji', 'Yuki',
   'Tiago', 'BiaWaitress', 'BarGuest', 'BarBlond', 'ParkRedhead', 'ParkCap'];
+// The teammate sculpts model their own features; they get the vertex-edit rig.
+const MODELLED = new Set(['cowgirl', 'roxo', 'topete']);
 
 const PRESETS = {
   neutral: {},
@@ -17,6 +22,11 @@ const PRESETS = {
   sneer: { sneer: .9, browFurrow: .35, lipPress: .25 },
   blink: { blinkL: 1, blinkR: 1 },
   brows: { browRaise: 1 },
+  mouth_open: { jaw: .7, lipOpen: .6 },
+  // The pain/disgust debug presets mirror the catalog's face layers exactly so
+  // the preview shows what the reaction machine will draw.
+  pain: { ...emotionLayer('impact', 1) },
+  disgust: { ...emotionLayer('disgust', 1) },
   puff: { cheekPuff: 1, lipPress: .75 }
 };
 
@@ -96,12 +106,37 @@ async function loadCharacter(name) {
   // Character GLBs ship at real-world scale with feet on the origin
   // (tools/character-spec.json), exactly as the venue places them.
   model.updateWorldMatrix(true, true);
-  rig = createFaceRig(THREE, model, {
-    persona: name.toLowerCase(),
-    idleBlink: false
-  });
-  headPosition = rig.head.getWorldPosition(new THREE.Vector3());
-  camera.position.set(headPosition.x, headPosition.y + 0.075, headPosition.z + state.camera);
+  if (MODELLED.has(name.toLowerCase())) {
+    shareSkeletons(model);
+    const { mesh } = mergeCharacterSkins(THREE, model, { name: `${name} merged` });
+    rig = createModelledFaceRig(THREE, model, { idleBlink: false });
+    // These sculpts carry the Head bone at the neck AND a rest pose that
+    // differs from the bind pose, so frame the camera on the *skinned* (what
+    // actually renders) eye/mouth positions rather than the bind geometry.
+    model.updateMatrixWorld(true);
+    const bounds = new THREE.Box3();
+    const local = new THREE.Vector3();
+    for (const list of [rig.parts.eyes, rig.parts.mouth]) {
+      for (const i of list) {
+        local.fromBufferAttribute(mesh.geometry.attributes.position, i);
+        mesh.applyBoneTransform(i, local);
+        bounds.expandByPoint(local);
+      }
+    }
+    headPosition.copy(bounds.getCenter(new THREE.Vector3()));
+    const faceHeight = Math.max(0.20, bounds.max.y - bounds.min.y);
+    // Fit the face plus a margin inside the 30° vertical FOV, unless the caller
+    // pinned a specific camera distance (used for the 1.38 m legibility check).
+    if (query.get('cam') == null)
+      state.camera = (faceHeight * 1.35) / (2 * Math.tan((30 * Math.PI / 180) / 2));
+  } else {
+    rig = createFaceRig(THREE, model, {
+      persona: name.toLowerCase(),
+      idleBlink: false
+    });
+    headPosition = rig.head.getWorldPosition(new THREE.Vector3());
+  }
+  camera.position.set(headPosition.x, headPosition.y, headPosition.z + state.camera);
   camera.lookAt(headPosition.x, headPosition.y + 0.005, headPosition.z);
   applyPreset(state.preset);
   syncSliders();
