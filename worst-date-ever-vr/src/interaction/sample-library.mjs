@@ -209,11 +209,12 @@ export function sampleFallbackFor(kind, catalog = SAMPLE_CATALOG) {
 export const SAMPLE_SCOPES = Object.freeze({
   bedroom: Object.freeze([
     'impact', 'break', 'continuous', 'mechanism', 'liquid', 'horror', 'ui',
+    'throw', 'footsteps',
     'ambience.bedroom', 'ambience.night', 'ambience.street', 'ambience.wind'
   ]),
   venue: Object.freeze([
     'impact', 'break', 'continuous', 'mechanism', 'liquid', 'ui',
-    'ambience.street', 'ambience.wind'
+    'throw', 'footsteps', 'ambience.park', 'ambience.street', 'ambience.wind'
   ])
 });
 

@@ -150,7 +150,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — AVstudent — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/AVstudent/sounds/732783/
-  - `sfx/impact/cloth-hard-01.ogg` — “One Heavy Thud”
 
 ### Freesound — Aiyumi — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Aiyumi/sounds/244425/
@@ -174,7 +173,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — Anthousai — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Anthousai/sounds/398898/
-  - `sfx/impact/paper-soft-02.ogg` — “paper - crumple 01.wav”
 
 ### Freesound — Aquafeniz — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Aquafeniz/sounds/468150/
@@ -202,7 +200,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — Crovic — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Crovic/sounds/661722/
-  - `sfx/impact/paper-medium-01.ogg` — “Crinkle; Paper.wav”
 
 ### Freesound — EdEddnEddie — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/EdEddnEddie/sounds/844623/
@@ -218,7 +215,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — Ferguido — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Ferguido/sounds/272486/
-  - `sfx/impact/cloth-medium-02.ogg` — “Body_Hits_Floor_Dull_reverb.wav”
 
 ### Freesound — Fission9 — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Fission9/sounds/567220/
@@ -226,7 +222,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — Flem0527 — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Flem0527/sounds/629977/
-  - `sfx/impact/cloth-medium-01.ogg` — “Clothed Body Hit 1 .wav”
 
 ### Freesound — Foxfire- — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Foxfire-/sounds/844254/
@@ -234,7 +229,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — FunWithSound — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/FunWithSound/sounds/367682/
-  - `sfx/impact/paper-hard-03.ogg` — “Paper Crumble Throw Away 2.MP3”
 
 ### Freesound — Garuda1982 — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Garuda1982/sounds/425833/
@@ -278,7 +272,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — Jofae — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/Jofae/sounds/371897/
-  - `sfx/impact/paper-medium-02.ogg` — “Paper Crinkle”
 
 ### Freesound — JonasTisell — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/JonasTisell/sounds/442261/
@@ -286,11 +279,9 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — JonasTisell — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/JonasTisell/sounds/496188/
-  - `sfx/impact/cloth-soft-03.ogg` — “Whoosh (Clothing Drag)”
 
 ### Freesound — JonasTisell — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/JonasTisell/sounds/496189/
-  - `sfx/impact/cloth-soft-02.ogg` — “Clothing impact”
 
 ### Freesound — JuanCMartinez96 — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/JuanCMartinez96/sounds/686547/
@@ -435,7 +426,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — WasabiWielder — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/WasabiWielder/sounds/334201/
-  - `sfx/impact/paper-soft-01.ogg` — “Paper Crumple 1”
 
 ### Freesound — WhiteFire43 — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/WhiteFire43/sounds/641383/
@@ -527,7 +517,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — gobbe57 — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/gobbe57/sounds/746679/
-  - `sfx/impact/cloth-soft-01.ogg` — “Cloth impacts x3”
 
 ### Freesound — gokalp_gonen — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/gokalp_gonen/sounds/640592/
@@ -563,7 +552,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — jcdecha — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/jcdecha/sounds/235451/
-  - `sfx/impact/cloth-medium-03.ogg` — “Body_Hit_Coat_Against_Wall.wav”
 
 ### Freesound — jomse — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/jomse/sounds/525099/
@@ -575,7 +563,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — joseserrano555 — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/joseserrano555/sounds/539716/
-  - `sfx/impact/paper-hard-02.ogg` — “Crushing Paper.wav”
 
 ### Freesound — kyles — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/kyles/sounds/452622/
@@ -623,7 +610,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — qubodup — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/qubodup/sounds/74488/
-  - `sfx/impact/cloth-hard-03.ogg` — “Wet Towel Floor Impact Punch Drop Bag Cloth”
 
 ### Freesound — qubodup — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/qubodup/sounds/814048/
@@ -644,11 +630,9 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — rsellick — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/rsellick/sounds/545525/
-  - `sfx/impact/cloth-hard-02.ogg` — “carpet hit thud impact.wav”
 
 ### Freesound — rsellick — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/rsellick/sounds/545532/
-  - `sfx/impact/paper-hard-01.ogg` — “thick paper bag rustle crunch crinkle.wav”
 
 ### Freesound — samuelcable — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/samuelcable/sounds/393494/
@@ -660,7 +644,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — simosco — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/simosco/sounds/235556/
-  - `sfx/impact/paper-soft-03.ogg` — “paper card crinkling.wav”
 
 ### Freesound — sit_walk — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/sit_walk/sounds/618083/
@@ -678,7 +661,6 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
 
 ### Freesound — tbsounddesigns — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/tbsounddesigns/sounds/405320/
-  - `sfx/impact/paper-medium-03.ogg` — “Paper Crumble.wav”
 
 ### Freesound — tcrocker68 — Creative Commons 0 1.0
 - fonte: https://freesound.org/people/tcrocker68/sounds/235605/
@@ -762,3 +744,52 @@ A licença de cada arquivo está registrada na tabela e no JSON do catálogo
   - `sfx/mechanism/door-close-01.ogg` — “doorClose_1.ogg”
   - `sfx/mechanism/door-close-02.ogg` — “doorClose_2.ogg”
   - `sfx/mechanism/door-close-03.ogg` — “doorClose_3.ogg”
+
+## Sons procedurais (gerados no repositório)
+Originais, sintetizados por script (numpy + ffmpeg), sem amostras de terceiros. Licença CC0 1.0.
+- fonte: https://creativecommons.org/publicdomain/zero/1.0/
+  - `sfx/ambience/park-birds-01.ogg` — procedural (WDE T7a)
+  - `sfx/ambience/park-birds-02.ogg` — procedural (WDE T7a)
+  - `sfx/ambience/park-birds-03.ogg` — procedural (WDE T7a)
+  - `sfx/ambience/park-joggers-01.ogg` — procedural (WDE T7a)
+  - `sfx/ambience/park-traffic-01.ogg` — procedural (WDE T7a)
+  - `sfx/ambience/park-visitors-01.ogg` — procedural (WDE T7a)
+  - `sfx/footsteps/grass-departure-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/cloth-hard-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/cloth-hard-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/cloth-hard-03.ogg` — procedural (WDE T7a)
+  - `sfx/impact/cloth-medium-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/cloth-medium-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/cloth-medium-03.ogg` — procedural (WDE T7a)
+  - `sfx/impact/cloth-soft-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/cloth-soft-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/cloth-soft-03.ogg` — procedural (WDE T7a)
+  - `sfx/impact/paper-hard-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/paper-hard-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/paper-hard-03.ogg` — procedural (WDE T7a)
+  - `sfx/impact/paper-medium-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/paper-medium-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/paper-medium-03.ogg` — procedural (WDE T7a)
+  - `sfx/impact/paper-soft-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/paper-soft-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/paper-soft-03.ogg` — procedural (WDE T7a)
+  - `sfx/impact/produce-hard-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/produce-hard-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/produce-hard-03.ogg` — procedural (WDE T7a)
+  - `sfx/impact/produce-medium-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/produce-medium-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/produce-medium-03.ogg` — procedural (WDE T7a)
+  - `sfx/impact/produce-soft-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/produce-soft-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/produce-soft-03.ogg` — procedural (WDE T7a)
+  - `sfx/impact/wood-prop-hard-01.ogg` — procedural (WDE T7a)
+  - `sfx/impact/wood-prop-hard-02.ogg` — procedural (WDE T7a)
+  - `sfx/impact/wood-prop-hard-03.ogg` — procedural (WDE T7a)
+  - `sfx/throw/whoosh-01.ogg` — procedural (WDE T7a)
+  - `sfx/throw/whoosh-02.ogg` — procedural (WDE T7a)
+
+## Efeitos existentes do projeto
+
+- `sfx/events/guest-laugh.ogg` — derivado do asset existente
+  `assets/date/effects/guest-laugh.mp3` (risada do convidado), convertido para
+  OGG Vorbis mono 48 kHz para tocar pelo panner HRTF.

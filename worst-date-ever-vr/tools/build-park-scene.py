@@ -846,7 +846,7 @@ def main():
             {'id': 'park-anchor-birds-far', 'position': [-16.13, 2.4, 7.42],
              'label': 'árvore distante à esquerda'},
             {'id': 'park-anchor-visitors', 'position': [7.0, 1.2, -12.0],
-             'label': 'pessoas e crianças perto da pista'},
+             'label': 'pessoas e visitantes perto da pista'},
             {'id': 'park-anchor-city', 'position': [6.0, 5.0, -60.0],
              'label': 'trânsito distante na direção dos prédios'},
             {'id': 'park-anchor-track-north', 'position': [2.0, 0.5, -17.0],

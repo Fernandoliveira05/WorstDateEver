@@ -333,6 +333,27 @@
         "volume": 0,
         "notes": "Ainda não existe som de uso específico para este material."
       }
+    },
+    "produce": {
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Fruta/produção: baque macio e levemente úmido, sem farfalhar."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Fruta/produção caindo: baque macio com corpo curto."
+      },
+      "break": null,
+      "scrape": {
+        "layer": "diegetic",
+        "source": "synth:continuous",
+        "volume": 0.4,
+        "notes": "Fruta arrastando: atrito macio e abafado."
+      }
     }
   },
   "defaults": {
@@ -477,7 +498,7 @@
     },
     "picnic-produce": {
       "name": "Produção do parque",
-      "material": "cloth",
+      "material": "produce",
       "notes": "Também existe como park-produce-0/1.",
       "use": {
         "place": {
@@ -486,6 +507,18 @@
           "volume": 0,
           "notes": "Fruta/legume sendo apoiado na barraca: baque macio."
         }
+      },
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Baque macio de fruta; banco produce."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Queda macia de fruta; banco produce."
       }
     },
     "sushi-platter": {
@@ -967,7 +1000,7 @@
     },
     "park-produce-0": {
       "name": "Produção do parque",
-      "material": "cloth",
+      "material": "produce",
       "use": {
         "place": {
           "layer": "diegetic",
@@ -975,11 +1008,23 @@
           "volume": 0,
           "notes": "Fruta/legume sendo apoiado: baque macio."
         }
+      },
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Baque macio de fruta; banco produce."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Queda macia de fruta; banco produce."
       }
     },
     "park-produce-1": {
       "name": "Produção do parque",
-      "material": "cloth",
+      "material": "produce",
       "use": {
         "place": {
           "layer": "diegetic",
@@ -987,6 +1032,18 @@
           "volume": 0,
           "notes": "Fruta/legume sendo apoiado: baque macio."
         }
+      },
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Baque macio de fruta; banco produce."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Queda macia de fruta; banco produce."
       }
     },
     "park-bottle-0": {
@@ -1867,7 +1924,7 @@
     },
     "park-strawberry": {
       "name": "Morango do parque",
-      "material": "cloth",
+      "material": "produce",
       "use": {
         "eat": {
           "layer": "diegetic",
@@ -1875,11 +1932,23 @@
           "volume": 0.55,
           "notes": "Morango sendo mordido: estalo curto e suculento, sementes minúsculas."
         }
+      },
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Baque macio de fruta; banco produce."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Queda macia de fruta; banco produce."
       }
     },
     "park-banana": {
       "name": "Banana",
-      "material": "cloth",
+      "material": "produce",
       "use": {
         "eat": {
           "layer": "diegetic",
@@ -1887,11 +1956,23 @@
           "volume": 0.55,
           "notes": "Banana descascada/mordida: mastigada macia e levemente úmida."
         }
+      },
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Baque macio de fruta; banco produce."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Queda macia de fruta; banco produce."
       }
     },
     "park-grapes": {
       "name": "Cacho de uva",
-      "material": "cloth",
+      "material": "produce",
       "use": {
         "eat": {
           "layer": "diegetic",
@@ -1899,11 +1980,23 @@
           "volume": 0.55,
           "notes": "Uva estourando na boca: estalo úmido e curto."
         }
+      },
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Baque macio de fruta; banco produce."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Queda macia de fruta; banco produce."
       }
     },
     "park-orange": {
       "name": "Laranja",
-      "material": "cloth",
+      "material": "produce",
       "use": {
         "eat": {
           "layer": "diegetic",
@@ -1917,11 +2010,23 @@
           "volume": 0.0,
           "notes": "Descascar laranja: rasgo de casca e perfume cítrico (sem som gravado)."
         }
+      },
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Baque macio de fruta; banco produce."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Queda macia de fruta; banco produce."
       }
     },
     "park-mango": {
       "name": "Manga",
-      "material": "cloth",
+      "material": "produce",
       "use": {
         "eat": {
           "layer": "diegetic",
@@ -1929,11 +2034,23 @@
           "volume": 0.55,
           "notes": "Manga madura: mordida macia e escorregadia."
         }
+      },
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Baque macio de fruta; banco produce."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Queda macia de fruta; banco produce."
       }
     },
     "park-papaya": {
       "name": "Metade de mamão",
-      "material": "cloth",
+      "material": "produce",
       "use": {
         "eat": {
           "layer": "diegetic",
@@ -1941,6 +2058,18 @@
           "volume": 0.55,
           "notes": "Mamão: colherada macia e sementes soltas."
         }
+      },
+      "hit": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.92,
+        "notes": "Baque macio de fruta; banco produce."
+      },
+      "drop": {
+        "layer": "diegetic",
+        "source": "synth:prop",
+        "volume": 0.72,
+        "notes": "Queda macia de fruta; banco produce."
       }
     },
     "park-bread": {
@@ -3106,16 +3235,17 @@
       {
         "layer": "diegetic",
         "source": "file:assets/audio/ambience/park-spring-newlocknew.ogg",
-        "volume": 0.28,
+        "volume": 0.82,
         "spatial": "room",
         "loop": true,
         "crossfadeSeconds": 2,
-        "notes": "Leito do parque: pássaros, pessoas caminhando, vozes e trânsito distantes. Loop com crossfade curto; volume moderado sob as vozes. Crédito em public/assets/audio/ATTRIBUTION.md."
+        "notes": "Leito do parque: pássaros, pessoas e trânsito distantes, agora ~9 dB acima do valor anterior e com passa-alta em 120 Hz para limpar o rumble. Crédito em public/assets/audio/ATTRIBUTION.md.",
+        "highpassHz": 120
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/park-birds-01.ogg",
+        "volume": 0.5,
         "spatial": "emitter",
         "emitters": [
           {
@@ -3143,7 +3273,8 @@
             ]
           }
         ],
-        "notes": "Pássaros nas três árvores autorais do parque; cada emissor fica na copa (âncoras park-anchor-birds-*)."
+        "notes": "Pássaros nas três árvores autorais do parque; cada emissor fica na copa (âncoras park-anchor-birds-*).",
+        "sample": "ambience.park.birds"
       },
       {
         "layer": "diegetic",
@@ -3157,21 +3288,22 @@
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/park-visitors-01.ogg",
+        "volume": 0.52,
         "position": [
           7.0,
           1.2,
           -12.0
         ],
         "spatial": "emitter",
-        "notes": "Crianças e pessoas perto da pista, à direita do gramado (âncora park-anchor-visitors).",
-        "anchor": "park-anchor-visitors"
+        "notes": "Murmúrio adulto de visitantes perto da pista, sem fala inteligível.",
+        "anchor": "park-anchor-visitors",
+        "sample": "ambience.park.visitors"
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/park-traffic-01.ogg",
+        "volume": 0.62,
         "position": [
           6.0,
           5.0,
@@ -3179,12 +3311,13 @@
         ],
         "spatial": "emitter",
         "notes": "Trânsito distante na direção dos prédios do fundo (âncora park-anchor-city).",
-        "anchor": "park-anchor-city"
+        "anchor": "park-anchor-city",
+        "sample": "ambience.park.traffic"
       },
       {
         "layer": "diegetic",
-        "source": "todo",
-        "volume": 0,
+        "source": "file:assets/audio/sfx/ambience/park-joggers-01.ogg",
+        "volume": 0.46,
         "spatial": "emitter",
         "emitters": [
           {
@@ -3204,7 +3337,8 @@
             ]
           }
         ],
-        "notes": "Passos de corredores na pista de corrida, nas duas retas (âncoras park-anchor-track-north/south)."
+        "notes": "Passos de corredores na pista de corrida, nas duas retas (âncoras park-anchor-track-north/south).",
+        "sample": "ambience.park.joggers"
       }
     ],
     "cafe": [
@@ -3319,7 +3453,11 @@
       "song": "bar",
       "spatial": "emitter",
       "anchor": "boteco-counter",
-      "position": [-3.4, 1.9, -7.3],
+      "position": [
+        -3.4,
+        1.9,
+        -7.3
+      ],
       "notes": "Não existe jukebox no cenário: a música vinha de [4.55, 1, -4.75], a calçada vazia do outro lado da rua. Agora sai do balcão dentro do boteco (âncora boteco-counter) e chega à mesa pela porta. Falta um modelo visível de rádio/jukebox."
     },
     "picnic": {
@@ -3828,6 +3966,38 @@
       "volume": 0.75,
       "notes": "Hit musical do jumpscare: cordas dissonantes e impacto grave sincronizados.",
       "sample": "horror.stinger"
+    },
+    "swallow": {
+      "layer": "diegetic",
+      "source": "file:assets/audio/sfx/liquid/swallow-01.ogg",
+      "sample": "liquid.swallow",
+      "volume": 0.78,
+      "spatial": "object",
+      "notes": "Gole engolido no ponto da boca de quem bebe; banco liquid.swallow."
+    },
+    "throw": {
+      "layer": "diegetic",
+      "source": "file:assets/audio/sfx/throw/whoosh-01.ogg",
+      "sample": "throw.whoosh",
+      "volume": 0.6,
+      "spatial": "object",
+      "notes": "Arremesso: varredura de ruído em passa-banda; rate/volume seguem a velocidade de soltura."
+    },
+    "guest_laugh": {
+      "layer": "diegetic",
+      "source": "file:assets/audio/sfx/events/guest-laugh.ogg",
+      "category": "dialogue",
+      "volume": 0.85,
+      "spatial": "object",
+      "notes": "Risada do convidado no próprio ator, via panner HRTF (não HTMLAudio)."
+    },
+    "date_leaves_picnic": {
+      "layer": "diegetic",
+      "source": "file:assets/audio/sfx/footsteps/grass-departure-01.ogg",
+      "sample": "footsteps.grass-departure",
+      "volume": 0.62,
+      "spatial": "object",
+      "notes": "Saída no parque: passos na grama acompanhando o ator que vai embora."
     }
   },
   "samples": {
@@ -4665,120 +4835,111 @@
       },
       "impact/cloth-hard-01.ogg": {
         "file": "impact/cloth-hard-01.ogg",
-        "source": "Freesound",
-        "title": "One Heavy Thud",
-        "author": "AVstudent",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/AVstudent/sounds/732783/",
-        "durationS": 2.342,
-        "lufs": -19.7,
-        "rmsDb": -20.79386,
-        "peakDb": -0.832137,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural cloth-hard-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.2,
+        "lufs": null,
+        "rmsDb": -14.600236,
+        "peakDb": -2.2
       },
       "impact/cloth-hard-02.ogg": {
         "file": "impact/cloth-hard-02.ogg",
-        "source": "Freesound",
-        "title": "carpet hit thud impact.wav",
-        "author": "rsellick",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/rsellick/sounds/545525/",
-        "durationS": 2.33,
-        "lufs": -28,
-        "rmsDb": -28.490132,
-        "peakDb": -1.703259,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural cloth-hard-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.2,
+        "lufs": null,
+        "rmsDb": -15.737878,
+        "peakDb": -2.2
       },
       "impact/cloth-hard-03.ogg": {
         "file": "impact/cloth-hard-03.ogg",
-        "source": "Freesound",
-        "title": "Wet Towel Floor Impact Punch Drop Bag Cloth",
-        "author": "qubodup",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/qubodup/sounds/74488/",
-        "durationS": 2.323,
-        "lufs": -33,
-        "rmsDb": -32.377138,
-        "peakDb": -1.180619,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural cloth-hard-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.2,
+        "lufs": null,
+        "rmsDb": -15.839396,
+        "peakDb": -2.2
       },
       "impact/cloth-medium-01.ogg": {
         "file": "impact/cloth-medium-01.ogg",
-        "source": "Freesound",
-        "title": "Clothed Body Hit 1 .wav",
-        "author": "Flem0527",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/Flem0527/sounds/629977/",
-        "durationS": 0.432,
-        "lufs": -28,
-        "rmsDb": -28.554145,
-        "peakDb": -1.161722,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural cloth-medium-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.22,
+        "lufs": null,
+        "rmsDb": -15.170208,
+        "peakDb": -2.2
       },
       "impact/cloth-medium-02.ogg": {
         "file": "impact/cloth-medium-02.ogg",
-        "source": "Freesound",
-        "title": "Body_Hits_Floor_Dull_reverb.wav",
-        "author": "Ferguido",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/Ferguido/sounds/272486/",
-        "durationS": 1.72,
-        "lufs": -18.7,
-        "rmsDb": -20.718312,
-        "peakDb": -0.733773,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural cloth-medium-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.22,
+        "lufs": null,
+        "rmsDb": -16.091273,
+        "peakDb": -2.1
       },
       "impact/cloth-medium-03.ogg": {
         "file": "impact/cloth-medium-03.ogg",
-        "source": "Freesound",
-        "title": "Body_Hit_Coat_Against_Wall.wav",
-        "author": "jcdecha",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/jcdecha/sounds/235451/",
-        "durationS": 1.621,
-        "lufs": -25.6,
-        "rmsDb": -26.974588,
-        "peakDb": -0.88863,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural cloth-medium-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.22,
+        "lufs": null,
+        "rmsDb": -16.324639,
+        "peakDb": -2.1
       },
       "impact/cloth-soft-01.ogg": {
         "file": "impact/cloth-soft-01.ogg",
-        "source": "Freesound",
-        "title": "Cloth impacts x3",
-        "author": "gobbe57",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/gobbe57/sounds/746679/",
-        "durationS": 0.881,
-        "lufs": -19.4,
-        "rmsDb": -16.763831,
-        "peakDb": -1.233001,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural cloth-soft-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.24,
+        "lufs": null,
+        "rmsDb": -15.73038,
+        "peakDb": -2.2
       },
       "impact/cloth-soft-02.ogg": {
         "file": "impact/cloth-soft-02.ogg",
-        "source": "Freesound",
-        "title": "Clothing impact",
-        "author": "JonasTisell",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/JonasTisell/sounds/496189/",
-        "durationS": 0.469,
-        "lufs": -20.7,
-        "rmsDb": -20.136912,
-        "peakDb": -1.668498,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural cloth-soft-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.24,
+        "lufs": null,
+        "rmsDb": -15.163699,
+        "peakDb": -2.2
       },
       "impact/cloth-soft-03.ogg": {
         "file": "impact/cloth-soft-03.ogg",
-        "source": "Freesound",
-        "title": "Whoosh (Clothing Drag)",
-        "author": "JonasTisell",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/JonasTisell/sounds/496188/",
-        "durationS": 0.522,
-        "lufs": -22.7,
-        "rmsDb": -20.654591,
-        "peakDb": -0.484589,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural cloth-soft-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.24,
+        "lufs": null,
+        "rmsDb": -15.742014,
+        "peakDb": -2.2
       },
       "impact/glass-hard-01.ogg": {
         "file": "impact/glass-hard-01.ogg",
@@ -5016,120 +5177,111 @@
       },
       "impact/paper-hard-01.ogg": {
         "file": "impact/paper-hard-01.ogg",
-        "source": "Freesound",
-        "title": "thick paper bag rustle crunch crinkle.wav",
-        "author": "rsellick",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/rsellick/sounds/545532/",
-        "durationS": 2.4,
-        "lufs": -30.2,
-        "rmsDb": -30.317419,
-        "peakDb": -1.785617,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural paper-hard-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.13,
+        "lufs": null,
+        "rmsDb": -15.028024,
+        "peakDb": -2.5
       },
       "impact/paper-hard-02.ogg": {
         "file": "impact/paper-hard-02.ogg",
-        "source": "Freesound",
-        "title": "Crushing Paper.wav",
-        "author": "joseserrano555",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/joseserrano555/sounds/539716/",
-        "durationS": 2.4,
-        "lufs": -21.1,
-        "rmsDb": -23.1939,
-        "peakDb": -1.457416,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural paper-hard-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.13,
+        "lufs": null,
+        "rmsDb": -14.949215,
+        "peakDb": -2.5
       },
       "impact/paper-hard-03.ogg": {
         "file": "impact/paper-hard-03.ogg",
-        "source": "Freesound",
-        "title": "Paper Crumble Throw Away 2.MP3",
-        "author": "FunWithSound",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/FunWithSound/sounds/367682/",
-        "durationS": 2.386,
-        "lufs": -32.7,
-        "rmsDb": -34.427743,
-        "peakDb": -0.903391,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural paper-hard-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.13,
+        "lufs": null,
+        "rmsDb": -15.332751,
+        "peakDb": -2.5
       },
       "impact/paper-medium-01.ogg": {
         "file": "impact/paper-medium-01.ogg",
-        "source": "Freesound",
-        "title": "Crinkle; Paper.wav",
-        "author": "Crovic",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/Crovic/sounds/661722/",
-        "durationS": 1.257,
-        "lufs": -23.9,
-        "rmsDb": -26.92011,
-        "peakDb": -0.467387,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural paper-medium-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.15,
+        "lufs": null,
+        "rmsDb": -14.75571,
+        "peakDb": -2.2
       },
       "impact/paper-medium-02.ogg": {
         "file": "impact/paper-medium-02.ogg",
-        "source": "Freesound",
-        "title": "Paper Crinkle",
-        "author": "Jofae",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/Jofae/sounds/371897/",
-        "durationS": 1.614,
-        "lufs": -26.2,
-        "rmsDb": -28.22024,
-        "peakDb": -1.17931,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural paper-medium-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.15,
+        "lufs": null,
+        "rmsDb": -14.195842,
+        "peakDb": -2.0
       },
       "impact/paper-medium-03.ogg": {
         "file": "impact/paper-medium-03.ogg",
-        "source": "Freesound",
-        "title": "Paper Crumble.wav",
-        "author": "tbsounddesigns",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/tbsounddesigns/sounds/405320/",
-        "durationS": 2.294,
-        "lufs": -33.5,
-        "rmsDb": -36.442844,
-        "peakDb": -1.97267,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural paper-medium-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.15,
+        "lufs": null,
+        "rmsDb": -14.722171,
+        "peakDb": -2.3
       },
       "impact/paper-soft-01.ogg": {
         "file": "impact/paper-soft-01.ogg",
-        "source": "Freesound",
-        "title": "Paper Crumple 1",
-        "author": "WasabiWielder",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/WasabiWielder/sounds/334201/",
-        "durationS": 0.617,
-        "lufs": -19.4,
-        "rmsDb": -23.166889,
-        "peakDb": -1.780768,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural paper-soft-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": null,
+        "rmsDb": -14.963756,
+        "peakDb": -2.0
       },
       "impact/paper-soft-02.ogg": {
         "file": "impact/paper-soft-02.ogg",
-        "source": "Freesound",
-        "title": "paper - crumple 01.wav",
-        "author": "Anthousai",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/Anthousai/sounds/398898/",
-        "durationS": 1.793,
-        "lufs": -30,
-        "rmsDb": -31.892949,
-        "peakDb": -1.415855,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural paper-soft-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": null,
+        "rmsDb": -14.910925,
+        "peakDb": -2.1
       },
       "impact/paper-soft-03.ogg": {
         "file": "impact/paper-soft-03.ogg",
-        "source": "Freesound",
-        "title": "paper card crinkling.wav",
-        "author": "simosco",
-        "license": "Creative Commons 0 1.0",
-        "url": "https://freesound.org/people/simosco/sounds/235556/",
-        "durationS": 1.664,
-        "lufs": -34,
-        "rmsDb": -36.235572,
-        "peakDb": -1.613476,
-        "loop": false
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural paper-soft-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": null,
+        "rmsDb": -14.998238,
+        "peakDb": -2.3
       },
       "impact/plastic-hard-01.ogg": {
         "file": "impact/plastic-hard-01.ogg",
@@ -6599,6 +6751,264 @@
         "rmsDb": -34.917634,
         "peakDb": -16.680432,
         "loop": true
+      },
+      "ambience/park-birds-01.ogg": {
+        "file": "ambience/park-birds-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural park-birds-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 9.0,
+        "lufs": -15.9,
+        "rmsDb": -24.140524,
+        "peakDb": -1.4,
+        "loop": true
+      },
+      "ambience/park-birds-02.ogg": {
+        "file": "ambience/park-birds-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural park-birds-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 9.0,
+        "lufs": -16.1,
+        "rmsDb": -24.192111,
+        "peakDb": -2.3,
+        "loop": true
+      },
+      "ambience/park-birds-03.ogg": {
+        "file": "ambience/park-birds-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural park-birds-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 9.0,
+        "lufs": -16.0,
+        "rmsDb": -24.300677,
+        "peakDb": -3.6,
+        "loop": true
+      },
+      "ambience/park-visitors-01.ogg": {
+        "file": "ambience/park-visitors-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural park-visitors-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 10.0,
+        "lufs": -25.0,
+        "rmsDb": -24.982094,
+        "peakDb": -8.5,
+        "loop": true
+      },
+      "ambience/park-traffic-01.ogg": {
+        "file": "ambience/park-traffic-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural park-traffic-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 12.0,
+        "lufs": -38.9,
+        "rmsDb": -25.950825,
+        "peakDb": -14.2,
+        "loop": true
+      },
+      "ambience/park-joggers-01.ogg": {
+        "file": "ambience/park-joggers-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural park-joggers-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 8.0,
+        "lufs": -25.7,
+        "rmsDb": -23.967957,
+        "peakDb": -3.9,
+        "loop": true
+      },
+      "impact/produce-soft-01.ogg": {
+        "file": "impact/produce-soft-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural produce-soft-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.25,
+        "lufs": null,
+        "rmsDb": -14.889876,
+        "peakDb": -2.1
+      },
+      "impact/produce-soft-02.ogg": {
+        "file": "impact/produce-soft-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural produce-soft-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.25,
+        "lufs": null,
+        "rmsDb": -14.347669,
+        "peakDb": -2.1
+      },
+      "impact/produce-soft-03.ogg": {
+        "file": "impact/produce-soft-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural produce-soft-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.25,
+        "lufs": null,
+        "rmsDb": -14.982106,
+        "peakDb": -2.1
+      },
+      "impact/produce-medium-01.ogg": {
+        "file": "impact/produce-medium-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural produce-medium-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.22,
+        "lufs": null,
+        "rmsDb": -15.86167,
+        "peakDb": -2.1
+      },
+      "impact/produce-medium-02.ogg": {
+        "file": "impact/produce-medium-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural produce-medium-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.22,
+        "lufs": null,
+        "rmsDb": -14.131233,
+        "peakDb": -2.2
+      },
+      "impact/produce-medium-03.ogg": {
+        "file": "impact/produce-medium-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural produce-medium-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.22,
+        "lufs": null,
+        "rmsDb": -14.873796,
+        "peakDb": -2.3
+      },
+      "impact/produce-hard-01.ogg": {
+        "file": "impact/produce-hard-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural produce-hard-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.2,
+        "lufs": null,
+        "rmsDb": -15.770149,
+        "peakDb": -2.1
+      },
+      "impact/produce-hard-02.ogg": {
+        "file": "impact/produce-hard-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural produce-hard-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.2,
+        "lufs": null,
+        "rmsDb": -15.156481,
+        "peakDb": -2.1
+      },
+      "impact/produce-hard-03.ogg": {
+        "file": "impact/produce-hard-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural produce-hard-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.2,
+        "lufs": null,
+        "rmsDb": -15.537078,
+        "peakDb": -2.2
+      },
+      "impact/wood-prop-hard-01.ogg": {
+        "file": "impact/wood-prop-hard-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural wood-prop-hard-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": null,
+        "rmsDb": -16.259697,
+        "peakDb": -1.9
+      },
+      "impact/wood-prop-hard-02.ogg": {
+        "file": "impact/wood-prop-hard-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural wood-prop-hard-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": null,
+        "rmsDb": -16.259859,
+        "peakDb": -1.9
+      },
+      "impact/wood-prop-hard-03.ogg": {
+        "file": "impact/wood-prop-hard-03.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural wood-prop-hard-03.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.17,
+        "lufs": null,
+        "rmsDb": -16.254186,
+        "peakDb": -1.9
+      },
+      "throw/whoosh-01.ogg": {
+        "file": "throw/whoosh-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural whoosh-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.34,
+        "lufs": null,
+        "rmsDb": -17.292571,
+        "peakDb": -2.5
+      },
+      "throw/whoosh-02.ogg": {
+        "file": "throw/whoosh-02.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural whoosh-02.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 0.38,
+        "lufs": null,
+        "rmsDb": -21.043931,
+        "peakDb": -3.2
+      },
+      "footsteps/grass-departure-01.ogg": {
+        "file": "footsteps/grass-departure-01.ogg",
+        "source": "Procedurally generated in-repo (numpy + ffmpeg)",
+        "title": "WDE procedural grass-departure-01.ogg",
+        "author": "Worst Date Ever audio worker",
+        "license": "CC0 1.0 (procedurally generated)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "durationS": 2.9,
+        "lufs": -23.1,
+        "rmsDb": -20.984152,
+        "peakDb": -2.5
       }
     },
     "banks": {
@@ -6684,13 +7094,14 @@
       },
       "impact.wood.hard": {
         "files": [
-          "impact/wood-hard-01.ogg",
-          "impact/wood-hard-02.ogg",
-          "impact/wood-hard-03.ogg"
+          "impact/wood-prop-hard-01.ogg",
+          "impact/wood-prop-hard-02.ogg",
+          "impact/wood-prop-hard-03.ogg"
         ],
         "loop": false,
-        "gainDb": -3.1,
-        "source": "samples+fallback"
+        "gainDb": -1.6,
+        "source": "samples+fallback",
+        "notes": "Impacto de prop de madeira: clique curto + corpo, substitui o boom antigo."
       },
       "impact.metal.soft": {
         "files": [
@@ -7467,6 +7878,103 @@
         "gainDb": 6,
         "source": "loops",
         "crossfadeSeconds": 0.4
+      },
+      "impact.produce.soft": {
+        "files": [
+          "impact/produce-soft-01.ogg",
+          "impact/produce-soft-02.ogg",
+          "impact/produce-soft-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.4,
+        "source": "samples+fallback"
+      },
+      "impact.produce.medium": {
+        "files": [
+          "impact/produce-medium-01.ogg",
+          "impact/produce-medium-02.ogg",
+          "impact/produce-medium-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.3,
+        "source": "samples+fallback",
+        "notes": "Fruta/produção: baque macio e levemente úmido."
+      },
+      "impact.produce.hard": {
+        "files": [
+          "impact/produce-hard-01.ogg",
+          "impact/produce-hard-02.ogg",
+          "impact/produce-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -0.2,
+        "source": "samples+fallback"
+      },
+      "impact.wood.body": {
+        "files": [
+          "impact/wood-hard-01.ogg",
+          "impact/wood-hard-02.ogg",
+          "impact/wood-hard-03.ogg"
+        ],
+        "loop": false,
+        "gainDb": -2.0,
+        "source": "samples+fallback",
+        "notes": "Candidato a queda de corpo: boom grave (<250 Hz) mantido fora dos impactos de prop."
+      },
+      "throw.whoosh": {
+        "files": [
+          "throw/whoosh-01.ogg",
+          "throw/whoosh-02.ogg"
+        ],
+        "loop": false,
+        "gainDb": -2.0,
+        "source": "samples+fallback"
+      },
+      "ambience.park.birds": {
+        "files": [
+          "ambience/park-birds-01.ogg",
+          "ambience/park-birds-02.ogg",
+          "ambience/park-birds-03.ogg"
+        ],
+        "loop": true,
+        "gainDb": 0.0,
+        "source": "loops",
+        "crossfadeSeconds": 0.5
+      },
+      "ambience.park.visitors": {
+        "files": [
+          "ambience/park-visitors-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 0.0,
+        "source": "loops",
+        "crossfadeSeconds": 0.5
+      },
+      "ambience.park.traffic": {
+        "files": [
+          "ambience/park-traffic-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 0.0,
+        "source": "loops",
+        "crossfadeSeconds": 0.6
+      },
+      "ambience.park.joggers": {
+        "files": [
+          "ambience/park-joggers-01.ogg"
+        ],
+        "loop": true,
+        "gainDb": 0.0,
+        "source": "loops",
+        "crossfadeSeconds": 0.5
+      },
+      "footsteps.grass-departure": {
+        "files": [
+          "footsteps/grass-departure-01.ogg"
+        ],
+        "loop": false,
+        "gainDb": -1.0,
+        "source": "samples+fallback"
       }
     }
   },

@@ -38,7 +38,7 @@ const round = (value, digits = 4) => Number(value.toFixed(digits));
 
 export const INTERACTION_EVENT_TYPES = Object.freeze([
   'grab', 'release', 'throw', 'impact', 'slap', 'strain', 'drop', 'touch',
-  'catch', 'hand-impact', 'joint', 'damage', 'break', 'liquid',
+  'catch', 'hand-impact', 'joint', 'damage', 'break', 'liquid', 'swallow',
   'rolling', 'cloth'
 ]);
 
@@ -221,6 +221,10 @@ export function createInteractionAudioSubscriber({
     const mass = finite(payload.mass ?? payload.massA ?? payload.body?.mass, 0);
     const speed = Math.abs(finite(payload.speed ?? payload.throwSpeed,
       vectorSpeed(payload.velocity)));
+    // A throw is a movement cue, not a material hit: the whoosh gets its own
+    // catalogue cue and its playback rate follows the release speed. Every
+    // other gesture still resolves the object's material hit.
+    const movement = type === 'throw';
     const gesture = {
       type, at: round(at, 3), objectId: payload.objectId ?? payload.objectIdA ?? bodyId(payload.body) ?? null,
       material, mass, speed,
@@ -228,10 +232,36 @@ export function createInteractionAudioSubscriber({
         type === 'throw' ? .18 + speed * .045 :
         type === 'slap' ? .26 + speed * .05 :
         type === 'catch' ? .14 + speed * .02 : .16 + speed * .035, .08, .62), 3),
-      cue: type === 'grab' || type === 'touch' || type === 'catch'
-        ? objectCuePath(payload.objectId ?? payload.objectIdA, 'hit', catalog) ??
-          `materials.${material}.hit`
-        : null
+      rate: movement ? round(clamp(.78 + speed * .115, .8, 2.4), 3) : 1,
+      position: pointArray(payload.point ?? payload.position),
+      cue: movement ? 'events.throw' :
+        type === 'grab' || type === 'touch' || type === 'catch'
+          ? objectCuePath(payload.objectId ?? payload.objectIdA, 'hit', catalog) ??
+            `materials.${material}.hit`
+          : null
+    };
+    emit(onGesture, gesture, payload);
+    return gesture;
+  }
+
+  /**
+   * A swallowed sip reaches the bus after the liquid runtime has already
+   * integrated the volume. It is a one-shot at the mouth point, not a
+   * continuous liquid voice, so it reuses the gesture channel with the
+   * recorded `liquid.swallow` bank.
+   */
+  function handleSwallow(payload = {}, at = clock) {
+    const amount = Math.abs(finite(payload.amount, .02));
+    const gesture = {
+      type: 'swallow', at: round(at, 3),
+      objectId: payload.objectId ?? bodyId(payload.body) ?? null,
+      material: 'liquid',
+      mass: 0,
+      speed: 0,
+      gain: round(clamp(.28 + amount * 8, .18, .65), 3),
+      rate: 1,
+      position: pointArray(payload.point ?? payload.position),
+      cue: 'events.swallow'
     };
     emit(onGesture, gesture, payload);
     return gesture;
@@ -413,6 +443,7 @@ export function createInteractionAudioSubscriber({
         return null;
       }
       case 'liquid': return handleLiquid(payload, clock);
+      case 'swallow': return handleSwallow(payload, clock);
       case 'rolling': return handleRolling(payload, clock);
       case 'cloth': return handleCloth(payload, clock);
       default: return null;
