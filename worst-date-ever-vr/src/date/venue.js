@@ -3580,6 +3580,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces,
     // Public hook for the later dog-poop event: goTo/play/resume/mode.
     dog: () => parkDog,
+    // T5 QA hook (tools/hit-qa/capture.mjs drives the real reaction machine).
+    reactionQA: () => ({ hitReactions, hitVfx, dateActions, date }),
     // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.
     npcs: () => movingActors, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     exitResult() {

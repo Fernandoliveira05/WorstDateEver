@@ -239,8 +239,12 @@ export function createHitReactions({
     const amount = (flinchAmount || 0) * fade * MAX_FLINCH_RAD;
     if (amount <= 0) return;
     const [x, , z] = flinchVector;
-    const pitch = -z; // a hit from the front (−z) tilts the region back (+pitch)
-    const roll = -x;  // a hit from the left tilts the region toward the right
+    // Recoil leans the struck region along the striker's travel direction
+    // (flinchVector = localVector). rotateX(+θ) pitches toward +Z/front, so a
+    // front hit (z < 0) pitches back; rotateZ(+θ) rolls the top toward −X, so a
+    // leftward hit (x > 0) rolls right.
+    const pitch = z;
+    const roll = -x;
     for (const name of REGION_BONES[flinchRegion] ?? []) {
       const bone = bones[name];
       if (!bone) continue;
