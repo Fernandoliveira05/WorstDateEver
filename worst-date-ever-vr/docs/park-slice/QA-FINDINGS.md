@@ -56,6 +56,71 @@ grass, the dog walker and NPCs in both. Tests: `tests/park-runtime-defects.test.
 (A: mapping, 9 cues started through `startAmbience`, main.js keying).
 Needs a headset: the mix of bed vs emitters vs the date's voice, HRTF placement.
 
+## Thrown-prop hit reliability run (2026-12-11, branch t3/6fb32f4a)
+
+User report: "the collision of objects when throwing is happening only sometimes".
+Written as the work goes.
+
+### Reproduction (Node, deterministic)
+
+`tools/hit-qa/throw-sim.mjs` + `throw-matrix.mjs`: the real `createPhysicsWorld()`
+(release sweep, 1/72 s step, 3 substeps), the real `createNpcPhysicalSystem`
+(sensor → ragdoll rig → ImpactEvent), a venue-named skeleton in the park
+floor-sit (legs out, forearms over the lap) and park props built like
+`venue.js` builds them (boxes from `park-layout.json`, damping .35). A throw is
+released the way `venue.js release()` does it (owner cleared, `releasedAt`,
+`npcImpactUntil = t + 2`, `releaseProp(..., { throwIt })`), aimed with a damped
+ballistic solve at each ragdoll body centre (or 0.7 of its diameter to the side,
+a glancing hit). Frame order as the venue: restore pose → `prepare` → `world.step`
+→ `commit`.
+
+Ground truth is an **oracle** run of the same throw against the same rig created
+up front and stepped at 1/1440 s (no sensor gate, no tunnelling). An *attempt*
+is a throw the oracle says touches the date; a *hit* is exactly one ImpactEvent.
+
+Matrix: 6 props (strawberry 8 g, orange, banana, napkins, poems book, cup) ×
+10 targets (head, chest, pelvis, both upper arms, forearm, hand, thigh, shin,
+foot) × 3 distances (.6/1.2/2 m) × 2 speeds (3, 6 m/s; the release clamp is 6) ×
+2 aim offsets = 720 throws, 581 attempts.
+
+**Before** (`docs/evidence/park-slice/throws/node-matrix-before.json`):
+
+| outcome | throws | share |
+|---|---|---|
+| exactly one ImpactEvent | 115 | 20 % |
+| several ImpactEvents (mean 3.4, max 10) | 319 | 55 % |
+| none — no rig was ever created (sensor gap) | 117 | 20 % |
+| none — rig created, prop passed through a limb between substeps | 5 | 1 % |
+| none — real contact, dropped by the hit gate | 25 | 4 % |
+
+Feet: 7/55 one-hit. Shins: 14/60. Hands: 0/60 one-hit (48 several).
+
+### Failure modes (confirmed / ruled out)
+
+1. **Sensor gap — confirmed (117/581).** The wake-up sensors are spheres at the
+   joint *origins* (`SENSOR_PARTS`); limb mid-segments are outside them (shin
+   mid is .19 m from the knee sphere of .095 m) and the feet have none. With no
+   rig there are no NPC bodies at all, so the prop flies through the legs.
+2. **Contact normal sign — confirmed (12 of the 25 dropped).** For box-vs-
+   cylinder limb pairs cannon's `getImpactVelocityAlongNormal()` comes back
+   *negative* for an approaching prop (e.g. strawberry into the upper arm:
+   −2.93 m/s). `handleCollision` compared the signed value with the .5 floor and
+   silently dropped a 3 m/s hit. The same sign feeds the hit `direction`.
+3. **Grazes — confirmed (13 of the 25 dropped).** A banana or napkin edge
+   brushing the head/arm at 5–6 m/s has a closing speed of .006–.4 m/s: below
+   the .5 floor and the .004 N·s impulse floor, so a visible touch is no hit.
+4. **Substep tunnelling past limbs — confirmed (5/581).** The release sweep
+   only stops at non-dynamic obstacles; ragdoll bodies are dynamic, so a prop
+   moving 8 cm per substep clips past the side of a thigh/shin.
+5. **Several events per throw — confirmed (319/581, D9).** Dedup key is
+   (body part, prop, 180 ms bucket): head→neck→chest or chest→lap are new parts,
+   bounces land in new buckets.
+6. Ruled out: `npcImpactUntil` window (every first contact was inside it; the
+   longest flight is < 1 s of the 2 s window), owner flag (cleared before the
+   release in every `venue.js` path that throws), prop material /
+   `collisionResponse` (default contact, response on), the .9 m/s sensor speed
+   gate (no oracle hit came in under it).
+
 ## Defect list (ordered by what a player notices)
 
 ### D1 · S1 · A knockdown never stays down, never gets up, and leaves the date sitting low
