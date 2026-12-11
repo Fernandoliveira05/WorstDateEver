@@ -99,10 +99,15 @@ export function getUpClipFor(frontUp) {
   return frontUp >= 0 ? 'GetUp_From_Back' : 'GetUp_From_Front';
 }
 
-/** The full authored get-up sequence: the orientation clip, then Stand_Dizzy if woozy. */
-export function getUpSequence(frontUp, woozy = false) {
+/** The woozy clip after a get-up: the floor-seated date sways where it sits. */
+export function dizzyClipFor(posture = 'standing') {
+  return posture === 'seated' ? 'Seated_Dizzy' : 'Stand_Dizzy';
+}
+
+/** The full authored get-up sequence: the orientation clip, then the dizzy clip if woozy. */
+export function getUpSequence(frontUp, woozy = false, posture = 'standing') {
   const sequence = [getUpClipFor(frontUp)];
-  if (woozy) sequence.push('Stand_Dizzy');
+  if (woozy) sequence.push(dizzyClipFor(posture));
   return sequence;
 }
 
@@ -121,6 +126,8 @@ export function createHitReactions({
   ragdollState = () => null,
   // Dot of the torso forward (+Z) with world up (+Y): >0 lying on the back.
   torsoFrontUp = () => 1,
+  // 'seated' | 'standing': picks Seated_Dizzy vs Stand_Dizzy after a get-up.
+  posture = () => 'standing',
   onRagdoll = () => {},
   onPain = () => {},
   onDizzy = () => {},
@@ -242,7 +249,7 @@ export function createHitReactions({
       if (woozy) {
         enterState('dizzy');
         dizzyUntil = t + REACTION_TIMING.dizzyHold;
-        onStandDizzy(.55);
+        onStandDizzy(.55, dizzyClipFor(posture()));
         woozy = false;
       } else {
         enterState('animated');

@@ -1178,13 +1178,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // and spontaneous idle actions. Elsewhere it draws the same procedural
   // gestures the old if/else chain did.
   const dateActionsEnhanced = picnic;
+  const datePosture = () => date.seatPose && current && ['seating', 'dialogue', 'ending', 'completed']
+    .includes(current.session.phase) ? 'seated' : 'standing';
   let dateConversation = 'idle';
   let prevNpcSpeaking = false;
   const dateActions = createActionController({
     THREE, animation: date.animation, bones: date.bones, actor: date.actor, mixer: date.mixer,
     animations: loaded[0].animations, clips: dateActionsEnhanced, headLook: dateActionsEnhanced,
-    posture: () => date.seatPose && current && ['seating', 'dialogue', 'ending', 'completed']
-      .includes(current.session.phase) ? 'seated' : 'standing',
+    posture: () => datePosture(),
     ragdollState: () => {
       const rig = npcPhysics.rigFor(date);
       return rig ? rig.downed ? 'downed' : rig.state : null;
@@ -1222,9 +1223,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       hitVfx.dizzy(true, level);
       dateActions.play('dizzy', { source: 'reaction', at: renderedTime });
     },
-    onStandDizzy: level => {
+    posture: datePosture,
+    onStandDizzy: (level, clip) => {
       hitVfx.dizzy(true, level);
-      dateActions.play('dizzy', { source: 'reaction', at: renderedTime, clip: 'Stand_Dizzy' });
+      dateActions.play('dizzy', { source: 'reaction', at: renderedTime, clip });
     },
     onX: on => hitVfx.xEyes(on),
     onRedness: (region, strength) => hitVfx.redness(region, strength, 2.6),

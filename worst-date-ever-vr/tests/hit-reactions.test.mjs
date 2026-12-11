@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHitReactions, classifyImpact, getUpClipFor, getUpSequence,
+import { createHitReactions, dizzyClipFor, classifyImpact, getUpClipFor, getUpSequence,
   REACTION_STATES, REACTION_THRESHOLDS, REACTION_TIMING } from '../src/date/hit-reactions.mjs';
 import { buildImpactEvent } from '../src/date/impact-event.mjs';
 
@@ -40,7 +40,7 @@ function makeMachine(overrides = {}) {
     onRagdoll: event => calls.ragdoll.push(event),
     onPain: severity => calls.pain.push(severity),
     onDizzy: level => calls.dizzy.push(level),
-    onStandDizzy: level => calls.standDizzy.push(level),
+    onStandDizzy: (level, clip) => calls.standDizzy.push(clip ?? level),
     onX: on => calls.x.push(on),
     onRedness: (region, strength) => calls.redness.push({ region, strength }),
     onPuff: point => calls.puff.push(point),
@@ -279,4 +279,20 @@ test('a rig that falls on its own (torso shove) is adopted as a knockdown', () =
   machine.update();
   assert.equal(machine.state, 'downed');
   assert.ok(machine.snapshot().getUpAt != null);
+});
+
+test('the floor-seated date sways with Seated_Dizzy after a woozy get-up, never Stand_Dizzy', () => {
+  assert.deepEqual(getUpSequence(1, true, 'seated'), ['GetUp_From_Back', 'Seated_Dizzy']);
+  assert.equal(dizzyClipFor('standing'), 'Stand_Dizzy');
+  let rig = null;
+  const { machine, calls, setTime } = makeMachine({ ragdollState: () => rig, posture: () => 'seated' });
+  machine.impact(impactOn('head', .9));
+  rig = 'downed';
+  machine.update();
+  const deadline = machine.snapshot().getUpAt;
+  rig = null;
+  setTime(deadline + REACTION_TIMING.getUpDuration + .01);
+  machine.update();
+  assert.equal(machine.state, 'dizzy');
+  assert.deepEqual(calls.standDizzy, ['Seated_Dizzy']);
 });
