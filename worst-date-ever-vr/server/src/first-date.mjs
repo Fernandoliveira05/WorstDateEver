@@ -8,6 +8,7 @@ import { contract } from './contracts.mjs';
 import { orderFromSpeech, spokenMenuItem } from '../../src/date/menu-order.mjs';
 import { recoveryLines, orderRecoveryLine } from '../../src/date/authored-speech.mjs';
 import { createDateSpeech } from './date-speech.mjs';
+import { isPersonaGesture } from '../../src/date/date-actions.mjs';
 import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createOpenAIProviders } from './providers.mjs';
 import { resolveEvent } from '../../src/date/event-core.mjs';
 import { applyApprovedDelta, authoredConversationDelta, createDateSession, normalizePlayerSpeech, repeatsPlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
@@ -45,7 +46,7 @@ function voiceRecovery(personaId) {
 function usableReply(fields, persona) {
   return Boolean(fields && typeof fields.text === 'string' && fields.text.trim() &&
     ['neutral','curious','warm','awkward','surprised','annoyed','embarrassed'].includes(fields.emotion) &&
-    persona.allowedGestures.includes(fields.gesture) &&
+    isPersonaGesture(persona, fields.gesture) &&
     ['smalltalk','ask_question','comment_event','order_food','boundary','end_date'].includes(fields.intent) &&
     fields.memory && Array.isArray(fields.memory.facts) && Array.isArray(fields.memory.contradictions) &&
     Array.isArray(fields.memory.topics));
@@ -327,7 +328,7 @@ function bindTurn(client, owner, providers, speech) {
     const reply = { sessionId: id, turnId, personaId: persona.id,
       text: replyText, emotion: fields.emotion, gesture: fields.gesture, intent,
       relationshipDelta, suggestedEventId, eventActionId, orderItemId, objectiveIds };
-    if (!replyPacket(reply) || !persona.allowedGestures.includes(reply.gesture)) { fail('reply'); return; }
+    if (!replyPacket(reply) || !isPersonaGesture(persona, reply.gesture)) { fail('reply'); return; }
     owner.session = applyApprovedDelta(resolvedEvent?.session ?? owner.session, relationshipDelta);
     if (normalizedLine && !initiative && !recovered) owner.spokenLines.add(normalizedLine);
     if (resolvedEvent) {

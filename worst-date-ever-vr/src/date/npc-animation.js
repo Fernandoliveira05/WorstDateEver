@@ -194,5 +194,5 @@ export function createNpcAnimation(THREE, actor, bones) {
     wrist.rotateOnAxis(localAxis, roll * blend);
   }
 
-  return { reset, gesture, dance, mood, reach, lean, alignHand };
+  return { reset, capture, gesture, dance, mood, reach, lean, alignHand };
 }
