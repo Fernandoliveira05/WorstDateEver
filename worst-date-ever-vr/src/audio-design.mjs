@@ -653,6 +653,17 @@ export function resolveMusic(venueId, catalog = audioCatalog) {
   return catalog?.music?.[venueId] ?? null;
 }
 
+/**
+ * Session venue id → the audio room its sound design is authored under. The
+ * park date's session venue is `cafe` (scene variant `picnic`), but its bed,
+ * emitters and room live under `picnic`; keying the park by `cafe` played the
+ * old 0.28 café bed with no emitters.
+ */
+export const VENUE_AUDIO_ROOM = Object.freeze({ cafe: 'picnic', sushi: 'sushi', bistro: 'bistro', bar: 'bar' });
+export function venueAudioRoom(venueId) {
+  return VENUE_AUDIO_ROOM[venueId] ?? venueId ?? null;
+}
+
 /** Ambience cue list for an environment. */
 export function resolveAmbience(venueId, catalog = audioCatalog) {
   return catalog?.ambience?.[venueId] ?? [];

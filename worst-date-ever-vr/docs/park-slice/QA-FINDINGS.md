@@ -27,6 +27,35 @@ Was 1086 at the start of this run; +8 tests, one per fix plus the knockdown chai
 | D12 | S3 | T3 `ragdoll/downed/blend-*` are the same frame: the blend-out is never shown | open — evidence |
 | D13 | S3 | Dev trap: a stale :8787 server or a missing `DATE_ALLOWED_ORIGINS` makes the park date fail with a console-only error | note |
 
+## Runtime defects run (2026-12-11, branch t3/fix-park-runtime-defects)
+
+Evidence: `docs/evidence/park-slice/runtime-defects/`. Live drives use
+`tools/hit-qa/server.mjs` (stub providers) behind Vite on :5199 and one headless
+Chromium (swiftshader) at 960×540, driven with `tools/hit-qa/qa-eval.mjs`.
+
+### R-A. Park ambience was the old café bed, with no emitters — fixed
+
+Root cause: `main.js` started the venue ambience with the raw session venue id.
+Since the park entry (T10/T11) the park session is `venueId: 'cafe'`,
+`sceneVariant: 'picnic'`, but T7a authored the park bed (0.82, 120 Hz high-pass)
+and all seven positional emitters (birds ×3, visitors, traffic, joggers ×2) under
+`ambience.picnic`. The runtime therefore played `ambience.cafe`: a 0.28 copy of the
+bed plus wind, and every café emitter is `todo`. The AudioContext and the OGG
+decodes were fine (no decode errors, context `running` after the first click);
+music and the horror room already mapped `cafe → picnic` (`VENUE_ROOM`), which is
+why bistro/bar sounded right and the park did not.
+
+Fix: `VENUE_AUDIO_ROOM` / `venueAudioRoom()` in `audio-design.mjs` (one mapping);
+`main.js` keys `beginVenueAmbience` with it and the horror room reuses it.
+
+Live, AnalyserNode on the ambience bus (`A-ambience-levels.json`): before 2 cues,
+0 emitters, −52.0 dBFS RMS (peak 0.011); after 9 cues, 7 emitters at their anchors,
+−43.1 dBFS RMS (peak 0.052); emitters alone −42.3, beds alone −49.2. The visual
+atmosphere was not missing: `A-park-scene-before/after.png` show sky, trees,
+grass, the dog walker and NPCs in both. Tests: `tests/park-runtime-defects.test.mjs`
+(A: mapping, 9 cues started through `startAmbience`, main.js keying).
+Needs a headset: the mix of bed vs emitters vs the date's voice, HRTF placement.
+
 ## Defect list (ordered by what a player notices)
 
 ### D1 · S1 · A knockdown never stays down, never gets up, and leaves the date sitting low

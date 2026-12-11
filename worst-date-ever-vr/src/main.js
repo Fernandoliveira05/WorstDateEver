@@ -13,7 +13,7 @@ import { createVrTrace } from './vr-trace.js';
 import AFRAME from 'aframe';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createHandVisibility, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
+import { createHandVisibility, drawnHandPose, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
 import { HAND_ACTION_THRESHOLDS } from './hand-actions.mjs';
 import { HAND_GRAB, approachPoint, createHandGrabState, palmCenter, resetHandGrab, updateHandGrab } from './hand-grab.mjs';
 import { GRASP, evaluateGrips, updateGraspHold } from './grasp.mjs';
@@ -42,7 +42,7 @@ import { createCurtain } from './bedroom-curtain.js';
 import { createVenueMetrics } from './date/metrics.js';
 import { snapshotCrockery } from './date/crockery.js';
 import { advanceSpatialVoices, cameraListenerPose, createAudioDesign, createSpatialEmitter,
-  disposeSpatialContext, layerBus, setListenerPose } from './audio-design.mjs';
+  disposeSpatialContext, layerBus, setListenerPose, VENUE_AUDIO_ROOM, venueAudioRoom } from './audio-design.mjs';
 import { CHARACTER_FALL_BANK, CHARACTER_RECOVERY_BANK } from './date/character-hit-audio.mjs';
 import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
@@ -2136,8 +2136,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   let mountedVenueController = null;
-  const activeVenueRoom = () => VENUE_ROOM[date?.getView()?.session?.venueId] ?? 'bistro';
-  const VENUE_ROOM = { cafe: 'picnic', sushi: 'sushi', bistro: 'bistro', bar: 'bar' };
+  const activeVenueRoom = () => VENUE_AUDIO_ROOM[date?.getView()?.session?.venueId] ?? 'bistro';
 
   // Installed lazily: the AudioContext only exists after the first unlock, and
   // the install is a silent no-op until then. Exactly one install per session.
@@ -2455,7 +2454,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // snapped to the prop's grip.
       poses[side] = venue ? venue.heldPose(id, pose.tracked && venue.holding?.(id) ?
         { ...pose, tracked: null, squeeze: 1, gesture, handHeld: true } : { ...pose, gesture }) :
-        scenePhysics.handOnObject(id, pose);
+        drawnHandPose(pose, { aimingAtPhone: Boolean(controls[side].pointerTarget), holding: scenePhysics.hand.has(id) },
+          value => scenePhysics.handOnObject(id, value));
       const correction = poses[side].trackingCorrection;
       const debugVisible = xrHands.update(side, pose.tracked, immersive &&
         (venue ? !venue.holding?.(id) : Boolean(correction)), correction);
@@ -2719,7 +2719,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // (already mounting the venue) does not need to carry.
       if (stage) setTimeout(() => {
         if (mountedVenue === stage && !venueAmbience) {
-          venueAmbience = beginVenueAmbience(stage, date?.getView()?.session?.venueId);
+          venueAmbience = beginVenueAmbience(stage, venueAudioRoom(date?.getView()?.session?.venueId));
           venueOcclusion = venueAmbience ? createVenueOcclusion({
             ambience: venueAmbience, architecture: stage.getObjectByName('Venue architecture')
           }) : null;
