@@ -31,6 +31,9 @@ Takeaway: forearms cross in front of the chest, hands on the opposite upper
 arm. The authored `Seated_CrossArms` hands do land on the opposite side
 (x = ±0.156) but the elbows ride up to shoulder height and the hands drop to
 belly height (z ≈ 0.60), which reads as a self-hug rather than a fold — fixed.
+QA (D6) then found the forearms buried in the vest (targets at y = −0.10); the
+fold now sits in front of the chest (y ≈ −0.3), left hand over the right upper
+arm, right hand under at the left elbow.
 
 ## Shrug
 
@@ -57,6 +60,10 @@ secondary. The authored `Seated_Shrug` gets arms-out + palms-up, but its
 - General gesture references (arm extension, raised hand, both-hands-in-lap).
   Compared against the authored `Seated_Point` (extended arm), `Seated_Wave`
   (raised hand), `Seated_CheckPhone` (both hands together, head down).
+
+Takeaway for Wave (QA D7): a wave is a raised hand beside the head, elbow bent,
+palm out — not an arm held forward. The hand now sits out past the afro at ear
+height and the forearm swings about the elbow.
 
 Takeaway for CheckPhone: when both hands hold a phone in front, the elbows
 stay down at the sides — the authored clip let the elbows flare up to face
@@ -115,7 +122,9 @@ and `Sit_Down_To_Floor` (reverse) match; arms out to the sides is the correct
 Takeaway: the recovery starts with the torso on the ground (head/hips low),
 then sits up and stands. The authored `GetUp_From_Back` / `GetUp_From_Front`
 start with the head ~0.7 m off the ground (a reclined sit, not a lie) — fixed
-to a flatter start.
+to a flatter start. QA (D10) then found the body still rose stiff about the
+feet; both clips were re-authored as a floor-to-stand path (roll to the hip or
+push to all fours, plant a hand/knee, hips over the feet, stand).
 
 ## Turn away to leave / step back (standing)
 

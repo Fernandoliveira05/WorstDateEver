@@ -81,7 +81,11 @@ def orient_bone_to(rig, name, target_world, roll_world=None):
         plane = lambda v: (v - v.project(target_y))
         a, b = plane(cur_x), plane(Vector(roll_world))
         if a.length_squared > 1e-6 and b.length_squared > 1e-6:
-            q_world = Quaternion(target_y, a.angle_signed(b, target_y)) @ q_world
+            # Signed angle a -> b about target_y (Vector.angle_signed is 2D-only).
+            angle = a.angle(b)
+            if a.cross(b).dot(target_y) < 0:
+                angle = -angle
+            q_world = Quaternion(target_y, angle) @ q_world
 
     new_world = Matrix.Translation(cur_world.to_translation()) @ \
         (q_world.to_matrix() @ cur_world.to_3x3()).to_4x4()
@@ -263,3 +267,27 @@ if __name__ == '__main__':
     bpy.ops.object.mode_set(mode='POSE')
     reset_pose(rig)
     dump_pose(rig, 'rest')
+
+
+# ---------------------------------------------------------------- body placement
+
+def set_bone_world_rot(rig, name, world_quat):
+    """Give a bone the world orientation `world_quat @ rest_world`, keeping its
+    head where it is. Used to lay the pelvis on the ground or roll it."""
+    pb = rig.pose.bones[name]
+    bpy.context.view_layer.update()
+    arm = rig.matrix_world
+    cur_world = arm @ pb.matrix
+    rest = (arm @ pb.bone.matrix_local).to_3x3()
+    new_world = Matrix.Translation(cur_world.to_translation()) @ \
+        (Quaternion(world_quat).to_matrix() @ rest).to_4x4()
+    pb.matrix = arm.inverted() @ new_world
+
+
+def aim_hand(rig, side, direction, back_world):
+    """Point Wrist.<side> along `direction` with the back of the hand toward
+    `back_world` (the palm faces the opposite way). Wrist local Z is the
+    back-of-hand normal on this rig, so local X = Y x Z."""
+    direction = Vector(direction).normalized()
+    roll = direction.cross(Vector(back_world))
+    return orient_bone_to(rig, 'Wrist.' + side, direction, roll_world=roll)

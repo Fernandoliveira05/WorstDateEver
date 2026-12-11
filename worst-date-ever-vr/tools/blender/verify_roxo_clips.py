@@ -5,7 +5,7 @@ review would catch, so a clip cannot ship with obvious interpenetration,
 grounding or drift problems:
 
   seated  : hips lowered, knees splayed, feet/toes above the floor, hands
-            outside the torso volume, hands above the ground, hands apart.
+            and forearms outside the torso volume (in the Torso bone frame), hands above the ground, hands apart.
   standing: feet near the floor, no foot slide, root does not drift (except the
             get-up / step-back clips, which may translate).
   loop    : Seated_Idle_Shift end pose matches its start pose.
@@ -47,6 +47,31 @@ def in_torso(p):
     return -0.13 < p.x < 0.13 and -0.13 < p.y < 0.13 and 0.42 < p.z < 1.02
 
 
+# Torso volume in the Torso bone's frame (local Y up the spine, X across, Z
+# through the chest), measured from the rest mesh (vest x +/-0.22..0.26,
+# depth +/-0.19..0.21, hips 0.72 m to chest top 1.36 m around Torso at 1.14 m)
+# and shrunk a little so resting contact is allowed but a buried hand is not.
+# The pelvis (below -0.25) is left out: hands resting on the lap or the floor
+# beside the hip graze it, and the floor-sit IK owns that region.
+BODY_HALF_X, BODY_HALF_Z, BODY_Y = 0.20, 0.16, (-0.25, 0.20)
+
+
+def arm_points(rig, side):
+    lower_head, lower_tail = rcc.joint_world(rig, 'LowerArm.' + side)
+    wrist_head, wrist_tail = rcc.joint_world(rig, 'Wrist.' + side)
+    return [(lower_head + lower_tail) * 0.5, wrist_head, wrist_tail]
+
+
+def in_body(rig, p):
+    local = rcc.bone_world_matrix(rig, 'Torso').inverted() @ p
+    return (abs(local.x) < BODY_HALF_X and abs(local.z) < BODY_HALF_Z
+            and BODY_Y[0] < local.y < BODY_Y[1])
+
+
+def buried(rig):
+    return any(in_body(rig, p) for s in ('L', 'R') for p in arm_points(rig, s))
+
+
 def verify_clip(rig, scene, action):
     name = action.name
     rig.animation_data.action = action
@@ -75,7 +100,7 @@ def verify_clip(rig, scene, action):
             metrics['hand_z'] = min(metrics['hand_z'], hand_z)
             metrics['head_z'] = min(metrics['head_z'], pos(rig, 'Head').z)
             metrics['hand_hand'] = min(metrics['hand_hand'], hand_hand)
-            if in_torso(wl) or in_torso(wr):
+            if in_torso(wl) or in_torso(wr) or buried(rig):
                 metrics['hand_torso'] += 1
         hz = metrics['hip_z']
         if hz[1] > 0.55:
@@ -104,7 +129,10 @@ def verify_clip(rig, scene, action):
             metrics['hand_z'] = min(metrics['hand_z'], min(wl.z, wr.z))
             metrics['head_z'] = min(metrics['head_z'], pos(rig, 'Head').z)
             metrics['hand_hand'] = min(metrics['hand_hand'], (wl - wr).length)
-            if in_torso(wl) or in_torso(wr):
+            # The world box assumes the body stands at the origin; clips that
+            # move the root are checked in the body's own frame only.
+            boxed = name not in TRANSLATING and (in_torso(wl) or in_torso(wr))
+            if boxed or buried(rig):
                 metrics['hand_torso'] += 1
             if name not in TRANSLATING and (abs(root.x) > 0.05 or abs(root.y) > 0.05):
                 issues.append('root drifts (%.2f,%.2f)' % (root.x, root.y))

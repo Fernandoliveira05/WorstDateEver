@@ -18,11 +18,11 @@ Was 1086 at the start of this run; +8 tests, one per fix plus the knockdown chai
 | D3 | S2 | Roxo's pain face barely reads at 1.38 m; disgust ≈ neutral | **fixed (improved)** `8a9de26` |
 | D4 | S2 | Every torso hit sample stops dead ~20 dB under its peak (click) | **fixed** `2574c0f` |
 | D5 | S2 | After a woozy get-up the floor-seated date is forced into `Stand_Dizzy` | **fixed** `34fb47b` |
-| D6 | S2 | `Seated_CrossArms` never crosses the arms (forearms buried in the torso) | open — Blender |
-| D7 | S2 | `Seated_Wave` reads as a reach/point, not a wave | open — Blender |
+| D6 | S2 | `Seated_CrossArms` never crosses the arms (forearms buried in the torso) | fixed `2e05ff3` |
+| D7 | S2 | `Seated_Wave` reads as a reach/point, not a wave | fixed `f6a3715` |
 | D8 | S2 | A 160 g papaya tossed at 5.6 m/s into the neck is a full 7 s knockout | open — design call |
 | D9 | S3 | One throw that rolls on the body fires up to 7 ImpactEvents (7 flesh hits + redness) | open — headset listen |
-| D10 | S3 | `GetUp_From_Back` rises as a rigid plank pivoting on the feet | open — Blender (hidden on the seated park date) |
+| D10 | S3 | `GetUp_From_Back` rises as a rigid plank pivoting on the feet | fixed `37b8104` |
 | D11 | S3 | T5 `reactions/` evidence is invalid (stubbed harness, legless frames) | superseded by `knockdown-live/` |
 | D12 | S3 | T3 `ragdoll/downed/blend-*` are the same frame: the blend-out is never shown | open — evidence |
 | D13 | S3 | Dev trap: a stale :8787 server or a missing `DATE_ALLOWED_ORIGINS` makes the park date fail with a console-only error | note |
@@ -111,7 +111,7 @@ seated dizziness to `Seated_Dizzy`. The machine now reads the same posture the
 ActionController uses and hands `Seated_Dizzy`/`Stand_Dizzy` to `onStandDizzy`.
 Test in `hit-reactions.test.mjs`.
 
-### D6 · S2 · `Seated_CrossArms` does not cross the arms — open
+### D6 · S2 · `Seated_CrossArms` does not cross the arms — fixed `2e05ff3`
 
 `roxo-actions/Seated_CrossArms.png`, three-quarter row: at the hold the forearms
 are inside the torso and only the hands peek out at belly height on either side of
@@ -119,11 +119,21 @@ the vest. `roxo_clips.py` puts both hand IK targets at y = −0.10 (inside the b
 — REFERENCES.md says "forearms cross in front of the chest". Needs the Blender
 pass (targets in front of the chest, re-export through the lossless pipeline).
 
-### D7 · S2 · `Seated_Wave` reads as reaching — open
+Fixed: forearms fold level in front of the vest, left hand on the right upper
+arm above the elbow, right hand wrapped at the left elbow, elbows below the
+shoulders. `verify_roxo_clips.py` now also tests hands/forearms against the vest
+in the Torso bone frame (the old world box let x = ±0.16 through); it fails the
+old clip on 16/25 samples.
+
+### D7 · S2 · `Seated_Wave` reads as reaching — fixed `f6a3715`
 
 `roxo-actions/Seated_Wave.png`: the arm is held straight forward at chest height
 the whole clip; the ±10 cm wag is invisible. The IK target is 55 cm in front at
 shoulder height; REFERENCES.md calls for a raised hand. Blender pass.
+
+Fixed: hand beside the head out past the afro (x = −0.52) at about ear height,
+elbow bent out and down, palm to the player, two forearm swings with a lagging
+wrist; the sheet's side row is shot from the right so the arm is visible.
 
 ### D8 · S2 · Knockdown threshold vs a gentle fruit toss — design call
 
@@ -140,13 +150,19 @@ rolled over chest/neck (speeds .57–1.84 m/s). The rig gates thrown props at
 0.5 m/s per (part, prop, 180 ms) and the flesh bank gain floor is .30, so each is
 an audible hit plus redness/flinch. Listen in a headset before tuning.
 
-### D10 · S3 · `GetUp_From_Back` is a plank — open
+### D10 · S3 · `GetUp_From_Back` is a plank — fixed `37b8104`
 
 `roxo-actions/GetUp_From_Back.png`: the straight body rotates up about the feet,
 no knee tuck or hand push (REFERENCES.md: roll, push, knee under).
 `GetUp_From_Front` is similar. On the floor-seated park date the floor-sit IK pins
 the hips, so it plays as "sit back up" and reads fine (`knockdown-live/getup-mid`);
 any standing date would show the plank.
+
+Fixed (both): key-pose authored. Back: curl → roll onto the right hip, propped
+on the right hand → right knee under, half-kneel, hands on the front knee →
+stand. Front: hands under the chest → all fours → toes tuck, hips rock back over
+the feet → hands on the knees → stand. Root ends at the origin; no vertex more
+than 2 cm under the floor in any frame.
 
 ### D11 · S3 · T5 reaction evidence is invalid — superseded
 
