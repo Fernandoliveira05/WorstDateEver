@@ -1,0 +1,225 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { register } from 'node:module';
+import * as THREE from 'three';
+import { dressParkScenery } from '../src/date/park-scene.js';
+import { createParkWind } from '../src/date/park-wind.mjs';
+
+// The GLTF `loadParkScenery()` caches for the page: ParkStatic is a mesh,
+// ParkFoliage a group around one merged mesh, under a scaled GLTF root.
+function cachedScenery() {
+  const scene = new THREE.Group();
+  scene.scale.setScalar(2);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial());
+  ground.name = 'ParkStatic';
+  const foliage = new THREE.Group();
+  foliage.name = 'ParkFoliage';
+  const leaves = new THREE.Mesh(new THREE.BoxGeometry(1, 4, 1), new THREE.MeshStandardMaterial());
+  foliage.add(leaves);
+  scene.add(ground, foliage);
+  return { scene };
+}
+
+// What venue.dispose() does to everything under its group.
+function disposeVenue(architecture) {
+  architecture.removeFromParent();
+  architecture.traverse(item => {
+    if (!item.isMesh) return;
+    item.geometry.dispose();
+    item.material.dispose();
+  });
+}
+
+test('a second park date mounts the same ground and foliage after the first is disposed', () => {
+  const scenery = cachedScenery();
+  const mounted = [];
+  for (let date = 0; date < 3; date++) {
+    const architecture = new THREE.Group();
+    const statics = dressParkScenery(THREE, scenery, { architecture, wind: createParkWind(THREE) });
+    assert.equal(statics.length, 2, `date ${date + 1} mounts ground and foliage`);
+    assert.ok(architecture.getObjectByName('ParkStatic'), `date ${date + 1} has ground`);
+    const foliage = architecture.getObjectByName('ParkFoliage');
+    assert.ok(foliage?.isMesh, `date ${date + 1} has foliage`);
+    assert.ok(foliage.geometry.attributes.swayWeight, 'foliage carries its sway weights');
+    mounted.push(statics);
+    disposeVenue(architecture);
+  }
+  // The cache is untouched: both nodes still live in the GLTF, not in a venue.
+  assert.equal(scenery.scene.getObjectByName('ParkStatic').parent, scenery.scene);
+  assert.equal(scenery.scene.getObjectByName('ParkFoliage').children.length, 1);
+  // Each date mounts its own objects, sharing the cached geometry (no copy).
+  assert.notEqual(mounted[0][0], mounted[1][0]);
+  assert.equal(mounted[0][0].geometry, mounted[1][0].geometry);
+});
+
+test('the foliage sway is baked with the GLTF world scale, as before the clone', () => {
+  const scenery = cachedScenery();
+  const source = scenery.scene.getObjectByName('ParkFoliage').children[0];
+  const architecture = new THREE.Group();
+  dressParkScenery(THREE, scenery, { architecture, wind: createParkWind(THREE) });
+  const foliage = architecture.getObjectByName('ParkFoliage');
+  assert.equal(foliage.parent, architecture);
+  assert.equal(source.parent.name, 'ParkFoliage');
+  // amplitude .022 at the top of a 4 m box under a ×2 root: the weight is in
+  // local units (÷ world scale 2), so it stays under amplitude / 2.
+  const weights = foliage.geometry.attributes.swayWeight.array;
+  assert.ok(Math.max(...weights) <= .022 / 2 + 1e-9);
+  assert.ok(Math.max(...weights) > 0);
+});
+
+// ── The coordinator's start/leave state machine, with the real coordinator ──
+// Venue, voice, ticket, director and conversation are stubs (see
+// fixtures/coordinator-loader.mjs); the fade, the cut, the warm-up hold and the
+// pending/stage/cut guards are the real code.
+register('./fixtures/coordinator-loader.mjs', import.meta.url);
+const { createDateCoordinator } = await import('../src/date/coordinator.js');
+
+const PARK_HANDOFF = Object.freeze({ schemaVersion: 1, phase: 'exit', avatarGender: 'male',
+  preference: 'all', matchId: 'caio', substance: 'none', profileIndex: 0 });
+
+function harness({ warm = () => Promise.resolve() } = {}) {
+  const calls = { tickets: [], venues: [], voices: [], changes: [], resets: 0, shown: [] };
+  const control = { warm, venue: null };
+  globalThis.__coordinatorStubs = {
+    isParkDate: () => true,
+    loadDraftCheckpoint: () => null,
+    parkTicketFailureIsFatal: () => true,
+    openParkDateTicket: async () => {
+      const ticket = { sessionId: 'ticket-' + (calls.tickets.length + 1) };
+      calls.tickets.push(ticket);
+      return ticket;
+    },
+    createConversationMachine: () => ({}),
+    createDateDirector: () => {
+      const view = { time: 0, revision: 0, beat: null, qteReactionPending: false, wantsInitiative: false,
+        session: { phase: 'dialogue', turnSequence: 0, activeEventId: null, completedEventIds: [], venueId: 'cafe' } };
+      return { view: () => view, tick() {}, snapshot: () => ({}), react() {}, markQteReacted() {}, deferInitiative() {} };
+    },
+    createDateVoice: ({ ticket }) => {
+      const voice = { ticket, released: 0, release() { voice.released++; }, initiate() {},
+        state: () => ({ ready: true, busy: false, awaitingPlayerReply: false }) };
+      calls.voices.push(voice);
+      return voice;
+    },
+    createVenue: async () => {
+      const venue = { group: new THREE.Group(), player: new THREE.Vector3(), seatHeight: .96,
+        disposed: 0, ticks: 0, dispose() { venue.disposed++; }, tick() { venue.ticks++; },
+        isInteracting: () => false, observe: () => ({}) };
+      calls.venues.push(venue);
+      if (control.venue) await control.venue;
+      return venue;
+    }
+  };
+  let coordinator;
+  coordinator = createDateCoordinator(THREE, {
+    camera: new THREE.Object3D(),
+    show: text => calls.shown.push(text),
+    change: stage => calls.changes.push(stage),
+    seat() {},
+    // main.js: phone.reset → RESET → updateStory → date.cancelStart().
+    reset() { calls.resets++; coordinator.cancelStart(); },
+    warm: () => control.warm()
+  });
+  return { coordinator, calls, control };
+}
+
+const flush = () => new Promise(resolve => setImmediate(resolve));
+async function frames(coordinator, seconds, dt = 1 / 30) {
+  for (let t = 0; t < seconds; t += dt) { coordinator.tick(dt); await flush(); }
+}
+async function settle(coordinator) {
+  for (let i = 0; i < 600 && coordinator.starting(); i++) { coordinator.tick(1 / 30); await flush(); }
+  assert.equal(coordinator.starting(), false, 'the fade cut finished');
+}
+const idle = { stage: false, pending: false, cut: null };
+const pick = state => ({ stage: state.stage, pending: state.pending, cut: state.cut });
+
+test('three park dates in a row each mount a fresh venue, ticket and voice', async () => {
+  const { coordinator, calls } = harness();
+  for (let n = 1; n <= 3; n++) {
+    await coordinator.start(PARK_HANDOFF);
+    await settle(coordinator);
+    const venue = calls.venues[n - 1];
+    assert.equal(coordinator.active(), venue, `date ${n} is mounted`);
+    assert.equal(calls.tickets.length, n, `date ${n} opened its own park ticket`);
+    assert.equal(calls.voices[n - 1].ticket, calls.tickets[n - 1]);
+    await frames(coordinator, .5);
+    assert.ok(venue.ticks > 1, `date ${n} runs`);
+    assert.equal(coordinator.debugState().fade.visible, false);
+
+    coordinator.restart();
+    await settle(coordinator);
+    assert.equal(coordinator.active(), null);
+    assert.equal(venue.disposed, 1);
+    assert.equal(calls.voices[n - 1].released, 1);
+    assert.deepEqual(pick(coordinator.debugState()), idle, `nothing stays set after date ${n}`);
+    assert.equal(coordinator.debugState().fade.visible, false);
+  }
+  assert.equal(calls.resets, 3);
+  assert.deepEqual(calls.changes.map(stage => stage && calls.venues.indexOf(stage)), [0, null, 1, null, 2, null]);
+  assert.deepEqual(calls.shown, []);
+});
+
+test('a start pressed during the leave fade or its warm-up hold is ignored and leaves nothing set', async () => {
+  let releaseHold;
+  const { coordinator, calls, control } = harness();
+  await coordinator.start(PARK_HANDOFF);
+  await settle(coordinator);
+  control.warm = () => new Promise(resolve => { releaseHold = resolve; });
+
+  coordinator.restart();
+  await frames(coordinator, .1);
+  assert.equal(coordinator.debugState().cut.kind, 'leave');
+  await coordinator.start(PARK_HANDOFF);           // before the swap
+  await frames(coordinator, .4);
+  assert.equal(coordinator.debugState().cut.hold, true, 'the bedroom warm-up holds the fade');
+  await coordinator.start(PARK_HANDOFF);           // during the hold
+  assert.equal(calls.tickets.length, 1, 'no ticket is opened for an ignored start');
+  releaseHold();
+  await settle(coordinator);
+  assert.deepEqual(pick(coordinator.debugState()), idle);
+
+  control.warm = () => Promise.resolve();
+  await coordinator.start(PARK_HANDOFF);
+  await settle(coordinator);
+  assert.equal(coordinator.active(), calls.venues[1], 'the next start mounts a fresh date');
+});
+
+test('cancelling a start while the venue loads or before the swap lets the next start mount', async () => {
+  const { coordinator, calls, control } = harness();
+  let loaded;
+  control.venue = new Promise(resolve => { loaded = resolve; });
+  const loading = coordinator.start(PARK_HANDOFF);
+  await flush();
+  coordinator.cancelStart();
+  loaded();
+  await loading;
+  assert.equal(calls.venues[0].disposed, 1, 'the venue that finished after the cancel is dropped');
+  assert.deepEqual(pick(coordinator.debugState()), idle);
+
+  control.venue = null;
+  await coordinator.start(PARK_HANDOFF);
+  assert.equal(coordinator.debugState().cut.kind, 'enter');
+  coordinator.cancelStart();                       // fade running, venue not swapped in yet
+  assert.equal(calls.venues[1].disposed, 1);
+  assert.deepEqual(pick(coordinator.debugState()), idle);
+  assert.equal(coordinator.debugState().fade.visible, false);
+
+  await coordinator.start(PARK_HANDOFF);
+  await settle(coordinator);
+  assert.equal(coordinator.active(), calls.venues[2]);
+  assert.equal(calls.tickets.length, 3);
+});
+
+test('a warm-up that fails never leaves the fade held black', async () => {
+  const { coordinator, calls } = harness({ warm: () => Promise.reject(new Error('compile lost')) });
+  await coordinator.start(PARK_HANDOFF);
+  await settle(coordinator);
+  assert.equal(coordinator.active(), calls.venues[0]);
+  coordinator.restart();
+  await settle(coordinator);
+  assert.deepEqual(pick(coordinator.debugState()), idle);
+  await coordinator.start(PARK_HANDOFF);
+  await settle(coordinator);
+  assert.equal(coordinator.active(), calls.venues[1]);
+});

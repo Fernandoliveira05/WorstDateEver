@@ -204,10 +204,17 @@ export function parkPropNode(gltf, name) {
  * vertex-coloured mesh; the foliage half uses the shared wind material and
  * gets its sway weights baked from world height, so grass, bushes and canopies
  * all move while trunks stay still.
+ *
+ * `scenery` is the GLTF cached by `loadParkScenery()` for the whole page, so
+ * this mounts clones (geometry shared) and never moves the cached nodes: the
+ * venue's dispose removes and frees what it mounted, and the next park date
+ * must still find `ParkStatic`/`ParkFoliage` in the cache. Moving them made a
+ * second park date mount with no ground, trees or grass.
  */
 export function dressParkScenery(THREE, scenery, { architecture, wind }) {
-  const staticMesh = scenery?.scene?.getObjectByName('ParkStatic');
+  const sourceStatic = scenery?.scene?.getObjectByName('ParkStatic');
   const foliageMesh = scenery?.scene?.getObjectByName('ParkFoliage');
+  const staticMesh = sourceStatic?.clone(true);
   const statics = [];
   if (staticMesh) {
     staticMesh.traverse(mesh => {
@@ -224,8 +231,12 @@ export function dressParkScenery(THREE, scenery, { architecture, wind }) {
     statics.push(staticMesh);
   }
   if (foliageMesh) {
-    const mesh = foliageMesh.isMesh ? foliageMesh : foliageMesh.children.find(child => child.isMesh);
+    const source = foliageMesh.isMesh ? foliageMesh : foliageMesh.children.find(child => child.isMesh);
+    const mesh = source?.clone();
     if (mesh) {
+      // Bake beside the source so the clone sees the same GLTF world scale the
+      // original did; `architecture.add` below takes it out again.
+      source.parent?.add(mesh);
       applyParkWindToMesh(THREE, mesh, wind);
       mesh.castShadow = false;
       mesh.receiveShadow = true;
