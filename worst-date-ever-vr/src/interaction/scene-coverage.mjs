@@ -78,7 +78,7 @@ export const SCENE_OBJECT_IDS = Object.freeze({
     'park-banana-0', 'park-banana-1', 'park-banana-2', 'park-banana-3',
     'park-grapes', 'park-orange', 'park-mango', 'park-papaya',
     ...Array.from({ length: 23 }, (_, i) => 'park-strawberry-' + String(i).padStart(2, '0')),
-    'park-book-open', 'park-book-manual', 'park-book-poems'
+    'park-book-open', 'park-book-manual', 'park-book-poems', 'poop'
   ]),
   corridor: Object.freeze([
     'corridor-machine', 'corridor-structure', 'corridor-door',

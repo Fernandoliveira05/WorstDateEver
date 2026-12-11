@@ -10008,6 +10008,38 @@
         "park"
       ]
     },
+    "poop": {
+      "name": "Cocô de cachorro",
+      "category": "prop",
+      "material": "cloth",
+      "source": {
+        "kind": "code",
+        "file": "src/date/park-scene.js",
+        "builder": "buildParkPoop"
+      },
+      "physics": {
+        "mass": 0.05,
+        "dynamic": true,
+        "collider": "box"
+      },
+      "grab": {
+        "enabled": true,
+        "gripType": "pinch",
+        "hands": 1,
+        "assistRadiusM": 0.09,
+        "throwScale": 0.86
+      },
+      "damage": {
+        "enabled": false
+      },
+      "tags": [
+        "poop",
+        "dog",
+        "park",
+        "soft",
+        "cloth"
+      ]
+    },
     "corridor-door": {
       "extends": "corridor-door",
       "name": "Porta trancada do corredor"

@@ -239,6 +239,35 @@
         }
       ],
       "summaryTemplate": "Uma pessoa conhecida interrompeu o encontro, e o jogador {choice}."
+    },
+    {
+      "id": "dog_poop",
+      "category": "minor",
+      "visual": "dog_poop",
+      "personaIds": ["caio"],
+      "minElapsedSeconds": 60,
+      "minConversationTurns": 4,
+      "venueIds": ["cafe"],
+      "weight": 2,
+      "cooldownSeconds": 110,
+      "prerequisites": [
+        "date_seated"
+      ],
+      "choices": [
+        {
+          "id": "ignore",
+          "label": "Deixar pra lá",
+          "relationshipDelta": { "interest": -2, "awkwardness": 3 },
+          "contextSummary": "ignorou o cocô de cachorro perto do piquenique"
+        },
+        {
+          "id": "comment",
+          "label": "Comentar o flagra",
+          "relationshipDelta": { "interest": 3, "awkwardness": -2 },
+          "contextSummary": "comentou o cachorro fazendo cocô no parque"
+        }
+      ],
+      "summaryTemplate": "Um cachorro fez cocô perto do piquenique, e o jogador {choice}."
     }
   ]
 }

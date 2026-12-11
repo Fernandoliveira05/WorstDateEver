@@ -5,7 +5,8 @@ export const EVENT_PRESENTATION = Object.freeze({
   bathroom_mishap: { title: 'PORTA EMPERRADA', anchor: [-5.08, 2.48, -6.12], gesture: 'look_away' },
   dropped_menu: { title: 'CARDÁPIO CAIU', anchor: [0, 1.13, .12], gesture: 'startle',
     arcDrop: .98, arcForward: .38 },
-  awkward_friend: { title: 'VISITA INESPERADA', anchor: [1.18, 1.83, -2.7], gesture: 'look_away' }
+  awkward_friend: { title: 'VISITA INESPERADA', anchor: [1.18, 1.83, -2.7], gesture: 'look_away' },
+  dog_poop: { title: 'CACHORRO FEZ COCÔ', anchor: [0, 1.05, -3.35], gesture: 'look_away' }
 });
 
 export const EVENT_VISUAL_STYLE = Object.freeze({

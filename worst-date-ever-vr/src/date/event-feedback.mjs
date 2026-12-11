@@ -58,6 +58,10 @@ const feedback = {
   awkward_friend: {
     introduce: ['Obrigada por me incluir. Assim fica menos esquisito.', 'nod'],
     change_topic: ['Mudar de assunto assim ficou um pouco estranho, né?', 'look_away']
+  },
+  dog_poop: {
+    ignore: ['O cachorro resolveu a vida dele ali, e a gente segue a nossa.', 'shrug'],
+    comment: ['Que cachorro sem noção. Pelo menos a gente não pisou.', 'laugh']
   }
 };
 

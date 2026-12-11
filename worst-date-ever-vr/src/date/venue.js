@@ -57,7 +57,7 @@ import { mergeCharacterSkins, tintRegionColors } from './character-merge.mjs';
 import { planLightBudget, venueLightCaps } from '../light-budget.mjs';
 import { EAT, EDIBLE_PROPS, createCrumbBurst, createMouthTimer, medianColor, mouthPoint } from '../food-eating.js';
 import { loadCantina } from './cantina.js';
-import { loadParkDog } from './park-scene.js';
+import { buildParkPoop, loadParkDog } from './park-scene.js';
 import { loadAuthoredVenue, sushiRoutes, botecoRoutes, botecoSky } from './authored-venue.js';
 import {
   applyScenePropProfile, applyStaticSceneProfiles, createSceneEvents, createSceneLiquids,
@@ -730,6 +730,30 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     body.sleep();
     props.push({ ...def, mesh, body, grip_zones: tabletopGripZones(def.id, def.size, { grip: def.grip }) });
   }
+  // The dog-poop event's prop (T14): a real physics prop, hidden until the
+  // event. It is pre-built and profiled like every picnic prop, but lives on a
+  // marker id so the ImpactEvent's `objectKind` resolves to "poop".
+  let poopProp = null;
+  if (picnic) {
+    const poop = buildParkPoop(THREE);
+    const poopId = 'poop';
+    const poopMesh = new THREE.Group();
+    poopMesh.name = poopId;
+    poopMesh.add(poop.mesh);
+    const poopPosition = [0, poop.size[1] / 2 + .005, -3.2];
+    poopMesh.position.fromArray(poopPosition);
+    tableProps.add(poopMesh);
+    const poopBody = physicsBox(poop.size, poopPosition, poop.mass);
+    poopBody.velocity.setZero();
+    poopBody.angularVelocity.setZero();
+    poopBody.aabbNeedsUpdate = true;
+    poopBody.sleep();
+    poopProp = { id: poopId, kind: 'poop', mesh: poopMesh, position: poopPosition,
+      size: poop.size, body: poopBody, material: 'cloth', graspCategory: 'pinch',
+      grip_zones: tabletopGripZones(poopId, poop.size, { grip: 'pinch' }) };
+    props.push(poopProp);
+    poopMesh.visible = false;
+  }
   // Resolve the interaction catalog for every authored/realtime prop, then give
   // the static furniture the same material vocabulary (so impact audio and
   // contact friction are consistent across the whole venue).
@@ -1158,9 +1182,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     world, group, debugGroup: group, actors: [...actors, eventVisitor], date, props,
     profile: persona.id,
     onHaptic: haptic, onSocial: (action, speed, side, event) => {
-      // The reaction machine reacts to every date impact; the director still
-      // grades it (dialogue/relationship) exactly as before.
-      hitReactions?.impact(event);
+      // A dog-poop hit is a gross-out, not a fight: it skips the pain face /
+      // redness / flinch so the disgust reaction (clip recoil + face) reads
+      // cleanly. The director's react() sees objectKind "poop" and leaves.
+      if (!(picnic && event?.objectKind === 'poop')) hitReactions?.impact(event);
       return react(action, speed, side, event);
     },
     viewerPosition, audio: audioCue,
@@ -1581,6 +1606,59 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let lastEventCue = '';
   let lastEventNotice = '';
   let visitorDeparting = false;
+  // Dog-poop event (T14): a small per-frame driver for the dog squat sequence.
+  let dogEvent = null;
+  let dogWalkerFrozen = false;
+  let dogEventForcedAge = null; // QA-only: forces the sequence (see dogEventQA)
+  const dogSquatPoint = new THREE.Vector3();
+  // While the dog_poop beat is live, freeze the walker, walk the dog to a squat
+  // point beside it, hold the Sit clip and drop the pre-built poop prop at the
+  // dog. When the beat ends (resolved, abandoned on departure, or teardown),
+  // resume the dog and the walker and hide the prop again.
+  function driveDogEvent({ eventVisual, eventAge, beat, walkProgress }) {
+    const forced = dogEventForcedAge != null;
+    const active = forced || (eventVisual === 'dog_poop' && beat &&
+      ['announce', 'animate', 'choice_window'].includes(beat.phase));
+    const age = forced ? dogEventForcedAge : eventAge;
+    if (!active) {
+      if (dogEvent) {
+        dogEvent = null;
+        dogWalkerFrozen = false;
+        parkDog?.resume();
+        if (poopProp && !holds.has('poop') && !handleGrabs.has('poop')) {
+          poopProp.mesh.visible = false;
+          poopProp.body.sleep();
+        }
+      }
+      return walkProgress;
+    }
+    if (!dogEvent) {
+      const owner = actors[3].actor.position;
+      dogSquatPoint.set(owner.x + .4, .012, owner.z + 1.15);
+      dogEvent = { frozenProgress: walkProgress, squatting: false, poopShown: false };
+      dogWalkerFrozen = true;
+      parkDog?.goTo([dogSquatPoint.x, 0, dogSquatPoint.z]);
+    }
+    // Squat once the dog reaches the point, or at latest after 2.2 s.
+    if (!dogEvent.squatting && (parkDog?.state?.mode === 'idle' || age >= 2.2)) {
+      dogEvent.squatting = true;
+      parkDog?.play('Sit');
+    }
+    // Drop the poop at the dog a beat after the squat begins.
+    if (!dogEvent.poopShown && dogEvent.squatting && age >= 2.9 && poopProp && parkDog) {
+      dogEvent.poopShown = true;
+      const at = parkDog.actor.position;
+      poopProp.body.position.set(at.x, poopProp.position[1], at.z + .25);
+      poopProp.body.previousPosition.copy(poopProp.body.position);
+      poopProp.body.velocity.setZero();
+      poopProp.body.angularVelocity.setZero();
+      poopProp.body.aabbNeedsUpdate = true;
+      poopProp.body.wakeUp();
+      poopProp.mesh.position.copy(poopProp.body.position);
+      poopProp.mesh.visible = true;
+    }
+    return dogEvent.frozenProgress;
+  }
   let tableService = null;
   let serviceRandom;
   const handledOrderTurns = new Set();
@@ -1934,6 +2012,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (eventState) {
       if (eventVisual === 'bathroom_mishap')
         eventCue.position.set(restroomTarget.x, 2.48, restroomTarget.z);
+      else if (eventVisual === 'dog_poop' && parkDog)
+        eventCue.position.set(parkDog.actor.position.x, 1.05, parkDog.actor.position.z);
       else eventCue.position.fromArray(eventState.anchor);
       eventCue.position.y += eventState.lift;
       const distance = playerPosition.distanceTo(eventCue.position);
@@ -2116,12 +2196,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const listener = talking ? actors[2] : actors[1];
       listener.animation.gesture('nod', t % 2, .65);
       // The dog walker loops continuously over both pedestrian lanes so the
-      // dalmatian never despawns at the end of a straight.
+      // dalmatian never despawns at the end of a straight. The dog-poop event
+      // freezes the walker in place while the dog squats and the prop is out.
       const walkLength = routeLength(parkDogWalkRoute);
-      const walkProgress = (parkDogWalkStart + t * parkDogWalkSpeed / Math.max(.01, walkLength)) % 1;
+      const rawProgress = (parkDogWalkStart + t * parkDogWalkSpeed / Math.max(.01, walkLength)) % 1;
+      const walkProgress = driveDogEvent({ eventVisual, eventAge, beat, walkProgress: rawProgress });
       actors[3].actor.visible = true;
       updateActor(actors[3], parkDogWalkRoute, walkProgress, true, 0, worldDt, 0);
-      actors[3].actor.userData.activity = 'walking';
+      actors[3].actor.userData.activity = dogEvent ? 'waiting' : 'walking';
       actors[1].actor.userData.activity = talking ? 'talking' : 'listening';
       actors[2].actor.userData.activity = talking ? 'listening' : 'talking';
       // Joggers keep to the authored track centre line. The lane is open, so
@@ -3590,6 +3672,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces,
     // Public hook for the later dog-poop event: goTo/play/resume/mode.
     dog: () => parkDog,
+    // T14 QA hook (tools/hit-qa/dog-event-live.mjs): force the dog-poop
+    // sequence deterministically so the live capture never waits on the seeded
+    // scheduler, and expose the poop prop for the grab/throw. `force(null)`
+    // hands the sequence back to the beat.
+    dogEventQA: () => ({ poop: () => poopProp, dog: () => parkDog,
+      force: age => { dogEventForcedAge = age == null ? null : Number(age); } }),
     // T5 QA hook (tools/hit-qa/capture.mjs drives the real reaction machine).
     reactionQA: () => ({ hitReactions, hitVfx, dateActions, date }),
     // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.
