@@ -4,6 +4,7 @@ import personas from '../../content/shared/personas.json';
 import events from '../../content/shared/events.json';
 import dialogue from '../../content/shared/dialogue.json';
 import { createDateDirector } from './director.mjs';
+import { createConversationMachine } from './conversation-machine.mjs';
 import { validateSceneHandoff } from './session-core.mjs';
 import { createVenue } from './venue.js';
 import { createDateVoice } from './voice.js';
@@ -23,6 +24,7 @@ export function createDateCoordinator(THREE, io) {
   let stage;
   let director;
   let voice;
+  let conversation;
   let pending;
   let cut;
   let saved = false;
@@ -59,9 +61,16 @@ export function createDateCoordinator(THREE, io) {
       director = createDateDirector(payload, { sessionId: crypto.randomUUID?.() ?? String(Date.now()),
         seed: checkpoint?.session.eventSeed ?? Math.floor(Math.random() * 0x7fffffff),
         catalog: events.events, persona, dialogue, reactions, checkpoint });
-      voice = createDateVoice({ handoff: payload, director, observe: () => stage?.observe() });
+      // One conversation floor, shared by voice (events) and venue (state +
+      // spontaneous scheduling). The clock follows the director's date time so
+      // spontaneous beats and the thinking timeout track the date, not the wall.
+      conversation = createConversationMachine({
+        now: () => director.view().time,
+        spontaneousGap: () => 7 + Math.random() * 9
+      });
+      voice = createDateVoice({ handoff: payload, director, observe: () => stage?.observe(), conversation });
       released = false;
-      const ready = await createVenue(THREE, { ...io, venue, persona, voice, candy: payload.candy, restart, recenter, react: (...args) => director.react(...args) });
+      const ready = await createVenue(THREE, { ...io, venue, persona, voice, conversation, candy: payload.candy, restart, recenter, react: (...args) => director.react(...args) });
       if (pending !== operation) { ready.dispose(); return; }
       saved = false;
       previousCheckpoint = null;
