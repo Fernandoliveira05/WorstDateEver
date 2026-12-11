@@ -34,6 +34,7 @@ import {
 import { createInteractionAudioSubscriber } from './interaction-audio-bus.mjs';
 import { corridorContains } from '../corridor-layout.js';
 import { createHorrorDirector } from './horror-director.mjs';
+import { DEFAULT_AUDIO_CATALOG } from '../audio-design.mjs';
 
 const FEELING = Object.freeze({
   calm: { cutoff: 16000, level: .95 },
@@ -105,6 +106,18 @@ export function installInteractionAudio({
     }
   }
 
+  /** Walk a dotted catalogue path (`events.throw`, `materials.glass.hit`). */
+  function cueAtPath(path) {
+    if (!path || typeof path !== 'string') return null;
+    let target = catalog ?? design?.catalog ?? DEFAULT_AUDIO_CATALOG;
+    if (!target) return null;
+    for (const part of path.split('.')) {
+      if (!target || typeof target !== 'object') return null;
+      target = target[part];
+    }
+    return target && typeof target === 'object' ? target : null;
+  }
+
   let currentVenueMusic = venueMusic;
 
   const subscriber = createInteractionAudioSubscriber({
@@ -125,23 +138,30 @@ export function installInteractionAudio({
         try {
           if (design?.playCue?.({ layer: 'diegetic', source: 'todo', sample: 'mechanism.key' }, {
             objectId: gesture.objectId, event: 'key', section: 'objects', volume: gesture.gain,
-            position: gesture.position ?? payload.point ?? payload.body?.position
+            position: gesture.position ?? payload.position ?? payload.point ?? payload.body?.position
           })) return;
         } catch { /* fall back to the cue */ }
       }
-      // Grab/touch/throw one-shots use the catalogue when a design runtime is
-      // available; a missing design is silent, never an exception.
+      // Gestures/one-shots carry a catalogue *path*: material hits, the throw
+      // whoosh (events.throw) and the swallow (events.swallow). Resolve that
+      // path first; only grab/touch still fall back to the object's hit cue.
       if (!gesture?.cue) return;
-      let cue = null;
-      try { cue = design?.resolve?.(gesture.objectId, 'hit')?.cue ?? null; } catch { cue = null; }
-      if (cue) {
-        try {
-          design.playCue(cue, {
-            objectId: gesture.objectId, event: 'hit', volume: gesture.gain,
-            position: gesture.position ?? payload.point ?? payload.position ?? payload.body?.position, section: 'objects'
-          });
-        } catch { /* audio is optional */ }
+      let cue = cueAtPath(gesture.cue);
+      if (!cue && gesture.type !== 'throw' && gesture.type !== 'swallow') {
+        try { cue = design?.resolve?.(gesture.objectId, 'hit')?.cue ?? null; } catch { cue = null; }
       }
+      if (!cue) return;
+      try {
+        design.playCue(cue, {
+          objectId: gesture.objectId, event: gesture.type,
+          section: gesture.type === 'throw' || gesture.type === 'swallow' ? 'events' : 'objects',
+          volume: gesture.gain,
+          rate: gesture.rate ?? 1,
+          follow: payload?.follow ?? null,
+          position: gesture.position ?? payload.position ?? payload.point ?? payload.body?.position,
+          spatial: cue.spatial ?? (gesture.type === 'throw' || gesture.type === 'swallow' ? 'object' : undefined)
+        });
+      } catch { /* audio is optional */ }
     },
     onDirector: null
   });

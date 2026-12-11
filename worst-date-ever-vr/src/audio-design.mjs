@@ -195,10 +195,21 @@ export function defaultSpatial(cue, { section, layer = cue?.layer, hasPosition =
   return 'head';
 }
 
-/** Explicit `spatial` wins; otherwise the section/layer defaults apply. */
+/**
+ * Explicit `spatial` wins; otherwise the section/layer defaults apply.
+ *
+ * Call sites sometimes pass `spatial: true` in the *play options* instead of
+ * the catalogue cue (relationship toasts, for example). A boolean `true` means
+ * "position this at the point I supplied", i.e. an object emitter; `false`
+ * keeps the cue's own default. Accepting both shapes here is what makes those
+ * legacy call sites actually positional instead of silently head-locked.
+ */
 export function cueSpatial(cue, context = {}) {
   if (!cue) return 'head';
   if (SPATIAL_MODES.includes(cue.spatial)) return cue.spatial;
+  if (context.spatial === true) return 'object';
+  if (context.spatial === false) return defaultSpatial(cue, context);
+  if (SPATIAL_MODES.includes(context.spatial)) return context.spatial;
   return defaultSpatial(cue, context);
 }
 
@@ -1233,7 +1244,8 @@ export function createAudioDesign({
       section: options.section,
       layer,
       hasPosition: Boolean(options.position),
-      hasAnchor: Boolean(options.anchor)
+      hasAnchor: Boolean(options.anchor),
+      spatial: options.spatial
     });
     const category = cueCategory(cue, {
       section: options.section, mode: spatial, event: options.event
@@ -1405,6 +1417,17 @@ export function createAudioDesign({
         ? clamp(finiteValue(options.scaleFor(cue, entry), 1), 0, 1)
         : 1;
       gain.gain.value = baseGain * baseVolume * cueScale;
+      // Optional tonal shaping lives in the cue so the source file stays
+      // untouched (the park bed uses this to drop sub-120 Hz rumble).
+      const highpassHz = clamp(finiteValue(sourceCue.highpassHz, 0), 0, 2000);
+      const highpass = highpassHz > 0 ? ctx.createBiquadFilter() : null;
+      if (highpass) {
+        highpass.type = 'highpass';
+        highpass.frequency.value = highpassHz;
+        highpass.Q.value = .707;
+        gain.connect(highpass);
+      }
+      const shaped = highpass ?? gain;
       let voice = null;
       let occlusion = null;
       if (spatial === 'object' || spatial === 'emitter') {
@@ -1421,13 +1444,13 @@ export function createAudioDesign({
           lowpass.frequency.value = 20000;
           lowpass.Q.value = .5;
           const through = ctx.createGain();
-          gain.connect(lowpass).connect(through).connect(voice.panner);
+          shaped.connect(lowpass).connect(through).connect(voice.panner);
           voice.panner.connect(bus);
           occlusion = { lowpass, gain: through, value: { gain: 1, lowpassHz: 20000 } };
-        } else gain.connect(bus);
+        } else shaped.connect(bus);
       } else if (spatial === 'room') {
-        gain.connect(roomGainFor(ctx, options.room ?? venueId, bus));
-      } else gain.connect(bus);
+        shaped.connect(roomGainFor(ctx, options.room ?? venueId, bus));
+      } else shaped.connect(bus);
       const startCrossfadeLoop = (buffer, output, seconds) => {
         const fade = Math.max(.25, Math.min(4, seconds));
         let current = null, timer = 0, stopped = false;
@@ -1476,7 +1499,7 @@ export function createAudioDesign({
 
       const crossfadeSeconds = Math.max(0, Number(sourceCue.crossfadeSeconds ?? sourceCue.crossfade ?? 0));
       const record = {
-        gain, voice, occlusion, cue: sourceCue, category, stopLoop: null,
+        gain, highpass, voice, occlusion, cue: sourceCue, category, stopLoop: null,
         base: baseGain * baseVolume, scale: cueScale, sample: cue.sample ?? null
       };
       sources.push(record);
@@ -1591,6 +1614,7 @@ export function createAudioDesign({
           try { record.source?.stop(); } catch { /* not started */ }
           try { record.source?.disconnect(); } catch { /* noop */ }
           try { record.gain.disconnect(); } catch { /* noop */ }
+          try { record.highpass?.disconnect(); } catch { /* noop */ }
           try { record.occlusion?.lowpass.disconnect(); record.occlusion?.gain.disconnect(); } catch { /* noop */ }
           if (record.voice) record.voice.release();
         }

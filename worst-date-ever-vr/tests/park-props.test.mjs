@@ -97,7 +97,12 @@ test('authored props map onto grip categories and audio ids', () => {
     const object = audio.objects[id];
     assert.ok(object, `${prop.id} needs an audio catalog entry (${id})`);
     assert.ok(object.name, `${id} human-readable name`);
-    assert.equal(object.material, prop.material, `${id} material mirrors the prop`);
+    // Fruit/produce is physically cloth (soft body) but has an audio-only
+    // `produce` material so its impacts use the squishy thud bank instead of
+    // the cloth fallback. This is the single intentional exception.
+    const audioOnlyProduce = prop.material === 'cloth' && object.material === 'produce';
+    assert.ok(audioOnlyProduce || object.material === prop.material,
+      `${id} material mirrors the prop (${object.material} vs ${prop.material})`);
   }
 });
 

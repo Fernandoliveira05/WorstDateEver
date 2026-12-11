@@ -1,4 +1,3 @@
-import { mediaPlayer } from '../game-audio.js';
 import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
 import { createVenueMusic } from './venue-music.js';
@@ -47,6 +46,7 @@ import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { menuInReadingRange } from './menu-reading.mjs';
 import { seededRandom } from './event-core.mjs';
+import { departureCueFor } from './departure-cue.mjs';
 import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mjs';
 import { shareSkeletons } from './skeleton-share.mjs';
 import { shareIdenticalMaterials } from '../bedroom-batching.mjs';
@@ -1517,10 +1517,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const mouthTimers = new Map();
   let current;
   let lastView = '';
-  const guestLaugh = mediaPlayer('laugh');
-  guestLaugh.src = new URL(import.meta.env.BASE_URL + 'assets/date/effects/guest-laugh.mp3', document.baseURI).href;
-  guestLaugh.preload = 'auto';
   let lastLaughAt;
+  let departureCueAt = null;
   let lastBeat;
   let lastResolvedMenu;
   let lastEventCue = '';
@@ -1934,6 +1932,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (leave >= 0) updateActor(date, [...dateRoute].reverse(), exitProgress, leave > .7 && exitProgress < 1,
       THREE.MathUtils.clamp(1 - leave / .7, 0, 1), worldDt, seats.date_seat.yaw);
     else updateActor(date, dateRoute, (t - 1) / 5.4, moving, seated ? Math.min(1, (t - 6.5) / .9) : 0, worldDt, seats.date_seat.yaw);
+    if (view.departureAt == null) departureCueAt = null;
+    else if (departureCueAt !== view.departureAt && leave >= .6) {
+      departureCueAt = view.departureAt;
+      // The park has no door to close: the date's exit is heard as footsteps
+      // on grass that follow the walking actor. Other venues keep the
+      // authored `date_leaves` cue untouched.
+      audioCue(departureCueFor({ picnic }), date.actor,
+        { follow: date.actor, maxVoices: 1 });
+    }
     const flinch = view.reaction && view.reaction.id.startsWith('impact_') && t - view.reaction.at < 1.2;
     if (flinch) date.actor.userData.activity = 'recoiling';
     // Scripted timelines hold their action each frame (they own the clock);
@@ -2151,14 +2158,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (eventTray && eventVisual === 'wrong_order') server.animation.gesture('shrug', eventAge - 2.0);
     }
     if (eventVisual === 'loud_guest' && eventAge < 2.5) {
+      const guest = actors[2];
       if (lastLaughAt !== beat.at) {
         lastLaughAt = beat.at;
-        guestLaugh.volume = reducedEffects() ? .5 : .9;
-        guestLaugh.currentTime = Math.max(0, eventAge);
-        void guestLaugh.play().catch(() => {});
+        // The laugh belongs to the guest in the world, so it is a positional
+        // HRTF cue at his head instead of a dry HTMLAudio element.
+        audioCue('guest_laugh', guest.bones.Head ?? guest.actor,
+          { maxVoices: 1, volume: reducedEffects() ? .6 : 1 });
       }
       const pulse = Math.sin(Math.PI * eventAge / 2.5) * (.5 + .5 * Math.sin(eventAge * 13));
-      const guest = actors[2];
       guest.animation.lean(-.12 * pulse);
       guest.animation.gesture('laugh', eventAge % 1.25);
       guest.bones.Jaw?.rotateX(.17 * pulse);
@@ -3427,6 +3435,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (held.prop.cloth) return;
     held.prop.releasedAt = throwIt ? current?.time : null;
     held.prop.npcImpactUntil = throwIt ? world.time + 2 : 0;
+    // A real throw carries the hand velocity; place-downs do not. Emit the
+    // release before the body is handed back so `held.speed` still describes
+    // the throw, and let the audio bus scale the whoosh with that speed.
+    const throwSpeed = held.speed?.length?.() ?? 0;
+    if (throwIt && throwSpeed > .8) {
+      events.emit('throw', {
+        objectId: held.prop.audioId ?? held.prop.id,
+        material: held.prop.material,
+        mass: held.prop.body.mass,
+        speed: throwSpeed,
+        point: new THREE.Vector3().copy(held.prop.body.position),
+        follow: held.prop.mesh ?? null
+      });
+    }
     // Placing an object down must not inherit the kinematic hand-drive
     // velocity; only a real throw carries it (and is still clamped).
     releaseProp(held.prop.body, { throwIt, velocity: held.speed });

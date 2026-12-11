@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const bedroom = JSON.parse(readFileSync(root + 'public/assets/bedroom/scene.json', 'utf8'));
 const venues = JSON.parse(readFileSync(root + 'content/shared/venues.json', 'utf8')).venues;
 
-const MATERIALS = new Set(['ceramic', 'glass', 'wood', 'metal', 'plastic', 'paper', 'cloth', 'tile']);
+const MATERIALS = new Set(['ceramic', 'glass', 'wood', 'metal', 'plastic', 'paper', 'cloth', 'tile', 'produce']);
 const FOOD_STATION_PROPS = [
   'picnic-produce',
   'sushi-platter', 'sake-flask', 'shoyu-dish', 'sushi-nigiri', 'sushi-onigiri',
@@ -574,7 +574,13 @@ test('park ambience is a crossfaded room bed with its credit', () => {
     assert.equal(cueSpatial(cue, { section: 'ambience', layer: 'diegetic' }), 'room');
     assert.equal(cue.loop, true);
     assert.ok(cue.crossfadeSeconds >= 1 && cue.crossfadeSeconds <= 4, `${venue} short crossfade`);
-    assert.ok(cue.volume > 0 && cue.volume <= .35, `${venue} stays under the voices`);
+    if (venue === 'picnic') {
+      // T7a lifted the park bed ~9 dB and high-passed the sub rumble.
+      assert.ok(cue.volume >= .7 && cue.volume <= .95, `${venue} bed was lifted`);
+      assert.equal(cue.highpassHz, 120);
+    } else {
+      assert.ok(cue.volume > 0 && cue.volume <= .35, `${venue} stays under the voices`);
+    }
     assert.ok(existsSync(root + 'public/' + cue.source.slice('file:'.length)));
   }
   assert.ok(attribution.includes('newlocknew — https://freesound.org/people/newlocknew/sounds/850770/ — CC BY 4.0'));

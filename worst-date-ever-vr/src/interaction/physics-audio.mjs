@@ -28,6 +28,11 @@ export const DEFAULT_SURFACE_MATERIAL = 'wood';
 export const SURFACE_MATERIALS = Object.freeze({
   carpet: 'cloth', grass: 'cloth', stone: 'tile', tile: 'tile'
 });
+// Audio-only materials have their own recorded impact bank but borrow the
+// physics numbers of a nearby game material. They must survive
+// `normalizeSurfaceMaterial`, so they are listed apart from the aliases.
+const AUDIO_ONLY_MATERIALS = new Set(['produce']);
+const ACOUSTIC_ALIASES = Object.freeze({ produce: 'cloth' });
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const finite = (value, fallback = 0) => {
@@ -66,10 +71,11 @@ export function impactCharacterTable(catalog = audioCatalog) {
 /** Character id + acoustic modifiers for an object/surface material pair. */
 export function impactCharacter(materialA, materialB, catalog = audioCatalog) {
   const table = impactCharacterTable(catalog);
-  const row = table[materialA] ?? table[DEFAULT_SURFACE_MATERIAL] ?? {};
-  const direct = row[materialB];
+  const rowA = table[materialA] ?? table[ACOUSTIC_ALIASES[materialA]] ?? table[DEFAULT_SURFACE_MATERIAL] ?? {};
+  const colB = ACOUSTIC_ALIASES[materialB] ?? materialB;
+  const direct = rowA[colB];
   if (direct) return { ...direct, materialA, materialB, mirrored: false };
-  const mirror = table[materialB]?.[materialA];
+  const mirror = table[colB]?.[materialA] ?? table[colB]?.[ACOUSTIC_ALIASES[materialA]];
   if (mirror) return { ...mirror, materialA, materialB, mirrored: true };
   return {
     id: 'dull-tap', brightness: .8, decay: .5, gain: .8,
@@ -85,13 +91,14 @@ export function impactCharacter(materialA, materialB, catalog = audioCatalog) {
  */
 export function normalizeSurfaceMaterial(material) {
   if (!material) return DEFAULT_SURFACE_MATERIAL;
-  if (MATERIALS[material]) return material;
+  if (MATERIALS[material] || AUDIO_ONLY_MATERIALS.has(material)) return material;
   return SURFACE_MATERIALS[material] ?? DEFAULT_SURFACE_MATERIAL;
 }
 
 export function materialAcoustics(material, catalog = audioCatalog) {
-  const profile = MATERIALS[material] ?? MATERIALS[DEFAULT_SURFACE_MATERIAL];
-  const surface = catalog?.surfaces?.[material] ?? null;
+  const profile = MATERIALS[material] ?? MATERIALS[ACOUSTIC_ALIASES[material]] ??
+    MATERIALS[DEFAULT_SURFACE_MATERIAL];
+  const surface = catalog?.surfaces[material] ?? catalog?.surfaces[ACOUSTIC_ALIASES[material]] ?? null;
   return {
     material,
     hardness: finite(profile?.hardness, .5),
