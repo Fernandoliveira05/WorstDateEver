@@ -76,6 +76,57 @@
         -3.72
       ]
     ],
+    "joggerLanes": [
+      {
+        "center": [
+          2,
+          0,
+          -4.5
+        ],
+        "radius": [
+          18.74,
+          12.7
+        ]
+      },
+      {
+        "center": [
+          2,
+          0,
+          -4.5
+        ],
+        "radius": [
+          17.05,
+          11.0
+        ]
+      }
+    ],
+    "track": {
+      "center": [
+        2,
+        0,
+        -4.5
+      ],
+      "inner": [
+        16.2,
+        10.3
+      ],
+      "outer": [
+        19.47,
+        13.38
+      ]
+    },
+    "chatPair": [
+      [
+        -5.55,
+        0,
+        -2.3
+      ],
+      [
+        -4.55,
+        0,
+        -2.3
+      ]
+    ],
     "vendor": [
       4.4,
       0,
@@ -2463,7 +2514,7 @@
         1.2,
         -12.0
       ],
-      "label": "pessoas e crian\u00e7as perto da pista"
+      "label": "pessoas perto da pista"
     },
     {
       "id": "park-anchor-city",

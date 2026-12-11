@@ -826,6 +826,16 @@ def main():
         'routes': {
             'walkerLanes': WALKER_LANES[0],
             'walkerReturn': WALKER_LANES[1],
+            # Authored running-track centre lines (outer/inner lane). The
+            # track rings below are the red band's baked edges, so the runtime
+            # and the tests can prove the jogger loops stay on the track.
+            'joggerLanes': [
+                {'center': [2, 0, -4.5], 'radius': [18.74, 12.70]},
+                {'center': [2, 0, -4.5], 'radius': [17.05, 11.00]},
+            ],
+            'track': {'center': [2, 0, -4.5], 'inner': [16.20, 10.30],
+                      'outer': [19.47, 13.38]},
+            'chatPair': [[-5.55, 0, -2.30], [-4.55, 0, -2.30]],
             'vendor': [4.40, 0, -3.10],
             'guest': [-5.10, 0, -2.80],
             'serviceHome': [4.30, 0, -3.10],
@@ -846,7 +856,7 @@ def main():
             {'id': 'park-anchor-birds-far', 'position': [-16.13, 2.4, 7.42],
              'label': 'árvore distante à esquerda'},
             {'id': 'park-anchor-visitors', 'position': [7.0, 1.2, -12.0],
-             'label': 'pessoas e crianças perto da pista'},
+             'label': 'pessoas perto da pista'},
             {'id': 'park-anchor-city', 'position': [6.0, 5.0, -60.0],
              'label': 'trânsito distante na direção dos prédios'},
             {'id': 'park-anchor-track-north', 'position': [2.0, 0.5, -17.0],
