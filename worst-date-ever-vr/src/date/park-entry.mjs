@@ -30,6 +30,19 @@ export async function openParkDateTicket({
   return { ...(await response.json()), next: 1 };
 }
 
+/**
+ * Whether a failed park ticket request must stop the date from opening.
+ * Unreachable backends (no HTTP status) and a backend that is up but has no
+ * voice provider configured (503 `voice_disabled`) both fall back to the lazy
+ * voice session, exactly like every other venue: the park still opens and is
+ * playable without voice. Any other HTTP error (403 origin, 4xx/5xx) is a real
+ * misconfiguration and still fails the date loudly.
+ */
+export function parkTicketFailureIsFatal(error) {
+  const status = error?.status;
+  return Boolean(status) && status !== 503;
+}
+
 export function draftCheckpoint({ park = false, draft = null, attempt } = {}) {
   if (park) return undefined;
   if (draft?.attempt !== attempt || !Number.isInteger(draft.snapshot?.session?.eventSeed)) return undefined;
