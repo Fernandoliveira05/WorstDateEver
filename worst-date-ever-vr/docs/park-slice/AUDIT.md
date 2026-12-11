@@ -146,3 +146,21 @@ Model routing: Claude quota exhausted (5-hour limit; message says it resets 01:3
 Authored in `roxo.blend`, exported into `Roxo.glb`. Seated (floor, cross-legged) unless marked standing:
 `Seated_Idle_Shift`, `Seated_CrossArms`, `Seated_LookAway`, `Seated_Laugh`, `Seated_Shrug`, `Seated_Point`, `Seated_CheckPhone`, `Seated_Wave`, `Seated_Disgust`, `Seated_Pain_Head`, `Seated_Dizzy`, `Seated_LeanBack` (step-back equivalent while seated), `Stand_Up_From_Floor`, `Sit_Down_To_Floor`, `GetUp_From_Back`, `GetUp_From_Front`, `Stand_Dizzy`, `Stand_StepBack`, `Stand_Disgust_Leave` (turn-away start).
 The ActionController must fall back to procedural gestures when a clip is absent.
+
+## 10. Evidence gate (animations, VFX, falls)
+
+A worker reporting "I looked at the frames" is not evidence. Every visual task must commit rendered frames, and the frames must pass `tools/verify-evidence.mjs` before its branch is merged:
+
+```
+node tools/verify-evidence.mjs docs/evidence/roxo-actions --expect Seated_CrossArms,Seated_Laugh --frames 6
+node tools/verify-evidence.mjs docs/evidence/park-slice/ragdoll --frames 5
+node tools/verify-evidence.mjs docs/evidence/park-slice/vfx
+```
+
+It fails on a missing sheet, a blank panel, an image under 256 px, and — for contact sheets — on two adjacent panels being the same frame (a static clip or a frozen render). The reviewer also opens the sheets directly; a screenshot nobody looked at does not count.
+
+Rules for visual work:
+- Render from the player's eye (1.38 m from the date), not a debug camera, for anything judged in-game.
+- Contact sheets for clips: at least 6 evenly spaced frames from the side plus a three-quarter view; the first frame must match the pose the clip chains from (seated clips start cross-legged, get-up clips start from the ragdoll pose).
+- Verify the exported GLB, not only the `.blend`: a wrong export must fail before it reaches the runtime.
+- Fix what looks wrong and re-render. Report the paths and what was seen; an unreadable effect or a broken fall is a finding, not a note.
