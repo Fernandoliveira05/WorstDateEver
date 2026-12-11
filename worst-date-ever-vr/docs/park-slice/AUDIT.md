@@ -146,9 +146,12 @@ Task state (2026-12-10, 23:3x America/Sao_Paulo):
 | T15 Blender clips | `t3/author-roxo-vr-clips` | **merged** (art pass against live references still open) |
 | T6a VFX assets | `t3/58c55047` | **merged** (module only; T5 wires it) |
 | T9 conversation machine | `t3/conversation-state-machine` | **merged** |
-| T5 | — | blocked on T3+T4 |
+| T5 reaction machine | new worktree | running (V4 Pro) — unblocked by T3+T4 |
 | T12 judge | `t3/7275adb4` | **merged** |
-| T6b, T7b, T14 | — | blocked on T4/T5 and T13/T7 |
+| T6b faces | new worktree | running (V4 Pro) |
+| T7b hit sounds | new worktree | running (V4 Pro) — unblocked by T4 |
+| T14 dog event | — | blocked on T5 (the rest is merged) |
+| T15b reference pass | new worktree | running (V4 Pro) |
 
 2026-12-11: the paid DeepSeek balance ran out mid-run. Three workers (T3+T4, T6a, T15) stopped without a report; their work was sitting uncommitted in their worktrees. I recovered all three myself: committed each branch, ran its suite, fixed what was red (T6a's invisible redness, T15's stale manifest and section-8 assertion), checked the evidence images, merged and re-ran the full suite after every merge. No new paid agent was started.
 
