@@ -159,6 +159,32 @@ export async function loadParkDog(THREE) {
   };
 }
 
+/**
+ * The dog-poop event's grabbable prop (T14). A small soft brown pile, built
+ * procedurally: it is not part of Isadora's authored parque.blend, so it has
+ * no layout row or GLB node. The venue builds the body, grip zones and profile
+ * around this visual and keeps it hidden until the event fires.
+ */
+export function buildParkPoop(THREE) {
+  const material = new THREE.MeshStandardMaterial({ color: 0x5a3a1e, roughness: .94 });
+  const group = new THREE.Group();
+  group.name = 'poop-visual';
+  // A couple of overlapping lumps read as a pile from arm's reach, not a sphere.
+  const lumps = [
+    { r: .046, x: 0, y: .022, z: 0 },
+    { r: .034, x: -.036, y: .013, z: .010 },
+    { r: .030, x: .035, y: .012, z: -.008 }
+  ];
+  for (const lump of lumps) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(lump.r, 12, 10), material);
+    mesh.position.set(lump.x, lump.y, lump.z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return { mesh: group, size: [.112, .055, .112], mass: .05 };
+}
+
 export function parkPropNode(gltf, name) {
   const node = gltf?.scene?.getObjectByName(name);
   if (!node) throw new Error('Park prop node missing: ' + name);

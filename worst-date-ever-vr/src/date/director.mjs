@@ -380,14 +380,19 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   function react(id, speed = 0, direction = 0, impact = null) {
     if (session.phase !== 'dialogue' || time >= DATE_DURATION_SECONDS ||
         reaction && time - reaction.at < .65) return false;
-    const item = reactions.find(entry => entry.id === id);
+    // A thrown or carried dog poop is a gross-out, not a fight: whatever the
+    // impact class the physics layer passed in, it uses the disgust reaction
+    // and always ends the date.
+    const poop = impact?.objectKind === 'poop';
+    const reactionId = poop ? 'impact_poop' : id;
+    const item = reactions.find(entry => entry.id === reactionId);
     if (!item) return false;
     const delta = Object.fromEntries(dimensions.map((key, index) => [key, item.delta[index]]));
     applyDelta(delta);
-    if (actions.length < 64) actions.push({ eventId: '', choiceId: id });
+    if (actions.length < 64) actions.push({ eventId: '', choiceId: reactionId });
     // The impact carries the actor-local side, region and the striking object
     // so the caption and the server log can name what actually happened.
-    reaction = { id, speed, direction, at: time,
+    reaction = { id: reactionId, speed, direction, at: time,
       ...(impact ? { region: impact.region, object: impact.objectKind, source: impact.source,
         severity: impact.severity } : {}) };
     revision++;
@@ -401,7 +406,11 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     }
     conversationReadyAt = time + RESPONSE_HOLD;
     nextInitiativeAt = conversationReadyAt + 18 + eventRand() * 14;
-    if (session.relationship.safety <= 40) {
+    if (poop) {
+      // Disgust: the clip recoil + the face, the line, then the departure.
+      leaveDate(item.line, 1.5);
+      gesture = item.gesture; // leaveDate() set look_away; keep the disgust clip
+    } else if (session.relationship.safety <= 40) {
       leaveDate('Chega. Eu vou embora.', 1.15);
     }
     return true;
