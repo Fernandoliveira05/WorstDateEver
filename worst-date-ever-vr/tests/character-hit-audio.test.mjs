@@ -180,3 +180,14 @@ test('every character hit / fall / recovery sample is mono 48 kHz', () => {
   }
   assert.ok(total >= 40, 'the full character set is recorded');
 });
+
+test('no character hit sample stops dead: every tail fades out (QA run 2)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const rows = JSON.parse(readFileSync(new URL('../docs/evidence/park-slice/audio/measurements.json',
+    import.meta.url), 'utf8'));
+  assert.equal(rows.length, 42, 'every hit/fall/recovery sample is measured');
+  for (const row of rows) {
+    // The torso thuds used to end ~20 dB under their peak: an audible click.
+    assert.ok(Number.isFinite(row.tailDb) && row.tailDb <= -30, `${row.file} tail ${row.tailDb} dB`);
+  }
+});

@@ -116,6 +116,9 @@ for path in sorted(SFX.glob("*.ogg")):
         "lufs": round(integrated_lufs(x), 2),
         "rmsDb": round(db(rms), 3),
         "peakDb": round(db(peak), 3),
+        # Level of the last 5 ms relative to the peak: a sample that ends
+        # loud clicks when the voice stops.
+        "tailDb": round(db(max(float(np.sqrt(np.mean(x[-240:] ** 2))), 1e-9) / peak), 1),
         **spectral(x),
     })
 
@@ -128,13 +131,13 @@ lines = ["# Character impact audio — measurements",
          "EBU 400 ms gate is unreliable below ~0.4 s, so every short hit reports the ungated",
          "figure. RMS dBFS is the authoritative level for these transients.",
          "",
-         "| file | dur s | mono | rate | LUFS | RMS dBFS | peak dBFS | centroid Hz | lo<250 | 250–2k | >2k |",
-         "|---|---|---|---|---|---|---|---|---|---|---|"]
+         "| file | dur s | mono | rate | LUFS | RMS dBFS | peak dBFS | centroid Hz | lo<250 | 250–2k | >2k | tail dB |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
 for r in rows:
     lines.append(
         f"| `{r['file']}` | {r['durationS']} | {'✓' if r['mono'] else '✗'} | {r['sampleRate']} | "
         f"{r['lufs'] if r['lufs'] is not None else '—'} | {r['rmsDb']} | {r['peakDb']} | "
-        f"{r['centroidHz']} | {r['loPct']}% | {r['midPct']}% | {r['hiPct']}% |")
+        f"{r['centroidHz']} | {r['loPct']}% | {r['midPct']}% | {r['hiPct']}% | {r['tailDb']} |")
 (OUT / "measurements.md").write_text("\n".join(lines) + "\n")
 
 print(f"wrote {len(rows)} rows to {OUT}/measurements.json and measurements.md")

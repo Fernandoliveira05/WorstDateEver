@@ -1,0 +1,267 @@
+{
+ "idle": {
+  "t": 20.033,
+  "label": "idle",
+  "machine": "animated",
+  "getUpAt": null,
+  "rig": null,
+  "hipsY": 0.235,
+  "headY": 0.7226,
+  "hipsXZ": [
+   -0.001,
+   -0.66
+  ],
+  "winner": null
+ },
+ "idleHips": {
+  "min": 0.235,
+  "max": 0.235
+ },
+ "hit": {
+  "t": 20.1,
+  "label": "hit",
+  "machine": "ragdoll",
+  "getUpAt": null,
+  "rig": "ragdoll+held",
+  "hipsY": 0.2281,
+  "headY": 0.7133,
+  "hipsXZ": [
+   -0.002,
+   -0.661
+  ],
+  "winner": null
+ },
+ "afterHit": {
+  "t": 20.4,
+  "label": "fall",
+  "machine": "ragdoll",
+  "getUpAt": null,
+  "rig": "ragdoll+held",
+  "hipsY": 0.0943,
+  "headY": 0.5603,
+  "hipsXZ": [
+   -0.113,
+   -0.691
+  ],
+  "winner": null
+ },
+ "downed": {
+  "t": 22.917,
+  "label": "falling",
+  "machine": "downed",
+  "getUpAt": 26.916666666666444,
+  "rig": "ragdoll+downed+held",
+  "hipsY": 0.1017,
+  "headY": 0.3041,
+  "hipsXZ": [
+   -0.09,
+   -0.759
+  ],
+  "winner": null
+ },
+ "downedSettled": {
+  "t": 23.417,
+  "label": "down",
+  "machine": "downed",
+  "getUpAt": 26.916666666666444,
+  "rig": "ragdoll+downed+held",
+  "hipsY": 0.1017,
+  "headY": 0.3041,
+  "hipsXZ": [
+   -0.09,
+   -0.759
+  ],
+  "winner": null
+ },
+ "rehit": {
+  "t": 23.483,
+  "label": "rehit",
+  "machine": "downed",
+  "getUpAt": 26.916666666666444,
+  "rig": "ragdoll+held",
+  "hipsY": 0.0999,
+  "headY": 0.2983,
+  "hipsXZ": [
+   -0.091,
+   -0.759
+  ],
+  "winner": null
+ },
+ "afterRehit": {
+  "t": 23.783,
+  "label": "rehit-fall",
+  "machine": "downed",
+  "getUpAt": 26.916666666666444,
+  "rig": "ragdoll+held",
+  "hipsY": 0.1036,
+  "headY": 0.2912,
+  "hipsXZ": [
+   -0.092,
+   -0.759
+  ],
+  "winner": null
+ },
+ "deadlineUnchanged": true,
+ "getUp": {
+  "t": 26.933,
+  "label": "down",
+  "machine": "getUp",
+  "getUpAt": 26.916666666666444,
+  "rig": "ragdoll+downed+held",
+  "hipsY": 0.1047,
+  "headY": 0.2715,
+  "hipsXZ": [
+   -0.095,
+   -0.758
+  ],
+  "winner": null
+ },
+ "getUpStart": {
+  "t": 27.033,
+  "label": "getup",
+  "machine": "getUp",
+  "getUpAt": 26.916666666666444,
+  "rig": null,
+  "hipsY": 0.1124,
+  "headY": 0.3034,
+  "hipsXZ": [
+   -0.083,
+   -0.664
+  ],
+  "winner": "GetUp_From_Back"
+ },
+ "getUpMid": {
+  "t": 28.133,
+  "label": "getup",
+  "machine": "getUp",
+  "getUpAt": 26.916666666666444,
+  "rig": null,
+  "hipsY": 0.235,
+  "headY": 0.6349,
+  "hipsXZ": [
+   0,
+   -0.66
+  ],
+  "winner": "GetUp_From_Back"
+ },
+ "getUpEnd": {
+  "t": 29.233,
+  "label": "getup",
+  "machine": "getUp",
+  "getUpAt": 26.916666666666444,
+  "rig": null,
+  "hipsY": 0.235,
+  "headY": 0.7216,
+  "hipsXZ": [
+   0,
+   -0.66
+  ],
+  "winner": "GetUp_From_Back"
+ },
+ "animated": {
+  "t": 29.333,
+  "label": "recover",
+  "machine": "animated",
+  "getUpAt": 26.916666666666444,
+  "rig": null,
+  "hipsY": 0.235,
+  "headY": 0.7227,
+  "hipsXZ": [
+   0,
+   -0.66
+  ],
+  "winner": null
+ },
+ "seatedAfter": {
+  "t": 31.333,
+  "label": "after",
+  "machine": "animated",
+  "getUpAt": 26.916666666666444,
+  "rig": null,
+  "hipsY": 0.235,
+  "headY": 0.7226,
+  "hipsXZ": [
+   0.004,
+   -0.66
+  ],
+  "winner": null
+ },
+ "afterHips": {
+  "min": 0.235,
+  "max": 0.235
+ },
+ "transitions": [
+  [
+   18.05,
+   "idle",
+   "animated",
+   null,
+   0.235,
+   null
+  ],
+  [
+   20.067,
+   "hit",
+   "animated",
+   "active",
+   0.235,
+   null
+  ],
+  [
+   20.083,
+   "hit",
+   "ragdoll",
+   "ragdoll+held",
+   0.2321,
+   null
+  ],
+  [
+   22.917,
+   "falling",
+   "downed",
+   "ragdoll+downed+held",
+   0.1017,
+   null
+  ],
+  [
+   23.483,
+   "rehit",
+   "downed",
+   "ragdoll+held",
+   0.0999,
+   null
+  ],
+  [
+   24.217,
+   "down",
+   "downed",
+   "ragdoll+downed+held",
+   0.1047,
+   null
+  ],
+  [
+   26.933,
+   "down",
+   "getUp",
+   "ragdoll+downed+held",
+   0.1047,
+   null
+  ],
+  [
+   26.95,
+   "getup",
+   "getUp",
+   null,
+   0.1047,
+   null
+  ],
+  [
+   29.333,
+   "recover",
+   "animated",
+   null,
+   0.235,
+   null
+  ]
+ ]
+}

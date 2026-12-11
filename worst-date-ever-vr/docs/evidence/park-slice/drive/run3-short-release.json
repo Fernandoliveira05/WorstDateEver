@@ -1,0 +1,967 @@
+{
+ "props": {
+  "rows": [
+   {
+    "id": "cup",
+    "mass": 0.23,
+    "kind": "cup",
+    "y": 0.097,
+    "r": 0.121,
+    "sleeping": true
+   },
+   {
+    "id": "plate",
+    "mass": 0.23,
+    "kind": "plate",
+    "y": 0.027,
+    "r": 0.161,
+    "sleeping": true
+   },
+   {
+    "id": "menu",
+    "mass": 0.24,
+    "kind": null,
+    "y": 0.018,
+    "r": 0.183,
+    "sleeping": true
+   },
+   {
+    "id": "picnic_basket",
+    "mass": 0.75,
+    "kind": "box",
+    "y": 0.255,
+    "r": 0.635,
+    "sleeping": true
+   },
+   {
+    "id": "picnic_kombucha",
+    "mass": 0.38,
+    "kind": "box",
+    "y": 0.174,
+    "r": 0.178,
+    "sleeping": true
+   },
+   {
+    "id": "park-cup-0",
+    "mass": 0.11,
+    "kind": "box",
+    "y": 0.068,
+    "r": 0.08,
+    "sleeping": true
+   },
+   {
+    "id": "park-cup-1",
+    "mass": 0.1,
+    "kind": "box",
+    "y": 0.059,
+    "r": 0.073,
+    "sleeping": true
+   },
+   {
+    "id": "park-cheese-plate",
+    "mass": 0.24,
+    "kind": "box",
+    "y": 0.022,
+    "r": 0.146,
+    "sleeping": true
+   },
+   {
+    "id": "park-cheese-bread",
+    "mass": 0.08,
+    "kind": "box",
+    "y": 0.057,
+    "r": 0.094,
+    "sleeping": true
+   },
+   {
+    "id": "park-board",
+    "mass": 0.28,
+    "kind": "box",
+    "y": 0.104,
+    "r": 0.298,
+    "sleeping": true
+   },
+   {
+    "id": "picnic_sandwich",
+    "mass": 0.13,
+    "kind": "box",
+    "y": 0.115,
+    "r": 0.174,
+    "sleeping": true
+   },
+   {
+    "id": "park-crate",
+    "mass": 0.3,
+    "kind": "box",
+    "y": 0.067,
+    "r": 0.277,
+    "sleeping": true
+   },
+   {
+    "id": "park-napkins",
+    "mass": 0.04,
+    "kind": "box",
+    "y": 0.02,
+    "r": 0.124,
+    "sleeping": true
+   },
+   {
+    "id": "park-bowl",
+    "mass": 0.18,
+    "kind": "box",
+    "y": 0.056,
+    "r": 0.339,
+    "sleeping": true
+   },
+   {
+    "id": "park-banana-0",
+    "mass": 0.075,
+    "kind": "box",
+    "y": 0.091,
+    "r": 0.105,
+    "sleeping": true
+   },
+   {
+    "id": "park-banana-1",
+    "mass": 0.075,
+    "kind": "box",
+    "y": 0.095,
+    "r": 0.105,
+    "sleeping": true
+   },
+   {
+    "id": "park-banana-2",
+    "mass": 0.075,
+    "kind": "box",
+    "y": 0.098,
+    "r": 0.105,
+    "sleeping": true
+   },
+   {
+    "id": "park-banana-3",
+    "mass": 0.075,
+    "kind": "box",
+    "y": 0.102,
+    "r": 0.105,
+    "sleeping": true
+   },
+   {
+    "id": "park-grapes",
+    "mass": 0.09,
+    "kind": "box",
+    "y": 0.077,
+    "r": 0.065,
+    "sleeping": true
+   },
+   {
+    "id": "park-orange",
+    "mass": 0.12,
+    "kind": "box",
+    "y": 0.072,
+    "r": 0.074,
+    "sleeping": true
+   },
+   {
+    "id": "park-mango",
+    "mass": 0.14,
+    "kind": "box",
+    "y": 0.072,
+    "r": 0.091,
+    "sleeping": true
+   },
+   {
+    "id": "park-papaya",
+    "mass": 0.16,
+    "kind": "box",
+    "y": 0.069,
+    "r": 0.07,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-00",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.05,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-01",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.05,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-02",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.051,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-03",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.048,
+    "r": 0.046,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-04",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.05,
+    "r": 0.048,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-05",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.048,
+    "r": 0.046,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-06",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.052,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-07",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.051,
+    "r": 0.048,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-08",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.049,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-09",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.079,
+    "r": 0.048,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-10",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.079,
+    "r": 0.045,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-11",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.079,
+    "r": 0.048,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-12",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.079,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-13",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.08,
+    "r": 0.048,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-14",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.077,
+    "r": 0.046,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-15",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.08,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-16",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.105,
+    "r": 0.045,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-17",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.106,
+    "r": 0.048,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-18",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.11,
+    "r": 0.048,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-19",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.11,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-20",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.108,
+    "r": 0.046,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-21",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.049,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-strawberry-22",
+    "mass": 0.008,
+    "kind": "small",
+    "y": 0.048,
+    "r": 0.047,
+    "sleeping": true
+   },
+   {
+    "id": "park-book-open",
+    "mass": 0.22,
+    "kind": "box",
+    "y": 0.032,
+    "r": 0.21,
+    "sleeping": true
+   },
+   {
+    "id": "park-book-manual",
+    "mass": 0.18,
+    "kind": "box",
+    "y": 0.041,
+    "r": 0.182,
+    "sleeping": true
+   },
+   {
+    "id": "park-book-poems",
+    "mass": 0.18,
+    "kind": "box",
+    "y": 0.098,
+    "r": 0.151,
+    "sleeping": true
+   }
+  ],
+  "stacks": [
+   [
+    "park-cheese-plate",
+    "park-cheese-bread"
+   ],
+   [
+    "park-board",
+    "picnic_sandwich"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-09"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-10"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-11"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-12"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-13"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-14"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-15"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-16"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-17"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-18"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-19"
+   ],
+   [
+    "park-crate",
+    "park-strawberry-20"
+   ],
+   [
+    "park-bowl",
+    "park-banana-0"
+   ],
+   [
+    "park-bowl",
+    "park-banana-1"
+   ],
+   [
+    "park-bowl",
+    "park-banana-2"
+   ],
+   [
+    "park-bowl",
+    "park-banana-3"
+   ],
+   [
+    "park-bowl",
+    "park-grapes"
+   ],
+   [
+    "park-bowl",
+    "park-orange"
+   ],
+   [
+    "park-bowl",
+    "park-mango"
+   ],
+   [
+    "park-bowl",
+    "park-papaya"
+   ],
+   [
+    "park-banana-0",
+    "park-banana-2"
+   ],
+   [
+    "park-banana-1",
+    "park-banana-3"
+   ],
+   [
+    "park-mango",
+    "park-banana-2"
+   ],
+   [
+    "park-mango",
+    "park-banana-3"
+   ],
+   [
+    "park-papaya",
+    "park-banana-0"
+   ],
+   [
+    "park-papaya",
+    "park-banana-1"
+   ],
+   [
+    "park-strawberry-00",
+    "park-crate"
+   ],
+   [
+    "park-strawberry-00",
+    "park-strawberry-13"
+   ],
+   [
+    "park-strawberry-00",
+    "park-strawberry-17"
+   ],
+   [
+    "park-strawberry-00",
+    "park-strawberry-19"
+   ],
+   [
+    "park-strawberry-01",
+    "park-strawberry-12"
+   ],
+   [
+    "park-strawberry-01",
+    "park-strawberry-14"
+   ],
+   [
+    "park-strawberry-02",
+    "park-crate"
+   ],
+   [
+    "park-strawberry-02",
+    "park-strawberry-10"
+   ],
+   [
+    "park-strawberry-02",
+    "park-strawberry-11"
+   ],
+   [
+    "park-strawberry-02",
+    "park-strawberry-15"
+   ],
+   [
+    "park-strawberry-02",
+    "park-strawberry-16"
+   ],
+   [
+    "park-strawberry-02",
+    "park-strawberry-17"
+   ],
+   [
+    "park-strawberry-02",
+    "park-strawberry-18"
+   ],
+   [
+    "park-strawberry-03",
+    "park-strawberry-13"
+   ],
+   [
+    "park-strawberry-03",
+    "park-strawberry-20"
+   ],
+   [
+    "park-strawberry-04",
+    "park-strawberry-11"
+   ],
+   [
+    "park-strawberry-05",
+    "park-strawberry-15"
+   ],
+   [
+    "park-strawberry-06",
+    "park-strawberry-19"
+   ],
+   [
+    "park-strawberry-07",
+    "park-strawberry-09"
+   ],
+   [
+    "park-strawberry-07",
+    "park-strawberry-10"
+   ],
+   [
+    "park-strawberry-07",
+    "park-strawberry-18"
+   ],
+   [
+    "park-strawberry-08",
+    "park-strawberry-20"
+   ],
+   [
+    "park-strawberry-09",
+    "park-strawberry-18"
+   ],
+   [
+    "park-strawberry-10",
+    "park-strawberry-16"
+   ],
+   [
+    "park-strawberry-10",
+    "park-strawberry-17"
+   ],
+   [
+    "park-strawberry-10",
+    "park-strawberry-18"
+   ],
+   [
+    "park-strawberry-11",
+    "park-strawberry-16"
+   ],
+   [
+    "park-strawberry-11",
+    "park-strawberry-17"
+   ],
+   [
+    "park-strawberry-11",
+    "park-strawberry-20"
+   ],
+   [
+    "park-strawberry-12",
+    "park-strawberry-19"
+   ],
+   [
+    "park-strawberry-13",
+    "park-strawberry-17"
+   ],
+   [
+    "park-strawberry-13",
+    "park-strawberry-20"
+   ],
+   [
+    "park-strawberry-14",
+    "park-strawberry-18"
+   ],
+   [
+    "park-book-manual",
+    "park-book-poems"
+   ]
+  ]
+ },
+ "stacks": [
+  {
+   "lowerId": "park-cheese-plate",
+   "upperId": "park-cheese-bread",
+   "grabbed": true,
+   "held": "park-cheese-plate",
+   "lowerLifted": 0.246,
+   "riderLifted": 0.242,
+   "worstDrift": 0.006,
+   "riderOnTopAfter": true
+  },
+  {
+   "lowerId": "park-board",
+   "upperId": "picnic_sandwich",
+   "grabbed": true,
+   "held": "park-board",
+   "lowerLifted": 0.245,
+   "riderLifted": 0.237,
+   "worstDrift": 0.013,
+   "riderOnTopAfter": true
+  },
+  {
+   "lowerId": "park-crate",
+   "upperId": "park-strawberry-09",
+   "grabbed": true,
+   "held": "park-crate",
+   "lowerLifted": 0.245,
+   "riderLifted": 0.228,
+   "worstDrift": 0.031,
+   "riderOnTopAfter": false
+  }
+ ],
+ "throws": [
+  {
+   "id": "park-strawberry-00",
+   "mass": 0.008,
+   "swing": 9,
+   "whoosh": [
+    {
+     "objectId": "park-strawberry",
+     "speed": 8,
+     "t": 25.633
+    }
+   ],
+   "impacts": [
+    {
+     "objectId": "park-strawberry-00",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.02,
+     "source": "thrown",
+     "mass": 0.008,
+     "speed": 5.99
+    }
+   ],
+   "machineStates": [
+    "animated",
+    "flinch"
+   ],
+   "rigStates": [
+    "active",
+    null
+   ],
+   "recovered": true
+  },
+  {
+   "id": "park-papaya",
+   "mass": 0.16,
+   "swing": 3,
+   "whoosh": [],
+   "impacts": [
+    {
+     "objectId": "park-papaya",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.213,
+     "source": "held",
+     "mass": 0.16,
+     "speed": 3.57
+    }
+   ],
+   "machineStates": [
+    "flinch",
+    "animated"
+   ],
+   "rigStates": [
+    "partial",
+    null
+   ],
+   "recovered": true
+  },
+  {
+   "id": "park-papaya",
+   "mass": 0.16,
+   "swing": 4,
+   "whoosh": [
+    {
+     "objectId": "park-papaya",
+     "speed": 4.77,
+     "t": 29.167
+    }
+   ],
+   "impacts": [
+    {
+     "objectId": "park-papaya",
+     "region": "head",
+     "part": "Head",
+     "severity": 0.088,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 1.24
+    },
+    {
+     "objectId": "park-papaya",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.052,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 1.32
+    },
+    {
+     "objectId": "park-papaya",
+     "region": "head",
+     "part": "Neck",
+     "severity": 0.099,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 1.35
+    },
+    {
+     "objectId": "park-papaya",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.023,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 0.57
+    },
+    {
+     "objectId": "park-papaya",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.033,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 0.77
+    },
+    {
+     "objectId": "park-papaya",
+     "region": "head",
+     "part": "Neck",
+     "severity": 0.055,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 0.61
+    },
+    {
+     "objectId": "park-papaya",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.079,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 1.84
+    }
+   ],
+   "machineStates": [
+    "animated",
+    "flinch"
+   ],
+   "rigStates": [
+    "active",
+    null
+   ],
+   "recovered": true
+  },
+  {
+   "id": "park-papaya",
+   "mass": 0.16,
+   "swing": 5,
+   "whoosh": [
+    {
+     "objectId": "park-papaya",
+     "speed": 2.05,
+     "t": 30.85
+    }
+   ],
+   "impacts": [
+    {
+     "objectId": "park-papaya",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.23,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 3.86
+    }
+   ],
+   "machineStates": [
+    "animated",
+    "flinch"
+   ],
+   "rigStates": [
+    "active",
+    "partial",
+    null
+   ],
+   "recovered": true
+  },
+  {
+   "id": "park-papaya",
+   "mass": 0.16,
+   "swing": 6.5,
+   "whoosh": [
+    {
+     "objectId": "park-papaya",
+     "speed": 7.75,
+     "t": 32.5
+    }
+   ],
+   "impacts": [
+    {
+     "objectId": "park-papaya",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.393,
+     "source": "held",
+     "mass": 0.16,
+     "speed": 7.74
+    },
+    {
+     "objectId": "park-papaya",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.292,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 5.22
+    },
+    {
+     "objectId": "park-papaya",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.277,
+     "source": "thrown",
+     "mass": 0.16,
+     "speed": 4.83
+    }
+   ],
+   "machineStates": [
+    "flinch",
+    "animated"
+   ],
+   "rigStates": [
+    "partial",
+    "active",
+    null
+   ],
+   "recovered": true
+  },
+  {
+   "id": "park-crate",
+   "mass": 0.3,
+   "swing": 3.5,
+   "whoosh": [
+    {
+     "objectId": "park-crate",
+     "speed": 1.44,
+     "t": 34.267
+    }
+   ],
+   "impacts": [
+    {
+     "objectId": "park-crate",
+     "region": "torso",
+     "part": "Chest",
+     "severity": 0.103,
+     "source": "thrown",
+     "mass": 0.3,
+     "speed": 0.86
+    }
+   ],
+   "machineStates": [
+    "animated",
+    "flinch"
+   ],
+   "rigStates": [
+    "active",
+    null
+   ],
+   "recovered": true
+  }
+ ],
+ "torsoThrow": {
+  "id": "park-papaya",
+  "mass": 0.16,
+  "swing": 10,
+  "whoosh": [
+   {
+    "objectId": "park-papaya",
+    "speed": 8,
+    "t": 35.867
+   }
+  ],
+  "impacts": [
+   {
+    "objectId": "park-papaya",
+    "region": "torso",
+    "part": "Chest",
+    "severity": 0.301,
+    "source": "thrown",
+    "mass": 0.16,
+    "speed": 5.55
+   }
+  ],
+  "machineStates": [
+   "animated",
+   "flinch"
+  ],
+  "rigStates": [
+   null,
+   "active",
+   "partial"
+  ],
+  "recovered": true
+ }
+}

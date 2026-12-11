@@ -51,6 +51,27 @@ const DIZZY = Object.freeze({
   sizePerLevel: .022
 });
 
+/**
+ * The head flush, in head-bone-local metres, from the measured face (QA run 2).
+ * The first version was a 26-40 cm quad at full opacity drawn over everything,
+ * which painted most of Roxo's face like a mask. A hit flush is a cheek/nose
+ * blush: about 3.6 eye-half-spans across (the face is ~6), centred just under
+ * the eye line, and never more than ~60 % opaque, so the eyes (and the X eyes)
+ * stay readable at full strength. Strength still scales it linearly.
+ */
+export const HEAD_BLUSH = Object.freeze({ spanScale: 3.6, minScale: .12, maxScale: .22,
+  drop: .45, opacityScale: .6 });
+
+export function headBlushPatch(metrics) {
+  const span = Number.isFinite(metrics?.eyeSpan) ? metrics.eyeSpan : .0455;
+  return {
+    scale: Math.max(HEAD_BLUSH.minScale, Math.min(HEAD_BLUSH.maxScale, span * HEAD_BLUSH.spanScale)),
+    y: (metrics?.eyeY ?? .108) - span * HEAD_BLUSH.drop,
+    z: (metrics?.eyeZ ?? .120) + .014,
+    opacityScale: HEAD_BLUSH.opacityScale
+  };
+}
+
 const REDNESS = Object.freeze({
   fadeIn: .16,
   fadeOut: .38,
@@ -694,16 +715,17 @@ export function createHitVfx(THREE, {
     if (canonical === 'Head' && headMetrics.measured) {
       // The head bone origin is at the neck; put the flush on the measured
       // face plane so it is never buried inside the skull.
+      const blush = headBlushPatch(headMetrics);
       return {
         radius,
         offset: 0,
-        scale: Math.max(.26, Math.min(.40, headMetrics.eyeWidth * 4.6)),
-        local: new THREE.Vector3(0, headMetrics.eyeY, headMetrics.eyeZ + .014),
+        scale: blush.scale,
+        local: new THREE.Vector3(0, blush.y, blush.z),
         // The blush rides in front of the measured face plane; drawing it over
         // the body avoids the hair/eye geometry z-fighting it away.
         depthTest: false,
         limb: false,
-        opacityScale: 1,
+        opacityScale: blush.opacityScale,
         color: 0xff2f22
       };
     }

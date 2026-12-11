@@ -442,6 +442,9 @@ export function createRagdollRig(THREE, {
     com: new THREE.Vector3(),
     support: { centre: new THREE.Vector3(), radius: .22 },
     lastImpact: null,
+    // An owner-held knockdown (knockDown()): the body stays down until the
+    // owner (the reaction machine) calls releaseKnockdown(). No self-recovery.
+    held: false,
     totalImpulse: 0,
     bodies: [],
     byKey: new Map(),
@@ -1003,7 +1006,19 @@ export function createRagdollRig(THREE, {
     if (state.state === 'ragdoll' && state.downed) {
       // Never sleep on the floor forever: after the hold, ask the owner to
       // blend the pose back to animation (npc-physical returns handoff).
-      if (state.knockdown && world.time >= state.knockdown.downedUntil) state.releaseRequested = true;
+      // A held knockdown is released by its owner only (releaseKnockdown).
+      if (!state.held && state.knockdown && world.time >= state.knockdown.downedUntil)
+        state.releaseRequested = true;
+    } else if (state.state === 'ragdoll' && state.held) {
+      // Held knockdown: the body goes down and stays down, wherever the pelvis
+      // ended up (a date hit while sitting on the floor barely moves it). It
+      // settles once at rest, or at the latest knockdownSeconds after the last
+      // thing that woke it, so a re-hit still moves the body before it settles.
+      const quiet = state.stateTime > 1.1 && state.smoothFastest < RAGDOLL_LIMITS.settleSpeed;
+      state.settleTime = Math.max(0, (state.settleTime ?? 0) + dt * (quiet ? 1 : -2));
+      const woken = Math.max(state.knockdown?.startedAt ?? 0, state.lastImpact?.at ?? 0);
+      if (state.settleTime > RAGDOLL_LIMITS.settleTime ||
+          world.time - woken >= RAGDOLL_LIMITS.knockdownSeconds) settleDowned();
     } else if (state.state === 'ragdoll' && state.musclesEnabled) {
       const quiet = state.stateTime > 1.1 && state.smoothFastest < RAGDOLL_LIMITS.settleSpeed;
       state.settleTime = Math.max(0, (state.settleTime ?? 0) + dt * (quiet ? 1 : -2));
@@ -1108,7 +1123,10 @@ export function createRagdollRig(THREE, {
     state.state = next;
     state.stateTime = 0;
     state.settleTime = 0;
-    if (next !== 'ragdoll') state.downed = false;
+    if (next !== 'ragdoll') {
+      state.downed = false;
+      state.held = false;
+    }
     if (next === 'ragdoll') {
       state.recoveryRamp = 0;
       state.instability = Math.max(state.instability, 1);
@@ -1211,6 +1229,26 @@ export function createRagdollRig(THREE, {
     return state.musclesEnabled;
   }
 
+  /**
+   * Owner-held knockdown (the reaction machine's ragdoll): enter `ragdoll`
+   * (its deadline is set once, on entering), settle into `downed` wherever the
+   * body lies, and stay down until releaseKnockdown(). Idempotent.
+   */
+  function knockDown() {
+    if (!state.musclesEnabled) return false;
+    enterState('ragdoll');
+    state.held = true;
+    state.releaseRequested = false;
+    return true;
+  }
+
+  /** End a held knockdown: npc-physical blends the pose back to animation. */
+  function releaseKnockdown() {
+    if (!state.held) return false;
+    state.releaseRequested = true;
+    return true;
+  }
+
   function setState(next) {
     if (!RAGDOLL_STATES.includes(next)) return false;
     enterState(next);
@@ -1240,7 +1278,7 @@ export function createRagdollRig(THREE, {
       downed: Boolean(state.downed), pelvis: body('pelvis'), chest: body('chest'),
       head: body('head'), handL: body('handL'), handR: body('handR'),
       footL: body('footL'), footR: body('footR'), fastest: state.fastest ?? 0,
-      knockdown: state.knockdown ? { ...state.knockdown } : null,
+      knockdown: state.knockdown ? { ...state.knockdown } : null, held: Boolean(state.held),
       releaseRequested: Boolean(state.releaseRequested)
     };
   }
@@ -1276,6 +1314,8 @@ export function createRagdollRig(THREE, {
   state.applyImpulse = applyImpulse;
   state.setMusclesEnabled = setMusclesEnabled;
   state.setState = setState;
+  state.knockDown = knockDown;
+  state.releaseKnockdown = releaseKnockdown;
   state.prepare = prepare;
   state.commit = commit;
   state.snapshot = snapshot;
