@@ -25,6 +25,10 @@ SIDE_FRAMES = 6
 QUARTER_FRAMES = 3
 FRAME_PX = 512
 
+# One-arm gestures made with the right hand are shot from the right side;
+# from the default left side the arm is hidden behind the body and the afro.
+RIGHT_SIDE_CLIPS = {'Seated_Wave'}
+
 STANDING_CLIPS = {
     'Stand_Up_From_Floor', 'Sit_Down_To_Floor', 'GetUp_From_Back',
     'GetUp_From_Front', 'Stand_Dizzy', 'Stand_StepBack', 'Stand_Disgust_Leave',
@@ -123,7 +127,8 @@ def render_clip(rig, mesh, scene, cam, name, action):
 
     ortho = max(size.x, size.y, size.z) * 1.4
     eye = Vector((center.x, center.y, center.z + size.z * 0.12))
-    side_dir = Vector((1.0, 0.02, 0.0)).normalized() * (ortho * 3.0)
+    side_x = -1.0 if name in RIGHT_SIDE_CLIPS else 1.0
+    side_dir = Vector((side_x, 0.02, 0.0)).normalized() * (ortho * 3.0)
     quarter_dir = Vector((0.72, -0.68, 0.30)).normalized() * (ortho * 3.0)
 
     start, end = int(action.frame_range[0]), int(action.frame_range[1])

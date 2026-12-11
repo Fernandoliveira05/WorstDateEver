@@ -402,16 +402,40 @@ def author_seated(rig):
     kf.append((72, phone(1.0)))
     author_clip(rig, 'Seated_CheckPhone', 'seated', kf)
 
-    # 8. Seated_Wave — 1.5 s one-shot: right hand raised, sweeping side to side.
-    def wave(ph):
-        wag = math.sin(ph * 2 * math.pi * 2)
-        return {
-            'IK_ARM_R': ('ik_arm', Vector((-0.30 - 0.10 * wag, -0.55, 0.90)), Vector((-0.20, 0.20, 0.80))),
-        }
-    kf = []
-    for f in range(1, 37, 3):
-        kf.append((f, wave((f - 1) / 36)))
-    kf.append((36, wave(1.0)))
+    # 8. Seated_Wave — 1.5 s one-shot: the right hand comes up beside the
+    # head (out past the afro, wrist about ear height), elbow bent out and
+    # down, palm to the player, and the forearm swings side to side about the
+    # elbow with a relaxed, lagging wrist. Starts and ends on the knee.
+    WAVE_KNEE = Vector((-0.326, -0.331, 0.45))
+    WAVE_UP = Vector((-0.52, -0.10, 1.10))
+
+    def wave(f):
+        if f <= 10:
+            up = (f - 1) / 9
+        elif f <= 27:
+            up = 1.0
+        else:
+            up = max(0.0, 1.0 - (f - 27) / 9)
+        e = up * up * (3 - 2 * up)
+        out = {'Head': ('rot', q((0, 0, 1), 0.06 * e)),
+               'Chest': ('rot', q((0, 1, 0), 0.04 * e))}
+        if e <= 0.0:
+            return out
+        # Two side-to-side swings while the hand is up (frames ~8-30).
+        ph = min(1.0, max(0.0, (f - 8) / 22))
+        wag = math.sin(ph * 2 * math.pi * 2) * e
+        lag = math.sin(ph * 2 * math.pi * 2 - 0.9) * e
+        # The hand turns upright early and rises close to the body, so the
+        # way up never passes through a forward reach.
+        lead = min(1.0, e * 1.8)
+        hand = WAVE_KNEE.lerp(WAVE_UP, e) + Vector((0.04, 0.10, 0.06)) * math.sin(math.pi * e)
+        hand.z = WAVE_KNEE.z + (WAVE_UP.z - WAVE_KNEE.z) * lead  # the hand climbs first
+        hand += Vector((0.075 * wag, 0.0, -0.02 * abs(wag)))
+        out['IK_ARM_R'] = ('ik_arm', hand, Vector((-0.35, 0.15, 0.30)).lerp(Vector((-1.0, 0.15, -0.55)), lead))
+        hand_dir = Vector((0.0, -0.6, -0.55)).lerp(Vector((0.0, 0.0, 1.0)), lead) + Vector((0.32 * lag, 0.0, 0.0))
+        out['HAND_R'] = ('hand', hand_dir, Vector((-0.5, -0.3, 0.8)).lerp(Vector((0.0, 1.0, 0.0)), lead))
+        return out
+    kf = [(f, wave(f)) for f in range(1, 37, 2)] + [(36, wave(36))]
     author_clip(rig, 'Seated_Wave', 'seated', kf)
 
     # 9. Seated_Disgust — 2 s one-shot: recoil, hands up, head back.
