@@ -686,6 +686,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const cloth = model.cloth;
     const body = new CANNON.Body({ mass: cloth ? 0 : model.mass, position: new CANNON.Vec3(...model.position),
       linearDamping: .35, angularDamping: .4 });
+    // Cloth props (the picnic blanket) are scenery, not props: a static collider
+    // so tableware still rests on them, but no body to grab, pull, push or open
+    // an action menu on. Interacting with the blanket froze the game in VR and
+    // the slice does not want it interactive.
+    if (cloth) {
+      body.type = CANNON.Body.STATIC;
+      body.mass = 0;
+      body.updateMassProperties();
+    }
     for (const { size, position } of model.shapes)
       body.addShape(new CANNON.Box(new CANNON.Vec3(...size.map(value => value / 2))), new CANNON.Vec3(...position));
     body.userData = { ...body.userData, cloth: Boolean(cloth) };
@@ -700,6 +709,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       body.sleep();
     }
     tableProps.add(model.model);
+    if (cloth) continue;
     props.push({ ...model, mesh: model.model, body, cloth, pull: 0,
       material: model.material ?? (cloth ? 'cloth' : 'wood'),
       breakSpeed: model.breakSpeed,

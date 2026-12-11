@@ -63,7 +63,7 @@ function dateEndingLine(seed, outcome) {
 }
 
 export function createDateDirector(handoff, { sessionId, seed, catalog, persona, dialogue, reactions = [], checkpoint,
-  eventConfig: eventOverrides = {} }) {
+  eventConfig: eventOverrides = {}, qteEnabled = true }) {
   let session = createDateSession(handoff, sessionId, seed);
   const eventRandomSource = seededRandom(seed ^ 0x6d2b79f5);
   let eventRolls = 0;
@@ -162,7 +162,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
         choiceId: checkpoint.beatChoiceId,
         closesAt: checkpoint.closesAt ?? checkpoint.beatAt + 25,
         cooldownUntil: checkpoint.cooldownUntil ?? checkpoint.resolvedAt + EVENT_RESOLUTION_HOLD + 2 };
-      qteRemaining = beat?.phase === 'qte' ? Math.max(0, Math.min(qteConfig(event?.id)?.duration ?? 0,
+      qteRemaining = qteEnabled && beat?.phase === 'qte' ? Math.max(0, Math.min(qteConfig(event?.id)?.duration ?? 0,
         Number.isFinite(checkpoint.qteRemaining) ? checkpoint.qteRemaining : 0)) : 0;
       qteRecovery = Number.isFinite(checkpoint.qteRecovery) ?
         Math.max(0, Math.min(qteConfig(event?.id)?.recovery ?? 0, checkpoint.qteRecovery)) : 0;
@@ -283,7 +283,9 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       rand: eventRand, config: eventConfig });
     if (!definition) return;
     const presentation = presentationFor(definition.id);
-    const qte = qteConfig(definition.id);
+    // Quick-time events are off for the park slice: they froze the game in VR
+    // and the slice does not want them. The event still announces and resolves.
+    const qte = qteEnabled ? qteConfig(definition.id) : null;
     beat = { definition, presentation, phase: qte ? 'qte' : 'announce', at: time };
     qteRemaining = qte?.duration ?? 0;
     qteRecovery = 0;

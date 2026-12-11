@@ -69,7 +69,9 @@ export function createDateCoordinator(THREE, io) {
       }
       director = createDateDirector(payload, { sessionId: crypto.randomUUID?.() ?? String(Date.now()),
         seed: checkpoint?.session.eventSeed ?? Math.floor(Math.random() * 0x7fffffff),
-        catalog: events.events, persona, dialogue, reactions, checkpoint });
+        catalog: events.events, persona, dialogue, reactions, checkpoint,
+        // The park slice has no quick-time events; they also froze VR.
+        qteEnabled: !park });
       // One conversation floor, shared by voice (events) and venue (state +
       // spontaneous scheduling). The clock follows the director's date time so
       // spontaneous beats and the thinking timeout track the date, not the wall.

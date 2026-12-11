@@ -23,6 +23,32 @@ function setup(checkpoint, catalog = content('events').events) {
   });
 }
 
+test('quick-time events can be turned off for a date (the park slice)', () => {
+  const catalog = content('events').events.filter(event => event.id === 'water_spill');
+  const handoff = { schemaVersion: 1, phase: 'exit', avatarGender: 'female', preference: 'all',
+    matchId: 'rafa', substance: 'none' };
+  const options = (qteEnabled) => ({ sessionId: 'qte-' + qteEnabled, seed: 1, catalog,
+    persona: content('personas').personas.find(person => person.id === 'rafa'),
+    dialogue: content('dialogue'), reactions: content('date-reactions'),
+    eventConfig: fastEvents, qteEnabled });
+  // Events need a couple of spoken turns before the scheduler rolls one.
+  const firstBeat = director => {
+    director.tick(7.5);
+    for (let turn = 0; turn < 2; turn++) {
+      director.remote(turn, { text: 'Oi, tudo bem?', gesture: 'nod' });
+      director.tick(5.6);
+    }
+    director.tick(75);
+    return director.view().beat;
+  };
+  const off = firstBeat(createDateDirector(handoff, options(false)));
+  assert.equal(off?.definition?.id, 'water_spill');
+  assert.equal(off?.phase, 'announce', 'no quick-time phase when disabled');
+  const on = firstBeat(createDateDirector(handoff, options(true)));
+  assert.equal(on?.definition?.id, 'water_spill');
+  assert.equal(on?.phase, 'qte', 'the same event is a quick-time event by default');
+});
+
 test('objective clock starts at scene entry and counts through arrival', () => {
   const date = setup();
   assert.equal(date.view().timeRemaining, 420);
