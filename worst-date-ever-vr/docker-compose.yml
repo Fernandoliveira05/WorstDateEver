@@ -20,7 +20,10 @@ services:
       DATE_PORT: "8787"
       # Local ports plus the public tunnels. Keep this in sync with the ngrok
       # domain below so browser calls and the WebSocket upgrade are accepted.
-      DATE_ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4188,http://127.0.0.1:4188,https://canon-neuter-venture.ngrok-free.dev,https://${NGROK_DOMAIN:-giving-thankfully-bear.ngrok-free.app}"
+      # Read from .env so a new tunnel hostname is one line there, not an edit
+      # here (compose's `environment` wins over env_file, which silently ignored
+      # the .env value and rejected the browser origin with 403).
+      DATE_ALLOWED_ORIGINS: "${DATE_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:4188,http://127.0.0.1:4188}"
     ports:
       - "8787:8787"
     restart: unless-stopped
