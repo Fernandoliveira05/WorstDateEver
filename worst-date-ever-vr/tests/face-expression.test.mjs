@@ -36,6 +36,18 @@ function regionVertices(mesh, matcher) {
   return set;
 }
 
+test('a held expression does not creep: brow vertices are identical every frame', async () => {
+  const { rig, position } = await loadModelled('Roxo');
+  rig.set({ browFurrow: 1, browRaise: .4, browSad: .3 });
+  rig.update(.016);
+  const first = Float32Array.from(position.array);
+  for (let frame = 0; frame < 40; frame++) rig.update(.016);
+  let worst = 0;
+  for (let i = 0; i < first.length; i++)
+    worst = Math.max(worst, Math.abs(first[i] - position.array[i]));
+  assert.ok(worst < 1e-6, 'vertices drifted by ' + worst);
+});
+
 test('pain (impact) and disgust layer ids exist and shape the face', () => {
   assert.ok(EMOTION_LAYERS.impact, 'pain layer id "impact"');
   assert.ok(EMOTION_LAYERS.disgust, 'disgust layer id');

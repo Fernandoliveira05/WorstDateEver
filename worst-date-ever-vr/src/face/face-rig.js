@@ -436,14 +436,23 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
       position.array[i * 3] = mouthCentreX + (rest[i * 3] - mouthCentreX) * next.width;
     }
     // Brows: raise/lower, inner-down-together (pain) and inner-up (worry).
+    // Written from `rest` every frame, never accumulated: the old `+=` added
+    // the offset to the previous frame's result, so a held expression grew the
+    // brows a little more each frame (they visibly crept upward and outward).
     for (let k = 0; k < brows.length; k++) {
       const i = brows[k];
       const inner = browInner[k], outer = 1 - inner, side = browSide[k];
+      // Brow vertices are inside the dark-region blink squash written above, so
+      // start from the squashed rest position for this side, then add once.
+      const sideIndex = side >= 0 ? 0 : 1;
+      const blink = sideIndex === 0 ? next.blinkL : next.blinkR;
+      const centre = sides[sideIndex].y;
+      const squashed = centre + (rest[i * 3 + 1] - centre) * (1 - .93 * blink);
       const lift = next.browRaise * 0.010;
       const furrow = next.browFurrow * (-0.009 * inner + 0.002 * outer);
       const sad = next.browSad * (0.010 * inner - 0.007 * outer);
-      position.array[i * 3 + 1] += (lift + furrow + sad) * faceScale;
-      position.array[i * 3] += -side * next.browFurrow * 0.006 * inner * faceScale;
+      position.array[i * 3 + 1] = squashed + (lift + furrow + sad) * faceScale;
+      position.array[i * 3] = rest[i * 3] - side * next.browFurrow * 0.006 * inner * faceScale;
     }
     position.needsUpdate = true;
     Object.assign(shown, next);
