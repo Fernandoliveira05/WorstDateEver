@@ -29,14 +29,19 @@ Run `node --test tests/*.test.mjs` in `worst-date-ever-vr/`; the suite is green
 regression and must be fixed before the slice is called done.
 
 Merged and reviewed: T1 grass, T2 stacked pickup, T3+T4 ragdoll + ImpactEvent,
-T7a audio fixes, T8 action catalog + controller, T9 conversation machine,
+T7a and T7b audio, T8 action catalog + controller, T9 conversation machine,
 T10+T11 park entry + date-scoped memory, T12 server-owned objective judge,
-T13 ambient NPCs, T6a hit VFX, T15 clips.
+T13 ambient NPCs, T6a hit VFX, T15 + T15b clips (art pass).
 
 In flight when this was written (check the progress log / branches for the final
-state): T5 reaction state machine + get-up, T6b pain/disgust faces, T7b hit sounds
-per body part, T15b reference pass on the clips. T14 (dog-poop event) starts once
-T5 lands.
+state): T5 reaction state machine + get-up, T6b pain/disgust faces. T14 (dog-poop
+event) starts once T5 lands.
+
+Important limitation of the workers that produced this state: the DeepSeek models
+cannot ingest image pixels. Their "I looked at the frame" claims were therefore
+geometric or numeric. The sheets exist and pass the gate, and the reviewer has
+opened several, but the visual judgement the user asked for is exactly what this
+QA pass must supply.
 
 ## Evidence index — look at these, do not trust the reports
 
