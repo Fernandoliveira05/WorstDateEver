@@ -77,7 +77,12 @@ export function impactCharacter(materialA, materialB, catalog = audioCatalog) {
   };
 }
 
-/** Surfaces such as carpet/grass/stone share the nearest audible material. */
+/**
+ * Surfaces that do not have their own catalog material share the nearest
+ * audible material. Grass is now a first-class material (own physics row and
+ * audio-density/lowpass data), so it passes through unchanged; the alias below
+ * remains for callers using a catalog that predates it.
+ */
 export function normalizeSurfaceMaterial(material) {
   if (!material) return DEFAULT_SURFACE_MATERIAL;
   if (MATERIALS[material]) return material;

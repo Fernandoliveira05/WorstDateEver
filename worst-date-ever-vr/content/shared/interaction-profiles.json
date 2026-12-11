@@ -110,6 +110,20 @@
       "impactSoundBank": "materials.tile.hit",
       "scrapeSoundBank": "materials.tile.scrape",
       "breakSoundBank": "materials.tile.break"
+    },
+    "grass": {
+      "label": "Grama",
+      "density": 1600,
+      "staticFriction": 0.75,
+      "dynamicFriction": 0.68,
+      "restitution": 0.02,
+      "restitutionCombine": "min",
+      "hardness": 0.1,
+      "brittleness": 0.05,
+      "acousticResonance": 0.06,
+      "impactSoundBank": "materials.grass.hit",
+      "scrapeSoundBank": "materials.grass.scrape",
+      "breakSoundBank": "materials.grass.break"
     }
   },
   "defaults": {
@@ -4957,6 +4971,18 @@
     "venue-structure": {
       "extends": "venue-structure",
       "name": "Estrutura do venue"
+    },
+    "park-ground-grass": {
+      "extends": "venue-structure",
+      "name": "Chão de grama do parque",
+      "material": "grass",
+      "tags": [
+        "structure",
+        "static",
+        "park",
+        "ground",
+        "grass"
+      ]
     },
     "venue-door": {
       "extends": "venue-door",

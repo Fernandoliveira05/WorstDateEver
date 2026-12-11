@@ -138,9 +138,17 @@ export function applyScenePropProfile(prop, profile, runtime, { CANNON_NS = CANN
   return true;
 }
 
-/** Attach static structure/furniture bodies so they also publish a material. */
+/**
+ * Attach static structure/furniture bodies so they also publish a material.
+ *
+ * A scene builder may tag a body with an explicit non-default surface before
+ * this runs (the park lawn is tagged `soundMaterial: 'grass'`). Those tags win
+ * over the generic `venue-structure` fallback so the ground keeps grass
+ * physics/audio instead of silently becoming tile.
+ */
 export function applyStaticSceneProfiles(world, runtime, {
-  fallback = 'venue-furniture-wood', structure = 'venue-structure'
+  fallback = 'venue-furniture-wood', structure = 'venue-structure',
+  surfaceProfiles = { grass: 'park-ground-grass' }
 } = {}) {
   const bodies = [];
   for (const body of world.bodies) {
@@ -151,7 +159,13 @@ export function applyStaticSceneProfiles(world, runtime, {
       if (profile) { runtime.apply(body, profile); bodies.push(body); }
       continue;
     }
-    const wood = body.userData?.soundMaterial === 'wood';
+    const soundMaterial = body.userData?.soundMaterial;
+    const surfaceProfileId = soundMaterial ? surfaceProfiles[soundMaterial] : null;
+    if (surfaceProfileId) {
+      const profile = runtime.resolve(surfaceProfileId);
+      if (profile) { runtime.apply(body, profile); bodies.push(body); continue; }
+    }
+    const wood = soundMaterial === 'wood';
     const profileId = body.mass > 0 ? null : wood ? fallback : structure;
     if (!profileId) continue;
     const profile = runtime.resolve(profileId);
