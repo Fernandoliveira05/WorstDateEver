@@ -3373,6 +3373,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const cup = propsById.cup;
     if (skill) return skill.action.id === 'toast' && cup && !cup.broken && !cup.owner ? [cup] : [];
     return props.filter(prop => !prop.broken && !prop.rig?.occupied &&
+      // The picnic blanket is scenery, not a prop: it must never be picked up
+      // (it is also the floor the rest of the picnic rests on).
+      !prop.cloth &&
       (!prop.owner || (prop.heavy && !prop.twoHanded)) &&
       !(prop === menuProp && menuReturning));
   }

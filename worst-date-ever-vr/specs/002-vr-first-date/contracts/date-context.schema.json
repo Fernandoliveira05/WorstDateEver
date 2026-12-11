@@ -131,7 +131,10 @@
                   "talking",
                   "serving",
                   "waiting",
-                  "recoiling"
+                  "recoiling",
+                  "standing",
+                  "listening",
+                  "running"
                 ]
               },
               "need": {
