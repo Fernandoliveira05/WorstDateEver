@@ -120,6 +120,7 @@ Integration branch: `feat/opening-cinematic` (base `bcd26c5`). Full suite after 
 | 2026-12-10 | T8 action catalog + ActionController reviewed and merged (branch `t3/date-action-controller`) | merge of `668c4c2` | 956 tests, 956 pass |
 | 2026-12-10 | AUDIT committed so every worktree can read it | `85407c2` | — |
 | 2026-12-10 | T1 grass ground reviewed and merged (branch `t3/2883c7f8`) — lawn resolves to a `grass` material (restitution `.02`, min-combine), keep its `soundMaterial`, grass row in the audio matrix | merge of `970fc75` | 940 → 942 tests, 0 fail |
+| 2026-12-10 | T10+T11 reviewed and merged (branch `t3/park-entry-session-memory`) — `POST /api/dates/park/start` shares `openDateSession()`, ticket reuse in `voice.js`, `PLAYABLE = {caio}` deck, DateMemory (96-turn ring, weighted event log, 420 s + 5 min expiry, rollback on rejected context), park skips every `localStorage` checkpoint read/write | merge of `3c15ee0` | 972 tests, 0 fail |
 
 Task state (2026-12-10, 23:3x America/Sao_Paulo):
 
@@ -130,12 +131,12 @@ Task state (2026-12-10, 23:3x America/Sao_Paulo):
 | T3+T4 ragdoll + ImpactEvent | `t3/ragdoll-impact-events-1` | on DeepSeek V4 Pro; checkpoint `3a51406` merged in by the worker |
 | T7a audio subset | `t3/animate-park-ambience` | running (paid Flash) |
 | T8 catalog + controller | `t3/date-action-controller` | **merged** |
-| T10+T11 park entry + memory | `t3/park-entry-session-memory` | running (paid Flash) |
+| T10+T11 park entry + memory | `t3/park-entry-session-memory` | **merged** |
 | T13 ambient NPCs | `t3/park-liveliness-npcs` | running (paid Flash) |
 | T15 Blender clips | `t3/animate-roxo-clips-*` | on DeepSeek V4 Pro, staged: seated clips first, then standing/get-up |
 | T6a VFX assets | new worktree | running (paid Flash); asset module only, no event wiring |
 | T9 conversation machine | new worktree | running (DeepSeek V4 Pro); T8 adapter was the dependency |
-| T5, T12 | — | blocked: T5 on T3+T4, T12 on T11 |
+| T5, T12 | — | T12 unblocked by T11; T5 still blocked on T3+T4 |
 | T6b, T7b, T14 | — | blocked on T4/T5 and T13/T7 |
 
 Model routing: Claude quota exhausted (5-hour limit; message says it resets 01:30). Two Codex attempts (T3+T4, T15) came back empty — T3+T4 hit a dependency-install wall, T15 produced only a references file — so both moved to **DeepSeek V4 Pro** with a dependency recipe (`cp -a` the parent `node_modules`, never `npm install`: the lockfile has a `git+ssh` package this machine cannot fetch). T9 and the restarted T15 run on V4 Pro; asset/VFX work stays on paid DeepSeek Flash. Nothing runs on the free tier.
