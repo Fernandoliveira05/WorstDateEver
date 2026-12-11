@@ -324,7 +324,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       beat.choiceId = id;
       beat.resolvedAt = time;
       beat.cooldownUntil = time + EVENT_RESOLUTION_HOLD + 2;
-      if (qteConfig(beat.definition.id)) {
+      if (qteEnabled && qteConfig(beat.definition.id)) {
         qteRemaining = 0;
         qteRecovery = qteConfig(beat.definition.id).recovery;
       }
@@ -486,7 +486,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       beat.choiceId = reply.eventActionId;
       beat.resolvedAt = time;
       beat.cooldownUntil = time + EVENT_RESOLUTION_HOLD + 2;
-      if (qteConfig(beat.definition.id)) {
+      if (qteEnabled && qteConfig(beat.definition.id)) {
         qteRemaining = 0;
         qteRecovery = qteConfig(beat.definition.id).recovery;
       }
@@ -547,7 +547,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
         if (candy && !candyConversation) fallbackChoices = [...fallbackChoices, { id: candyChoiceId, label: candy.choice }];
       }
     }
-    const qteReactionKey = beat?.phase === 'resolve' && qteConfig(beat.definition.id) ?
+    const qteReactionKey = qteEnabled && beat?.phase === 'resolve' && qteConfig(beat.definition.id) ?
       [beat.definition.id, beat.at, beat.resolvedAt].join(':') : null;
     const relationshipDelta = pendingRelationshipDelta;
     if (consumeRelationshipDelta) pendingRelationshipDelta = null;

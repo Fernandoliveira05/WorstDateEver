@@ -41,9 +41,14 @@ test('quick-time events can be turned off for a date (the park slice)', () => {
     director.tick(75);
     return director.view().beat;
   };
-  const off = firstBeat(createDateDirector(handoff, options(false)));
+  const offDirector = createDateDirector(handoff, options(false));
+  const off = firstBeat(offDirector);
   assert.equal(off?.definition?.id, 'water_spill');
   assert.equal(off?.phase, 'announce', 'no quick-time phase when disabled');
+  // Nothing QTE-shaped survives the resolution either: no slow-motion recovery
+  // and no delayed reaction beat.
+  assert.equal(offDirector.view().qte, null);
+  assert.equal(offDirector.view().qteReactionPending, false);
   const on = firstBeat(createDateDirector(handoff, options(true)));
   assert.equal(on?.definition?.id, 'water_spill');
   assert.equal(on?.phase, 'qte', 'the same event is a quick-time event by default');
