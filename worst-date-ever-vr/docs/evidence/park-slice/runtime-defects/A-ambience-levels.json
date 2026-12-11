@@ -1,0 +1,7 @@
+{
+  "note": "Live park date (?venue=picnic), 960x540 headless Chromium, AnalyserNode on the ambience/diegetic bus, 1.5 s window, AudioContext running.",
+  "before_43153d1": { "ambienceKey": "cafe", "cuesStarted": 2, "emitters": 0, "busRmsDb": -52.0, "busPeak": 0.0115 },
+  "after": { "ambienceKey": "picnic", "cuesStarted": 9,
+    "emitters": ["birds(-2.4,4.1,-7.7)", "birds(7.9,2.2,-9.5)", "birds(-16.1,2.4,7.4)", "visitors(7,1.2,-12)", "traffic(6,5,-60)", "joggers(2,.5,-17)", "joggers(2,.5,8.5)"],
+    "busRmsDb": -43.1, "busPeak": 0.0517, "emittersOnlyRmsDb": -42.3, "bedsOnlyRmsDb": -49.2 }
+}

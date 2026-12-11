@@ -42,7 +42,7 @@ import { createCurtain } from './bedroom-curtain.js';
 import { createVenueMetrics } from './date/metrics.js';
 import { snapshotCrockery } from './date/crockery.js';
 import { advanceSpatialVoices, cameraListenerPose, createAudioDesign, createSpatialEmitter,
-  disposeSpatialContext, layerBus, setListenerPose } from './audio-design.mjs';
+  disposeSpatialContext, layerBus, setListenerPose, VENUE_AUDIO_ROOM, venueAudioRoom } from './audio-design.mjs';
 import { CHARACTER_FALL_BANK, CHARACTER_RECOVERY_BANK } from './date/character-hit-audio.mjs';
 import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
@@ -2136,8 +2136,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   let mountedVenueController = null;
-  const activeVenueRoom = () => VENUE_ROOM[date?.getView()?.session?.venueId] ?? 'bistro';
-  const VENUE_ROOM = { cafe: 'picnic', sushi: 'sushi', bistro: 'bistro', bar: 'bar' };
+  const activeVenueRoom = () => VENUE_AUDIO_ROOM[date?.getView()?.session?.venueId] ?? 'bistro';
 
   // Installed lazily: the AudioContext only exists after the first unlock, and
   // the install is a silent no-op until then. Exactly one install per session.
@@ -2719,7 +2718,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // (already mounting the venue) does not need to carry.
       if (stage) setTimeout(() => {
         if (mountedVenue === stage && !venueAmbience) {
-          venueAmbience = beginVenueAmbience(stage, date?.getView()?.session?.venueId);
+          venueAmbience = beginVenueAmbience(stage, venueAudioRoom(date?.getView()?.session?.venueId));
           venueOcclusion = venueAmbience ? createVenueOcclusion({
             ambience: venueAmbience, architecture: stage.getObjectByName('Venue architecture')
           }) : null;
