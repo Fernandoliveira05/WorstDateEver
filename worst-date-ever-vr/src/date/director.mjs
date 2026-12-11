@@ -6,6 +6,7 @@ import { eventFeedback } from './event-feedback.mjs';
 import { qteConfig, qteWorldDelta, qteWorldSpeed } from './qte.mjs';
 import { FRIEND_VISIT } from './event-visitor.mjs';
 import { actionById, amplifyPhysicalDelta, physicalLine, physicalSocialResult, physicalSummary } from './physical-interactions.mjs';
+import { isPersonaGesture } from './date-actions.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, completeObjectives, createObjectiveState, dateStage,
   objectiveProgress, planObjectivesFromSpeech, restoreObjectives } from './objectives.mjs';
@@ -135,7 +136,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
         result === 'disaster' && saved.phase === 'ending' ? time + .7 : null;
       finalFeedback = typeof checkpoint.finalFeedback === 'string' ? checkpoint.finalFeedback.slice(0, 180) : '';
       caption = typeof checkpoint.caption === 'string' ? checkpoint.caption.slice(0,500) : caption;
-      gesture = persona.allowedGestures.includes(checkpoint.gesture) ? checkpoint.gesture : gesture;
+      gesture = isPersonaGesture(persona, checkpoint.gesture) ? checkpoint.gesture : gesture;
       talkTurns = checkpoint.talkTurns;
       personalTurns = Number.isInteger(checkpoint.personalTurns) ? Math.max(0, checkpoint.personalTurns) : 0;
       for (const key of (Array.isArray(checkpoint.authoredTurns) ? checkpoint.authoredTurns : [])) authoredTurns.add(key);
@@ -437,7 +438,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   function remote(turn, reply, playerSaid) {
     if (session.phase !== 'dialogue' ||
       turn !== session.turnSequence || typeof reply?.text !== 'string' ||
-      time < conversationReadyAt || !persona.allowedGestures.includes(reply.gesture)) return false;
+      time < conversationReadyAt || !isPersonaGesture(persona, reply.gesture)) return false;
     const line = reply.text.trim().slice(0, 500);
     if (!line) return false;
     const isRemote = reply.sessionId !== undefined || reply.turnId !== undefined;

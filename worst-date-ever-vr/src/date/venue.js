@@ -10,6 +10,7 @@ import { createNpcClocks } from './npc-clock.js';
 import { animateNpc } from './npc-cadence.mjs';
 import { approachPoint, navigateNpc, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
+import { conversationState, createActionController } from './action-controller.mjs';
 import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
 import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
 import { neutralFace } from '../face/face-params.mjs';
@@ -1120,6 +1121,25 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     debug: typeof location !== 'undefined' && /ragdoll/i.test(
       new URLSearchParams(location.search).get('debug') ?? '')
   });
+  // The date's ActionController (action-controller.mjs). Every venue routes the
+  // date's gestures through it; the park slice additionally gets catalog clips
+  // (upper-body masked over the floor-sit IK), the head look-at, emotion faces
+  // and spontaneous idle actions. Elsewhere it draws the same procedural
+  // gestures the old if/else chain did.
+  const dateActionsEnhanced = picnic;
+  let dateConversation = 'idle';
+  let dateSpontaneousAt = 0;
+  const dateActions = createActionController({
+    THREE, animation: date.animation, bones: date.bones, actor: date.actor, mixer: date.mixer,
+    animations: loaded[0].animations, clips: dateActionsEnhanced, headLook: dateActionsEnhanced,
+    posture: () => date.seatPose && current && ['seating', 'dialogue', 'ending', 'completed']
+      .includes(current.session.phase) ? 'seated' : 'standing',
+    ragdollState: () => {
+      const rig = npcPhysics.rigFor(date);
+      return rig ? rig.downed ? 'downed' : rig.state : null;
+    },
+    conversation: () => dateConversation
+  });
   await breathe();
   let candyGlimpseAllowed = true;
   const candyEffects = createCandyEffects(THREE, { group, camera, actors, date, candy,
@@ -1689,7 +1709,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       for (const key in faceParams) faceParams[key] = lipRelease[key] * keep;
       if (keep < .01) { lipTrack = null; lipKey = ''; }
     }
-    if (lastGesture && lastGesture !== 'none') {
+    if (dateActionsEnhanced) {
+      // The action's own face layer, over a soft base of the director emotion.
+      for (const layer of dateActions.face(renderedTime, current?.emotion)) emotionLayer(layer.name, layer.weight, faceParams);
+    } else if (lastGesture && lastGesture !== 'none') {
       const age = renderedTime - gestureStart;
       emotionLayer(lastGesture, Math.min(1, age / .25) * Math.max(0, 1 - Math.max(0, age - 2.2) / .8), faceParams);
     }
@@ -1841,6 +1864,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       Math.sin(Math.PI * flashProgress) ** 2 * EVENT_VISUAL_STYLE.flashOpacity : 0;
     if (view.caption !== lastCaption || view.gesture !== lastGesture) {
       lastCaption = view.caption; lastGesture = view.gesture; gestureStart = t;
+      dateActions.play(view.gesture, { source: 'llm', at: t });
     }
     const duties = npcClock(t);
     for (let i = 0; i < duties.length; i++) actors[i+1].actor.userData.need = duties[i];
@@ -1876,16 +1900,24 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     else updateActor(date, dateRoute, (t - 1) / 5.4, moving, seated ? Math.min(1, (t - 6.5) / .9) : 0, worldDt, seats.date_seat.yaw);
     const flinch = view.reaction && view.reaction.id.startsWith('impact_') && t - view.reaction.at < 1.2;
     if (flinch) date.actor.userData.activity = 'recoiling';
+    // Scripted timelines hold their action each frame (they own the clock);
+    // the director/LLM gesture is a one-shot started when the line changes.
     if (qteActive && qte.duration - qte.remaining > 1.6)
-      date.animation.gesture('startle', qte.duration - qte.remaining - 1.6);
-    else if (visitorState.visible && !visitorState.leaving &&
+      dateActions.hold('startle', { source: 'qte', age: qte.duration - qte.remaining - 1.6 });
+    if (visitorState.visible && !visitorState.leaving &&
       eventAge >= FRIEND_VISIT.arrivalSeconds - .25 && eventAge < FRIEND_VISIT.arrivalSeconds + 1.15)
-      date.animation.gesture('look_away', eventAge - FRIEND_VISIT.arrivalSeconds + .25);
+      dateActions.hold('look_away', { source: 'event', age: eventAge - FRIEND_VISIT.arrivalSeconds + .25 });
     else if (eventState && ['animate', 'choice_window'].includes(beat.phase) && t - beat.at < 2.65)
-      date.animation.gesture(eventState.gesture, (t - beat.at - 1.1) % 1.7);
-    else if (physicalScene.diningState().eating)
-      date.animation.gesture('eat', physicalScene.diningState().elapsed % 1.5, .9);
-    else if (view.gesture !== 'none') date.animation.gesture(view.gesture, t - gestureStart);
+      dateActions.hold(eventState.gesture, { source: 'event', age: (t - beat.at - 1.1) % 1.7 });
+    if (physicalScene.diningState().eating)
+      dateActions.hold('eat', { source: 'director', age: physicalScene.diningState().elapsed % 1.5 });
+    const dateVoice = voice.state();
+    dateConversation = conversationState({ voice: dateVoice, npcSpeaking: speech.playing(), view });
+    if (dateActionsEnhanced && seated && leave < 0 && view.session.phase === 'dialogue' && t >= dateSpontaneousAt) {
+      dateSpontaneousAt = t + 7 + Math.random() * 9;
+      dateActions.requestSpontaneous(t, { emotion: view.emotion });
+    }
+    dateActions.update(t, worldDt, { lookTarget: playerPosition });
     if (seated && leave < 0) date.animation.mood(view.session.relationship, view.intent, view.emotion);
     const head = date.bones.Head;
     const barsEligible = Boolean(head && date.actor.visible && seated && leave < 0 &&
@@ -1924,8 +1956,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
 
     const wrist = date.bones.WristR;
-    dateDrink.visible = Boolean(wrist && !flinch && view.gesture === 'sip' && t - gestureStart > .18 &&
-      t - gestureStart < 1.28 && date.actor.visible);
+    const dateAction = dateActions.current(t);
+    dateDrink.visible = Boolean(wrist && !flinch && dateAction?.id === 'sip' && dateAction.age > .18 &&
+      dateAction.age < 1.28 && date.actor.visible);
     if (dateDrink.visible) wrist.getWorldPosition(dateDrink.position).add(new THREE.Vector3(0,.06,0));
 
 

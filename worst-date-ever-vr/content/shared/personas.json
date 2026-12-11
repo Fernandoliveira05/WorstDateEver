@@ -22,7 +22,12 @@
         "laugh",
         "look_away",
         "wave",
-        "sip"
+        "sip",
+        "cross_arms",
+        "lean_in",
+        "point_at_object",
+        "check_phone",
+        "disgust"
       ],
       "voiceDirection": "original fictional performed voice; not celebrity imitation"
     },
