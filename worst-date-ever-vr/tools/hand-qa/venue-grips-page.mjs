@@ -12,6 +12,7 @@ import { Box, Vec3 } from 'cannon-es';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createStandaloneHand } from '../../src/avatar-hands.js';
+import { PLAYER_HAND_COLOR } from '../../src/xr-hands.mjs';
 import { authoredGrip, heldGripPose } from '../../src/grip-pose.mjs';
 import { seatVenueGripZones, tabletopGripZones } from '../../src/date/venue-grips.js';
 import { venueGripSurface } from '../../src/date/venue-grip-surface.js';
@@ -269,7 +270,7 @@ export async function captureVenue({ venue, label, props }) {
     scene.traverse(node => {
       if (!node.isSkinnedMesh) return;
       node.material = node.material.clone();
-      node.material.color.set(0xd7a57e);
+      node.material.color.set(PLAYER_HAND_COLOR);
       node.material.metalness = 0;
       node.material.roughness = .72;
     });

@@ -1,6 +1,10 @@
 import { HAND_JOINTS, INDEX_TIP_INDEX, WRIST_INDEX } from './hand-pose.mjs';
 
-const SKIN = 0xd7a57e;
+// The player's own hands are stylised violet, matching the minigame accent
+// (0xb995ff). Shared by the XR articulated hands and the mirror avatar's
+// standalone hands so both stay the same colour.
+export const PLAYER_HAND_COLOR = 0xb995ff;
+const SKIN = PLAYER_HAND_COLOR;
 
 /**
  * Apply the rig-local WebXR joint matrices to a standard flat WebXR hand

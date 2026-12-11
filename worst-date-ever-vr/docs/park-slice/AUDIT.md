@@ -126,6 +126,8 @@ Integration branch: `feat/opening-cinematic` (base `bcd26c5`). Full suite after 
 | 2026-12-10 | T12 reviewed and merged (branch `t3/7275adb4`) — separate structured judge call over a turn-id transcript window + per-objective rubric (`content/shared/objective-rubrics.json`, one rubric per pooled objective: 48/48, no gaps); fire-and-forget off the reply path; results validated (turn ids in transcript, active set, monotonic, confidence 0.5/0.75, 20 s cooldown per objective) and pushed as `npc.reply.objectiveState`, which the director applies monotonically; `objectiveIds` is suppressed while the judge is on; no provider key → exactly today's behaviour. Fixtures: "tenho medo do escuro" completes `fear`, "Vou te matar com uma faca" scores 0, a result citing turn 999 is rejected | merge of `872d9bd` | 1021 tests, 0 fail |
 | 2026-12-10 | T9 reviewed and merged (branch `t3/conversation-state-machine`) — `conversation-machine.mjs` owns the floor: idle / playerSpeaking / npcThinking / npcSpeaking / reflecting / spontaneous, fed by voice.js events and venue per-frame guards; VAD cancels a spontaneous beat in the same call; no barge-in over the NPC; leave-dialogue and QTE/menu disable spontaneous; stuck `npcThinking` recovers on the injected clock. Conflicts with T10 resolved (ticket + machine in the same `createDateVoice`) | merge of `241864d` | 1004 tests, 0 fail |
 
+| 2026-12-11 | Player hands recoloured violet (user request) — one exported `PLAYER_HAND_COLOR = 0xb995ff` used by the XR articulated hands and the mirror avatar's standalone hands; the hand GLBs are flat grey, so the tint is exact. Locked by a test that both consumers use the constant | — | 1022 tests, 0 fail |
+
 Task state (2026-12-10, 23:3x America/Sao_Paulo):
 
 | Task | Branch | State |

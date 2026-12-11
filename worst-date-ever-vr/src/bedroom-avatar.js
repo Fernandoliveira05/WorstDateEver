@@ -3,6 +3,7 @@ import { fitCharacter } from './bedroom-scenery.js';
 import { mergeCharacterSkins } from './date/character-merge.mjs';
 import { shareSkeletons } from './date/skeleton-share.mjs';
 import { findClip } from './date/npc-animation.js';
+import { PLAYER_HAND_COLOR } from './xr-hands.mjs';
 
 export function createAvatar(THREE, root, load, loadHand) {
   const avatar = new THREE.Group();
@@ -15,7 +16,7 @@ export function createAvatar(THREE, root, load, loadHand) {
     const { scene } = await loadHand(side);
     const hand = createStandaloneHand(THREE, scene, index ? 'R' : 'L');
     scene.traverse(mesh => {
-      if (mesh.isSkinnedMesh) mesh.material.color.set(0xd7a57e);
+      if (mesh.isSkinnedMesh) mesh.material.color.set(PLAYER_HAND_COLOR);
     });
     handRig.add(scene);
     hands[index] = hand;
