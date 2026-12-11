@@ -53,6 +53,21 @@ test('POST /api/dates/park/start opens the fixed picnic session through the shar
   assert.equal(invalid.status, 400);
 });
 
+test('a restarted Cloudflare quick tunnel still opens the park date', async t => {
+  // Quick tunnels get a fresh hostname on every restart; the exact allowlist
+  // used to answer 403 origin and the date never opened.
+  const server = createFirstDateServer({ providers, speech: null, allowedOrigins: ['http://localhost:5173'] });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const start = origin => fetch(base + '/api/dates/park/start', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify({})
+  });
+  assert.equal((await start('https://brand-new-name-42.trycloudflare.com')).status, 201);
+  assert.equal((await start('https://evil.example.com')).status, 403);
+});
+
 async function speakTurn(ticket, turnId) {
   const socket = new WebSocket(ticket.base.replace(/^http/, 'ws') + ticket.socketPath + '?token=' + ticket.token);
   const packets = [];

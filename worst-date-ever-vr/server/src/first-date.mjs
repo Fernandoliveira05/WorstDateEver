@@ -73,7 +73,21 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
   const memories = createDateMemoryStore();
   const objectiveJudge = judge ? createObjectiveJudge({ judge }) : null;
   const ws = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
-  const validOrigin = origin => !origin || allowedOrigins.includes(origin);
+  // Cloudflare quick tunnels get a new hostname every time the tunnel process
+  // restarts, so an exact allowlist would reject the page after every reboot
+  // (the voice server answers 403 origin and the date never opens). Any
+  // trycloudflare.com origin is accepted; the explicit list still covers
+  // localhost and the fixed ngrok domains.
+  const TRUSTED_ORIGIN_SUFFIXES = ['.trycloudflare.com'];
+  const validOrigin = origin => {
+    if (!origin) return true;
+    if (allowedOrigins.includes(origin)) return true;
+    try {
+      const url = new URL(origin);
+      return url.protocol === 'https:' &&
+        TRUSTED_ORIGIN_SUFFIXES.some(suffix => url.hostname.endsWith(suffix));
+    } catch { return false; }
+  };
   function respond(res, code, value) {
     res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(value));
