@@ -156,8 +156,11 @@ function resolvePairMaterial(value) {
 /**
  * Combines two materials into the numbers cannon-es ContactMaterial wants.
  * Friction uses the geometric mean of the dynamic values; restitution uses
- * the livelier of the two surfaces. Both rules are intentionally simple and
- * documented so future work can tune them in one place.
+ * the livelier of the two surfaces unless one surface absorbs energy
+ * (`restitutionCombine: "min"`, e.g. grass). The absorbing ground must win
+ * even against a bouncy prop, otherwise max/plastic restitution dominates.
+ * Both rules are intentionally simple and documented so future work can tune
+ * them in one place.
  */
 export function cannonMaterialPair(materialA, materialB, {
   frictionScale = 1, restitutionScale = 1
@@ -170,13 +173,18 @@ export function cannonMaterialPair(materialA, materialB, {
   };
   const dynamicFriction = Math.sqrt(a.material.dynamicFriction * b.material.dynamicFriction);
   const staticFriction = Math.sqrt(a.material.staticFriction * b.material.staticFriction);
+  const absorbing = a.material.restitutionCombine === 'min' ||
+    b.material.restitutionCombine === 'min';
+  const restitution = absorbing
+    ? Math.min(a.material.restitution, b.material.restitution)
+    : Math.max(a.material.restitution, b.material.restitution);
   return deepFreeze({
     materialA: a.name,
     materialB: b.name,
     staticFriction: staticFriction * scale(frictionScale),
     dynamicFriction: dynamicFriction * scale(frictionScale),
     friction: dynamicFriction * scale(frictionScale),
-    restitution: Math.max(a.material.restitution, b.material.restitution) * scale(restitutionScale)
+    restitution: restitution * scale(restitutionScale)
   });
 }
 

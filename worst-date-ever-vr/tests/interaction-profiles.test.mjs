@@ -34,7 +34,7 @@ function clone(value) {
 
 test('catalog has complete materials and validates without problems', () => {
   assert.deepEqual([...MATERIAL_NAMES].sort(),
-    ['ceramic', 'cloth', 'glass', 'metal', 'paper', 'plastic', 'tile', 'wood']);
+    ['ceramic', 'cloth', 'glass', 'grass', 'metal', 'paper', 'plastic', 'tile', 'wood']);
   for (const name of MATERIAL_NAMES) {
     const material = MATERIALS[name];
     for (const key of ['density', 'staticFriction', 'dynamicFriction', 'restitution',
@@ -223,6 +223,11 @@ test('cannon material pairs expose symmetric friction and restitution', () => {
   const scaled = cannonMaterialPair('ceramic', 'wood', { frictionScale: .5, restitutionScale: 2 });
   assert.equal(scaled.friction, pair.friction * .5);
   assert.equal(scaled.restitution, pair.restitution * 2);
+  // Grass absorbs energy: its low restitution wins against a bouncy prop.
+  const grassPair = cannonMaterialPair('plastic', 'grass');
+  assert.equal(grassPair.restitution, Math.min(MATERIALS.plastic.restitution, MATERIALS.grass.restitution));
+  assert.ok(grassPair.restitution <= .05, `grass pair restitution ${grassPair.restitution}`);
+  assert.equal(cannonMaterialPair('grass', 'plastic').restitution, grassPair.restitution);
   assert.throws(() => cannonMaterialPair('unobtainium', 'wood'), /unknown material/);
   assert.equal(materialProfile('unobtainium'), null);
 });

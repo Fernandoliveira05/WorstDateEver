@@ -43,8 +43,29 @@ test('surface aliases map to audible materials and keep known materials', () => 
   assert.equal(normalizeSurfaceMaterial('carpet'), 'cloth');
   assert.equal(normalizeSurfaceMaterial('stone'), 'tile');
   assert.equal(normalizeSurfaceMaterial('glass'), 'glass');
+  // Grass is a first-class catalog material now; it must not be folded away
+  // before the surface damping/lowpass lookup.
+  assert.equal(normalizeSurfaceMaterial('grass'), 'grass');
   assert.equal(normalizeSurfaceMaterial(null), DEFAULT_SURFACE_MATERIAL);
-  assert.equal(SURFACE_MATERIALS.grass, 'cloth');
+  assert.equal(SURFACE_MATERIALS.grass, 'cloth', 'alias kept for catalogs without grass');
+});
+
+test('grass impacts resolve to a soft character and a low-passed filter', () => {
+  const resolver = createImpactResolver({ now: 0, rng: () => .5 });
+  const grass = resolver.resolve({
+    objectIdA: 'park-cup-0', materialA: 'glass', materialB: 'grass',
+    normalSpeed: 2.4, massA: .11
+  }, 0);
+  assert.equal(grass.play, true);
+  assert.equal(grass.surface, 'grass');
+  assert.equal(grass.character.id, 'muffled-contact');
+  assert.ok(grass.filter.frequency < 3000, `grass lowpass ${grass.filter.frequency}`);
+  const wood = resolver.resolve({
+    objectIdA: 'park-cup-0', materialA: 'glass', materialB: 'wood',
+    normalSpeed: 2.4, massA: .11
+  }, 1);
+  assert.ok(grass.filter.frequency < wood.filter.frequency,
+    `grass ${grass.filter.frequency} < wood ${wood.filter.frequency}`);
 });
 
 test('object acoustics prefers overrides, then profiles, then the audio object material', () => {

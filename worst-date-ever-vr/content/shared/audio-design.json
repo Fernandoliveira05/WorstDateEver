@@ -7479,7 +7479,8 @@
       "plastic",
       "paper",
       "cloth",
-      "tile"
+      "tile",
+      "grass"
     ],
     "characters": {
       "hollow-knock": {
@@ -7753,7 +7754,8 @@
         "ceramic-tick",
         "paper-rustle",
         "muffled-contact",
-        "hard-impact"
+        "hard-impact",
+        "muffled-contact"
       ],
       [
         "bright-clink",
@@ -7763,7 +7765,8 @@
         "soft-click",
         "paper-rustle",
         "muffled-contact",
-        "sharp-clink"
+        "sharp-clink",
+        "muffled-contact"
       ],
       [
         "hollow-tap",
@@ -7773,7 +7776,8 @@
         "dull-tap",
         "paper-rustle",
         "soft-rustle",
-        "heavy-thud"
+        "heavy-thud",
+        "soft-rustle"
       ],
       [
         "bright-clink",
@@ -7783,7 +7787,8 @@
         "light-rattle",
         "thin-rustle",
         "muted-contact",
-        "sharp-impact"
+        "sharp-impact",
+        "muted-contact"
       ],
       [
         "ceramic-tick",
@@ -7793,7 +7798,8 @@
         "plastic-knock",
         "paper-rustle",
         "soft-contact",
-        "plastic-knock"
+        "plastic-knock",
+        "soft-contact"
       ],
       [
         "paper-rustle",
@@ -7803,7 +7809,8 @@
         "paper-rustle",
         "paper-rustle",
         "soft-rustle",
-        "paper-rustle"
+        "paper-rustle",
+        "soft-rustle"
       ],
       [
         "muffled-contact",
@@ -7813,7 +7820,8 @@
         "soft-contact",
         "soft-rustle",
         "soft-rustle",
-        "fabric-scuff"
+        "fabric-scuff",
+        "soft-rustle"
       ],
       [
         "hard-impact",
@@ -7823,7 +7831,19 @@
         "plastic-knock",
         "paper-rustle",
         "fabric-scuff",
-        "tile-clack"
+        "tile-clack",
+        "fabric-scuff"
+      ],
+      [
+        "muffled-contact",
+        "muffled-contact",
+        "soft-rustle",
+        "muted-contact",
+        "soft-contact",
+        "soft-rustle",
+        "soft-rustle",
+        "fabric-scuff",
+        "soft-rustle"
       ]
     ],
     "impact": {
