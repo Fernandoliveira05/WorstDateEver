@@ -104,7 +104,7 @@ function kindForImpulse(impulse) {
 export function createNpcPhysicalSystem(THREE, {
   world, group, actors, date, props = [], profile = 'caio', onHaptic = () => {},
   onSocial = () => {}, viewerPosition = () => new THREE.Vector3(), audio = () => {},
-  debug = false, debugGroup = null
+  onRagdollSound = () => {}, debug = false, debugGroup = null
 }) {
   world ??= new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
   world.solver.iterations = Math.max(world.solver.iterations, 16);
@@ -189,7 +189,8 @@ export function createNpcPhysicalSystem(THREE, {
     const rig = createRagdollRig(THREE, {
       character, world, profile: profileFor(character, index), rigIndex: index,
       musclesEnabled: musclesEnabledDefault, debug: debuggerView,
-      onImpact: payload => handleRigImpact(character, payload)
+      onImpact: payload => handleRigImpact(character, payload),
+      onRagdollSound: payload => onRagdollSound(character, payload)
     });
     if (!rig) return null;
     rigs.set(character, rig);
@@ -225,7 +226,10 @@ export function createNpcPhysicalSystem(THREE, {
     });
     if (handId) onHaptic(String(handId).replace(/^controller-|^hand-/, ''),
       Math.min(1, impulse / 4.5));
-    audio('impact', point, { intensity: Math.min(2.2, impulse), kind, source });
+    // The authoritative event is what reaches audio now: region + severity pick
+    // the flesh bank and gain, and the hit point is a three.js vector so the
+    // HRTF path never trips over a cannon vec3. No speed/intensity guess.
+    audio('impact', new THREE.Vector3(point.x, point.y, point.z), { event: impact });
     events.push({ character, rig: character === date ? 'date' : 'guest', part: entry.key,
       point: point.clone(), impulse, severity: effective, kind, source, sourceMass,
       hand: handId ?? null, event: impact });

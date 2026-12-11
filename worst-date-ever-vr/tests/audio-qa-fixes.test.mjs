@@ -69,13 +69,13 @@ test('preloadSamples builds /assets/audio/sfx URLs and counts decode failures', 
     }
   });
   const buffers = await design.preloadSamples('bedroom');
-  assert.equal(buffers.length, 212, 'the bedroom scope preloads all 212 files');
-  assert.equal(buffers.filter(Boolean).length, 212);
+  assert.equal(buffers.length, 254, 'the bedroom scope preloads all 254 files');
+  assert.equal(buffers.filter(Boolean).length, 254);
   assert.ok(requested.every(url => url.startsWith('/assets/audio/sfx/')),
     `unexpected URL: ${requested.find(url => !url.startsWith('/assets/audio/sfx/'))}`);
   assert.ok(!requested.some(url => /^\/\d+\//.test(url)), 'array index never becomes the URL base');
-  assert.equal(design.stats.files, 212);
-  assert.equal(design.stats.decoded, 212);
+  assert.equal(design.stats.files, 254);
+  assert.equal(design.stats.decoded, 254);
   assert.equal(design.stats.failed, 0);
 
   const failing = createAudioDesign({
@@ -84,7 +84,7 @@ test('preloadSamples builds /assets/audio/sfx URLs and counts decode failures', 
   });
   const failed = await failing.preloadSamples('bedroom');
   assert.equal(failed.filter(Boolean).length, 0);
-  assert.equal(failing.stats.failed, 212);
+  assert.equal(failing.stats.failed, 254);
   assert.equal(failing.stats.decoded, 0);
 });
 

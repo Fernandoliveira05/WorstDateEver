@@ -43,6 +43,7 @@ import { createVenueMetrics } from './date/metrics.js';
 import { snapshotCrockery } from './date/crockery.js';
 import { advanceSpatialVoices, cameraListenerPose, createAudioDesign, createSpatialEmitter,
   disposeSpatialContext, layerBus, setListenerPose } from './audio-design.mjs';
+import { CHARACTER_FALL_BANK, CHARACTER_RECOVERY_BANK } from './date/character-hit-audio.mjs';
 import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
 import { walkBedroom } from './bedroom-locomotion.js';
@@ -2196,9 +2197,27 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (context?.state !== 'running') return;
       const ear = viewer();
       const position = from.clone();
+      const runtime = ensureVenueAudio(context);
+      // Character hits and ragdoll falls/recovery are routed by the
+      // authoritative ImpactEvent (region + severity) or a named bank, never by
+      // the generic prop knock. They keep the same HRTF head-relative path.
+      if (kind === 'impact' && effect.event && typeof effect.event === 'object') {
+        runtime.playCharacterHit(effect.event, {
+          position, reduced: requestedReduced,
+          qteActive: Boolean(date?.getView()?.qte)
+        });
+        return;
+      }
+      if (kind === 'ragdoll_fall' || kind === 'ragdoll_recovery') {
+        runtime.playCharacterCue(kind === 'ragdoll_fall' ? CHARACTER_FALL_BANK : CHARACTER_RECOVERY_BANK, {
+          position, volume: kind === 'ragdoll_fall' ? 1 : .9, reduced: requestedReduced,
+          qteActive: Boolean(date?.getView()?.qte)
+        });
+        return;
+      }
       const offset = position.clone().sub(ear.getWorldPosition(new THREE.Vector3()));
       offset.applyQuaternion(ear.getWorldQuaternion(new THREE.Quaternion()).invert());
-      ensureVenueAudio(context).playLegacy(kind, offset, {
+      runtime.playLegacy(kind, offset, {
         ...effect,
         position,
         reduced: requestedReduced,

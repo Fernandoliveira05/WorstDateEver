@@ -42,6 +42,10 @@ export function createVenueImpacts(THREE, { world, parent, sound, broken, defaul
       // reach 5 m/s while the grip stays in contact with the counter. That is
       // a lift, not an impact: only free props can break.
       if (prop.owner || !prop.material || prop.broken || prop.body.mass <= 0) return;
+      // A prop striking a character's ragdoll body is owned by the character
+      // hit audio (flesh bank), not by the prop's own material knock. Skipping
+      // it here removes the duplicate "wood" sound on character hits.
+      if (body.userData?.ragdollRig) return;
       const speed = Math.abs(contact.getImpactVelocityAlongNormal());
       if (speed < (minimumSpeed[prop.material] ?? .72) || speed <= (contacts.get(prop)?.speed ?? 0)) return;
       const first = contact.bi === prop.body;
