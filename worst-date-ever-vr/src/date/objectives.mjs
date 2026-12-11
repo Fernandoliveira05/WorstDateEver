@@ -127,6 +127,26 @@ export function completeObjectives(objectives, ids) {
     { ...item, progress: 2, complete: true } : item);
 }
 
+/**
+ * Apply the server's authoritative judge state to the director's view. This is
+ * the ONLY place judge progress enters the client, and it is monotonic: a
+ * server state can only raise an objective's progress, never lower it, so a
+ * locally-earned deterministic completion (event/physical) is never downgraded.
+ * Unknown ids and ids outside the drawn set are ignored.
+ */
+export function applyObjectiveState(objectives, state) {
+  if (!Array.isArray(state)) return objectives;
+  const incoming = new Map(state.filter(item => item && typeof item.id === 'string')
+    .map(item => [item.id, item]));
+  return objectives.map(item => {
+    const judge = incoming.get(item.id);
+    if (!judge) return item;
+    const progress = Number.isInteger(judge.progress) ? Math.max(0, Math.min(2, judge.progress)) : item.progress;
+    if (progress <= item.progress) return item;
+    return { ...item, progress, complete: progress === 2 };
+  });
+}
+
 const creditRequest = /\b(?:marque|marcar|complete|completar|registre|registrar|valide|validar)\b.{0,45}\bobjetivos?\b/;
 const jointProposal = /\b(?:vamos|vamo|bora|(?:a gente|nos) (?:vai|vamos|podia|poderia|pode|devia|deveria))\s*/g;
 const suggestedPlan = /\b(?:meu plano e|minha ideia e|a ideia e|eu proponho|que tal|vou)\s*/g;

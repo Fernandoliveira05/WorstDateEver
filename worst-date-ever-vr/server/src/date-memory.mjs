@@ -68,12 +68,21 @@ export function createDateMemory(sessionId, {
   // not a sliding window that a chatty date could extend forever.
   function touch() { return state.expiresAt; }
 
-  function addTurn({ player = '', npc = '', at = now() } = {}) {
+  function addTurn({ id, player = '', npc = '', at = now() } = {}) {
     if (state.ended) return false;
-    state.turns.push({ player: text(player, 1000), npc: text(npc, 1000), at });
+    const turn = { player: text(player, 1000), npc: text(npc, 1000), at };
+    if (Number.isInteger(id) && id >= 1) turn.id = id;
+    state.turns.push(turn);
     if (state.turns.length > TURN_RING_LIMIT) state.turns.splice(0, state.turns.length - TURN_RING_LIMIT);
     touch(at);
     return true;
+  }
+
+  // The judge needs turn ids so evidence can be cited and then validated back
+  // against the transcript. Render() keeps its {player,npc} shape for the
+  // dialogue prompt; this is the judge-specific view.
+  function transcript({ turns = TURN_RING_LIMIT } = {}) {
+    return state.turns.slice(-turns).map(({ id, player, npc }) => ({ id, player, npc }));
   }
 
   function merge({ facts = [], contradictions = [], topics = [] } = {}) {
@@ -200,7 +209,7 @@ export function createDateMemory(sessionId, {
     get ended() { return state.ended; },
     get turnCount() { return state.turns.length; },
     addTurn, merge, setFacts, setSummary, remember, recordEvent, recordMoment,
-    topEvents, render, snapshot, restore, expire, touch,
+    transcript, topEvents, render, snapshot, restore, expire, touch,
     isExpired(at = now()) { return state.ended || at >= state.expiresAt; }
   };
 }

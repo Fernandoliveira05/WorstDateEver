@@ -9,13 +9,14 @@ import { orderFromSpeech, spokenMenuItem } from '../../src/date/menu-order.mjs';
 import { recoveryLines, orderRecoveryLine } from '../../src/date/authored-speech.mjs';
 import { createDateSpeech } from './date-speech.mjs';
 import { isPersonaGesture } from '../../src/date/date-actions.mjs';
-import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createOpenAIProviders } from './providers.mjs';
+import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createObjectiveJudgeProvider, createOpenAIProviders } from './providers.mjs';
 import { resolveEvent } from '../../src/date/event-core.mjs';
 import { applyApprovedDelta, authoredConversationDelta, createDateSession, normalizePlayerSpeech, repeatsPlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
 import { profiles } from '../../src/profiles.mjs';
 import { actionById, amplifyPhysicalDelta, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
 import { DATE_DURATION_SECONDS, objectiveBriefs, verifyObjectiveEvidence } from '../../src/date/objectives.mjs';
 import { createDateMemoryStore } from './date-memory.mjs';
+import { createObjectiveJudge, JUDGE_COOLDOWN_MS, mergeJudgeResults, objectiveRubrics, validateJudgeResults } from './objective-judge.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
 const { personas } = read('personas');
@@ -63,10 +64,13 @@ async function replyWithRetry(providers, input, signal) {
   }
 }
 
-export function createFirstDateServer({ providers = createGeminiProviders() ?? createDeepSeekProviders() ?? createGemmaProviders() ?? createOpenAIProviders(), allowedOrigins = [], speech = createDateSpeech({ base: process.env.DATE_TTS_URL, personas, dialogue, reactions: physicalActions }) } = {}) {
+export function createFirstDateServer({ providers = createGeminiProviders() ?? createDeepSeekProviders() ?? createGemmaProviders() ?? createOpenAIProviders(),
+  judge = createObjectiveJudgeProvider(), allowedOrigins = [],
+  speech = createDateSpeech({ base: process.env.DATE_TTS_URL, personas, dialogue, reactions: physicalActions }) } = {}) {
   const sessions = new Map();
   const rate = new Map();
   const memories = createDateMemoryStore();
+  const objectiveJudge = judge ? createObjectiveJudge({ judge }) : null;
   const ws = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
   const validOrigin = origin => !origin || allowedOrigins.includes(origin);
   function respond(res, code, value) {
@@ -123,7 +127,8 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
     const openingLine = personas.find(person => person.id === session.matchId)?.openingLine;
     const memory = memories.open(id, { openingLine });
     const owner = { token, session: { ...session, phase: 'dialogue', arrivalState: 'seated' }, actions: [],
-      spokenLines: new Set(), memory, eventDecisions: [], until: now + idle, next: 1 };
+      spokenLines: new Set(), memory, eventDecisions: [], until: now + idle, next: 1,
+      objectiveState: [], judgeState: { pending: null, lastStage: null } };
     sessions.set(id, owner);
     return { sessionId: id, token, socketPath: '/v1/voice/session/' + id, session: owner.session };
   }
@@ -207,7 +212,7 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
     ws.handleUpgrade(req, socket, head, client => {
       owner.socket = client;
       client.on('error', () => client.terminate());
-      bindTurn(client, owner, providers, speech);
+      bindTurn(client, owner, providers, speech, objectiveJudge);
     });
   });
   server.on('close', () => {
@@ -217,6 +222,53 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
   return server;
 }
 
+
+function seedObjectiveState(owner) {
+  if (owner.objectiveState.length) return owner.objectiveState;
+  const active = (owner.world?.objectives ?? [])
+    .map(item => item?.id)
+    .filter(id => objectiveRubrics.some(entry => entry.id === id));
+  if (!active.length) return owner.objectiveState;
+  owner.objectiveState = active.map(id => ({
+    id, progress: 0, complete: false, evidenceTurnIds: [], confidence: 0, judgedAt: 0
+  }));
+  return owner.objectiveState;
+}
+
+/**
+ * Fire-and-forget judge run. Never blocks the spoken reply: the current turn's
+ * reply is already built and sent by the time this resolves, and the merged
+ * state is pushed to the client on the next reply. The judge only re-evaluates
+ * active objectives that are not yet complete and are outside their cooldown.
+ */
+function scheduleJudge(owner, objectiveJudge, reason = 'turn') {
+  if (!objectiveJudge) return null;
+  const objectives = seedObjectiveState(owner);
+  const now = Date.now();
+  const targets = objectives.filter(item => item.progress < 2 &&
+    (now - (item.judgedAt ?? 0)) >= JUDGE_COOLDOWN_MS);
+  if (!targets.length) return null;
+  const transcript = owner.memory.transcript({ turns: 96 });
+  const validTurnIds = new Set(transcript.filter(t => Number.isInteger(t.id) && t.id >= 1).map(t => t.id));
+  const run = Promise.resolve()
+    .then(() => objectiveJudge.run({
+      transcript, objectives: targets.map(item => ({ id: item.id })), signal: undefined
+    }))
+    .then(raw => {
+      const current = new Map(owner.objectiveState.map(item => [item.id, item]));
+      const { results } = validateJudgeResults(raw?.results, {
+        activeIds: new Set(targets.map(item => item.id)),
+        turnIds: validTurnIds,
+        current,
+        now: Date.now()
+      });
+      if (results.length) owner.objectiveState = mergeJudgeResults(owner.objectiveState, results, Date.now());
+    })
+    .catch(error => console.warn('Objective judge failed:', error?.message ?? error));
+  owner.judgeState.pending = run;
+  run.finally(() => { if (owner.judgeState.pending === run) owner.judgeState.pending = null; });
+  return run;
+}
 
 function syncContext(owner, actions) {
   if (!Array.isArray(actions) || actions.length > 64 || owner.actions.length > actions.length) return false;
@@ -296,7 +348,7 @@ function syncContext(owner, actions) {
   return true;
 }
 
-function bindTurn(client, owner, providers, speech) {
+function bindTurn(client, owner, providers, speech, objectiveJudge) {
   const id = owner.session.sessionId;
   const turnId = owner.next;
   let turn;
@@ -403,14 +455,16 @@ function bindTurn(client, owner, providers, speech) {
     });
     const intent = orderItemId ? 'order_food' : fields.intent;
     const replyText = fields.text.trim().slice(0, 500);
-    const objectiveIds = initiative || eventActionId ||
+    const objectiveIds = objectiveJudge || initiative || eventActionId ||
       ['order_food', 'boundary', 'end_date'].includes(intent) ? [] :
       verifyObjectiveEvidence(owner.world?.objectives, recovered ? null : fields.objectiveEvidence, {
         playerText: text, replyText, gesture: fields.gesture, repeated
       });
     const reply = { sessionId: id, turnId, personaId: persona.id,
       text: replyText, emotion: fields.emotion, gesture: fields.gesture, intent,
-      relationshipDelta, suggestedEventId, eventActionId, orderItemId, objectiveIds };
+      relationshipDelta, suggestedEventId, eventActionId, orderItemId, objectiveIds,
+      ...(objectiveJudge ? { objectiveState: owner.objectiveState.map(item =>
+        ({ id: item.id, progress: item.progress, complete: item.complete })) } : {}) };
     if (!replyPacket(reply) || !isPersonaGesture(persona, reply.gesture)) { fail('reply'); return; }
     owner.session = applyApprovedDelta(resolvedEvent?.session ?? owner.session, relationshipDelta);
     if (normalizedLine && !initiative && !recovered) owner.spokenLines.add(normalizedLine);
@@ -427,7 +481,8 @@ function bindTurn(client, owner, providers, speech) {
     const incoming = fields.memory ?? {};
     owner.memory.merge({ facts: incoming.facts, contradictions: incoming.contradictions, topics: incoming.topics });
     if (!initiative) owner.memory.remember(candyMoment(owner.session.candy, text, reply.text));
-    owner.memory.addTurn({ player: initiative ? '' : text, npc: reply.text });
+    owner.memory.addTurn({ id: turnId, player: initiative ? '' : text, npc: reply.text });
+    if (!initiative) scheduleJudge(owner, objectiveJudge, 'turn');
     if (speech) {
       try { reply.ttsRef = speech.register(persona.id, reply.text, reply.emotion); }
       catch { /* The browser can still read the validated caption. */ }
@@ -465,6 +520,15 @@ function bindTurn(client, owner, providers, speech) {
         fail('context'); return;
       }
       owner.world = packet.world ?? null;
+      seedObjectiveState(owner);
+      if (packet.world?.dateStage) {
+        if (owner.judgeState.lastStage && packet.world.dateStage !== owner.judgeState.lastStage) {
+          owner.judgeState.lastStage = packet.world.dateStage;
+          scheduleJudge(owner, objectiveJudge, 'stage');
+        } else if (!owner.judgeState.lastStage) {
+          owner.judgeState.lastStage = packet.world.dateStage;
+        }
+      }
       contextReady = true;
       return;
     }
