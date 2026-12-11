@@ -145,8 +145,18 @@ def db(v):
     return 20.0 * np.log10(v)
 
 
+def release(x, ms=25.0):
+    """Raised-cosine fade over the last `ms`. The torso thud's duration is only
+    ~2.4x its thump decay, so without this every torso sample stopped dead
+    ~20 dB under its peak (an audible click on the most common hit; QA run 2)."""
+    k = min(len(x), max(1, seconds(ms / 1000.0)))
+    out = x.copy()
+    out[-k:] *= 0.5 + 0.5 * np.cos(np.pi * np.arange(k) / k)
+    return out
+
+
 def render(name, x, target_peak):
-    x = normalise_peak(x, target_peak)
+    x = normalise_peak(release(x), target_peak)
     rms, peak = measure(x)
     wav = TMP / f"{name}.wav"
     ogg = OUT / f"{name}.ogg"
