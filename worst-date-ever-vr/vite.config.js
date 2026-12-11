@@ -13,6 +13,7 @@ const allowedHosts = (process.env.APP_ALLOWED_HOSTS ||
 
 const proxy = {
   '/v1': { target: proxyTarget, ws: true },
+  '/api': { target: proxyTarget },
   '/health': { target: proxyTarget }
 };
 
