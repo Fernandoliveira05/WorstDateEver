@@ -146,7 +146,7 @@
       "clips": { "seated": ["Seated_Disgust"], "standing": ["Stand_Disgust_Leave"] },
       "proceduralFallback": "look_away",
       "layer": "upper", "priority": 5, "interruptible": true, "cooldownS": 6, "durationS": 2, "loop": false,
-      "faceLayer": "angry"
+      "faceLayer": "disgust"
     },
     {
       "id": "idle_shift",

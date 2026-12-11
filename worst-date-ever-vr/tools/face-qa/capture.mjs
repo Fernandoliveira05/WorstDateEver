@@ -17,6 +17,8 @@
  *   --characters comma separated (default Bia,Caio,Rafa,Luiza)
  *   --poses      comma separated presets (default neutral,a,m,u,f,smile,blink)
  *   --panel      1 to show the debug panel (default 0)
+ *   --cam        camera distance from the head in metres (default unset: the
+ *                page's own 0.62 m close-up)
  *   --size       WxH (default 700x700)
  */
 import WebSocket from 'ws';
@@ -34,6 +36,7 @@ const out = option('out', '/tmp/face-qa');
 const characters = option('characters', 'Bia,Caio,Rafa,Luiza').split(',');
 const poses = option('poses', 'neutral,a,m,u,f,smile,blink').split(',');
 const panel = option('panel', '0');
+const cam = option('cam', '');
 const [width, height] = option('size', '700x700').split('x').map(Number);
 
 mkdirSync(out, { recursive: true });
@@ -67,7 +70,7 @@ function connect(tab) {
 
 for (const character of characters) {
   for (const pose of poses) {
-    const url = `${baseUrl}/face-debug.html?c=${encodeURIComponent(character)}&preset=${encodeURIComponent(pose)}&panel=${panel}`;
+    const url = `${baseUrl}/face-debug.html?c=${encodeURIComponent(character)}&preset=${encodeURIComponent(pose)}&panel=${panel}${cam ? `&cam=${encodeURIComponent(cam)}` : ''}`;
     const response = await fetch(`${cdp}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' });
     const tab = await response.json();
     const page = await connect(tab);

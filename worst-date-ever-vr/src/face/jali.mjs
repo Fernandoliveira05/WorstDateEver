@@ -481,7 +481,12 @@ export const EMOTION_LAYERS = Object.freeze({
   wave: emotion({ smile: 0.5, browRaise: 0.25 }),
   sip: emotion({ smile: 0.12, browRaise: 0.08 }),
   eat: emotion({ smile: 0.25, browRaise: 0.05 }),
-  impact: emotion({ browRaise: 0.55, browFurrow: 0.45, sneer: 0.2 }),
+  // Pain: inner brows down and together, eyes squeezed, mouth pulled open and
+  // flat. Reached by the catalog's pain action (`faceLayer: "impact"`).
+  impact: emotion({ browFurrow: 0.9, blinkL: 0.65, blinkR: 0.65, jaw: 0.55, lipOpen: 0.45 }),
+  // Disgust: inner brows drop together (furrow) and the upper lip raises on one
+  // side (sneer), which pulls the nose side up too.
+  disgust: emotion({ browFurrow: 0.9, browSad: 0.1, sneer: 0.95 }),
   middle_finger: emotion({ browFurrow: 0.55, sneer: 0.65, smile: 0.1 }),
   nod: emotion({ smile: 0.1 }),
   shrug: emotion({ browRaise: 0.2, browSad: 0.1 }),
@@ -507,14 +512,16 @@ function emotionKey(name) {
 
 /**
  * Add the facial-expression part of a gesture or emotion into `out`.
- * Only brows/smile/frown/sneer are written; speech and blinking are untouched.
+ * Brows, smile/frown/sneer and — for the pain layer — eye squeeze (blink) and
+ * jaw are written; ordinary speech articulation is left to the lip-sync track.
  */
 export function emotionLayer(name, intensity = 1, out = null) {
   const layer = EMOTION_LAYERS[emotionKey(name)];
   if (!out) out = neutralFace();
   if (!layer) return out;
   const weight = clamp01(finite(intensity) ? intensity : 1);
-  for (const param of ['smile', 'frown', 'sneer', 'browRaise', 'browFurrow', 'browSad']) {
+  for (const param of ['smile', 'frown', 'sneer', 'browRaise', 'browFurrow', 'browSad',
+    'blinkL', 'blinkR', 'jaw', 'lipOpen']) {
     const value = layer[param];
     if (value !== undefined) out[param] = clamp01((out[param] ?? 0) + value * weight);
   }
