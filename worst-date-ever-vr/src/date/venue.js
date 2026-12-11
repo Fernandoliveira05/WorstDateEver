@@ -1609,13 +1609,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // Dog-poop event (T14): a small per-frame driver for the dog squat sequence.
   let dogEvent = null;
   let dogWalkerFrozen = false;
+  let dogEventForcedAge = null; // QA-only: forces the sequence (see dogEventQA)
   const dogSquatPoint = new THREE.Vector3();
   // While the dog_poop beat is live, freeze the walker, walk the dog to a squat
   // point beside it, hold the Sit clip and drop the pre-built poop prop at the
   // dog. When the beat ends (resolved, abandoned on departure, or teardown),
   // resume the dog and the walker and hide the prop again.
   function driveDogEvent({ eventVisual, eventAge, beat, walkProgress }) {
-    const active = eventVisual === 'dog_poop' && beat;
+    const forced = dogEventForcedAge != null;
+    const active = (eventVisual === 'dog_poop' && beat) || forced;
+    const age = forced ? dogEventForcedAge : eventAge;
     if (!active) {
       if (dogEvent) {
         dogEvent = null;
@@ -1636,12 +1639,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       parkDog?.goTo([dogSquatPoint.x, 0, dogSquatPoint.z]);
     }
     // Squat once the dog reaches the point, or at latest after 2.2 s.
-    if (!dogEvent.squatting && (parkDog?.state?.mode === 'idle' || eventAge >= 2.2)) {
+    if (!dogEvent.squatting && (parkDog?.state?.mode === 'idle' || age >= 2.2)) {
       dogEvent.squatting = true;
       parkDog?.play('Sit');
     }
     // Drop the poop at the dog a beat after the squat begins.
-    if (!dogEvent.poopShown && dogEvent.squatting && eventAge >= 2.9 && poopProp && parkDog) {
+    if (!dogEvent.poopShown && dogEvent.squatting && age >= 2.9 && poopProp && parkDog) {
       dogEvent.poopShown = true;
       const at = parkDog.actor.position;
       poopProp.body.position.set(at.x, poopProp.position[1], at.z + .25);
@@ -3668,6 +3671,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces,
     // Public hook for the later dog-poop event: goTo/play/resume/mode.
     dog: () => parkDog,
+    // T14 QA hook (tools/hit-qa/dog-event-live.mjs): force the dog-poop
+    // sequence deterministically so the live capture never waits on the seeded
+    // scheduler, and expose the poop prop for the grab/throw. `force(null)`
+    // hands the sequence back to the beat.
+    dogEventQA: () => ({ poop: () => poopProp, dog: () => parkDog,
+      force: age => { dogEventForcedAge = age == null ? null : Number(age); } }),
     // T5 QA hook (tools/hit-qa/capture.mjs drives the real reaction machine).
     reactionQA: () => ({ hitReactions, hitVfx, dateActions, date }),
     // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.

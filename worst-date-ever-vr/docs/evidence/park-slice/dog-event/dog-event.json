@@ -1,0 +1,49 @@
+{
+ "dog": {
+  "mode": "idle",
+  "dogX": 3.34,
+  "dogZ": -2.59,
+  "poopVisible": true,
+  "poopAt": [
+   3.34,
+   0.03,
+   -2.33
+  ]
+ },
+ "squat": "docs/evidence/park-slice/dog-event/squat.png",
+ "throw": {
+  "impacts": [
+   {
+    "objectKind": "poop",
+    "region": "torso",
+    "source": "thrown",
+    "severity": 0.112
+   }
+  ],
+  "heldId": "poop",
+  "rig": "active",
+  "velocity": 0.6,
+  "releasedAt": 21.633333333333198,
+  "npcImpactUntil": 23.633333333333198,
+  "reactionId": "impact_poop",
+  "gesture": "disgust",
+  "phase": "ending",
+  "result": "disaster"
+ },
+ "disgust": {
+  "reactionId": "impact_poop",
+  "gesture": "disgust",
+  "phase": "ending",
+  "departureAt": 23.149999999999864,
+  "winner": "Seated_Disgust",
+  "face": [
+   "disgust:1.00"
+  ]
+ },
+ "departure": {
+  "phase": "ending",
+  "departureAt": 23.149999999999864,
+  "dateZ": -1.1,
+  "time": 25.05
+ }
+}
