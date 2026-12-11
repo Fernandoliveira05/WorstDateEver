@@ -18,6 +18,13 @@
  * The one hard rule this module exists to enforce: once the date is down, the
  * get-up deadline is fixed. Later hits still apply impulse/haptics/redness but
  * MUST NOT extend or reset `getUpAt`.
+ *
+ * The machine owns the knockdown, the physics rig only carries it out:
+ * `onRagdoll` must hold the body down (npc-physical `knockDown`) until
+ * `onRelease`, which the machine calls exactly once, as the get-up starts. A
+ * rig that goes ragdoll on its own (a strong torso hit) is adopted as a
+ * knockdown the same frame, so the body and the machine always agree on who is
+ * down and the date always gets up through the authored clip.
  */
 
 /** Coarse region → the bones an additive flinch bends (Quaternius names). */
@@ -103,6 +110,8 @@ const MAX_FLINCH_RAD = .30;
 
 /** States that can still fall into a knockdown (before the get-up has begun). */
 const PRE_DOWN = new Set(['animated', 'flinch', 'dizzy', 'ragdoll']);
+/** Rig states that mean "the body is on its way down or already down". */
+const RIG_DOWN = new Set(['ragdoll', 'downed']);
 
 export function createHitReactions({
   now = () => 0,
@@ -120,6 +129,8 @@ export function createHitReactions({
   onRedness = () => {},
   onPuff = () => {},
   onGetUp = () => {},
+  // Hand the held body back to animation (npc-physical releaseKnockdown).
+  onRelease = () => {},
   onDowned = () => {},
   onAnimated = () => {}
 } = {}) {
@@ -199,6 +210,14 @@ export function createHitReactions({
     else if (state === 'dizzy' && t >= dizzyUntil) enterState('animated');
 
     const rig = ragdollState();
+    if (RIG_DOWN.has(rig) && state !== 'ragdoll' && state !== 'downed') {
+      // The physics rig fell on its own (a hit the table does not call a
+      // ragdoll, e.g. a hard shove to the torso). Adopt it as a knockdown so
+      // the body is held down and gets up through the clip, instead of
+      // self-recovering under a machine that thinks the date is fine.
+      enterState('ragdoll');
+      onRagdoll(null);
+    }
     if (rig === 'downed' && PRE_DOWN.has(state)) {
       // The single get-up deadline. Set here, on entering downed, nowhere else.
       // `getUp` and the post-get-up `dizzy` are never pulled back down, so a
@@ -207,13 +226,17 @@ export function createHitReactions({
       getUpAt = t + REACTION_TIMING.getUpDelay;
       onDowned();
     } else if (state === 'ragdoll' && (rig === null || rig === 'active' || rig === 'seated')) {
-      // The ragdoll resolved without a knockdown (the rig recovered on its own).
+      // No rig holds the body any more (it was torn down: the date left or
+      // was hidden). There is nothing to get up from.
       enterState('animated');
     }
 
     if (state === 'downed' && t >= getUpAt) {
       enterState('getUp');
-      onGetUp(getUpClipFor(torsoFrontUp()));
+      // Read the orientation before the body is released to animation.
+      const clip = getUpClipFor(torsoFrontUp());
+      onRelease();
+      onGetUp(clip);
     }
     if (state === 'getUp' && t >= getUpAt + REACTION_TIMING.getUpDuration) {
       if (woozy) {

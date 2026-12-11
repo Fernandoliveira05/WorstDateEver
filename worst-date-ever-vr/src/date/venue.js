@@ -1213,7 +1213,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
       return 1;
     },
-    onRagdoll: () => npcPhysics.setState(date, 'ragdoll'),
+    // A held knockdown (not setState: that marks the rig diagnostic and it
+    // never hands back to animation). The machine releases it at the get-up.
+    onRagdoll: () => npcPhysics.knockDown(date),
+    onRelease: () => npcPhysics.releaseKnockdown(date),
     onPain: severity => dateActions.play('pain', { source: 'reaction', at: renderedTime }),
     onDizzy: level => {
       hitVfx.dizzy(true, level);

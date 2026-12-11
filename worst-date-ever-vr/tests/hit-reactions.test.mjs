@@ -32,7 +32,7 @@ function impactOn(region, severity, overrides = {}) {
 function makeMachine(overrides = {}) {
   let time = 0;
   const calls = { ragdoll: [], pain: [], dizzy: [], standDizzy: [], x: [], redness: [],
-    puff: [], getUp: [], downed: [], animated: [] };
+    puff: [], getUp: [], downed: [], animated: [], release: [], order: [] };
   const machine = createHitReactions({
     now: () => time,
     ragdollState: () => null,
@@ -44,7 +44,8 @@ function makeMachine(overrides = {}) {
     onX: on => calls.x.push(on),
     onRedness: (region, strength) => calls.redness.push({ region, strength }),
     onPuff: point => calls.puff.push(point),
-    onGetUp: clip => calls.getUp.push(clip),
+    onGetUp: clip => { calls.getUp.push(clip); calls.order.push('getUp'); },
+    onRelease: () => { calls.release.push(time); calls.order.push('release'); },
     onDowned: () => calls.downed.push(time),
     onAnimated: () => calls.animated.push(time),
     ...overrides
@@ -194,12 +195,12 @@ test('a non-woozy knockdown returns straight to animation after the get-up', () 
   assert.equal(machine.state, 'animated');
 });
 
-test('a ragdoll that recovers on its own releases back to animation without a get-up', () => {
+test('a rig torn down mid-knockdown (date left/hidden) releases to animation without a get-up', () => {
   let rig = null;
   const { machine, calls } = makeMachine({ ragdollState: () => rig });
   machine.impact(impactOn('head', .9));
   assert.equal(machine.state, 'ragdoll');
-  rig = 'seated'; // the rig muscled back up
+  rig = 'seated'; // no held rig any more (a held knockdown never self-recovers)
   machine.update();
   assert.equal(machine.state, 'animated');
   assert.equal(calls.animated.length, 1);
@@ -240,4 +241,42 @@ test('the machine only ever reports a documented state', () => {
   assert.ok(REACTION_STATES.includes(machine.state));
   machine.impact(impactOn('head', .9));
   assert.ok(REACTION_STATES.includes(machine.state));
+});
+
+test('the machine releases the held body exactly once, as the get-up starts', () => {
+  let rig = null;
+  const { machine, calls, setTime } = makeMachine({ ragdollState: () => rig });
+  machine.impact(impactOn('head', .9));
+  rig = 'ragdoll';
+  setTime(1);
+  machine.update();
+  rig = 'downed';
+  setTime(2);
+  machine.update();
+  const deadline = machine.snapshot().getUpAt;
+  setTime(deadline - .01);
+  machine.update();
+  assert.equal(calls.release.length, 0, 'the body stays down until the deadline');
+  setTime(deadline);
+  machine.update();
+  assert.deepEqual(calls.order, ['release', 'getUp'], 'release first, then the clip');
+  rig = null; // the released rig is gone; nothing may re-trigger a release
+  setTime(deadline + 1);
+  machine.update();
+  assert.equal(calls.release.length, 1);
+});
+
+test('a rig that falls on its own (torso shove) is adopted as a knockdown', () => {
+  let rig = null;
+  const { machine, calls } = makeMachine({ ragdollState: () => rig });
+  machine.impact(impactOn('torso', .9));
+  assert.equal(machine.state, 'flinch');
+  rig = 'ragdoll'; // the solver knocked the body over
+  machine.update();
+  assert.equal(machine.state, 'ragdoll', 'the machine owns the fall');
+  assert.equal(calls.ragdoll.length, 1, 'onRagdoll holds the body down');
+  rig = 'downed';
+  machine.update();
+  assert.equal(machine.state, 'downed');
+  assert.ok(machine.snapshot().getUpAt != null);
 });

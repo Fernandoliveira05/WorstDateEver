@@ -568,6 +568,20 @@ export function createNpcPhysicalSystem(THREE, {
     return rig ? rig.setMusclesEnabled(enabled) : false;
   }
 
+  // The reaction machine's knockdown. Unlike setState() this is not a
+  // diagnostic: the rig keeps its normal hand-back, the body stays down until
+  // releaseKnockdown(), then the pose blends back to animation.
+  function knockDown(target = date) {
+    const character = typeof target === 'number' ? actors[target] : target;
+    const rig = rigFor(character) ?? activateRig(character);
+    return rig ? rig.knockDown() : false;
+  }
+
+  function releaseKnockdown(target = date) {
+    const rig = rigFor(target);
+    return rig ? rig.releaseKnockdown() : false;
+  }
+
   function setState(target, next) {
     const rig = diagnosticRig(target);
     return rig ? rig.setState(next) : false;
@@ -616,7 +630,7 @@ export function createNpcPhysicalSystem(THREE, {
 
   return {
     restoreAnimation, prepare, commit, tick, diagnosticRig, objectImpact, handContact, applyImpulse,
-    setMusclesEnabled, setState, rigFor, debugState, debugSensors, setDebug, dispose,
+    setMusclesEnabled, setState, knockDown, releaseKnockdown, rigFor, debugState, debugSensors, setDebug, dispose,
     get world() { return world; },
     get events() { return events; },
     get impacts() { return events.map(entry => entry.event).filter(Boolean); },
