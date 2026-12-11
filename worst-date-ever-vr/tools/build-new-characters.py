@@ -372,6 +372,10 @@ def main():
     rewrite_walk_action(rig)
     author_idle(rig, 'Idle')
     author_idle(rig, 'Idle_Neutral')
+    # Hand-authored park-date clips (T15), reproducible from this source file.
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
+    import roxo_clips
+    roxo_clips.author_all(rig)
     # Leave the armature on Walk so a re-export/frame preview is predictable.
     rig.animation_data.action = bpy.data.actions['Walk']
     subdivide_for_closeup(mesh)

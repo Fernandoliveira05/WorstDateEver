@@ -260,7 +260,11 @@ test('clip layers blend over the base on a real mixer and fall back when clips a
     actor: scene, bones: {}, conversation: () => speaking, posture: () => 'standing' });
   assert.equal(controller.usesClips, true);
   assert.equal(controller.hasClip('wave', 'standing'), true);
-  assert.equal(controller.hasClip('cross_arms', 'seated'), false, 'section-8 clips not exported yet');
+  // The section-8 clips are authored now; the fallback path below still has a
+  // genuine miss because standing has no cross-arms clip for this action.
+  assert.equal(controller.hasClip('cross_arms', 'seated'), true);
+  assert.equal(controller.hasClip('cross_arms', 'standing'), false);
+  for (const clip of SECTION_8) assert.ok(roxo.animations.some(item => item.name === clip), clip);
   controller.play('wave', { source: 'llm', at: 0 });
   let frame;
   for (let t = 0; t <= 1; t += .05) { frame = controller.update(t, .05); mixer.update(.05); }
