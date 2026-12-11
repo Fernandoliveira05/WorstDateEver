@@ -23,7 +23,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from roxo_common import (  # noqa: E402
     Vector, Quaternion, q, compose, reset_pose, find_rig, find_mesh,
     orient_bone_to, joint_world, ik_arm, ik_leg, make_action, linearize,
-    keyframe_all, FORWARD, BACK, UP, DOWN, LEFT, RIGHT,
+    keyframe_all, set_bone_world_rot, aim_hand,
+    FORWARD, BACK, UP, DOWN, LEFT, RIGHT,
 )
 
 # ------------------------------------------------------------------ rename
@@ -137,6 +138,8 @@ def apply_overrides(rig, overrides):
                 ik_arm(rig, key[-1], spec[1], spec[2])
             elif kind == 'ik_leg':
                 ik_leg(rig, key[-1], spec[1], spec[2])
+            elif kind == 'hand':
+                aim_hand(rig, key[-1], spec[1], spec[2])
         else:
             orient_bone_to(rig, key, spec)
 
@@ -156,6 +159,98 @@ def author_clip(rig, name, base, keyframes):
     scene = bpy.context.scene
     scene.frame_start = keyframes[0][0]
     scene.frame_end = keyframes[-1][0]
+    return action
+
+
+# ------------------------------------------------- key-pose interpolation
+
+def _hermite(keys, frame, field):
+    """Interpolate one numeric field (float or tuple) across timed keys with a
+    time-aware Catmull-Rom (cubic Hermite) curve; zero tangent at both ends so
+    the clip eases out of its first and into its last pose."""
+    times = [k[0] for k in keys]
+    vals = [k[1][field] for k in keys]
+    scalar = not isinstance(vals[0], (tuple, list, Vector))
+    vals = [Vector((v,)) if scalar else Vector(v) for v in vals]
+    if frame <= times[0]:
+        out = vals[0]
+    elif frame >= times[-1]:
+        out = vals[-1]
+    else:
+        i = max(j for j in range(len(times) - 1) if times[j] <= frame)
+        t0, t1 = times[i], times[i + 1]
+        span = t1 - t0
+        u = (frame - t0) / span
+
+        def tangent(j):
+            if j == 0 or j == len(times) - 1:
+                return vals[j] * 0.0
+            return (vals[j + 1] - vals[j - 1]) / (times[j + 1] - times[j - 1]) * span
+
+        m0, m1 = tangent(i), tangent(i + 1)
+        h00 = 2 * u ** 3 - 3 * u ** 2 + 1
+        h10 = u ** 3 - 2 * u ** 2 + u
+        h01 = -2 * u ** 3 + 3 * u ** 2
+        h11 = u ** 3 - u ** 2
+        out = vals[i] * h00 + m0 * h10 + vals[i + 1] * h01 + m1 * h11
+    return out[0] if scalar else out
+
+
+SPINE_BONES = ('Abdomen', 'Torso', 'Chest', 'Neck', 'Head')
+
+
+def body_pose(rig, p):
+    """Apply one interpolated full-body pose (standing base already applied).
+
+    p['hips'] world hip-joint position; p['body'] (pitch, roll, yaw) radians as
+    world Rz(yaw) @ Ry(roll) @ Rx(pitch) on the pelvis (pitch -pi/2 = lying on
+    the back with the head toward +Y, +pi/2 = face down, head toward -Y; roll <
+    0 drops the right side once lying on the back); p[<spine bone>] (flex, twist,
+    side) local rotations; feet/knee poles and hands/elbow poles in world space.
+    """
+    root = rig.pose.bones['Root']
+    rest_hips = (rig.matrix_world @ rig.pose.bones['Hips'].bone.matrix_local).to_translation()
+    root.location = Vector(p['hips']) - rest_hips
+    pitch, roll, yaw = p['body']
+    world = q((0, 0, 1), yaw) @ q((0, 1, 0), roll) @ q((1, 0, 0), pitch)
+    bpy.context.view_layer.update()
+    set_bone_world_rot(rig, 'Hips', world)
+    for bone in SPINE_BONES:
+        flex, twist, side = p.get(bone, (0.0, 0.0, 0.0))
+        rig.pose.bones[bone].rotation_quaternion = compose(
+            q((1, 0, 0), flex), q((0, 1, 0), twist), q((0, 0, 1), side))
+    bpy.context.view_layer.update()
+    for s in ('L', 'R'):
+        ik_leg(rig, s, Vector(p['foot' + s]), Vector(p['knee' + s]))
+        bpy.context.view_layer.update()
+        orient_bone_to(rig, 'Foot.' + s, Vector(p['footdir' + s]))
+        bpy.context.view_layer.update()
+        orient_bone_to(rig, 'Toe.' + s, Vector(p['toedir' + s]))
+        bpy.context.view_layer.update()
+    for s in ('L', 'R'):
+        ik_arm(rig, s, Vector(p['hand' + s]), Vector(p['elbow' + s]))
+        bpy.context.view_layer.update()
+        aim_hand(rig, s, Vector(p['handdir' + s]), Vector(p['handback' + s]))
+        bpy.context.view_layer.update()
+
+
+def author_keyed(rig, name, keys, step=2):
+    """Full-body clip from timed key poses: every `step` frames the keys are
+    interpolated (_hermite) and solved (body_pose), then keyframed. The last
+    key is the plain standing pose so the clip hands over exactly to it."""
+    action = make_action(rig, name, fps=24)
+    fields = list(keys[0][1].keys())
+    first, last = keys[0][0], keys[-1][0]
+    frames = list(range(first, last, step)) + [last]
+    for frame in frames:
+        pose_standing(rig)
+        if frame < last:
+            body_pose(rig, {f: _hermite(keys, frame, f) for f in fields})
+        bpy.context.view_layer.update()
+        keyframe_all(rig, frame)
+    linearize(action)
+    scene = bpy.context.scene
+    scene.frame_start, scene.frame_end = first, last
     return action
 
 
@@ -187,14 +282,47 @@ def author_seated(rig):
         }
     _cycle(rig, 'Seated_Idle_Shift', 48, idle_shift)
 
-    # 2. Seated_CrossArms — 2 s one-shot: arms fold across the chest.
-    def cross(amount):  # amount 0..1
-        # Arms fold: hands to opposite forearms.
-        return {
-            'IK_ARM_L': ('ik_arm', Vector((-0.16, -0.10, 0.62)), Vector((0.30, 0.10, 0.55))),
-            'IK_ARM_R': ('ik_arm', Vector((0.16, -0.10, 0.62)), Vector((-0.30, 0.10, 0.55))),
-        }
-    kf = [(1, {}), (18, cross(1.0)), (44, cross(1.0)), (48, {})]
+    # 2. Seated_CrossArms — 2 s one-shot: the forearms fold level across the
+    # body in front of the chest (posemaker "arms-crossed": forearms across
+    # the body, each hand on the opposite upper arm just above the elbow).
+    # The left forearm rides on top and its hand grips the right arm; the
+    # right forearm sits under it with the hand tucked against the left arm.
+    # Elbows stay below the shoulders and in front of the vest.
+    CROSS = {
+        'L': dict(hand=Vector((-0.13, -0.34, 0.71)), elbow=Vector((1.0, -0.3, -0.6)),
+                  dir=Vector((-1.0, 0.45, -0.10)), back=Vector((-0.2, -0.3, 0.93))),
+        'R': dict(hand=Vector((0.10, -0.27, 0.64)), elbow=Vector((-1.0, -0.3, -0.6)),
+                  dir=Vector((1.0, 0.70, 0.15)), back=Vector((0.0, 0.3, 1.0))),
+    }
+    SEAT_ARM = {
+        'L': dict(hand=Vector((0.326, -0.331, 0.45)), elbow=Vector((0.35, 0.15, 0.30)),
+                  dir=Vector((0.0, -0.6, -0.55)), back=Vector((0.5, -0.3, 0.8))),
+        'R': dict(hand=Vector((-0.326, -0.331, 0.45)), elbow=Vector((-0.35, 0.15, 0.30)),
+                  dir=Vector((0.0, -0.6, -0.55)), back=Vector((-0.5, -0.3, 0.8))),
+    }
+
+    def cross(s):  # s 0..1: knee rest -> folded
+        e = s * s * (3 - 2 * s)
+        out = {'Chest': ('rot', q((1, 0, 0), -0.04 * e)),
+               'Head': ('rot', compose(q((1, 0, 0), -0.03 * e), q((0, 0, 1), 0.05 * e)))}
+        if s <= 0.0:
+            return out
+        for side in ('R', 'L'):  # under arm first, then the top arm
+            a, b = SEAT_ARM[side], CROSS[side]
+            hand = a['hand'].lerp(b['hand'], e) + Vector((0.0, -0.08, 0.04)) * math.sin(math.pi * e)
+            out['IK_ARM_' + side] = ('ik_arm', hand, a['elbow'].lerp(b['elbow'], e))
+            out['HAND_' + side] = ('hand', a['dir'].lerp(b['dir'], e), a['back'].lerp(b['back'], e))
+        return out
+    kf = []
+    for f in range(1, 49, 2):
+        if f <= 15:
+            s = (f - 1) / 14
+        elif f <= 37:
+            s = 1.0
+        else:
+            s = max(0.0, 1.0 - (f - 37) / 11)
+        kf.append((f, cross(s)))
+    kf.append((48, cross(0.0)))
     author_clip(rig, 'Seated_CrossArms', 'seated', kf)
 
     # 3. Seated_LookAway — 1.5 s one-shot: head turns aside, held.
