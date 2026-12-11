@@ -33,6 +33,16 @@ test('the transcript ring keeps 96 turns and the prompt renders the last eight',
   assert.deepEqual(rendered.history.at(-1), { player: 'jogador 99', npc: 'date 99' });
 });
 
+test('the judge transcript keeps turn ids but the dialogue render does not', () => {
+  const memory = createDateMemory('session-judge', { openingLine: 'Oi, tudo bem?' });
+  memory.addTurn({ id: 1, player: 'qual o seu medo', npc: 'tenho medo do escuro' });
+  const transcript = memory.transcript({ turns: 8 });
+  assert.equal(transcript[0].id, undefined); // opening line has no turn id
+  assert.deepEqual(transcript[1], { id: 1, player: 'qual o seu medo', npc: 'tenho medo do escuro' });
+  // The dialogue prompt view stays id-free so existing prompts are unchanged.
+  assert.deepEqual(memory.render({ turns: 8 }).history[0], { player: '', npc: 'Oi, tudo bem?' });
+});
+
 test('older-turn summary is a pluggable placeholder hook', () => {
   const memory = createDateMemory('session-c', { summarizeOlder: turns => 'resumo de ' + turns.length + ' falas' });
   for (let i = 0; i < 12; i++) memory.addTurn({ player: 'p' + i, npc: 'n' + i });
