@@ -1617,7 +1617,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // resume the dog and the walker and hide the prop again.
   function driveDogEvent({ eventVisual, eventAge, beat, walkProgress }) {
     const forced = dogEventForcedAge != null;
-    const active = (eventVisual === 'dog_poop' && beat) || forced;
+    const active = forced || (eventVisual === 'dog_poop' && beat &&
+      ['announce', 'animate', 'choice_window'].includes(beat.phase));
     const age = forced ? dogEventForcedAge : eventAge;
     if (!active) {
       if (dogEvent) {
