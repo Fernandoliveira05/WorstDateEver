@@ -8,7 +8,7 @@
  * Pure module (no three.js / cannon-es imports) so the server and tests can
  * share the formatting and the schema checks.
  *
- * @typedef {'head'|'torso'|'armL'|'armR'|'legL'|'legR'|'pelvis'} ImpactRegion
+ * @typedef {'head'|'torso'|'armL'|'armR'|'legL'|'legR'} ImpactRegion
  * @typedef {'front'|'back'|'left'|'right'|'up'} ImpactSide
  * @typedef {'thrown'|'held'|'hand'|'env'} ImpactSource
  *
@@ -35,19 +35,19 @@
  * @property {string} [kind]       Legacy social class (tap|push|slap|punch).
  */
 
-export const IMPACT_REGIONS = Object.freeze(['head', 'torso', 'armL', 'armR', 'legL', 'legR', 'pelvis']);
+export const IMPACT_REGIONS = Object.freeze(['head', 'torso', 'armL', 'armR', 'legL', 'legR']);
 export const IMPACT_SIDES = Object.freeze(['front', 'back', 'left', 'right', 'up']);
 export const IMPACT_SOURCES = Object.freeze(['thrown', 'held', 'hand', 'env']);
 
 const REGION_BY_PART = Object.freeze({
   // Ragdoll body keys (npc-ragdoll SPECS).
-  head: 'head', neck: 'head', chest: 'torso', pelvis: 'pelvis',
+  head: 'head', neck: 'head', chest: 'torso', pelvis: 'torso',
   upperArmL: 'armL', lowerArmL: 'armL', handL: 'armL',
   upperArmR: 'armR', lowerArmR: 'armR', handR: 'armR',
   thighL: 'legL', shinL: 'legL', footL: 'legL',
   thighR: 'legR', shinR: 'legR', footR: 'legR',
   // Sensor keys (npc-physical SENSOR_PARTS).
-  abdomen: 'torso', hips: 'pelvis',
+  abdomen: 'torso', hips: 'torso',
   shoulderL: 'armL', elbowL: 'armL', shoulderR: 'armR', elbowR: 'armR',
   legL: 'legL', kneeL: 'legL', legR: 'legR', kneeR: 'legR'
 });
@@ -212,7 +212,7 @@ export function compactImpact(event) {
 }
 
 const REGION_PT = { head: 'a cabeça', torso: 'o peito', armL: 'o braço esquerdo', armR: 'o braço direito',
-  legL: 'a perna esquerda', legR: 'a perna direita', pelvis: 'o quadril' };
+  legL: 'a perna esquerda', legR: 'a perna direita' };
 const SIDE_PT = { front: 'pela frente', back: 'pelas costas', left: 'pela esquerda',
   right: 'pela direita', up: 'por cima' };
 const SOURCE_PT = { thrown: 'arremessado', held: 'na mão do jogador', hand: 'a mão do jogador', env: 'o ambiente' };

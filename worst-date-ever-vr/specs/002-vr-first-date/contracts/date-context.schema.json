@@ -180,6 +180,78 @@
             ]
           }
         },
+        "impacts": {
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "t",
+              "objectKind",
+              "material",
+              "region",
+              "localDir",
+              "source",
+              "severity",
+              "actorState"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "t": {
+                "type": "number"
+              },
+              "objectKind": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "material": {
+                "type": "string",
+                "maxLength": 24
+              },
+              "region": {
+                "enum": [
+                  "head",
+                  "torso",
+                  "armL",
+                  "armR",
+                  "legL",
+                  "legR"
+                ]
+              },
+              "localDir": {
+                "enum": [
+                  "front",
+                  "back",
+                  "left",
+                  "right",
+                  "up"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "thrown",
+                  "held",
+                  "hand",
+                  "env"
+                ]
+              },
+              "severity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "actorState": {
+                "type": "string",
+                "maxLength": 16
+              }
+            }
+          }
+        },
         "dateStage": {
           "enum": ["opening", "middle", "closing"]
         },
