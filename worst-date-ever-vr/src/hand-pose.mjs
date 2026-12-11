@@ -56,6 +56,19 @@ export function pinchThresholds(thumbRadius, indexRadius) {
   return { start: contact, end: contact * HAND_ACTION_THRESHOLDS.pinch.exit };
 }
 
+/**
+ * The pose a free hand is drawn with. While a controller hand aims its laser
+ * at the phone screen it is drawn from the same raw grip pose the laser and
+ * the click are computed from (avatar-hands.js pointerRay), not from the
+ * physics proxy: the proxy is stepped after the input pass and trails the
+ * grip, so the drawn index pointed a few degrees off the beam and the button
+ * that got clicked. Held props, tracked hands and the date keep `onObject`.
+ */
+export function drawnHandPose(pose, { aimingAtPhone = false, holding = false } = {}, onObject = value => value) {
+  if (aimingAtPhone && pose && !pose.tracked && !holding) return pose;
+  return onObject(pose);
+}
+
 export const HAND_TRACKING_GRACE = .18;
 
 // Only the rendered pose is retained. Input continues to require fresh XR data.

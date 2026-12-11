@@ -13,7 +13,7 @@ import { createVrTrace } from './vr-trace.js';
 import AFRAME from 'aframe';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createHandVisibility, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
+import { createHandVisibility, drawnHandPose, getHandPosePipeline, HAND_TRACKING_GRACE } from './hand-pose.mjs';
 import { HAND_ACTION_THRESHOLDS } from './hand-actions.mjs';
 import { HAND_GRAB, approachPoint, createHandGrabState, palmCenter, resetHandGrab, updateHandGrab } from './hand-grab.mjs';
 import { GRASP, evaluateGrips, updateGraspHold } from './grasp.mjs';
@@ -2454,7 +2454,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // snapped to the prop's grip.
       poses[side] = venue ? venue.heldPose(id, pose.tracked && venue.holding?.(id) ?
         { ...pose, tracked: null, squeeze: 1, gesture, handHeld: true } : { ...pose, gesture }) :
-        scenePhysics.handOnObject(id, pose);
+        drawnHandPose(pose, { aimingAtPhone: Boolean(controls[side].pointerTarget), holding: scenePhysics.hand.has(id) },
+          value => scenePhysics.handOnObject(id, value));
       const correction = poses[side].trackingCorrection;
       const debugVisible = xrHands.update(side, pose.tracked, immersive &&
         (venue ? !venue.holding?.(id) : Boolean(correction)), correction);
