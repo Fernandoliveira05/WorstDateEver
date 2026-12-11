@@ -1,0 +1,42 @@
+{
+  "engine": "A-Frame / Three.js r184",
+  "renderer": "WebGL",
+  "scene": "round 5 bench",
+  "input_mode": "synthetic-controller",
+  "units": "meters",
+  "camera_position": [
+    -0.08,
+    1.6600000000000001,
+    0.3
+  ],
+  "holding": "right",
+  "pointer": "left",
+  "laser_origin": [
+    -0.05708582863290905,
+    1.2413527829940567,
+    -0.1912953487818204
+  ],
+  "laser_direction": [
+    0.5703843235830387,
+    0.34190968208046574,
+    -0.7468329751091302
+  ],
+  "drawn_index_tip": [
+    -0.05708582821199338,
+    1.2413527828304225,
+    -0.19129534853889513
+  ],
+  "origin_to_tip_m": 5.127951268810847e-10,
+  "screen_hit": [
+    0.06458536624644863,
+    1.3142870447532602,
+    -0.3506055834776457
+  ],
+  "phone_target_error_m": 0.0003509777715857182,
+  "asset_id": "bedroom-phone",
+  "asset_sha256": "8fef7980fdc1b9db3c63e79a366c39da705f4cb759ccfd1e64a1f3f2e0f4bbd4",
+  "image_sha256": "5cf40faa1531e940b21a7ce09f7499797b868655a2ec9caefdeb0875dd1f8555",
+  "filename": "laser_left_points_right_holds.png",
+  "timestamp": "2026-12-11T01:10:51.433Z",
+  "asset_source": "public/assets/bedroom/scene.glb.gz"
+}

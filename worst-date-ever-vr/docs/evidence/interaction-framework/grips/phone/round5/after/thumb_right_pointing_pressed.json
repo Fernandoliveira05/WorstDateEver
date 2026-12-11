@@ -1,0 +1,21 @@
+{
+  "engine": "A-Frame / Three.js r184",
+  "renderer": "WebGL",
+  "scene": "round 5 bench",
+  "input_mode": "synthetic-controller",
+  "units": "meters",
+  "camera_position": [
+    0.07382535881472413,
+    1.5262990674026513,
+    -0.40978054458807867
+  ],
+  "thumb_curl": 1,
+  "state": "pressed",
+  "pointing": true,
+  "asset_id": "bedroom-phone",
+  "asset_sha256": "8fef7980fdc1b9db3c63e79a366c39da705f4cb759ccfd1e64a1f3f2e0f4bbd4",
+  "image_sha256": "1396704f1502f0583288d0e56d1d33bcf156940b547e7729823d11b3db733b30",
+  "filename": "thumb_right_pointing_pressed.png",
+  "timestamp": "2026-12-11T01:10:51.674Z",
+  "asset_source": "public/assets/bedroom/scene.glb.gz"
+}

@@ -14,128 +14,186 @@ export function flexionAngle(neutral, direction, axis) {
   return Math.atan2(axis.dot(start.clone().cross(end)), start.dot(end));
 }
 
-// The phone's screen is on local -Z. Its lower edge sits in the palm.
-export function phoneGrip(THREE, wrist, basis, side, eye, eyeUp = new THREE.Vector3(0, 1, 0), visibleCenter) {
-  const sign = palmSign(side);
-  const local = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(
-    new THREE.Vector3(-sign, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -sign, 0)));
-  const orientation = basis.clone().multiply(local);
+// --- Phone hold -------------------------------------------------------------
+// The held phone uses one authored hold per hand. The phone is attached to the
+// hand at a fixed transform (mirrored for the left hand), the drawn hand is
+// placed back on the phone body from that same transform, and the fingers use
+// one solved pose per hand size. Nothing depends on where the phone was
+// grabbed, on the eye position, or on the previous frame.
 
-  const offset = new THREE.Vector3(.090 * sign, .074, -.032);
-  const position = offset.clone().applyQuaternion(orientation).add(wrist);
-  if (eye && eye.distanceToSquared(wrist) >= .04) {
-    // Account for the wrist-to-case offset when aiming at the eyes. Using
-    // the wrist as the target origin leaves a visible pitch and yaw error.
-    const back = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
-    const frame = new THREE.Matrix4();
-    function face(center) {
-      back.copy(center).sub(eye).normalize();
-      right.crossVectors(eyeUp, back);
-      if (right.lengthSq() < 1e-6) return false;
-      right.normalize();
-      up.crossVectors(back, right);
-      orientation.setFromRotationMatrix(frame.makeBasis(right, up, back));
-      return true;
-    }
-    for (let i = 0; i < 10 && face(position); i++) {
-      position.copy(offset).applyQuaternion(orientation).add(wrist);
-    }
-    // A desk or another solid prop can stop the case before it reaches the wrist target.
-    // Aim from its visible center while preserving the collision-constrained placement.
-    if (visibleCenter && visibleCenter.distanceToSquared(eye) >= .04) face(visibleCenter);
-  }
-  // The palm crosses the lower back diagonally. Both hands use the same
-  // silhouette mirrored around the long axis of the phone.
-  const palmRoll = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -sign * .96);
-  return { position, orientation, basis: orientation.clone().multiply(palmRoll).multiply(local.invert()) };
+// The rendered iClona case (bedroom-phone.js stylePhoneCase) in the phone
+// body frame, in metres. The screen is on local -Z; seen from the front, local
+// +X is on the viewer's left.
+export const PHONE_CASE = Object.freeze({
+  halfX: .056, halfY: .1025, front: -.0155, back: .0115,
+  screenHalfX: .0498, screenHalfY: .0948
+});
+
+// The right hand's wrist in the phone frame. The palm rests on the back face,
+// the thumb runs up the viewer's right rail (-X) and the fingers cross the back
+// and close on the opposite rail (+X). `roll` turns the hand about the screen
+// normal so the forearm comes from below, as in a one-handed reading grip.
+export const PHONE_HOLD = Object.freeze({ wrist: Object.freeze([-.068, -.030, .057]), roll: .12 });
+
+function boxDistance(x, y, z, hx, hy, hz) {
+  const qx = Math.abs(x) - hx, qy = Math.abs(y) - hy, qz = Math.abs(z) - hz;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0);
 }
 
-const phoneFingerTargets = [
-  [[.080, .004, .031], [.068, .026, .013], [.060, .044, -.009]],
-  [[-.046, .040, .034], [-.071, .039, .019], [-.060, .036, -.019]],
-  [[-.049, .015, .033], [-.071, .017, .020], [-.060, .015, -.019]],
-  [[-.050, -.011, .033], [-.071, -.011, .020], [-.060, -.010, -.019]],
-  [[-.050, -.036, .033], [-.070, -.033, .020], [-.059, -.032, -.017]]
-];
-
-export function phoneFingerTarget(THREE, body, side, finger, segment) {
-  const sign = -palmSign(side);
-  const [x, y, z] = phoneFingerTargets[finger][finger === 0 ? segment : segment - 1];
-  return new THREE.Vector3(sign * x, y, z).applyQuaternion(new THREE.Quaternion().copy(body.quaternion))
-    .add(new THREE.Vector3().copy(body.position));
+// Signed distance from a phone-local point to the case. A 3 cm guard volume in
+// front of the display counts as solid, so no digit can rest over the screen.
+export function phoneCaseDistance(x, y, z) {
+  const c = PHONE_CASE;
+  const solid = boxDistance(x, y, z - (c.front + c.back) / 2, c.halfX, c.halfY, (c.back - c.front) / 2);
+  const guard = boxDistance(x, y, z - (c.front - .015), c.screenHalfX, c.screenHalfY, .015);
+  return Math.min(solid, guard);
 }
 
-// Contact uses the rendered case rather than the narrower rigid-body proxy.
-export function phoneFingerDirection(THREE, body, origin, target, length) {
+// The hand's wrist position and basis in the phone frame. The left hand is the
+// mirror image of the right one across the phone's YZ plane. `scale` is the
+// avatar hand scale: the hand grows away from the thumb-side edge of the back
+// face, so the palm stays on the case for every avatar height.
+export function phoneHold(THREE, side, scale = 1) {
+  const mirror = palmSign(side);
+  const [x, y, z] = PHONE_HOLD.wrist;
+  const edge = -PHONE_CASE.halfX, back = PHONE_CASE.back;
+  const position = new THREE.Vector3(mirror * (edge + (x - edge) * scale), y * scale, back + (z - back) * scale);
+  const c = Math.cos(PHONE_HOLD.roll), s = Math.sin(PHONE_HOLD.roll);
+  // Hand basis: +X toward the thumb, +Y palmar on the right hand (dorsal on
+  // the left), +Z toward the wrist.
+  const quaternion = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(-s * mirror, c, 0), new THREE.Vector3(0, 0, -mirror), new THREE.Vector3(-c * mirror, -s, 0)));
+  return { position, quaternion };
+}
+
+// Hand scales are quantised to 4 % steps so the attachment and the solved
+// finger pose are computed for exactly the same size.
+export function phoneHandScale(scale = 1) {
+  return Math.round((Number.isFinite(scale) && scale > 0 ? scale : 1) * 25) / 25;
+}
+
+// Where the phone goes for a hand at `wrist` with hand basis `basis`.
+export function phoneGrip(THREE, wrist, basis, side, scale = 1) {
+  const hold = phoneHold(THREE, side, phoneHandScale(scale));
+  const orientation = basis.clone().multiply(hold.quaternion.clone().invert());
+  const position = wrist.clone().sub(hold.position.clone().applyQuaternion(orientation));
+  return { position, orientation, hold };
+}
+
+// The drawn hand for a phone body: the inverse of phoneGrip(), so the hand and
+// the case never move relative to each other.
+export function phoneHandPose(THREE, body, hold) {
   const rotation = new THREE.Quaternion().copy(body.quaternion);
-  const inverse = rotation.clone().invert();
-  const start = origin.clone().sub(body.position).applyQuaternion(inverse);
-  const finish = target.clone().sub(body.position).applyQuaternion(inverse);
-  const aim = finish.clone().sub(start).normalize();
-  const vertical = new THREE.Vector3(0, 1, 0);
-  const trial = new THREE.Vector3(), sample = new THREE.Vector3();
-  let best = aim, error = Infinity;
-  for (const yaw of [0, -.2, .2, -.4, .4, -.65, .65, -.9, .9]) {
-    trial.copy(aim).applyAxisAngle(vertical, yaw);
-    let penetration = 0;
-    for (const distance of [.22, .45, .68, .90, 1]) {
-      sample.copy(start).addScaledVector(trial, length * distance);
-      const gap = Math.max(Math.abs(sample.x) - .056, Math.abs(sample.y) - .103, Math.abs(sample.z - .001) - .015);
-      penetration += Math.max(0, .009 - gap);
-    }
-    const score = penetration * 3 + sample.distanceTo(finish) * .25 + Math.abs(yaw) * .003;
-    if (score < error) { best = trial.clone(); error = score; }
-    if (yaw === 0 && penetration === 0) break;
-  }
-  return best.applyQuaternion(rotation);
+  return {
+    position: hold.position.clone().applyQuaternion(rotation).add(new THREE.Vector3().copy(body.position)),
+    orientation: rotation.multiply(hold.quaternion)
+  };
 }
 
-const railStarts = [0, -.25, .25, -.50, .50, -.75, .75];
-const railBends = [0, -.24, -.47, -.71, -.94, -1.18];
+const CURL_RANGE = [[-.30, 1.40], [-.10, 1.70], [-.10, 1.30]];
 
-// Fit the three phalanges together. A segment aimed at the rail in isolation
-// can consume the length the tip needs to bend around the corner.
-export function phoneRailPose(THREE, body, side, knuckle, lengths) {
-  const rotation = new THREE.Quaternion().copy(body.quaternion);
-  const local = knuckle.clone().sub(body.position).applyQuaternion(rotation.clone().invert());
-  const sign = palmSign(side);
-  const x = local.x * sign, z = local.z;
-  const tipX = .062, tipZ = -.015;
-  let best;
-  let bestScore = Infinity;
-
-  function penetration(x, z, dx, dz) {
-    let total = 0;
+// One finger closing on the far rail. Inputs are in the phone frame: the
+// knuckle, the three open phalanges (proximal, middle, distal) and the
+// flexion axis. Returns the joint angles about that axis. A coarse grid
+// search followed by a fine one around its best cell: the same hand always
+// gets the same pose.
+export function phoneFingerCurl(THREE, side, knuckle, segments, axis, radii = [.0105, .0095, .0085]) {
+  const far = palmSign(side);
+  const railX = far * (PHONE_CASE.halfX + radii[2] + .0015);
+  const middle = (PHONE_CASE.front + PHONE_CASE.back) / 2;
+  const point = new THREE.Vector3(), joint = new THREE.Vector3(), pad = new THREE.Vector3();
+  const rotation = new THREE.Quaternion();
+  function blocked(from, vector, radius) {
+    let depth = 0, gap = Infinity;
     for (const t of [.25, .5, .75, 1]) {
-      const px = x + t * dx, pz = z + t * dz;
-      total += Math.max(0, .006 - Math.max(Math.abs(px) - .055, Math.abs(pz - .001) - .015));
+      point.copy(from).addScaledVector(vector, t);
+      const clearance = phoneCaseDistance(point.x, point.y, point.z) - radius;
+      depth += Math.max(0, .001 - clearance);
+      gap = Math.min(gap, clearance);
     }
-    return total;
+    return { depth, gap };
   }
-
-  for (const a of railStarts) {
-    const dx = Math.cos(a) * lengths[0], dz = Math.sin(a) * lengths[0];
-    const firstCost = penetration(x, z, dx, dz);
-    for (const bend of railBends) {
-      const b = a + bend;
-      const bx = Math.cos(b) * lengths[1], bz = Math.sin(b) * lengths[1];
-      const px = x + dx + bx, pz = z + dz + bz;
-      const middleCost = penetration(x + dx, z + dz, bx, bz);
-      const aimed = THREE.MathUtils.clamp(Math.atan2(tipZ - pz, tipX - px), b - 1.48, b + .10);
-      for (const c of [aimed, b - .58, b - 1.10, b - 1.45]) {
-        const cx = Math.cos(c) * lengths[2], cz = Math.sin(c) * lengths[2];
-        const distance = Math.hypot(tipX - px - cx, tipZ - pz - cz);
-        const collision = firstCost + middleCost + penetration(px, pz, cx, cz);
-        const score = distance + collision * 5 + Math.abs(a) * .0015;
-        if (score < bestScore) {
-          best = [a, b, c];
-          bestScore = score;
+  let best = [0, 0, 0], score = Infinity;
+  function search(ranges, step) {
+    const counts = ranges.map(([low, high]) => Math.max(0, Math.round((high - low) / step)));
+    // Phalanx k turns by the sum of the first k + 1 joint angles.
+    const rotated = segments.map((segment, k) => {
+      const low = ranges.slice(0, k + 1).reduce((sum, range) => sum + range[0], 0);
+      const count = counts.slice(0, k + 1).reduce((sum, value) => sum + value, 0);
+      return Array.from({ length: count + 1 }, (_, i) =>
+        segment.clone().applyQuaternion(rotation.setFromAxisAngle(axis, low + i * step)));
+    });
+    for (let a = 0; a <= counts[0]; a++) {
+      const first = rotated[0][a];
+      const proximal = blocked(knuckle, first, radii[0]);
+      if (proximal.depth * 40 >= score) continue;
+      joint.copy(knuckle).add(first);
+      for (let b = 0; b <= counts[1]; b++) {
+        const second = rotated[1][a + b];
+        const middlePhalanx = blocked(joint, second, radii[1]);
+        const partial = (proximal.depth + middlePhalanx.depth) * 40;
+        if (partial >= score) continue;
+        pad.copy(joint).add(second);
+        for (let c = 0; c <= counts[2]; c++) {
+          const third = rotated[2][a + b + c];
+          const distal = blocked(pad, third, radii[2]);
+          const angles = [ranges[0][0] + a * step, ranges[1][0] + b * step, ranges[2][0] + c * step];
+          // The pad rests on the rail, the middle phalanx wraps the corner and
+          // the distal joint follows the middle one as in a relaxed grip.
+          const value = partial + distal.depth * 40 +
+            Math.hypot(pad.x + third.x - railX, pad.z + third.z - middle) +
+            .25 * Math.max(0, middlePhalanx.gap - .004) +
+            .006 * Math.abs(angles[2] - .7 * angles[1]) + .002 * Math.abs(angles[0]);
+          if (value < score) { score = value; best = angles; }
         }
       }
     }
   }
+  search(CURL_RANGE, .1);
+  search(best.map((angle, k) => [Math.max(CURL_RANGE[k][0], angle - .1), Math.min(CURL_RANGE[k][1], angle + .1)]), .025);
+  return best;
+}
 
-  return best.map(angle => new THREE.Vector3(Math.cos(angle) * sign, 0, Math.sin(angle)).applyQuaternion(rotation));
+// The thumb lies along the near rail with its pad on the side of the case.
+// Each bone in turn takes the direction (on a fixed 6 degree grid) that keeps
+// it clear of the case and closest to the rail line, preferring to run up the
+// rail. The base of the thumb sits on the back of the case, so the first bone
+// is only checked from its middle outward.
+export function phoneThumbDirections(THREE, side, root, segments, radius = .0095) {
+  const near = -palmSign(side);
+  const railX = near * (PHONE_CASE.halfX + radius + .0015);
+  const railZ = (PHONE_CASE.front + PHONE_CASE.back) / 2;
+  const step = Math.PI / 30;
+  const trial = new THREE.Vector3(), end = new THREE.Vector3(), point = new THREE.Vector3();
+  const origin = root.clone();
+  let previous = segments[0].clone().normalize();
+  const rest = previous.clone();
+  return segments.map((segment, k) => {
+    const length = segment.length();
+    const samples = k === 0 ? [.25, .5, .75, 1] : [.25, .5, .75, 1];
+    const thickness = k === 0 ? radius * 1.3 : radius;
+    let best = previous.clone(), score = Infinity;
+    for (let pitch = -15; pitch <= 15; pitch++) {
+      for (let yaw = 0; yaw < 60; yaw++) {
+        const p = pitch * step, y = yaw * step;
+        trial.set(Math.cos(p) * Math.cos(y), Math.sin(p), Math.cos(p) * Math.sin(y));
+        const bend = trial.angleTo(previous);
+        if (k === 0 ? trial.angleTo(rest) > 1.25 : bend > .95) continue;
+        let depth = 0;
+        for (const t of samples) {
+          point.copy(origin).addScaledVector(trial, length * t);
+          depth += Math.max(0, .001 - (phoneCaseDistance(point.x, point.y, point.z) - thickness));
+        }
+        end.copy(origin).addScaledVector(trial, length);
+        const value = depth * 40 + Math.hypot(end.x - railX, end.z - railZ) +
+          .012 * (1 - trial.y) + .004 * bend;
+        if (value < score) { score = value; best = trial.clone(); }
+      }
+    }
+    origin.addScaledVector(best, length);
+    previous = best;
+    return best.multiplyScalar(length);
+  });
 }
 
 // Stable local grips on each collider face (including handles or limbs with

@@ -2,7 +2,7 @@ import * as CANNON from 'cannon-es';
 import { authorBodyMass, createPhysicsWorld, driveHeldBody, makeStatic, releaseDynamic, releaseProp } from './physics-world.mjs';
 import { softMaterial } from './bedroom-soft-materials.js';
 import { createSolidContact } from './bedroom-solid-contact.js';
-import { authoredGrip, objectGrip, gripSurface, twoHandPose } from './grip-pose.mjs';
+import { authoredGrip, objectGrip, gripSurface, phoneHandPose, twoHandPose } from './grip-pose.mjs';
 import { GRIP_PROFILE, createGraspProxy } from './grasp.mjs';
 import { createPullCord } from './bedroom-cord.js';
 import { buildKeyboard } from './bedroom-keyboard.js';
@@ -952,12 +952,25 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       contactPose.orientation.multiply(grip.orientation);
       return contactPose;
     }
+    // The phone hand is drawn from the phone body through the fixed hold, so
+    // hand and case never move relative to each other (no physics lag, no
+    // collision offset, no dependence on where the phone was grabbed). A
+    // phone stopped far from the hand leaves the hand free.
+    let phoneAway = false;
+    if (held && !held.remote && held.phoneHold) {
+      const drawn = phoneHandPose(THREE, held.prop.body, held.phoneHold);
+      if (drawn.position.distanceToSquared(pose.position) <= .27 ** 2) {
+        return { ...pose, position: drawn.position, orientation: drawn.orientation, handBasis: drawn.orientation,
+          heldBody: held.prop.body, preset: 'phone', anchored: false, physical: false, trackingCorrection: null };
+      }
+      phoneAway = true;
+    }
     const physical = physicalHands.get(id);
     if (physical) {
       const position = new THREE.Vector3().copy(physical.body.position);
       const orientation = new THREE.Quaternion().copy(physical.body.quaternion);
       const moved = { ...pose, position, orientation, handBasis: orientation, anchored: false, physical: true };
-      if (!held || held.remote) {
+      if (!held || held.remote || phoneAway) {
         if (pose.tracked) moved.trackingCorrection = {
           fromPosition: physical.position, fromRotation: physical.rotation,
           position, rotation, clipProbes: physical.clipProbes
@@ -965,11 +978,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         return moved;
       }
       if (held.adaptive) held.prop.grasp?.setPose(held.prop.body.position, held.prop.body.quaternion);
-      const preset = held.fixedOrientation && held.prop.def.id === data.phone.id ? 'phone' : held.grip.profile;
-      return { ...moved, heldBody: held.prop.body, preset,
+      return { ...moved, heldBody: held.prop.body, preset: held.grip.profile,
         heldProxy: held.adaptive ? held.prop.grasp : null, gripType: held.gripType };
     }
-    if (!held || held.remote) return pose;
+    if (!held || held.remote || phoneAway) return pose;
     const { prop, grip } = held;
     // An adaptive tracked hold keeps the hand at its real wrist and the object
     // at the relative transform it had at contact; the avatar curls around
@@ -981,14 +993,6 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     }
     const rotation = new THREE.Quaternion().copy(prop.body.quaternion);
     const position = new THREE.Vector3().copy(prop.body.position);
-    if (prop.def.id === data.phone.id && held.fixedOrientation) {
-      const correction = rotation.multiply(held.fixedOrientation.clone().invert());
-      const wrist = pose.position.clone().sub(held.fixedPosition).applyQuaternion(correction).add(position);
-      const reached = wrist.distanceToSquared(pose.position) <= .27 ** 2;
-      return reached ? { ...pose, heldBody: prop.body, preset: 'phone',
-        position: pose.anchored ? pose.position : wrist, orientation: correction.multiply(held.phoneBasis) } :
-        pose.tracked ? { ...pose, heldBody: prop.body, preset: 'phone' } : pose;
-    }
     // Tracked hands snap to the grip like controller hands; their props are
     // seated so the snapped wrist sits on the real one.
     if (pose.anchored) return { ...pose, heldBody: prop.body, preset: grip.profile };
@@ -1025,12 +1029,15 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     held.grip.profile = GRIP_PROFILE[mode] ?? held.grip.profile;
   }
 
-  function fixGrip(id, position, orientation, basis) {
+  // Attach the phone at its fixed hold: `position`/`orientation` are the
+  // phone target this frame and `hold` the hand's pose in the phone frame
+  // (grip-pose.mjs phoneGrip/phoneHold).
+  function fixGrip(id, position, orientation, hold) {
     const held = hand.get(id);
     if (!held || held.remote || held.prop.def.id !== data.phone.id) return;
     held.fixedPosition = position.clone();
     held.fixedOrientation = orientation.clone();
-    held.phoneBasis = basis?.clone() ?? orientation.clone();
+    held.phoneHold = hold ? { position: hold.position.clone(), quaternion: hold.quaternion.clone() } : null;
   }
 
   function sampleThrow(held) {

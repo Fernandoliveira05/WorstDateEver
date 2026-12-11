@@ -10,6 +10,7 @@ import { createSolidContact } from '../src/bedroom-solid-contact.js';
 import { createPhysicalHands } from '../src/interaction/physical-hands.mjs';
 import { createXrHands } from '../src/xr-hands.mjs';
 import { createAvatarHand, createStandaloneHand } from '../src/avatar-hands.js';
+import { phoneCaseDistance, phoneGrip, phoneHandPose, PHONE_CASE } from '../src/grip-pose.mjs';
 
 function makeHandModel(side = 'L') {
   const root = new THREE.Group();
@@ -356,5 +357,159 @@ test('both standalone controller thumbs extend beside the index and oppose the c
       `${side} flexes further toward the palm and other fingers when pressed`);
     avatar.update(null, false);
     assert.equal(mesh.visible, false);
+  }
+});
+
+// --- Phone hold and finger laser on the shipped hand rigs ------------------
+async function loadStandalone(side, scale = 1) {
+  const asset = new URL(`../public/assets/hand/${side === 'L' ? 'left' : 'right'}.glb`, import.meta.url);
+  const bytes = Uint8Array.from(readFileSync(asset));
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer, '');
+  const hand = createStandaloneHand(THREE, scene, side);
+  const holder = new THREE.Group();
+  holder.scale.setScalar(scale);
+  holder.add(scene);
+  holder.updateMatrixWorld(true);
+  return { hand, scene, named: name => scene.getObjectByName(name + side) };
+}
+
+function heldPhonePose(side, wrist, basis, scale) {
+  const name = side === 'L' ? 'left' : 'right';
+  const grip = phoneGrip(THREE, wrist, basis, name, scale);
+  const body = { position: grip.position, quaternion: grip.orientation };
+  const drawn = phoneHandPose(THREE, body, grip.hold);
+  return { grip, pose: { position: drawn.position, orientation: drawn.orientation, heldBody: body, preset: 'phone' } };
+}
+
+function phoneLocal(grip) {
+  const inverse = grip.orientation.clone().invert();
+  return point => point.clone().sub(grip.position).applyQuaternion(inverse);
+}
+
+for (const scale of [.8, 1, 1.2]) {
+  test(`at hand scale ${scale} both phone holds stay off the screen and out of the case`, async () => {
+    const tips = {};
+    for (const side of ['L', 'R']) {
+      const { hand, scene, named } = await loadStandalone(side, scale);
+      const wrist = new THREE.Vector3(.3, 1.2, -.4);
+      const basis = new THREE.Quaternion().setFromEuler(new THREE.Euler(.4, -.7, .9));
+      const { grip, pose } = heldPhonePose(side, wrist, basis, scale);
+      hand.update(pose, true);
+      const local = phoneLocal(grip);
+      const mesh = scene.getObjectByName('First-person hand ' + side);
+      mesh.updateMatrixWorld(true);
+      const vertex = new THREE.Vector3();
+      let deepest = Infinity, overScreen = 0;
+      for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
+        const point = local(mesh.getVertexPosition(i, vertex).applyMatrix4(mesh.matrixWorld));
+        deepest = Math.min(deepest, phoneCaseDistance(point.x, point.y, point.z));
+        if (point.z < PHONE_CASE.front && Math.abs(point.x) < PHONE_CASE.screenHalfX &&
+          Math.abs(point.y) < PHONE_CASE.screenHalfY) overScreen++;
+      }
+      assert.ok(deepest > -.0015, `${side} skin enters the case by ${(-deepest * 1000).toFixed(1)} mm`);
+      assert.equal(overScreen, 0, `${side} no skin over the screen`);
+      const sign = side === 'L' ? -1 : 1;
+      tips[side] = {};
+      for (const finger of ['Index', 'Middle', 'Ring', 'Pinky']) {
+        const tip = local(named(finger + '4').children[0].getWorldPosition(new THREE.Vector3()));
+        tips[side][finger] = tip;
+        assert.ok(tip.z > PHONE_CASE.front, `${side} ${finger} stays behind the glass`);
+        if (scale >= 1) assert.ok(tip.x * sign > PHONE_CASE.halfX, `${side} ${finger} closes on the far rail`);
+      }
+      const thumb = local(named('Thumb3').children[0].getWorldPosition(new THREE.Vector3()));
+      assert.ok(thumb.x * sign < -PHONE_CASE.halfX, `${side} thumb on the near rail`);
+      assert.ok(thumb.z > PHONE_CASE.front - .005, `${side} thumb is not on the glass`);
+    }
+    // The two holds mirror each other around the phone (the rigs differ by a few mm).
+    for (const finger of ['Index', 'Middle', 'Ring', 'Pinky']) {
+      const left = tips.L[finger], right = tips.R[finger];
+      assert.ok(Math.abs(left.x + right.x) < .006 && Math.abs(left.z - right.z) < .006,
+        `${finger} tips mirror (${left.toArray().map(v => v.toFixed(3))} / ${right.toArray().map(v => v.toFixed(3))})`);
+    }
+  });
+}
+
+test('the phone hold is the same pose relative to the phone every frame and anywhere in the room', async () => {
+  for (const side of ['L', 'R']) {
+    const { hand, scene, named } = await loadStandalone(side);
+    const bones = ['Thumb3', 'Index4', 'Middle4', 'Ring4', 'Pinky4', 'Index2', 'Thumb1'];
+    let reference;
+    for (const [wrist, euler] of [[[.3, 1.2, -.4], [.4, -.7, .9]], [[-1, .8, 2], [-1.1, 2.4, -.3]], [[.3, 1.2, -.4], [.4, -.7, .9]]]) {
+      const { grip, pose } = heldPhonePose(side, new THREE.Vector3(...wrist), new THREE.Quaternion().setFromEuler(new THREE.Euler(...euler)), 1);
+      hand.update(pose, true);
+      const local = phoneLocal(grip);
+      const points = bones.map(bone => local(named(bone).getWorldPosition(new THREE.Vector3())));
+      if (!reference) reference = points;
+      else points.forEach((point, i) => assert.ok(point.distanceTo(reference[i]) < 1e-6, `${side} ${bones[i]} drifted`));
+      // A free hand in between must not disturb the cached hold.
+      hand.update({ position: new THREE.Vector3(), orientation: new THREE.Quaternion(), fingerCurls: [1, 1, 1, 1, 1] }, true);
+    }
+    assert.ok(scene);
+  }
+});
+
+test('the laser ray starts at the drawn index fingertip and runs along the extended index', async () => {
+  for (const side of ['L', 'R']) {
+    const { hand, named } = await loadStandalone(side, 1.1);
+    const position = new THREE.Vector3(.2, 1.3, -.3);
+    const orientation = new THREE.Quaternion().setFromEuler(new THREE.Euler(.3, -.8, .5));
+    const poses = [
+      // A Touch controller hand pointing at UI, with the index resting on the trigger.
+      { position, orientation, anchored: true, pointing: true, squeeze: 0, fingerCurls: [.5, .9, .4, .4, .4] },
+      // A free hand aiming at the phone: the hand turns so the finger lies on the ray.
+      { position, orientation, phonePoint: true, pointDirection: new THREE.Vector3(.2, -.3, -1).normalize() }
+    ];
+    for (const pose of poses) {
+      const ray = hand.pointerRay(pose);
+      const tip = hand.update(pose, true);
+      const knuckle = named('Index2').getWorldPosition(new THREE.Vector3());
+      assert.ok(ray.origin.distanceTo(tip) < 1e-6, `${side} origin is the index tip (${ray.origin.distanceTo(tip)})`);
+      assert.ok(ray.direction.angleTo(tip.clone().sub(knuckle)) < 1e-5, `${side} direction is the index finger`);
+      const distal = tip.clone().sub(named('Index4').getWorldPosition(new THREE.Vector3()));
+      assert.ok(ray.direction.angleTo(distal) < .25, `${side} the distal phalanx points along the ray`);
+      if (pose.pointDirection) assert.ok(ray.direction.angleTo(pose.pointDirection) < 1e-5);
+    }
+    // Squeezing into a fist ends the pointing pose (the index curls again).
+    const fist = { position, orientation, anchored: true, pointing: true, squeeze: 1, fingerCurls: [1, 1, 1, 1, 1] };
+    const ray = hand.pointerRay(fist);
+    assert.ok(ray.origin.distanceTo(hand.update(fist, true)) > .02);
+  }
+});
+
+test('a pressed face button folds the drawn thumb further, but never off the held phone edge', async () => {
+  for (const side of ['L', 'R']) {
+    const { hand, named } = await loadStandalone(side);
+    const position = new THREE.Vector3(.1, 1.2, -.3);
+    const orientation = new THREE.Quaternion().setFromEuler(new THREE.Euler(.2, .5, -.3));
+    const inverse = orientation.clone().invert();
+    const thumbTip = () => named('Thumb3').children[0].getWorldPosition(new THREE.Vector3()).sub(position).applyQuaternion(inverse);
+    const drawn = input => {
+      const { curls, thumbRaise } = controllerFingerTargets(input);
+      for (const pointing of [false, true]) {
+        hand.update({ position, orientation, anchored: true, pointing, fingerCurls: curls, thumbRaise, squeeze: input.grip ?? 0 }, true);
+        if (!pointing) var free = thumbTip();
+      }
+      return { free, pointing: thumbTip() };
+    };
+    const touched = drawn({ thumbTouch: true });
+    const pressed = drawn({ thumbTouch: true, thumbPress: 1 });
+    for (const mode of ['free', 'pointing']) {
+      const moved = touched[mode].distanceTo(pressed[mode]);
+      assert.ok(moved > .008, `${side} ${mode} thumb folds ${(moved * 1000).toFixed(1)} mm on press`);
+      const palmar = side === 'L' ? -1 : 1;
+      assert.ok((pressed[mode].y - touched[mode].y) * palmar > .005, `${side} ${mode} folds toward the palm`);
+      assert.ok(pressed[mode].x < touched[mode].x, `${side} ${mode} folds across toward the fingers`);
+    }
+    // The hand holding the phone keeps its thumb on the rail whatever is pressed.
+    const { grip, pose } = heldPhonePose(side, new THREE.Vector3(.3, 1.2, -.4), new THREE.Quaternion(), 1);
+    const local = phoneLocal(grip);
+    const tips = [];
+    for (const thumbPress of [0, 1]) {
+      const { curls } = controllerFingerTargets({ thumbTouch: true, thumbPress });
+      hand.update({ ...pose, fingerCurls: curls, thumbPress }, true);
+      tips.push(local(named('Thumb3').children[0].getWorldPosition(new THREE.Vector3())));
+    }
+    assert.ok(tips[0].distanceTo(tips[1]) < 1e-6);
+    assert.ok(phoneCaseDistance(tips[1].x, tips[1].y, tips[1].z) > .005);
   }
 });

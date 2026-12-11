@@ -2,75 +2,128 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { Body, Box, Sphere, Vec3 } from 'cannon-es';
-import { authoredGrip, heldGripPose, phoneGrip, phoneFingerTarget, phoneFingerDirection, phoneRailPose, closestGripAnchor, objectGrip, gripSurface, conformJoint, twoHandPose, palmSign } from '../src/grip-pose.mjs';
+import { authoredGrip, heldGripPose, phoneGrip, phoneHold, phoneHandPose, phoneCaseDistance, phoneFingerCurl, phoneThumbDirections, PHONE_CASE, closestGripAnchor, objectGrip, gripSurface, conformJoint, twoHandPose, palmSign } from '../src/grip-pose.mjs';
 import { assetMechanisms, blanketPull } from '../src/asset-registry.mjs';
 import { benchmark } from '../tools/hand-qa/benchmark.mjs';
 import { qaAssets } from '../tools/hand-qa/qa-assets.mjs';
 import { handBasis } from '../src/avatar-hands.js';
 import { createBedroomPhysics } from '../src/bedroom-physics.js';
 
-test('phone stays in a portrait pose with a fixed transform for each wrist', () => {
-  const wrist = new THREE.Vector3(.4, 1.4, .2);
-  for (const side of ['left', 'right']) {
-    const basis = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 1.1);
-    const grip = phoneGrip(THREE, wrist, basis, side);
-    const localTop = new THREE.Vector3(0, 1, 0).applyQuaternion(grip.orientation).applyQuaternion(basis.clone().invert());
-    const palm = new THREE.Vector3(0, side === 'left' ? -1 : 1, 0).applyQuaternion(basis);
-    const screen = new THREE.Vector3(0, 0, -1).applyQuaternion(grip.orientation);
-    assert.ok(screen.dot(palm) > .999);
-    assert.ok(grip.position.clone().sub(wrist).dot(palm) > .015);
-    assert.ok(localTop.distanceTo(new THREE.Vector3(0, 0, -1)) < 1e-8);
-    assert.ok(grip.position.distanceTo(wrist) < .14);
-  }
-});
+const handAxes = q => [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)]
+  .map(axis => axis.applyQuaternion(q));
 
-test('reading grip mirrors the hand around the case and keeps the screen facing the player', () => {
-  const eye = new THREE.Vector3(0, 1.60, 0);
-  for (const [side, sign] of [['left', 1], ['right', -1]]) {
-    const wrist = new THREE.Vector3(-sign * .24, 1.18, -.47);
-    const grip = phoneGrip(THREE, wrist, new THREE.Quaternion(), side, eye);
-    const back = new THREE.Vector3(0, 0, -1).applyQuaternion(grip.orientation);
-    assert.ok(back.dot(eye.clone().sub(grip.position).normalize()) > .9999);
-    assert.ok(grip.position.y > wrist.y + .05);
-    const body = { position: grip.position, quaternion: grip.orientation };
-    const local = value => value.sub(grip.position).applyQuaternion(grip.orientation.clone().invert());
-    const wristLocal = local(wrist.clone());
-    assert.ok(wristLocal.x * sign > .085 && wristLocal.z > .025);
-    assert.ok(local(phoneFingerTarget(THREE, body, side, 0, 2)).x * sign > .05);
-    for (let finger = 1; finger < 5; finger++) {
-      const first = local(phoneFingerTarget(THREE, body, side, finger, 1));
-      const edge = local(phoneFingerTarget(THREE, body, side, finger, 2));
-      const last = local(phoneFingerTarget(THREE, body, side, finger, 3));
-      assert.ok(first.z > .02);
-      assert.ok(edge.x * sign < -.06 && edge.z > -.005);
-      assert.ok(last.x * sign < -.05);
-      assert.ok(last.z < 0);
+test('the phone hold is one fixed transform per hand, whatever the wrist pose', () => {
+  const poses = [
+    [new THREE.Vector3(.4, 1.4, .2), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 1.1)],
+    [new THREE.Vector3(-.3, .9, -.6), new THREE.Quaternion().setFromEuler(new THREE.Euler(.7, -.4, 2.1))],
+    [new THREE.Vector3(1, 1.6, 2), new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.2, 2.5, .3))]
+  ];
+  for (const side of ['left', 'right']) {
+    const hold = phoneHold(THREE, side);
+    for (const [wrist, basis] of poses) {
+      const grip = phoneGrip(THREE, wrist, basis, side);
+      const inverse = grip.orientation.clone().invert();
+      const localWrist = wrist.clone().sub(grip.position).applyQuaternion(inverse);
+      const localBasis = inverse.clone().multiply(basis);
+      assert.ok(localWrist.distanceTo(hold.position) < 1e-9, side + ' wrist offset is constant');
+      assert.ok(localBasis.angleTo(hold.quaternion) < 1e-6, side + ' hand rotation is constant');
+      // The drawn hand is the exact inverse: same wrist, same basis.
+      const drawn = phoneHandPose(THREE, { position: grip.position, quaternion: grip.orientation }, grip.hold);
+      assert.ok(drawn.position.distanceTo(wrist) < 1e-9);
+      assert.ok(drawn.orientation.angleTo(basis) < 1e-6);
     }
   }
 });
 
-test('a low and sideways phone faces the eye and follows the player’s vertical axis', () => {
-  const eye = new THREE.Vector3(.2, 1.6, -.1);
-  const up = new THREE.Vector3(.26, .92, -.17).normalize();
+test('left and right phone holds are mirror images across the phone', () => {
+  for (const scale of [.8, 1, 1.24]) {
+    const left = phoneHold(THREE, 'left', scale), right = phoneHold(THREE, 'right', scale);
+    assert.ok(left.position.distanceTo(right.position.clone().setX(-right.position.x)) < 1e-12);
+    const [lx, ly, lz] = handAxes(left.quaternion), [rx, ry, rz] = handAxes(right.quaternion);
+    const mirror = v => v.clone().setX(-v.x);
+    // +X (thumb) and +Z (wrist) mirror; +Y is palmar on the right hand and dorsal on the left.
+    assert.ok(lx.distanceTo(mirror(rx)) < 1e-9);
+    assert.ok(lz.distanceTo(mirror(rz)) < 1e-9);
+    assert.ok(ly.distanceTo(mirror(ry).negate()) < 1e-9);
+  }
+});
+
+test('the held phone is portrait, behind the palm, with the screen facing out of the palm', () => {
   for (const side of ['left', 'right']) {
-    for (const offset of [[-.33, -.46, -.20], [.46, .10, -.34], [.11, -.48, -.37]]) {
-      const grip = phoneGrip(THREE, eye.clone().add(new THREE.Vector3(...offset)), new THREE.Quaternion(), side, eye, up);
-      const normal = new THREE.Vector3(0, 0, -1).applyQuaternion(grip.orientation);
-      const vertical = new THREE.Vector3(0, 1, 0).applyQuaternion(grip.orientation);
-      assert.ok(normal.dot(eye.clone().sub(grip.position).normalize()) > .99995);
-      assert.ok(vertical.dot(up.clone().projectOnPlane(normal).normalize()) > .99999);
+    const sign = palmSign(side);
+    const hold = phoneHold(THREE, side);
+    const [thumb, y, wrist] = handAxes(hold.quaternion);
+    const palmar = y.multiplyScalar(sign);
+    // Screen on phone -Z faces the same way as the palm; the case top runs
+    // toward the thumb, so the phone stands upright when the palm faces the eyes.
+    assert.ok(palmar.dot(new THREE.Vector3(0, 0, -1)) > .999);
+    assert.ok(thumb.y > .98);
+    // The wrist is behind the case and beyond the thumb-side rail; the
+    // fingers cross the back toward the opposite rail.
+    assert.ok(hold.position.z > PHONE_CASE.back + .03);
+    assert.ok(hold.position.x * sign < -PHONE_CASE.halfX);
+    assert.ok(wrist.x * sign < -.95);
+  }
+});
+
+test('the phone guard volume keeps everything off the screen', () => {
+  const { front, back, halfX, screenHalfX } = PHONE_CASE;
+  assert.ok(phoneCaseDistance(0, 0, (front + back) / 2) < 0);
+  assert.ok(phoneCaseDistance(0, 0, front - .02) < 0, 'in front of the display counts as solid');
+  assert.ok(phoneCaseDistance(screenHalfX + .012, 0, front - .01) > .009, 'beside the display is free');
+  assert.ok(Math.abs(phoneCaseDistance(halfX + .01, 0, 0) - .01) < 1e-9);
+  assert.ok(Math.abs(phoneCaseDistance(0, 0, back + .02) - .02) < 1e-9);
+});
+
+test('a phone finger closes on the far rail without entering the case or covering the screen', () => {
+  const radii = [.0105, .0095, .0085];
+  const lengths = [.044, .025, .021];
+  for (const side of ['left', 'right']) {
+    const sign = palmSign(side);
+    for (const y of [-.03, 0, .04]) {
+      const knuckle = new THREE.Vector3(sign * .01, y, .041);
+      const segments = lengths.map(length => new THREE.Vector3(sign * length, 0, 0));
+      const axis = new THREE.Vector3(0, sign, 0);
+      const angles = phoneFingerCurl(THREE, side, knuckle, segments, axis, radii);
+      assert.deepEqual(phoneFingerCurl(THREE, side, knuckle, segments, axis, radii), angles, 'deterministic');
+      const point = knuckle.clone();
+      let total = 0;
+      for (const [k, segment] of segments.entries()) {
+        total += angles[k];
+        const next = point.clone().add(segment.clone().applyAxisAngle(axis, total));
+        for (const t of [.25, .5, .75, 1]) {
+          const sample = point.clone().lerp(next, t);
+          assert.ok(phoneCaseDistance(sample.x, sample.y, sample.z) - radii[k] > -.001,
+            `${side} phalanx ${k} clears the case`);
+        }
+        point.copy(next);
+      }
+      assert.ok(point.x * sign > PHONE_CASE.halfX, `${side} pad is beyond the far rail`);
+      assert.ok(point.z > PHONE_CASE.front && point.z < PHONE_CASE.back, `${side} pad is on the rail, not the glass`);
     }
   }
 });
 
-test('a phone stopped by room geometry faces the eye from its visible center', () => {
-  const eye = new THREE.Vector3(0, 1.63, .30), up = new THREE.Vector3(0, 1, 0);
-  const wrist = new THREE.Vector3(-.14, 1.46, -.12);
-  const visible = new THREE.Vector3(-.19, 1.32, -.12);
-  const grip = phoneGrip(THREE, wrist, new THREE.Quaternion(), 'left', eye, up, visible);
-  const normal = new THREE.Vector3(0, 0, -1).applyQuaternion(grip.orientation);
-  assert.ok(normal.angleTo(eye.clone().sub(visible)) < 1e-7);
-  assert.ok(grip.position.distanceTo(visible) > .10);
+test('the phone thumb runs up the near rail beside the screen', () => {
+  for (const side of ['left', 'right']) {
+    const sign = palmSign(side);
+    const root = new THREE.Vector3(-sign * .044, -.015, .036);
+    const segments = [new THREE.Vector3(sign * .02, .018, -.015), new THREE.Vector3(sign * .022, .024, -.01),
+      new THREE.Vector3(sign * .008, .011, -.004)];
+    const directions = phoneThumbDirections(THREE, side, root, segments, .0095);
+    const point = root.clone();
+    for (const [k, direction] of directions.entries()) {
+      assert.ok(Math.abs(direction.length() - segments[k].length()) < 1e-9);
+      const next = point.clone().add(direction);
+      for (const t of k === 0 ? [.5, .75, 1] : [.25, .5, .75, 1]) {
+        const sample = point.clone().lerp(next, t);
+        assert.ok(phoneCaseDistance(sample.x, sample.y, sample.z) > .008, `${side} thumb bone ${k} clears the case`);
+      }
+      point.copy(next);
+    }
+    assert.ok(point.x * sign < -PHONE_CASE.halfX, `${side} thumb pad on the near rail`);
+    assert.ok(point.y > root.y, `${side} thumb points up the rail`);
+  }
 });
 
 test('two hands steer a rigid object by opposing anchors and by their shared midpoint', () => {
@@ -244,16 +297,6 @@ test('a mug handle approach places either wrist on the outer side and centers th
   assert.match(bodyGrip.zone, /^body-/);
 });
 
-test('phone joint bends away from a ray that cuts into the rendered rail', () => {
-  const body = new Body();
-  const origin = new THREE.Vector3(.075, .02, .023);
-  const desired = new THREE.Vector3(.038, .02, -.006);
-  const direction = phoneFingerDirection(THREE, body, origin, desired, .034);
-  const fingertip = origin.clone().addScaledVector(direction, .034);
-  assert.ok(fingertip.x > .063 || fingertip.z > .023);
-  assert.ok(Math.abs(direction.length() - 1) < 1e-8);
-});
-
 test('a rotated compound prop offers distinct, stable grips from either side', () => {
   const body = new Body({ position: new Vec3(1, 1, 1) });
   body.quaternion.setFromAxisAngle(new Vec3(0, 1, 0), Math.PI / 2);
@@ -334,30 +377,4 @@ test('a nearby controller keeps the authored wrist anchored when a held prop til
   assert.equal(optical.orientation, neutral);
   const remote = { position: new THREE.Vector3(), orientation: neutral };
   assert.equal(heldGripPose(THREE, body, grip, remote), remote);
-});
-
-test('both phone grips bend the middle, ring and little fingers outside the opposite rail', () => {
-  const body = new Body();
-  const chains = [
-    { knuckle: [.012, .026, .039], lengths: [.038, .038, .031] },
-    { knuckle: [.027, .005, .033], lengths: [.030, .030, .022] },
-    { knuckle: [.034, -.017, .032], lengths: [.025, .026, .021] }
-  ];
-  for (const side of ['left', 'right']) {
-    const sign = palmSign(side);
-    for (const { knuckle: [x, y, z], lengths } of chains) {
-      const point = new THREE.Vector3(x * sign, y, z);
-      const path = phoneRailPose(THREE, body, side, point, lengths);
-      for (const [index, segment] of path.entries()) {
-        const next = point.clone().addScaledVector(segment, lengths[index]);
-        for (const fraction of [.25, .5, .75, 1]) {
-          const sample = point.clone().lerp(next, fraction);
-          assert.ok(Math.max(Math.abs(sample.x) - .055, Math.abs(sample.z - .001) - .015) > .005);
-        }
-        point.copy(next);
-      }
-      assert.ok(Math.abs(point.x * sign - .062) < .005);
-      assert.ok(point.z < -.009);
-    }
-  }
 });

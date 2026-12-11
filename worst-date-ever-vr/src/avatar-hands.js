@@ -1,7 +1,7 @@
 import { HAND_JOINTS } from './hand-pose.mjs';
 import { Box, Vec3 } from 'cannon-es';
 import { clearPhalanx, closePhalanx, contactSurface, fitThumb, oppositionDirection, segmentClearance, thumbContact } from './interaction/finger-contact.mjs';
-import { conformJoint, flexionAngle, gripSurface, palmSign, gripCurls, phoneFingerTarget, phoneFingerDirection, phoneRailPose, fitOpposingThumb, wrapBarFinger } from './grip-pose.mjs';
+import { conformJoint, flexionAngle, gripSurface, palmSign, gripCurls, phoneFingerCurl, phoneHandScale, phoneHold, phoneThumbDirections, fitOpposingThumb, wrapBarFinger } from './grip-pose.mjs';
 
 const pointingCurls = [.31, 0, .77, .83, .89];
 // Cumulative flexion from the extended thumb, at the metacarpal, proximal
@@ -225,6 +225,15 @@ function poseHand(THREE, meshes, named, side, wrist) {
   const tip = fingers.findLast(segment => segment.finger === 1)?.next;
   const pointAxis = tip ? getPosition(tip).sub(getPosition(index)).normalize().applyQuaternion(rest.clone().invert())
     : new THREE.Vector3(0, 0, -1);
+  // The extended index tip in the hand basis, per unit of hand scale. The
+  // pointing pose keeps the index chain at rest, so this is where the drawn
+  // fingertip is whenever the hand points.
+  const restScale = wrist.getWorldScale(new THREE.Vector3()).x || 1;
+  const pointTip = tip ? getPosition(tip).sub(getPosition(wrist)).applyQuaternion(rest.clone().invert())
+    .divideScalar(restScale) : null;
+  const scaleProbe = new THREE.Vector3();
+  const handScale = () => wrist.getWorldScale(scaleProbe).x / restScale;
+  const phoneSolutions = new Map();
   const joints = [...new Set([wrist, ...fingers.flatMap(segment => [segment.bone, segment.next])])];
   const saved = joints.map(bone => ({ bone, position: new THREE.Vector3(), rotation: new THREE.Quaternion() }));
   const trackedJoints = joints.filter(bone => bone !== wrist);
@@ -408,6 +417,79 @@ function poseHand(THREE, meshes, named, side, wrist) {
     for (const [i, { bone }] of fingers.entries()) contactRotations[i].copy(bone.quaternion);
   }
 
+  // A free, non-anchored hand that aims a ray turns about the wrist so the
+  // extended index lies along the ray.
+  function aimTilt(pose, basis) {
+    const tilt = new THREE.Quaternion();
+    const aiming = !pose.physical && !pose.anchored && (pose.rayHold || pose.phonePoint) &&
+      pose.pointDirection?.lengthSq() > .5 && !pose.preset && !pose.heldBody && !pose.gesture;
+    if (aiming) tilt.setFromUnitVectors(pointAxis.clone().applyQuaternion(basis), pose.pointDirection);
+    return tilt;
+  }
+
+  // The index is extended whenever the hand drives the laser (UI pointing or
+  // the phone), unless the grip is squeezed into a fist.
+  function pointsIndex(pose) {
+    if (pose.heldBody || pose.preset || pose.gesture) return false;
+    return Boolean(pose.phonePoint || (pose.pointing || pose.rayHold) && (pose.squeeze ?? 0) < .16);
+  }
+
+  // The laser ray of this hand for `pose`: from the extended index fingertip
+  // along the finger (knuckle to tip), exactly as update() draws the pointing
+  // hand. Hit-testing and the visible beam both use this one ray.
+  function pointerRay(pose) {
+    if (!pose?.position || !pose.orientation || !pointTip) return null;
+    const basis = pose.orientation.clone();
+    basis.premultiply(aimTilt(pose, basis));
+    return {
+      origin: pointTip.clone().multiplyScalar(handScale()).applyQuaternion(basis).add(pose.position),
+      direction: pointAxis.clone().applyQuaternion(basis).normalize()
+    };
+  }
+
+  // Fixed phone hold. The phone frame is derived from the drawn wrist with the
+  // authored hold (not from the live phone body), so the solved finger pose
+  // depends only on the hand and its scale, and is cached per scale step.
+  function phonePose(basis) {
+    const scale = phoneHandScale(handScale());
+    const cached = phoneSolutions.get(scale);
+    if (cached) return cached;
+    wrist.updateWorldMatrix(true, false);
+    for (const { bone, restRotation } of fingers) bone.quaternion.copy(restRotation);
+    wrist.updateWorldMatrix(true, true);
+    const hold = phoneHold(THREE, side, scale);
+    const frame = basis.clone().multiply(hold.quaternion.clone().invert());
+    const inverse = frame.clone().invert();
+    const center = getPosition(wrist).sub(hold.position.clone().applyQuaternion(frame));
+    const local = point => point.sub(center).applyQuaternion(inverse);
+    const flexionAxis = new THREE.Vector3(palmSign(side), 0, 0).applyQuaternion(basis);
+    const localAxis = flexionAxis.clone().applyQuaternion(inverse);
+    const segmentOf = ({ bone, next }) => getPosition(next).sub(getPosition(bone));
+    const rotation = new THREE.Quaternion(), turn = new THREE.Quaternion();
+    for (const chain of railSegments) {
+      if (chain.length !== 3) continue;
+      const angles = phoneFingerCurl(THREE, side, local(getPosition(chain[0].bone)),
+        chain.map(segment => segmentOf(segment).applyQuaternion(inverse)), localAxis,
+        [.0105, .0095, .0085].map(radius => radius * scale));
+      for (const [j, { bone }] of chain.entries()) {
+        rotateTo(bone, bone.getWorldQuaternion(rotation).premultiply(turn.setFromAxisAngle(flexionAxis, angles[j])));
+      }
+    }
+    const thumb = fingers.filter(segment => segment.finger === 0);
+    if (thumb.length === 3) {
+      const directions = phoneThumbDirections(THREE, side, local(getPosition(thumb[0].bone)),
+        thumb.map(segment => segmentOf(segment).applyQuaternion(inverse)), .0095 * scale);
+      for (const [j, segment] of thumb.entries()) {
+        const desired = directions[j].clone().applyQuaternion(frame).normalize();
+        rotateTo(segment.bone, turn.setFromUnitVectors(segmentOf(segment).normalize(), desired)
+          .multiply(segment.bone.getWorldQuaternion(rotation)));
+      }
+    }
+    const solution = fingers.map(({ bone }) => bone.quaternion.clone());
+    phoneSolutions.set(scale, solution);
+    return solution;
+  }
+
   function update(pose, visible) {
     reset();
     for (const mesh of meshes) mesh.visible = Boolean(pose && visible);
@@ -452,14 +534,9 @@ function poseHand(THREE, meshes, named, side, wrist) {
       return;
     }
     const basis = (native && !pose.preset ? trackedBasis : pose.orientation).clone();
-    const aiming = !pose.physical && !pose.anchored && (pose.rayHold || pose.phonePoint) && pose.pointDirection?.lengthSq() > .5 &&
-      !pose.preset && !pose.heldBody && !pose.gesture;
-    const rayTilt = new THREE.Quaternion();
-    if (aiming) {
-      const forward = pointAxis.clone().applyQuaternion(basis);
-      rayTilt.setFromUnitVectors(forward, pose.pointDirection);
-      basis.premultiply(rayTilt);
-    }
+    const rayTilt = aimTilt(pose, basis);
+    basis.premultiply(rayTilt);
+    const pointing = pointsIndex(pose);
     wrist.position.copy(wrist.parent.worldToLocal(pose.position.clone()));
     rotateTo(wrist, basis.clone().multiply(offset));
     const flexionAxis = new THREE.Vector3(palmSign(side), 0, 0).applyQuaternion(basis);
@@ -467,33 +544,25 @@ function poseHand(THREE, meshes, named, side, wrist) {
     // conforming finger segments to the collider drags them down through the fold.
     // Adaptive holds conform each finger to the real visual box that was used
     // for the grab; other holds keep the collider surface.
-    const surface = pose.heldBody?.userData?.cloth ? null :
+    // The phone uses one fixed, pre-solved hold; nothing is fitted per frame.
+    const phoneSolution = pose.preset === 'phone' && pose.heldBody ? phonePose(basis) : null;
+    const surface = phoneSolution || pose.heldBody?.userData?.cloth ? null :
       (pose.heldProxy?.surface ?? gripSurface(THREE, pose.heldBody));
-    let railDirections;
-    for (const segment of fingers) {
+    for (const [k, segment] of fingers.entries()) {
       const { bone, next, restRotation, finger, i } = segment;
+      if (phoneSolution) {
+        bone.quaternion.copy(phoneSolution[k]);
+        continue;
+      }
       bone.quaternion.copy(restRotation);
       bone.updateWorldMatrix(true, true);
       const origin = getPosition(bone);
       const segmentVector = getPosition(next).sub(origin);
-      const length = segmentVector.length();
       const along = segmentVector.normalize();
       if (along.lengthSq() < .5) continue;
       const metacarpal = finger !== 0 && i === 0;
       const rotation = bone.getWorldQuaternion(new THREE.Quaternion());
-      if (pose.preset === 'phone' && pose.heldBody) {
-        if (!metacarpal) {
-          if (finger !== 0 && i === 1) {
-            const chain = railSegments[finger - 1];
-            railDirections = chain.length === 3 ? phoneRailPose(THREE, pose.heldBody, side, origin,
-              chain.map(({ bone, next }) => getPosition(next).distanceTo(getPosition(bone)))) : null;
-          }
-          const target = phoneFingerTarget(THREE, pose.heldBody, side, finger, i);
-          const desired = finger !== 0 && railDirections?.[i - 1] ||
-            phoneFingerDirection(THREE, pose.heldBody, origin, target, length);
-          rotation.premultiply(new THREE.Quaternion().setFromUnitVectors(along, desired));
-        }
-      } else if (native && pose.preset !== 'phone' && !pose.phonePoint && (!pose.gesture || surface)) {
+      if (native && pose.preset !== 'phone' && !pose.phonePoint && (!pose.gesture || surface)) {
         // Tracked joints own the finger pose, including while a prop is held.
         // The surface-conform pass below still seats the fingertips on the prop.
         const desired = joint(segment.end).sub(joint(segment.joint)).normalize();
@@ -507,9 +576,10 @@ function poseHand(THREE, meshes, named, side, wrist) {
         // A free controller hand follows the Alyx mapping. Held props, authored
         // presets, the middle-finger gesture and the phone point keep the
         // existing authored/animated curls.
-        const mapped = pose.fingerCurls && !pose.heldBody && !pose.preset && !pose.gesture &&
-          !(pose.phonePoint || aiming && grip < .16);
-        if (mapped && finger === 0) {
+        const mapped = pose.fingerCurls && !pose.heldBody && !pose.preset && !pose.gesture && !pointing;
+        // The thumb keeps following the controller (rest, touch, button press)
+        // while the index points the laser.
+        if (finger === 0 && pose.fingerCurls && (mapped || pointing)) {
           const flexion = pose.fingerCurls[0] + .2 * (1 - (pose.thumbRaise ?? 0));
           thumbDirection.copy(thumbExtension).applyAxisAngle(thumbFlexionAxis, THUMB_FLEX[i] * flexion)
             .applyAxisAngle(thumbLiftAxis, .18 * (pose.thumbRaise ?? 0))
@@ -519,7 +589,7 @@ function poseHand(THREE, meshes, named, side, wrist) {
           let angle = pose.fingerCurls?.[finger];
           if (!mapped) {
             const curl = pose.gesture === 'middle_finger' && !surface ? (finger === 2 ? 0 : .94) :
-              (pose.phonePoint || aiming && grip < .16) ? pointingCurls[finger] :
+              pointing ? pointingCurls[finger] :
               finger === 1 ? Math.max(trigger, grip * .96) * .94 : grip * 1.04;
             angle = gripCurls[pose.preset]?.[finger] ?? (finger === 0 ? curl * .36 : curl);
           }
@@ -539,6 +609,7 @@ function poseHand(THREE, meshes, named, side, wrist) {
         rotateTo(bone, rotation);
       }
     }
+    if (phoneSolution) wrist.updateWorldMatrix(true, true);
     if (tip && pose.phoneTip && !pose.physical) {
       const fingerPoint = getPosition(tip);
       const correction = pose.phoneTip.clone().sub(fingerPoint);
@@ -562,5 +633,5 @@ function poseHand(THREE, meshes, named, side, wrist) {
     return tip?.getWorldPosition(new THREE.Vector3());
   }
 
-  return { update, reset };
+  return { update, reset, pointerRay };
 }

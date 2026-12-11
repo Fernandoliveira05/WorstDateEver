@@ -234,9 +234,9 @@ export async function captureBenchmark(onProgress = () => {}, { statesOnly = fal
     const hold = physics.hand.get(side);
     if (isPhone) {
       const wrist = new T.Vector3(side === 'left' ? -.19 : .15, 1.24, 1.27);
-      const fixed = phoneGrip(T, wrist, orientation, side, eye.position);
+      const fixed = phoneGrip(T, wrist, orientation, side);
       place(fixed.position, fixed.orientation);
-      physics.fixGrip(side, fixed.position, fixed.orientation, fixed.basis);
+      physics.fixGrip(side, fixed.position, fixed.orientation, fixed.hold);
       pose = { position: wrist, orientation };
     }
     const posed = isPhone ? physics.handOnObject(side, pose) :

@@ -193,3 +193,20 @@ test('reset clears the filter so the next sample snaps to its target', () => {
   close(filter.curls[FINGER.middle], .4);
   assert.equal(filter.thumbRaise, 1);
 });
+
+test('thumb curl orders lifted < touched < pressed, and a press folds it clearly further', () => {
+  const lifted = pose({});
+  const touched = pose({ thumbTouch: true });
+  const half = pose({ thumbTouch: true, thumbPress: .5 });
+  const pressed = pose({ thumbTouch: true, thumbPress: 1 });
+  assert.ok(lifted.thumb < touched.thumb && touched.thumb < half.thumb && half.thumb < pressed.thumb);
+  assert.ok(pressed.thumb - touched.thumb >= .4, `press adds ${pressed.thumb - touched.thumb}`);
+  // A thumbstick click counts as a press, like A/B/X/Y.
+  const stick = readControllerFingerInput({ buttons: [{}, {}, {}, { pressed: true, touched: true, value: 1 }] });
+  close(pose({ ...stick }).thumb, pressed.thumb);
+  // The filter blends toward the pressed curl instead of snapping.
+  const filter = createFingerFilter();
+  updateControllerFingers(filter, { thumbTouch: true }, 1 / 72);
+  updateControllerFingers(filter, { thumbTouch: true, thumbPress: 1 }, 1 / 72);
+  assert.ok(filter.curls[FINGER.thumb] > touched.thumb && filter.curls[FINGER.thumb] < pressed.thumb);
+});

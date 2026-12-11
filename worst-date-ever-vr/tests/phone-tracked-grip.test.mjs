@@ -3,12 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createBedroomPhysics } from '../src/bedroom-physics.js';
-import { phoneGrip } from '../src/grip-pose.mjs';
+import { phoneGrip, phoneHold } from '../src/grip-pose.mjs';
 import { approachPoint } from '../src/hand-grab.mjs';
 
 // The game's real phone (wde_51) with a tracked hand goes through the phone
 // path, not generic seating: grab, then main.js applyPhoneGrip -> fixGrip with
-// phoneGrip(), and the drawn hand uses the 'phone' preset.
+// phoneGrip(), and the drawn hand uses the 'phone' preset at the fixed hold.
 const scene = JSON.parse(readFileSync(new URL('../public/assets/bedroom/scene.json', import.meta.url)));
 const phoneDef = structuredClone(scene.props.find(prop => prop.id === scene.phone.id));
 
@@ -53,10 +53,8 @@ for (const side of ['right', 'left']) {
     const early = physics.handOnObject(side, { position: wrist, orientation: basis, tracked: {} });
     assert.equal(early.heldBody, prop.body);
 
-    const eye = new THREE.Vector3(0, 1.6, .2);
-    const fixed = phoneGrip(THREE, wrist, basis, side, eye, new THREE.Vector3(0, 1, 0),
-      new THREE.Vector3().copy(prop.body.position));
-    physics.fixGrip(side, fixed.position, fixed.orientation, fixed.basis);
+    const fixed = phoneGrip(THREE, wrist, basis, side);
+    physics.fixGrip(side, fixed.position, fixed.orientation, fixed.hold);
     physics.updateGrab(side, palm, basis);
     for (let i = 0; i < 90; i++) physics.tick(1 / 120);
 
@@ -64,10 +62,47 @@ for (const side of ['right', 'left']) {
     assert.equal(pose.heldBody, prop.body);
     assert.equal(pose.preset, 'phone');
     assert.ok(pose.position.distanceTo(wrist) < .03, `drawn wrist ${pose.position.distanceTo(wrist)}`);
-    // The phone moved into the grip and faces the eye (screen on local -Z).
     assert.ok(new THREE.Vector3().copy(prop.body.position).distanceTo(fixed.position) < .02);
-    const screen = new THREE.Vector3(0, 0, -1).applyQuaternion(new THREE.Quaternion().copy(prop.body.quaternion));
-    const toEye = eye.clone().sub(prop.body.position).normalize();
-    assert.ok(screen.dot(toEye) > .7, `screen faces the eye (${screen.dot(toEye).toFixed(2)})`);
+    // The drawn hand sits exactly at the fixed hold on the phone body.
+    const body = new THREE.Quaternion().copy(prop.body.quaternion);
+    const local = pose.position.clone().sub(prop.body.position).applyQuaternion(body.clone().invert());
+    const hold = phoneHold(THREE, side);
+    assert.ok(local.distanceTo(hold.position) < 1e-6);
+    assert.ok(body.invert().multiply(pose.orientation).angleTo(hold.quaternion) < 1e-5);
+  });
+}
+
+// Wherever the phone is grabbed, it ends at the same hold in the same hand,
+// and the hand drawn on it is the same relative to the case.
+for (const side of ['right', 'left']) {
+  test(`the ${side} phone hold does not depend on where the phone was grabbed`, () => {
+    const results = [];
+    for (const [dx, dy, dz, roll] of [[.05, 0, 0, 0], [.03, .08, .02, .9], [-.04, -.07, .01, -1.3]]) {
+      const physics = world();
+      const prop = physics.props.get(scene.phone.id);
+      const at = new THREE.Vector3().copy(prop.body.position);
+      const contact = at.clone().add(new THREE.Vector3(side === 'right' ? dx : -dx, dy, dz));
+      const basis = new THREE.Quaternion().setFromEuler(new THREE.Euler(roll, .4, side === 'right' ? 1.2 : -1.2));
+      const wrist = contact.clone().add(new THREE.Vector3(0, 0, .06).applyQuaternion(basis));
+      assert.ok(physics.grab(side, contact, basis, prop, { contact, from: approachPoint(contact, basis, side), wrist }));
+      // The same hand pose for every grab, once the phone is in the hand.
+      const handWrist = new THREE.Vector3(side === 'right' ? .12 : -.12, 1.25, -.25);
+      const handBasis = new THREE.Quaternion().setFromEuler(new THREE.Euler(.3, .2, side === 'right' ? -.4 : .4));
+      for (let i = 0; i < 120; i++) {
+        const fixed = phoneGrip(THREE, handWrist, handBasis, side);
+        physics.fixGrip(side, fixed.position, fixed.orientation, fixed.hold);
+        physics.updateGrab(side, handWrist, handBasis);
+        physics.tick(1 / 120);
+      }
+      const pose = physics.handOnObject(side, { position: handWrist, orientation: handBasis, tracked: {} });
+      assert.equal(pose.preset, 'phone');
+      results.push({ phone: new THREE.Vector3().copy(prop.body.position), rotation: new THREE.Quaternion().copy(prop.body.quaternion), pose });
+    }
+    for (const { phone, rotation, pose } of results.slice(1)) {
+      assert.ok(phone.distanceTo(results[0].phone) < .002, `phone position ${phone.distanceTo(results[0].phone)}`);
+      assert.ok(rotation.angleTo(results[0].rotation) < .01, `phone rotation ${rotation.angleTo(results[0].rotation)}`);
+      assert.ok(pose.position.distanceTo(results[0].pose.position) < .002);
+      assert.ok(pose.orientation.angleTo(results[0].pose.orientation) < .01);
+    }
   });
 }

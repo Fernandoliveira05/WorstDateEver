@@ -119,9 +119,9 @@ export async function captureBedroom(T, scene, game, { copyModel, snapshotHand, 
     const poses = {};
     for (const [side, sample] of Object.entries(samples)) {
       if (isPhone && !sample.error) {
-        const fixed = phoneGrip(T, sample.position, sample.orientation, side, eye.position, undefined, position(prop.body));
+        const fixed = phoneGrip(T, sample.position, sample.orientation, side);
         place(prop, fixed.position, fixed.orientation);
-        physics.fixGrip(sample.id, fixed.position, fixed.orientation, fixed.basis);
+        physics.fixGrip(sample.id, fixed.position, fixed.orientation, fixed.hold);
       }
       const pose = sample.error ? null : physics.handOnObject(sample.id, { ...sample, squeeze: 1 });
       if (pose?.heldBody && pose.tracked && pose.preset) pose.tracked = null;

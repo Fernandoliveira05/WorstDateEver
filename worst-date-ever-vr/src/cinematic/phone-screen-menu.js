@@ -17,6 +17,11 @@ const mauve = '#8d5672';
 const teal = '#476f73';
 const amber = '#e0b26d';
 
+// How to press the menu, shown under its buttons until the first press.
+export const PHONE_MENU_HINT = 'Você pode aproximar o dedo ou utilizar o gatilho para clicar';
+export const PHONE_MENU_HINT_LINES = ['Você pode aproximar o dedo', 'ou utilizar o gatilho para clicar'];
+export const PHONE_MENU_HINT_BOX = Object.freeze({ x: 40, y: 688, w: 340, h: 58 });
+
 const CATEGORY_LABELS = { music: 'Música', environment: 'Ambiente', narration: 'Narração', interaction: 'Efeitos sonoros' };
 const VOLUME_STEPS = [1, .6, .3, 0];
 
@@ -28,6 +33,7 @@ export function createPhoneScreenMenu({ phone, artwork, onStart, onSettingsChang
   let time = 0, modeTime = 0;
   let logo = null, heart = null;
   let lastDraw = -1;
+  let hintGoneAt = null;
   artwork?.then?.(art => { logo = art.logo; heart = art.heart; if (mode) redraw(); }).catch?.(() => {});
 
   function roundRect(ctx, x, y, w, h, r, fill, stroke, width = 2) {
@@ -200,8 +206,24 @@ export function createPhoneScreenMenu({ phone, artwork, onStart, onSettingsChang
       label(ctx, 'Ajustes', 210, 641, 21, pearl, 700);
     });
     ctx.restore();
+    paintHint(ctx, e);
     kit.box(132, 762, 156, 6, pearl, 3);
   }
+
+  // A quiet caption between the buttons and the home bar. It is not a button
+  // and stays clear of every hit area; it fades out after the first press.
+  function paintHint(ctx, reveal) {
+    const fade = hintGoneAt == null ? 1 : Math.max(0, 1 - (time - hintGoneAt) / .5);
+    if (fade <= 0) return;
+    const { x, y, w, h } = PHONE_MENU_HINT_BOX;
+    ctx.save();
+    ctx.globalAlpha = reveal * fade;
+    roundRect(ctx, x, y, w, h, 18, '#120b1766', '#f7efdf30', 1.5);
+    PHONE_MENU_HINT_LINES.forEach((line, i) => label(ctx, line, 210, y + 18 + i * 22, 17, '#efd3dc', 600, 'center', w - 24));
+    ctx.restore();
+  }
+
+  function hintDone() { hintGoneAt ??= time; }
 
   function paintSettings(ctx, kit) {
     gradient(ctx, kit, dark, plum);
@@ -339,6 +361,7 @@ export function createPhoneScreenMenu({ phone, artwork, onStart, onSettingsChang
       const was = pressed;
       pressed = null;
       if (hit && hit.id === was) {
+        hintDone();
         onFeedback?.(hit.id);
         hit.fn();
         if (mode) redraw();
@@ -351,6 +374,7 @@ export function createPhoneScreenMenu({ phone, artwork, onStart, onSettingsChang
     activate(id) {
       const hit = hits.find(item => item.id === id);
       if (!hit) return false;
+      hintDone();
       onFeedback?.(id);
       hit.fn();
       return true;

@@ -19,8 +19,9 @@ export const INDEX_TOUCH_CURL = 0.3;
 export const THUMB_REST_CURL = 0.55;
 // Thumb lifted off every surface: extended for the thumbs-up pose.
 export const THUMB_EXTENDED_CURL = 0.06;
-// Face-button presses pull the thumb a little further into the hand.
-export const THUMB_PRESS_CURL = 0.25;
+// Pressing a face button (A/B/X/Y) or the thumbstick folds the thumb clearly
+// further into the hand: pressed > touched > lifted. The filter below blends it.
+export const THUMB_PRESS_CURL = 0.45;
 // Default exponential filter time constant (~50 ms).
 export const FINGER_FILTER_TAU = 0.05;
 
@@ -43,7 +44,7 @@ function writeTargets(targets, input) {
 
   // Thumb down when it rests on a thumb surface, up when it is lifted off.
   targets[FINGER.thumb] = thumbTouch
-    ? Math.min(1, THUMB_REST_CURL + grip * 0.2 + thumbPress * THUMB_PRESS_CURL)
+    ? Math.min(1.2, THUMB_REST_CURL + grip * 0.2 + thumbPress * THUMB_PRESS_CURL)
     : THUMB_EXTENDED_CURL;
   return thumbTouch ? 0 : 1;
 }

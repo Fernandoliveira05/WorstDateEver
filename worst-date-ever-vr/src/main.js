@@ -1115,6 +1115,14 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   let controllerButtons;
 
+  // The laser of the avatar hand drawn for `pose`: from the extended index
+  // fingertip along the finger (avatar-hands.js pointerRay).
+  function fingerLaser(side, pose) {
+    const finger = pose && avatar.pointerRay(side, pose);
+    return finger && { position: finger.origin,
+      orientation: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), finger.direction) };
+  }
+
   function displayRay(control, pose, length) {
     control.line.visible = Boolean(pose);
     if (!pose) return;
@@ -1206,7 +1214,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
 
     control.stick.set(gamepad?.axes[2] ?? 0, gamepad?.axes[3] ?? 0);
-    pointRay(THREE, ray, aim);
+    // The laser leaves the avatar's extended index fingertip along the finger.
+    // Hit-testing and the drawn beam use this one ray.
+    const laser = fingerLaser(side, avatarPose) ?? aim;
+    pointRay(THREE, ray, laser);
     ray.far = 4.7;
     venue?.focus(ray);
     const menuHit = menu.hit(ray);
@@ -1215,14 +1226,18 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       control.menuPoint = menuHit.point;
     }
     if (menuHit || venue) phone.clearGuide(id);
-    const screenHit = !menuHit && !venue && phoneTarget(id, aim.position);
-    displayRay(control, aim, menuHit?.distance ?? 2.2);
+    const screenHit = !menuHit && !venue && phoneTarget(id, laser.position);
+    let laserLength = menuHit?.distance ?? 2.2;
     if (screenHit) {
-      const aimAt = screenHit.clone().sub(aim.position).normalize();
-      ray.set(aim.position, aimAt);
+      // The beam stays on the finger and stops on the glass; the guided
+      // button is only the logical target.
+      const glass = pointOnScreen();
+      laserLength = (glass ?? screenHit).distanceTo(laser.position);
       control.pointerTarget = phone.screen.worldToLocal(screenHit.clone());
-      control.avatarPose.pointDirection = aimAt;
-    } else control.avatarPose.pointDirection = ray.ray.direction.clone();
+    }
+    displayRay(control, laser, laserLength);
+    control.avatarPose.pointDirection = ray.ray.direction.clone();
+    control.avatarPose.pointing = Boolean(menuHit || screenHit);
     if (wardrobeDrag) wardrobeDrag.door.drag(grip.contact ?? ray.ray.at(1.2, new THREE.Vector3()));
     const events = controllerButtons?.read(source) ?? [false,false];
     const pressed = [trigger > .55 || events[0], squeeze > .55 || events[1]];
@@ -1631,7 +1646,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       control.aimAt = elapsed;
       if (webHand.justPinched || webHand.justReleased) control.aim.freeze(elapsed);
       const smoothed = control.aim.update(rawOrigin, rawDirection, aimDelta, elapsed);
-      const origin = smoothed.position;
+      // The beam starts at the index fingertip; its direction stays on the
+      // stable native target ray (the index joints swing while pinching).
+      const origin = physicalTip.clone();
       const direction = smoothed.direction;
       ray.set(origin, direction);
       ray.far = 4.7;
@@ -1891,7 +1908,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // convention as controllers and the bedroom.
       const rotation = trackedHandBasis(THREE, hand) ?? new THREE.Quaternion().setFromRotationMatrix(hand.wristWorld);
       control.avatarPose = { position: hand.wristPosition, orientation: rotation, tracked: hand };
-      const aim = hand.source?.targetRaySpace && sampleSpace(THREE, scene, rig.object3D, hand.source.targetRaySpace);
+      const native = hand.source?.targetRaySpace && sampleSpace(THREE, scene, rig.object3D, hand.source.targetRaySpace);
+      // As in the bedroom, the beam starts at the index fingertip.
+      const aim = native && { position: hand.indexTipWorld.clone(), orientation: native.orientation };
       if (aim) pointRay(THREE, ray, aim);
       else ray.set(hand.pinchPosition, new THREE.Vector3(0,0,-1).applyQuaternion(rotation));
       ray.far = 4.7;
@@ -2381,6 +2400,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
   }
 
+  // The held phone sits at one fixed, mirrored hold in the hand (grip-pose.mjs
+  // phoneHold): no eye tracking, no grab-time offset.
   function applyPhoneGrip() {
     const phone = scenePhysics.props.get(data.phone.id);
     if (!phone?.held) return;
@@ -2391,12 +2412,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (!pose) continue;
       const basis = pose.tracked ? trackedHandBasis(THREE, pose.tracked) : pose.orientation;
       if (!basis) continue;
-      const view = viewer();
-      const eye = view.getWorldPosition(new THREE.Vector3());
-      const eyeUp = new THREE.Vector3(0, 1, 0).applyQuaternion(view.getWorldQuaternion(new THREE.Quaternion()));
-      const fixed = phoneGrip(THREE, pose.position, basis, side, eye, eyeUp,
-        new THREE.Vector3().copy(phone.body.position));
-      scenePhysics.fixGrip(id, fixed.position, fixed.orientation, fixed.basis);
+      const fixed = phoneGrip(THREE, pose.position, basis, side, avatar.handRig.getWorldScale(new THREE.Vector3()).x);
+      scenePhysics.fixGrip(id, fixed.position, fixed.orientation, fixed.hold);
     }
   }
 
@@ -2434,11 +2451,13 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         const endpoint = rayGrip ?? controls[side].menuPoint ??
           (phoneHit && phone.screen.localToWorld(phoneHit.clone()));
         if (endpoint) {
-          rayTargets[side] = endpoint;
+          // A UI hit is on the laser itself (the finger ray). Only a remote
+          // hold tethers the beam to the held object.
+          if (rayGrip) rayTargets[side] = rayGrip.clone();
           const start = pose.position.clone().addScaledVector(pose.pointDirection ?? new THREE.Vector3(), .12);
-          poses[side] = { ...poses[side], rayHold: Boolean(rayGrip), phonePoint,
+          poses[side] = { ...poses[side], rayHold: Boolean(rayGrip), phonePoint, pointing: true,
             phoneTip: !scenePhysics.physicalHands.get(id) && phoneHit && current?.tracked?.indexTipWorld,
-            pointDirection: endpoint.clone().sub(start).normalize() };
+            pointDirection: rayGrip ? endpoint.clone().sub(start).normalize() : pose.pointDirection };
         }
       }
     }
@@ -2452,7 +2471,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         samplePhoneTip('controller-' + side, control.avatarPose ? origin : null);
       if (!origin || !control.line.visible) continue;
       if (poses[side]?.heldBody) { displayRay(control, null); continue; }
-      if (!poses[side]?.anchored) control.line.position.copy(origin);
+      // Controller beams are already the drawn finger's ray. A tracked hand's
+      // beam keeps its stable direction but starts at the drawn fingertip.
+      if (control.avatarPose?.tracked) control.line.position.copy(origin);
       if (!rayTargets[side]) continue;
       const direction = rayTargets[side].sub(control.line.position);
       control.line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), direction.clone().normalize());
@@ -2509,6 +2530,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     xrHands.hide();
     scenery.setImmersive(false);
     avatar.setImmersive(false);
+    if (openingXrState.handsShown) {
+      openingXrState.handsShown = false;
+      if (opening?.capturesInput) avatar.object.visible = false;
+    }
     menu.resetGaze();
     controllerButtons?.dispose();
     controllerButtons = null;
@@ -2759,6 +2784,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   // on the real screen. No locomotion, teleport or grabbing until gameplay.
   const openingXrState = {
     skipHeld: 0,
+    handsShown: false,
     left: { select: false, down: null, poke: null, hoverId: null },
     right: { select: false, down: null, poke: null, hoverId: null }
   };
@@ -2786,6 +2812,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const sources = Array.from(xrSources());
     let skipping = false;
     let hover = null, hoverSide = null;
+    const handPoses = {};
     for (const side of ['left', 'right']) {
       const control = controls[side];
       const memory = openingXrState[side];
@@ -2793,18 +2820,27 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       control.marker.visible = false;
       let aim = null, select = false, skipButton = false, tip = null;
       if (webHand.active) {
-        aim = webHand.source?.targetRaySpace ? sampleSpace(THREE, scene, rig.object3D, webHand.source.targetRaySpace) : null;
+        const native = webHand.source?.targetRaySpace ? sampleSpace(THREE, scene, rig.object3D, webHand.source.targetRaySpace) : null;
         select = Boolean(webHand.pinched);
         tip = webHand.indexTipWorld;
+        // The beam starts at the index fingertip, along the native target ray.
+        aim = native && { position: tip.clone(), orientation: native.orientation };
+        const basis = trackedHandBasis(THREE, webHand);
+        if (basis) handPoses[side] = { position: webHand.wristPosition, orientation: basis, tracked: webHand };
         xrHands.update(side, webHand, menuOpen);
       } else {
         xrHands.update(side, null);
         const source = sources.find(item => item.handedness === side && !item.hand && item.targetRayMode !== 'gaze');
         const sampled = source ? controllerSpaces(THREE, scene, rig.object3D, source, side) : null;
-        aim = sampled?.aim ?? null;
         const buttons = source?.gamepad?.buttons ?? [];
         select = Boolean(buttons[0]?.pressed);
         skipButton = Boolean(buttons[5]?.pressed);
+        if (sampled) {
+          // The menu hand points; the laser leaves its index fingertip.
+          handPoses[side] = { position: sampled.position, orientation: sampled.orientation,
+            anchored: sampled.hasGrip, pointing: true, squeeze: buttons[1]?.value ?? 0 };
+          aim = fingerLaser(side, handPoses[side]) ?? sampled.aim;
+        }
       }
       const pressed = select && !memory.select;
       const released = !select && memory.select;
@@ -2841,6 +2877,13 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           memory.poke = null;
         }
       }
+    }
+    // The avatar hands are drawn only while the phone menu takes input.
+    if (menuOpen || openingXrState.handsShown) {
+      if (menuOpen) avatar.object.visible = true;
+      else if (opening.capturesInput) avatar.object.visible = false;
+      avatar.poseHands(menuOpen ? handPoses : null, menuOpen);
+      openingXrState.handsShown = menuOpen;
     }
     if (menuOpen) {
       const id = opening.pointer('move', hover);

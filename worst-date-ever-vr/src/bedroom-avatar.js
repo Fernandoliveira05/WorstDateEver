@@ -158,5 +158,18 @@ export function createAvatar(THREE, root, load, loadHand) {
     if (!enabled) for (const hand of hands) hand?.update(null, false);
   }
 
-  return { activate, tick, setImmersive, ready, handRig, object: avatar };
+  // The laser ray of the hand drawn for `pose` (avatar-hands.js pointerRay).
+  function pointerRay(side, pose) {
+    return hands[side === 'left' ? 0 : 1]?.pointerRay(pose) ?? null;
+  }
+
+  // Pose only the hands (the opening's phone menu), leaving the body alone.
+  function poseHands(grips, visible = true) {
+    const fingertips = {};
+    for (const [index, side] of ['left', 'right'].entries())
+      fingertips[side] = hands[index]?.update(grips?.[side] ?? null, Boolean(visible && grips?.[side]));
+    return fingertips;
+  }
+
+  return { activate, tick, setImmersive, ready, handRig, pointerRay, poseHands, object: avatar };
 }

@@ -1,0 +1,42 @@
+{
+  "engine": "A-Frame / Three.js r184",
+  "renderer": "WebGL",
+  "scene": "round 5 bench",
+  "input_mode": "synthetic-controller",
+  "units": "meters",
+  "camera_position": [
+    -0.04358073295590388,
+    1.3404066177700018,
+    -0.236581121760621
+  ],
+  "holding": "left",
+  "pointer": "right",
+  "laser_origin": [
+    0.06300938126733514,
+    1.216762289698879,
+    -0.2102578643842712
+  ],
+  "laser_direction": [
+    -0.5982458909869299,
+    0.4572578994695676,
+    -0.6580403234528512
+  ],
+  "drawn_index_tip": [
+    0.06300938617907456,
+    1.2167622889456287,
+    -0.21025786357730286
+  ],
+  "origin_to_tip_m": 5.034259437059666e-9,
+  "screen_hit": [
+    -0.06458514540325998,
+    1.3142867459938654,
+    -0.35060541188287364
+  ],
+  "phone_target_error_m": 0.00035097777158570287,
+  "asset_id": "bedroom-phone",
+  "asset_sha256": "8fef7980fdc1b9db3c63e79a366c39da705f4cb759ccfd1e64a1f3f2e0f4bbd4",
+  "image_sha256": "64f2055a0b10820bbc7193c96b2470f46aa23283f375c5208815e60d31bbd01b",
+  "filename": "menu_hint_left_holds_text.png",
+  "timestamp": "2026-12-11T01:13:13.606Z",
+  "asset_source": "public/assets/bedroom/scene.glb.gz"
+}
