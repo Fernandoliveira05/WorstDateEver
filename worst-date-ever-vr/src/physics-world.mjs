@@ -254,14 +254,18 @@ export function moveKinematic(body, position, quaternion, deltaSeconds) {
 // an existing obstacle while allowing the grip to slide along or withdraw.
 // Pure position servo: the trailing distance is speed / gain, so 48 keeps a
 // 2 m/s hand swing within ~4 cm (32 trailed ~6 cm) and 8 m/s matches a throw.
-export function driveHeldBody(body, position, rotation, contacts, maxSpeed = 8) {
+// `carried` bodies (riders resting on the held body, see collectRiders) are
+// not obstacles: zeroing the lift into the cheese on a board pinned the board
+// until the servo error built up and launched the cheese. Their contacts stay
+// in the solver, so the rider is lifted by contact and carried by friction.
+export function driveHeldBody(body, position, rotation, contacts, maxSpeed = 8, carried = null) {
   body.velocity.set((position.x - body.position.x) * 48,
     (position.y - body.position.y) * 48, (position.z - body.position.z) * 48);
   const speed = body.velocity.length();
   if (speed > maxSpeed) body.velocity.scale(maxSpeed / speed, body.velocity);
   for (const hit of contacts) {
     const sign = hit.bi === body ? 1 : hit.bj === body ? -1 : 0;
-    if (!sign || !hit.enabled) continue;
+    if (!sign || !hit.enabled || carried?.has(sign > 0 ? hit.bj : hit.bi)) continue;
     const inward = body.velocity.dot(hit.ni);
     if (inward * sign > 0) body.velocity.addScaledVector(-inward, hit.ni, body.velocity);
   }
