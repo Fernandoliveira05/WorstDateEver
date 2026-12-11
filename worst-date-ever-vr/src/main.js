@@ -82,6 +82,22 @@ import { OPENING_TIMELINE } from './cinematic/opening-timeline.mjs';
 import { colliderBoxes } from './cinematic/opening-clearance.mjs';
 import { createXrCinematicRig, XR_COMFORT } from './cinematic/xr-cinematic-rig.js';
 
+// The microphone permission is requested while the start gate's click is still
+// the user gesture. If it were left to the first speech detection it appears
+// mid-date, and in an immersive session that prompt is invisible: the game
+// looks frozen. The tracks are released immediately; the origin keeps the grant.
+let microphoneWarmup = null;
+function warmMicrophonePermission() {
+  if (microphoneWarmup || !globalThis.navigator?.mediaDevices?.getUserMedia) return microphoneWarmup;
+  microphoneWarmup = navigator.mediaDevices.getUserMedia({ audio: true })
+    .then(stream => { stream.getTracks().forEach(track => track.stop()); return true; })
+    .catch(error => {
+      console.warn('[mic] permission not granted at start:', error?.name ?? error);
+      return false;
+    });
+  return microphoneWarmup;
+}
+
 const THREE = AFRAME.THREE;
 // Before any lit material compiles: one real-time light, the rest per vertex.
 const vertexLightSlots = installVertexLights(THREE);
@@ -3148,7 +3164,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         clearance: bounds ? { cityBounds: bounds, colliders: colliderBoxes(data), opening: city.window?.opening } : null
       });
     }
-    ui = createOpeningUi(document, { onBegin: () => controller.begin(), onBeginVr: () => controller.beginVr(),
+    ui = createOpeningUi(document, { onBegin: () => { warmMicrophonePermission(); controller.begin(); },
+      onBeginVr: () => { warmMicrophonePermission(); controller.beginVr(); },
       onSkip: () => controller.skip(), vrSupported: () => vrEntry?.supported?.() ?? Promise.resolve(false) });
     ui?.state(controller.state);
     // The cinematic owns the desktop camera and hides the player's body.
@@ -3191,6 +3208,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   updateStory(phone.getState());
   if (OPENING_MODE.enabled) opening = await setupOpening();
   if (!opening) {
+    addEventListener('pointerdown', () => warmMicrophonePermission(), { once: true });
+    addEventListener('keydown', () => warmMicrophonePermission(), { once: true });
     menu.show();
     menu.follow(viewer(), false);
   }

@@ -362,10 +362,23 @@ export function createDateVoice({ handoff, director, observe, conversation = nul
         // A suspended context can wait for a browser gesture. Keep the
         // microphone permission and worklet setup independent of that promise.
         resumeContext(context);
-        stream = await navigator.mediaDevices.getUserMedia({ audio: {
+        const request = navigator.mediaDevices.getUserMedia({ audio: {
           channelCount: 1, echoCancellation: true, noiseSuppression: true,
           autoGainControl: true
         } });
+        // A permission prompt nobody answers (invisible inside an immersive
+        // session) must not leave capture "starting" forever and the game
+        // looking frozen. Give up after 20 s and release a late stream.
+        let guard, timedOut = false;
+        const timeout = new Promise((_, reject) => {
+          guard = setTimeout(() => { timedOut = true; reject(new Error('microphone_timeout')); }, 20000);
+        });
+        request.then(late => {
+          if (timedOut) late.getTracks().forEach(track => track.stop());
+        }).catch(() => {});
+        try {
+          stream = await Promise.race([request, timeout]);
+        } finally { clearTimeout(guard); }
         if (token !== captureToken) {
           stream.getTracks().forEach(track => track.stop());
           if (context.state !== 'closed') void context.close().catch(() => {});
