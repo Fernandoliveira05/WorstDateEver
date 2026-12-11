@@ -205,10 +205,7 @@ test('only a recent player release can wake an animated NPC with a prop', () => 
   prop.npcImpactUntil = world.time + 2;
   prop.owner = 'right';
   system.prepare(1 / 60);
-  assert.equal(system.rigs.size, 0, 'held prop');
-  prop.owner = null;
-  system.prepare(1 / 60);
-  assert.equal(system.rigs.size, 1, 'swept incoming throw');
+  assert.equal(system.rigs.size, 1, 'a held prop swing is a hit and wakes the rig');
   system.dispose();
 });
 

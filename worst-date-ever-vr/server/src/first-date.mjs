@@ -15,6 +15,7 @@ import { applyApprovedDelta, authoredConversationDelta, createDateSession, norma
 import { profiles } from '../../src/profiles.mjs';
 import { actionById, amplifyPhysicalDelta, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
 import { objectiveBriefs, verifyObjectiveEvidence } from '../../src/date/objectives.mjs';
+import { describeImpact } from '../../src/date/impact-event.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
 const { personas } = read('personas');
@@ -121,6 +122,7 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
       const openingLine = personas.find(person => person.id === session.matchId)?.openingLine;
       sessions.set(id, { token, session: { ...session, phase: 'dialogue', arrivalState: 'seated' }, actions: [],
         spokenLines: new Set(), history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
+        impacts: [],
         memory: { facts: [], contradictions: [], topics: [] }, until: now + idle, next: 1 });
       respond(res, 201, { sessionId: id, token, socketPath: '/v1/voice/session/' + id });
     } catch { respond(res, 400, { error: 'bad_request' }); }
@@ -212,6 +214,27 @@ function syncContext(owner, actions) {
   owner.eventDecisions = decisions;
   owner.memory.facts = facts;
   return true;
+}
+
+// Impacts arrive with the world context (schema-validated by date-context) and
+// are folded into the session's weighted event log. The date receives a
+// readable one-line description — never the raw forces — and the compact record
+// is kept (deduped by id) for the session summary.
+function recordImpacts(owner, incoming) {
+  if (!Array.isArray(incoming) || !incoming.length) return;
+  const seen = new Set(owner.impacts.map(impact => impact.id));
+  const fresh = [];
+  for (const impact of incoming) {
+    if (!impact || typeof impact.id !== 'string' || seen.has(impact.id)) continue;
+    seen.add(impact.id);
+    owner.impacts.push(impact);
+    fresh.push(impact);
+  }
+  if (owner.impacts.length > 24) owner.impacts = owner.impacts.slice(-24);
+  if (fresh.length) {
+    owner.eventDecisions = [...owner.eventDecisions,
+      ...fresh.map(impact => ({ event: describeImpact(impact), playerChoice: null }))].slice(-8);
+  }
 }
 
 function bindTurn(client, owner, providers, speech) {
@@ -382,6 +405,7 @@ function bindTurn(client, owner, providers, speech) {
         fail('context'); return;
       }
       owner.world = packet.world ?? null;
+      recordImpacts(owner, packet.world?.impacts);
       contextReady = true;
       return;
     }

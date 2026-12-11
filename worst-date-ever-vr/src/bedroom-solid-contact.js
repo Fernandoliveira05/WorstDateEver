@@ -6,11 +6,25 @@ const colliderMargin = .0012;
 const point = a => new Vector3(a.x, a.y, a.z);
 const rotate = a => new Quaternion(a.x, a.y, a.z, a.w);
 
+// A cylinder (a rolling bottle, a tree trunk) is approximated by the largest
+// box inscribed in its cross-section. An inscribed box under-approximates the
+// cylinder's volume, which is exactly what a discrete anti-tunnel sweep needs:
+// it stops the mover a little before the real solver contact rather than
+// blocking it on the box's protruding corners (a circumscribed box would make
+// a rolling cylinder catch on geometry it would otherwise clear).
+function cylinderHalf(shape) {
+  const r = Math.max(shape.radiusTop, shape.radiusBottom);
+  const side = r / Math.SQRT2;
+  return new Vector3(side, shape.height / 2, side);
+}
+
 function bounds(body, shape, index) {
   return {
     center: point(body.pointToWorldFrame(body.shapeOffsets[index])),
     rotation: rotate(body.quaternion.mult(body.shapeOrientations[index])),
-    half: shape instanceof CANNON.Box ? point(shape.halfExtents) : new Vector3().setScalar(shape.radius),
+    half: shape instanceof CANNON.Box ? point(shape.halfExtents)
+      : shape instanceof CANNON.Cylinder ? cylinderHalf(shape)
+      : new Vector3().setScalar(shape.radius),
     radius: shape.boundingSphereRadius
   };
 }
@@ -37,7 +51,8 @@ export function createSolidContact(world) {
   function blockers(from, distance, radius, excluded, accept = () => true) {
     return world.bodies.flatMap(body => {
       if (excluded.has(body) || !accept(body) || !body.collisionResponse || body.position.distanceTo(from) > body.boundingRadius + distance + radius) return [];
-      return body.shapes.flatMap((shape, index) => shape.collisionResponse && (shape instanceof CANNON.Box || shape instanceof CANNON.Sphere)
+      return body.shapes.flatMap((shape, index) => shape.collisionResponse &&
+        (shape instanceof CANNON.Box || shape instanceof CANNON.Sphere || shape instanceof CANNON.Cylinder)
         ? [bounds(body, shape, index)] : []);
     });
   }
@@ -71,7 +86,9 @@ export function createSolidContact(world) {
   }
 
   const movingParts = body => body.shapes.map((shape, i) => ({
-    half: shape instanceof CANNON.Box ? point(shape.halfExtents) : new Vector3(),
+    half: shape instanceof CANNON.Box ? point(shape.halfExtents)
+      : shape instanceof CANNON.Cylinder ? cylinderHalf(shape)
+      : new Vector3(),
     sphere: shape instanceof CANNON.Sphere,
     radius: shape.boundingSphereRadius,
     offset: point(body.shapeOffsets[i]), rotation: rotate(body.shapeOrientations[i])

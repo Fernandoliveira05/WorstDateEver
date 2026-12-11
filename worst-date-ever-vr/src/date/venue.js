@@ -1118,7 +1118,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const npcPhysics = createNpcPhysicalSystem(THREE, {
     world, group, debugGroup: group, actors: [...actors, eventVisitor], date, props,
     profile: persona.id,
-    onHaptic: haptic, onSocial: (action, speed, side) => react(action, speed, side),
+    onHaptic: haptic, onSocial: (action, speed, side, event) => react(action, speed, side, event),
     viewerPosition, audio: audioCue,
     debug: typeof location !== 'undefined' && /ragdoll/i.test(
       new URLSearchParams(location.search).get('debug') ?? '')
@@ -3390,6 +3390,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // picnic items) made the server reject the whole turn, so the date
       // simply never answered.
       held: [...new Set(props.filter(prop => prop.owner && VOICE_HELD_IDS.has(prop.id)).map(prop => prop.id))].slice(0, 3),
+      impacts: current.impacts ?? [],
       menu: { page: menuState.page, held: menuState.held,
         waiterNearby: Boolean(tableService && ['approaching', 'ready', 'presenting'].includes(tableService.phase)) }
     };

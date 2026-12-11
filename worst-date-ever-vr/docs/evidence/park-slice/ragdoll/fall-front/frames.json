@@ -1,0 +1,214 @@
+[
+  {
+    "f": 0,
+    "s": null
+  },
+  {
+    "f": "020",
+    "s": {
+      "state": "ragdoll",
+      "downed": false,
+      "release": false,
+      "knockdown": {
+        "deadline": 21.133333333333393,
+        "hits": 0
+      },
+      "pelvis": [
+        0,
+        0.27,
+        -0.72
+      ],
+      "head": [
+        0,
+        0.89,
+        -0.72
+      ],
+      "fastest": 8.69,
+      "lowestY": 0.003,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": 0.201,
+          "lower": -0.02,
+          "upper": 3.428
+        },
+        {
+          "name": "shinR",
+          "value": 0.021,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": -0.145,
+          "lower": -0.279,
+          "upper": 2.331
+        },
+        {
+          "name": "lowerArmR",
+          "value": -0.017,
+          "lower": -0.02,
+          "upper": 2.769
+        }
+      ],
+      "impacts": 0
+    }
+  },
+  {
+    "f": "050",
+    "s": {
+      "state": "ragdoll",
+      "downed": false,
+      "release": false,
+      "knockdown": {
+        "deadline": 21.133333333333393,
+        "hits": 0
+      },
+      "pelvis": [
+        -0.08,
+        0.12,
+        -0.9
+      ],
+      "head": [
+        0.12,
+        0.48,
+        -1.09
+      ],
+      "fastest": 9.013,
+      "lowestY": -0.001,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": 0.992,
+          "lower": -0.02,
+          "upper": 3.428
+        },
+        {
+          "name": "shinR",
+          "value": 1.013,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": -0.135,
+          "lower": -0.279,
+          "upper": 2.331
+        },
+        {
+          "name": "lowerArmR",
+          "value": 0.484,
+          "lower": -0.02,
+          "upper": 2.769
+        }
+      ],
+      "impacts": 0
+    }
+  },
+  {
+    "f": "090",
+    "s": {
+      "state": "ragdoll",
+      "downed": false,
+      "release": false,
+      "knockdown": {
+        "deadline": 21.133333333333393,
+        "hits": 0
+      },
+      "pelvis": [
+        -0.09,
+        0.11,
+        -0.92
+      ],
+      "head": [
+        0.14,
+        0.11,
+        -1.58
+      ],
+      "fastest": 9.892,
+      "lowestY": 0,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": 1.063,
+          "lower": -0.02,
+          "upper": 3.428
+        },
+        {
+          "name": "shinR",
+          "value": 0.637,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": 0.006,
+          "lower": -0.279,
+          "upper": 2.331
+        },
+        {
+          "name": "lowerArmR",
+          "value": 0.521,
+          "lower": -0.02,
+          "upper": 2.769
+        }
+      ],
+      "impacts": 0
+    }
+  },
+  {
+    "f": "150",
+    "s": {
+      "state": "ragdoll",
+      "downed": false,
+      "release": false,
+      "knockdown": {
+        "deadline": 21.133333333333393,
+        "hits": 0
+      },
+      "pelvis": [
+        -0.08,
+        0.1,
+        -0.94
+      ],
+      "head": [
+        0.01,
+        0.11,
+        -1.62
+      ],
+      "fastest": 2.298,
+      "lowestY": -0.001,
+      "pops": 0,
+      "hinges": [
+        {
+          "name": "shinL",
+          "value": 1.058,
+          "lower": -0.02,
+          "upper": 3.428
+        },
+        {
+          "name": "shinR",
+          "value": 0.467,
+          "lower": -0.02,
+          "upper": 3.429
+        },
+        {
+          "name": "lowerArmL",
+          "value": -0.108,
+          "lower": -0.279,
+          "upper": 2.331
+        },
+        {
+          "name": "lowerArmR",
+          "value": 0.368,
+          "lower": -0.02,
+          "upper": 2.769
+        }
+      ],
+      "impacts": 0
+    }
+  }
+]
