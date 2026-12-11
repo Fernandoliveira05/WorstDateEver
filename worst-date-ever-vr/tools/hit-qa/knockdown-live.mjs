@@ -16,7 +16,7 @@
  *     --enable-unsafe-swiftshader --remote-debugging-port=9222 --user-data-dir=<dir> about:blank
  *   node tools/hit-qa/knockdown-live.mjs --url http://127.0.0.1:5199 --out <dir>
  */
-import WebSocket from 'ws';
+import { openParkDate, evaluate, closePage } from './live-page.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -32,76 +32,7 @@ const [width, height] = option('size', '960x540').split('x').map(Number);
 const shots = option('shots', 'baseline,impact,downed,rehit,getup-start,getup-mid,getup-end,seated-after').split(',');
 mkdirSync(out, { recursive: true });
 
-async function open(url) {
-  const response = await fetch(`${cdp}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' });
-  const tab = await response.json();
-  const socket = new WebSocket(tab.webSocketDebuggerUrl);
-  let id = 0;
-  const pending = new Map();
-  socket.on('message', raw => {
-    const message = JSON.parse(raw.toString());
-    if (!message.id || !pending.has(message.id)) return;
-    const { resolve, reject } = pending.get(message.id);
-    pending.delete(message.id);
-    message.error ? reject(new Error(JSON.stringify(message.error))) : resolve(message.result);
-  });
-  await new Promise((resolve, reject) => {
-    socket.once('open', resolve);
-    socket.once('error', reject);
-  });
-  const send = (method, params = {}) => new Promise((resolve, reject) => {
-    const requestId = ++id;
-    pending.set(requestId, { resolve, reject });
-    socket.send(JSON.stringify({ id: requestId, method, params }));
-  });
-  await send('Runtime.enable');
-  await send('Page.enable');
-  await send('Emulation.setDeviceMetricsOverride', {
-    width: 1280, height: 720, deviceScaleFactor: 1, mobile: false
-  });
-  return { socket, send, targetId: tab.id };
-}
-
-const evaluate = async (page, expression) => {
-  const result = await page.send('Runtime.evaluate', {
-    expression, awaitPromise: true, returnByValue: true, userGesture: true
-  });
-  if (result.exceptionDetails) {
-    throw new Error(result.exceptionDetails.text + ' ' +
-      JSON.stringify(result.exceptionDetails).slice(0, 1200));
-  }
-  return result.result?.value;
-};
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-
-const page = await open(`${baseUrl}/?venue=picnic`);
-for (let i = 0; i < 160; i++) {
-  if (await evaluate(page, '!!window.__wde?.scene')) break;
-  await wait(250);
-}
-// Same start as tools/npc-qa/browser.mjs: close the menu, click into the scene.
-await evaluate(page, `(() => { window.__wde.menu?.close?.();
-  const g = window.__wde.scene.object3D.getObjectByName('Menu 3D'); if (g) g.visible = false; return true; })()`);
-for (let i = 0; i < 160; i++) {
-  if (await evaluate(page, '!!window.__wde?.date?.active?.()')) break;
-  if (i % 8 === 0) for (const type of ['mousePressed', 'mouseReleased'])
-    await page.send('Input.dispatchMouseEvent', { type, x: 640, y: 420, button: 'left', clickCount: 1 });
-  await wait(250);
-}
-await evaluate(page, `(async () => {
-  const { date } = window.__wde;
-  for (let i = 0; date.starting() && i < 240; i++) {
-    date.tick(1 / 30);
-    await new Promise(resolve => setTimeout(resolve, 50));
-  }
-  if (!date.active() || date.starting()) throw new Error('date did not exit warm-up');
-  return true;
-})()`);
-for (let i = 0; i < 80; i++) {
-  if (await evaluate(page, 'window.__wde.scene.camera.layers.mask !== (1 << 31)')) break;
-  await wait(500);
-}
+const page = await openParkDate(baseUrl, cdp);
 
 const setup = await evaluate(page, `(async () => {
   const { date, scene } = window.__wde;
@@ -237,5 +168,4 @@ const transitions = await run(`kd.log.filter((r, i, all) => !i || r.machine !== 
 report.transitions = transitions;
 writeFileSync(join(out, 'knockdown-live.json'), JSON.stringify(report, null, 1));
 console.log(JSON.stringify(report, null, 1));
-await fetch(`${cdp}/json/close/${page.targetId}`).catch(() => {});
-page.socket.close();
+await closePage(cdp, page);

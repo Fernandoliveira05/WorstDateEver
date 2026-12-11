@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { createHitVfx, HIT_VFX_LIMITS } from '../src/date/hit-vfx.js';
+import { createHitVfx, HIT_VFX_LIMITS, headBlushPatch } from '../src/date/hit-vfx.js';
 
 const MODULE_URL = new URL('../src/date/hit-vfx.js', import.meta.url);
 const close = (a, b, tolerance = 1e-6) => assert.ok(Math.abs(a - b) <= tolerance,
@@ -316,4 +316,18 @@ test('the module schedules nothing: lifetimes come only from update(dt)', () => 
   assert.equal(parts.vfx.stats.dizzy.active, true);
   assert.ok(parts.vfx.stats.puffs > 0);
   parts.vfx.dispose();
+});
+
+test('the head flush is a cheek blush, not a face mask (QA run 2)', () => {
+  // Roxo-like measured face: eyes .0455 m either side of the centre line.
+  for (const eyeSpan of [.03, .0455, .06]) {
+    const metrics = { eyeSpan, eyeY: .2, eyeZ: .12, eyeWidth: .09 };
+    const patch = headBlushPatch(metrics);
+    const faceWidth = 6 * eyeSpan;
+    assert.ok(patch.scale <= .22, 'never a 26-40 cm quad');
+    assert.ok(patch.scale <= faceWidth * .75, `covers at most ~3/4 of the face (${patch.scale} vs ${faceWidth})`);
+    assert.ok(patch.y < metrics.eyeY, 'centred under the eye line, on the cheeks');
+    // Peak opacity at strength 1 (pulse max 1): the eyes stay readable.
+    assert.ok(patch.opacityScale <= .62);
+  }
 });
