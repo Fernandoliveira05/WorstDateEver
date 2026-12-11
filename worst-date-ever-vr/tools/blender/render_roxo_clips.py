@@ -29,6 +29,9 @@ FRAME_PX = 512
 # from the default left side the arm is hidden behind the body and the afro.
 RIGHT_SIDE_CLIPS = {'Seated_Wave'}
 
+# Clips that travel along the floor are framed over all rendered frames.
+WHOLE_PATH_CLIPS = {'GetUp_From_Back', 'GetUp_From_Front'}
+
 STANDING_CLIPS = {
     'Stand_Up_From_Floor', 'Sit_Down_To_Floor', 'GetUp_From_Back',
     'GetUp_From_Front', 'Stand_Dizzy', 'Stand_StepBack', 'Stand_Disgust_Leave',
@@ -124,6 +127,17 @@ def render_clip(rig, mesh, scene, cam, name, action):
         roxo_clips.pose_seated(rig)
     bpy.context.view_layer.update()
     center, size = mesh_bounds(mesh)
+    if name in WHOLE_PATH_CLIPS:
+        # Frame the whole floor-to-stand path, not just the standing pose.
+        lo, hi = center - size / 2, center + size / 2
+        a, b = int(action.frame_range[0]), int(action.frame_range[1])
+        for i in range(SIDE_FRAMES):
+            scene.frame_set(a + round((b - a) * i / (SIDE_FRAMES - 1)))
+            bpy.context.view_layer.update()
+            c, sz = mesh_bounds(mesh)
+            lo = Vector(map(min, lo, c - sz / 2))
+            hi = Vector(map(max, hi, c + sz / 2))
+        center, size = (lo + hi) / 2, hi - lo
 
     ortho = max(size.x, size.y, size.z) * 1.4
     eye = Vector((center.x, center.y, center.z + size.z * 0.12))

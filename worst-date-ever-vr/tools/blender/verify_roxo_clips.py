@@ -129,7 +129,10 @@ def verify_clip(rig, scene, action):
             metrics['hand_z'] = min(metrics['hand_z'], min(wl.z, wr.z))
             metrics['head_z'] = min(metrics['head_z'], pos(rig, 'Head').z)
             metrics['hand_hand'] = min(metrics['hand_hand'], (wl - wr).length)
-            if in_torso(wl) or in_torso(wr) or buried(rig):
+            # The world box assumes the body stands at the origin; clips that
+            # move the root are checked in the body's own frame only.
+            boxed = name not in TRANSLATING and (in_torso(wl) or in_torso(wr))
+            if boxed or buried(rig):
                 metrics['hand_torso'] += 1
             if name not in TRANSLATING and (abs(root.x) > 0.05 or abs(root.y) > 0.05):
                 issues.append('root drifts (%.2f,%.2f)' % (root.x, root.y))
