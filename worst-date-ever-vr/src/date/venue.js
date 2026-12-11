@@ -13,6 +13,8 @@ import {
 } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
 import { createActionController } from './action-controller.mjs';
+import { createHitReactions } from './hit-reactions.mjs';
+import { createHitVfx } from './hit-vfx.js';
 import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
 import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
 import { neutralFace } from '../face/face-params.mjs';
@@ -1150,10 +1152,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const physicalScene = createPhysicalScene(THREE, { parent: tableProps, camera, date, props: propsById,
     venueId: venue.id, audio: audioCue, isVr, surfaceHeight,
     complete: (id, mechanical) => voice.physical(id, mechanical) });
+  let hitReactions = null;
+  let hitVfx = null;
   const npcPhysics = createNpcPhysicalSystem(THREE, {
     world, group, debugGroup: group, actors: [...actors, eventVisitor], date, props,
     profile: persona.id,
-    onHaptic: haptic, onSocial: (action, speed, side, event) => react(action, speed, side, event),
+    onHaptic: haptic, onSocial: (action, speed, side, event) => {
+      // The reaction machine reacts to every date impact; the director still
+      // grades it (dialogue/relationship) exactly as before.
+      hitReactions?.impact(event);
+      return react(action, speed, side, event);
+    },
     viewerPosition, audio: audioCue,
     debug: typeof location !== 'undefined' && /ragdoll/i.test(
       new URLSearchParams(location.search).get('debug') ?? '')
@@ -1177,6 +1186,44 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     },
     conversation: () => dateConversation
   });
+  // Hit feedback visuals (T6a) and the reaction state machine (T5). The
+  // machine only decides; every visible effect below is routed through the
+  // ActionController (clips + faces) and the hit-vfx module.
+  hitVfx = createHitVfx(THREE, { scene: group, actor: date.actor, bones: date.bones, camera });
+  const torsoUp = new THREE.Vector3(0, 1, 0);
+  const torsoForward = new THREE.Vector3();
+  const torsoQuat = new THREE.Quaternion();
+  hitReactions = createHitReactions({
+    now: () => renderedTime,
+    ragdollState: () => {
+      const rig = npcPhysics.rigFor(date);
+      return rig ? rig.downed ? 'downed' : rig.state : null;
+    },
+    torsoFrontUp: () => {
+      // Dot of the torso's forward (+Z) with world up (+Y): >0 lying on the back.
+      if (date.bones.Chest) {
+        date.bones.Chest.getWorldQuaternion(torsoQuat);
+        torsoForward.set(0, 0, 1).applyQuaternion(torsoQuat);
+        return torsoForward.dot(torsoUp);
+      }
+      return 1;
+    },
+    onRagdoll: () => npcPhysics.setState(date, 'ragdoll'),
+    onPain: severity => dateActions.play('pain', { source: 'reaction', at: renderedTime }),
+    onDizzy: level => {
+      hitVfx.dizzy(true, level);
+      dateActions.play('dizzy', { source: 'reaction', at: renderedTime });
+    },
+    onStandDizzy: level => {
+      hitVfx.dizzy(true, level);
+      dateActions.play('dizzy', { source: 'reaction', at: renderedTime, clip: 'Stand_Dizzy' });
+    },
+    onX: on => hitVfx.xEyes(on),
+    onRedness: (region, strength) => hitVfx.redness(region, strength, 2.6),
+    onPuff: point => hitVfx.puff(point),
+    onGetUp: clipName => dateActions.play('get_up', { source: 'reaction', at: renderedTime, clip: clipName })
+  });
+  dateActions.setHitLayer(ctx => hitReactions.hitLayer(ctx));
   await breathe();
   let candyGlimpseAllowed = true;
   const candyEffects = createCandyEffects(THREE, { group, camera, actors, date, candy,
@@ -2319,6 +2366,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (viewerPosition && viewerDirection)
       liquids.tick(worldDt, mouthPoint(THREE, viewerPosition(), viewerDirection()));
     npcPhysics.commit(worldDt);
+    hitReactions?.update();
+    hitVfx?.update(worldDt, camera);
     if (head && !headModelBounds.isEmpty()) {
       head.updateWorldMatrix(true, false);
       currentHeadBounds.copy(headModelBounds).applyMatrix4(head.matrixWorld);
@@ -3583,6 +3632,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
       speech.dispose();
       candyEffects.dispose();
+      hitVfx?.dispose();
+      hitReactions?.stop();
       npcPhysics.dispose();
       parkDog?.dispose();
       if (typeof window !== 'undefined') window.removeEventListener('pointerdown', unlockMusic);

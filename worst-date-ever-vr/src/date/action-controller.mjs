@@ -165,7 +165,7 @@ export function createActionController({
     return last != null && t - last < (entry.cooldownS ?? 0);
   }
 
-  function play(id, { source = 'llm', at = now, amount = 1, direction = 0 } = {}) {
+  function play(id, { source = 'llm', at = now, amount = 1, direction = 0, clip = null } = {}) {
     const entry = byId(id);
     if (!entry) return { accepted: false, reason: 'unknown' };
     if (yielded && sourceLevel(source) < SOURCE_PRIORITY.reaction) return { accepted: false, reason: 'ragdoll' };
@@ -178,8 +178,10 @@ export function createActionController({
       return { accepted: true, reason: 'cleared' };
     }
     if (inCooldown(entry, source, at)) return { accepted: false, reason: 'cooldown' };
-    active = { entry, source, start: at, amount, direction };
-    active.duration = durationOf(active);
+    active = { entry, source, start: at, amount, direction, clipName: clip ?? null };
+    // A caller may force a specific authored clip (the reaction machine picks
+    // GetUp_From_Back vs GetUp_From_Front); a missing one falls back normally.
+    active.duration = clip ? (library.get(clip)?.duration ?? durationOf(active)) : durationOf(active);
     lastStart.set(entry.id, at);
     return { accepted: true, reason: 'started' };
   }
@@ -283,7 +285,8 @@ export function createActionController({
     let clipSlot = null;
     if (best) {
       const age = best.hold ? best.age : t - best.start;
-      const clip = clipFor(best.entry);
+      const forced = best.clipName ? library.get(best.clipName) : null;
+      const clip = forced ?? clipFor(best.entry);
       if (clip) {
         clipSlot = layerFor(clip, best.entry.layer === 'fullbody' ? 'fullbody' : 'upper');
         const duration = clip.duration;
