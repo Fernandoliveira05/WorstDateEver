@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import WebSocket from 'ws';
 import { createFirstDateServer } from '../server/src/first-date.mjs';
 import { createDateVoice } from '../src/date/voice.js';
-import { DATE_DRAFT_KEY, draftCheckpoint, isParkDate, loadDraftCheckpoint, openParkDateTicket } from '../src/date/park-entry.mjs';
+import { DATE_DRAFT_KEY, draftCheckpoint, isParkDate, loadDraftCheckpoint, openParkDateTicket, parkTicketFailureIsFatal } from '../src/date/park-entry.mjs';
 
 const providers = {
   transcribe: async () => '',
@@ -197,4 +197,14 @@ test('createDateVoice reuses an already-issued park ticket without fetching a se
   assert.equal(packets[0].type, 'date.context');
   assert.equal(packets[1].type, 'npc.initiate');
   await voice.release();
+});
+
+test('a park backend without a voice provider falls back to the lazy session instead of blocking the date', () => {
+  // A server that is up but has no provider answers 503 voice_disabled; an
+  // unreachable server has no status at all. Both must still open the park.
+  assert.equal(parkTicketFailureIsFatal(Object.assign(new Error('park_start_503'), { status: 503 })), false);
+  assert.equal(parkTicketFailureIsFatal(new TypeError('Failed to fetch')), false);
+  // Real misconfigurations still fail loudly.
+  for (const status of [400, 403, 404, 500])
+    assert.equal(parkTicketFailureIsFatal(Object.assign(new Error('park_start_' + status), { status })), true);
 });

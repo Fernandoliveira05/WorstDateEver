@@ -8,7 +8,7 @@ import { createConversationMachine } from './conversation-machine.mjs';
 import { validateSceneHandoff } from './session-core.mjs';
 import { createVenue } from './venue.js';
 import { createDateVoice } from './voice.js';
-import { DATE_DRAFT_KEY, isParkDate, loadDraftCheckpoint, openParkDateTicket } from './park-entry.mjs';
+import { DATE_DRAFT_KEY, isParkDate, loadDraftCheckpoint, openParkDateTicket, parkTicketFailureIsFatal } from './park-entry.mjs';
 import { UI_LAYER } from '../ui-layout.mjs';
 
 export function createDateCoordinator(THREE, io) {
@@ -63,7 +63,7 @@ export function createDateCoordinator(THREE, io) {
         catch (error) {
           // Keep the offline/debug venue usable when the voice backend is not
           // running; a real HTTP error still fails the date loudly.
-          if (error.status) throw error;
+          if (parkTicketFailureIsFatal(error)) throw error;
           console.warn('Park entry ticket unavailable; falling back to the lazy voice session.', error.message);
         }
       }
