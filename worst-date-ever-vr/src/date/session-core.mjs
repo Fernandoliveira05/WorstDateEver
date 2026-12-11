@@ -19,7 +19,7 @@ export function validateSceneHandoff(state) {
     Object.hasOwn(VENUES, state.matchId) && SUPPORTED_SUBSTANCES.has(state.substance) &&
     (state.profileIndex === undefined || (Number.isInteger(state.profileIndex) && state.profileIndex >= 0)) &&
     (state.candy == null || candyById(state.candy)) &&
-    eligibleProfiles(state.preference).some(p => p.id === state.matchId));
+    eligibleProfiles(state.preference, { playableOnly: false }).some(p => p.id === state.matchId));
 }
 
 export function createDateSession(handoff, sessionId, eventSeed = 1) {

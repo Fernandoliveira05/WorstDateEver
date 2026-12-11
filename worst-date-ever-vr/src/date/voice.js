@@ -31,8 +31,12 @@ const messages = {
  * QTE/minigame states. The same stream feeds menu ordering when the menu is
  * held, and is released when the date ends or VR exits.
  */
-export function createDateVoice({ handoff, director, observe }) {
-  let active, ticket, consented = false, message = '', recording = false;
+export function createDateVoice({ handoff, director, observe, ticket: issuedTicket }) {
+  // The park entry point issues its ticket with the start request. Reuse it so
+  // opening the date never creates a second server session; other dates keep
+  // the lazy /v1/date/session path below.
+  let active, consented = false, message = '', recording = false;
+  let ticket = issuedTicket ? { ...issuedTicket, next: Number.isInteger(issuedTicket.next) ? issuedTicket.next : 1 } : null;
   let transcript = '';
   let lastError = '';
   let level = 0, muted = false, blocked = false, stopped = false;

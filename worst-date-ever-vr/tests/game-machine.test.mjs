@@ -13,28 +13,32 @@ test('new game begins before any personal data is chosen', () => {
   assert.equal(initialState().avatarGender, null);
 });
 
-test('gender is separate from preference; a female player can match a woman', () => {
+test('gender is separate from preference; the park slice falls back to Caio', () => {
   let state = step(initialState(), 'START');
   state = step(state, 'CHOOSE_AVATAR', 'female');
   state = step(state, 'CHOOSE_PREFERENCE', 'women');
   assert.equal(state.phase, PHASES.BROWSE);
-  assert.equal(eligibleProfiles(state.preference).length, 2);
+  // Only the park date is playable; a preference with no playable match keeps
+  // a non-empty deck instead of showing an empty browse card.
+  assert.deepEqual(eligibleProfiles(state.preference).map(person => person.id), ['caio']);
+  assert.equal(eligibleProfiles(state.preference, { playableOnly: false }).length, 2);
   state = step(state, 'LIKE_PROFILE');
-  assert.equal(state.matchId, 'bia');
+  assert.equal(state.matchId, 'caio');
   assert.equal(state.phase, PHASES.MATCH);
 });
 
-test('all preference provides exactly four distinct date archetypes', () => {
-  const values = eligibleProfiles('all');
+test('all preference exposes the authored park date and keeps the full catalog', () => {
+  assert.deepEqual(eligibleProfiles('all').map(person => person.id), ['caio']);
+  const values = eligibleProfiles('all', { playableOnly: false });
   assert.equal(values.length, 4);
   assert.equal(new Set(values.map(p => p.archetype)).size, 4);
 });
 
-test('profile skip wraps in a filtered deck', () => {
+test('profile skip wraps in the full authored deck', () => {
   let s = step(step(step(initialState(), 'START'), 'CHOOSE_AVATAR', 'male'), 'CHOOSE_PREFERENCE', 'men');
-  s = step(s, 'SKIP_PROFILE');
+  s = transition(s, { type: 'SKIP_PROFILE' }, { playableOnly: false });
   assert.equal(s.profileIndex, 1);
-  s = step(s, 'SKIP_PROFILE');
+  s = transition(s, { type: 'SKIP_PROFILE' }, { playableOnly: false });
   assert.equal(s.profileIndex, 0);
 });
 

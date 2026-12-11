@@ -7,9 +7,8 @@ import { createDateDirector } from './director.mjs';
 import { validateSceneHandoff } from './session-core.mjs';
 import { createVenue } from './venue.js';
 import { createDateVoice } from './voice.js';
+import { DATE_DRAFT_KEY, isParkDate, loadDraftCheckpoint, openParkDateTicket } from './park-entry.mjs';
 import { UI_LAYER } from '../ui-layout.mjs';
-
-const draftKey = 'worst-date-ever-first-date-progress-v1';
 
 export function createDateCoordinator(THREE, io) {
   const fade = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({
@@ -29,6 +28,7 @@ export function createDateCoordinator(THREE, io) {
   let attempt;
   let previousCheckpoint;
   let released = false;
+  let park = false;
 
   function handoff(state) {
     const { schemaVersion, phase, avatarGender, preference, matchId, substance, profileIndex } = state;
@@ -51,15 +51,24 @@ export function createDateCoordinator(THREE, io) {
       if (!persona || !venue) throw new Error('Não há personagem ou salão cadastrado para ' + payload.matchId + '.');
       const key = [payload.matchId, payload.avatarGender, payload.preference, payload.substance];
       attempt = (payload.candy ? [...key, payload.candy] : key).join(':');
-      let checkpoint;
-      try {
-        const draft = JSON.parse(localStorage.getItem(draftKey));
-        if (draft?.attempt === attempt && Number.isInteger(draft.snapshot?.session?.eventSeed)) checkpoint = draft.snapshot;
-      } catch { /* Private browsing can disable local storage. */ }
+      park = isParkDate(payload, venue);
+      // A park date is strictly date-scoped: never resume a prior director
+      // checkpoint from localStorage, even if the URL/candy matches.
+      const checkpoint = loadDraftCheckpoint({ park, attempt });
+      let ticket;
+      if (park) {
+        try { ticket = await openParkDateTicket({ avatarGender: payload.avatarGender }); }
+        catch (error) {
+          // Keep the offline/debug venue usable when the voice backend is not
+          // running; a real HTTP error still fails the date loudly.
+          if (error.status) throw error;
+          console.warn('Park entry ticket unavailable; falling back to the lazy voice session.', error.message);
+        }
+      }
       director = createDateDirector(payload, { sessionId: crypto.randomUUID?.() ?? String(Date.now()),
         seed: checkpoint?.session.eventSeed ?? Math.floor(Math.random() * 0x7fffffff),
         catalog: events.events, persona, dialogue, reactions, checkpoint });
-      voice = createDateVoice({ handoff: payload, director, observe: () => stage?.observe() });
+      voice = createDateVoice({ handoff: payload, director, observe: () => stage?.observe(), ticket });
       released = false;
       const ready = await createVenue(THREE, { ...io, venue, persona, voice, candy: payload.candy, restart, recenter, react: (...args) => director.react(...args) });
       if (pending !== operation) { ready.dispose(); return; }
@@ -84,8 +93,8 @@ export function createDateCoordinator(THREE, io) {
 
   function cancelStart() {
     pending = null;
-    if (!stage) {
-      try { localStorage.removeItem(draftKey); } catch { /* The offer still works without storage. */ }
+    if (!stage && !park) {
+      try { localStorage.removeItem(DATE_DRAFT_KEY); } catch { /* The offer still works without storage. */ }
     }
     if (!stage && cut?.preview) {
       cut.preview.dispose();
@@ -102,7 +111,9 @@ export function createDateCoordinator(THREE, io) {
     if (!stage || cut) return;
     if (!released) voice.release();
     released = true;
-    try { localStorage.removeItem(draftKey); } catch { /* Storage is optional. */ }
+    if (!park) {
+      try { localStorage.removeItem(DATE_DRAFT_KEY); } catch { /* Storage is optional. */ }
+    }
     cut = { time: 0, swap: () => {
       stage.dispose();
       stage = null;
@@ -147,8 +158,10 @@ export function createDateCoordinator(THREE, io) {
         updated.session.activeEventId, updated.session.completedEventIds.length, updated.revision].join(':');
       if (key !== previousCheckpoint) {
         previousCheckpoint = key;
-        try { localStorage.setItem(draftKey, JSON.stringify({ attempt, snapshot: director.snapshot() })); }
-        catch { /* Play continues if local storage is unavailable. */ }
+        if (!park) {
+          try { localStorage.setItem(DATE_DRAFT_KEY, JSON.stringify({ attempt, snapshot: director.snapshot() })); }
+          catch { /* Play continues if local storage is unavailable. */ }
+        }
       }
       if (view.session.phase === 'completed' && !saved) {
         saved = true;

@@ -14,7 +14,8 @@ import { resolveEvent } from '../../src/date/event-core.mjs';
 import { applyApprovedDelta, authoredConversationDelta, createDateSession, normalizePlayerSpeech, repeatsPlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
 import { profiles } from '../../src/profiles.mjs';
 import { actionById, amplifyPhysicalDelta, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
-import { objectiveBriefs, verifyObjectiveEvidence } from '../../src/date/objectives.mjs';
+import { DATE_DURATION_SECONDS, objectiveBriefs, verifyObjectiveEvidence } from '../../src/date/objectives.mjs';
+import { createDateMemoryStore } from './date-memory.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
 const { personas } = read('personas');
@@ -65,12 +66,102 @@ async function replyWithRetry(providers, input, signal) {
 export function createFirstDateServer({ providers = createGeminiProviders() ?? createDeepSeekProviders() ?? createGemmaProviders() ?? createOpenAIProviders(), allowedOrigins = [], speech = createDateSpeech({ base: process.env.DATE_TTS_URL, personas, dialogue, reactions: physicalActions }) } = {}) {
   const sessions = new Map();
   const rate = new Map();
+  const memories = createDateMemoryStore();
   const ws = new WebSocketServer({ noServer: true, maxPayload: 16_384 });
   const validOrigin = origin => !origin || allowedOrigins.includes(origin);
   function respond(res, code, value) {
     res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(value));
   }
+
+  function sweep(now) {
+    for (const [key, entry] of rate) if (now >= entry.until) rate.delete(key);
+    for (const [key, session] of sessions) {
+      if (!session.socket && now >= session.until) {
+        sessions.delete(key);
+        memories.release(key);
+      }
+    }
+    memories.sweep();
+  }
+
+  function admit(req, res, now) {
+    sweep(now);
+    // Behind ngrok + the Vite proxy every player shares one socket address,
+    // so the per-address budget must use the forwarded client address.
+    const address = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? 'anon').split(',')[0].trim();
+    const attempt = rate.get(address) ?? { count: 0, until: now + 60000 };
+    rate.set(address, attempt);
+    if (++attempt.count > 30 || sessions.size >= maxConnections) { respond(res, 429, { error: 'limit' }); return false; }
+    return true;
+  }
+
+  async function readJson(req, res) {
+    let body = '';
+    try {
+      for await (const chunk of req) {
+        body += chunk;
+        if (body.length > 2048) { respond(res, 413, { error: 'limit' }); return { ok: false }; }
+      }
+    } catch {
+      respond(res, 400, { error: 'bad_request' });
+      return { ok: false };
+    }
+    if (!body) return { ok: true, value: undefined };
+    try { return { ok: true, value: JSON.parse(body) }; }
+    catch { respond(res, 400, { error: 'bad_request' }); return { ok: false }; }
+  }
+
+  // Shared by the normal bedroom handoff and the fixed park entry point. It is
+  // deliberately the only place that creates a session and registers it in the
+  // in-memory map, so both routes have identical auth and expiry behavior.
+  function openDateSession(handoff, now = Date.now()) {
+    if (!contract('scene-handoff')(handoff)) return null;
+    const id = randomUUID();
+    const token = randomBytes(24).toString('base64url');
+    const session = createDateSession(handoff, id);
+    const openingLine = personas.find(person => person.id === session.matchId)?.openingLine;
+    const memory = memories.open(id, { openingLine });
+    const owner = { token, session: { ...session, phase: 'dialogue', arrivalState: 'seated' }, actions: [],
+      spokenLines: new Set(), memory, eventDecisions: [], until: now + idle, next: 1 };
+    sessions.set(id, owner);
+    return { sessionId: id, token, socketPath: '/v1/voice/session/' + id, session: owner.session };
+  }
+
+  async function startBedroomDate(req, res) {
+    if (!providers) { respond(res, 503, { error: 'voice_disabled' }); return; }
+    const now = Date.now();
+    if (!admit(req, res, now)) return;
+    const parsed = await readJson(req, res);
+    if (!parsed.ok) return;
+    let opened;
+    try { opened = openDateSession(parsed.value, now); }
+    catch { respond(res, 400, { error: 'bad_request' }); return; }
+    if (!opened) { respond(res, 400, { error: 'handoff' }); return; }
+    respond(res, 201, { sessionId: opened.sessionId, token: opened.token, socketPath: opened.socketPath });
+  }
+
+  async function startParkDate(req, res) {
+    if (!providers) { respond(res, 503, { error: 'voice_disabled' }); return; }
+    const now = Date.now();
+    if (!admit(req, res, now)) return;
+    const parsed = await readJson(req, res);
+    if (!parsed.ok) return;
+    const avatarGender = parsed.value?.avatarGender ?? 'female';
+    if (!['male', 'female'].includes(avatarGender)) { respond(res, 400, { error: 'avatarGender' }); return; }
+    // Fixed park slice handoff. The full schema still validates it through the
+    // shared scene-handoff contract in openDateSession.
+    const handoff = { schemaVersion: 1, phase: 'exit', avatarGender, preference: 'all',
+      matchId: 'caio', substance: 'none' };
+    let opened;
+    try { opened = openDateSession(handoff, now); }
+    catch { respond(res, 400, { error: 'bad_request' }); return; }
+    if (!opened) { respond(res, 400, { error: 'handoff' }); return; }
+    respond(res, 201, { sessionId: opened.sessionId, token: opened.token, socketPath: opened.socketPath,
+      venueId: 'cafe', sceneVariant: 'picnic', personaId: 'caio',
+      objectives: opened.session.objectives, durationSeconds: DATE_DURATION_SECONDS });
+  }
+
   const server = createServer({ requestTimeout: 10000 }, async (req, res) => {
     const origin = req.headers.origin;
     if (!validOrigin(origin)) { respond(res, 403, { error: 'origin' }); return; }
@@ -96,34 +187,9 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
       res.writeHead(204, { 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' }).end();
       return;
     }
-    if (req.method !== 'POST' || req.url !== '/v1/date/session') { respond(res, 404, { error: 'route' }); return; }
-    if (!providers) { respond(res, 503, { error: 'voice_disabled' }); return; }
-    const now = Date.now();
-    for (const [key, entry] of rate) if (now >= entry.until) rate.delete(key);
-    for (const [key, session] of sessions) if (!session.socket && now >= session.until) sessions.delete(key);
-    // Behind ngrok + the Vite proxy every player shares one socket address,
-    // so the per-address budget must use the forwarded client address.
-    const address = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? 'anon').split(',')[0].trim();
-    const attempt = rate.get(address) ?? { count: 0, until: now + 60000 };
-    rate.set(address, attempt);
-    if (++attempt.count > 30 || sessions.size >= maxConnections) { respond(res, 429, { error: 'limit' }); return; }
-    let body = '';
-    try {
-      for await (const chunk of req) {
-        body += chunk;
-        if (body.length > 2048) { respond(res, 413, { error: 'limit' }); return; }
-      }
-      const handoff = JSON.parse(body);
-      if (!contract('scene-handoff')(handoff)) { respond(res, 400, { error: 'handoff' }); return; }
-      const id = randomUUID();
-      const token = randomBytes(24).toString('base64url');
-      const session = createDateSession(handoff, id);
-      const openingLine = personas.find(person => person.id === session.matchId)?.openingLine;
-      sessions.set(id, { token, session: { ...session, phase: 'dialogue', arrivalState: 'seated' }, actions: [],
-        spokenLines: new Set(), history: openingLine ? [{ player: '', npc: openingLine }] : [], eventDecisions: [],
-        memory: { facts: [], contradictions: [], topics: [] }, until: now + idle, next: 1 });
-      respond(res, 201, { sessionId: id, token, socketPath: '/v1/voice/session/' + id });
-    } catch { respond(res, 400, { error: 'bad_request' }); }
+    if (req.method === 'POST' && req.url === '/v1/date/session') { await startBedroomDate(req, res); return; }
+    if (req.method === 'POST' && req.url === '/api/dates/park/start') { await startParkDate(req, res); return; }
+    respond(res, 404, { error: 'route' });
   });
 
   server.on('upgrade', (req, socket, head) => {
@@ -144,58 +210,74 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
       bindTurn(client, owner, providers, speech);
     });
   });
-  server.on('close', () => { for (const client of ws.clients) client.terminate(); });
+  server.on('close', () => {
+    for (const client of ws.clients) client.terminate();
+    memories.close();
+  });
   return server;
 }
 
 
 function syncContext(owner, actions) {
   if (!Array.isArray(actions) || actions.length > 64 || owner.actions.length > actions.length) return false;
+  const memory = owner.memory;
+  const checkpoint = memory.snapshot();
+  const fail = () => { memory.restore(checkpoint); return false; };
   let snapshot = owner.session;
-  let summary = owner.summary;
-  let memorable = owner.memorable;
+  let summary = memory.summary;
+  let memorable = memory.remembered;
   let decisions = owner.eventDecisions ?? [];
-  let facts = owner.memory.facts;
+  let facts = memory.facts;
   for (let i = 0; i < actions.length; i++) {
     const entry = actions[i];
-    if (typeof entry?.choiceId !== 'string' || typeof entry.eventId !== 'string') return false;
+    if (typeof entry?.choiceId !== 'string' || typeof entry.eventId !== 'string') return fail();
     if (i < owner.actions.length) {
-      if (entry.choiceId !== owner.actions[i].choiceId || entry.eventId !== owner.actions[i].eventId) return false;
+      if (entry.choiceId !== owner.actions[i].choiceId || entry.eventId !== owner.actions[i].eventId) return fail();
       continue;
     }
     try {
       if (entry.eventId === 'physical') {
         const [actionId, mechanical, response, extra] = entry.choiceId.split(':');
         if (extra || !actionById(actionId) || !['enthusiastic', 'accept', 'awkward', 'refuse'].includes(response))
-          return false;
+          return fail();
         const repeats = actions.slice(0, i).filter(item => item.eventId === 'physical' &&
           item.choiceId.startsWith(actionId + ':')).length;
         const social = physicalSocialResult(owner.session.matchId, actionId, mechanical, snapshot.relationship, repeats);
         // When the browser reconnects, the new voice session has no earlier
         // dialogue deltas. Historical reactions may differ from a fresh replay.
-        if (owner.next !== 1 && response !== social.response) return false;
+        if (owner.next !== 1 && response !== social.response) return fail();
         snapshot = applyApprovedDelta(snapshot, amplifyPhysicalDelta(social));
         summary = physicalSummary(actionId, mechanical, response, repeats, owner.session.matchId);
         decisions = [...decisions, { event: summary, playerChoice: actionById(actionId).label }].slice(-8);
         facts = [...new Set([...facts, summary])].slice(-10);
+        memory.recordEvent({ key: 'physical:' + actionId, label: actionById(actionId).label,
+          source: 'player', detail: summary });
+        if (response === 'awkward' || response === 'refuse')
+          memory.recordMoment({ type: 'uncomfortable', text: summary });
       } else if (entry.eventId) {
         const event = events.find(item => item.id === entry.eventId);
-        if (!event) return false;
+        if (!event) return fail();
         const resolved = resolveEvent(snapshot, event, entry.choiceId);
         snapshot = resolved.session;
         summary = resolved.contextSummary;
         const selected = event.choices.find(choice => choice.id === entry.choiceId);
         decisions = [...decisions, { event: resolved.contextSummary, playerChoice: selected.label }].slice(-8);
+        memory.recordEvent({ key: 'event:' + event.id, label: 'Evento ' + event.id, source: 'environment',
+          detail: resolved.contextSummary });
+        if (/\b(?:vergonha|constrang|desconfort|interromp)/i.test(resolved.contextSummary))
+          memory.recordMoment({ type: 'embarrassing', text: resolved.contextSummary });
       } else if (entry.choiceId === candyChoiceId) {
         const candy = candyById(snapshot.candy);
-        if (!candy || actions.slice(0, i).some(action => action.choiceId === candyChoiceId)) return false;
+        if (!candy || actions.slice(0, i).some(action => action.choiceId === candyChoiceId)) return fail();
         const reaction = candyReply(snapshot.candy, snapshot.matchId, snapshot.relationship);
         snapshot = applyApprovedDelta(snapshot, reaction.delta);
         summary = 'O jogador disse: ' + candy.choice + ' Resposta: ' + reaction.line;
         memorable = candyMoment(snapshot.candy, candy.choice, reaction.line) ?? memorable;
+        memory.recordEvent({ key: 'candy:' + snapshot.candy, label: 'Lembrete: ' + candy.name,
+          source: 'player', detail: summary });
       } else {
         const choice = [...choices, ...physicalActions].find(item => item.id === entry.choiceId);
-        if (!choice) return false;
+        if (!choice) return fail();
         const conversation = dialogue.conversations.find(item => item.id === snapshot.matchId);
         const delta = choices.includes(choice) ?
           authoredConversationDelta(choices, choice, actions.slice(0, i), conversation.turns.length) :
@@ -203,14 +285,14 @@ function syncContext(owner, actions) {
         snapshot = applyApprovedDelta(snapshot, delta);
         if (choice.context) summary = choice.context;
       }
-    } catch { return false; }
+    } catch { return fail(); }
   }
   owner.actions = actions.map(({ eventId, choiceId }) => ({ eventId, choiceId }));
   owner.session = snapshot;
-  owner.summary = summary;
-  owner.memorable = memorable;
   owner.eventDecisions = decisions;
-  owner.memory.facts = facts;
+  memory.setSummary(summary);
+  memory.setFacts(facts);
+  memory.remember(memorable);
   return true;
 }
 
@@ -239,7 +321,7 @@ function bindTurn(client, owner, providers, speech) {
       (!item.personaIds?.length || item.personaIds.includes(persona.id))).map(item => item.id);
     const profile = profiles.find(item => item.id === persona.id);
     const candy = candyById(owner.session.candy);
-    const candyContext = candy ? { name: candy.name, direction: candy.direction, rememberedMoment: owner.memorable ?? null } : null;
+    const candyContext = candy ? { name: candy.name, direction: candy.direction, rememberedMoment: owner.memory.remembered } : null;
     const menu = owner.world?.menu;
     const spread = menus.spreads[menu?.page];
     const heldMenu = spread && menu.held && owner.world.held.includes('menu');
@@ -264,13 +346,14 @@ function bindTurn(client, owner, providers, speech) {
       confirmedOrder: ordered?.name ?? null } };
     const objectives = initiative ? [] : objectiveBriefs(owner.world?.objectives);
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
+    const promptMemory = owner.memory.render({ turns: 8, events: 5 });
     let fields;
     let recovered = false;
     const dialogueStarted = performance.now();
     try {
-      fields = await replyWithRetry(providers, { persona: { ...persona, profileBio: profile?.bio }, venue, text, initiative, candyContext, history: owner.history,
-        eventDecisions: owner.eventDecisions ?? [],
-        memory: owner.memory, relationship: owner.session.relationship, eventSummary: owner.summary ?? '',
+      fields = await replyWithRetry(providers, { persona: { ...persona, profileBio: profile?.bio }, venue, text, initiative, candyContext,
+        history: promptMemory.history, eventDecisions: owner.eventDecisions ?? [],
+        memory: promptMemory.memory, relationship: owner.session.relationship, eventSummary: promptMemory.eventSummary,
         event: activeEvent ? { id: activeEvent.id, choices: activeEvent.choices.map(({ id, label }) => ({ id, label })) } : null,
         validEventSuggestions, world: { ...world, objectives }, signal: providerSignal }, providerSignal);
     } catch (error) {
@@ -333,18 +416,18 @@ function bindTurn(client, owner, providers, speech) {
     if (normalizedLine && !initiative && !recovered) owner.spokenLines.add(normalizedLine);
     if (resolvedEvent) {
       owner.actions.push({ eventId: activeEvent.id, choiceId: eventActionId });
-      owner.summary = resolvedEvent.contextSummary;
-      owner.eventDecisions = [...owner.eventDecisions, { event: owner.summary,
+      owner.memory.setSummary(resolvedEvent.contextSummary);
+      owner.memory.recordEvent({ key: 'event:' + activeEvent.id, label: 'Evento ' + activeEvent.id,
+        source: 'environment', detail: resolvedEvent.contextSummary });
+      if (/\b(?:vergonha|constrang|desconfort|interromp)/i.test(resolvedEvent.contextSummary))
+        owner.memory.recordMoment({ type: 'embarrassing', text: resolvedEvent.contextSummary });
+      owner.eventDecisions = [...owner.eventDecisions, { event: resolvedEvent.contextSummary,
         playerChoice: activeEvent.choices.find(choice => choice.id === eventActionId).label }].slice(-8);
     }
-    const memory = fields.memory ?? {};
-    const merge = (current, incoming, max) => [...new Set([...current, ...(Array.isArray(incoming) ? incoming : [])]
-      .map(value => String(value).trim().slice(0, 160)).filter(Boolean))].slice(-max);
-    owner.memory = { facts: merge(owner.memory.facts, memory.facts, 10),
-      contradictions: merge(owner.memory.contradictions, memory.contradictions, 6),
-      topics: merge(owner.memory.topics, memory.topics, 8) };
-    if (!initiative) owner.memorable = candyMoment(owner.session.candy, text, reply.text) ?? owner.memorable;
-    owner.history = [...owner.history, { player: initiative ? '' : text, npc: reply.text }].slice(-8);
+    const incoming = fields.memory ?? {};
+    owner.memory.merge({ facts: incoming.facts, contradictions: incoming.contradictions, topics: incoming.topics });
+    if (!initiative) owner.memory.remember(candyMoment(owner.session.candy, text, reply.text));
+    owner.memory.addTurn({ player: initiative ? '' : text, npc: reply.text });
     if (speech) {
       try { reply.ttsRef = speech.register(persona.id, reply.text, reply.emotion); }
       catch { /* The browser can still read the validated caption. */ }
@@ -406,7 +489,13 @@ function bindTurn(client, owner, providers, speech) {
       return;
     }
     if (!turn) { fail('sequence'); return; }
-    if (packet.type === 'audio.cancel') { rejected = true; turn.abort.abort(); client.close(1000, 'cancelled'); return; }
+    if (packet.type === 'audio.cancel') {
+      owner.memory.recordMoment({ type: 'interruption', text: 'O jogador interrompeu a fala.' });
+      rejected = true;
+      turn.abort.abort();
+      client.close(1000, 'cancelled');
+      return;
+    }
     if (packet.type !== 'audio.end' || turn.ended) { fail('sequence'); return; }
     turn.ended = true;
     owner.next++;
