@@ -336,6 +336,7 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
   let eyes = vertices(material => /_escuro$/i.test(material));
   let mouth = vertices(material => /_(boca|lingua)$/i.test(material));
   const y = index => position.getY(index);
+  const x = index => position.getX(index);
   if (position && !mouth.length && eyes.length > 1) {
     // Split the dark region at its widest vertical gap: eyes above, mouth below.
     const sorted = [...eyes].sort((a, b) => y(a) - y(b));
@@ -345,35 +346,96 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
     if (gap > .02) { mouth = sorted.slice(0, cut); eyes = sorted.slice(cut); }
   }
   const rest = position ? Float32Array.from(position.array) : new Float32Array();
-  const centreX = eyes.length ? eyes.reduce((sum, i) => sum + position.getX(i), 0) / eyes.length : 0;
-  const sides = [eyes.filter(i => position.getX(i) >= centreX), eyes.filter(i => position.getX(i) < centreX)]
+  const centreX = eyes.length ? eyes.reduce((sum, i) => sum + x(i), 0) / eyes.length : 0;
+  const sides = [eyes.filter(i => x(i) >= centreX), eyes.filter(i => x(i) < centreX)]
     .map(list => ({ list, y: list.reduce((sum, i) => sum + rest[i * 3 + 1], 0) / Math.max(1, list.length) }));
+
+  // Brow band: the top of the dark (brow/eye) region. Roxo sculpts a distinct
+  // brow above the eyes — separated by a vertical gap and clearly wider — while
+  // the other sculpts fuse brow and eye, so those fall back to the top ~1/5.
+  let brows = [];
+  if (position && eyes.length > 1) {
+    const sorted = [...eyes].sort((a, b) => y(a) - y(b));
+    const yMin = y(sorted[0]);
+    const height = y(sorted[sorted.length - 1]) - yMin;
+    const widthOf = list => list.reduce((w, i) => Math.max(w, Math.abs(x(i) - centreX)), 0);
+    let cut = -1, gap = 0;
+    for (let i = 1; i < sorted.length; i++) {
+      const g = y(sorted[i]) - y(sorted[i - 1]);
+      const at = (y(sorted[i]) + y(sorted[i - 1])) / 2;
+      if (at < yMin + 0.4 * height) continue;
+      if (g > gap) { gap = g; cut = i; }
+    }
+    const above = cut > 0 ? sorted.slice(cut) : [];
+    const below = cut > 0 ? sorted.slice(0, cut) : sorted;
+    if (gap > 0.008 && above.length > 4 && below.length > 4 &&
+        widthOf(above) > widthOf(below) * 1.10) {
+      brows = above;
+    } else if (height > 0) {
+      const top = y(sorted[sorted.length - 1]);
+      brows = sorted.filter(i => y(i) > top - height * 0.20);
+    }
+  }
+  // Brow vertex weights: inner (1 at the nose bridge, 0 at the outer tip) and
+  // side (-1 left, +1 right), so pain can drop the inner ends together and
+  // worry can lift them.
+  const browMaxX = brows.reduce((w, i) => Math.max(w, Math.abs(x(i) - centreX)), 0) || 1;
+  const browInner = brows.map(i => Math.max(0, Math.min(1, 1 - Math.abs(x(i) - centreX) / browMaxX)));
+  const browSide = brows.map(i => (x(i) >= centreX ? 1 : -1));
+
   const mouthTop = mouth.reduce((top, i) => Math.max(top, rest[i * 3 + 1]), -Infinity);
+  const mouthBottom = mouth.reduce((bottom, i) => Math.min(bottom, rest[i * 3 + 1]), Infinity);
+  const mouthCentreY = (mouthTop + mouthBottom) / 2;
   const mouthCentreX = mouth.length ? mouth.reduce((sum, i) => sum + rest[i * 3], 0) / mouth.length : 0;
+  const mouthHalfX = mouth.reduce((w, i) => Math.max(w, Math.abs(rest[i * 3] - mouthCentreX)), 0) || 1;
+  const mouthSx = mouth.map(i => (rest[i * 3] - mouthCentreX) / mouthHalfX); // -1..1 across the mouth
+  const mouthCorner = mouthSx.map(s => Math.abs(s)); // 0 centre, 1 corners
+  const mouthUpper = mouth.map(i => {
+    const span = mouthTop - mouthCentreY;
+    return span > 1e-6 ? Math.max(0, Math.min(1, (rest[i * 3 + 1] - mouthCentreY) / span)) : 0;
+  });
+
   let params = neutralFace();
   let visible = true;
   let idleBlink = options.idleBlink !== false;
   let clock = 0;
-  const shown = { blinkL: 0, blinkR: 0, open: 0, width: 1 };
+  const shown = { blinkL: 0, blinkR: 0, open: 0, width: 1, browRaise: 0, browFurrow: 0,
+    browSad: 0, smile: 0, frown: 0, sneer: 0 };
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
   function write(next) {
     if (!position) return;
+    // Blink squashes the whole dark region (eyes + brow) toward its centre,
+    // exactly as before; the brow band then adds its own offset on top.
     sides.forEach(({ list, y: centre }, index) => {
       const squash = 1 - .93 * (index === 0 ? next.blinkL : next.blinkR);
       for (const i of list) position.array[i * 3 + 1] = centre + (rest[i * 3 + 1] - centre) * squash;
     });
+    // Mouth open/width, as before, plus the new corner/sneer offsets.
     const drop = 1 + 1.1 * next.open;
-    for (const i of mouth) {
-      position.array[i * 3 + 1] = mouthTop - (mouthTop - rest[i * 3 + 1]) * drop;
+    for (let k = 0; k < mouth.length; k++) {
+      const i = mouth[k];
+      position.array[i * 3 + 1] = mouthTop - (mouthTop - rest[i * 3 + 1]) * drop +
+        mouthCorner[k] * (next.smile * 0.009 - next.frown * 0.009) +
+        next.sneer * 0.010 * mouthUpper[k] * (mouthSx[k] < 0 ? 1 : -0.3);
       position.array[i * 3] = mouthCentreX + (rest[i * 3] - mouthCentreX) * next.width;
+    }
+    // Brows: raise/lower, inner-down-together (pain) and inner-up (worry).
+    for (let k = 0; k < brows.length; k++) {
+      const i = brows[k];
+      const inner = browInner[k], outer = 1 - inner, side = browSide[k];
+      const lift = next.browRaise * 0.010;
+      const furrow = next.browFurrow * (-0.009 * inner + 0.002 * outer);
+      const sad = next.browSad * (0.010 * inner - 0.007 * outer);
+      position.array[i * 3 + 1] += lift + furrow + sad;
+      position.array[i * 3] += -side * next.browFurrow * 0.006 * inner;
     }
     position.needsUpdate = true;
     Object.assign(shown, next);
   }
 
   const rig = {
-    kind: 'modelled', group: null, mesh: null, parts: { eyes, mouth }, anchors: {}, head: null,
+    kind: 'modelled', group: null, mesh: null, parts: { eyes, mouth, brows }, anchors: {}, head: null,
     get visible() { return visible; },
     get params() { return params; },
     set(values) { Object.assign(params, values); return rig; },
@@ -387,15 +449,25 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
       const next = {
         blinkL: clamp(Math.max(blink, params.blinkL ?? 0), 0, 1),
         blinkR: clamp(Math.max(blink, params.blinkR ?? 0), 0, 1),
-        ...mouthShape(params)
+        ...mouthShape(params),
+        browRaise: clamp(params.browRaise ?? 0, 0, 1),
+        browFurrow: clamp(params.browFurrow ?? 0, 0, 1),
+        browSad: clamp(params.browSad ?? 0, 0, 1),
+        smile: clamp(params.smile ?? 0, 0, 1),
+        frown: clamp(params.frown ?? 0, 0, 1),
+        sneer: clamp(params.sneer ?? 0, 0, 1)
       };
       // Re-upload only when the face actually changes (most frames it rests).
-      if (Math.abs(next.blinkL - shown.blinkL) + Math.abs(next.blinkR - shown.blinkR) +
-        Math.abs(next.open - shown.open) + Math.abs(next.width - shown.width) > .002) write(next);
+      const keys = ['blinkL', 'blinkR', 'open', 'width', 'browRaise', 'browFurrow',
+        'browSad', 'smile', 'frown', 'sneer'];
+      let total = 0;
+      for (const key of keys) total += Math.abs(next[key] - shown[key]);
+      if (total > .002) write(next);
       return rig;
     },
     metrics: () => ({ triangles: 0, vertices: eyes.length + mouth.length, drawCalls: 0, headBone: null,
-      lidCoverageL: shown.blinkL, lidCoverageR: shown.blinkR, open: shown.open }),
+      lidCoverageL: shown.blinkL, lidCoverageR: shown.blinkR, open: shown.open,
+      browY: shown.browRaise, frown: shown.frown, sneer: shown.sneer }),
     dispose() {
       if (!position) return;
       position.array.set(rest);
