@@ -35,8 +35,11 @@ export const SOURCE_PRIORITY = Object.freeze({
   spontaneous: 1, llm: 2, director: 3, event: 3, reaction: 4, scripted: 5, qte: 5
 });
 export const RAGDOLL_YIELD_STATES = Object.freeze(['partial', 'staggering', 'ragdoll', 'downed', 'recovery']);
-export const CONVERSATION_STATES = Object.freeze(['idle', 'playerSpeaking', 'npcThinking', 'npcSpeaking', 'reflecting']);
+export const CONVERSATION_STATES = Object.freeze(['idle', 'playerSpeaking', 'npcThinking', 'npcSpeaking', 'reflecting', 'spontaneous']);
 const LOOK_STATES = new Set(['playerSpeaking', 'npcThinking', 'npcSpeaking', 'reflecting']);
+// A spontaneous idle action is allowed to survive in these states; any other
+// (speaking / thinking / reflecting) cancels it on the next update.
+const IDLE_LIKE = new Set(['idle', 'spontaneous']);
 const FADE_SECONDS = .25;
 const TALK_SHARE = .4;
 const MAX_SHARE = .95;
@@ -166,7 +169,7 @@ export function createActionController({
     const entry = byId(id);
     if (!entry) return { accepted: false, reason: 'unknown' };
     if (yielded && sourceLevel(source) < SOURCE_PRIORITY.reaction) return { accepted: false, reason: 'ragdoll' };
-    if (source === 'spontaneous' && conversation() !== 'idle') return { accepted: false, reason: 'conversation' };
+    if (source === 'spontaneous' && !IDLE_LIKE.has(conversation())) return { accepted: false, reason: 'conversation' };
     const next = { entry, source };
     const current = running(active, at) ? active : null;
     if (current && !canInterrupt(current, next)) return { accepted: false, reason: 'busy' };
@@ -272,7 +275,7 @@ export function createActionController({
       look = 0;
       return snapshot(state, ragdoll);
     }
-    if (active?.source === 'spontaneous' && state !== 'idle') active = null;
+    if (active?.source === 'spontaneous' && !IDLE_LIKE.has(state)) active = null;
     if (active && !running(active, t)) active = null;
     const best = pick(t);
     holds = [];
@@ -335,7 +338,7 @@ export function createActionController({
    * over another action, never while the ragdoll owns the body.
    */
   function requestSpontaneous(t = now, { emotion = 'neutral' } = {}) {
-    if (yielded || conversation() !== 'idle' || running(active, t) || winner) return null;
+    if (yielded || !IDLE_LIKE.has(conversation()) || running(active, t) || winner) return null;
     const pose = posture();
     const options = catalog.filter(entry => entry.contexts.includes('spontaneous_idle') && entry.weight > 0 &&
       !inCooldown(entry, 'spontaneous', t) &&

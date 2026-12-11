@@ -12,7 +12,7 @@ import {
   parkDogWalkStart, parkJoggerLanes, parkVendor, routeLength, routePointAt, venueNpcRoutes
 } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
-import { conversationState, createActionController } from './action-controller.mjs';
+import { createActionController } from './action-controller.mjs';
 import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
 import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
 import { neutralFace } from '../face/face-params.mjs';
@@ -98,7 +98,7 @@ const themes = {
   bar: { wall: 0x3a281e, seat: 0x64557c, sky: 0x3d4270, ceiling: 0x3a263d }
 };
 
-export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, audioContext = null, duckAudio = () => {}, recenter, restart, voice, react, onGesture, getViewer = () => camera, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
+export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, audioContext = null, duckAudio = () => {}, recenter, restart, voice, conversation = null, react, onGesture, getViewer = () => camera, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
   // The venue is built while the bedroom (or headset) keeps rendering. Yield
   // to the event loop between the heavy phases so no single task holds the
   // main thread for more than a few frames (a Quest 2 drops frames past
@@ -1165,7 +1165,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // gestures the old if/else chain did.
   const dateActionsEnhanced = picnic;
   let dateConversation = 'idle';
-  let dateSpontaneousAt = 0;
+  let prevNpcSpeaking = false;
   const dateActions = createActionController({
     THREE, animation: date.animation, bones: date.bones, actor: date.actor, mixer: date.mixer,
     animations: loaded[0].animations, clips: dateActionsEnhanced, headLook: dateActionsEnhanced,
@@ -1954,11 +1954,24 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       dateActions.hold(eventState.gesture, { source: 'event', age: (t - beat.at - 1.1) % 1.7 });
     if (physicalScene.diningState().eating)
       dateActions.hold('eat', { source: 'director', age: physicalScene.diningState().elapsed % 1.5 });
-    const dateVoice = voice.state();
-    dateConversation = conversationState({ voice: dateVoice, npcSpeaking: speech.playing(), view });
-    if (dateActionsEnhanced && seated && leave < 0 && view.session.phase === 'dialogue' && t >= dateSpontaneousAt) {
-      dateSpontaneousAt = t + 7 + Math.random() * 9;
+    // Feed the conversation machine its per-frame guards and the speech edges,
+    // then read its state. The discrete events (VAD start, turn submit, reply,
+    // turn end) arrive from voice.js asynchronously between frames.
+    conversation.dialogue(seated && leave < 0 && view.session.phase === 'dialogue');
+    conversation.block(qteActive || menuState.held || Boolean(physicalScene.state()) ||
+      Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase)));
+    conversation.reflect(view.reflecting);
+    const npcSpeakingNow = speech.playing();
+    if (npcSpeakingNow !== prevNpcSpeaking) {
+      prevNpcSpeaking = npcSpeakingNow;
+      if (npcSpeakingNow) conversation.speechStart();
+      else conversation.speechEnd();
+    }
+    conversation.tick();
+    dateConversation = conversation.state;
+    if (dateActionsEnhanced && conversation.requestSpontaneous()) {
       dateActions.requestSpontaneous(t, { emotion: view.emotion });
+      dateConversation = conversation.state;
     }
     dateActions.update(t, worldDt, { lookTarget: playerPosition });
     if (seated && leave < 0) date.animation.mood(view.session.relationship, view.intent, view.emotion);

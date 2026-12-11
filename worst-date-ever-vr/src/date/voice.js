@@ -31,7 +31,7 @@ const messages = {
  * QTE/minigame states. The same stream feeds menu ordering when the menu is
  * held, and is released when the date ends or VR exits.
  */
-export function createDateVoice({ handoff, director, observe, ticket: issuedTicket }) {
+export function createDateVoice({ handoff, director, observe, conversation = null, ticket: issuedTicket }) {
   // The park entry point issues its ticket with the start request. Reuse it so
   // opening the date never creates a second server session; other dates keep
   // the lazy /v1/date/session path below.
@@ -70,6 +70,9 @@ export function createDateVoice({ handoff, director, observe, ticket: issuedTick
     active = null;
     recording = false;
     if (turn) {
+      // A turn ended without a date reply (order, error, cancel, silence,
+      // timeout). The conversation machine leaves npcThinking/playerSpeaking.
+      conversation?.turnEnd();
       if (!keepTicket) ticket = null;
       clearTimeout(turn.timeout);
       clearTimeout(turn.replyTimer);
@@ -121,6 +124,7 @@ export function createDateVoice({ handoff, director, observe, ticket: issuedTick
       return;
     }
     message = turn.menu ? 'Anotando o pedido…' : 'Transcrevendo…';
+    conversation?.turnSubmit();
     if (turn.started) flush(turn);
     else {
       void connect(turn).catch(error => { if (active === turn) endTurn(error.message || messages.network); });
@@ -202,10 +206,13 @@ export function createDateVoice({ handoff, director, observe, ticket: issuedTick
           }
           const acceptsReply = view.canSpeak || view.timeRemaining === 0 && turn.mode === 'audio' && turn.ended;
           if (reply.type === 'npc.reply' && reply.reply?.sessionId === turn.sessionId &&
-            reply.reply?.personaId === handoff.matchId && reply.reply.turnId === turn.wire &&
-            (!acceptsReply || director.remote(turn.sequence, reply.reply, turn.transcript))) {
-            ticket.next++;
-            endTurn(message, true, false);
+            reply.reply?.personaId === handoff.matchId && reply.reply.turnId === turn.wire) {
+            const accepted = acceptsReply && director.remote(turn.sequence, reply.reply, turn.transcript);
+            if (accepted) conversation?.reply();
+            if (accepted || !acceptsReply) {
+              ticket.next++;
+              endTurn(message, true, false);
+            } else endTurn(messages.reply);
           } else endTurn(messages.reply);
         } catch { endTurn(messages.reply); }
       };
@@ -263,6 +270,7 @@ export function createDateVoice({ handoff, director, observe, ticket: issuedTick
     active = turn;
     recording = !turn.ended;
     message = turn.menu ? 'Ouvindo o pedido…' : 'Ouvindo você…';
+    conversation?.vadStart();
     turn.timeout = setTimeout(() => {
       if (active === turn && !turn.started) endTurn(messages.network);
     }, 20000);
@@ -442,6 +450,7 @@ export function createDateVoice({ handoff, director, observe, ticket: issuedTick
         menu: menuHeld || world?.menu?.waiterNearby, sequence: view.session.turnSequence,
         actions: view.actions, reaction: view.reaction };
       active = turn;
+      conversation?.turnSubmit();
       turn.timeout = setTimeout(() => { if (active === turn) endTurn(messages.timeout); }, 16000);
       recognition.onresult = event => {
         if (active !== turn) return;
@@ -458,7 +467,10 @@ export function createDateVoice({ handoff, director, observe, ticket: issuedTick
         if (!turnIsCurrent(turn, latest)) { endTurn(); return; }
         const reply = latest.canSpeak && localSpokenReply(
           handoff.candy, handoff.matchId, latest.session.relationship, said, latest.memorable);
-        if (reply) director.remote(turn.sequence, reply, said);
+        if (reply) {
+          director.remote(turn.sequence, reply, said);
+          conversation?.reply();
+        }
         endTurn('', true);
       };
       recognition.onerror = event => {
@@ -500,6 +512,7 @@ export function createDateVoice({ handoff, director, observe, ticket: issuedTick
       connecting: false, started: false, ended: false, sentEnd: false };
     active = turn;
     message = '';
+    conversation?.turnSubmit();
     turn.timeout = setTimeout(() => { if (active === turn) endTurn(messages.network); }, 20000);
     void connect(turn).catch(() => { if (active === turn) endTurn(messages.network); });
     return true;
