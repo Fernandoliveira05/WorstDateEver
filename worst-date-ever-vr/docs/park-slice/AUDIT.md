@@ -110,7 +110,36 @@ Runtime (browser/headset) validation required for: ragdoll/fall look, twitch at 
 3. Date position: **keep** at 1.38 m.
 4. WIP committed and pushed (`bcd26c5`); worktrees branch from it.
 
-## 8. Shared clip IDs (contract between T15 assets and T8 controller)
+## 8. Progress log
+
+Integration branch: `feat/opening-cinematic` (base `bcd26c5`). Full suite after each merge: `node --test tests/*.test.mjs`.
+
+| When | What | Commit | Suite |
+|---|---|---|---|
+| 2026-12-10 | T2 stacked-prop pickup reviewed and merged (branch `t3/fix-park-stacked-object-grab`) | `3963d0c` ← `28739fd` | 943 tests, 942 pass, 1 skip |
+| 2026-12-10 | T8 action catalog + ActionController reviewed and merged (branch `t3/date-action-controller`) | merge of `668c4c2` | 956 tests, 956 pass |
+| 2026-12-10 | AUDIT committed so every worktree can read it | `85407c2` | — |
+
+Task state (2026-12-10, 23:3x America/Sao_Paulo):
+
+| Task | Branch | State |
+|---|---|---|
+| T1 grass | `t3/fix-park-grass-physics-audio` | running (paid Flash) |
+| T2 stacked pickup | `t3/fix-park-stacked-object-grab` | **merged** |
+| T3+T4 ragdoll + ImpactEvent | `t3/ragdoll-impact-events` | restarted on Codex GPT-6 Luna; checkpoint `3a51406` is merged in by the worker |
+| T7a audio subset | `t3/animate-park-ambience` | running (paid Flash) |
+| T8 catalog + controller | `t3/date-action-controller` | **merged** |
+| T10+T11 park entry + memory | `t3/park-entry-session-memory` | running (paid Flash) |
+| T13 ambient NPCs | `t3/park-liveliness-npcs` | running (paid Flash) |
+| T15 Blender clips | `t3/animate-roxo-actions` | restarted on Codex GPT-6 Luna (previous attempt had no commits) |
+| T6a VFX assets | new worktree | running (paid Flash); asset module only, no event wiring |
+| T9 conversation machine | new worktree | running (DeepSeek V4 Pro); T8 adapter was the dependency |
+| T5, T12 | — | blocked: T5 on T3+T4, T12 on T11 |
+| T6b, T7b, T14 | — | blocked on T4/T5 and T13/T7 |
+
+Model routing: Claude quota exhausted (5-hour limit hit; message says it resets 01:30). Claude-owned work (T3+T4, T15) moved to Codex GPT-6 Luna (`reasoningEffort: high`); T9 went to DeepSeek V4 Pro; asset/VFX work stayed on paid DeepSeek Flash. Free DeepSeek quota is also exhausted, so nothing runs on the free tier.
+
+## 9. Shared clip IDs (contract between T15 assets and T8 controller)
 Authored in `roxo.blend`, exported into `Roxo.glb`. Seated (floor, cross-legged) unless marked standing:
 `Seated_Idle_Shift`, `Seated_CrossArms`, `Seated_LookAway`, `Seated_Laugh`, `Seated_Shrug`, `Seated_Point`, `Seated_CheckPhone`, `Seated_Wave`, `Seated_Disgust`, `Seated_Pain_Head`, `Seated_Dizzy`, `Seated_LeanBack` (step-back equivalent while seated), `Stand_Up_From_Floor`, `Sit_Down_To_Floor`, `GetUp_From_Back`, `GetUp_From_Front`, `Stand_Dizzy`, `Stand_StepBack`, `Stand_Disgust_Leave` (turn-away start).
 The ActionController must fall back to procedural gestures when a clip is absent.
