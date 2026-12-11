@@ -50,8 +50,9 @@ export function wakeContainerContents(container, bodies) {
  * mass, so a box asleep on top of the held box pins it to the floor. Contacts
  * are walked from every held body up to `depth` links (at most `limit` bodies
  * per hold). A body is part of the carried `load` only when it rests on the
- * held body or on another carried body (a near-vertical contact with it on
- * top); side neighbours are woken but carry no weight.
+ * held body or on another carried body (a near-vertical contact normal
+ * pointing up into it); side neighbours are woken but carry no weight. `carried` lists
+ * those resting bodies (the root excluded).
  */
 export function collectRiders(held, contacts, { depth = 3, limit = 24, vertical = .6 } = {}) {
   const result = new Map();
@@ -65,8 +66,10 @@ export function collectRiders(held, contacts, { depth = 3, limit = 24, vertical 
   for (const contact of contacts) {
     const { bi, bj } = contact;
     if (bi.type !== Body.DYNAMIC || bj.type !== Body.DYNAMIC || bi.userData?.hand || bj.userData?.hand) continue;
+    // `ny` is the contact normal seen from the first body (ni points from bi
+    // to bj): positive when the second body sits on top of the first there.
     link(bi, bj, contact.ni.y);
-    link(bj, bi, contact.ni.y);
+    link(bj, bi, -contact.ni.y);
   }
   for (const root of held) {
     const bodies = new Set();
@@ -81,14 +84,40 @@ export function collectRiders(held, contacts, { depth = 3, limit = 24, vertical 
         seen.add(body);
         bodies.add(body);
         next.push(body);
-        if (carried.has(supporter) && Math.abs(ny) >= vertical && body.position.y > supporter.position.y) {
+        // Judged by the contact normal, not the centres: bread on a basket
+        // floor sits well below the hollow basket's centre.
+        if (carried.has(supporter) && ny >= vertical) {
           carried.add(body);
           load += body.mass;
         }
       }
       frontier = next;
     }
-    result.set(root, { bodies, load });
+    carried.delete(root);
+    result.set(root, { bodies, load, carried });
   }
   return result;
+}
+
+/**
+ * Wake every dynamic body touching `body` (AABB overlap within `margin`).
+ * Two sleeping bodies produce no contacts at all, so at pickup the cheese
+ * asleep on the board is invisible to collectRiders for the first step and
+ * is solved as infinite mass against the lifting board. Hands are skipped.
+ */
+export function wakeTouching(body, bodies, margin = .01) {
+  body.updateAABB();
+  const { lowerBound: low, upperBound: high } = body.aabb;
+  const woken = [];
+  for (const other of bodies) {
+    if (other === body || other.type !== Body.DYNAMIC || other.userData?.hand) continue;
+    if (other.aabbNeedsUpdate) other.updateAABB();
+    const a = other.aabb;
+    if (a.lowerBound.x > high.x + margin || a.upperBound.x < low.x - margin ||
+        a.lowerBound.y > high.y + margin || a.upperBound.y < low.y - margin ||
+        a.lowerBound.z > high.z + margin || a.upperBound.z < low.z - margin) continue;
+    other.wakeUp();
+    woken.push(other);
+  }
+  return woken;
 }

@@ -17,6 +17,8 @@ import { createSeatPose } from './seat-ik.js';
 import * as CANNON from 'cannon-es';
 import { placeCharacter } from '../character-fit.mjs';
 import { createPhysicsWorld, driveHeldBody, makeKinematic, releaseDynamic, releaseProp } from '../physics-world.mjs';
+import { collectRiders, wakeTouching } from '../interaction/containers.mjs';
+import { gripZoneDistance, preferStackIntent, rankGrabCandidates, restsOn } from '../interaction/stack-select.mjs';
 import layout from '../../content/shared/venue-layout.json';
 import { objectGroup } from '../scene-objects.js';
 import { INTERACTION_STYLE, arcSlots, cardWidth, cardCorners, gazeShowsMenu } from './interaction-arc.mjs';
@@ -2133,6 +2135,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // The headset presents at 72 Hz, so simulate at that cadence instead of
     // oversampling at 90 Hz. Three substeps cover a slow frame; the director's
     // clock is already clamped by the caller.
+    // Bodies resting on or touching a held prop (the cheese on the board, the
+    // bread on the plate), as in the bedroom: kept awake every step, since a
+    // sleeping rider is solved as infinite mass and pins the held prop.
+    const heldBodies = new Set();
+    for (const held of holds.values())
+      if (held.target && !held.support && held.prop.body.type === CANNON.Body.DYNAMIC) heldBodies.add(held.prop.body);
+    const riders = collectRiders(heldBodies, world.contacts);
+    for (const { bodies } of riders.values()) for (const body of bodies) body.wakeUp();
     for (const [id, held] of holds) {
       if (!held.target) continue;
       // Heavy props (venue chairs) reuse the bedroom's overload timer: one hand
@@ -2141,7 +2151,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const load = advanceGripLoad(held.load ?? 0, worldDt, hands, held.prop.profile);
       held.load = load.seconds;
       if (load.drop) { release(id, false); continue; }
-      driveHeldBody(held.prop.body, held.target, held.rotation, world.contacts);
+      driveHeldBody(held.prop.body, held.target, held.rotation, world.contacts, 8,
+        riders.get(held.prop.body)?.carried);
       held.speed = new THREE.Vector3().copy(held.prop.body.velocity);
     }
     updateChairSeating(view);
@@ -2887,7 +2898,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       prop.edge = grip?.zone;
       prop.clothAnchor = grip?.anchor;
     } else if (prop === menuProp) makeKinematic(prop.body);
-    else releaseDynamic(prop.body);
+    else {
+      releaseDynamic(prop.body);
+      // Two sleeping bodies have no contact, so wake what rests on or against
+      // the prop now; collectRiders keeps it awake from the next step on.
+      wakeTouching(prop.body, world.bodies);
+    }
     if (prop.id === 'menu') {
       menuState.held = true;
       menuPhysical = isVr();
@@ -2961,7 +2977,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       return true;
     }
     const eligible = props.filter(prop => !prop.broken && !prop.owner);
-    const hit = ray.intersectObjects(eligible.map(prop => prop.mesh), true)[0];
+    const hits = ray.intersectObjects(eligible.map(prop => prop.mesh), true);
+    const hit = hits[0];
     if (!grab && hit && hit.distance <= 3.8) {
       const basket = propsById.picnic_basket;
       if (basket?.lids.some(lid => lid === hit.object || lid.children.includes(hit.object))) {
@@ -2978,8 +2995,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // the smaller body when the distances tie, which is what a hand actually
       // reaches; picking the bucket drove it through the bottle and shattered
       // it before the liquid could be seen.
-      const nearest = grabCandidates(directPoint, .07)[0];
-      if (pickup(id, nearest, directPoint, rotation, 0, wrist, id.startsWith('controller') ? null : wrist)) return true;
+      // Every candidate is tried in order, so a refused pickup falls through
+      // to the next prop at the hand before the laser fallback below.
+      if (grabCandidates(directPoint, .07).some(prop =>
+        pickup(id, prop, directPoint, rotation, 0, wrist, id.startsWith('controller') ? null : wrist))) return true;
       if (grab && grabDoorHandle(id, directPoint, rotation)) return true;
     }
     if (!grab) {
@@ -2994,9 +3013,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
     }
     if (!hit || hit.distance > 3.8) return false;
-    let object = hit.object;
-    while (object.parent !== tableProps) object = object.parent;
-    return pickup(id, eligible.find(prop => prop.mesh === object), hit.point, rotation, hit.distance, ray.ray.origin);
+    // The laser considers every prop along the ray, not only the first: a
+    // rider is resolved against the prop under it by where the ray lands,
+    // and a refused pickup falls through to the next prop behind it.
+    const along = [];
+    for (const each of hits) {
+      if (each.distance > 3.8) break;
+      let object = each.object;
+      while (object.parent !== tableProps) object = object.parent;
+      const prop = eligible.find(item => item.mesh === object);
+      if (prop && !along.includes(prop)) along.push(prop);
+    }
+    return rankGrabCandidates(along, hit.point, stackMeasure)
+      .some(prop => pickup(id, prop, hit.point, rotation, hit.distance, ray.ray.origin));
   }
 
   function focus(ray) {
@@ -3076,14 +3105,28 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return prop.colliderSurface(point);
   }
 
+  // Selection measures for stacked props (stack-select.mjs): the physical
+  // collider, the visual box and the authored grip zones, never contacts.
+  const stackMeasure = {
+    // The blanket under the whole picnic is never the intended "lower" prop.
+    body: prop => prop.cloth ? null : prop.body,
+    // Built per query: gripSurface snapshots the body pose, and props move.
+    collider: (prop, point) => gripSurface(THREE, prop.body)(point),
+    visual: (prop, point) => prop.grasp ? propDistance(prop, point) : Infinity,
+    zone: (prop, point) => gripZoneDistance(prop.body, prop.grip_zones, point)
+  };
+
   function grabCandidates(point, radius = .10) {
     // A hand touching several props (strawberries inside the crate, cutlery on
-    // a plate) takes the smaller one: contents before their container.
+    // a plate) takes the smaller one: contents before their container. A
+    // stacked pair (cheese on the board) is then settled by where the hand
+    // is: on the rider takes the rider, at the board's rim takes the board.
     const size = prop => prop.body?.boundingRadius ?? 1;
-    return grabbable().map(prop => ({ prop, distance: propDistance(prop, point) }))
+    const near = grabbable().map(prop => ({ prop, distance: propDistance(prop, point) }))
       .filter(item => item.distance < radius)
       .sort((a, b) => (a.distance < .01 && b.distance < .01 ? size(a.prop) - size(b.prop) : a.distance - b.distance))
       .map(item => item.prop);
+    return rankGrabCandidates(near, point, stackMeasure);
   }
 
   const adaptiveEval = { point: new THREE.Vector3(), normal: new THREE.Vector3() };
@@ -3101,9 +3144,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       evaluateGrips(sample, adaptiveEval);
       if (!adaptiveEval.contact || !adaptiveEval.type) continue;
       if (types && !types.includes(adaptiveEval.type)) continue;
-      // Contents beat their container: when the hand is inside both proxies,
-      // a much smaller prop wins unless the larger scores clearly better.
-      if (best) {
+      // A stacked pair (bread on the plate) goes to the prop the palm is on
+      // or at the rim of, whatever their sizes.
+      const [mine, theirs] = best ? [stackMeasure.body(prop), stackMeasure.body(best.prop)] : [];
+      if (best && (restsOn(mine, theirs) || restsOn(theirs, mine))) {
+        const upper = restsOn(mine, theirs) ? prop : best.prop;
+        const intended = preferStackIntent(sample.palm, upper, upper === prop ? best.prop : prop, stackMeasure);
+        if (intended !== prop) continue;
+      } else if (best) {
+        // Contents beat their container: when the hand is inside both proxies,
+        // a much smaller prop wins unless the larger scores clearly better.
         const ratio = prop.body.boundingRadius / best.prop.body.boundingRadius;
         const bar = ratio < .6 ? bestScore * .75 : ratio > 1 / .6 ? bestScore / .75 : bestScore;
         if (adaptiveEval.score <= bar) continue;
