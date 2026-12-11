@@ -1,10 +1,72 @@
+import layout from '../../content/shared/park-layout.json' with { type: 'json' };
+
 const point = (x, z) => [x, 0, z];
+
+/** The authored park layout is the single source of truth for NPC traffic. */
 export const parkWalkerRoutes = [
-  [point(-11, -3.08), point(11, -3.08)],
-  [point(11, -3.72), point(-11, -3.72)]
+  layout.routes.walkerLanes,
+  layout.routes.walkerReturn
 ];
-export const parkVendor = point(4.40, -3.10);
-export const parkGuest = point(-5.10, -2.80);
+export const parkVendor = layout.routes.vendor;
+export const parkGuest = layout.routes.guest;
+export const parkChatPair = layout.routes.chatPair;
+export const parkJoggerLanes = layout.routes.joggerLanes;
+
+/**
+ * The dog walker loops over both pedestrian lanes instead of despawning at the
+ * end of a straight, so the dalmatian never teleports. The closing point makes
+ * it a continuous circuit.
+ */
+export const parkDogWalkRoute = [
+  ...layout.routes.walkerLanes,
+  ...layout.routes.walkerReturn,
+  layout.routes.walkerLanes[0]
+];
+/** Fraction of the circuit where the dog walker starts (near the picnic). */
+export const parkDogWalkStart = .22;
+export const parkDogWalkSpeed = 1.15;
+
+/** Cumulative lengths of a polyline route (metres). */
+export function routeLength(route) {
+  let total = 0;
+  for (let i = 1; i < route.length; i++)
+    total += Math.hypot(route[i][0] - route[i - 1][0], route[i][2] - route[i - 1][2]);
+  return total;
+}
+
+/** Point at a 0..1 amount along a polyline, interpolating within a segment. */
+export function routePointAt(route, amount) {
+  const total = routeLength(route);
+  let distance = Math.max(0, Math.min(1, amount)) * total;
+  let index = 0;
+  while (index < route.length - 2) {
+    const length = Math.hypot(route[index + 1][0] - route[index][0],
+      route[index + 1][2] - route[index][2]);
+    if (distance <= length) break;
+    distance -= length;
+    index++;
+  }
+  const from = route[index], to = route[index + 1] ?? from;
+  const length = Math.hypot(to[0] - from[0], to[2] - from[2]);
+  const blend = length ? distance / length : 0;
+  return [from[0] + (to[0] - from[0]) * blend, from[1] ?? 0,
+    from[2] + (to[2] - from[2]) * blend];
+}
+
+/**
+ * A jogger's pose on the running-track ellipse. `angle` 0 points east; the
+ * tangent gives the facing. Kept pure so the tests can prove the whole loop
+ * stays on the red band (layout.routes.track).
+ */
+export function joggerPose(lane, angle) {
+  const [cx, , cz] = lane.center;
+  const [rx, rz] = lane.radius;
+  const x = cx + Math.cos(angle) * rx;
+  const z = cz + Math.sin(angle) * rz;
+  const nextX = cx + Math.cos(angle + 1e-3) * rx;
+  const nextZ = cz + Math.sin(angle + 1e-3) * rz;
+  return { position: [x, 0, z], yaw: Math.atan2(nextX - x, nextZ - z) };
+}
 
 export function venueNpcRoutes(picnic) {
   const serviceHome = picnic ? point(4.30, -3.10) : point(3.65, -3.30);

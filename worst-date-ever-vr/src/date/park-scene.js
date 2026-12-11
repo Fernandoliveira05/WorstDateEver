@@ -1,6 +1,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { createDogState } from './dog-state.mjs';
 
 const base = `${import.meta.env?.BASE_URL ?? '/'}assets/park/`;
 
@@ -45,7 +46,14 @@ export function loadParkProps() {
   return propsPromise;
 }
 
-/** One quadruped skinned draw, independent of the humanoid NPC solver. */
+/**
+ * One quadruped skinned draw, independent of the humanoid NPC solver.
+ *
+ * Movement is owned by the pure `dog-state.mjs` machine: the dog walks with a
+ * walker (leash line from the walker's right wrist to its collar), can be sent
+ * to a point, and can hold a forced clip until `resume()`. The dog-poop event
+ * later drives it through `goTo`/`play`/`resume` without touching three.js.
+ */
 export async function loadParkDog(THREE) {
   dogPromise ??= loader.loadAsync(base + 'dalmatian.glb?v=2').catch(error => {
     dogPromise = null;
@@ -57,31 +65,93 @@ export async function loadParkDog(THREE) {
   actor.scale.setScalar(.74);
   const mixer = new THREE.AnimationMixer(actor);
   const clips = Object.fromEntries(animations.map(clip => [clip.name, mixer.clipAction(clip)]));
-  let active = clips.Idle.play();
-  let age = 0;
+  const dog = createDogState({ x: -4.65, z: -2.54 });
+  const neckBone = actor.getObjectByName('pescoco') ?? actor.getObjectByName('Pescoco') ??
+    actor.getObjectByName('Neck');
+  const wristWorld = new THREE.Vector3();
+  const collarWorld = new THREE.Vector3();
+  const leashPoint = new THREE.Vector3();
+  let active = clips.Idle?.play() ?? null;
+  let owner = null;
+  let leash = null;
+
+  function setClip(name, fade = .22) {
+    const next = clips[name] ?? clips.Idle;
+    if (!next || next === active) return;
+    active?.fadeOut(fade);
+    next.reset().fadeIn(fade).play();
+    active = next;
+  }
+
+  function collarPoint(target = collarWorld) {
+    if (neckBone) return neckBone.getWorldPosition(target);
+    return target.set(actor.position.x, actor.position.y + .52, actor.position.z);
+  }
+
+  function ownerPose() {
+    if (!owner) return null;
+    return { x: owner.actor.position.x, z: owner.actor.position.z, yaw: owner.actor.rotation.y };
+  }
+
+  function updateLeash() {
+    if (!leash) return;
+    const wrist = owner?.bones?.WristR ?? owner?.bones?.WristL ?? null;
+    if (!wrist || dog.mode !== 'walkWithOwner') {
+      leash.visible = false;
+      return;
+    }
+    wrist.getWorldPosition(wristWorld);
+    collarPoint(collarWorld);
+    leashPoint.copy(wristWorld);
+    leash.parent.worldToLocal(leashPoint);
+    const attribute = leash.geometry.attributes.position;
+    attribute.setXYZ(0, leashPoint.x, leashPoint.y, leashPoint.z);
+    leashPoint.copy(collarWorld);
+    leash.parent.worldToLocal(leashPoint);
+    attribute.setXYZ(1, leashPoint.x, leashPoint.y, leashPoint.z);
+    attribute.needsUpdate = true;
+    leash.visible = true;
+  }
+
   return {
     actor,
-    update(dt) {
-      age = (age + dt) % 22;
-      // Approach the blanket, wait alongside it, then return to the path.
-      const progress = Math.min(age / 4.5, 1, (22 - age) / 4.5);
-      actor.position.set(THREE.MathUtils.lerp(-4.65, -1.55, progress), .012,
-        THREE.MathUtils.lerp(-2.54, -1.52, progress));
-      const walking = age < 4.5 || age >= 17.5;
-      const stopYaw = -.62;
-      const pathYaw = Math.atan2(3.10, 1.02);
-      const targetYaw = age < 4.5 ? pathYaw : walking ? pathYaw - Math.PI : stopYaw;
-      actor.rotation.y += Math.atan2(Math.sin(targetYaw - actor.rotation.y),
-        Math.cos(targetYaw - actor.rotation.y)) * Math.min(1, dt * 8);
-      const next = walking ? clips.Walk : age < 7 ? clips.Wag : age < 14 ? clips.Sit : clips.Idle;
-      if (next !== active) {
-        active.fadeOut(.24);
-        next.reset().fadeIn(.24).play();
-        active = next;
+    mixer,
+    clips,
+    get mode() { return dog.mode; },
+    get state() { return dog.state; },
+    /** Lead the dog from this character's right wrist; the line joins the collar. */
+    attachOwner(character, parent = null) {
+      owner = character;
+      if (parent && !leash) {
+        const geometry = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(), new THREE.Vector3()
+        ]);
+        const material = new THREE.LineBasicMaterial({ color: 0x3d2b1f });
+        leash = new THREE.Line(geometry, material);
+        leash.name = 'Dalmatian leash';
+        leash.frustumCulled = false;
+        leash.visible = false;
+        parent.add(leash);
       }
+      dog.attachOwner(ownerPose());
+      return dog.state;
+    },
+    collarPoint,
+    goTo(point) { return dog.goTo(point); },
+    play(clip) { return dog.play(clip); },
+    resume() { return dog.resume(); },
+    update(dt) {
+      const state = dog.update(dt, ownerPose());
+      actor.position.set(state.x, .012, state.z);
+      actor.rotation.set(0, state.yaw, 0);
+      setClip(state.clip);
       mixer.update(dt);
+      updateLeash();
     },
     dispose() {
+      leash?.removeFromParent();
+      leash?.geometry.dispose();
+      leash?.material.dispose();
       mixer.stopAllAction();
       mixer.uncacheRoot(actor);
       actor.traverse(node => node.skeleton?.dispose());

@@ -8,7 +8,10 @@ import { createCandyEffects } from './candy-effects.mjs';
 import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
 import { animateNpc } from './npc-cadence.mjs';
-import { approachPoint, navigateNpc, parkGuest, parkVendor, parkWalkerRoutes, venueNpcRoutes } from './npc-traffic.mjs';
+import {
+  approachPoint, joggerPose, navigateNpc, parkChatPair, parkDogWalkRoute, parkDogWalkSpeed,
+  parkDogWalkStart, parkJoggerLanes, parkVendor, routeLength, routePointAt, venueNpcRoutes
+} from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
 import { conversationState, createActionController } from './action-controller.mjs';
 import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
@@ -1008,7 +1011,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // Isa's Cantina chairs: the woven pad's top, from its gameplay collider.
   const bistroPad = bistroScene?.layout.colliders.find(collider => collider.type === 'chair-pad');
   const bistroPadTop = bistroPad ? bistroPad.position[1] + bistroPad.size[1] / 2 : null;
-  const makeActor = ({ scene, animations }, index) => {
+  const makeActor = ({ scene, animations }, index, key = characterNames[index] ?? visitorModel) => {
     const actor = new THREE.Group();
     actor.name = 'Venue actor ' + index;
     placeCharacter(actor, scene);
@@ -1016,7 +1019,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     people.add(actor);
     const mixer = new THREE.AnimationMixer(scene);
     const clips = {};
-    for (const [key, suffix] of [['walk','Walk'], ['idle','Idle']]) {
+    // Idle/Walk drive locomotion; Talk is the ambient chatting-pair loop.
+    for (const [key, suffix] of [['walk','Walk'], ['idle','Idle'], ['talk','Talk']]) {
       const clip = animations.find(clip => clip.name.split('|').at(-1) === suffix);
       if (clip) clips[key] = mixer.clipAction(clip);
     }
@@ -1028,7 +1032,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // on the Head bone, the authored Face* bones of Isa's sculpts, or the
     // modelled features of the teammate characters. Each idles/blinks locally
     // until the lip-sync engine writes params.
-    const characterKey = characterNames[index] ?? visitorModel;
+    const characterKey = key;
     // One Skeleton per bone set instead of one per piece (skeleton-share.mjs),
     // then one skinned draw call per character with the material colours baked
     // into the vertices (character-merge.mjs). The face rig addresses the head
@@ -1061,11 +1065,42 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   eventVisitor.actor.name = 'Event visitor for ' + persona.id;
   eventVisitor.actor.visible = false;
   await breathe();
-  const movingActors = [...actors, eventVisitor];
+  // Park joggers: two distant extras built from models the picnic cast does
+  // not otherwise show (Topete/Tiago). Unique models keep the cast rule
+  // intact, so no recoloured duplicate or billboard is needed.
+  // The cyclist is intentionally omitted: the repo ships only bike-rack.glb,
+  // no license-safe bicycle model, and a primitive bike plus a seated pedal
+  // rig is out of scope for this pass (see the T13 report).
+  const extras = [];
+  if (picnic) {
+    const specs = [
+      { key: 'topete', lane: parkJoggerLanes[0], angle: 0 },
+      { key: 'tiago', lane: parkJoggerLanes[1], angle: Math.PI * .62 }
+    ];
+    const loadedExtras = await Promise.all(specs.map(spec =>
+      load('Characters/' + names[spec.key] + '.glb')));
+    for (const [index, spec] of specs.entries()) {
+      await breathe();
+      const jogger = makeActor(loadedExtras[index], characterNames.length + 1 + index, spec.key);
+      jogger.actor.name = 'Park jogger ' + (index + 1);
+      jogger.jogger = { lane: spec.lane, angle: spec.angle };
+      jogger.routeSpeed = 3;
+      jogger.clipTimeScale = 1.8;
+      extras.push(jogger);
+    }
+  }
+  const movingActors = [...actors, eventVisitor, ...extras];
   // Hook for the lip-sync engine / orchestration: faces.get('bia') etc.
   const faces = new Map();
   for (let index = 0; index < actors.length; index++) faces.set(characterNames[index], actors[index].face);
   faces.set('visitor', eventVisitor.face);
+  // The dog walker starts on its lane near the picnic, with the dalmatian
+  // snapped one leash-length behind. Slot 3 (ParkCap) leads the dog.
+  if (picnic) {
+    actors[3].routeSpeed = parkDogWalkSpeed;
+    actors[3].actor.position.fromArray(routePointAt(parkDogWalkRoute, parkDogWalkStart));
+    parkDog?.attachOwner(actors[3], people);
+  }
   const npcSolids = solids.filter(({ size, position }) =>
     position[1] + size[1] / 2 > .30 && (!authoredFurnitureScene || position[1] - size[1] / 2 < 1.65));
   if (!picnic) {
@@ -1767,7 +1802,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (viewerPosition) playerPosition.copy(viewerPosition());
     else getViewer()?.getWorldPosition(playerPosition);
     if (parkWind) updateParkWind(parkWind, t);
-    parkDog?.update(worldDt);
     if (bistroScene) bistroScene.update(t);
     const beat = view.beat;
     const eventVisual = beat?.definition.visual ?? beat?.definition.id;
@@ -1990,22 +2024,52 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const bathSit = bathroomTime < 6 ? THREE.MathUtils.clamp(6 - bathroomTime, 0, 1) :
       THREE.MathUtils.clamp(bathroomTime - 19, 0, 1);
     actors[1].actor.visible = picnic || bath !== 1;
-    if (picnic) updateActor(actors[1], [parkGuest], 0, false, 0, worldDt, .56);
-    else {
+    if (picnic) {
+      const [chatA, chatB] = parkChatPair;
+      const yawA = Math.atan2(chatB[0] - chatA[0], chatB[2] - chatA[2]);
+      const yawB = Math.atan2(chatA[0] - chatB[0], chatA[2] - chatB[2]);
+      // The pair alternates: one speaks with the authored Talk loop while the
+      // other listens and nods, then they swap.
+      const talking = t % 8 < 4;
+      actors[1].poseClip = talking ? actors[1].clips.talk : null;
+      actors[2].poseClip = talking ? null : actors[2].clips.talk;
+      updateActor(actors[1], [chatA], 0, false, 0, worldDt, yawA);
+      updateActor(actors[2], [chatB], 0, false, 0, worldDt, yawB);
+      actors[1].actor.visible = actors[2].actor.visible = true;
+      const listener = talking ? actors[2] : actors[1];
+      listener.animation.gesture('nod', t % 2, .65);
+      // The dog walker loops continuously over both pedestrian lanes so the
+      // dalmatian never despawns at the end of a straight.
+      const walkLength = routeLength(parkDogWalkRoute);
+      const walkProgress = (parkDogWalkStart + t * parkDogWalkSpeed / Math.max(.01, walkLength)) % 1;
+      actors[3].actor.visible = true;
+      updateActor(actors[3], parkDogWalkRoute, walkProgress, true, 0, worldDt, 0);
+      actors[3].actor.userData.activity = 'walking';
+      actors[1].actor.userData.activity = talking ? 'talking' : 'listening';
+      actors[2].actor.userData.activity = talking ? 'listening' : 'talking';
+      // Joggers keep to the authored track centre line. The lane is open, so
+      // they bypass the pedestrian stepper and cannot snag on lawn colliders.
+      for (const jogger of extras) {
+        const { lane, angle } = jogger.jogger;
+        const meanRadius = Math.max(1, (lane.radius[0] + lane.radius[1]) / 2);
+        const theta = angle + t * jogger.routeSpeed / meanRadius;
+        const pose = joggerPose(lane, theta);
+        updateJogger(jogger, pose.position, pose.yaw, worldDt);
+        jogger.actor.userData.activity = 'running';
+      }
+      // Move the dog after its owner: the leash stays tight and the dog does
+      // not trail last frame's path.
+      parkDog?.update(worldDt);
+    } else {
       const returning = bathroomTime >= 14;
       updateActor(actors[1], returning ? [...routes.restroom].reverse() : routes.restroom,
         returning ? 1 - bath : bath, bath > 0 && bath < 1, bathSit, worldDt, seats.restroom_guest.yaw);
-    }
-    for (const [index, name] of [[2, 'chat_near'], [3, 'chat_far']]) {
-      const seat = seats[name];
-      if (picnic) {
-        const progress = (t + index * 5) % 22 / 22;
-        actors[index].actor.visible = progress > .02 && progress < .98;
-        updateActor(actors[index], parkWalkerRoutes[index - 2], progress, true, 0, worldDt, seat.yaw);
-        actors[index].actor.userData.activity = 'walking';
-      } else updateActor(actors[index], [seat.position], 0, false, 1, worldDt, seat.yaw);
-      if (!picnic && duties[index - 1].active && beat?.phase !== 'animate' && beat?.phase !== 'choice_window')
-        actors[index].animation.gesture(index === 2 ? 'sip' : 'nod', duties[index-1].age);
+      for (const [index, name] of [[2, 'chat_near'], [3, 'chat_far']]) {
+        const seat = seats[name];
+        updateActor(actors[index], [seat.position], 0, false, 1, worldDt, seat.yaw);
+        if (duties[index - 1].active && beat?.phase !== 'animate' && beat?.phase !== 'choice_window')
+          actors[index].animation.gesture(index === 2 ? 'sip' : 'nod', duties[index-1].age);
+      }
     }
     const entryDuty = duties[3];
     const entry = entryDuty.age;
@@ -2638,7 +2702,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (other !== character && other.placed && other.actor.visible)
         occupiedScratch.push(other.actor.position);
     }
-    const speed = character.isWaiter ? serviceWalkSpeed : 2.45;
+    const speed = character.routeSpeed ?? (character.isWaiter ? serviceWalkSpeed : 2.45);
     const navigation = character.navigation ??= {};
     const dynamic = character.placed && route.length > 1;
     // Every caller that sits an NPC holds its route at the seat end, so a
@@ -2681,13 +2745,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     actor.position.set(nextX, 0, nextZ);
     character.placed = actor.visible;
     character.walking = moving;
-    const clip = moving ? clips.walk : clips.idle;
+    // A stationary role can hold an authored clip (the chatting pair's Talk
+    // loop); `poseClip` is cleared for locomotion again by the caller.
+    const clip = moving ? clips.walk : character.poseClip ?? clips.idle;
     if (clip && clip !== character.active) {
       character.active?.fadeOut(.16);
       clip.reset().fadeIn(.16).play();
       character.active = clip;
     }
-    if (moving && clip) clip.setEffectiveTimeScale(
+    if (moving && clip) clip.setEffectiveTimeScale(character.clipTimeScale ??
       walkTimeScale(displacement / Math.max(.01, dt), character.walkSpeed));
     // The date and the waiter must stay smooth; background NPCs sample their
     // skeleton at <= 30 Hz (24 Hz at the headset's 72 Hz). The skip also skips
@@ -2695,6 +2761,26 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // four seated extras. Walkers and seat transitions sample every frame,
     // and held frames keep the seat height (npc-cadence.mjs).
     animateNpc(character, dt, { moving, sitting });
+  }
+
+  // Joggers on the open track bypass the pedestrian stepper: the authored
+  // ellipse already keeps them between the track edges, and dodging lawn
+  // colliders would push them onto the grass.
+  function updateJogger(character, [x, , z], yaw, dt) {
+    const { actor, clips } = character;
+    actor.visible = true;
+    actor.position.set(x, 0, z);
+    actor.rotation.set(0, yaw, 0);
+    character.placed = true;
+    character.walking = true;
+    const clip = clips.walk;
+    if (clip && clip !== character.active) {
+      character.active?.fadeOut(.16);
+      clip.reset().fadeIn(.16).play();
+      character.active = clip;
+    }
+    if (clip) clip.setEffectiveTimeScale(character.clipTimeScale ?? 1.8);
+    animateNpc(character, dt, { moving: true });
   }
 
   function poseWaiter(server, state, time) {
@@ -3407,6 +3493,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces,
+    // Public hook for the later dog-poop event: goTo/play/resume/mode.
+    dog: () => parkDog,
     // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.
     npcs: () => movingActors, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     exitResult() {
@@ -3520,7 +3608,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       });
       for (const [material, original] of qteMaterials ?? []) material.color.copy(original);
       for (const [mesh, original] of qteRegionColors ?? []) tintRegionColors(mesh, original, 0);
-      for (const { actor, mixer } of [...actors, eventVisitor]) {
+      for (const { actor, mixer } of [...actors, eventVisitor, ...extras]) {
         mixer.stopAllAction();
         mixer.uncacheRoot(actor.children[0]);
         actor.traverse(item => {
