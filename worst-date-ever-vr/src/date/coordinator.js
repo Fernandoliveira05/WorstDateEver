@@ -187,5 +187,12 @@ export function createDateCoordinator(THREE, io) {
     }
   }
 
-  return { start, cancelStart, tick, recenter, restart, react: (...args) => director?.react(...args), active: () => stage, starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director.view() };
+  // Read-only snapshot of the start/leave state machine for tests and QA drives.
+  function debugState() {
+    return { stage: Boolean(stage), pending: Boolean(pending), park, released,
+      cut: cut ? { kind: cut.preview ? 'enter' : 'leave', time: +cut.time.toFixed(3), hold: Boolean(cut.hold) } : null,
+      fade: { visible: fade.visible, opacity: +fade.material.opacity.toFixed(2) } };
+  }
+
+  return { start, cancelStart, tick, recenter, restart, debugState, react: (...args) => director?.react(...args), active: () => stage, starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director.view() };
 }
