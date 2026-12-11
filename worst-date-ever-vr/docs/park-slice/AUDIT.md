@@ -122,6 +122,7 @@ Integration branch: `feat/opening-cinematic` (base `bcd26c5`). Full suite after 
 | 2026-12-10 | T1 grass ground reviewed and merged (branch `t3/2883c7f8`) — lawn resolves to a `grass` material (restitution `.02`, min-combine), keep its `soundMaterial`, grass row in the audio matrix | merge of `970fc75` | 940 → 942 tests, 0 fail |
 | 2026-12-10 | T10+T11 reviewed and merged (branch `t3/park-entry-session-memory`) — `POST /api/dates/park/start` shares `openDateSession()`, ticket reuse in `voice.js`, `PLAYABLE = {caio}` deck, DateMemory (96-turn ring, weighted event log, 420 s + 5 min expiry, rollback on rejected context), park skips every `localStorage` checkpoint read/write | merge of `3c15ee0` | 972 tests, 0 fail |
 | 2026-12-10 | T13 reviewed and merged (branch `t3/animate-park-ambience`) — lanes from `park-layout.json`, two joggers on the authored track, dog walker looping both lanes with a wrist-to-collar leash and a `dog-state.mjs` machine (`stage.dog()` for T14), chatting pair alternating `Talk`/nod, children labels gone. Perf 9 skinned / 89 draws / 241k tris (budget 24/200/500k). Cyclist left out: no license-safe bicycle model in the repo | merge of `9a65593` | 979 tests, 0 fail |
+| 2026-12-10 | T7a reviewed and merged (branch `t3/picnic-audio-defects-1`) — swallow wired to the recorded bank, cloth/paper impacts replaced with 0.20–0.24 s / 0.13–0.17 s thuds (attack 5 ms), new `impact.produce` bank, wood split into prop click + body boom, throw whoosh emitted from `venue.release()` and rate-scaled by speed, park bed +9.3 dB with a 120 Hz high-pass (≈ −41 LUFS effective), six mono park emitters on the existing anchors, guest laugh as an HRTF emitter, picnic departure = 2.9 s grass footsteps, 104 Caio clips normalised to −21…−19 LUFS. Conflict with T13 resolved on the shared anchor label. Independently verified with ffprobe/ffmpeg: mono 48 kHz Vorbis, durations as reported, speech at −20.4 LUFS | merge of `64c81c3` | 988 tests, 0 fail |
 
 Task state (2026-12-10, 23:3x America/Sao_Paulo):
 
@@ -130,7 +131,7 @@ Task state (2026-12-10, 23:3x America/Sao_Paulo):
 | T1 grass | `t3/2883c7f8` | **merged** |
 | T2 stacked pickup | `t3/fix-park-stacked-object-grab` | **merged** |
 | T3+T4 ragdoll + ImpactEvent | `t3/ragdoll-impact-events-1` | on DeepSeek V4 Pro; checkpoint `3a51406` merged in by the worker |
-| T7a audio subset | `t3/animate-park-ambience` | running (paid Flash) |
+| T7a audio subset | `t3/picnic-audio-defects-1` | **merged** |
 | T8 catalog + controller | `t3/date-action-controller` | **merged** |
 | T10+T11 park entry + memory | `t3/park-entry-session-memory` | **merged** |
 | T13 ambient NPCs | `t3/animate-park-ambience` | **merged** |
