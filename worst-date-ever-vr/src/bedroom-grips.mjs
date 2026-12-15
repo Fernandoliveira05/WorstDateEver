@@ -43,6 +43,13 @@ function boxCenter(def, index = 0) {
   return def.shapes[index].position;
 }
 
+// Contact-guided wrap: the hand solver fits each digit to the object surface
+// around the collider centre with the palm seated on the surface.
+function surfaceGrip(center_m, extra = {}) {
+  return { center_m, axis: [0, 1, 0], thumb_search: true, thumb_radius_m: .009, finger_radius_m: .009,
+    fit: true, seed_curl: .30, ...extra };
+}
+
 // Eight zones around the vertical faces of a box. The anchor is projected
 // onto the rectangle so it lies on the collider, never at a corner outside it.
 // Zones around the vertical sides. Round props (mug, plate, bottles) put
@@ -117,13 +124,14 @@ function bottomCap(def, options) {
   return { ...cap(def, options), zone_id: 'bottom' };
 }
 
-function sphereZones(def, { finger_pose = 'power', reach_m = .09, clearance_m = .03 } = {}) {
+function sphereZones(def, { finger_pose = 'power', reach_m = .06, clearance_m = .036 } = {}) {
   const shape = def.shapes[0];
   const radius = Math.max(...shape.size) / 2;
   const center = shape.position;
   return [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0]].map(([x, y, z], i) =>
     zone(`sphere-${i}`, [center[0] + x * radius, center[1] + y * radius, center[2] + z * radius],
-      [x, y, z], y ? [1, 0, 0] : [0, 1, 0], finger_pose, { reach_m, clearance_m }));
+      [x, y, z], y ? [1, 0, 0] : [0, 1, 0], finger_pose,
+      { reach_m, clearance_m, contact_grip: surfaceGrip(center) }));
 }
 
 // The mug's real handle is on local -X (the "Alça curva" mesh spans roughly
@@ -148,8 +156,11 @@ function stampZones(def) {
   const radius = Math.max(...knob.size) / 2;
   const top = zone('knob', [knob.position[0], knob.position[1] + radius, knob.position[2]],
     [0, 1, 0], [1, 0, 0], 'handle_hook',
-    { reach_m: .088, clearance_m: .03, approach_half_angle_deg: 100 });
-  return [...boxSides(def, { reach_m: .085, clearance_m: .028, finger_pose: 'power' }), top];
+    { reach_m: .06, clearance_m: .036, approach_half_angle_deg: 100,
+      contact_grip: surfaceGrip(knob.position) });
+  const sides = topEdgeZones(def, { finger_pose: 'power', reach_m: .03, clearance_m: .06,
+    prefix: 'side', pinch_like: true, approach: APPROACH });
+  return [...sides, top];
 }
 
 function mouseZones(def) {
@@ -241,28 +252,140 @@ function bottleZones(def, { reach_m = .09, clearance_m = .033, visual = null } =
   ];
 }
 
-function blockZones(def, { reach_m = .095, clearance_m = .036, offset_y = 0 } = {}) {
+function blockZones(def, { reach_m = .06, clearance_m = .036, offset_y = 0, approach = APPROACH, fitted = true } = {}) {
   const half = boxHalf(def);
+  const center = boxCenter(def);
+  if (!fitted) {
+    return [
+      ...boxSides(def, { finger_pose: 'power', reach_m, clearance_m, offset_y }),
+      cap(def, { position: [center[0], center[1] + half[1] + offset_y, center[2]], normal: [0, 1, 0], tangent: [1, 0, 0],
+        finger_pose: 'power', reach_m, clearance_m }),
+      bottomCap(def, { position: [center[0], center[1] - half[1] + offset_y, center[2]], normal: [0, -1, 0], tangent: [1, 0, 0],
+        finger_pose: 'power', reach_m, clearance_m })
+    ];
+  }
+  const grip = surfaceGrip(center);
+  const flat = half[1] / Math.min(half[0], half[2]) < .55;
+  const sides = flat
+    ? topEdgeZones(def, { finger_pose: 'power', reach_m: .075, clearance_m: .05,
+        prefix: 'side', pinch_like: true, approach })
+    : boxSides(def, { finger_pose: 'power', reach_m, clearance_m, offset_y })
+      .map(entry => {
+        const normal = entry.local_normal;
+        const tangent = [-normal[2], 0, normal[0]];
+        return { ...entry,
+          local_tangent: tangent,
+          local_wrist_direction: tangent,
+          thumb_up: true,
+          contact_grip: { ...grip } };
+      });
   return [
-    ...boxSides(def, { finger_pose: 'power', reach_m, clearance_m, offset_y }),
-    cap(def, { position: [0, half[1] + offset_y, 0], normal: [0, 1, 0], tangent: [1, 0, 0],
+    ...sides,
+    cap(def, { position: [center[0], center[1] + half[1] + offset_y, center[2]], normal: [0, 1, 0], tangent: [1, 0, 0],
       finger_pose: 'power', reach_m, clearance_m }),
-    bottomCap(def, { position: [0, -half[1] + offset_y, 0], normal: [0, -1, 0], tangent: [1, 0, 0],
+    bottomCap(def, { position: [center[0], center[1] - half[1] + offset_y, center[2]], normal: [0, -1, 0], tangent: [1, 0, 0],
       finger_pose: 'power', reach_m, clearance_m })
+  ].map(entry => entry.contact_grip ? entry : { ...entry, contact_grip: { ...grip } });
+}
+
+// Pinch/grip a top edge or corner of a rigid block: palm above the rim, the
+// wrist outside the edge and the digits fitted to the top/side surfaces.
+function topEdgeZones(def, { finger_pose = 'pinch', reach_m = .075, clearance_m = .05,
+  approach = 145, index = 0, half_override = null, center_override = null,
+  prefix = 'edge', pinch_like = false } = {}) {
+  const half = half_override ?? boxHalf(def, index);
+  const center = center_override ?? boxCenter(def, index);
+  const edges = [
+    [1, 0, 0, [0, 0, 1]],
+    [-1, 0, 0, [0, 0, 1]],
+    [0, 0, 1, [1, 0, 0]],
+    [0, 0, -1, [1, 0, 0]]
   ];
+  return edges.map(([x, , z, tangent], i) => {
+    const normal = normalized([x, 0, z]);
+    const belowTop = half[1] < .045 ? Math.min(.02, half[1] * .8) : .014;
+    const thumb = normalized([x * half[0], Math.max(0, half[1] - belowTop), z * half[2]]);
+    return zone(`${prefix}-${i}`,
+      [center[0] + x * half[0], center[1] + half[1], center[2] + z * half[2]],
+      normal, tangent, finger_pose,
+      { approach_half_angle_deg: approach, reach_m, clearance_m, approach_weight: 0,
+        local_palm_normal: [0, 1, 0], local_wrist_direction: normal,
+        contact_grip: surfaceGrip(center, { axis: tangent, thumb_direction: thumb,
+          ...(pinch_like ? { pinch_like: true } : {}) }) });
+  });
 }
 
 function hangingShirtZones(def) {
-  return [
-    acrossEdge(zone('hanger', [0, .065, 0], [1, 0, 0], [0, 0, 1], 'handle_hook',
-      { reach_m: .169, clearance_m: .026, lateral_m: -.033, contact_grip: {} }), [0, 1, 0]),
-    ...genericZones(def)
-  ];
+  const hanger = zone('hanger', [0, .0715, 0], [0, 1, 0], [0, 0, 1], 'handle_hook',
+    { reach_m: .075, clearance_m: .05, approach_half_angle_deg: 110,
+      contact_grip: surfaceGrip([0, .067, 0], { axis: [0, 0, 1], thumb_radius_m: .007, finger_radius_m: .007 }) });
+  return [hanger, ...blockZones(def)];
 }
 
 function foldedShirtZones(def) {
-  return boxEdges(def, { finger_pose: 'pinch', reach_m: .162, clearance_m: .026, offset_y: .007 })
-    .map(entry => ({ ...entry, local_wrist_direction: [0, 1, 0], contact_grip: {} }));
+  return topEdgeZones(def, { finger_pose: 'pinch', reach_m: .075, clearance_m: .055 });
+}
+
+// Folded cloth has no handle: the hand lies over the top near an edge and
+// pinches the side seam. The visible mesh can overhang the physics collider
+// (folded sleeves and cuffs), so the zones follow the measured visual bounds
+// when one is supplied. A soft pinch keeps the palm above the fold and lets
+// the fabric finger curl conform to the cloth instead of digging into it.
+function fabricZones(def, { visual = null } = {}) {
+  let min, max;
+  if (visual) {
+    min = visual.min;
+    max = visual.max;
+  } else {
+    const half = boxHalf(def);
+    const center = boxCenter(def);
+    min = center.map((value, axis) => value - half[axis]);
+    max = center.map((value, axis) => value + half[axis]);
+  }
+  const center = [0, 1, 2].map(axis => (min[axis] + max[axis]) / 2);
+  const half = [0, 1, 2].map(axis => (max[axis] - min[axis]) / 2);
+  const edges = [
+    [1, 0, 0, [0, 0, 1]],
+    [-1, 0, 0, [0, 0, 1]],
+    [0, 0, 1, [1, 0, 0]],
+    [0, 0, -1, [1, 0, 0]]
+  ];
+  // Anchor on the top side edge: the palm rests above the fold and the
+  // fingers pinch over the seam instead of hovering beside mid-height.
+  return edges.map(([x, , z, tangent], i) => {
+    const normal = normalized([x, -0.10, z]);
+    return zone(`edge-${i}`,
+      [center[0] + x * half[0], max[1], center[2] + z * half[2]],
+      [x, 0, z], tangent, 'soft_pinch',
+      { approach_half_angle_deg: 145, reach_m: .075, clearance_m: .05, approach_weight: 0,
+        contact_grip: surfaceGrip([center[0], center[1], center[2]], { axis: tangent, thumb_direction: normal }) });
+  });
+}
+
+// Soft border helpers have no mesh of their own; the visible cloth belongs to
+// the core bone. Their fabric seam sits on the visible outer edge and top
+// surface of that fold (measured from the exported cloth geometry), not on the
+// invisible helper collider that sits a few millimetres inside the fold.
+const fabricBorders = {
+  wde_48: { zone_id: 'edge-0', side: 1, x: .0168, top: .0175 },
+  wde_49: { zone_id: 'edge-1', side: -1, x: .0206, top: .0175 },
+  wde_141: { zone_id: 'edge-0', side: 1, x: .0397, top: .0204 },
+  wde_142: { zone_id: 'edge-1', side: -1, x: .0397, top: .0204 },
+  wde_144: { zone_id: 'edge-0', side: 1, x: .0308, top: .0245 },
+  wde_145: { zone_id: 'edge-1', side: -1, x: .0308, top: .0245 },
+  wde_147: { zone_id: 'edge-0', side: 1, x: .0308, top: .0238 },
+  wde_148: { zone_id: 'edge-1', side: -1, x: .0308, top: .0238 }
+};
+
+function fabricBorderZones(def) {
+  const border = fabricBorders[def.id];
+  if (!border) return fabricZones(def);
+  return [zone(border.zone_id, [border.side * border.x, border.top, 0],
+    [border.side, 0, 0], [0, 0, 1], 'soft_pinch',
+    { approach_half_angle_deg: 145, reach_m: .075, clearance_m: .05, approach_weight: 0,
+      local_wrist_direction: [border.side, 0, 0],
+      contact_grip: surfaceGrip([0, 0, 0], { axis: [0, 0, 1],
+        thumb_direction: normalized([border.side, -.10, 0]) }) })];
 }
 
 export function leverGripZone(z = 0, sign = -1) {
@@ -286,7 +409,7 @@ const grips = {
   wde_53: stampZones,
 
   // Caixa de dentes de mentira: a small flat box held in a closed wrap.
-  wde_55: def => blockZones(def, { reach_m: .085, clearance_m: .028 }),
+  wde_55: def => blockZones(def),
 
   // Mouse: palm laid over the top, fingers curling around the side.
   wde_77: mouseZones,
@@ -329,8 +452,26 @@ const grips = {
   'wardrobe-shirt-1': foldedShirtZones,
   'wardrobe-shirt-2': foldedShirtZones,
   'wardrobe-shirt-3': foldedShirtZones,
-  'wardrobe-shoe-box': def => boxEdges(def, { reach_m: .099, clearance_m: .031, offset_y: -.055 })
-    .map(entry => acrossEdge(entry)),
+  'wardrobe-shoe-box': def => topEdgeZones(def, { finger_pose: 'flat_edge', reach_m: .085, clearance_m: .06 }),
+  'wardrobe-hat': def => topEdgeZones(def, { finger_pose: 'pinch', reach_m: .085, clearance_m: .06 }),
+  'wardrobe-scarf': def => topEdgeZones(def, { finger_pose: 'soft_pinch', reach_m: .075, clearance_m: .055 }),
+  'wardrobe-storage-box-1': def => [...topEdgeZones(def, { finger_pose: 'flat_edge', reach_m: .09, clearance_m: .065 }), ...blockZones(def)],
+  'wardrobe-storage-box-2': def => [...topEdgeZones(def, { finger_pose: 'flat_edge', reach_m: .09, clearance_m: .065 }), ...blockZones(def)],
+
+  // Soft cloth without a handle: folded outfit/sock cores and their border
+  // ends use the fabric edge pinch on the visible fold or the border collider.
+  wde_47: fabricZones,
+  wde_48: fabricBorderZones,
+  wde_49: fabricBorderZones,
+  wde_140: fabricZones,
+  wde_141: fabricBorderZones,
+  wde_142: fabricBorderZones,
+  wde_143: fabricZones,
+  wde_144: fabricBorderZones,
+  wde_145: fabricBorderZones,
+  wde_146: fabricZones,
+  wde_147: fabricBorderZones,
+  wde_148: fabricBorderZones,
 
   // Caderno de capa dura: thumb on the cover, fingers under the long edges.
   wde_131: notebookZones,
@@ -357,11 +498,11 @@ const grips = {
   wde_138: (def, options) => bottleZones(def, { ...options, reach_m: .08, clearance_m: .03 }),
 
   // Sapo de mola: chunky spring toy, power wrap.
-  wde_150: def => blockZones(def, { reach_m: .10, clearance_m: .04, offset_y: def.shapes[0].position[1] })
+  wde_150: def => blockZones(def)
 };
 
 for (let id = 57; id <= 76; id++)
-  grips['wde_' + id] = def => sphereZones(def, { reach_m: .085, clearance_m: .028 });
+  grips['wde_' + id] = def => sphereZones(def);
 
 // Rigid props added in code (alarm clock, storage box, thermos, ...) get a
 // size-based authored set instead of the untuned fallback heuristic: a power
@@ -369,7 +510,7 @@ for (let id = 57; id <= 76; id++)
 function genericZones(def) {
   const [x, y, z] = def.shapes[0].size;
   if (Math.min(x, y, z) < .035 && Math.max(x, z) > .09) return cardZones(def);
-  return blockZones(def, { reach_m: .095, clearance_m: .034, offset_y: def.shapes[0].position[1] });
+  return blockZones(def, { reach_m: .095, clearance_m: .034, offset_y: 0, fitted: false });
 }
 
 export function bedroomGripZones(def, { generic = false, visual = null } = {}) {

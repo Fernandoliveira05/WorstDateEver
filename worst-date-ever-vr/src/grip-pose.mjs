@@ -525,7 +525,8 @@ export function authoredGrip(THREE, body, zones, contact, from, basis, side, sec
       thumbSearch: entry.contact_grip.thumb_search,
       thumbRadius: entry.contact_grip.thumb_radius_m,
       fingerDirection: entry.contact_grip.finger_direction && new THREE.Vector3(...entry.contact_grip.finger_direction).normalize(),
-      barHalfExtents: entry.contact_grip.bar_half_extents_m
+      barHalfExtents: entry.contact_grip.bar_half_extents_m,
+      fit: entry.contact_grip.fit, seedCurl: entry.contact_grip.seed_curl, fitFingers: entry.contact_grip.fit_fingers, pinchLike: entry.contact_grip.pinch_like
     };
     best = { anchor, orientation, contactGrip, wristOffset: entry.wrist_offset_m, profile: fingerProfiles[entry.finger_pose] ?? 'wrap', zone: entry.zone_id,
       position: anchor.clone().addScaledVector(backward, reach)

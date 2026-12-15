@@ -268,6 +268,7 @@ function poseHand(THREE, meshes, named, side, wrist) {
   const thumbFlexionAxis = new THREE.Vector3().crossVectors(thumbExtension, thumbOpposition).normalize();
   const thumbDirection = new THREE.Vector3();
   let solvedGrip, contactLift = 0;
+  const adaptiveGrips = new WeakMap();
   const solvedObstacleRotation = new THREE.Quaternion(), obstacleRotation = new THREE.Quaternion();
 
   function placeContactWrist(pose, lift) {
@@ -280,9 +281,14 @@ function poseHand(THREE, meshes, named, side, wrist) {
 
   function solveContact(pose, basis) {
     const { heldBody, contactGrip } = pose;
+    const proxy = pose.heldProxy;
     const shapePose = new THREE.Quaternion().copy(heldBody.quaternion);
-    const center = contactGrip.center.clone().applyQuaternion(shapePose).add(heldBody.position);
-    const axis = contactGrip.axis.clone().applyQuaternion(shapePose);
+    const featurePose = proxy?.quaternion ? new THREE.Quaternion().copy(proxy.quaternion) : shapePose;
+    const featurePos = proxy?.position ? new THREE.Vector3().copy(proxy.position) : new THREE.Vector3().copy(heldBody.position);
+    const center = proxy?.primary?.center
+      ? new THREE.Vector3().copy(proxy.primary.center).applyQuaternion(featurePose).add(featurePos)
+      : contactGrip.center.clone().applyQuaternion(shapePose).add(heldBody.position);
+    const axis = contactGrip.axis.clone().applyQuaternion(featurePose);
     const outward = new THREE.Vector3(0, -palmSign(side), 0).applyQuaternion(basis);
     const flexion = new THREE.Vector3(palmSign(side), 0, 0).applyQuaternion(basis);
     // A handle's physics hull can include its mounting feet and cover the
@@ -294,14 +300,16 @@ function poseHand(THREE, meshes, named, side, wrist) {
       shapeOffsets: [contactGrip.center],
       shapeOrientations: [new THREE.Quaternion()]
     } : heldBody;
+    const proxySurface = pose.heldProxy?.surface;
     const meshSurface = heldBody.venueGripSurface;
     const localPoint = new THREE.Vector3();
     const inverseShape = shapePose.clone().invert();
-    const surface = meshSurface
+    const bodySurface = meshSurface
       ? point => meshSurface.signedDistance(localPoint.copy(point).sub(heldBody.position).applyQuaternion(inverseShape))
       : contactSurface(THREE, [gripBody, ...(contactGrip.obstacles ?? [])]);
+    const surface = proxySurface ? point => Math.min(proxySurface(point), bodySurface(point)) : bodySurface;
     const fingerDirection = contactGrip.fingerDirection?.clone().applyQuaternion(shapePose);
-    const featureSurface = fingerDirection && (meshSurface ? surface : contactSurface(THREE, [gripBody], center));
+    const featureSurface = fingerDirection && (proxySurface ?? (meshSurface ? surface : contactSurface(THREE, [gripBody], center)));
     const clearance = segmentClearance(THREE, surface);
     const result = new THREE.Vector3(), mean = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
@@ -316,11 +324,144 @@ function poseHand(THREE, meshes, named, side, wrist) {
     const wrapped = new Map();
     const axisTrial = new THREE.Vector3(), forward = new THREE.Vector3();
     contactLift = 0;
+    const probe = new THREE.Vector3(), gradient = new THREE.Vector3();
+    function closestSurface(point, probeSurface = surface) {
+      probe.copy(point);
+      for (let i = 0; i < 14; i++) {
+        const d = probeSurface(probe);
+        if (Math.abs(d) < .0008) break;
+        const e = .0015;
+        const dx = probeSurface(probe.clone().setX(probe.x + e)) - probeSurface(probe.clone().setX(probe.x - e));
+        const dy = probeSurface(probe.clone().setY(probe.y + e)) - probeSurface(probe.clone().setY(probe.y - e));
+        const dz = probeSurface(probe.clone().setZ(probe.z + e)) - probeSurface(probe.clone().setZ(probe.z - e));
+        gradient.set(dx, dy, dz);
+        if (gradient.lengthSq() < 1e-12) break;
+        gradient.normalize();
+        probe.addScaledVector(gradient, -d);
+      }
+      const d = probeSurface(probe);
+      const e = .0015;
+      gradient.set(
+        probeSurface(probe.clone().setX(probe.x + e)) - probeSurface(probe.clone().setX(probe.x - e)),
+        probeSurface(probe.clone().setY(probe.y + e)) - probeSurface(probe.clone().setY(probe.y - e)),
+        probeSurface(probe.clone().setZ(probe.z + e)) - probeSurface(probe.clone().setZ(probe.z - e))
+      );
+      if (gradient.lengthSq() < 1e-12) gradient.copy(outward);
+      gradient.normalize();
+      return { point: probe.clone(), normal: gradient.clone(), distance: d };
+    }
+    if (contactGrip.fit) {
+      placeContactWrist(pose, 0);
+      wrist.updateWorldMatrix(true, true);
+      for (const { bone, restRotation } of fingers) bone.quaternion.copy(restRotation);
+      wrist.updateWorldMatrix(true, true);
+      const seed = contactGrip.seedCurl ?? .30;
+      for (const { bone, next, finger, i } of fingers) {
+        if (!finger || !i) continue;
+        const origin = getPosition(bone), open = getPosition(next).sub(origin).normalize();
+        turn(bone, open, open.clone().applyAxisAngle(flexion, seed));
+      }
+      wrist.updateWorldMatrix(true, true);
+      // Restore rest hand before fitting the four fingers.
+      for (const { bone, restRotation } of fingers) bone.quaternion.copy(restRotation);
+      wrist.updateWorldMatrix(true, true);
+      mean.set(0, 0, 0);
+      count = 0;
+      const handNormal = new THREE.Vector3(0, 1, 0).applyQuaternion(basis).normalize();
+      const fingerDir = new THREE.Vector3(0, 0, -1).applyQuaternion(basis).normalize();
+      const spreadAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(basis).normalize();
+      const pinchLike = contactGrip.pinchLike || ['pinch', 'precision', 'fabric', 'hook', 'rim'].includes(pose.preset);
+      const wrapDir = fingerDir.clone().addScaledVector(outward, -.75).normalize();
+      const presetCurls = gripCurls[pose.preset] ?? gripCurls.wrap;
+      const spin = new THREE.Quaternion(), tilt = new THREE.Quaternion();
+      const pointAt = (origin, vector) => probe.copy(origin).add(vector);
+      const fitSurface = proxySurface ?? contactSurface(THREE, [gripBody], center);
+      const fitIndices = contactGrip.fitFingers;
+      for (const [fingerIndex, chain] of railSegments.entries()) {
+        if (chain.length !== 3) continue;
+        const fingerNumber = fingerIndex + 1;
+        const root = getPosition(chain[0].bone);
+        const rest = chain.map(({ bone, next }) => getPosition(next).sub(getPosition(bone)));
+        const radius = contactGrip.fingerRadius ?? .009;
+        const curl = presetCurls[fingerNumber] ?? .65;
+        if (fitIndices && !fitIndices.includes(fingerNumber)) {
+          for (const { bone, next } of chain) {
+            const origin = getPosition(bone);
+            const open = getPosition(next).sub(origin);
+            turn(bone, open, open.clone().applyAxisAngle(flexion, curl));
+          }
+          continue;
+        }
+        const desired = [curl, curl * 2, Math.min(2.6, curl * 3)];
+        const offset = THREE.MathUtils.clamp((root.clone().sub(center).dot(spreadAxis)) / .04, -1.2, 1.2);
+        const desiredDir = pinchLike
+          ? root.clone().sub(center).normalize()
+          : wrapDir.clone().addScaledVector(spreadAxis, offset * .72).normalize();
+        const sampleGap = (origin, dir) => {
+          let min = surface(origin);
+          for (const t of [.25, .5, .75, 1]) min = Math.min(min, surface(pointAt(origin, dir.clone().multiplyScalar(t))));
+          return min;
+        };
+        let best = null, bestScore = Infinity;
+        const evaluate = (a1, a2, a3, splay) => {
+          const thetas = [a1, a1 + a2, a1 + a2 + a3];
+          const dirs = rest.map((vector, index) => {
+            spin.setFromAxisAngle(flexion, thetas[index]);
+            tilt.setFromAxisAngle(handNormal, splay);
+            return vector.clone().applyQuaternion(spin).applyQuaternion(tilt);
+          });
+          const joints = [root.clone()];
+          for (let k = 0; k < 3; k++) joints.push(joints[k].clone().add(dirs[k]));
+          const tip = joints[3];
+          const tipGap = fitSurface(tip);
+          let clearancePenalty = 0;
+          for (let k = 0; k < 3; k++) {
+            const gap = Math.min(sampleGap(joints[k], dirs[k]), k === 2 ? surface(tip) : Infinity);
+            if (gap < .007) clearancePenalty += (.007 - gap) * 6000 + (gap < 0 ? 12 : 0);
+          }
+          if (surface(tip) < .007) clearancePenalty += (.007 - surface(tip)) * 7000;
+          const tipDirection = tip.clone().sub(center);
+          if (tipDirection.lengthSq() < 1e-9) tipDirection.copy(desiredDir);
+          tipDirection.normalize();
+          const alignment = 1 - tipDirection.dot(desiredDir);
+          const contact = Math.abs(tipGap - (radius + .002)) * 110 +
+            Math.max(0, tipGap - .014) * 80;
+          const angle = Math.abs(thetas[0] - desired[0]) * .06 +
+            Math.abs(thetas[1] - desired[1]) * .05 +
+            Math.abs(thetas[2] - desired[2]) * .04 + Math.abs(splay) * .05;
+          const score = contact + alignment * .55 + clearancePenalty + angle;
+          if (score < bestScore) {
+            bestScore = score;
+            best = { thetas: [a1, a2, a3], splay, dirs };
+          }
+        };
+        const steps = [0, .35, .7, 1.05, 1.4];
+        const splays = [-.45, 0, .45, -.75, .75];
+        for (const a1 of steps) for (const a2 of steps) for (const a3 of steps)
+          for (const splay of splays) evaluate(a1, a2, a3, splay);
+        if (best) {
+          const fine = [-.2, 0, .2];
+          const seed = best;
+          for (const da of fine) for (const db of fine) for (const dc of fine) for (const ds of [-.2, 0, .2]) {
+            const a1 = THREE.MathUtils.clamp(seed.thetas[0] + da, 0, 1.55);
+            const a2 = THREE.MathUtils.clamp(seed.thetas[1] + db, 0, 1.55);
+            const a3 = THREE.MathUtils.clamp(seed.thetas[2] + dc, 0, 1.45);
+            evaluate(a1, a2, a3, THREE.MathUtils.clamp(seed.splay + ds, -1.1, 1.1));
+          }
+          for (const [index, { bone, next }] of chain.entries())
+            turn(bone, getPosition(next).sub(getPosition(bone)), best.dirs[index]);
+        }
+        const tipNow = getPosition(chain[2].next);
+        mean.add(tipNow);
+        count++;
+      }
+      mean.multiplyScalar(1 / Math.max(1, count));
+    }
     // If the grip is narrow, a distal bone can start inside a face after
     // its parent closes. First allow modest splay, then move the wrist just
     // far enough along the grip's outward normal to clear the blocked digit.
     const lifts = [0, .008, .016, .025, .037, .052];
-    for (const lift of lifts) {
+    if (!contactGrip.fit) for (const lift of lifts) {
       contactLift = lift;
       placeContactWrist(pose, lift);
       for (const { bone, restRotation } of fingers) bone.quaternion.copy(restRotation);
@@ -362,8 +503,8 @@ function poseHand(THREE, meshes, named, side, wrist) {
       }
       if (clear) break;
     }
-    mean.multiplyScalar(1 / Math.max(1, count));
-    const opposite = contactGrip.thumbDirection?.clone().applyQuaternion(shapePose) ??
+    if (!contactGrip.fit) mean.multiplyScalar(1 / Math.max(1, count));
+    const opposite = contactGrip.thumbDirection?.clone().applyQuaternion(featurePose) ??
       oppositionDirection(THREE, center, mean, axis, outward);
     const thumb = fingers.filter(({ finger }) => finger === 0);
     if (thumb.length === 3) {
@@ -375,11 +516,64 @@ function poseHand(THREE, meshes, named, side, wrist) {
       const thumbAxis = contactGrip.thumbAxis?.clone().applyQuaternion(shapePose) ?? axis;
       const feature = meshSurface ? surface : contactSurface(THREE, [gripBody], thumbCenter);
       const segments = thumb.map(({ bone, next }) => getPosition(next).sub(getPosition(bone)));
-      let directions = contactGrip.thumbSearch && fitOpposingThumb(THREE, thumbRoot, segments,
-        thumbCenter, thumbAxis, opposite, station, feature, surface, clearance, contactGrip.thumbRadius ?? .008);
-      if (!directions) {
-        const target = thumbContact(THREE, thumbCenter, thumbAxis, opposite, station, feature, .011, surface);
-        directions = fitThumb(THREE, thumbRoot, segments, target, clearance, .011);
+      const thumbRadius = contactGrip.thumbRadius ?? .008;
+      let directions;
+      if (contactGrip.fit) {
+        const total = segments.reduce((sum, segment) => sum + segment.length(), 0);
+        const ref = Math.abs(opposite.dot(axis)) < .9 ? axis : new THREE.Vector3(1, 0, 0);
+        const u = opposite.clone().cross(ref).normalize();
+        const v = opposite.clone().cross(u).normalize();
+        const thumbFeature = proxySurface ?? contactSurface(THREE, [gripBody], center);
+        const candidates = [];
+        const stations = [0, .02, -.02, .04, -.04];
+        for (const stationOffset of stations) {
+          const base = center.clone().addScaledVector(axis, station + stationOffset);
+          if (thumbFeature(base) > 0) continue;
+          for (const theta of [0, .45, .9, 1.35, 1.8, 2.3, 2.8]) {
+            const azimuths = theta === 0 ? [0] : Array.from({ length: 10 }, (_, i) => i * Math.PI * 2 / 10);
+            for (const azimuth of azimuths) {
+              const direction = opposite.clone().multiplyScalar(Math.cos(theta))
+                .addScaledVector(u, Math.sin(theta) * Math.cos(azimuth))
+                .addScaledVector(v, Math.sin(theta) * Math.sin(azimuth)).normalize();
+              let high = .08;
+              while (high < 1 && thumbFeature(base.clone().addScaledVector(direction, high)) < 0) high *= 2;
+              let low = 0;
+              for (let i = 0; i < 18; i++) {
+                const mid = (low + high) / 2;
+                if (thumbFeature(base.clone().addScaledVector(direction, mid)) > 0) high = mid;
+                else low = mid;
+              }
+              const hit = base.clone().addScaledVector(direction, (low + high) / 2);
+              const contact = closestSurface(hit, thumbFeature);
+              const target = contact.point.addScaledVector(contact.normal, thumbRadius + .003);
+              const distance = thumbRoot.distanceTo(target);
+              if (distance > total - .001) continue;
+              candidates.push({ target, score: theta * .4 + Math.abs(stationOffset) * 6 + Math.abs(distance - total * .55) * .05 });
+            }
+          }
+        }
+        candidates.sort((a, b) => a.score - b.score);
+        let best = null, bestScore = Infinity;
+        let attempts = 0;
+        for (const candidate of candidates) {
+          if (++attempts > 28) break;
+          const trial = fitThumb(THREE, thumbRoot, segments, candidate.target, clearance, thumbRadius * .62);
+          if (trial === segments) continue;
+          const tip = thumbRoot.clone();
+          for (const direction of trial) tip.add(direction);
+          const error = tip.distanceTo(candidate.target);
+          const score = error * 60 + candidate.score;
+          if (score < bestScore) { bestScore = score; best = trial; }
+          if (error < .0025 && candidate.score < 1.6) break;
+        }
+        directions = best ?? segments;
+      } else {
+        directions = contactGrip.thumbSearch && fitOpposingThumb(THREE, thumbRoot, segments,
+          thumbCenter, thumbAxis, opposite, station, feature, surface, clearance, thumbRadius);
+        if (!directions) {
+          const target = thumbContact(THREE, thumbCenter, thumbAxis, opposite, station, feature, .011, surface);
+          directions = fitThumb(THREE, thumbRoot, segments, target, clearance, .011);
+        }
       }
       for (const { bone, next, i } of thumb)
         turn(bone, getPosition(next).sub(getPosition(bone)), directions[i]);
@@ -499,17 +693,41 @@ function poseHand(THREE, meshes, named, side, wrist) {
       rotation.copy(bone.quaternion);
     }
     posed = true;
-    if (pose.contactGrip) {
-      const coupled = pose.contactGrip.movingObstacle;
-      if (coupled) obstacleRotation.copy(pose.heldBody.quaternion).invert().multiply(coupled.quaternion);
+    let activePose = pose;
+    if (!pose.contactGrip && pose.heldBody && pose.heldProxy && !pose.tracked) {
+      const proxy = pose.heldProxy;
+      let cached = adaptiveGrips.get(proxy);
+      if (!cached) {
+        cached = { entries: {} };
+        adaptiveGrips.set(proxy, cached);
+      }
+      const key = pose.preset === 'pinch' ? 'pinch' : 'wrap';
+      const inverse = pose.orientation.clone().invert();
+      const relativePosition = new THREE.Vector3().copy(proxy.position).sub(pose.position).applyQuaternion(inverse);
+      const relativeRotation = inverse.clone().multiply(proxy.quaternion);
+      const previous = cached[key];
+      const moved = !previous || previous.relativePosition.distanceToSquared(relativePosition) > 1e-6 ||
+        Math.abs(previous.relativeRotation.dot(relativeRotation)) < 1 - 1e-7;
+      let grip;
+      if (moved || !previous) {
+        grip = { center: new THREE.Vector3(), axis: new THREE.Vector3(0, 1, 0), thumbSearch: true,
+          fingerRadius: .009, thumbRadius: .009, fit: true };
+        grip.center.copy(proxy.primary?.center ?? proxy.center ?? new THREE.Vector3());
+        cached[key] = { grip, relativePosition, relativeRotation };
+      } else grip = previous.grip;
+      activePose = { ...pose, contactGrip: grip };
+    }
+    if (activePose.contactGrip) {
+      const coupled = activePose.contactGrip.movingObstacle;
+      if (coupled) obstacleRotation.copy(activePose.heldBody.quaternion).invert().multiply(coupled.quaternion);
       // Refresh when a linked panel moves relative to the gripped feature.
       // Fixed handles and their panels keep the original grab-time solution.
-      if (solvedGrip !== pose.contactGrip || coupled && obstacleRotation.angleTo(solvedObstacleRotation) > .16) {
-        solveContact(pose, pose.orientation);
-        solvedGrip = pose.contactGrip;
+      if (solvedGrip !== activePose.contactGrip || coupled && obstacleRotation.angleTo(solvedObstacleRotation) > .16) {
+        solveContact(activePose, activePose.orientation);
+        solvedGrip = activePose.contactGrip;
         if (coupled) solvedObstacleRotation.copy(obstacleRotation);
       } else {
-        placeContactWrist(pose, contactLift);
+        placeContactWrist(activePose, contactLift);
         for (let i = 0; i < fingers.length; i++) fingers[i].bone.quaternion.copy(contactRotations[i]);
         wrist.updateWorldMatrix(true, true);
       }

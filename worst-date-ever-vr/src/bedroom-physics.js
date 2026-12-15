@@ -492,14 +492,14 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
         }
         bendError.mult(inverseEnd, bendError);
         const rate = group.held ? Math.max(profile.rate, 15) : profile.rate;
-        applyBendTorque(core, end, bendError, rate, profile.damping);
+        applyBendTorque(core, end, bendError, rate, profile.damping, 0, 1, group.held);
         core.vectorToWorldFrame(axisCore, widthAxis);
-        applyBendTorque(core, end, neutralError, 48, .84, bendLimit, profile.twist);
+        applyBendTorque(core, end, neutralError, 48, .84, bendLimit, profile.twist, group.held);
       }
     }
   }
 
-  function applyBendTorque(core, end, error, rate, damping, limit = 0, twistLimit = 1) {
+  function applyBendTorque(core, end, error, rate, damping, limit = 0, twistLimit = 1, held = null) {
     const sign = error.w < 0 ? -1 : 1;
     bendVector.set(error.x * sign, error.y * sign, error.z * sign);
     const length = bendVector.length();
@@ -511,7 +511,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     if (angle <= 0) return;
     let inverseInertia = 0;
     for (const body of [core, end]) {
-      if (body.type !== types.DYNAMIC || body.sleepState === types.SLEEPING) continue;
+      if (body === held || body.type !== types.DYNAMIC || body.sleepState === types.SLEEPING) continue;
       body.invInertiaWorld.vmult(bendAxis, bendVector);
       inverseInertia += bendAxis.dot(bendVector);
     }
@@ -521,8 +521,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const acceleration = angle * rate ** 2 -
       (limit ? Math.min(0, speed) : speed) * 2 * damping * rate;
     bendAxis.scale(acceleration / inverseInertia, bendVector);
-    end.torque.vadd(bendVector, end.torque);
-    core.torque.vsub(bendVector, core.torque);
+    if (end !== held) end.torque.vadd(bendVector, end.torque);
+    if (core !== held) core.torque.vsub(bendVector, core.torque);
   }
 
   const doorObject = node(data.door.id);
@@ -939,17 +939,38 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       // wakes with it; asleep it would be solved as infinite mass on top.
       wakeContainerContents(prop.body, world.bodies);
     }
+    if (prop.soft) {
+      // A held cloth border is the anchor the rest of the soft body hangs
+      // from. Give it enough rotational inertia that the point-to-point links
+      // and drape torques of the free parts cannot spin it out of the hand;
+      // the hold drive multiplies by inertia and divides by invInertia, so its
+      // response is unchanged.
+      const body = prop.body;
+      held.inertiaScale = 30;
+      body.inertia.scale(held.inertiaScale, body.inertia);
+      body.invInertia.scale(1 / held.inertiaScale, body.invInertia);
+      body.updateInertiaWorld(true);
+      body.updateSolveMassProperties();
+    }
+
     emitGrip('grab', held, { hands: 1 });
     return true;
   }
 
   function handOnObject(id, pose) {
     const held = hand.get(id);
+    const visualProxy = prop => {
+      if (!prop?.soft) return null;
+      const core = prop.soft.parts?.[0] ?? prop;
+      core.grasp?.setPose(core.body.position, core.body.quaternion);
+      return core.grasp ?? prop.grasp ?? null;
+    };
     if (held?.contactPose && !held.remote) {
       const { contactPose, grip, prop } = held;
       contactPose.orientation.copy(prop.body.quaternion);
       contactPose.position.copy(grip.position).applyQuaternion(contactPose.orientation).add(prop.body.position);
       contactPose.orientation.multiply(grip.orientation);
+      contactPose.heldProxy = visualProxy(prop) ?? undefined;
       return contactPose;
     }
     // The phone hand is drawn from the phone body through the fixed hold, so
@@ -987,6 +1008,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     // at the relative transform it had at contact; the avatar curls around
     // the visual proxy instead of snapping to an authored wrist pose.
     if (held.adaptive) {
+      const visual = visualProxy(prop);
+      if (visual) return { ...pose, heldBody: prop.body, preset: grip.profile,
+        heldProxy: visual, gripType: held.gripType };
       prop.grasp?.setPose(prop.body.position, prop.body.quaternion);
       return { ...pose, heldBody: prop.body, preset: grip.profile,
         heldProxy: prop.grasp, gripType: held.gripType };
@@ -997,8 +1021,9 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     // seated so the snapped wrist sits on the real one.
     if (pose.anchored) return { ...pose, heldBody: prop.body, preset: grip.profile };
     const wrist = grip.position.clone().applyQuaternion(rotation).add(position);
+    const heldProxy = visualProxy(prop) ?? undefined;
     if (wrist.distanceToSquared(pose.position) <= .19 ** 2) return { ...pose, heldBody: prop.body, preset: grip.profile,
-      position: wrist, orientation: rotation.multiply(grip.orientation) };
+      heldProxy, position: wrist, orientation: rotation.multiply(grip.orientation) };
     // A tracked hand that has moved away from the grip (a swinging door) is
     // still drawn holding, at its own wrist, because its raw mesh is hidden.
     return pose.tracked ? { ...pose, heldBody: prop.body, preset: grip.profile } : pose;
@@ -1108,6 +1133,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       emitGrip('drop', held, { reason });
     }
     if (prop.soft) {
+      if (held.inertiaScale) {
+        const body = prop.body;
+        body.inertia.scale(1 / held.inertiaScale, body.inertia);
+        body.invInertia.scale(held.inertiaScale, body.invInertia);
+        body.updateInertiaWorld(true);
+        body.updateSolveMassProperties();
+      }
       prop.soft.held = false;
       for (const member of prop.soft.parts) member.body.allowSleep = true;
     }
