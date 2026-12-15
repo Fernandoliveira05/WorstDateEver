@@ -488,11 +488,13 @@ export const EMOTION_LAYERS = Object.freeze({
   // flattened into thin lines that hid the furrow (QA run 2). The corners
   // pull down so the open mouth reads as a wince, not surprise.
   impact: emotion({ browFurrow: 1, blinkL: 0.45, blinkR: 0.45, jaw: 0.55, lipOpen: 0.45, frown: 0.55 }),
-  // Disgust: inner brows drop together (furrow) and the upper lip raises on one
-  // side (sneer), which pulls the nose side up too.
-  // A one-sided squint on the sneer side and pulled-down corners make it read
-  // at 1.38 m (QA run 2: it was indistinguishable from neutral on Roxo).
-  disgust: emotion({ browFurrow: 1, browSad: 0.1, sneer: 1, frown: 0.35, blinkR: 0.3 }),
+  // Disgust: a one-sided sneer (upper lip + nose side up), a squint, the
+  // corners pulled down and the lips tight. On Roxo the rig turns `sneer`
+  // into the moustache hike, an eyes-only squint and asymmetric brows
+  // (createModelledFaceRig disgustDetail). The furrow stays light on purpose:
+  // a full symmetric V plus an open mouth read as ANGER at 1.38 m (VISUAL-QA
+  // §3/§4); `angry` keeps the V and no lip press, so the two stay apart.
+  disgust: emotion({ browFurrow: 0.35, browSad: 0.2, sneer: 1, frown: 0.6, lipPress: 0.55, blinkR: 0.12 }),
   middle_finger: emotion({ browFurrow: 0.55, sneer: 0.65, smile: 0.1 }),
   nod: emotion({ smile: 0.1 }),
   shrug: emotion({ browRaise: 0.2, browSad: 0.1 }),
@@ -527,7 +529,7 @@ export function emotionLayer(name, intensity = 1, out = null) {
   if (!layer) return out;
   const weight = clamp01(finite(intensity) ? intensity : 1);
   for (const param of ['smile', 'frown', 'sneer', 'browRaise', 'browFurrow', 'browSad',
-    'blinkL', 'blinkR', 'jaw', 'lipOpen']) {
+    'blinkL', 'blinkR', 'jaw', 'lipOpen', 'lipPress']) {
     const value = layer[param];
     if (value !== undefined) out[param] = clamp01((out[param] ?? 0) + value * weight);
   }

@@ -26,7 +26,8 @@ export function authoredSpeech(person, dialogue, reactions) {
   const endings = ['Vocês deram certo!', 'O encontro acabou.'].flatMap(line =>
     [line, ...memories.map(memory => line + ' Ainda vou lembrar ' + memory + '.')]);
   const orderLines = Object.values(menu.venues).flat().map(item => orderRecoveryLine(item.name));
-  return new Set([person.openingLine, ...feedback, ...reactions.map(item => item.line), ...replies, ...candy,
+  const sequenced = reactions.flatMap(item => item.sequences?.[person.id]?.steps.map(step => step.line) ?? []);
+  return new Set([person.openingLine, ...feedback, ...reactions.map(item => item.line), ...sequenced, ...replies, ...candy,
     'Chega. Eu vou embora.', 'Eu perdi a vontade de continuar este encontro. Vou embora.',
     'Acho melhor encerrar por aqui. Este encontro chegou ao limite.', 'Eu já pedi respeito. Vou embora.',
     ...endings, recoveryLines[person.id], ...orderLines, ...Object.values(localReplies),

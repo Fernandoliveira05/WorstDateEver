@@ -10,11 +10,11 @@ import { mergeCharacterSkins } from '../src/date/character-merge.mjs';
 
 const MODELLED = ['Roxo', 'Cowgirl', 'Topete'];
 
-async function loadModelled(name) {
+async function loadModelled(name, options = {}) {
   const { scene } = await loadGlb(`public/assets/bedroom/Characters/${name}.glb`);
   shareSkeletons(scene);
   const { mesh } = mergeCharacterSkins(THREE, scene, { name: `${name} merged` });
-  const rig = createModelledFaceRig(THREE, scene, { idleBlink: false });
+  const rig = createModelledFaceRig(THREE, scene, { idleBlink: false, ...options });
   const position = mesh.geometry.attributes.position;
   const rest = Float32Array.from(position.array);
   return { scene, mesh, rig, position, rest };
@@ -56,7 +56,10 @@ test('pain (impact) and disgust layer ids exist and shape the face', () => {
   assert.ok(pain.blinkL > 0.4 && pain.blinkR > 0.4, 'pain squeezes the eyes');
   assert.ok(pain.jaw > 0.4 && pain.lipOpen > 0.3, 'pain pulls the mouth open');
   const disgust = emotionLayer('disgust', 1, neutralFace());
-  assert.ok(disgust.browFurrow > 0.4, 'disgust drops the brows');
+  // Disgust lowers the brows less than anger: its brow cue is the one-sided
+  // drop the Roxo rig derives from `sneer` (VISUAL-QA §3/§4: a full V read as anger).
+  assert.ok(disgust.browFurrow > 0.25 && disgust.browFurrow < EMOTION_LAYERS.angry.browFurrow,
+    'disgust drops the brows, less than anger');
   assert.ok(disgust.sneer > 0.6, 'disgust raises the upper lip');
   // Ordinary emotion layers still leave speech and blinking alone.
   const laugh = emotionLayer('laugh', 1, neutralFace());
@@ -187,7 +190,7 @@ test('blink and mouth still behave after adding brow/sneer controls', async () =
 });
 
 test('Roxo pain and disgust move the brows/mouth enough to read at 1.38 m (QA run 2)', async () => {
-  const { rig, position, rest } = await loadModelled('Roxo');
+  const { rig, position, rest } = await loadModelled('Roxo', { disgustDetail: true });
   // Roxo's outer brow tip is ~14 cm from the centre line: twice the human
   // face the offsets were tuned on, so they are scaled ~2x.
   assert.ok(rig.metrics().faceScale > 1.8, `Roxo face scale ${rig.metrics().faceScale}`);

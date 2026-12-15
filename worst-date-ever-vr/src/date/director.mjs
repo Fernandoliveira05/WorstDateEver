@@ -96,6 +96,9 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   let lastIntent = 'smalltalk';
   let lastEmotion = 'neutral';
   let reaction;
+  // An authored reaction sequence (the park dog-poop event for caio): game
+  // state owns every line and its timing; the LLM never drives it.
+  let sequence = null;
   let speechRef;
   let revision = 0;
   let qteRemaining = 0;
@@ -203,6 +206,29 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     endingAt = departureAt + 5.2;
   }
 
+  /** Step an authored reaction sequence on the director clock. */
+  function advanceSequence() {
+    if (!sequence) return;
+    while (sequence.index + 1 < sequence.steps.length &&
+      time >= sequence.start + sequence.steps[sequence.index + 1].at) {
+      const step = sequence.steps[++sequence.index];
+      caption = step.line;
+      gesture = step.gesture;
+      speechRef = null;
+      revision++;
+    }
+  }
+
+  function sequenceView() {
+    if (!sequence) return null;
+    const step = sequence.steps[sequence.index];
+    const firstDisgust = sequence.steps.find(item => item.gesture === 'disgust');
+    return { id: sequence.id, index: sequence.index, count: sequence.steps.length, startedAt: sequence.start,
+      stepAt: sequence.start + step.at, gesture: step.gesture, line: step.line,
+      disgustAt: firstDisgust ? sequence.start + firstDisgust.at : null,
+      done: sequence.index === sequence.steps.length - 1 };
+  }
+
   function finishDate() {
     const completed = objectiveProgress(objectives);
     const outcome = dateOutcome(session.relationship, completed);
@@ -250,6 +276,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
         gesture = 'wave';
       }
     }
+    advanceSequence();
     if (session.phase === 'ending' && time >= endingAt) session = advanceDatePhase(session, 'END_COMPLETE');
     if (session.phase !== 'dialogue') return;
     if (time >= DATE_DURATION_SECONDS) {
@@ -408,7 +435,18 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     }
     conversationReadyAt = time + RESPONSE_HOLD;
     nextInitiativeAt = conversationReadyAt + 18 + eventRand() * 14;
-    if (poop) {
+    const authored = poop ? item.sequences?.[persona.id] : null;
+    if (authored?.steps?.length) {
+      // Shock -> disgust + insult -> complaint -> "Eu vou embora." -> leaves.
+      // The date is already over (phase `ending`, so no player turn or LLM
+      // reply can cut in); departure waits for the last line.
+      const steps = authored.steps;
+      sequence = { id: reactionId, steps, start: time, index: 0 };
+      leaveDate(steps[0].line, steps.at(-1).at + (authored.departAfterS ?? 1.5));
+      finalFeedback = String(authored.ending ?? item.line).slice(0, 180);
+      gesture = steps[0].gesture;
+      if (authored.summary) summary = (summary ? summary + ' ' : '') + authored.summary;
+    } else if (poop) {
       // Disgust: the clip recoil + the face, the line, then the departure.
       leaveDate(item.line, 1.5);
       gesture = item.gesture; // leaveDate() set look_away; keep the disgust clip
@@ -569,7 +607,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       reflecting: session.phase === 'dialogue' && time < conversationReadyAt,
       wantsInitiative: session.phase === 'dialogue' && time < DATE_DURATION_SECONDS &&
         !beat && time >= conversationReadyAt && time >= nextInitiativeAt,
-      reaction, revision, speechRef, qteReactionPending: Boolean(qteReactionKey && qteReactionKey !== lastQteReacted) };
+      reaction, reactionSequence: sequenceView(), revision, speechRef, qteReactionPending: Boolean(qteReactionKey && qteReactionKey !== lastQteReacted) };
   }
 
   function markQteReacted() {

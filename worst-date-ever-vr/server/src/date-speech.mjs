@@ -102,7 +102,9 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
   const authored = new Map(personas.map(person => {
     const conversation = dialogue.conversations.find(item => item.id === person.id);
     const replies = conversation?.turns.flatMap(turn => turn.options.map(option => option.reply)) ?? [];
-    return [person.id, new Set([person.openingLine, ...replies, ...shared])];
+    // Authored reaction sequences (the park dog event) are persona-specific.
+    const sequenced = reactions.flatMap(item => item.sequences?.[person.id]?.steps.map(step => step.line) ?? []);
+    return [person.id, new Set([person.openingLine, ...replies, ...shared, ...sequenced])];
   }));
   const replies = new Map();
   const cache = new Map();
