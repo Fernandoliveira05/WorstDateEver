@@ -131,3 +131,74 @@ push to all fours, plant a hand/knee, hips over the feet, stand).
 - General "turn and walk away" / "step back" reference. Authored
   `Stand_Disgust_Leave` (120° pivot) and `Stand_StepBack` (root shift back and
   return) match.
+
+---
+
+# 2026-12-15 action pass (park seat, disgust, floor transitions, dog squat)
+
+Sheets in this folder were re-rendered from the **exported** `Roxo.glb`
+(`tools/blender/roxo-qa/run.sh`): top row = player eye (1.20 m high, 1.38 m
+away), bottom row = side. `metrics.json` holds the VQA-A numbers before (HEAD
+127af7d) and after for every clip. Reference photos were viewed in the browser
+only; none are stored in the repo.
+
+## Disgust (Seated_Disgust, Stand_Disgust_Leave)
+
+- https://www.paulekman.com/universal-emotions/what-is-disgust/ — turning the
+  head away, covering nose/mouth, nose wrinkle and upper-lip raise.
+- https://talknerdytome.com/blog/nerdsunite-what-are-the-body-language-signs-of-disgust
+  — leaning/turning the torso away, a hand raised as a barrier.
+- https://commons.wikimedia.org/wiki/File:A_woman_with_a_look_of_disgust.jpg
+
+Takeaway: the body read at 1.38 m is *recoil back + turn away + hand over the
+nose*; the far hand pushes/fans the smell off. `Seated_Disgust` (2 s): recoil
+with overshoot in 6 frames, right hand covers the nose, shoulders hunch, head
+and chest turn to his left, left hand pushes then fans, holdable end pose.
+`Stand_Disgust_Leave` (1.8 s): hand to nose, three stepping-turn steps (feet
+planted between steps), left-hand brush-off, ends mid-stride so Walk can take
+over (no frozen tail).
+
+## Getting up from / down to the floor (Stand_Up_From_Floor, Sit_Down_To_Floor)
+
+- https://www.health.harvard.edu/newsletter_article/what-the-sitting-rising-test-says-about-your-health
+  — the cross-legged sit-to-rise and its hand/knee supports.
+- https://www.hingehealth.com/resources/articles/how-to-get-up-from-the-floor/
+- https://experiencelife.lifetime.life/article/6-exercises-to-help-you-get-down-on-the-floor-and-up-off-the-floor-with-ease/
+
+Takeaway: uncross one foot and plant it, then the other, lean the chest over
+the feet, push off the floor with one hand, hand on the knee, rise through a
+squat. Authored as 9 keys over 2.4 s from the exact seat-IK pose (hips 0.235 m
+shipped, knees out, feet crossed 0.51 m ahead) to Idle; Sit_Down is the same
+path reversed. Feet and the pushing hand are planted (zero velocity, no slide
+while down). Stand_Up ends on the seat origin, i.e. on the cushion: the
+runtime places him off it if needed.
+
+## Polish clips
+
+- Wave / CrossArms: raise and drop eased over 12–16 frames, the wrist rotation
+  slerped (no flip) — worst pop 64° → 25°, 42° → 16°.
+- Pain_Head: starts with hands on the knees and raises them to the temples
+  (targets in head space, never inside the afro) — hand-in-head 193 mm → 0.
+- Point: points and returns to the resting hand on the knee.
+- Dizzy: circular torso sway (1.5 cycles), right hand to the brow, left hand
+  props on the cushion.
+- CheckPhone: elbows down at the sides, phone held at lap/chest height, head
+  bowed. **Phone attach**: parent the prop to `Wrist.R`, position
+  `lerp(Wrist.R, Middle2.R, 0.55)`, long axis along Wrist.R → Middle2.R, screen
+  facing the palm normal (toward the face).
+- GetUp_From_Back: a left-hand push-off from the floor before the kneel; foot
+  slide 47 cm → 8 cm.
+- GetUp_From_Front: palms flat, fingers forward (no 180° wrist roll), floor
+  penetration 7.7 cm → 0.5 cm.
+
+## Dalmatian squat (`Squat`, park poop event)
+
+- https://commons.wikimedia.org/wiki/File:Defecating_dog_in_Vietnam.jpg
+- https://commons.wikimedia.org/wiki/File:Dog_defecating_on_hill.jpg
+
+Takeaway: hind paws step forward under the belly, back strongly hunched,
+hindquarters low but off the ground, tail up and back, front legs straight.
+`tools/build-park-dog.py` `author_squat()` authors a 32-frame loop (small
+strain bob + tail flick); `src/date/venue.js` plays `Squat` instead of `Sit`.
+The clip was grafted onto the shipped GLB with `tools/graft-glb-clip.mjs`
+(see the build docstring): sheet in `dog/Dalmatian_Squat.png`.

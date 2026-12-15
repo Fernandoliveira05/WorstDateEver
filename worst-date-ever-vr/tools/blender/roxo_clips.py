@@ -18,6 +18,7 @@ import bpy
 import math
 import os
 import sys
+from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from roxo_common import (  # noqa: E402
@@ -73,9 +74,21 @@ def rename_rig(rig, mesh):
 
 # ----------------------------------------------------------- base poses
 
-SEAT_DROP = 0.45          # how far the root lowers to sit (world metres)
-SEAT_ANKLE_Z = 0.12       # seated ankle height (feet rest on the floor)
-STAND_ANKLE_Z = 0.116     # standing ankle height (rest pose)
+# The park seat (src/date/venue.js picnic floorSeat, src/date/seat-ik.js):
+# cushion top 0.16 m, hip joints at cushionTop + 0.075 = 0.235 m on the shipped
+# scale (x0.8128 from this source rig) -> 0.29 m here. The ankles sit 0.51 m
+# (shipped) in front of the hips, 0.055 m in toward the centre line, knees
+# bent out to the sides with a slight lift -- exactly the pose the runtime IK
+# builds, so a clip that starts or ends seated blends into it without a pop.
+SHIPPED_SCALE = 0.8128
+SEAT_HIP_Z = 0.29
+SEAT_DROP = 0.86 - SEAT_HIP_Z          # root drop to sit (0.57)
+LEGACY_SEAT_DROP = 0.45                # the seated clips' arm targets were authored at this drop
+ARM_SHIFT = Vector((0.0, 0.0, LEGACY_SEAT_DROP - SEAT_DROP))  # keeps those targets body-relative
+SEAT_ANKLE_Z = 0.12                    # seated ankle height (feet rest on the floor)
+STAND_ANKLE_Z = 0.116                  # standing ankle height (rest pose)
+SEAT_FOOT_X = 0.14 - 0.055 / SHIPPED_SCALE
+SEAT_FOOT_Y = -0.51 / SHIPPED_SCALE
 
 
 def pose_standing(rig):
@@ -90,36 +103,16 @@ def pose_standing(rig):
 
 
 def pose_seated(rig):
-    """Cross-legged floor sit: root lowered, knees out, feet tucked forward,
-    arms resting on the knees."""
-    reset_pose(rig)
-    rig.pose.bones['Root'].location = (0, 0, -SEAT_DROP)
-    # Slight relaxed torso (set before IK so shoulders/hips are final).
-    rig.pose.bones['Hips'].rotation_quaternion = q((1, 0, 0), 0.03)
-    rig.pose.bones['Abdomen'].rotation_quaternion = q((1, 0, 0), -0.05)
-    rig.pose.bones['Torso'].rotation_quaternion = q((1, 0, 0), -0.05)
-    rig.pose.bones['Chest'].rotation_quaternion = q((1, 0, 0), -0.04)
-    rig.pose.bones['Neck'].rotation_quaternion = q((1, 0, 0), 0.07)
-    rig.pose.bones['Head'].rotation_quaternion = q((1, 0, 0), 0.02)
-    bpy.context.view_layer.update()
-    ik_leg(rig, 'L', Vector((0.14, -0.48, SEAT_ANKLE_Z)), Vector((0.6, -0.3, 0.40)))
-    ik_leg(rig, 'R', Vector((-0.14, -0.48, SEAT_ANKLE_Z)), Vector((-0.6, -0.3, 0.40)))
-    bpy.context.view_layer.update()
-    for side in ('L', 'R'):
-        orient_bone_to(rig, 'Foot.' + side, Vector((0.0, -0.99, -0.02)))
-        bpy.context.view_layer.update()
-        orient_bone_to(rig, 'Toe.' + side, Vector((0.0, -1.0, 0.0)))
-        bpy.context.view_layer.update()
-    knee_l = joint_world(rig, 'LowerLeg.L')[0]
-    knee_r = joint_world(rig, 'LowerLeg.R')[0]
-    ik_arm(rig, 'L', knee_l + Vector((0.0, 0.0, 0.03)), Vector((0.35, 0.15, 0.30)))
-    ik_arm(rig, 'R', knee_r + Vector((0.0, 0.0, 0.03)), Vector((-0.35, 0.15, 0.30)))
-    bpy.context.view_layer.update()
-    orient_bone_to(rig, 'Wrist.L', Vector((0.0, -0.6, -0.55)))
-    orient_bone_to(rig, 'Wrist.R', Vector((0.0, -0.6, -0.55)))
+    """Cross-legged floor sit matching the runtime seat IK (SEAT_KEY): hips on
+    the cushion, shins forward and in, knees out, hands resting on the knees."""
+    pose_standing(rig)
+    body_pose(rig, SEAT_KEY)
 
 
 # ----------------------------------------------------------- pose authoring
+
+_SEATED_TARGETS = False  # author_clip sets it: seated ik_arm targets get ARM_SHIFT
+
 
 def apply_overrides(rig, overrides):
     for key, spec in overrides.items():
@@ -135,24 +128,43 @@ def apply_overrides(rig, overrides):
             elif kind == 'loc':
                 rig.pose.bones[key].location = spec[1]
             elif kind == 'ik_arm':
-                ik_arm(rig, key[-1], spec[1], spec[2])
+                target = Vector(spec[1]) + (ARM_SHIFT if _SEATED_TARGETS else Vector())
+                ik_arm(rig, key[-1], target, spec[2])
             elif kind == 'ik_leg':
                 ik_leg(rig, key[-1], spec[1], spec[2])
             elif kind == 'hand':
                 aim_hand(rig, key[-1], spec[1], spec[2])
+            elif kind == 'hand_blend':  # slerp from the wrist's riding rotation
+                bpy.context.view_layer.update()
+                start = (rig.matrix_world @ rig.pose.bones['Wrist.' + key[-1]].matrix).to_quaternion()
+                blend_hand(rig, key[-1], start, spec[1], spec[2], spec[3])
+            elif kind == 'fn':  # free-form solver step, run in dict order
+                bpy.context.view_layer.update()
+                spec[1](rig)
         else:
             orient_bone_to(rig, key, spec)
+        bpy.context.view_layer.update()
 
 
 def author_clip(rig, name, base, keyframes):
     """keyframes: list of (frame, override_dict). base: 'seated' | 'standing'."""
+    global _SEATED_TARGETS
     action = make_action(rig, name, fps=24)
     for frame, overrides in keyframes:
         if base == 'seated':
             pose_seated(rig)
         else:
             pose_standing(rig)
-        apply_overrides(rig, overrides)
+        _SEATED_TARGETS = base == 'seated'
+        try:
+            apply_overrides(rig, overrides)
+        finally:
+            _SEATED_TARGETS = False
+        if base == 'seated' and 'Hips' in overrides:
+            # A pelvis sway must not swing the crossed legs through the floor:
+            # keep the feet where the seat put them.
+            bpy.context.view_layer.update()
+            solve_legs(rig, SEAT_KEY)
         bpy.context.view_layer.update()
         keyframe_all(rig, frame)
     linearize(action)
@@ -160,6 +172,41 @@ def author_clip(rig, name, base, keyframes):
     scene.frame_start = keyframes[0][0]
     scene.frame_end = keyframes[-1][0]
     return action
+
+
+def rest_to_pose(rig, bone):
+    """World transform taking a point of the rest (standing, T-pose) body
+    rigidly along with `bone`: posed_world @ rest_world^-1. Lets a hand target
+    be written once on the rest mesh (e.g. in front of the nose) and follow the
+    head or chest wherever the clip has turned it."""
+    bpy.context.view_layer.update()
+    posed = rig.matrix_world @ rig.pose.bones[bone].matrix
+    rest = rig.matrix_world @ rig.pose.bones[bone].bone.matrix_local
+    return posed @ rest.inverted()
+
+
+def blend_hand(rig, side, start_rot, direction, back, w):
+    """Aim Wrist.<side> (aim_hand) and blend its WORLD rotation from
+    `start_rot` (a world quaternion) by w with a slerp, so the hand turns the
+    short way instead of flipping when the aim vectors cross over."""
+    aim_hand(rig, side, direction, back)
+    bpy.context.view_layer.update()
+    pb = rig.pose.bones['Wrist.' + side]
+    arm = rig.matrix_world
+    cur = arm @ pb.matrix
+    rot = start_rot.slerp(cur.to_quaternion(), min(1.0, max(0.0, w)))
+    pb.matrix = arm.inverted() @ (Matrix.Translation(cur.translation) @ rot.to_matrix().to_4x4())
+    bpy.context.view_layer.update()
+
+
+def smooth(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def ramp(f, a, b):
+    """0 before frame a, eased to 1 at frame b."""
+    return smooth((f - a) / float(b - a))
 
 
 # ------------------------------------------------- key-pose interpolation
@@ -171,7 +218,7 @@ def _hermite(keys, frame, field):
     times = [k[0] for k in keys]
     vals = [k[1][field] for k in keys]
     scalar = not isinstance(vals[0], (tuple, list, Vector))
-    vals = [Vector((v,)) if scalar else Vector(v) for v in vals]
+    vals = [Vector((v, 0.0)) if scalar else Vector(v) for v in vals]
     if frame <= times[0]:
         out = vals[0]
     elif frame >= times[-1]:
@@ -210,6 +257,16 @@ def body_frame(up, front):
     return Matrix((left, -front, up)).transposed().to_quaternion()
 
 
+def solve_legs(rig, p):
+    for s in ('L', 'R'):
+        ik_leg(rig, s, Vector(p['foot' + s]), Vector(p['knee' + s]))
+        bpy.context.view_layer.update()
+        orient_bone_to(rig, 'Foot.' + s, Vector(p['footdir' + s]))
+        bpy.context.view_layer.update()
+        orient_bone_to(rig, 'Toe.' + s, Vector(p['toedir' + s]))
+        bpy.context.view_layer.update()
+
+
 def body_pose(rig, p):
     """Apply one interpolated full-body pose (standing base already applied).
 
@@ -228,32 +285,127 @@ def body_pose(rig, p):
         rig.pose.bones[bone].rotation_quaternion = compose(
             q((1, 0, 0), flex), q((0, 1, 0), twist), q((0, 0, 1), side))
     bpy.context.view_layer.update()
+    solve_legs(rig, p)
     for s in ('L', 'R'):
-        ik_leg(rig, s, Vector(p['foot' + s]), Vector(p['knee' + s]))
+        hand = Vector(p['hand' + s])
+        on_knee = float(p.get('kneehand' + s, 0.0))
+        if on_knee > 0.0:
+            # Palm on top of the (current) knee: the wrist sits just behind
+            # and above the knee joint so the hand covers the kneecap.
+            knee = joint_world(rig, 'LowerLeg.' + s)[0]
+            hand = hand.lerp(knee + Vector((0.0, 0.05, 0.085)), min(1.0, on_knee))
+        ik_arm(rig, s, hand, Vector(p['elbow' + s]))
         bpy.context.view_layer.update()
-        orient_bone_to(rig, 'Foot.' + s, Vector(p['footdir' + s]))
+        if 'handquat' + s in p:  # slerped key orientations (author_keyed)
+            pb = rig.pose.bones['Wrist.' + s]
+            cur = rig.matrix_world @ pb.matrix
+            pb.matrix = rig.matrix_world.inverted() @ (
+                Matrix.Translation(cur.translation) @ p['handquat' + s].to_matrix().to_4x4())
+        else:
+            aim_hand(rig, s, Vector(p['handdir' + s]), Vector(p['handback' + s]))
         bpy.context.view_layer.update()
-        orient_bone_to(rig, 'Toe.' + s, Vector(p['toedir' + s]))
-        bpy.context.view_layer.update()
-    for s in ('L', 'R'):
-        ik_arm(rig, s, Vector(p['hand' + s]), Vector(p['elbow' + s]))
-        bpy.context.view_layer.update()
-        aim_hand(rig, s, Vector(p['handdir' + s]), Vector(p['handback' + s]))
+    if p.get('post'):
+        p['post'](rig, p)
         bpy.context.view_layer.update()
 
 
-def author_keyed(rig, name, keys, step=2):
+FOOT_FIELDS = ('footL', 'footR')
+PLANT_FIELDS = ('footL', 'footR', 'footdirL', 'footdirR', 'toedirL', 'toedirR')
+
+
+def _planted(keys, frame, field, lift=0.0):
+    """Key-to-key ease (zero velocity at every key, no overshoot): a value
+    that repeats on consecutive keys is held exactly -- a planted foot or
+    hand does not drift. A foot that changes position between keys is lifted
+    on an arc (`lift`, scaled by the step length) so it steps, not slides."""
+    times = [k[0] for k in keys]
+    if not isinstance(keys[0][1][field], (tuple, list, Vector)):  # scalar weight
+        vals = [float(k[1][field]) for k in keys]
+        if frame <= times[0]:
+            return vals[0]
+        if frame >= times[-1]:
+            return vals[-1]
+        i = max(j for j in range(len(times) - 1) if times[j] <= frame)
+        u = (frame - times[i]) / float(times[i + 1] - times[i])
+        return vals[i] + (vals[i + 1] - vals[i]) * smooth(u)
+    vals = [Vector(k[1][field]) for k in keys]
+    if frame <= times[0]:
+        return vals[0]
+    if frame >= times[-1]:
+        return vals[-1]
+    i = max(j for j in range(len(times) - 1) if times[j] <= frame)
+    u = (frame - times[i]) / float(times[i + 1] - times[i])
+    out = vals[i].lerp(vals[i + 1], smooth(u))
+    if lift:
+        travel = (vals[i + 1].xy - vals[i].xy).length
+        if travel > 0.02:
+            out.z += min(lift, 0.45 * travel) * math.sin(math.pi * u)
+    return out
+
+
+def hand_frame(direction, back):
+    """World rotation of a wrist bone pointing along `direction` with the back
+    of the hand toward `back` (the frame aim_hand builds: Y = direction,
+    Z = back made perpendicular, X = Y x Z)."""
+    y = Vector(direction).normalized()
+    z = Vector(back) - Vector(back).project(y)
+    z = z.normalized() if z.length > 1e-6 else Vector((0.0, 0.0, 1.0))
+    x = y.cross(z)
+    return Matrix((x, y, z)).transposed().to_quaternion()
+
+
+def _hand_slerp(keys, frame, side):
+    """Hand orientation between keys: slerp (shortest arc, eased) of the key
+    frames' hand_frame -- interpolating the aim vectors themselves flips the
+    hand when they swing past each other (VQA-A wrist pops up to 90 deg)."""
+    times = [k[0] for k in keys]
+    quats = [hand_frame(k[1]['handdir' + side], k[1]['handback' + side]) for k in keys]
+    if frame <= times[0]:
+        return quats[0]
+    if frame >= times[-1]:
+        return quats[-1]
+    i = max(j for j in range(len(times) - 1) if times[j] <= frame)
+    a, b = quats[i], quats[i + 1]
+    if a.dot(b) < 0:
+        b = -b
+    return a.slerp(b, smooth((frame - times[i]) / float(times[i + 1] - times[i])))
+
+
+def _arc(keys, frame, field, lift):
+    times = [k[0] for k in keys]
+    if frame <= times[0] or frame >= times[-1]:
+        return 0.0
+    i = max(j for j in range(len(times) - 1) if times[j] <= frame)
+    a, b = Vector(keys[i][1][field]), Vector(keys[i + 1][1][field])
+    travel = (b.xy - a.xy).length
+    u = (frame - times[i]) / float(times[i + 1] - times[i])
+    return min(lift, 0.45 * travel) * math.sin(math.pi * u) if travel > 0.02 else 0.0
+
+
+def author_keyed(rig, name, keys, step=2, planted=(), lift=0.0, end_standing=True):
     """Full-body clip from timed key poses: every `step` frames the keys are
-    interpolated (_hermite) and solved (body_pose), then keyframed. The last
-    key is the plain standing pose so the clip hands over exactly to it."""
+    interpolated and solved (body_pose), then keyframed. Fields in `planted`
+    use _planted (held exactly between equal keys; feet in FOOT_FIELDS step
+    with `lift`), every other field the time-aware Catmull-Rom (_hermite).
+    With end_standing the last frame is the plain standing pose so the clip
+    hands over exactly to it."""
     action = make_action(rig, name, fps=24)
-    fields = list(keys[0][1].keys())
+    fields = [f for f in keys[0][1].keys() if f != 'post']
     first, last = keys[0][0], keys[-1][0]
     frames = list(range(first, last, step)) + [last]
     for frame in frames:
         pose_standing(rig)
-        if frame < last:
-            body_pose(rig, {f: _hermite(keys, frame, f) for f in fields})
+        if frame < last or not end_standing:
+            pose = {f: (_planted(keys, frame, f, lift if f in FOOT_FIELDS else 0.0) if f in planted
+                        else _hermite(keys, frame, f)) for f in fields}
+            if lift:  # feet on the smooth path still step: arc each moving segment
+                for f in FOOT_FIELDS:
+                    if f not in planted:
+                        pose[f] = pose[f] + Vector((0.0, 0.0, _arc(keys, frame, f, lift)))
+            pose['post'] = keys[0][1].get('post')
+            for side in ('L', 'R'):
+                pose['handquat' + side] = _hand_slerp(keys, frame, side)
+            body_pose(rig, pose)
         bpy.context.view_layer.update()
         keyframe_all(rig, frame)
     linearize(action)
@@ -291,6 +443,7 @@ STAND_KEY = {
     'elbowL': (0.35, 0.35, 0.6), 'elbowR': (-0.35, 0.35, 0.6),
     'handdirL': (0.146, -0.182, -0.972), 'handdirR': (-0.146, -0.182, -0.972),
     'handbackL': (0.989, 0.042, 0.14), 'handbackR': (-0.989, 0.042, 0.14),
+    'kneehandL': 0.0, 'kneehandR': 0.0,
 }
 
 
@@ -372,9 +525,13 @@ def getup_from_back_keys():
         hips=(-0.06, 0.50, 0.42), up=(-0.20, 0.10, 1.0), front=(-0.3, -1.0, 0.0),
         footR=(-0.10, 0.70, 0.22), kneeR=(-0.6, -1.0, 0.3),
         footdirR=(0.2, -0.3, -0.93), toedirR=(0.3, -1.0, 0.0),
-        handL=(0.02, 0.12, 0.30), handR=(-0.30, 0.55, 0.20),
+        # Left hand plants on the floor in front and pushes the body up
+        # onto the knee (QA: the back get-up had no push-off).
+        handL=(0.10, 0.22, 0.085), elbowL=(1.0, 0.3, 0.4),
+        handdirL=(-0.2, -1.0, -0.05), handbackL=(0.0, 0.0, 1.0),
+        handR=(-0.30, 0.55, 0.20),
         footL=(0.15, 0.06, 0.12))
-    return [(1, lying), (11, curl), (21, propped), (27, swing), (33, kneel), (43, rise),
+    return [(1, lying), (11, curl), (19, propped), (28, swing), (34, kneel), (43, rise),
             (51, settle), (58, dict(STAND_KEY))]
 
 
@@ -390,10 +547,12 @@ def getup_from_front_keys():
         kneeL=(0.1, 0.0, -1.0), kneeR=(-0.1, 0.0, -1.0),
         footdirL=(0.0, 0.95, -0.3), footdirR=(0.0, 0.95, -0.3),
         toedirL=(0.0, 1.0, -0.1), toedirR=(0.0, 1.0, -0.1),
-        handL=(0.36, -0.68, 0.05), handR=(-0.36, -0.68, 0.05),
+        handL=(0.36, -0.68, 0.07), handR=(-0.36, -0.68, 0.07),
         elbowL=(1.0, 0.0, 0.3), elbowR=(-1.0, 0.0, 0.3),
-        handdirL=(0.05, 1.0, 0.0), handdirR=(-0.05, 1.0, 0.0),
-        handbackL=(0.0, 0.0, -1.0), handbackR=(0.0, 0.0, -1.0))
+        # Palms down, fingers ahead: the same hand frame as the push-up key,
+        # so the wrists no longer roll 180 deg in 6 frames (VQA-A 90 deg/f).
+        handdirL=(0.1, -1.0, 0.0), handdirR=(-0.1, -1.0, 0.0),
+        handbackL=(0.0, 0.0, 1.0), handbackR=(0.0, 0.0, 1.0))
     hands = _key(
         hips=(0.0, -0.80, 0.24), up=(0.0, -0.97, 0.22), front=(0.0, 0.0, -1.0),
         Neck=(-0.30, 0.0, 0.0), Head=(-0.15, 0.0, 0.0),
@@ -401,7 +560,7 @@ def getup_from_front_keys():
         kneeL=(0.1, 0.0, -1.0), kneeR=(-0.1, 0.0, -1.0),
         footdirL=(0.0, 0.95, -0.3), footdirR=(0.0, 0.95, -0.3),
         toedirL=(0.0, 1.0, -0.1), toedirR=(0.0, 1.0, -0.1),
-        handL=(0.32, -1.02, 0.04), handR=(-0.32, -1.02, 0.04),
+        handL=(0.32, -1.02, 0.07), handR=(-0.32, -1.02, 0.07),
         elbowL=(1.0, 0.3, 1.0), elbowR=(-1.0, 0.3, 1.0),
         handdirL=(0.1, -1.0, 0.0), handdirR=(-0.1, -1.0, 0.0),
         handbackL=(0.0, 0.0, 1.0), handbackR=(0.0, 0.0, 1.0))
@@ -411,8 +570,8 @@ def getup_from_front_keys():
         footL=(0.15, -0.06, 0.12), footR=(-0.15, -0.06, 0.12),
         kneeL=(0.0, -1.0, -0.2), kneeR=(0.0, -1.0, -0.2),
         footdirL=(0.0, 1.0, -0.1), footdirR=(0.0, 1.0, -0.1),
-        toedirL=(0.0, 1.0, 0.0), toedirR=(0.0, 1.0, 0.0),
-        handL=(0.32, -1.02, 0.04), handR=(-0.32, -1.02, 0.04),
+        toedirL=(0.0, 0.6, -0.8), toedirR=(0.0, 0.6, -0.8),  # toes start to curl under
+        handL=(0.32, -1.02, 0.07), handR=(-0.32, -1.02, 0.07),
         elbowL=(1.0, 0.3, 0.3), elbowR=(-1.0, 0.3, 0.3),
         handdirL=(0.1, -1.0, 0.0), handdirR=(-0.1, -1.0, 0.0),
         handbackL=(0.0, 0.0, 1.0), handbackR=(0.0, 0.0, 1.0))
@@ -434,7 +593,7 @@ def getup_from_front_keys():
         kneeL=(0.25, -1.0, 0.3), kneeR=(-0.25, -1.0, 0.3),
         footdirL=(0.0, -0.75, -0.66), footdirR=(0.0, -0.75, -0.66),
         toedirL=(0.0, -1.0, 0.0), toedirR=(0.0, -1.0, 0.0),
-        handL=(0.26, -0.55, 0.04), handR=(-0.26, -0.55, 0.04),
+        handL=(0.26, -0.55, 0.07), handR=(-0.26, -0.55, 0.07),
         elbowL=(1.0, 0.3, 0.3), elbowR=(-1.0, 0.3, 0.3),
         handdirL=(0.1, -1.0, 0.0), handdirR=(-0.1, -1.0, 0.0),
         handbackL=(0.0, 0.0, 1.0), handbackR=(0.0, 0.0, 1.0))
@@ -456,8 +615,251 @@ def getup_from_front_keys():
     draw.update(hips=(0.0, -0.60, 0.44), up=(0.0, -0.96, 0.25), front=(0.0, -0.25, -0.96),
                 footL=(0.15, 0.0, 0.12), footR=(-0.15, 0.0, 0.12),
                 footdirL=(0.0, 1.0, -0.2), footdirR=(0.0, 1.0, -0.2))
-    return [(1, prone), (12, hands), (18, draw), (24, fours), (30, tuck), (36, squat),
-            (44, knees), (51, settle), (58, dict(STAND_KEY))]
+    # The toes turn under (flat -> tucked, ~135 deg) over 8 frames, not 6.
+    return [(1, prone), (12, hands), (18, draw), (23, fours), (31, tuck), (38, squat),
+            (45, knees), (51, settle), (58, dict(STAND_KEY))]
+
+
+# ------------------------------------------------ seated key pose
+
+# The runtime seat (see SEAT_HIP_Z): hips on the cushion, shins reaching
+# forward and in so the feet nearly meet, knees dropped out to the sides,
+# each foot rolled onto its outer edge. Hands rest on the knees at the
+# position the seated gesture clips were authored from (ARM_SHIFT).
+SEAT_KEY = {
+    'hips': (0.0, 0.0, SEAT_HIP_Z), 'up': (0.0, 0.03, 1.0), 'front': (0.0, -1.0, 0.03),
+    'Abdomen': (-0.05, 0.0, 0.0), 'Torso': (-0.05, 0.0, 0.0), 'Chest': (-0.04, 0.0, 0.0),
+    'Neck': (0.07, 0.0, 0.0), 'Head': (0.02, 0.0, 0.0),
+    'footL': (SEAT_FOOT_X, SEAT_FOOT_Y, SEAT_ANKLE_Z), 'footR': (-SEAT_FOOT_X, SEAT_FOOT_Y, SEAT_ANKLE_Z),
+    'kneeL': (1.0, 0.0, 0.12), 'kneeR': (-1.0, 0.0, 0.12),
+    'footdirL': (-0.35, -0.80, -0.48), 'footdirR': (0.35, -0.80, -0.48),
+    'toedirL': (-0.35, -0.94, 0.0), 'toedirR': (0.35, -0.94, 0.0),
+    'handL': (0.326, -0.331, 0.42 + ARM_SHIFT.z), 'handR': (-0.326, -0.331, 0.42 + ARM_SHIFT.z),
+    'elbowL': (0.35, 0.15, 0.30), 'elbowR': (-0.35, 0.15, 0.30),
+    'handdirL': (0.0, -0.6, -0.55), 'handdirR': (0.0, -0.6, -0.55),
+    'handbackL': (0.5, -0.3, 0.8), 'handbackR': (-0.5, -0.3, 0.8),
+    'kneehandL': 0.0, 'kneehandR': 0.0,
+}
+
+
+def _seat(**changes):
+    key = dict(SEAT_KEY)
+    key.update(changes)
+    return key
+
+
+FLAT = dict(footdir=(0.0, -0.88, -0.474), toedir=(0.0, -1.0, 0.0))
+
+
+def stand_up_keys():
+    """Cross-legged on the cushion -> standing at the origin (2.3 s).
+
+    References (REFERENCES.md, "Floor to stand"): the right foot uncrosses
+    and plants flat beside the cushion, then the left; the chest pitches
+    forward over the feet while the right hand plants on the floor beside the
+    right foot and pushes; the hips lift and travel forward over the planted
+    feet into a crouch with both hands on the knees; the legs straighten;
+    two small steps back bring the feet under the hips at the Idle stance.
+    Feet never slide: every foot move is a lifted step (_planted)."""
+    plant_l, plant_r = (0.17, -0.30, 0.12), (-0.16, -0.27, 0.12)
+    floor_r = (-0.40, -0.16, 0.085)
+    a = _seat()
+    b = _seat(footR=plant_r, kneeR=(-0.35, -0.6, 0.75), footdirR=FLAT['footdir'], toedirR=FLAT['toedir'],
+              up=(0.0, -0.12, 1.0), front=(0.0, -1.0, -0.12),
+              Abdomen=(0.10, 0.0, 0.0), Torso=(0.08, 0.0, 0.0), Chest=(0.04, 0.0, 0.0), Neck=(0.0, 0.0, 0.0),
+              Head=(0.10, 0.0, 0.0), kneehandL=1.0)
+    c = dict(b)
+    c.update(footL=plant_l, kneeL=(0.45, -0.6, 0.7), footdirL=FLAT['footdir'], toedirL=FLAT['toedir'],
+             up=(-0.30, -0.45, 0.85), front=(-0.1, -0.85, -0.45),
+             Abdomen=(0.22, 0.0, 0.0), Torso=(0.18, 0.0, 0.0), Chest=(0.10, 0.0, 0.0), Neck=(-0.05, 0.0, 0.0),
+             Head=(0.0, 0.0, 0.0),
+             handR=floor_r, elbowR=(-1.0, 0.4, 0.2), handdirR=(-0.25, -1.0, -0.05), handbackR=(0.0, 0.0, 1.0),
+             kneehandL=1.0, elbowL=(1.0, 0.3, 0.0), handdirL=(0.0, -0.7, -0.7), handbackL=(0.2, -0.5, 0.85))
+    d = dict(c)
+    d.update(hips=(-0.04, -0.10, 0.40), up=(-0.25, -0.60, 0.76), front=(-0.05, -0.76, -0.60),
+             Abdomen=(0.18, 0.0, 0.0), Torso=(0.14, 0.0, 0.0), Chest=(0.06, 0.0, 0.0), Neck=(-0.15, 0.0, 0.0))
+    e = dict(d)
+    e.update(hips=(0.0, -0.22, 0.56), up=(0.0, -0.62, 0.78), front=(0.0, -0.78, -0.62),
+             Abdomen=(0.14, 0.0, 0.0), Torso=(0.10, 0.0, 0.0), Chest=(0.05, 0.0, 0.0), Neck=(-0.20, 0.0, 0.0),
+             kneeL=(0.25, -1.0, 0.3), kneeR=(-0.25, -1.0, 0.3),
+             kneehandR=1.0, elbowR=(-1.0, 0.3, 0.0), handdirR=(0.0, -0.7, -0.7), handbackR=(-0.2, -0.5, 0.85))
+    f = dict(e)
+    f.update(hips=(0.0, -0.25, 0.72), up=(0.0, -0.40, 0.92), front=(0.0, -0.92, -0.40),
+             Abdomen=(0.10, 0.0, 0.0), Torso=(0.08, 0.0, 0.0), Chest=(0.04, 0.0, 0.0), Neck=(-0.10, 0.0, 0.0),
+             kneeL=(0.1, -1.0, 0.0), kneeR=(-0.1, -1.0, 0.0))
+    g = _key(hips=(0.0, -0.25, 0.855), up=(0.0, -0.06, 1.0), front=(0.0, -1.0, -0.06),
+             footL=plant_l, footR=plant_r,
+             handL=(0.24, -0.27, 0.55), handR=(-0.24, -0.27, 0.55))
+    h = _key(hips=(0.0, -0.13, 0.855), footL=plant_l, footR=(-0.15, 0.0, 0.12),
+             handL=(0.24, -0.15, 0.55), handR=(-0.24, -0.15, 0.55))
+    return [(1, a), (9, b), (18, c), (25, d), (32, e), (39, f), (46, g), (52, h), (58, dict(STAND_KEY))]
+
+
+def sit_down_keys():
+    """The stand-up played backwards: two steps forward off the spot, hands
+    to the knees, crouch with the right hand reaching to the floor, lower onto
+    the cushion, then the feet slide out and cross (2.3 s). Ends exactly on
+    SEAT_KEY so the runtime seat IK takes over without a pop."""
+    keys = stand_up_keys()
+    last = keys[-1][0]
+    return [(last + 1 - frame, key) for frame, key in reversed(keys)]
+
+
+def turn_front(deg):
+    """Facing after turning `deg` degrees to the character's right (-X)."""
+    a = math.radians(deg)
+    return (-math.sin(a), -math.cos(a), 0.0)
+
+
+def turn_point(deg, x, y, z):
+    """A rest-stance point (x, y, z) rotated with the body by `deg`."""
+    a = math.radians(deg)
+    c, s_ = math.cos(a), math.sin(a)
+    return (x * c + y * s_, -x * s_ + y * c, z)
+
+
+# ------------------------------------------------- Seated_Disgust solver
+
+# Rest-mesh targets (standing T-pose, source metres). The face's front is
+# at y = -0.23; the painted mouth sits at z ~1.52 and the nose above it.
+NOSE_WRIST = Vector((-0.10, -0.33, 1.47))   # right wrist below-right of the mouth
+NOSE_DIR = Vector((0.55, -0.10, 0.83))      # fingers up and across the nose
+NOSE_BACK = Vector((0.0, -1.0, 0.15))       # back of the hand out, palm on the face
+PUSH_WRIST = Vector((0.02, -0.52, 1.24))    # left hand out in front of the chest, toward the source
+PUSH_DIR = Vector((0.05, -0.15, 1.0))       # fingers up
+PUSH_BACK = Vector((0.0, 1.0, 0.15))        # palm toward the player
+
+
+def disgust_amounts(f):
+    """Envelopes for frame f (1..48)."""
+    recoil = ramp(f, 1, 7) + 0.12 * math.sin(math.pi * min(1.0, max(0.0, (f - 5) / 10.0)))
+    cover = ramp(f, 2, 15)
+    lift = ramp(f, 4, 12)            # the left hand comes up a beat later
+    fan = ramp(f, 12, 16) * (1.0 - ramp(f, 33, 38))
+    fan_wag = math.sin((f - 12) / 21.0 * 2.5 * 2 * math.pi) * fan
+    return recoil, cover, lift, fan, fan_wag
+
+
+def disgust_frame(f):
+    recoil, cover, lift, fan, wag = disgust_amounts(f)
+    breathe = 0.015 * math.sin(f / 48.0 * 2 * math.pi)
+
+    def solve(rig):
+        # Shoulders hunch up toward the ears.
+        chest = rest_to_pose(rig, 'Chest').to_3x3()
+        for side, sx in (('L', 1.0), ('R', -1.0)):
+            orient_bone_to(rig, 'Shoulder.' + side, chest @ Vector((sx, 0.05, 0.40 * recoil)))
+            bpy.context.view_layer.update()
+        # Right hand over nose and mouth, riding with the turned head.
+        head = rest_to_pose(rig, 'Head')
+        seat = rig.matrix_world @ rig.pose.bones['Wrist.R'].matrix
+        wrist = seat.translation.lerp(head @ NOSE_WRIST, cover)
+        ik_arm(rig, 'R', wrist, Vector((-0.35, 0.15, 0.30)).normalized().lerp(
+            Vector((-0.8, 0.2, -1.0)).normalized(), cover))
+        bpy.context.view_layer.update()
+        blend_hand(rig, 'R', seat.to_quaternion(), head.to_3x3() @ NOSE_DIR, head.to_3x3() @ NOSE_BACK, cover)
+        # Left hand: up and out toward the smell, fanning it off, then a
+        # palm-out push toward the source (front, not off to the side).
+        chest_m = rest_to_pose(rig, 'Chest')
+        seat_l = rig.matrix_world @ rig.pose.bones['Wrist.L'].matrix
+        target = chest_m @ (PUSH_WRIST + Vector((0.10 * wag, 0.0, 0.03 * abs(wag))))
+        ik_arm(rig, 'L', seat_l.translation.lerp(target, lift), Vector((0.35, 0.15, 0.30)).normalized().lerp(
+            Vector((1.0, 0.1, -0.9)).normalized(), lift))
+        bpy.context.view_layer.update()
+        fan_dir = (PUSH_DIR + Vector((0.55 * wag, 0.0, 0.0))).normalized()
+        blend_hand(rig, 'L', seat_l.to_quaternion(), chest_m.to_3x3() @ fan_dir,
+                   chest_m.to_3x3() @ PUSH_BACK, lift)
+
+    # Spine: lean back and twist away to his left, chest side-bent away.
+    return {
+        'Abdomen': ('rot', compose(q((1, 0, 0), -0.05 - 0.16 * recoil), q((0, 1, 0), 0.10 * recoil))),
+        'Torso': ('rot', compose(q((1, 0, 0), -0.05 - 0.14 * recoil + breathe), q((0, 1, 0), 0.10 * recoil))),
+        'Chest': ('rot', compose(q((1, 0, 0), -0.04 - 0.12 * recoil), q((0, 1, 0), 0.10 * recoil),
+                                 q((0, 0, 1), 0.06 * recoil))),
+        'Neck': ('rot', compose(q((1, 0, 0), 0.07 - 0.12 * recoil), q((0, 1, 0), 0.22 * recoil))),
+        'Head': ('rot', compose(q((1, 0, 0), 0.02 + 0.06 * recoil), q((0, 1, 0), 0.30 * recoil),
+                                q((0, 0, 1), 0.10 * recoil))),
+        'FN': ('fn', solve),
+    }
+
+
+# --------------------------------------------- Stand_Disgust_Leave keys
+
+def _stance(deg, side, dy=0.0):
+    sx = 0.15 if side == 'L' else -0.15
+    return {'foot' + side: turn_point(deg, sx, dy, 0.12),
+            'footdir' + side: turn_point(deg, 0.0, -0.88, -0.474),
+            'toedir' + side: turn_point(deg, 0.0, -1.0, 0.0),
+            'knee' + side: turn_point(deg, 0.0, -1.0, 0.0)}
+
+
+def _hang(deg, swing_l=0.0, swing_r=0.0, fwd=0.0):
+    """Arms hanging at the sides of a body turned `deg`, swung fore/aft."""
+    out = {}
+    for side, sx, sw in (('L', 1.0, swing_l), ('R', -1.0, swing_r)):
+        out['hand' + side] = turn_point(deg, 0.24 * sx, -0.02 + fwd - 0.16 * sw, 0.55 + 0.04 * abs(sw))
+        out['elbow' + side] = turn_point(deg, 0.35 * sx, 0.35, -0.3)  # never 'up': no elbow flip
+        out['handdir' + side] = turn_point(deg, 0.146 * sx, -0.182 - 0.4 * sw, -0.972)
+        out['handback' + side] = turn_point(deg, 0.989 * sx, 0.042, 0.14)
+    return out
+
+
+def _cover_nose(rig, p):
+    """Right hand to nose and mouth (Seated_Disgust targets), riding the head."""
+    w = p.get('coverR', 0.0)
+    if w <= 0.001:
+        return
+    head = rest_to_pose(rig, 'Head')
+    start = rig.matrix_world @ rig.pose.bones['Wrist.R'].matrix
+    pole = Vector(p['elbowR']).normalized().lerp(Vector((-1.0, 0.2, -0.4)).normalized(), w)
+    # Arc out in front of the body on the way up/down: the straight line
+    # from the hip to the face grazes the shoulder and flips the elbow.
+    rot = head.to_3x3()
+    arc = (rot @ Vector((0.0, -0.24, 0.0)) + rot @ Vector((-0.10, 0.0, 0.0))) * math.sin(math.pi * w)
+    ik_arm(rig, 'R', start.translation.lerp(head @ NOSE_WRIST, w) + arc, pole)
+    bpy.context.view_layer.update()
+    blend_hand(rig, 'R', start.to_quaternion(), head.to_3x3() @ NOSE_DIR, head.to_3x3() @ NOSE_BACK, w)
+
+
+def leave_keys():
+    """Standing disgust and exit (1.5 s): recoil with the right hand to the
+    nose, then a three-step turn to his right (~120 deg; right foot steps
+    back-around, left crosses over, right opens) while the left hand gives a
+    backhanded brush-off toward the player; ends mid-weight-shift with the
+    left foot forward and the arms swinging, ready for Walk. References:
+    REFERENCES.md "Turning away / brush-off"."""
+    base = _key(coverR=0.0, post=_cover_nose, elbowR=(-0.6, 0.4, -0.3), elbowL=(0.6, 0.4, -0.3))
+    k0 = dict(base)
+    k1 = dict(base)
+    k1.update(hips=(0.0, 0.05, 0.85), up=(0.0, 0.18, 1.0), front=(0.0, -1.0, 0.18),
+              Chest=(-0.10, 0.0, 0.0), Neck=(-0.06, -0.15, 0.0), Head=(-0.08, -0.25, -0.06), coverR=1.0,
+              handL=(0.30, -0.32, 1.05), elbowL=(0.3, 0.6, -0.5), elbowR=(-0.6, 0.4, -0.3), handdirL=(0.3, -0.5, 0.8), handbackL=(0.0, -1.0, 0.2))
+    k2 = dict(k1)
+    k2.update(_stance(55, 'R', 0.06))
+    k2.update(hips=turn_point(35, 0.0, 0.04, 0.85), up=(0.0, 0.10, 1.0), front=turn_front(35),
+              Chest=(-0.06, -0.10, 0.0), Neck=(-0.04, -0.15, 0.0), Head=(-0.06, -0.20, 0.0),
+              handL=turn_point(35, 0.36, -0.24, 1.22), elbowL=turn_point(35, 0.3, 0.6, -0.5),
+              handdirL=turn_point(35, 0.2, 0.2, 1.0), handbackL=turn_point(35, 0.2, -1.0, 0.0))
+    k3 = dict(k2)
+    k3.update(_stance(90, 'L', -0.02))
+    k3.update(hips=turn_point(75, 0.0, 0.0, 0.84), up=(0.0, 0.0, 1.0), front=turn_front(75),
+              Chest=(0.0, 0.08, 0.0), Neck=(0.0, 0.10, 0.0), Head=(0.0, 0.12, 0.0), coverR=0.45,
+              handL=turn_point(75, 0.52, -0.12, 1.10), elbowL=turn_point(75, 0.3, 0.6, -0.5),
+              handdirL=turn_point(75, 0.5, 0.75, 0.3), handbackL=turn_point(75, 0.0, -0.3, 1.0))
+    k4 = dict(k3)
+    k4.update(_stance(122, 'R', 0.04))
+    k4.update(_hang(105, swing_l=-0.3, swing_r=0.2))
+    k4.update(hips=turn_point(105, 0.0, -0.02, 0.85), front=turn_front(105), coverR=0.0,
+              Chest=(0.02, 0.0, 0.0), Neck=(0.0, 0.04, 0.0), Head=(0.02, 0.04, 0.0))
+    k5 = dict(k4)
+    k5.update(_stance(120, 'L', -0.14))
+    k5.update(_hang(120, swing_l=-0.5, swing_r=0.5))
+    k5.update(hips=turn_point(120, 0.0, -0.06, 0.845), up=turn_point(120, 0.0, -0.06, 1.0), front=turn_front(120),
+              Chest=(0.03, 0.0, 0.0), Neck=(0.0, 0.0, 0.0), Head=(0.0, 0.0, 0.0))
+    k6 = dict(k5)
+    k6.update(_hang(120, swing_l=-0.35, swing_r=0.35))
+    k6.update(hips=turn_point(120, 0.0, -0.08, 0.85))
+    return [(1, k0), (12, k1), (19, k2), (26, k3), (33, k4), (39, k5), (44, k6)]
 
 
 def author_seated(rig):
@@ -503,18 +905,17 @@ def author_seated(rig):
             a, b = SEAT_ARM[side], CROSS[side]
             hand = a['hand'].lerp(b['hand'], e) + Vector((0.0, -0.08, 0.04)) * math.sin(math.pi * e)
             out['IK_ARM_' + side] = ('ik_arm', hand, a['elbow'].lerp(b['elbow'], e))
-            out['HAND_' + side] = ('hand', a['dir'].lerp(b['dir'], e), a['back'].lerp(b['back'], e))
+            out['HAND_' + side] = ('hand_blend', b['dir'], b['back'], e)
         return out
     kf = []
-    for f in range(1, 49, 2):
-        if f <= 15:
-            s = (f - 1) / 14
-        elif f <= 37:
+    for f in range(1, 49):  # QA: wrists popped 26-42 deg/f -- 16-frame fold, 15-frame unfold
+        if f <= 17:
+            s = (f - 1) / 16
+        elif f <= 33:
             s = 1.0
         else:
-            s = max(0.0, 1.0 - (f - 37) / 11)
+            s = max(0.0, 1.0 - (f - 33) / 15)
         kf.append((f, cross(s)))
-    kf.append((48, cross(0.0)))
     author_clip(rig, 'Seated_CrossArms', 'seated', kf)
 
     # 3. Seated_LookAway — 1.5 s one-shot: head turns aside, held.
@@ -566,121 +967,163 @@ def author_seated(rig):
     kf = [(1, {}), (12, shrug(1.0)), (28, shrug(1.0)), (36, shrug(0.0))]
     author_clip(rig, 'Seated_Shrug', 'seated', kf)
 
-    # 6. Seated_Point — 1.5 s one-shot: right arm extends to point.
-    def point(amount):
-        return {
-            'IK_ARM_R': ('ik_arm', Vector((-0.42, -0.42, 0.62)), Vector((-0.30, 0.10, 0.75))),
-            'Wrist.R': ('rot', q((1, 0, 0), 0.0)),
-            'Chest': ('rot', q((0, 1, 0), -0.05 * amount)),
-            'Head': ('rot', q((0, 1, 0), -0.08 * amount)),
-        }
-    kf = [(1, {}), (12, point(1.0)), (30, point(1.0)), (36, point(0.0))]
-    author_clip(rig, 'Seated_Point', 'seated', kf)
+    # 6. Seated_Point — 1.5 s one-shot: the right arm extends to point at
+    # the blanket, holds, and returns to the knee (QA: it ended still out,
+    # 36 deg from its first frame, so the controller had to blend it away).
+    POINT_REST = Vector((-0.326, -0.331, 0.42))
+    POINT_AT = Vector((-0.42, -0.42, 0.62))
 
-    # 7. Seated_CheckPhone — 3 s one-shot: both hands hold a phone, head down.
-    def phone(ph):  # 0..1
-        lift = min(1.0, ph * 4) * (1.0 - max(0.0, (ph - 0.7) * 4))
+    def point(f):
+        amount = ramp(f, 1, 11) * (1.0 - ramp(f, 26, 36))
+        pole = Vector((-0.35, 0.15, 0.30)).normalized().lerp(Vector((-0.30, 0.10, 0.75)).normalized(), amount)
         return {
-            'Head': ('rot', q((1, 0, 0), 0.35 * lift)),
-            'Neck': ('rot', q((1, 0, 0), 0.15 * lift)),
-            # Hands hold the phone low and slightly apart so the elbows stay
-            # down at the sides instead of flaring up to the face.
-            'IK_ARM_R': ('ik_arm', Vector((-0.08, -0.24, 0.62)), Vector((-0.28, 0.10, 0.45))),
-            'IK_ARM_L': ('ik_arm', Vector((0.08, -0.24, 0.62)), Vector((0.28, 0.10, 0.45))),
+            'IK_ARM_R': ('ik_arm', POINT_REST.lerp(POINT_AT, amount), pole),
+            'HAND_R': ('hand_blend', Vector((-0.45, -0.75, -0.45)), Vector((-0.2, 0.3, 1.0)), amount),
+            'Chest': ('rot', compose(q((1, 0, 0), -0.04), q((0, 1, 0), -0.05 * amount))),
+            'Head': ('rot', compose(q((1, 0, 0), 0.02 + 0.10 * amount), q((0, 1, 0), -0.08 * amount))),
         }
-    kf = []
-    for f in range(1, 73, 3):
-        kf.append((f, phone((f - 1) / 72)))
-    kf.append((72, phone(1.0)))
-    author_clip(rig, 'Seated_CheckPhone', 'seated', kf)
+    author_clip(rig, 'Seated_Point', 'seated', [(f, point(f)) for f in range(1, 37)])
+
+    # 7. Seated_CheckPhone — 3 s one-shot: the right hand holds a phone low
+    # in the lap, screen up toward the face, the left hand cups it; elbows
+    # stay down by the waist (QA: they rode at shoulder height and with no
+    # prop it read as hugging the knees). Head bows to the screen, the thumb
+    # hand rocks a little as it scrolls. The phone itself is a runtime prop:
+    # attach it to Wrist.R (see REFERENCES.md "Phone prop attach").
+    def phone(f):
+        hold = ramp(f, 1, 13) * (1.0 - ramp(f, 58, 72))
+        scroll = 0.05 * math.sin((f - 1) / 72.0 * 2 * math.pi * 4) * hold
+        rest_l, rest_r = Vector((0.326, -0.331, 0.42)), Vector((-0.326, -0.331, 0.42))
+        lap_r, lap_l = Vector((-0.07, -0.33, 0.53 + scroll * 0.3)), Vector((0.09, -0.31, 0.50))
+        return {
+            'Head': ('rot', q((1, 0, 0), 0.02 + 0.38 * hold)),
+            'Neck': ('rot', q((1, 0, 0), 0.07 + 0.16 * hold)),
+            'Chest': ('rot', q((1, 0, 0), -0.04 + 0.08 * hold)),
+            'IK_ARM_R': ('ik_arm', rest_r.lerp(lap_r, hold),
+                         Vector((-0.35, 0.15, 0.30)).normalized().lerp(Vector((-0.5, 0.4, -0.8)).normalized(), hold)),
+            'IK_ARM_L': ('ik_arm', rest_l.lerp(lap_l, hold),
+                         Vector((0.35, 0.15, 0.30)).normalized().lerp(Vector((0.5, 0.4, -0.8)).normalized(), hold)),
+            # Fingers forward and in, palm up toward the face (screen side).
+            'HAND_R': ('hand_blend', Vector((0.45, -0.85, 0.25 + scroll)), Vector((0.1, 0.35, -1.0)), hold),
+            'HAND_L': ('hand_blend', Vector((-0.55, -0.80, 0.15)), Vector((-0.1, 0.3, -1.0)), hold),
+        }
+    author_clip(rig, 'Seated_CheckPhone', 'seated', [(f, phone(f)) for f in range(1, 73)])
 
     # 8. Seated_Wave — 1.5 s one-shot: the right hand comes up beside the
     # head (out past the afro, wrist about ear height), elbow bent out and
     # down, palm to the player, and the forearm swings side to side about the
     # elbow with a relaxed, lagging wrist. Starts and ends on the knee.
     WAVE_KNEE = Vector((-0.326, -0.331, 0.45))
-    WAVE_UP = Vector((-0.52, -0.10, 1.10))
+    WAVE_UP = Vector((-0.58, -0.10, 1.08))
 
     def wave(f):
-        if f <= 10:
-            up = (f - 1) / 9
-        elif f <= 27:
+        # QA (VQA-A): the raise and drop popped 39-64 deg/frame -- now a
+        # 12-frame eased raise, a 11-frame drop and a slerped wrist turn.
+        if f <= 13:
+            up = (f - 1) / 12
+        elif f <= 23:
             up = 1.0
         else:
-            up = max(0.0, 1.0 - (f - 27) / 9)
-        e = up * up * (3 - 2 * up)
+            up = max(0.0, 1.0 - (f - 23) / 13)
+        e = smooth(up)
         out = {'Head': ('rot', q((0, 0, 1), 0.06 * e)),
                'Chest': ('rot', q((0, 1, 0), 0.04 * e))}
         if e <= 0.0:
             return out
-        # Two side-to-side swings while the hand is up (frames ~8-30).
-        ph = min(1.0, max(0.0, (f - 8) / 22))
+        # Two side-to-side swings while the hand is up (frames ~10-28).
+        ph = min(1.0, max(0.0, (f - 11) / 14))
         wag = math.sin(ph * 2 * math.pi * 2) * e
         lag = math.sin(ph * 2 * math.pi * 2 - 0.9) * e
         # The hand turns upright early and rises close to the body, so the
         # way up never passes through a forward reach.
-        lead = min(1.0, e * 1.8)
-        hand = WAVE_KNEE.lerp(WAVE_UP, e) + Vector((0.04, 0.10, 0.06)) * math.sin(math.pi * e)
+        lead = e  # even rise and drop: the hand never outruns the elbow
+        # The hand swings up out to the side (arc away from the shoulder):
+        # passing close to the shoulder folded the elbow shut and flicked
+        # the forearm 40-70 deg/frame.
+        hand = WAVE_KNEE.lerp(WAVE_UP, e) + Vector((-0.26, 0.0, 0.0)) * math.sin(math.pi * e)
         hand.z = WAVE_KNEE.z + (WAVE_UP.z - WAVE_KNEE.z) * lead  # the hand climbs first
         hand += Vector((0.075 * wag, 0.0, -0.02 * abs(wag)))
-        out['IK_ARM_R'] = ('ik_arm', hand, Vector((-0.35, 0.15, 0.30)).lerp(Vector((-1.0, 0.15, -0.55)), lead))
-        hand_dir = Vector((0.0, -0.6, -0.55)).lerp(Vector((0.0, 0.0, 1.0)), lead) + Vector((0.32 * lag, 0.0, 0.0))
-        out['HAND_R'] = ('hand', hand_dir, Vector((-0.5, -0.3, 0.8)).lerp(Vector((0.0, 1.0, 0.0)), lead))
+        pole = Vector((-0.35, 0.15, 0.30)).normalized().lerp(Vector((-1.0, 0.15, -0.55)).normalized(), lead)
+        out['IK_ARM_R'] = ('ik_arm', hand, pole)
+        out['HAND_R'] = ('hand_blend', Vector((0.32 * lag, 0.0, 1.0)), Vector((0.0, 1.0, 0.0)), lead)
         return out
-    kf = [(f, wave(f)) for f in range(1, 37, 2)] + [(36, wave(36))]
+    kf = [(f, wave(f)) for f in range(1, 37)]
     author_clip(rig, 'Seated_Wave', 'seated', kf)
 
-    # 9. Seated_Disgust — 2 s one-shot: recoil, hands up, head back.
-    def disgust(ph):
-        recoil = math.sin(min(1.0, ph * 3) * math.pi)  # in-out
-        return {
-            'Head': ('rot', compose(q((1, 0, 0), -0.25 * recoil), q((0, 0, 1), -0.1 * recoil))),
-            'Neck': ('rot', q((1, 0, 0), -0.10 * recoil)),
-            'Chest': ('rot', q((1, 0, 0), -0.14 * recoil)),
-            'Abdomen': ('rot', q((1, 0, 0), -0.06 * recoil)),
-            'IK_ARM_L': ('ik_arm', Vector((0.26, -0.38, 0.55)), Vector((0.28, 0.0, 0.60))),
-            'IK_ARM_R': ('ik_arm', Vector((-0.26, -0.38, 0.55)), Vector((-0.28, 0.0, 0.60))),
-            'Wrist.L': ('rot', q((0, 0, 1), 1.0)),
-            'Wrist.R': ('rot', q((0, 0, 1), -1.0)),
-        }
-    kf = []
-    for f in range(1, 49, 3):
-        kf.append((f, disgust((f - 1) / 48)))
-    kf.append((48, disgust(1.0)))
-    author_clip(rig, 'Seated_Disgust', 'seated', kf)
+    # 9. Seated_Disgust — 2 s one-shot, the dog-poop climax (QA section 2/3:
+    # only the head moved). References (REFERENCES.md "Disgust"): the body
+    # recoils back and away, the head turns aside and tips back, the shoulders
+    # hunch up, one hand covers the nose and mouth while the other fans the
+    # smell off and ends palm-out pushing it away. Hold-able: the last 6
+    # frames are the settled pose.
+    author_clip(rig, 'Seated_Disgust', 'seated', [(f, disgust_frame(f)) for f in range(1, 49)])
 
-    # 10. Seated_Pain_Head — 1.5 s one-shot: hands to the sides of the head, head drops.
-    def pain(ph):
-        lift = min(1.0, ph * 4) * (1.0 - max(0.0, (ph - 0.7) * 4))
-        return {
-            'Head': ('rot', q((1, 0, 0), 0.28 * lift)),
-            'Neck': ('rot', q((1, 0, 0), 0.16 * lift)),
-            'IK_ARM_L': ('ik_arm', Vector((0.14, -0.02, 1.16)), Vector((0.30, 0.03, 1.15))),
-            'IK_ARM_R': ('ik_arm', Vector((-0.14, -0.02, 1.16)), Vector((-0.30, 0.03, 1.15))),
-        }
-    kf = []
-    for f in range(1, 37, 3):
-        kf.append((f, pain((f - 1) / 36)))
-    kf.append((36, pain(1.0)))
-    author_clip(rig, 'Seated_Pain_Head', 'seated', kf)
+    # 10. Seated_Pain_Head — 1.5 s one-shot: the hands start on the knees and
+    # come up to press the sides of the face at the temples while the head
+    # bows (QA: they were already buried 19-24 cm inside the head at f0).
+    # Targets ride the head (rest_to_pose) and sit on the face's front
+    # corners, outside the afro volume.
+    def pain(f):
+        lift = ramp(f, 1, 15)
+        bow = ramp(f, 4, 16) - 0.35 * ramp(f, 28, 36)
 
-    # 11. Seated_Dizzy — 3 s one-shot (full body): sway in a circle, head rolls.
-    def dizzy(ph):
-        a = ph * 2 * math.pi
+        def solve(rig):
+            head = rest_to_pose(rig, 'Head')
+            for side, sx in (('L', 1.0), ('R', -1.0)):
+                start = rig.matrix_world @ rig.pose.bones['Wrist.' + side].matrix
+                temple = head @ Vector((0.40 * sx, -0.20, 1.74))  # on the sides of the head, at temple height
+                # rise in front of the body, not up through the chest
+                # (no 'jazz hands': the path stays in front of the chest and the
+                # elbows stay low until the hands are at the face)
+                arc = Vector((-0.06 * sx, -0.18, 0.0)) * math.sin(math.pi * lift)
+                pole = Vector((0.35 * sx, 0.15, 0.30)).normalized().lerp(Vector((0.6 * sx, 0.1, -0.8)).normalized(), lift)
+                ik_arm(rig, side, start.translation.lerp(temple, lift) + arc, pole)
+                bpy.context.view_layer.update()
+                blend_hand(rig, side, start.to_quaternion(), head.to_3x3() @ Vector((-0.15 * sx, -0.25, 1.0)),
+                           head.to_3x3() @ Vector((1.0 * sx, -0.2, 0.0)), lift)  # palm on the head
         return {
-            'Hips': ('rot', compose(q((1, 0, 0), 0.04 * math.sin(a)), q((0, 1, 0), 0.04 * math.cos(a)))),
-            'Abdomen': ('rot', compose(q((1, 0, 0), 0.06 * math.sin(a)), q((0, 1, 0), 0.06 * math.cos(a)))),
-            'Chest': ('rot', compose(q((1, 0, 0), 0.08 * math.sin(a)), q((0, 1, 0), 0.08 * math.cos(a)))),
-            'Neck': ('rot', compose(q((1, 0, 0), 0.10 * math.sin(a)), q((0, 1, 0), 0.10 * math.cos(a)))),
-            'Head': ('rot', compose(q((1, 0, 0), 0.16 * math.sin(a)), q((0, 1, 0), 0.16 * math.cos(a)), q((0, 0, 1), 0.1 * math.sin(a * 2)))),
-            'IK_ARM_L': ('ik_arm', Vector((0.18, -0.35, 0.45)), Vector((0.30, 0.1, 0.50))),
-            'IK_ARM_R': ('ik_arm', Vector((-0.18, -0.35, 0.45)), Vector((-0.30, 0.1, 0.50))),
+            'Head': ('rot', q((1, 0, 0), 0.02 + 0.16 * bow)),
+            'Neck': ('rot', q((1, 0, 0), 0.07 + 0.08 * bow)),
+            'Chest': ('rot', q((1, 0, 0), -0.04 + 0.06 * bow)),
+            'FN': ('fn', solve),
         }
-    kf = []
-    for f in range(1, 73, 3):
-        kf.append((f, dizzy((f - 1) / 72)))
-    kf.append((72, dizzy(1.0)))
-    author_clip(rig, 'Seated_Dizzy', 'seated', kf)
+    author_clip(rig, 'Seated_Pain_Head', 'seated', [(f, pain(f)) for f in range(1, 37)])
+
+    # 11. Seated_Dizzy — 3 s one-shot (full body): the upper body circles
+    # (equal fore-aft and side-to-side sway, QA had 50 vs 7.5 deg), the head
+    # lolls on top, the right hand comes up to the forehead and the left hand
+    # drops to the cushion beside the hip to steady him. Starts and ends on
+    # the seated pose.
+    def dizzy(f):
+        a = (f - 1) / 72.0 * 2 * math.pi * 1.5
+        env = ramp(f, 1, 12) * (1.0 - ramp(f, 60, 72))
+        fx, sz = math.sin(a) * env, math.cos(a) * env
+        hand = ramp(f, 4, 16) * (1.0 - ramp(f, 56, 70))
+
+        def solve(rig):
+            head = rest_to_pose(rig, 'Head')
+            start = rig.matrix_world @ rig.pose.bones['Wrist.R'].matrix
+            brow = head @ Vector((-0.12, -0.34, 1.66))
+            pole = Vector((-0.35, 0.15, 0.30)).normalized().lerp(Vector((-1.0, 0.2, -0.3)).normalized(), hand)
+            ik_arm(rig, 'R', start.translation.lerp(brow, hand) + Vector((-0.05, -0.12, 0.0)) * math.sin(math.pi * hand), pole)
+            bpy.context.view_layer.update()
+            blend_hand(rig, 'R', start.to_quaternion(), head.to_3x3() @ Vector((0.9, -0.1, 0.35)),
+                       head.to_3x3() @ Vector((0.0, -1.0, 0.2)), hand)
+            start_l = rig.matrix_world @ rig.pose.bones['Wrist.L'].matrix
+            prop = Vector((0.30, -0.02, 0.26))  # palm on the cushion edge (cushion top 0.20)
+            ik_arm(rig, 'L', start_l.translation.lerp(prop, hand), Vector((0.35, 0.3, 0.2)))
+            bpy.context.view_layer.update()
+            blend_hand(rig, 'L', start_l.to_quaternion(), Vector((0.2, -1.0, -0.15)), Vector((0.0, 0.0, 1.0)), hand)
+        return {
+            'Hips': ('rot', compose(q((1, 0, 0), 0.03 * fx), q((0, 0, 1), 0.03 * sz))),
+            'Abdomen': ('rot', compose(q((1, 0, 0), -0.05 + 0.05 * fx), q((0, 0, 1), 0.05 * sz))),
+            'Chest': ('rot', compose(q((1, 0, 0), -0.04 + 0.06 * fx), q((0, 0, 1), 0.06 * sz))),
+            'Neck': ('rot', compose(q((1, 0, 0), 0.07 + 0.08 * fx), q((0, 0, 1), 0.08 * sz))),
+            'Head': ('rot', compose(q((1, 0, 0), 0.02 + 0.10 * fx), q((0, 0, 1), 0.10 * sz),
+                                    q((0, 1, 0), 0.08 * math.sin(a * 2) * env))),
+            'FN': ('fn', solve),
+        }
+    author_clip(rig, 'Seated_Dizzy', 'seated', [(f, dizzy(f)) for f in range(1, 73)])
 
     # 12. Seated_LeanBack — 1.5 s one-shot (full body): lean back, arms out/back
     # for balance (a recoil away, not a reach toward the stimulus).
@@ -703,62 +1146,14 @@ def author_seated(rig):
 
 
 def author_standing(rig):
-    # 13. Stand_Up_From_Floor — 1.67 s: cross-legged -> standing (root rises,
-    # feet slide from tucked-forward to under the hips).
-    def up(ph):
-        e = ph
-        drop = SEAT_DROP * (1.0 - e)
-        foot_y = -0.48 * (1.0 - e)
-        foot_z = SEAT_ANKLE_Z + (STAND_ANKLE_Z - SEAT_ANKLE_Z) * e
-        pole = Vector((0.55 * (1 - e) + 0.16 * e, -0.30 * (1 - e), 0.40 * (1 - e) + 0.55 * e))
-        return {
-            'Root': (0, 0, -drop),
-            'IK_LEG_L': ('ik_leg', Vector((0.14, foot_y, foot_z)), pole),
-            'IK_LEG_R': ('ik_leg', Vector((-0.14, foot_y, foot_z)), Vector((-pole.x, pole.y, pole.z))),
-            'Foot.L': Vector((0.0, -0.99, -0.02)),
-            'Toe.L': Vector((0.0, -1.0, 0.0)),
-            'Foot.R': Vector((0.0, -0.99, -0.02)),
-            'Toe.R': Vector((0.0, -1.0, 0.0)),
-            'Abdomen': ('rot', q((1, 0, 0), -0.10 * (1.0 - e))),
-            'Chest': ('rot', q((1, 0, 0), -0.08 * (1.0 - e))),
-            'Neck': ('rot', q((1, 0, 0), 0.08 * (1.0 - e))),
-            'Head': ('rot', q((1, 0, 0), 0.05 * (1.0 - e))),
-            'IK_ARM_L': ('ik_arm', Vector((0.24, -0.10 * (1 - e), 0.45 + 0.10 * e)), Vector((0.30, 0.20, 0.50))),
-            'IK_ARM_R': ('ik_arm', Vector((-0.24, -0.10 * (1 - e), 0.45 + 0.10 * e)), Vector((-0.30, 0.20, 0.50))),
-        }
-    kf = []
-    for f in range(1, 41, 4):
-        kf.append((f, up((f - 1) / 40)))
-    kf.append((40, up(1.0)))
-    author_clip(rig, 'Stand_Up_From_Floor', 'standing', kf)
-
-    # 14. Sit_Down_To_Floor — 1.67 s: standing -> cross-legged (reverse).
-    def down(ph):
-        e = ph
-        drop = SEAT_DROP * e
-        foot_y = -0.48 * e
-        foot_z = STAND_ANKLE_Z + (SEAT_ANKLE_Z - STAND_ANKLE_Z) * e
-        pole = Vector((0.16 + 0.39 * e, -0.30 * e, 0.55 - 0.15 * e))
-        return {
-            'Root': (0, 0, -drop),
-            'IK_LEG_L': ('ik_leg', Vector((0.14, foot_y, foot_z)), pole),
-            'IK_LEG_R': ('ik_leg', Vector((-0.14, foot_y, foot_z)), Vector((-pole.x, pole.y, pole.z))),
-            'Foot.L': Vector((0.0, -0.99, -0.02)),
-            'Toe.L': Vector((0.0, -1.0, 0.0)),
-            'Foot.R': Vector((0.0, -0.99, -0.02)),
-            'Toe.R': Vector((0.0, -1.0, 0.0)),
-            'Abdomen': ('rot', q((1, 0, 0), -0.10 * e)),
-            'Chest': ('rot', q((1, 0, 0), -0.08 * e)),
-            'Neck': ('rot', q((1, 0, 0), 0.08 * e)),
-            'Head': ('rot', q((1, 0, 0), 0.05 * e)),
-            'IK_ARM_L': ('ik_arm', Vector((0.24, -0.10 * e, 0.55 - 0.10 * e)), Vector((0.30, 0.20, 0.50))),
-            'IK_ARM_R': ('ik_arm', Vector((-0.24, -0.10 * e, 0.55 - 0.10 * e)), Vector((-0.30, 0.20, 0.50))),
-        }
-    kf = []
-    for f in range(1, 41, 4):
-        kf.append((f, down((f - 1) / 40)))
-    kf.append((40, down(1.0)))
-    author_clip(rig, 'Sit_Down_To_Floor', 'standing', kf)
+    # 13/14. Stand_Up_From_Floor / Sit_Down_To_Floor — 2.3 s each, between
+    # the runtime's cross-legged cushion seat (SEAT_KEY) and the Idle stance
+    # (QA VISUAL-QA.md section 2: the old pair floated straight up/down from a
+    # legs-forward pose with the feet skating 39 cm).
+    author_keyed(rig, 'Stand_Up_From_Floor', stand_up_keys(), step=1, planted=PLANT_FIELDS + (
+        'handR', 'handL'), lift=0.07)
+    author_keyed(rig, 'Sit_Down_To_Floor', sit_down_keys(), step=1, planted=PLANT_FIELDS + (
+        'handR', 'handL'), lift=0.07, end_standing=False)
 
     # 15/16. GetUp_From_Back / GetUp_From_Front — 2.42 s, ragdoll floor pose ->
     # standing at the origin, facing -Y. Authored as timed key poses
@@ -767,8 +1162,13 @@ def author_standing(rig):
     # the feet at every stage and the hips come over the feet before the
     # legs straighten. References: animationreference.org get-up tags, 3dposer
     # "getting up" (REFERENCES.md).
-    author_keyed(rig, 'GetUp_From_Back', getup_from_back_keys())
-    author_keyed(rig, 'GetUp_From_Front', getup_from_front_keys())
+    # Every frame is solved; feet and hands use _planted, so a planted foot or
+    # palm holds still and a foot that moves steps on an arc (QA: the back
+    # get-up's feet dragged 25-48 cm, its wrists popped up to 80 deg/frame).
+    author_keyed(rig, 'GetUp_From_Back', getup_from_back_keys(), step=1,
+                 planted=('handL', 'handR'), lift=0.06)
+    author_keyed(rig, 'GetUp_From_Front', getup_from_front_keys(), step=1,
+                 planted=FOOT_FIELDS + ('handL', 'handR'), lift=0.05)
 
     # 17. Stand_Dizzy — 3 s: standing sway, arms out for balance.
     def stand_dizzy(ph):
@@ -807,19 +1207,10 @@ def author_standing(rig):
     kf.append((36, stepback(1.0)))
     author_clip(rig, 'Stand_StepBack', 'standing', kf)
 
-    # 19. Stand_Disgust_Leave — 1.67 s: turn away (whole body pivots ~120 deg).
-    def leave(ph):
-        turn = min(1.0, ph * 2.5)
-        return {
-            'Hips': ('rot', q((0, 1, 0), -2.1 * turn)),
-            'Neck': ('rot', q((0, 1, 0), -0.15 * turn)),
-            'Head': ('rot', q((0, 1, 0), -0.15 * turn)),
-        }
-    kf = []
-    for f in range(1, 41, 4):
-        kf.append((f, leave((f - 1) / 40)))
-    kf.append((40, leave(1.0)))
-    author_clip(rig, 'Stand_Disgust_Leave', 'standing', kf)
+    # 19. Stand_Disgust_Leave — 1.5 s (QA section 2: it skated 120 deg in place
+    # and froze 24 frames back-turned). Real steps, a brush-off, walk-ready end.
+    author_keyed(rig, 'Stand_Disgust_Leave', leave_keys(), step=1, planted=PLANT_FIELDS + ('coverR',), lift=0.08,
+                 end_standing=False)
 
 
 def author_all(rig):
