@@ -99,7 +99,10 @@ test('throwing the poop at the date is a disgust reaction that ends the date', (
   const view = director.view();
   assert.equal(view.reaction.id, 'impact_poop');
   assert.equal(view.reaction.object, 'poop');
-  assert.equal(view.gesture, 'disgust');
+  // Caio plays the authored sequence: the immediate reaction is a startle,
+  // the disgust hold follows (tests/park-disgust-sequence.test.mjs).
+  assert.equal(view.gesture, 'startle');
+  assert.equal(view.reactionSequence.id, 'impact_poop');
   assert.equal(view.session.phase, 'ending');
   assert.equal(view.result, 'disaster');
   assert.ok(view.departureAt > view.time, 'the date leaves');

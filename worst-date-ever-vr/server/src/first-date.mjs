@@ -352,6 +352,15 @@ function syncContext(owner, actions) {
           Object.fromEntries(keys.map((key, i) => [key, choice.delta[i]]));
         snapshot = applyApprovedDelta(snapshot, delta);
         if (choice.context) summary = choice.context;
+        // The dog-poop climax ends the date: keep it in the session memory as
+        // a weighted player event and an uncomfortable moment.
+        if (choice.id === 'impact_poop') {
+          const detail = choice.sequences?.[snapshot.matchId]?.summary ?? choice.context;
+          memory.recordEvent({ key: 'reaction:impact_poop', label: 'Cocô de cachorro jogado no date',
+            source: 'player', weight: 10, detail });
+          memory.recordMoment({ type: 'uncomfortable', text: detail });
+          summary = detail;
+        }
       }
     } catch { return fail(); }
   }

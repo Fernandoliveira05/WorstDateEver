@@ -1075,7 +1075,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // skin by region instead of by material name.
     shareSkeletons(scene);
     mergeCharacterSkins(THREE, scene, { name: `${characterKey} merged` });
-    const face = modelledFaces.has(characterKey) ? createModelledFaceRig(THREE, scene) : createFaceRig(THREE, scene, {
+    // Roxo (caio) is the only date with a disgust action (the park dog event):
+    // only his rig turns `sneer` into the moustache/squint/brow sneer.
+    const face = modelledFaces.has(characterKey) ? createModelledFaceRig(THREE, scene,
+      { disgustDetail: characterKey === 'roxo' && index === 0 }) : createFaceRig(THREE, scene, {
       persona: characterKey.toLowerCase()
     });
     face.set(NEUTRAL_FACE_PARAMS);
@@ -2101,6 +2104,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       dateActions.hold(eventState.gesture, { source: 'event', age: (t - beat.at - 1.1) % 1.7 });
     if (physicalScene.diningState().eating)
       dateActions.hold('eat', { source: 'director', age: physicalScene.diningState().elapsed % 1.5 });
+    // Authored reaction sequence (dog poop, caio): the director's clock owns
+    // it. Shock (startle) first, then ONE continuous disgust hold — clip held
+    // at its peak, sneer face at full weight, head turned away — across the
+    // insult and the complaint until he stands to leave.
+    const sequence = view.reactionSequence;
+    if (sequence && view.departureAt != null && t < view.departureAt) {
+      if (sequence.gesture === 'disgust' && sequence.disgustAt != null)
+        dateActions.hold('disgust', { source: 'scripted', age: t - sequence.disgustAt });
+      else dateActions.hold(sequence.gesture, { source: 'scripted', age: t - sequence.stepAt });
+    }
     // Feed the conversation machine its per-frame guards and the speech edges,
     // then read its state. The discrete events (VAD start, turn submit, reply,
     // turn end) arrive from voice.js asynchronously between frames.

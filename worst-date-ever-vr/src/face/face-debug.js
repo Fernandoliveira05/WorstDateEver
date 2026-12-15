@@ -27,6 +27,7 @@ const PRESETS = {
   // the preview shows what the reaction machine will draw.
   pain: { ...emotionLayer('impact', 1) },
   disgust: { ...emotionLayer('disgust', 1) },
+  angry: { ...emotionLayer('angry', 1) },
   puff: { cheekPuff: 1, lipPress: .75 }
 };
 
@@ -109,7 +110,7 @@ async function loadCharacter(name) {
   if (MODELLED.has(name.toLowerCase())) {
     shareSkeletons(model);
     const { mesh } = mergeCharacterSkins(THREE, model, { name: `${name} merged` });
-    rig = createModelledFaceRig(THREE, model, { idleBlink: false });
+    rig = createModelledFaceRig(THREE, model, { idleBlink: false, disgustDetail: name.toLowerCase() === 'roxo' });
     // These sculpts carry the Head bone at the neck AND a rest pose that
     // differs from the bind pose, so frame the camera on the *skinned* (what
     // actually renders) eye/mouth positions rather than the bind geometry.

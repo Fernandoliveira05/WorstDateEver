@@ -43,6 +43,16 @@ const IDLE_LIKE = new Set(['idle', 'spontaneous']);
 const FADE_SECONDS = .25;
 const TALK_SHARE = .4;
 const MAX_SHARE = .95;
+// `armLead` actions (pain, disgust) blend the arm in three parts. A plain
+// per-bone blend from the seated idle (arms down) to a hands-at-head pose
+// swings the straight arm out sideways halfway through (VISUAL-QA §4, pain
+// onset seq 02: "jazz hands"). Forearms/hands lead and the upper arm lags on
+// the way in, and the reverse on the way out, so the elbow folds first.
+const ARM_PARTS = Object.freeze({
+  forearm: { match: /^(LowerArm|Wrist|Thumb|Index|Middle|Ring|Pinky)/, up: 3, down: .45 },
+  upperarm: { match: /^(UpperArm|Shoulder)/, up: .5, down: 1.4 }
+});
+const AVERT_RATE = 2.5;
 
 /**
  * Minimal conversation-state adapter over today's scattered flags (voice.js
@@ -112,6 +122,8 @@ export function createActionController({
   let now = 0;
   let yielded = false;
   let look = 0;
+  let avert = 0;
+  let avertSpec = null;
   let headForward = null;
   const scratch = THREE ? {
     a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(),
@@ -133,19 +145,40 @@ export function createActionController({
     return null;
   }
 
-  function layerFor(clip, layer) {
-    const key = shortName(clip) + '|' + layer;
+  let allBones = null;
+  function partNames(part, layer) {
+    if (!allBones) {
+      allBones = new Set();
+      mixer.getRoot().traverse(node => allBones.add(node.name));
+    }
+    const scope = layer === 'fullbody' ? allBones : mask;
+    if (part === 'rest')
+      return new Set([...scope].filter(name => !Object.values(ARM_PARTS).some(({ match }) => match.test(name))));
+    return new Set([...scope].filter(name => ARM_PARTS[part].match.test(name)));
+  }
+
+  function layerFor(clip, layer, part = null) {
+    const key = shortName(clip) + '|' + layer + (part ? '|' + part : '');
     let slot = layers.get(key);
     if (!slot) {
-      const source = layer === 'fullbody' ? clip : maskClip(THREE, clip, mask);
+      const source = part ? maskClip(THREE, clip, partNames(part, layer), '_' + layer + '_' + part) :
+        layer === 'fullbody' ? clip : maskClip(THREE, clip, mask);
       const action = mixer.clipAction(source);
       action.timeScale = 0;
       action.setEffectiveWeight(0);
       action.enabled = false;
-      slot = { action, share: 0, target: 0, duration: clip.duration, key };
+      slot = { action, share: 0, target: 0, duration: clip.duration, key,
+        up: ARM_PARTS[part]?.up ?? 1, down: ARM_PARTS[part]?.down ?? 1 };
       layers.set(key, slot);
     }
     return slot;
+  }
+
+  /** The slot(s) that draw `clip`: one, or three for an `armLead` action. */
+  function slotsFor(clip, entry) {
+    const layer = entry.layer === 'fullbody' ? 'fullbody' : 'upper';
+    if (!entry.armLead) return [layerFor(clip, layer)];
+    return ['rest', 'forearm', 'upperarm'].map(part => layerFor(clip, layer, part));
   }
 
   function durationOf(record) {
@@ -228,8 +261,8 @@ export function createActionController({
   function blendLayers(dt) {
     const step = dt / FADE_SECONDS;
     for (const slot of layers.values()) {
-      const share = slot.share < slot.target ? Math.min(slot.target, slot.share + step) :
-        Math.max(slot.target, slot.share - step);
+      const share = slot.share < slot.target ? Math.min(slot.target, slot.share + step * slot.up) :
+        Math.max(slot.target, slot.share - step * slot.down);
       if (share !== slot.share || slot.target) setShare(slot, share);
     }
   }
@@ -257,6 +290,27 @@ export function createActionController({
   }
 
   /**
+   * Turn the head away from where it is now (after clip + look): yaw about the
+   * actor's up axis, pitch (+ = chin up) about its right axis, roll about its
+   * forward axis, all scaled by `weight`. Used by `headAvert` actions (disgust:
+   * the head recoils and turns from the smell).
+   */
+  function avertHead({ yaw = 0, pitch = 0, roll = 0 }, weight) {
+    const head = bones.Head;
+    if (!head || !actor || weight <= .001) return;
+    const { a, q, r, s } = scratch;
+    animation?.capture?.();
+    head.updateWorldMatrix(true, false);
+    const actorRotation = actor.getWorldQuaternion(r);
+    q.setFromAxisAngle(a.set(0, 1, 0).applyQuaternion(actorRotation), yaw * weight);
+    q.multiply(s.setFromAxisAngle(a.set(1, 0, 0).applyQuaternion(actorRotation), -pitch * weight));
+    q.multiply(s.setFromAxisAngle(a.set(0, 0, 1).applyQuaternion(actorRotation), roll * weight));
+    const world = q.multiply(head.getWorldQuaternion(s));
+    head.quaternion.copy(head.parent.getWorldQuaternion(r).invert().multiply(world));
+    head.updateWorldMatrix(false, true);
+  }
+
+  /**
    * Resolve this frame's winner and draw it. Call after the base layer was
    * sampled (mixer + seat IK). Clip weights set here are sampled by the next
    * mixer.update; procedural overlays and the head look apply immediately.
@@ -275,6 +329,7 @@ export function createActionController({
       // back when the controller resumes.
       for (const slot of layers.values()) setShare(slot, 0);
       look = 0;
+      avert = 0;
       return snapshot(state, ragdoll);
     }
     if (active?.source === 'spontaneous' && !IDLE_LIKE.has(state)) active = null;
@@ -282,17 +337,23 @@ export function createActionController({
     const best = pick(t);
     holds = [];
     winner = best;
-    let clipSlot = null;
+    let clipSlots = [];
     if (best) {
       const age = best.hold ? best.age : t - best.start;
       const forced = best.clipName ? library.get(best.clipName) : null;
       const clip = forced ?? clipFor(best.entry);
       if (clip) {
-        clipSlot = layerFor(clip, best.entry.layer === 'fullbody' ? 'fullbody' : 'upper');
+        clipSlots = slotsFor(clip, best.entry);
         const duration = clip.duration;
-        clipSlot.action.time = best.entry.loop ? ((age % duration) + duration) % duration :
-          Math.max(0, Math.min(duration - 1e-3, age));
-        clipSlot.target = Math.max(0, Math.min(1, best.amount ?? 1));
+        // A held action may freeze at its peak (`holdPeakS`) instead of
+        // playing through its return to rest: the dog-event disgust hold.
+        const peak = best.hold && best.entry.holdPeakS != null ? Math.min(best.entry.holdPeakS, duration) : Infinity;
+        const time = best.entry.loop ? ((age % duration) + duration) % duration :
+          Math.max(0, Math.min(duration - 1e-3, age, peak));
+        for (const slot of clipSlots) {
+          slot.action.time = time;
+          slot.target = Math.max(0, Math.min(1, best.amount ?? 1));
+        }
       } else {
         const kind = best.entry.proceduralFallback;
         if (animation && PROCEDURAL_GESTURES.includes(kind)) {
@@ -307,28 +368,36 @@ export function createActionController({
         faceRecord = { id: best.entry.id, name: best.entry.faceLayer, start,
           duration: best.hold ? 1.5 : best.duration ?? best.entry.durationS };
       else if (best.hold && faceRecord?.id === best.entry.id) faceRecord.start = start;
+      // A hold keeps its face at full weight for as long as it is held (the
+      // dog-event disgust lasts ~10 s); it fades out .8 s after the last hold.
+      if (faceRecord?.id === best.entry.id) faceRecord.heldAt = best.hold ? t : null;
       best.clip = clip ? shortName(clip) : null;
     }
     let talkSlot = null;
-    if (useClips && state === 'npcSpeaking' && !clipSlot && library.has('Talk')) {
+    if (useClips && state === 'npcSpeaking' && !clipSlots.length && library.has('Talk')) {
       talkSlot = layerFor(library.get('Talk'), 'upper');
       talkSlot.action.time = t % talkSlot.duration;
       talkSlot.target = TALK_SHARE;
     }
-    for (const slot of layers.values()) if (slot !== clipSlot && slot !== talkSlot) slot.target = 0;
+    for (const slot of layers.values()) if (!clipSlots.includes(slot) && slot !== talkSlot) slot.target = 0;
     if (useClips) blendLayers(dt);
     if (headLook) {
       const headBusy = best && (best.entry.layer === 'head' || best.entry.proceduralFallback === 'look_away');
       const target = !headBusy && LOOK_STATES.has(state) ? .65 : !headBusy ? .25 : 0;
       look += Math.max(-dt * 3, Math.min(dt * 3, target - look));
       lookAtTarget(lookTarget, look);
+      // Head avert eases in and back out (never snaps when a hold ends).
+      if (best?.entry.headAvert) avertSpec = best.entry.headAvert;
+      const avertTarget = best?.entry.headAvert ? Math.max(0, Math.min(1, best.amount ?? 1)) : 0;
+      avert += Math.max(-dt * AVERT_RATE, Math.min(dt * AVERT_RATE, avertTarget - avert));
+      if (avertSpec) avertHead(avertSpec, avert);
     }
     hitLayer?.({ t, dt, bones, actor });
     return snapshot(state, ragdoll);
   }
 
   function snapshot(state, ragdoll) {
-    return { yielded, conversation: state, ragdoll, look,
+    return { yielded, conversation: state, ragdoll, look, avert,
       winner: winner ? { id: winner.entry.id, source: winner.source, clip: winner.clip ?? null,
         layer: winner.entry.layer } : null,
       layers: [...layers.values()].filter(slot => slot.share > 0 || slot.target > 0)
@@ -368,7 +437,8 @@ export function createActionController({
     let actionWeight = 0;
     if (faceRecord && !yielded) {
       const age = t - faceRecord.start;
-      const holdEnd = Math.max(2.2, faceRecord.duration - .8);
+      const holdEnd = faceRecord.heldAt != null ? faceRecord.heldAt - faceRecord.start :
+        Math.max(2.2, faceRecord.duration - .8);
       actionWeight = age < 0 ? 0 : Math.min(1, age / .25) * Math.max(0, 1 - Math.max(0, age - holdEnd) / .8);
       if (actionWeight > 0) out.push({ name: faceRecord.name, weight: actionWeight });
       else if (age > holdEnd + .8) faceRecord = null;

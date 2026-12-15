@@ -1,0 +1,616 @@
+{
+ "setup": {
+  "phase": "dialogue",
+  "persona": "caio",
+  "disgustDetail": true,
+  "head": [
+   0.003,
+   0.723,
+   -0.666
+  ],
+  "eye": [
+   0,
+   0.96,
+   0.72
+  ],
+  "distance": 1.38
+ },
+ "faces": {
+  "neutral": {},
+  "angry": {
+   "jaw": 0,
+   "lipOpen": 0,
+   "lipWidth": 0,
+   "lipRound": 0,
+   "lipPress": 0,
+   "lowerLipTuck": 0,
+   "upperLipRaise": 0,
+   "tongueUp": 0,
+   "smile": 0,
+   "frown": 0.4,
+   "sneer": 0.3,
+   "blinkL": 0,
+   "blinkR": 0,
+   "browRaise": 0,
+   "browFurrow": 0.75,
+   "browSad": 0,
+   "cheekPuff": 0
+  },
+  "disgust": {
+   "jaw": 0,
+   "lipOpen": 0,
+   "lipWidth": 0,
+   "lipRound": 0,
+   "lipPress": 0.55,
+   "lowerLipTuck": 0,
+   "upperLipRaise": 0,
+   "tongueUp": 0,
+   "smile": 0,
+   "frown": 0.6,
+   "sneer": 1,
+   "blinkL": 0,
+   "blinkR": 0.12,
+   "browRaise": 0,
+   "browFurrow": 0.35,
+   "browSad": 0.2,
+   "cheekPuff": 0
+  },
+  "pain": {
+   "jaw": 0.55,
+   "lipOpen": 0.45,
+   "lipWidth": 0,
+   "lipRound": 0,
+   "lipPress": 0,
+   "lowerLipTuck": 0,
+   "upperLipRaise": 0,
+   "tongueUp": 0,
+   "smile": 0,
+   "frown": 0.55,
+   "sneer": 0,
+   "blinkL": 0.45,
+   "blinkR": 0.45,
+   "browRaise": 0,
+   "browFurrow": 1,
+   "browSad": 0,
+   "cheekPuff": 0
+  }
+ },
+ "pain": [
+  {
+   "age": 0.033,
+   "t": 18.07,
+   "phase": "dialogue",
+   "result": null,
+   "caption": "Trouxe kombucha e sanduíches. Você quer comer primeiro ou conversar sobre livros?",
+   "gesture": "wave",
+   "step": null,
+   "seqAge": null,
+   "winner": "Seated_Pain_Head",
+   "face": [
+    "impact:0.13"
+   ],
+   "params": {
+    "jaw": 0.15,
+    "lipOpen": 0.14,
+    "lipWidth": 0.8,
+    "lipPress": 0.04,
+    "lowerLipTuck": 0.03,
+    "tongueUp": 0.38,
+    "frown": 0.07,
+    "blinkL": 0.06,
+    "blinkR": 0.06,
+    "browFurrow": 0.13
+   },
+   "headTurnDeg": 0,
+   "finalFeedback": null,
+   "departureAt": null
+  },
+  {
+   "age": 0.1,
+   "t": 18.13,
+   "phase": "dialogue",
+   "result": null,
+   "caption": "Trouxe kombucha e sanduíches. Você quer comer primeiro ou conversar sobre livros?",
+   "gesture": "wave",
+   "step": null,
+   "seqAge": null,
+   "winner": "Seated_Pain_Head",
+   "face": [
+    "impact:0.40"
+   ],
+   "params": {
+    "jaw": 0.27,
+    "lipOpen": 0.23,
+    "lipWidth": 0.52,
+    "lipPress": 0.03,
+    "lowerLipTuck": 0.02,
+    "tongueUp": 0.25,
+    "frown": 0.22,
+    "blinkL": 0.18,
+    "blinkR": 0.18,
+    "browFurrow": 0.4
+   },
+   "headTurnDeg": 1.4,
+   "finalFeedback": null,
+   "departureAt": null
+  },
+  {
+   "age": 0.183,
+   "t": 18.22,
+   "phase": "dialogue",
+   "result": null,
+   "caption": "Trouxe kombucha e sanduíches. Você quer comer primeiro ou conversar sobre livros?",
+   "gesture": "wave",
+   "step": null,
+   "seqAge": null,
+   "winner": "Seated_Pain_Head",
+   "face": [
+    "impact:0.73"
+   ],
+   "params": {
+    "jaw": 0.43,
+    "lipOpen": 0.36,
+    "lipWidth": 0.3,
+    "lipPress": 0.02,
+    "lowerLipTuck": 0.01,
+    "tongueUp": 0.14,
+    "frown": 0.4,
+    "blinkL": 0.33,
+    "blinkR": 0.33,
+    "browFurrow": 0.73
+   },
+   "headTurnDeg": 5.5,
+   "finalFeedback": null,
+   "departureAt": null
+  },
+  {
+   "age": 0.267,
+   "t": 18.3,
+   "phase": "dialogue",
+   "result": null,
+   "caption": "Trouxe kombucha e sanduíches. Você quer comer primeiro ou conversar sobre livros?",
+   "gesture": "wave",
+   "step": null,
+   "seqAge": null,
+   "winner": "Seated_Pain_Head",
+   "face": [
+    "impact:1.00"
+   ],
+   "params": {
+    "jaw": 0.57,
+    "lipOpen": 0.47,
+    "lipWidth": 0.17,
+    "tongueUp": 0.08,
+    "frown": 0.55,
+    "blinkL": 0.45,
+    "blinkR": 0.45,
+    "browFurrow": 1
+   },
+   "headTurnDeg": 10.4,
+   "finalFeedback": null,
+   "departureAt": null
+  },
+  {
+   "age": 0.4,
+   "t": 18.43,
+   "phase": "dialogue",
+   "result": null,
+   "caption": "Trouxe kombucha e sanduíches. Você quer comer primeiro ou conversar sobre livros?",
+   "gesture": "wave",
+   "step": null,
+   "seqAge": null,
+   "winner": "Seated_Pain_Head",
+   "face": [
+    "impact:1.00"
+   ],
+   "params": {
+    "jaw": 0.56,
+    "lipOpen": 0.46,
+    "lipWidth": 0.07,
+    "tongueUp": 0.03,
+    "frown": 0.55,
+    "blinkL": 0.45,
+    "blinkR": 0.45,
+    "browFurrow": 1
+   },
+   "headTurnDeg": 16.7,
+   "finalFeedback": null,
+   "departureAt": null
+  },
+  {
+   "age": 0.8,
+   "t": 18.83,
+   "phase": "dialogue",
+   "result": null,
+   "caption": "Trouxe kombucha e sanduíches. Você quer comer primeiro ou conversar sobre livros?",
+   "gesture": "wave",
+   "step": null,
+   "seqAge": null,
+   "winner": "Seated_Pain_Head",
+   "face": [
+    "impact:1.00"
+   ],
+   "params": {
+    "jaw": 0.55,
+    "lipOpen": 0.45,
+    "frown": 0.55,
+    "blinkL": 0.45,
+    "blinkR": 0.45,
+    "browFurrow": 1
+   },
+   "headTurnDeg": 17,
+   "finalFeedback": null,
+   "departureAt": null
+  }
+ ],
+ "dog": {
+  "poopVisible": true
+ },
+ "throw": {
+  "reaction": "impact_poop",
+  "object": "poop",
+  "sequence": true,
+  "impacts": [
+   [
+    "date",
+    "poop",
+    "head",
+    0.025
+   ]
+  ],
+  "phase": "ending",
+  "poopAt": [
+   -0.01,
+   0.84,
+   -0.64
+  ]
+ },
+ "sequence": [
+  {
+   "age": 0.05,
+   "t": 26.48,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Ai! Que isso?!",
+   "gesture": "startle",
+   "step": 0,
+   "seqAge": 0.07,
+   "winner": "React",
+   "face": [
+    "startle:0.27"
+   ],
+   "params": {
+    "jaw": 0.3,
+    "lipOpen": 0.48,
+    "lipWidth": 0.71,
+    "lipRound": 0.04,
+    "lipPress": 0.03,
+    "tongueUp": 0.14,
+    "browRaise": 0.23,
+    "browSad": 0.04
+   },
+   "headTurnDeg": 4.1,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 0.5,
+   "t": 26.93,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Ai! Que isso?!",
+   "gesture": "startle",
+   "step": 0,
+   "seqAge": 0.52,
+   "winner": "React",
+   "face": [
+    "startle:1.00"
+   ],
+   "params": {
+    "browRaise": 0.85,
+    "browSad": 0.15
+   },
+   "headTurnDeg": 2.8,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 1.2,
+   "t": 27.63,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Ai! Que isso?!",
+   "gesture": "startle",
+   "step": 0,
+   "seqAge": 1.22,
+   "winner": "React",
+   "face": [
+    "startle:1.00"
+   ],
+   "params": {
+    "browRaise": 0.85,
+    "browSad": 0.15
+   },
+   "headTurnDeg": 8.2,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 2,
+   "t": 28.43,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Isso é cocô?! Você jogou cocô de cachorro em mim, seu troglodita?!",
+   "gesture": "disgust",
+   "step": 1,
+   "seqAge": 2.02,
+   "winner": "Seated_Disgust",
+   "face": [
+    "disgust:1.00"
+   ],
+   "params": {
+    "jaw": 0.07,
+    "lipOpen": 0.08,
+    "lipWidth": 0.89,
+    "lipPress": 0.59,
+    "tongueUp": 0.35,
+    "frown": 0.6,
+    "sneer": 1,
+    "blinkR": 0.12,
+    "browFurrow": 0.35,
+    "browSad": 0.2
+   },
+   "headTurnDeg": 39.2,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 3,
+   "t": 29.43,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Isso é cocô?! Você jogou cocô de cachorro em mim, seu troglodita?!",
+   "gesture": "disgust",
+   "step": 1,
+   "seqAge": 3.02,
+   "winner": "Seated_Disgust",
+   "face": [
+    "disgust:1.00"
+   ],
+   "params": {
+    "jaw": 0.15,
+    "lipOpen": 0.19,
+    "lipWidth": 0.42,
+    "lipRound": 0.47,
+    "lipPress": 0.71,
+    "tongueUp": 0.26,
+    "frown": 0.6,
+    "sneer": 1,
+    "blinkR": 0.12,
+    "browFurrow": 0.35,
+    "browSad": 0.2
+   },
+   "headTurnDeg": 36.1,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 4.5,
+   "t": 30.93,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Isso é cocô?! Você jogou cocô de cachorro em mim, seu troglodita?!",
+   "gesture": "disgust",
+   "step": 1,
+   "seqAge": 4.52,
+   "winner": "Seated_Disgust",
+   "face": [
+    "disgust:1.00"
+   ],
+   "params": {
+    "lipPress": 0.55,
+    "frown": 0.6,
+    "sneer": 1,
+    "blinkR": 0.12,
+    "browFurrow": 0.35,
+    "browSad": 0.2
+   },
+   "headTurnDeg": 36.5,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 6.4,
+   "t": 32.83,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Que fedor! Tá na minha jaqueta inteira. Que encontro nojento.",
+   "gesture": "disgust",
+   "step": 2,
+   "seqAge": 6.42,
+   "winner": "Seated_Disgust",
+   "face": [
+    "disgust:1.00"
+   ],
+   "params": {
+    "jaw": 0.08,
+    "lipOpen": 0.09,
+    "lipWidth": 0.72,
+    "lipPress": 0.58,
+    "tongueUp": 0.34,
+    "frown": 0.6,
+    "sneer": 1,
+    "blinkR": 0.12,
+    "browFurrow": 0.35,
+    "browSad": 0.2
+   },
+   "headTurnDeg": 36.8,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 8.5,
+   "t": 34.93,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Que fedor! Tá na minha jaqueta inteira. Que encontro nojento.",
+   "gesture": "disgust",
+   "step": 2,
+   "seqAge": 8.52,
+   "winner": "Seated_Disgust",
+   "face": [
+    "disgust:1.00"
+   ],
+   "params": {
+    "jaw": 0.15,
+    "lipOpen": 0.16,
+    "lipWidth": 0.37,
+    "lipRound": 0.56,
+    "lipPress": 0.72,
+    "tongueUp": 0.25,
+    "frown": 0.6,
+    "sneer": 1,
+    "blinkR": 0.12,
+    "browFurrow": 0.35,
+    "browSad": 0.2
+   },
+   "headTurnDeg": 36.6,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 10.5,
+   "t": 36.93,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Que fedor! Tá na minha jaqueta inteira. Que encontro nojento.",
+   "gesture": "disgust",
+   "step": 2,
+   "seqAge": 10.52,
+   "winner": "Seated_Disgust",
+   "face": [
+    "disgust:1.00"
+   ],
+   "params": {
+    "lipPress": 0.55,
+    "frown": 0.6,
+    "sneer": 1,
+    "blinkR": 0.12,
+    "browFurrow": 0.35,
+    "browSad": 0.2
+   },
+   "headTurnDeg": 36.5,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 11.3,
+   "t": 37.73,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Chega. Eu vou embora.",
+   "gesture": "disgust",
+   "step": 3,
+   "seqAge": 11.32,
+   "winner": "Seated_Disgust",
+   "face": [
+    "disgust:1.00"
+   ],
+   "params": {
+    "jaw": 0.08,
+    "lipOpen": 0.1,
+    "lipWidth": 0.48,
+    "lipRound": 0.46,
+    "lipPress": 0.67,
+    "upperLipRaise": 0.07,
+    "tongueUp": 0.45,
+    "frown": 0.6,
+    "sneer": 1,
+    "blinkR": 0.12,
+    "browFurrow": 0.35,
+    "browSad": 0.2
+   },
+   "headTurnDeg": 37,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 12.6,
+   "t": 39.03,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Chega. Eu vou embora.",
+   "gesture": "disgust",
+   "step": 3,
+   "seqAge": 12.62,
+   "winner": null,
+   "face": [
+    "disgust:0.54"
+   ],
+   "params": {
+    "lipPress": 0.3,
+    "frown": 0.33,
+    "sneer": 0.54,
+    "blinkR": 0.07,
+    "browFurrow": 0.19,
+    "browSad": 0.11
+   },
+   "headTurnDeg": 6.1,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 13.4,
+   "t": 39.83,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Chega. Eu vou embora.",
+   "gesture": "disgust",
+   "step": 3,
+   "seqAge": 13.42,
+   "winner": null,
+   "face": [],
+   "params": {},
+   "headTurnDeg": 90.4,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 14.5,
+   "t": 40.93,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Chega. Eu vou embora.",
+   "gesture": "disgust",
+   "step": 3,
+   "seqAge": 14.52,
+   "winner": null,
+   "face": [],
+   "params": {},
+   "headTurnDeg": 80.5,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  },
+  {
+   "age": 16.5,
+   "t": 42.93,
+   "phase": "ending",
+   "result": "disaster",
+   "caption": "Chega. Eu vou embora.",
+   "gesture": "disgust",
+   "step": 3,
+   "seqAge": 16.52,
+   "winner": null,
+   "face": [],
+   "params": {},
+   "headTurnDeg": 80.4,
+   "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora.",
+   "departureAt": 38.66666666666667
+  }
+ ],
+ "end": {
+  "phase": "completed",
+  "result": "disaster",
+  "finalFeedback": "Você jogou cocô de cachorro no Jons. Ele te chamou de troglodita, reclamou do fedor na jaqueta e foi embora."
+ }
+}

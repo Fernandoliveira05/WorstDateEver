@@ -410,6 +410,33 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
     return span > 1e-6 ? Math.max(0, Math.min(1, (rest[i * 3 + 1] - mouthCentreY) / span)) : 0;
   });
 
+  // Disgust detail (opt-in: Roxo/caio, the only date with a disgust action).
+  // On the stylised sculpt the old sneer was a 2 cm lift of half the painted
+  // "O" mouth and read as nothing next to anger (VISUAL-QA §3/§4). With the
+  // option, `sneer` also drives what a sneer is made of on this face:
+  //  - the moustache (`_bigode`) hikes up and bunches on the sneer side
+  //    (upper-lip raise / nose wrinkle — the face has no modelled nose),
+  //  - an eyes-only squint (lower lids pushed up; the brows are NOT squashed,
+  //    unlike blink, so the brow shape stays readable),
+  //  - asymmetric brows: the sneer side drops, the other side lifts a little
+  //    (anger is the symmetric V of browFurrow),
+  //  - the mouth narrows, shifts toward the sneer and its far corner drops.
+  // Without the option every one of these weights is empty: other modelled
+  // characters (Cowgirl, Topete) stay byte-identical.
+  const detail = Boolean(options.disgustDetail);
+  const moustache = detail ? vertices(material => /_bigode$/i.test(material)) : [];
+  const browSet = new Set(brows);
+  const eyeOnly = detail ? eyes.filter(i => !browSet.has(i)) : [];
+  const eyeSides = [eyeOnly.filter(i => rest[i * 3] >= centreX), eyeOnly.filter(i => rest[i * 3] < centreX)]
+    .map(list => {
+      const ys = list.map(i => rest[i * 3 + 1]);
+      const top = Math.max(...ys), bottom = Math.min(...ys);
+      return { list, top, bottom, anchor: bottom + (top - bottom) * 0.72 };
+    });
+  const tashX = moustache.length ? moustache.reduce((sum, i) => sum + rest[i * 3], 0) / moustache.length : 0;
+  const tashHalf = moustache.reduce((w, i) => Math.max(w, Math.abs(rest[i * 3] - tashX)), 0) || 1;
+  const tashSx = moustache.map(i => (rest[i * 3] - tashX) / tashHalf);
+
   let params = neutralFace();
   let visible = true;
   let idleBlink = options.idleBlink !== false;
@@ -426,14 +453,39 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
       const squash = 1 - .93 * (index === 0 ? next.blinkL : next.blinkR);
       for (const i of list) position.array[i * 3 + 1] = centre + (rest[i * 3 + 1] - centre) * squash;
     });
+    // Eyes-only squint (disgust detail): lower lids rise toward a point high
+    // in each eye, stronger on the sneer side. Applied over the blink squash.
+    const sneer = detail ? next.sneer : 0;
+    if (sneer > 0) eyeSides.forEach(({ list, anchor }, index) => {
+      const squint = sneer * (index === 1 ? 0.55 : 0.38);
+      for (const i of list) {
+        const y0 = position.array[i * 3 + 1];
+        if (y0 < anchor) position.array[i * 3 + 1] = anchor + (y0 - anchor) * (1 - squint);
+      }
+    });
     // Mouth open/width, as before, plus the new corner/sneer offsets.
     const drop = 1 + 1.1 * next.open;
+    const tighten = 1 - 0.16 * sneer;
     for (let k = 0; k < mouth.length; k++) {
       const i = mouth[k];
+      const sx = mouthSx[k];
       position.array[i * 3 + 1] = mouthTop - (mouthTop - rest[i * 3 + 1]) * drop +
         (mouthCorner[k] * (next.smile * 0.009 - next.frown * 0.009) +
-        next.sneer * 0.010 * mouthUpper[k] * (mouthSx[k] < 0 ? 1 : -0.3)) * faceScale;
-      position.array[i * 3] = mouthCentreX + (rest[i * 3] - mouthCentreX) * next.width;
+        next.sneer * 0.010 * mouthUpper[k] * (sx < 0 ? 1 : -0.3) +
+        // Disgust detail: the far corner sags (asymmetric frown), the sneer
+        // side's upper lip lifts further.
+        sneer * (sx > 0 ? -0.007 * sx : 0.006 * mouthUpper[k] * -sx)) * faceScale;
+      position.array[i * 3] = mouthCentreX + (rest[i * 3] - mouthCentreX) * next.width * tighten -
+        sneer * 0.005 * faceScale;
+    }
+    // Moustache (disgust detail): the sneer side hikes up and bunches toward
+    // the centre — the upper-lip raise / nose wrinkle of a sneer.
+    for (let k = 0; k < moustache.length; k++) {
+      const i = moustache[k];
+      const sx = tashSx[k];
+      const lift = sx < 0 ? 0.013 * -sx + 0.003 : -0.002 * sx + 0.002;
+      position.array[i * 3 + 1] = rest[i * 3 + 1] + sneer * lift * faceScale;
+      position.array[i * 3] = rest[i * 3] - sneer * (sx < 0 ? 0.14 * (rest[i * 3] - tashX) * -sx : 0);
     }
     // Brows: raise/lower, inner-down-together (pain) and inner-up (worry).
     // Written from `rest` every frame, never accumulated: the old `+=` added
@@ -451,7 +503,10 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
       const lift = next.browRaise * 0.010;
       const furrow = next.browFurrow * (-0.009 * inner + 0.002 * outer);
       const sad = next.browSad * (0.010 * inner - 0.007 * outer);
-      position.array[i * 3 + 1] = squashed + (lift + furrow + sad) * faceScale;
+      // Disgust detail: the sneer side (-x) drops and tilts in, the other
+      // side lifts at its outer end — an asymmetric, not a V, brow.
+      const sneerBrow = sneer * (side < 0 ? -0.008 * inner - 0.004 : 0.006 * outer + 0.001);
+      position.array[i * 3 + 1] = squashed + (lift + furrow + sad + sneerBrow) * faceScale;
       position.array[i * 3] = rest[i * 3] - side * next.browFurrow * 0.006 * inner * faceScale;
     }
     position.needsUpdate = true;
@@ -459,7 +514,8 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
   }
 
   const rig = {
-    kind: 'modelled', group: null, mesh: null, parts: { eyes, mouth, brows }, anchors: {}, head: null,
+    kind: 'modelled', group: null, mesh: null, parts: { eyes, mouth, brows, moustache }, anchors: {}, head: null,
+    disgustDetail: detail,
     get visible() { return visible; },
     get params() { return params; },
     set(values) { Object.assign(params, values); return rig; },
