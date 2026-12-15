@@ -1,6 +1,8 @@
 node_modules/
 dist/
 /dist-qa/
+/dist-*/
+/downloads/
 .DS_Store
 .env
 .env.*
