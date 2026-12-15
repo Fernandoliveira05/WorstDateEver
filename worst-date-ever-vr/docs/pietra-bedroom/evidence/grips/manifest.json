@@ -1,0 +1,1202 @@
+{
+  "generatedBy": "tools/hand-qa/capture-drawer-grips.mjs",
+  "view": "held in right hand, authored zone, neutral studio render of actual runtime geometry and posed avatar hand mesh",
+  "captures": [
+    {
+      "id": "wde_47",
+      "file": "wde_47.png",
+      "zone": "edge-0",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        0.30318907522779226,
+        0.8456731367602378,
+        -1.2409596044642512
+      ],
+      "camera_target": [
+        0.145924786105752,
+        0.7186519801616669,
+        -1.543390929698944
+      ],
+      "bounds_size": [
+        0.20787055417895317,
+        0.10400193929672241,
+        0.09535133838653564
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_48",
+      "file": "wde_48.png",
+      "zone": "edge-0",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        0.30574741731289684,
+        0.8505051353274923,
+        -1.2230044880795239
+      ],
+      "camera_target": [
+        0.14093871973454952,
+        0.7173904180526733,
+        -1.5399442911148071
+      ],
+      "bounds_size": [
+        0.2178426869213581,
+        0.10147881507873535,
+        0.08856773376464844
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_49",
+      "file": "wde_49.png",
+      "zone": "edge-1",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        0.40651566473569894,
+        0.8474185292714891,
+        -1.2042596896503517
+      ],
+      "camera_target": [
+        0.24540889263153076,
+        0.7172938287258148,
+        -1.5140804052352905
+      ],
+      "bounds_size": [
+        0.21294951438903809,
+        0.10128563642501831,
+        0.10103249549865723
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_53",
+      "file": "wde_53.png",
+      "zone": "knob",
+      "profile": "hook",
+      "hand": "right",
+      "camera_position": [
+        1.9397803478507052,
+        0.286362739783926,
+        3.042190841579256
+      ],
+      "camera_target": [
+        1.7841473817825317,
+        0.16065919026732445,
+        2.7428966760635376
+      ],
+      "bounds_size": [
+        0.11343741416931152,
+        0.13996309787034988,
+        0.13977408409118652
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_55",
+      "file": "wde_55.png",
+      "zone": "side-0",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.982310467269803,
+        0.4587018252734375,
+        3.0672121562002275
+      ],
+      "camera_target": [
+        1.8266775012016296,
+        0.33299827575683594,
+        2.7679179906845093
+      ],
+      "bounds_size": [
+        0.19549763202667236,
+        0.1081932783126831,
+        0.10002970695495605
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_57",
+      "file": "wde_57.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        2.0714781217841156,
+        0.6939699710730743,
+        3.0144912518499467
+      ],
+      "camera_target": [
+        1.9158451557159424,
+        0.5682664215564728,
+        2.7151970863342285
+      ],
+      "bounds_size": [
+        0.12716221809387207,
+        0.10745805501937866,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_58",
+      "file": "wde_58.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        2.0714781217841156,
+        0.6930251778487396,
+        3.0744911946294877
+      ],
+      "camera_target": [
+        1.9158451557159424,
+        0.5673216283321381,
+        2.7751970291137695
+      ],
+      "bounds_size": [
+        0.12716221809387207,
+        0.10745805501937866,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_59",
+      "file": "wde_59.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        2.0714781217841156,
+        0.6920804442290497,
+        3.1344911374090287
+      ],
+      "camera_target": [
+        1.9158451557159424,
+        0.5663768947124481,
+        2.8351969718933105
+      ],
+      "bounds_size": [
+        0.12716221809387207,
+        0.10745805501937866,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_60",
+      "file": "wde_60.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        2.0714781217841156,
+        0.691135651004715,
+        3.1944910801885698
+      ],
+      "camera_target": [
+        1.9158451557159424,
+        0.5654321014881134,
+        2.8951969146728516
+      ],
+      "bounds_size": [
+        0.12716221809387207,
+        0.10745805501937866,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_61",
+      "file": "wde_61.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        2.011478059795285,
+        0.693969941270752,
+        3.0144912518499467
+      ],
+      "camera_target": [
+        1.8558450937271118,
+        0.5682663917541504,
+        2.7151970863342285
+      ],
+      "bounds_size": [
+        0.12716221809387207,
+        0.10745823383331299,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_62",
+      "file": "wde_62.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        2.011478059795285,
+        0.6930251778487396,
+        3.0744911946294877
+      ],
+      "camera_target": [
+        1.8558450937271118,
+        0.5673216283321381,
+        2.7751970291137695
+      ],
+      "bounds_size": [
+        0.12716221809387207,
+        0.10745817422866821,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_63",
+      "file": "wde_63.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        2.011478059795285,
+        0.6920803548220825,
+        3.1344911374090287
+      ],
+      "camera_target": [
+        1.8558450937271118,
+        0.566376805305481,
+        2.8351969718933105
+      ],
+      "bounds_size": [
+        0.12716221809387207,
+        0.10745823383331299,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_64",
+      "file": "wde_64.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        2.011478059795285,
+        0.6911355914000702,
+        3.1944910801885698
+      ],
+      "camera_target": [
+        1.8558450937271118,
+        0.5654320418834686,
+        2.8951969146728516
+      ],
+      "bounds_size": [
+        0.12716221809387207,
+        0.10745817422866821,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_65",
+      "file": "wde_65.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.9514781170157443,
+        0.6939700306777191,
+        3.0144912518499467
+      ],
+      "camera_target": [
+        1.7958451509475708,
+        0.5682664811611176,
+        2.7151970863342285
+      ],
+      "bounds_size": [
+        0.12716221809387207,
+        0.10745829343795776,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_66",
+      "file": "wde_66.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.9514780574110995,
+        0.6930252672557068,
+        3.0744911946294877
+      ],
+      "camera_target": [
+        1.795845091342926,
+        0.5673217177391052,
+        2.7751970291137695
+      ],
+      "bounds_size": [
+        0.12716209888458252,
+        0.10745835304260254,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_67",
+      "file": "wde_67.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.9514780574110995,
+        0.6920804144267273,
+        3.1344911374090287
+      ],
+      "camera_target": [
+        1.795845091342926,
+        0.5663768649101257,
+        2.8351969718933105
+      ],
+      "bounds_size": [
+        0.12716209888458252,
+        0.10745835304260254,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_68",
+      "file": "wde_68.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.9514781170157443,
+        0.6911356212023926,
+        3.1944910801885698
+      ],
+      "camera_target": [
+        1.7958451509475708,
+        0.565432071685791,
+        2.8951969146728516
+      ],
+      "bounds_size": [
+        0.12716197967529297,
+        0.10745835304260254,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_69",
+      "file": "wde_69.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.8914781742362032,
+        0.6939702094916534,
+        3.0144912518499467
+      ],
+      "camera_target": [
+        1.7358452081680298,
+        0.5682666599750519,
+        2.7151970863342285
+      ],
+      "bounds_size": [
+        0.12716197967529297,
+        0.10745841264724731,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_70",
+      "file": "wde_70.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.8914781742362032,
+        0.6930255056742859,
+        3.0744911946294877
+      ],
+      "camera_target": [
+        1.7358452081680298,
+        0.5673219561576843,
+        2.7751970291137695
+      ],
+      "bounds_size": [
+        0.12716197967529297,
+        0.10745847225189209,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_71",
+      "file": "wde_71.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.8914781742362032,
+        0.6920806528453064,
+        3.1344911374090287
+      ],
+      "camera_target": [
+        1.7358452081680298,
+        0.5663771033287048,
+        2.8351969718933105
+      ],
+      "bounds_size": [
+        0.12716197967529297,
+        0.10745847225189209,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_72",
+      "file": "wde_72.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.8914781742362032,
+        0.6911358298186493,
+        3.1944910801885698
+      ],
+      "camera_target": [
+        1.7358452081680298,
+        0.5654322803020477,
+        2.8951969146728516
+      ],
+      "bounds_size": [
+        0.12716197967529297,
+        0.10745853185653687,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_73",
+      "file": "wde_73.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.8314781122473727,
+        0.6939703585032654,
+        3.0144912518499467
+      ],
+      "camera_target": [
+        1.6758451461791992,
+        0.5682668089866638,
+        2.7151970863342285
+      ],
+      "bounds_size": [
+        0.12716197967529297,
+        0.10745847225189209,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_74",
+      "file": "wde_74.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.8314781122473727,
+        0.6930256844882202,
+        3.0744911946294877
+      ],
+      "camera_target": [
+        1.6758451461791992,
+        0.5673221349716187,
+        2.7751970291137695
+      ],
+      "bounds_size": [
+        0.12716197967529297,
+        0.10745859146118164,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_75",
+      "file": "wde_75.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.831478052642728,
+        0.6920809508685303,
+        3.1344911374090287
+      ],
+      "camera_target": [
+        1.6758450865745544,
+        0.5663774013519287,
+        2.8351969718933105
+      ],
+      "bounds_size": [
+        0.12716186046600342,
+        0.10745859146118164,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_76",
+      "file": "wde_76.png",
+      "zone": "sphere-4",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        1.831478052642728,
+        0.691136187446518,
+        3.1944910801885698
+      ],
+      "camera_target": [
+        1.6758450865745544,
+        0.5654326379299164,
+        2.8951969146728516
+      ],
+      "bounds_size": [
+        0.12716186046600342,
+        0.10745865106582642,
+        0.09501266479492188
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_140",
+      "file": "wde_140.png",
+      "zone": "edge-0",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        0.02820590896888689,
+        0.43021053416154564,
+        3.099092488076521
+      ],
+      "camera_target": [
+        -0.204620111733675,
+        0.24215874820947647,
+        2.6513501405715942
+      ],
+      "bounds_size": [
+        0.30774738639593124,
+        0.10660146176815033,
+        0.20002961158752441
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_141",
+      "file": "wde_141.png",
+      "zone": "edge-0",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        0.03217337416435481,
+        0.4307417783115648,
+        3.1036862390321263
+      ],
+      "camera_target": [
+        -0.20304139703512192,
+        0.24076061695814133,
+        2.6513501405715942
+      ],
+      "bounds_size": [
+        0.3109048157930374,
+        0.10217101871967316,
+        0.20002961158752441
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_142",
+      "file": "wde_142.png",
+      "zone": "edge-1",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        -0.06771767960495295,
+        0.43153165735241794,
+        3.1037801122721467
+      ],
+      "camera_target": [
+        -0.30298126488924026,
+        0.24151106923818588,
+        2.6513501405715942
+      ],
+      "bounds_size": [
+        0.3109693378210068,
+        0.10167564451694489,
+        0.20002961158752441
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_143",
+      "file": "wde_143.png",
+      "zone": "edge-0",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        -0.18206671422957135,
+        0.42171868243621946,
+        3.075636838371961
+      ],
+      "camera_target": [
+        -0.4017750769853592,
+        0.24426192790269852,
+        2.653120756149292
+      ],
+      "bounds_size": [
+        0.29040858149528503,
+        0.1105637401342392,
+        0.20357656478881836
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_144",
+      "file": "wde_144.png",
+      "zone": "edge-0",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        -0.17786028345711163,
+        0.4222340514774392,
+        3.0805072769085733
+      ],
+      "camera_target": [
+        -0.40010127425193787,
+        0.2427317127585411,
+        2.653120756149292
+      ],
+      "bounds_size": [
+        0.2937561869621277,
+        0.10750330984592438,
+        0.20357656478881836
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_145",
+      "file": "wde_145.png",
+      "zone": "edge-1",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        -0.2776372133917637,
+        0.42251340707231955,
+        3.0805936056018206
+      ],
+      "camera_target": [
+        -0.49992309510707855,
+        0.24297481030225754,
+        2.653120756149292
+      ],
+      "bounds_size": [
+        0.2938155233860016,
+        0.10798950493335724,
+        0.20357656478881836
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_146",
+      "file": "wde_146.png",
+      "zone": "edge-0",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        -0.3790674508845845,
+        0.4213439786817904,
+        3.07563493090638
+      ],
+      "camera_target": [
+        -0.5987755656242371,
+        0.24388742446899414,
+        2.6531193256378174
+      ],
+      "bounds_size": [
+        0.29040825366973877,
+        0.10981535911560059,
+        0.20357608795166016
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_147",
+      "file": "wde_147.png",
+      "zone": "edge-0",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        -0.3749122865371829,
+        0.4218594955525664,
+        3.0804460103364852
+      ],
+      "camera_target": [
+        -0.5971221625804901,
+        0.24238228797912598,
+        2.6531193256378174
+      ],
+      "bounds_size": [
+        0.29371505975723267,
+        0.10680508613586426,
+        0.20357608795166016
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_148",
+      "file": "wde_148.png",
+      "zone": "edge-1",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        -0.4746477828172374,
+        0.4221387484872261,
+        3.0805325558270535
+      ],
+      "camera_target": [
+        -0.6969026625156403,
+        0.2426251918077469,
+        2.6531193256378174
+      ],
+      "bounds_size": [
+        0.2937745451927185,
+        0.10729089379310608,
+        0.20357608795166016
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wde_150",
+      "file": "wde_150.png",
+      "zone": "side-0",
+      "profile": "wrap",
+      "hand": "right",
+      "camera_position": [
+        -0.31597223052701856,
+        0.7196818055037689,
+        2.9269711293218705
+      ],
+      "camera_target": [
+        -0.47160519659519196,
+        0.5939782559871674,
+        2.6276769638061523
+      ],
+      "bounds_size": [
+        0.15874287486076355,
+        0.10002142190933228,
+        0.15803098678588867
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-shirt-1",
+      "file": "wardrobe-shirt-1.png",
+      "zone": "edge-0",
+      "profile": "pinch",
+      "hand": "right",
+      "camera_position": [
+        1.583454046738487,
+        1.0690248629962469,
+        -1.354701440127344
+      ],
+      "camera_target": [
+        1.3284987807273865,
+        0.8630994558334351,
+        -1.8450000286102295
+      ],
+      "bounds_size": [
+        0.3369976282119751,
+        0.14419889450073242,
+        0.18000006675720215
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-shirt-2",
+      "file": "wardrobe-shirt-2.png",
+      "zone": "edge-0",
+      "profile": "pinch",
+      "hand": "right",
+      "camera_position": [
+        1.8834539684717304,
+        1.069024790152347,
+        -1.3547016135652008
+      ],
+      "camera_target": [
+        1.6284987926483154,
+        0.8630994558334351,
+        -1.8450000286102295
+      ],
+      "bounds_size": [
+        0.33699750900268555,
+        0.14419889450073242,
+        0.18000006675720215
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-shirt-3",
+      "file": "wardrobe-shirt-3.png",
+      "zone": "edge-0",
+      "profile": "pinch",
+      "hand": "right",
+      "camera_position": [
+        1.8834539684717304,
+        1.5490248092258334,
+        -1.3547016135652008
+      ],
+      "camera_target": [
+        1.6284987926483154,
+        1.3430994749069214,
+        -1.8450000286102295
+      ],
+      "bounds_size": [
+        0.33699750900268555,
+        0.14419889450073242,
+        0.18000006675720215
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-hanging-shirt-1",
+      "file": "wardrobe-hanging-shirt-1.png",
+      "zone": "hanger",
+      "profile": "hook",
+      "hand": "right",
+      "camera_position": [
+        1.8932441263971738,
+        2.200602904272149,
+        -0.47880250567465077
+      ],
+      "camera_target": [
+        1.2799999713897705,
+        1.7052903175354004,
+        -1.658118188381195
+      ],
+      "bounds_size": [
+        0.2799999713897705,
+        0.8105807304382324,
+        0.10376369953155518
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-hanging-shirt-2",
+      "file": "wardrobe-hanging-shirt-2.png",
+      "zone": "hanger",
+      "profile": "hook",
+      "hand": "right",
+      "camera_position": [
+        2.1932441979227475,
+        2.200602904272149,
+        -0.47880250567465077
+      ],
+      "camera_target": [
+        1.5800000429153442,
+        1.7052903175354004,
+        -1.658118188381195
+      ],
+      "bounds_size": [
+        0.2799999713897705,
+        0.8105807304382324,
+        0.10376369953155518
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-hanging-shirt-3",
+      "file": "wardrobe-hanging-shirt-3.png",
+      "zone": "hanger",
+      "profile": "hook",
+      "hand": "right",
+      "camera_position": [
+        2.4932441502390317,
+        2.200602904272149,
+        -0.47880250567465077
+      ],
+      "camera_target": [
+        1.8799999952316284,
+        1.7052903175354004,
+        -1.658118188381195
+      ],
+      "bounds_size": [
+        0.2799999713897705,
+        0.8105807304382324,
+        0.10376369953155518
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-shoe-box",
+      "file": "wardrobe-shoe-box.png",
+      "zone": "edge-0",
+      "profile": "rim",
+      "hand": "right",
+      "camera_position": [
+        1.7116744797173191,
+        0.6737553840096334,
+        -1.1796621923372057
+      ],
+      "camera_target": [
+        1.373498797416687,
+        0.4006134867668152,
+        -1.8300000429153442
+      ],
+      "bounds_size": [
+        0.44699764251708984,
+        0.21922695636749268,
+        0.24000000953674316
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-hat",
+      "file": "wardrobe-hat.png",
+      "zone": "edge-0",
+      "profile": "pinch",
+      "hand": "right",
+      "camera_position": [
+        2.246281617486202,
+        1.1220857587257327,
+        -1.2519561953962555
+      ],
+      "camera_target": [
+        1.9534988403320312,
+        0.8856073617935181,
+        -1.8149999976158142
+      ],
+      "bounds_size": [
+        0.38699769973754883,
+        0.18921470642089844,
+        0.28000009059906006
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-scarf",
+      "file": "wardrobe-scarf.png",
+      "zone": "edge-0",
+      "profile": "fabric",
+      "hand": "right",
+      "camera_position": [
+        1.9137160550283683,
+        1.088464280677427,
+        -1.1185203953570104
+      ],
+      "camera_target": [
+        1.6284988522529602,
+        0.8580965399742126,
+        -1.667015016078949
+      ],
+      "bounds_size": [
+        0.37699759006500244,
+        0.1341930627822876,
+        0.11597001552581787
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-storage-box-1",
+      "file": "wardrobe-storage-box-1.png",
+      "zone": "edge-0",
+      "profile": "rim",
+      "hand": "right",
+      "camera_position": [
+        1.6276951900924927,
+        1.6648682573969524,
+        -1.3305837986168023
+      ],
+      "camera_target": [
+        1.3159987926483154,
+        1.4131134748458862,
+        -1.9299999475479126
+      ],
+      "bounds_size": [
+        0.41199755668640137,
+        0.2842268943786621,
+        0.2999999523162842
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    },
+    {
+      "id": "wardrobe-storage-box-2",
+      "file": "wardrobe-storage-box-2.png",
+      "zone": "edge-0",
+      "profile": "rim",
+      "hand": "right",
+      "camera_position": [
+        2.2676951757873782,
+        1.6648682573969524,
+        -1.3305837986168023
+      ],
+      "camera_target": [
+        1.9559987783432007,
+        1.4131134748458862,
+        -1.9299999475479126
+      ],
+      "bounds_size": [
+        0.41199755668640137,
+        0.2842268943786621,
+        0.2999999523162842
+      ],
+      "renderer": "WebGL",
+      "engine": "A-Frame / Three.js r184",
+      "scene": "bedroom runtime neutral studio",
+      "units": "meters"
+    }
+  ]
+}
