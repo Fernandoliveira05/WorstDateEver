@@ -85,17 +85,28 @@ export function applyContainerShapes(CANNON_NS, body, size, container) {
   if (!body || !container?.enabled || !Array.isArray(size)) return false;
   const [original] = body.shapes;
   if (body.shapes.length !== 1 || !(original instanceof CANNON_NS.Box)) return false;
-  const center = body.shapeOffsets[0].clone();
+  const originalCenter = body.shapeOffsets[0].clone();
   const rotation = body.shapeOrientations[0].clone();
-  size = original.halfExtents.toArray().map(half => half * 2);
+  // Preserve the authored box for full-box colliders (centered or
+  // bottom-origin), but a park "base" collider (the crate/bowl bottom slab) is
+  // only a proxy: using its 5-12 mm height for the hollow walls produced
+  // negative wall extents and let a tumbling crate sink below the grass. Use
+  // the full prop size and the body origin (the scene prop's visual centre)
+  // for those base shapes.
+  const authoredSize = original.halfExtents.toArray().map(half => half * 2);
   const kind = container.kind ?? 'box';
+  const hollow = container.hollow !== false &&
+    ['basket', 'crate', 'bowl', 'bucket', 'box'].includes(kind);
+  const baseProxy = hollow && authoredSize.some((value, axis) =>
+    Math.abs(value - size[axis]) > 1e-3);
+  const dimensions = baseProxy ? [...size] : authoredSize;
+  const center = baseProxy ? new CANNON_NS.Vec3(0, 0, 0) : originalCenter;
   let shapes = null;
   if (kind === 'plate' || kind === 'support') {
-    shapes = plateShapes({ size, position: [0, 0, 0] });
-  } else if (container.hollow !== false &&
-    ['basket', 'crate', 'bowl', 'bucket', 'box'].includes(kind)) {
-    const thickness = Math.max(.006, Math.min(...size) * .075);
-    shapes = hollowBoxShapes(size, thickness, [0, -size[1] / 2, 0]);
+    shapes = plateShapes({ size: dimensions, position: [0, 0, 0] });
+  } else if (hollow) {
+    const thickness = Math.max(.006, Math.min(...dimensions) * .075);
+    shapes = hollowBoxShapes(dimensions, thickness, [0, -dimensions[1] / 2, 0]);
   }
   if (!shapes?.length) return false;
   for (const shape of [...body.shapes]) body.removeShape(shape);

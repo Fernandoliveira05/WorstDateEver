@@ -8,8 +8,9 @@ import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
 import { animateNpc } from './npc-cadence.mjs';
 import {
-  approachPoint, joggerPose, navigateNpc, parkChatPair, parkDogWalkRoute, parkDogWalkSpeed,
-  parkDogWalkStart, parkJoggerLanes, parkVendor, routeLength, routePointAt, venueNpcRoutes
+  approachPoint, closedRoutePose, joggerPose, navigateNpc, parkChatPair, parkDogWalkRoute,
+  parkDogWalkSpeed, parkDogWalkStart, parkJoggerCircuit, parkJoggerLanes, parkVendor,
+  routeLength, routePointAt, venueNpcRoutes
 } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
 import { createActionController } from './action-controller.mjs';
@@ -1119,7 +1120,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   if (picnic) {
     const specs = [
       { key: 'topete', lane: parkJoggerLanes[0], angle: 0 },
-      { key: 'tiago', lane: parkJoggerLanes[1], angle: Math.PI * .62 }
+      // Second jogger uses the foreground lawn circuit so the seated player
+      // actually sees a runner (VISUAL-QA §7); the track lane stays authored
+      // for the first jogger.
+      { key: 'tiago', circuit: parkJoggerCircuit, distance: 0 }
     ];
     const loadedExtras = await Promise.all(specs.map(spec =>
       load('Characters/' + names[spec.key] + '.glb')));
@@ -1127,7 +1131,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       await breathe();
       const jogger = makeActor(loadedExtras[index], characterNames.length + 1 + index, spec.key);
       jogger.actor.name = 'Park jogger ' + (index + 1);
-      jogger.jogger = { lane: spec.lane, angle: spec.angle };
+      jogger.jogger = spec.circuit
+        ? { circuit: spec.circuit, distance: spec.distance }
+        : { lane: spec.lane, angle: spec.angle };
       jogger.routeSpeed = 3;
       jogger.clipTimeScale = 1.8;
       extras.push(jogger);
@@ -2245,13 +2251,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       actors[3].actor.userData.activity = dogEvent ? 'waiting' : 'walking';
       actors[1].actor.userData.activity = talking ? 'talking' : 'listening';
       actors[2].actor.userData.activity = talking ? 'listening' : 'talking';
-      // Joggers keep to the authored track centre line. The lane is open, so
-      // they bypass the pedestrian stepper and cannot snag on lawn colliders.
+      // One jogger keeps to the authored track centre line; the other loops
+      // the foreground lawn circuit. Both bypass the pedestrian stepper and
+      // the route points stay clear of the lawn's fitted colliders.
       for (const jogger of extras) {
-        const { lane, angle } = jogger.jogger;
-        const meanRadius = Math.max(1, (lane.radius[0] + lane.radius[1]) / 2);
-        const theta = angle + t * jogger.routeSpeed / meanRadius;
-        const pose = joggerPose(lane, theta);
+        const { lane, angle, circuit, distance } = jogger.jogger;
+        let pose;
+        if (circuit) {
+          pose = closedRoutePose(circuit, distance + t * jogger.routeSpeed);
+        } else {
+          const meanRadius = Math.max(1, (lane.radius[0] + lane.radius[1]) / 2);
+          const theta = angle + t * jogger.routeSpeed / meanRadius;
+          pose = joggerPose(lane, theta);
+        }
         updateJogger(jogger, pose.position, pose.yaw, worldDt);
         jogger.actor.userData.activity = 'running';
       }
@@ -2989,9 +3001,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     animateNpc(character, dt, { moving, sitting });
   }
 
-  // Joggers on the open track bypass the pedestrian stepper: the authored
-  // ellipse already keeps them between the track edges, and dodging lawn
-  // colliders would push them onto the grass.
+  // Joggers bypass the pedestrian stepper: the track ellipse stays between
+  // the track edges and the foreground circuit is tested clear of the picnic
+  // and lawn colliders, so dodging would only pull them off their loops.
   function updateJogger(character, [x, , z], yaw, dt) {
     const { actor, clips } = character;
     actor.visible = true;
