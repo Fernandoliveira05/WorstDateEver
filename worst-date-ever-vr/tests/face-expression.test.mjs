@@ -130,6 +130,24 @@ test('Roxo (the park date) gets a real brow band above the eyes', async () => {
   rig.dispose();
 });
 
+test('Roxo brow furrow stays stable through speech and returns to rest', async () => {
+  const { rig, position, rest } = await loadModelled('Roxo');
+  const browX = () => rig.parts.brows.map(i => position.getX(i));
+  const restX = rig.parts.brows.map(i => rest[i * 3]);
+  rig.set({ browFurrow: 1 }).update(1 / 60);
+  const furrowedX = browX();
+  assert.notDeepEqual(furrowedX, restX, 'furrowing moves the brows inward');
+
+  for (let frame = 0; frame < 120; frame++) {
+    rig.set({ jaw: frame % 2 ? .2 : .6 }).update(1 / 60);
+  }
+  assert.deepEqual(browX(), furrowedX, 'speech does not accumulate sideways brow movement');
+
+  rig.reset().update(1 / 60);
+  assert.equal(movedVertices(position, rest).size, 0, 'neutral restores the sculpt');
+  rig.dispose();
+});
+
 test('brows raise, furrow the inner ends down and sadden them up', async () => {
   const { rig, position, rest } = await loadModelled('Roxo');
   const brows = rig.parts.brows;

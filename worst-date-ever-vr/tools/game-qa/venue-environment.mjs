@@ -3,7 +3,6 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { freePort } from './lib/harness.mjs';
 import { launchChromium, openPage, serveDist } from '../perf/cdp-session.mjs';
-import { venueNpcRoutes } from '../../src/date/npc-traffic.mjs';
 
 const views = {
   bistro: [
@@ -37,7 +36,7 @@ function renderShot(scene, eye, at) {
   }
 }
 
-function sceneChecks(venue, parkEndpoint) {
+function sceneChecks(venue) {
   const stage = window.__wde.date.active();
   const T = AFRAME.THREE;
   const check = (pass, message) => { if (!pass) throw new Error(message); };
@@ -46,13 +45,6 @@ function sceneChecks(venue, parkEndpoint) {
     const ghostDoor = stage.npcPhysics.world.bodies.some(body =>
       body.userData?.interactionId?.startsWith('venue-door'));
     check(!handle && !ghostDoor && !stage.mechanisms.doors.size, 'Park still contains a room door');
-    const view = window.__wde.date.getView();
-    // Inject the choice window to exercise the marker at a deterministic time.
-    stage.tick(.1, { ...view, qte: null, beat: { definition: { id: 'bathroom_mishap' },
-      phase: 'choice_window', at: view.time - .4, closesAt: view.time + 3, presentation: {} } });
-    const marker = stage.group.getObjectByName('Venue event marker');
-    check(marker.visible && marker.position.x === parkEndpoint[0] && marker.position.z === parkEndpoint[2],
-      'Park lost the restroom beat target');
   } else if (venue === 'bistro') {
     const fan = stage.group.getObjectByName('Ventilador_1_Pas');
     const center = fan.getWorldPosition(new T.Vector3());
@@ -159,7 +151,7 @@ export async function captureVenueEnvironment(dist, outDir, { baseline = false, 
         await writeFile(resolve(outDir, venue + '-' + label + '.png'), Buffer.from(png, 'base64'));
       }
       if (!baseline) {
-        await page.evaluate(`(${sceneChecks})(${JSON.stringify(venue)}, ${JSON.stringify(venueNpcRoutes(true).restroom.at(-1))})`);
+        await page.evaluate(`(${sceneChecks})(${JSON.stringify(venue)})`);
         const png = await page.evaluate(`(${menuChecks})(${JSON.stringify(venue)}, ${renderShot})`);
         await writeFile(resolve(outDir, venue + '-menu.png'), Buffer.from(png, 'base64'));
         assert.deepEqual(page.logs.filter(line => line.startsWith('EXCEPTION ')), []);

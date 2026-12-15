@@ -74,7 +74,7 @@ const sceneApi = String.raw`
       Object.assign(state, {
         object, stage, centre, surfaceMaterial, surfaceMesh,
         rim: surfaceMesh ? surfaceMesh.geometry.parameters.points.at(-1) : null,
-        view: { ...wde.date.getView(), worldDelta: 1 / 72, time: 2 },
+        view: { ...wde.date.getView(), time: 2 },
         ray, stagePoint: centre.clone().add(new THREE.Vector3(0, .18, 0))
       });
       let prop = null;

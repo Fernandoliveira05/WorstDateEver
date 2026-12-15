@@ -4,6 +4,12 @@
   "personas": [
     {
       "id": "caio",
+      "personalAnswers": {
+        "fear": "Meu maior medo é decepcionar quem confia em mim.",
+        "food": "Minha comida favorita é risoto vegano de cogumelos.",
+        "music": "Minha música favorita é Tempo Perdido, da Legião Urbana.",
+        "family": "Minha avó é minha parente favorita."
+      },
       "displayName": "Jons",
       "archetype": "Esquerdo-macho",
       "bio": "Ele fala de filosofia, livros e kombucha, tem pressa para parecer sensível e às vezes exagera nos elogios.",
@@ -33,6 +39,12 @@
     },
     {
       "id": "rafa",
+      "personalAnswers": {
+        "fear": "Meu maior medo é decepcionar minha mãe.",
+        "food": "Minha comida favorita é picanha na brasa.",
+        "music": "Minha música favorita é Drive, do Black Coffee.",
+        "family": "Minha mãe, a Patricia. Sou mais próximo dela."
+      },
       "displayName": "Enzo",
       "archetype": "Menzinho",
       "bio": "Finanças, carros, tênis, festa e uma ex que ele insiste não importar.",
@@ -57,6 +69,12 @@
     },
     {
       "id": "bia",
+      "personalAnswers": {
+        "fear": "Meu maior medo é perder minhas amizades de verdade.",
+        "food": "Minha comida favorita é batata frita bem crocante.",
+        "music": "Minha música favorita é Love Yourself, do Justin Bieber.",
+        "family": "Minha prima é minha parente favorita."
+      },
       "displayName": "Amanda",
       "archetype": "Paty",
       "bio": "Influenciadoras, trends, fofocas, estética, comida e relações complicadas.",
@@ -81,6 +99,12 @@
     },
     {
       "id": "luiza",
+      "personalAnswers": {
+        "fear": "Meu maior medo é que aconteça alguma coisa com meu cavalo, o Jorge.",
+        "food": "Minha comida favorita é churrasco com pão de alho.",
+        "music": "Minha música favorita é Amo Noite e Dia, do Jorge e Mateus.",
+        "family": "Minha avó. É de quem eu sou mais próxima na família."
+      },
       "displayName": "Ana",
       "archetype": "Boiadeira",
       "bio": "Cavalos, família, rodeio, sertanejo, amigos e histórias de festa.",

@@ -214,12 +214,10 @@ test('createDateVoice reuses an already-issued park ticket without fetching a se
   await voice.release();
 });
 
-test('a park backend without a voice provider falls back to the lazy session instead of blocking the date', () => {
-  // A server that is up but has no provider answers 503 voice_disabled; an
-  // unreachable server has no status at all. Both must still open the park.
-  assert.equal(parkTicketFailureIsFatal(Object.assign(new Error('park_start_503'), { status: 503 })), false);
+test('the park can open when the voice service or its park route is unavailable', () => {
+  for (const status of [404, 500, 502, 503, 504])
+    assert.equal(parkTicketFailureIsFatal(Object.assign(new Error('park_start_' + status), { status })), false);
   assert.equal(parkTicketFailureIsFatal(new TypeError('Failed to fetch')), false);
-  // Real misconfigurations still fail loudly.
-  for (const status of [400, 403, 404, 500])
+  for (const status of [400, 403, 429])
     assert.equal(parkTicketFailureIsFatal(Object.assign(new Error('park_start_' + status), { status })), true);
 });

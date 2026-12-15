@@ -8,16 +8,18 @@ import { contract } from './contracts.mjs';
 import { orderFromSpeech, spokenMenuItem } from '../../src/date/menu-order.mjs';
 import { recoveryLines, orderRecoveryLine } from '../../src/date/authored-speech.mjs';
 import { createDateSpeech } from './date-speech.mjs';
+import { spokenText } from './elevenlabs.mjs';
 import { isPersonaGesture } from '../../src/date/date-actions.mjs';
 import { createDeepSeekProviders, createGeminiProviders, createGemmaProviders, createObjectiveJudgeProvider, createOpenAIProviders } from './providers.mjs';
 import { resolveEvent } from '../../src/date/event-core.mjs';
 import { applyApprovedDelta, authoredConversationDelta, createDateSession, normalizePlayerSpeech, repeatsPlayerSpeech, speechRelationshipDelta } from '../../src/date/session-core.mjs';
 import { profiles } from '../../src/profiles.mjs';
 import { actionById, amplifyPhysicalDelta, physicalSocialResult, physicalSummary } from '../../src/date/physical-interactions.mjs';
-import { DATE_DURATION_SECONDS, objectiveBriefs, verifyObjectiveEvidence } from '../../src/date/objectives.mjs';
+import { DATE_DURATION_SECONDS, objectiveBriefs, personalDiscovery, verifyObjectiveEvidence } from '../../src/date/objectives.mjs';
 import { describeImpact } from '../../src/date/impact-event.mjs';
 import { createDateMemoryStore } from './date-memory.mjs';
-import { createObjectiveJudge, JUDGE_COOLDOWN_MS, mergeJudgeResults, objectiveRubrics, validateJudgeResults } from './objective-judge.mjs';
+import { guardFarewell, isSpokenBoundary } from '../../src/date/conversation-replies.mjs';
+import { createObjectiveJudge, mergeJudgeResults, objectiveRubrics, validateJudgeResults } from './objective-judge.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../../content/shared/' + name + '.json', import.meta.url)));
 const { personas } = read('personas');
@@ -39,8 +41,10 @@ const voicePacket = contract('voice-turn');
 const contextPacket = contract('date-context');
 const replyPacket = contract('npc-reply');
 
-function voiceRecovery(personaId) {
-  return { text: recoveryLines[personaId] ?? 'Desculpa, perdi a última parte. Repete pra mim?',
+function voiceRecovery(persona, initiative, turnId) {
+  const details = Object.values(persona.personalAnswers ?? {});
+  const opener = details[turnId % details.length] ?? persona.openingLine;
+  return { text: initiative ? opener : recoveryLines[persona.id] ?? 'Desculpa, perdi a última parte. Repete pra mim?',
     emotion: 'neutral', gesture: 'shrug', intent: 'smalltalk',
     memory: { facts: [], contradictions: [], topics: [] },
     suggestedEventId: null, eventActionId: null };
@@ -143,7 +147,7 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
     const memory = memories.open(id, { openingLine });
     const owner = { token, session: { ...session, phase: 'dialogue', arrivalState: 'seated' }, actions: [],
       spokenLines: new Set(), memory, eventDecisions: [], until: now + idle, next: 1,
-      objectiveState: [], judgeState: { pending: null, lastStage: null }, impacts: [] };
+      objectiveState: [], impacts: [], boundaryStreak: 0 };
     sessions.set(id, owner);
     return { sessionId: id, token, socketPath: '/v1/voice/session/' + id, session: owner.session };
   }
@@ -251,39 +255,30 @@ function seedObjectiveState(owner) {
   return owner.objectiveState;
 }
 
-/**
- * Fire-and-forget judge run. Never blocks the spoken reply: the current turn's
- * reply is already built and sent by the time this resolves, and the merged
- * state is pushed to the client on the next reply. The judge only re-evaluates
- * active objectives that are not yet complete and are outside their cooldown.
- */
-function scheduleJudge(owner, objectiveJudge, reason = 'turn') {
-  if (!objectiveJudge) return null;
-  const objectives = seedObjectiveState(owner);
-  const now = Date.now();
-  const targets = objectives.filter(item => item.progress < 2 &&
-    (now - (item.judgedAt ?? 0)) >= JUDGE_COOLDOWN_MS);
-  if (!targets.length) return null;
-  const transcript = owner.memory.transcript({ turns: 96 });
-  const validTurnIds = new Set(transcript.filter(t => Number.isInteger(t.id) && t.id >= 1).map(t => t.id));
-  const run = Promise.resolve()
-    .then(() => objectiveJudge.run({
-      transcript, objectives: targets.map(item => ({ id: item.id })), signal: undefined
-    }))
-    .then(raw => {
-      const current = new Map(owner.objectiveState.map(item => [item.id, item]));
-      const { results } = validateJudgeResults(raw?.results, {
-        activeIds: new Set(targets.map(item => item.id)),
-        turnIds: validTurnIds,
-        current,
-        now: Date.now()
-      });
-      if (results.length) owner.objectiveState = mergeJudgeResults(owner.objectiveState, results, Date.now());
-    })
-    .catch(error => console.warn('Objective judge failed:', error?.message ?? error));
-  owner.judgeState.pending = run;
-  run.finally(() => { if (owner.judgeState.pending === run) owner.judgeState.pending = null; });
-  return run;
+async function judgeReply(owner, objectiveJudge, objectives, turn, signal) {
+  const targets = objectives.filter(item => !item.complete);
+  if (!targets.length) return objectives;
+
+  const transcript = [...owner.memory.transcript({ turns: 95 }), turn];
+  const timeout = new AbortController();
+  const judgeSignal = AbortSignal.any([signal, timeout.signal]);
+  try {
+    const raw = await Promise.race([
+      objectiveJudge.run({ transcript, objectives: targets.map(({ id }) => ({ id })), signal: judgeSignal }),
+      delay(6000, null, { signal: judgeSignal, ref: false })
+    ]);
+    const { results } = validateJudgeResults(raw?.results, {
+      activeIds: new Set(targets.map(item => item.id)),
+      turnIds: new Set(transcript.map(item => item.id).filter(id => Number.isInteger(id) && id >= 1)),
+      current: new Map(objectives.map(item => [item.id, item]))
+    });
+    return results.length ? mergeJudgeResults(objectives, results) : objectives;
+  } catch (error) {
+    if (!signal.aborted) console.warn('Objective judge failed:', error?.message ?? error);
+    return objectives;
+  } finally {
+    timeout.abort();
+  }
 }
 
 function syncContext(owner, actions) {
@@ -398,6 +393,7 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
 
   const id = owner.session.sessionId;
   const turnId = owner.next;
+  const previousEventDecisions = owner.eventDecisions;
   let turn;
   let rejected = false;
   let contextReady = false;
@@ -425,8 +421,10 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
     const spread = menus.spreads[menu?.page];
     const heldMenu = spread && menu.held && owner.world.held.includes('menu');
     const venueItems = menus.venues[venue.id] ?? [];
+    const discovery = !initiative && !menu?.orderOnly && owner.world?.event?.phase !== 'choice_window' ?
+      personalDiscovery(persona, text) : null;
     const hasCorrection = /\b(?:na verdade|quer dizer|mudei de ideia|em vez disso|melhor (?:um|uma|o|a))\b/i.test(text);
-    let ordered = !initiative && !hasCorrection ?
+    let ordered = !initiative && !discovery && !hasCorrection ?
       orderFromSpeech(text, venueItems, { allowBareName: Boolean(heldMenu || menu?.waiterNearby) }) : null;
     const addressedWaiter = Boolean(heldMenu || menu?.waiterNearby || menu?.orderOnly);
     const confirmOrder = item => send('order.accepted', {
@@ -446,27 +444,35 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
     const objectives = initiative ? [] : objectiveBriefs(owner.world?.objectives);
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
     const promptMemory = owner.memory.render({ turns: 8, events: 5 });
-    let fields;
+    const recentEvent = owner.eventDecisions !== previousEventDecisions ? owner.eventDecisions.at(-1) : null;
+    const eventDecisions = initiative ? (recentEvent ? [recentEvent] : []) : owner.eventDecisions;
+    const eventSummary = initiative && !owner.actions.some(action => action.choiceId === 'impact_poop') ?
+      recentEvent?.event ?? '' : promptMemory.eventSummary;
+    let fields = discovery ? { text: discovery.text, emotion: 'warm', gesture: 'nod', intent: 'smalltalk',
+      memory: { facts: [], contradictions: [], topics: [] } } : null;
     let recovered = false;
     const dialogueStarted = performance.now();
-    try {
-      fields = await replyWithRetry(providers, { persona: { ...persona, profileBio: profile?.bio }, venue, text, initiative, candyContext,
-        history: promptMemory.history, eventDecisions: owner.eventDecisions ?? [],
-        memory: promptMemory.memory, relationship: owner.session.relationship, eventSummary: promptMemory.eventSummary,
-        event: activeEvent ? { id: activeEvent.id, choices: activeEvent.choices.map(({ id, label }) => ({ id, label })) } : null,
-        validEventSuggestions, world: { ...world, objectives }, signal: providerSignal }, providerSignal);
-    } catch (error) {
-      if (signal.aborted) return;
-      console.warn('Date dialogue provider failed; using persona recovery line:', error.message);
-      fields = voiceRecovery(persona.id);
-      recovered = true;
-    } finally {
-      console.info('Date voice dialogue ms', Math.round(performance.now() - dialogueStarted), 'turn', turnId);
+    if (!fields) {
+      try {
+        fields = await replyWithRetry(providers, { persona: { ...persona, profileBio: profile?.bio }, venue, text, initiative, candyContext,
+          history: promptMemory.history, eventDecisions,
+          memory: promptMemory.memory, relationship: owner.session.relationship, eventSummary,
+          event: activeEvent ? { id: activeEvent.id, choices: activeEvent.choices.map(({ id, label }) => ({ id, label })) } : null,
+          validEventSuggestions, world: { ...world, objectives }, signal: providerSignal }, providerSignal);
+      } catch (error) {
+        if (signal.aborted) return;
+        console.warn('Date dialogue provider failed; using persona recovery line:', error.message);
+        fields = voiceRecovery(persona, initiative, turnId);
+        recovered = true;
+      } finally {
+        console.info('Date voice dialogue ms', Math.round(performance.now() - dialogueStarted), 'turn', turnId);
+      }
     }
     if (signal.aborted) return;
+    if (typeof fields?.text === 'string') fields = { ...fields, text: spokenText(fields.text) };
     if (!usableReply(fields, persona)) {
       console.warn('Date dialogue provider returned an invalid reply; using persona recovery line.');
-      fields = voiceRecovery(persona.id);
+      fields = voiceRecovery(persona, initiative, turnId);
       recovered = true;
     }
     if (!ordered && !initiative && fields.intent === 'order_food') {
@@ -500,20 +506,38 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
       playerSaid: text, initiative: initiative || recovered,
       repeated, resolvedEvent: Boolean(resolvedEvent)
     });
+    const recentLines = promptMemory.history.map(turn => turn.npc);
+    const replacement = !orderItemId && guardFarewell(fields, { playerSaid: text, delta: relationshipDelta,
+      boundaryStreak: owner.boundaryStreak, personaId: persona.id, recentLines });
+    if (replacement) fields = { ...fields, ...replacement, objectiveEvidence: [], audioTags: [],
+      memory: { facts: [], contradictions: [], topics: [] } };
     const intent = orderItemId ? 'order_food' : fields.intent;
     const replyText = fields.text.trim().slice(0, 500);
+    const discoveryEarned = discovery && objectives.some(item => item.id === discovery.id);
+    const memoryTurn = { id: turnId, player: initiative ? '' : text, npc: replyText };
+    let objectiveState = owner.objectiveState;
+    if (objectiveJudge && discoveryEarned) objectiveState = mergeJudgeResults(objectiveState,
+      [{ id: discovery.id, progress: 2, evidenceTurnIds: [turnId], confidence: 1 }]);
+    if (objectiveJudge && !initiative) {
+      objectiveState = await judgeReply(owner, objectiveJudge, objectiveState, memoryTurn, signal);
+      if (signal.aborted) return;
+    }
     const objectiveIds = objectiveJudge || initiative || eventActionId ||
       ['order_food', 'boundary', 'end_date'].includes(intent) ? [] :
+      discoveryEarned ? [discovery.id] :
       verifyObjectiveEvidence(owner.world?.objectives, recovered ? null : fields.objectiveEvidence, {
         playerText: text, replyText, gesture: fields.gesture, repeated
       });
     const reply = { sessionId: id, turnId, personaId: persona.id,
       text: replyText, emotion: fields.emotion, gesture: fields.gesture, intent,
       relationshipDelta, suggestedEventId, eventActionId, orderItemId, objectiveIds,
-      ...(objectiveJudge ? { objectiveState: owner.objectiveState.map(item =>
+      ...(objectiveJudge ? { objectiveState: objectiveState.map(item =>
         ({ id: item.id, progress: item.progress, complete: item.complete })) } : {}) };
     if (!replyPacket(reply) || !isPersonaGesture(persona, reply.gesture)) { fail('reply'); return; }
     owner.session = applyApprovedDelta(resolvedEvent?.session ?? owner.session, relationshipDelta);
+    owner.objectiveState = objectiveState;
+    if (normalizedLine) owner.boundaryStreak = intent === 'boundary' && isSpokenBoundary(text, relationshipDelta) ?
+      owner.boundaryStreak + 1 : 0;
     if (normalizedLine && !initiative && !recovered) owner.spokenLines.add(normalizedLine);
     if (resolvedEvent) {
       owner.actions.push({ eventId: activeEvent.id, choiceId: eventActionId });
@@ -526,12 +550,15 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
         playerChoice: activeEvent.choices.find(choice => choice.id === eventActionId).label }].slice(-8);
     }
     const incoming = fields.memory ?? {};
-    owner.memory.merge({ facts: incoming.facts, contradictions: incoming.contradictions, topics: incoming.topics });
+    if (!initiative && !recovered) owner.memory.merge({ facts: incoming.facts, contradictions: incoming.contradictions, topics: incoming.topics });
     if (!initiative) owner.memory.remember(candyMoment(owner.session.candy, text, reply.text));
-    owner.memory.addTurn({ id: turnId, player: initiative ? '' : text, npc: reply.text });
-    if (!initiative) scheduleJudge(owner, objectiveJudge, 'turn');
+    owner.memory.addTurn(memoryTurn);
     if (speech) {
-      try { reply.ttsRef = speech.register(persona.id, reply.text, reply.emotion); }
+      try {
+        reply.ttsRef = speech.register(persona.id, reply.text, reply.emotion, {
+          gesture: reply.gesture, audioTags: fields.audioTags
+        });
+      }
       catch { /* The browser can still read the validated caption. */ }
     }
     owner.until = Date.now() + idle;
@@ -568,30 +595,25 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
       }
       owner.world = packet.world ?? null;
       seedObjectiveState(owner);
-      if (packet.world?.dateStage) {
-        if (owner.judgeState.lastStage && packet.world.dateStage !== owner.judgeState.lastStage) {
-          owner.judgeState.lastStage = packet.world.dateStage;
-          scheduleJudge(owner, objectiveJudge, 'stage');
-        } else if (!owner.judgeState.lastStage) {
-          owner.judgeState.lastStage = packet.world.dateStage;
-        }
-      }
       recordImpacts(owner, packet.world?.impacts);
 
       contextReady = true;
       return;
     }
     if (!voicePacket(packet) || packet.sessionId !== id || packet.turnId !== turnId) { fail('sequence'); return; }
-    if (packet.type === 'npc.initiate' && !turn && contextReady) {
+    if (['npc.initiate', 'player.transcript'].includes(packet.type) && !turn && contextReady) {
+      const initiative = packet.type === 'npc.initiate';
+      const text = initiative ? '' : packet.text.trim();
       owner.next++;
       owner.session.turnSequence = turnId;
+      if (!initiative && !text) { fail('silence'); return; }
       const controller = new AbortController();
       turn = { frames: [], abort: controller, ended: true };
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(40000)]);
-      try { await respond('', signal, true); }
+      try { await respond(text, signal, initiative); }
       catch (error) {
         if (!controller.signal.aborted) {
-          console.warn('Date voice initiative reply failed:', error.message);
+          console.warn('Date voice text reply failed:', error.message);
           fail(signal.aborted ? 'timeout' : error.status === 429 ? 'limit' : 'dialogue');
         }
       }

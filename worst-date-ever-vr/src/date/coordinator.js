@@ -4,12 +4,32 @@ import personas from '../../content/shared/personas.json';
 import events from '../../content/shared/events.json';
 import dialogue from '../../content/shared/dialogue.json';
 import { createDateDirector } from './director.mjs';
+import { weddingPreviewPhrase } from './wedding-variants.mjs';
 import { createConversationMachine } from './conversation-machine.mjs';
 import { validateSceneHandoff } from './session-core.mjs';
 import { createVenue } from './venue.js';
 import { createDateVoice } from './voice.js';
 import { DATE_DRAFT_KEY, isParkDate, loadDraftCheckpoint, openParkDateTicket, parkTicketFailureIsFatal } from './park-entry.mjs';
 import { UI_LAYER } from '../ui-layout.mjs';
+import { createWedding, WEDDING_ENVIRONMENT } from './wedding.js';
+import { loadWeddingHead } from './wedding-head.mjs';
+import { WEDDING_HORSE } from './wedding-horse.mjs';
+
+const DATE_RESULT_KEY = 'worst-date-ever-first-date-result-v1';
+const LAST_CONVERSATION_KEY = 'worst-date-ever-last-date-conversation-v1';
+const SCENE_FADE_SECONDS = .30;
+const WEDDING_FADE_SECONDS = 1.4;
+
+function loadLastConversation() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAST_CONVERSATION_KEY));
+    if (personas.personas.some(persona => persona.id === saved?.matchId)) return saved;
+    const previous = JSON.parse(localStorage.getItem(DATE_RESULT_KEY))?.session;
+    if (previous?.turnSequence > 0 && personas.personas.some(persona => persona.id === previous.matchId))
+      return { matchId: previous.matchId };
+  } catch { /* Storage is optional. */ }
+  return null;
+}
 
 export function createDateCoordinator(THREE, io) {
   const fade = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({
@@ -31,6 +51,12 @@ export function createDateCoordinator(THREE, io) {
   let previousCheckpoint;
   let released = false;
   let park = false;
+  let paused = false;
+  let weddingLoad;
+  let avatarGender;
+  let lastConversation = loadLastConversation();
+  let weddingRequested = false;
+  let weddingUnavailable = false;
 
   function handoff(state) {
     const { schemaVersion, phase, avatarGender, preference, matchId, substance, profileIndex } = state;
@@ -61,8 +87,8 @@ export function createDateCoordinator(THREE, io) {
       if (park) {
         try { ticket = await openParkDateTicket({ avatarGender: payload.avatarGender }); }
         catch (error) {
-          // Keep the offline/debug venue usable when the voice backend is not
-          // running; a real HTTP error still fails the date loudly.
+          // The park can open without an eager ticket when the voice service
+          // or the park-specific route is unavailable.
           if (parkTicketFailureIsFatal(error)) throw error;
           console.warn('Park entry ticket unavailable; falling back to the lazy voice session.', error.message);
         }
@@ -84,6 +110,9 @@ export function createDateCoordinator(THREE, io) {
       const ready = await createVenue(THREE, { ...io, venue, persona, voice, conversation, candy: payload.candy, restart, recenter, react: (...args) => director.react(...args) });
       if (pending !== operation) { ready.dispose(); return; }
       saved = false;
+      weddingLoad = undefined;
+      avatarGender = payload.avatarGender;
+      weddingRequested = weddingUnavailable = false;
       previousCheckpoint = null;
       cut = { time: 0, preview: ready, swap: () => {
         stage = ready;
@@ -115,23 +144,47 @@ export function createDateCoordinator(THREE, io) {
   }
 
   function recenter() {
-    if (stage) io.seat(stage.player, stage.seatHeight);
+    if (stage) io.seat(stage.player, stage.seatHeight, stage.facing);
   }
 
-  function restart() {
-    if (!stage || cut) return;
+  function restart({ newGame = false } = {}) {
+    if (cut && !cut.preview) return;
+    if (newGame) {
+      try { localStorage.removeItem(DATE_RESULT_KEY); } catch { /* Storage is optional. */ }
+    }
+    if (!stage) {
+      cancelStart();
+      clearDraft();
+      io.reset(newGame);
+      return;
+    }
+    if (stage.kind !== 'wedding') rememberConversation(director.view().session);
     if (!released) voice.release();
     released = true;
-    if (!park) {
-      try { localStorage.removeItem(DATE_DRAFT_KEY); } catch { /* Storage is optional. */ }
-    }
+    clearDraft();
+    returnToBedroom(() => io.reset(newGame));
+  }
+
+  function returnToBedroom(afterReturn) {
     cut = { time: 0, swap: () => {
       stage.dispose();
       stage = null;
       io.change(null);
-      io.reset();
+      afterReturn?.();
       holdForWarmup();
     } };
+  }
+
+  function clearDraft() {
+    try { localStorage.removeItem(DATE_DRAFT_KEY); } catch { /* Storage is optional. */ }
+  }
+
+  function setPaused(value) {
+    if (paused === value) return;
+    paused = value;
+    if (!released) voice?.setPaused?.(paused);
+    stage?.setPaused?.(paused);
+    if (cut) fade.visible = !paused && cut.time < (cut.fadeSeconds ?? SCENE_FADE_SECONDS) * 2 + .01;
   }
 
   // Keep the fade fully black (head tracking continues) until the newly
@@ -141,28 +194,114 @@ export function createDateCoordinator(THREE, io) {
     if (!warming) return;
     const entry = cut;
     entry.hold = true;
-    entry.time = .30;
+    entry.time = entry.fadeSeconds ?? SCENE_FADE_SECONDS;
     Promise.resolve(warming).catch(() => {}).finally(() => { entry.hold = false; });
   }
 
+  function mountWedding(wedding) {
+    stage = wedding;
+    io.change(wedding);
+    wedding.activate();
+    recenter();
+    holdForWarmup(wedding.group);
+  }
+
+  function rememberConversation({ matchId, turnSequence }) {
+    if (!turnSequence || !matchId ||
+        (lastConversation?.matchId === matchId && lastConversation.avatarGender === avatarGender)) return;
+    lastConversation = { matchId, avatarGender };
+    try { localStorage.setItem(LAST_CONVERSATION_KEY, JSON.stringify(lastConversation)); }
+    catch { /* The shortcut stays available during this visit. */ }
+  }
+
+  async function loadWeddingAssets(matchId) {
+    const [{ scene: environment }, head, horseAsset] = await Promise.all([
+      io.load(WEDDING_ENVIRONMENT), loadWeddingHead(THREE, io.load, matchId),
+      matchId === 'luiza' ? io.load(WEDDING_HORSE) : undefined
+    ]);
+    return { environment, head, horse: horseAsset?.scene };
+  }
+
+  async function previewWedding(matchId = lastConversation?.matchId, playerGender = lastConversation?.avatarGender) {
+    if (stage || cut || pending || !personas.personas.some(persona => persona.id === matchId)) return;
+    const operation = Symbol();
+    pending = operation;
+    try {
+      const assets = await loadWeddingAssets(matchId);
+      if (pending !== operation) return;
+      const wedding = createWedding(THREE, {
+        ...io, ...assets, matchId, avatarGender: playerGender,
+        phrase: weddingPreviewPhrase(matchId),
+        onFinish: returnToBedroom
+      });
+      cut = { time: 0, preview: wedding, swap: () => {
+        director = voice = undefined;
+        released = true;
+        mountWedding(wedding);
+      } };
+    } catch (error) {
+      if (pending === operation) {
+        console.warn('Wedding preview failed to load:', error.message);
+        io.show('Não foi possível abrir a cena do casamento.');
+      }
+    } finally {
+      if (pending === operation) pending = null;
+    }
+  }
+
+  function startWedding(view) {
+    const venue = stage;
+    weddingRequested = true;
+    weddingLoad.then(assets => {
+      if (stage !== venue || cut) return;
+      if (!assets) {
+        weddingUnavailable = true;
+        return;
+      }
+      cut = { time: 0, fadeSeconds: WEDDING_FADE_SECONDS, swap: () => {
+        const wedding = createWedding(THREE, {
+          ...io, ...assets, matchId: view.session.matchId, avatarGender,
+          phrase: view.finalFeedback, onFinish: restart
+        });
+        venue.dispose();
+        weddingLoad = undefined;
+        mountWedding(wedding);
+      } };
+    });
+  }
+
   function tick(dt) {
+    if (paused) return;
     if (cut) {
+      const fadeSeconds = cut.fadeSeconds ?? SCENE_FADE_SECONDS;
       const old = cut.time;
       if (!cut.hold) cut.time += dt;
-      if (old < .30 && cut.time >= .30) cut.swap();
-      fade.visible = cut.time < .61;
-      fade.material.opacity = Math.max(0, Math.min(1, 1 - Math.abs(cut.time - .30) / .30));
+      if (old < fadeSeconds && cut.time >= fadeSeconds) cut.swap();
+      fade.visible = cut.time < fadeSeconds * 2 + .01;
+      const opacity = Math.max(0, 1 - Math.abs(cut.time - fadeSeconds) / fadeSeconds);
+      fade.material.opacity = cut.fadeSeconds ? opacity * opacity * (3 - 2 * opacity) : opacity;
+      if (cut.fadeSeconds && cut.time < fadeSeconds) stage.tick(dt, director.view());
       if (!fade.visible) cut = null;
+    }
+    if (stage?.kind === 'wedding') {
+      if (!cut) stage.tick(dt);
+      return;
     }
     if (stage && !cut) {
       const voiceState = voice.state();
-      director.tick(dt, !voiceState.busy && !stage.isInteracting(), voiceState.awaitingPlayerReply);
+      director.tick(dt, !voiceState.busy && !stage.isInteracting(), voiceState.awaitingPlayerReply,
+        stage.speechSettled);
       const view = director.view({ consumeRelationshipDelta: true });
-      stage.tick(dt, view);
+      rememberConversation(view.session);
+      if (view.result === 'good' && !weddingLoad)
+        weddingLoad = loadWeddingAssets(view.session.matchId).catch(error => {
+          console.warn('Wedding pavilion failed to load:', error.message);
+          return null;
+        });
+      stage.tick(dt, { ...view, showSuccessSummary: weddingUnavailable });
       if (view.qteReactionPending) director.markQteReacted();
-      else if (view.wantsInitiative && voice.state().ready && !voice.state().busy && !stage.isInteracting()) {
+      else if (view.wantsInitiative && !stage.isInteracting() && voice.initiate()) {
         director.deferInitiative(10);
-        voice.initiate();
       }
       const updated = director.view();
       const key = [updated.session.phase, updated.session.turnSequence, updated.beat?.phase,
@@ -177,7 +316,7 @@ export function createDateCoordinator(THREE, io) {
       if (view.session.phase === 'completed' && !saved) {
         saved = true;
         try {
-          localStorage.setItem('worst-date-ever-first-date-result-v1', JSON.stringify({
+          localStorage.setItem(DATE_RESULT_KEY, JSON.stringify({
             schemaVersion: 1, outcome: view.result, session: view.session
           }));
         } catch { /* Storage can be unavailable in a private session. */ }
@@ -186,15 +325,17 @@ export function createDateCoordinator(THREE, io) {
         released = true;
         voice.release();
       }
+      if (view.session.phase === 'completed' && view.result === 'good' && !weddingRequested)
+        startWedding(view);
     }
   }
 
   // Read-only snapshot of the start/leave state machine for tests and QA drives.
   function debugState() {
-    return { stage: Boolean(stage), pending: Boolean(pending), park, released,
+    return { stage: Boolean(stage), wedding: stage?.kind === 'wedding', pending: Boolean(pending), park, released,
       cut: cut ? { kind: cut.preview ? 'enter' : 'leave', time: +cut.time.toFixed(3), hold: Boolean(cut.hold) } : null,
       fade: { visible: fade.visible, opacity: +fade.material.opacity.toFixed(2) } };
   }
 
-  return { start, cancelStart, tick, recenter, restart, debugState, react: (...args) => director?.react(...args), active: () => stage, starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director.view() };
+  return { start, previewWedding, lastWeddingPartner: () => lastConversation?.matchId, cancelStart, tick, recenter, restart, setPaused, debugState, react: (...args) => director?.react(...args), active: () => stage, starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director?.view() };
 }

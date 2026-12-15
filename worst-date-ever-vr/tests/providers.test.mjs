@@ -9,11 +9,11 @@ const personas = JSON.parse(readFileSync(new URL('../content/shared/personas.jso
 test('each authored persona has a distinct spoken voice and emotional reaction', () => {
   const directions = personas.map(persona => personaVoiceInstruction(persona));
   assert.equal(new Set(directions).size, personas.length);
-  for (const direction of directions) {
+  for (const [index, direction] of directions.entries()) {
     assert.match(direction, /Jeito de conversar:/);
     assert.match(direction, /Paquera:/);
     assert.match(direction, /Atrito e limites:/);
-    assert.match(direction, /Amostra de voz \(NÃO copie\):/);
+    assert.ok(!direction.includes(personas[index].voiceSample));
     assert.match(direction, /fala atual/);
   }
   assert.match(directions[0], /Frases medidas/);
@@ -75,9 +75,13 @@ test('Gemini provider sends WAV audio and requests structured dialogue', async t
   assert.equal(requests[1].body.generationConfig.responseJsonSchema.properties.text.maxLength, undefined);
   const schema = requests[1].body.generationConfig.responseJsonSchema.properties;
   assert.deepEqual(schema.playerAssessment.required, Object.keys(playerAssessment));
+  assert.equal(schema.audioTags.maxItems, 2);
+  assert.ok(schema.audioTags.items.enum.includes('mischievously'));
   assert.equal(schema.relationshipDelta, undefined);
   assert.match(requests[1].body.systemInstruction.parts[0].text, /Assess it separately from your reply/);
   assert.match(requests[1].body.systemInstruction.parts[0].text, /Responda à fala atual como esta pessoa/);
+  assert.match(requests[1].body.systemInstruction.parts[0].text, /give them room to finish/);
+  assert.match(requests[1].body.systemInstruction.parts[0].text, /When `initiative` is true, the game has offered a turn after a quiet gap/);
 });
 
 test('Gemini receives the selected persona voice as a system instruction', async t => {

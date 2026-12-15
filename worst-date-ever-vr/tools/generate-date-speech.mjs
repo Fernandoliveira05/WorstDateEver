@@ -19,7 +19,7 @@ for (const person of personas.personas) {
   await mkdir(root + person.id, { recursive: true });
   const queue = [];
   for (const text of authoredSpeech(person, dialogue, reactions)) {
-    const body = elevenLabsRequest(text, text === person.openingLine ? 'warm' : 'neutral');
+    const body = elevenLabsRequest(text, text === person.openingLine ? 'warm' : 'neutral', { persona: person.id });
     const hash = createHash('sha256').update(JSON.stringify([voice, body])).digest('hex').slice(0, 24);
     const path = person.id + '/' + hash + '.mp3';
     if ((await stat(root + path).catch(() => null))?.size) index[person.id][text] = path;

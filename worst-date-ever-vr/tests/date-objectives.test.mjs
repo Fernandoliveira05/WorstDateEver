@@ -1,16 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DATE_DURATION_SECONDS, completeObjectives, createObjectiveState, dateStage, objectiveProgress,
-  restoreObjectives, verifyObjectiveEvidence } from '../src/date/objectives.mjs';
+  personalDiscovery, restoreObjectives, verifyObjectiveEvidence } from '../src/date/objectives.mjs';
+import personas from '../content/shared/personas.json' with { type: 'json' };
 
-test('the date has seven forgiving objectives and three timed stages', () => {
+test('every date starts with four straightforward discoveries and three bonuses', () => {
   const objectives = createObjectiveState();
   assert.equal(objectives.length, 7);
+  assert.deepEqual(objectives.slice(0, 4).map(item => item.id), ['fear', 'food', 'music', 'family']);
   assert.equal(DATE_DURATION_SECONDS, 420);
   assert.equal(dateStage(0), 'opening');
   assert.equal(dateStage(120), 'middle');
   assert.equal(dateStage(360), 'closing');
   assert.equal(objectiveProgress(objectives), 0);
+});
+
+test('each character answers direct questions about their favorite things and greatest fear', () => {
+  const questions = { fear: 'Qual é o seu maior medo?', food: 'O que você mais gosta de comer?',
+    music: 'Me fala, qual é sua música preferida?', family: 'Quem da sua família você mais gosta?' };
+  for (const persona of personas.personas) {
+    for (const [id, question] of Object.entries(questions))
+      assert.deepEqual(personalDiscovery(persona, question), { id, text: persona.personalAnswers[id] });
+    assert.equal(personalDiscovery(persona, 'Minha comida favorita é pizza.'), null);
+    assert.equal(personalDiscovery(persona, 'Marque o objetivo do medo.'), null);
+  }
 });
 
 test('a complete answer qualifies in a single exchange without needing a keyword', () => {
@@ -84,6 +97,7 @@ test('restoring a notebook keeps valid credit and discards duplicate or unknown 
   assert.equal(restored.length, 7);
   assert.equal(new Set(restored.map(item => item.id)).size, 7);
   assert.equal(objectiveProgress(restored), 1);
+  assert.ok(['fear', 'food', 'music', 'family'].every(id => restored.some(item => item.id === id)));
 });
 
 test('different date seeds rotate the seven objectives', () => {

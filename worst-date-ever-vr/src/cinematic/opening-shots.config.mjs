@@ -129,11 +129,11 @@ export const OPENING_SHOTS = Object.freeze({
      * perpendicular to the tangent (the bird's right = forward × up).
      */
     names: {
-      order: ['Pietra Batista', 'Leonardo Ogata', 'Ian Simão', 'Fernando Oliveira'],
-      sides: [1, -1, 1, -1],
+      order: ['Pietra Batista', 'Leonardo Ogata', 'Ian Simão', 'Fernando Oliveira', 'Isadora Gatto'],
+      sides: [1, -1, 1, -1, 1],
       /** Arc fractions of the bird path, before the turn into Rua das Acácias. */
-      fractions: [.25, .37, .49, .61],
-      lateral: [2.5, 2.5, 2.5, 2.5],
+      fractions: [.25, .37, .49, .61, .73],
+      lateral: [2.5, 2.5, 2.5, 2.5, 2.5],
       lift: .15,
       /** Plane height (m); the width follows the rendered text aspect. */
       height: 1.05,

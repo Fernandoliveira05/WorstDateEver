@@ -9,16 +9,14 @@ import { createNpcAnimation } from '../src/date/npc-animation.js';
 import { impactClass, sweptContact } from '../src/date/impact.js';
 import { eligibleEvents, evaluateEventOpportunity } from '../src/date/event-core.mjs';
 import { eventFeedback } from '../src/date/event-feedback.mjs';
-import { eventArcPlacement } from '../src/date/event-presentation.mjs';
-import { QTE_CONFIG, QTE_MENU, qteConfig, qteMenuAnchor, qteMenuSlots, qteWorldDelta } from '../src/date/qte.mjs';
 const content = file => JSON.parse(readFileSync(new URL('../content/shared/' + file + '.json', import.meta.url)));
 const fastEvents = { firstEventMinSeconds: 0, firstEventMaxSeconds: 0, checkMinSeconds: 1,
   checkMaxSeconds: 1, opportunityChance: 1, minimumGapSeconds: 0, maximumEvents: 6 };
-function setup(checkpoint, catalog = content('events').events) {
+function setup(checkpoint, catalog = content('events').events, matchId = 'rafa') {
   return createDateDirector({ schemaVersion:1, phase:'exit', avatarGender:'female',
-    preference:'all', matchId:'rafa', substance:'none' }, {
+    preference:'all', matchId, substance:'none' }, {
     sessionId:'test', seed:1, catalog,
-    persona:content('personas').personas.find(person=>person.id==='rafa'),
+    persona:content('personas').personas.find(person => person.id === matchId),
     dialogue:content('dialogue'), reactions:content('date-reactions'), eventConfig: fastEvents, checkpoint
   });
 }
@@ -63,20 +61,19 @@ test('objective clock starts at scene entry and counts through arrival', () => {
   assert.equal(date.view().timeRemaining, 412);
 });
 
-test('the bill and timer require the same objectives even at maximum interest', () => {
+test('ending by bill or timer requires both four objectives and 70 percent interest', () => {
   const initial = setup(undefined, []);
   initial.tick(130);
   const checkpoint = initial.snapshot();
-  checkpoint.personalTurns = 4;
-  checkpoint.session.relationship.interest = 100;
-  for (const count of [0, 2, 3]) {
-    const saved = { ...checkpoint, session: { ...checkpoint.session, objectives: checkpoint.session.objectives
-      .map((item, index) => ({ ...item, progress: index < count ? 2 : 0 })) } };
+  for (const [count, interest] of [[0, 100], [3, 100], [4, 69]]) {
+    const saved = { ...checkpoint, session: { ...checkpoint.session,
+      relationship: { ...checkpoint.session.relationship, interest },
+      objectives: checkpoint.session.objectives.map((item, index) => ({ ...item, progress: index < count ? 2 : 0 })) } };
     const byBill = setup(saved, []);
     const byTimer = setup(saved, []);
     assert.equal(byBill.choose('finish'), true);
     byTimer.tick(300);
-    assert.equal(byBill.view().result, count === 3 ? 'good' : 'awkward');
+    assert.equal(byBill.view().result, 'awkward');
     assert.equal(byTimer.view().result, byBill.view().result);
   }
 });
@@ -88,18 +85,21 @@ test('the timer waits for credit from the last submitted speech turn', () => {
   saved.session.relationship.interest = 100;
   saved.session.objectives[0].progress = 2;
   saved.session.objectives[1].progress = 2;
+  saved.session.objectives[2].progress = 2;
   const date = setup(saved, []);
   date.tick(1, false, true);
   assert.equal(date.view().timeRemaining, 0);
   assert.equal(date.view().session.phase, 'dialogue');
   assert.equal(date.choose('honest'), false);
-  const objective = saved.session.objectives[2].id;
+  const objective = saved.session.objectives[3].id;
   const reply = { sessionId: 'voice', turnId: 1, text: 'A resposta ao último assunto.', gesture: 'nod',
     objectiveIds: [objective] };
   assert.ok(date.remote(0, reply, 'Minha última fala.'));
-  assert.equal(date.view().objectiveProgress, 3);
+  assert.equal(date.view().objectiveProgress, 4);
   assert.equal(date.remote(1, reply, 'Minha última fala.'), false);
   date.tick(.01, false);
+  assert.equal(date.view().caption, reply.text);
+  date.tick(5.6, false);
   assert.equal(date.view().result, 'good');
 });
 
@@ -115,30 +115,109 @@ test('browser speech recognition records a concrete plan without an AI reply', (
   assert.equal(date.view().objectives.find(item => item.id === 'future').complete, true);
 });
 
-test('event clock pauses for speech and times out into a bounded response', () => {
-  const date = setup();
+test('four discoveries show the interest notice until a reply reaches exactly 70 percent', () => {
+  const date = setup(undefined, []);
   date.tick(7.5);
-  assert.ok(date.choose('honest'));
-  const response = date.view().caption;
-  assert.equal(date.view().choices.length, 0);
-  date.tick(5.4);
-  assert.equal(date.view().caption, response);
-  assert.equal(date.view().beat, undefined);
-  date.tick(.2);
-  assert.ok(date.choose('joke'));
-  date.tick(55);
-  assert.equal(date.view().beat.phase, 'announce');
-  date.tick(3.3);
-  const before = date.view();
-  assert.equal(before.beat.phase,'choice_window');
-  assert.equal(before.canSpeak, true);
-  date.tick(20,false);
-  assert.equal(date.view().beat.phase,'choice_window');
-  date.tick(30);
-  assert.ok(date.view().session.completedEventIds.length);
+  const questions = ['Qual seu maior medo?', 'Qual a sua comida favorita?', 'Qual sua música preferida?',
+    'Quem é seu parente favorito?'];
+  for (const [turn, question] of questions.entries()) {
+    assert.ok(date.remote(turn, { text: 'Me conta mais.', gesture: 'nod',
+      relationshipDelta: { interest: turn < 3 ? 7 : 6 } }, question));
+    assert.equal(date.view().objectiveProgress, turn + 1);
+    if (turn < 3) {
+      assert.notEqual(date.view().caption, 'Me conta mais.');
+      assert.equal(date.view().session.phase, 'dialogue');
+      date.tick(5.6);
+    }
+  }
+  assert.equal(date.view().session.relationship.interest, 69);
+  assert.match(date.view().requirementNotice.text, /de 69% para pelo menos 70%/);
+  date.tick(5.6);
+  assert.equal(date.view().session.phase, 'dialogue');
+  assert.equal(date.view().canSpeak, true);
+  const reply = { text: 'Adorei ouvir isso.', gesture: 'nod', relationshipDelta: { interest: 1 } };
+  assert.ok(date.remote(4, reply, 'Gosto de passar tempo com você.'));
+  const ending = date.view();
+  assert.equal(ending.result, 'good');
+  assert.equal(ending.caption, reply.text);
+  assert.equal(ending.session.phase, 'ending');
+  assert.equal(ending.session.relationship.interest, 70);
+  assert.equal(ending.requirementNotice, null);
+  assert.equal(ending.departureAt, null);
+  assert.ok(ending.timeRemaining > 0);
+  assert.equal(date.choose('finish'), false);
+  date.tick(6, true, false, () => false);
+  assert.equal(date.view().caption, reply.text);
+  date.tick(.01, true, false, () => true);
+  assert.match(date.view().caption, /Amei você/);
+  date.tick(1, true, false, () => true);
+  assert.equal(date.view().session.phase, 'ending');
+  date.tick(6, true, false, () => false);
+  assert.equal(date.view().session.phase, 'ending');
+  date.tick(.01, true, false, () => true);
+  assert.equal(date.view().session.phase, 'completed');
+  assert.equal(date.view().result, 'good');
 });
 
-test('ignoring a loud guest leaves the relationship unchanged when the event expires', () => {
+test('restored objectives and the voice judge use the same automatic success threshold', () => {
+  const initial = setup(undefined, []);
+  initial.tick(8);
+  const saved = initial.snapshot();
+  for (const objective of saved.session.objectives.slice(0, 3)) objective.progress = 2;
+  const fourth = saved.session.objectives[3];
+  fourth.progress = 1;
+  saved.session.relationship.interest = 70;
+  const date = setup(saved, []);
+  date.tick(0);
+  assert.equal(date.view().session.phase, 'dialogue');
+  assert.equal(date.view().objectiveProgress, 3);
+  assert.match(date.view().requirementNotice.text, /Você tem 3\/4/);
+  const reply = { sessionId: 'voice', turnId: 1, text: 'Uma resposta.', gesture: 'nod',
+    objectiveState: [{ id: fourth.id, progress: 2, complete: true }] };
+  assert.ok(date.remote(0, reply, 'Minha fala.'));
+  assert.equal(date.view().objectiveProgress, 4);
+  assert.equal(date.view().requirementNotice, null);
+  date.tick(5.6);
+  assert.equal(date.view().result, 'good');
+
+  fourth.progress = 2;
+  const restored = setup(saved, []);
+  restored.tick(0);
+  assert.equal(restored.view().result, 'good');
+  assert.equal(restored.view().session.phase, 'ending');
+});
+
+test('a saved win under the old rules resumes if interest is below 70 percent', () => {
+  const initial = setup(undefined, []);
+  initial.tick(20);
+  const saved = initial.snapshot();
+  for (const objective of saved.session.objectives.slice(0, 4)) objective.progress = 2;
+  saved.session.phase = 'completed';
+  saved.session.relationship.interest = 69;
+  saved.result = 'good';
+  saved.caption = 'Vocês deram certo!';
+  const restored = setup(saved, []);
+  assert.equal(restored.view().result, undefined);
+  assert.equal(restored.view().canSpeak, true);
+  assert.match(restored.view().requirementNotice.text, /pelo menos 70%/);
+});
+
+test('a physical toast can complete the fourth objective and end the date successfully', () => {
+  const initial = setup(undefined, []);
+  initial.tick(8);
+  const saved = initial.snapshot();
+  const discoveries = saved.session.objectives.slice(0, 4);
+  for (const objective of discoveries.slice(0, 3)) objective.progress = 2;
+  saved.session.objectives = [...discoveries, { id: 'ritual', progress: 0 }];
+  saved.session.relationship.interest = 70;
+  const date = setup(saved, []);
+  assert.ok(['accept', 'enthusiastic'].includes(date.physical('toast', 'complete').response));
+  assert.ok(date.view().objectiveProgress >= 4);
+  assert.equal(date.view().result, 'good');
+  assert.equal(date.view().session.phase, 'ending');
+});
+
+test('continuing the conversation after a loud guest leaves the relationship unchanged', () => {
   const date = setup(undefined, content('events').events.filter(event => event.id === 'loud_guest'));
   date.tick(7.5);
   for (let i = 0; i < 2; i++) {
@@ -149,7 +228,7 @@ test('ignoring a loud guest leaves the relationship unchanged when the event exp
   date.tick(75);
   date.tick(3.3);
   assert.equal(date.view().beat.phase, 'choice_window');
-  date.tick(15.1);
+  assert.ok(date.choose('ignore'));
   assert.equal(date.view().beat.choiceId, 'ignore');
   assert.deepEqual(date.view().session.relationship, before);
 });
@@ -165,144 +244,6 @@ test('authored fallback lines stop awarding rapport after the scripted conversat
   const restored = setup(JSON.parse(JSON.stringify(date.snapshot())), []);
   assert.ok(restored.choose('honest'));
   assert.deepEqual(restored.view().session.relationship, before);
-});
-
-test('fallen menu offers an immediate choice, reacts to pickup, and changes the relationship', () => {
-  const event = content('events').events.find(item => item.id === 'dropped_menu');
-  const makeDate = () => createDateDirector({ schemaVersion: 1, phase: 'exit', avatarGender: 'female',
-    preference: 'all', matchId: 'rafa', substance: 'none' }, {
-    sessionId: 'fallen-menu', seed: 1, catalog: [event],
-    persona: content('personas').personas.find(person => person.id === 'rafa'),
-    dialogue: content('dialogue'), eventConfig: fastEvents
-  });
-  const date = makeDate();
-  date.tick(7.5);
-  assert.ok(date.choose('honest'));
-  date.tick(65);
-  assert.equal(date.view().beat.definition.id, 'dropped_menu');
-  date.tick(1.3);
-  assert.equal(date.view().beat.phase, 'qte');
-  assert.deepEqual(date.view().choices.map(choice => choice.id), ['grab', 'ignore']);
-  assert.deepEqual(eventArcPlacement(date.view().beat), { drop: 0, forward: 0 });
-  const before = { ...date.view().session.relationship };
-  assert.ok(date.choose('grab'));
-  assert.equal(date.view().beat.phase, 'resolve');
-  assert.equal(date.view().session.relationship.interest, before.interest + 5);
-  assert.equal(date.view().session.relationship.awkwardness, before.awkwardness - 3);
-  assert.match(date.view().caption, /chegou primeiro/);
-  assert.match(date.view().summary, /pegou o cardápio/);
-
-  const ignored = makeDate();
-  ignored.tick(7.5); ignored.choose('honest'); ignored.tick(65); ignored.tick(3.3);
-  const interest = ignored.view().session.relationship.interest;
-  ignored.tick(5.1);
-  assert.equal(ignored.view().session.relationship.interest, interest - 3);
-  assert.match(ignored.view().caption, /deixar o cardápio/);
-});
-
-test('water spill QTE keeps a real five-second deadline while the world runs at 15 percent', () => {
-  const water = content('events').events.find(item => item.id === 'water_spill');
-  const makeDate = checkpoint => createDateDirector({ schemaVersion: 1, phase: 'exit', avatarGender: 'female',
-    preference: 'all', matchId: 'bia', substance: 'none' }, {
-    sessionId: 'water-qte', seed: 3, catalog: [water],
-    persona: content('personas').personas.find(person => person.id === 'bia'),
-    dialogue: content('dialogue'), eventConfig: fastEvents, checkpoint
-  });
-  const date = makeDate();
-  date.tick(7.5); date.choose('honest'); date.tick(65);
-  assert.equal(date.view().beat.phase, 'qte');
-  assert.ok(qteConfig('dropped_menu'));
-  assert.equal(qteConfig('wrong_order'), null);
-  assert.equal(date.view().qte.remaining, 5);
-  assert.equal(date.view().canSpeak, false);
-  assert.deepEqual(date.view().choices.map(choice => choice.id), ['help', 'protect', 'ignore']);
-  const worldBefore = date.view().time;
-  date.tick(1);
-  assert.ok(Math.abs(date.view().time - worldBefore - .15) < 1e-9);
-  assert.equal(date.view().worldDelta, .15);
-  assert.equal(date.view().qte.remaining, 4);
-  const resumed = makeDate(date.snapshot());
-  assert.equal(resumed.view().qte.remaining, 4);
-  resumed.tick(2, false);
-  assert.equal(resumed.view().qte.remaining, 2);
-  const awkwardnessBefore = date.view().session.relationship.awkwardness;
-  date.tick(4.1);
-  assert.equal(date.view().beat.choiceId, 'ignore');
-  assert.equal(date.view().beat.phase, 'resolve');
-  assert.equal(date.view().qteReactionPending, true);
-  assert.match(date.view().summary, /água respingou/);
-  assert.equal(date.view().session.relationship.awkwardness, awkwardnessBefore + 5);
-  assert.ok(qteWorldDelta(date.view().beat, qteConfig('water_spill').recovery, 1) > .15);
-  assert.ok(qteWorldDelta(date.view().beat, qteConfig('water_spill').recovery, 6) > 5);
-  const chosen = makeDate();
-  chosen.tick(7.5); chosen.choose('honest'); chosen.tick(65);
-  assert.ok(chosen.choose('protect'));
-  assert.match(chosen.view().caption, /Você pensou em mim/);
-  assert.match(chosen.view().summary, /protegeu o date/);
-});
-
-test('immediate events share the same colored QTE focus and reachable choices', () => {
-  assert.deepEqual(Object.keys(QTE_CONFIG).sort(), ['bathroom_mishap','dropped_menu','water_spill']);
-  assert.equal(new Set(Object.values(QTE_CONFIG).map(config => config.color)).size, 3);
-  for (const config of Object.values(QTE_CONFIG)) {
-    assert.equal(config.duration, 5);
-    assert.equal(config.worldSpeed, .15);
-    assert.ok(config.color > 0);
-    assert.equal(config.focus.length, 3);
-  }
-  const player = [0, 1.6, .7];
-  const bathroom = qteMenuAnchor(QTE_CONFIG.bathroom_mishap.focus, player);
-  assert.ok(Math.abs(Math.hypot(bathroom[0] - player[0], bathroom[2] - player[2]) - QTE_MENU.distance) < 1e-9);
-  assert.equal(bathroom[1], player[1] - QTE_MENU.eyeDrop);
-  assert.ok(bathroom[2] < player[2] - 1.2);
-  const menu = qteMenuAnchor(QTE_CONFIG.dropped_menu.focus, player);
-  assert.ok(menu[1] < player[1] && menu[2] < player[2]);
-  for (const count of [1,2,3]) {
-    const slots = qteMenuSlots(count);
-    assert.equal(slots.length, count);
-    assert.ok(slots.every(slot => menu[1] + slot.y + .09 < player[1] - .2));
-    assert.ok(slots.every((slot, index) => index === 0 || slot.x - slots[index-1].x >= .55));
-  }
-  const event = content('events').events.find(item => item.id === 'bathroom_mishap');
-  const date = createDateDirector({ schemaVersion: 1, phase: 'exit', avatarGender: 'female',
-    preference: 'all', matchId: 'bia', substance: 'none' }, {
-    sessionId: 'bathroom-qte', seed: 2, catalog: [event],
-    persona: content('personas').personas.find(person => person.id === 'bia'),
-    dialogue: content('dialogue'), eventConfig: fastEvents
-  });
-  date.tick(7.5); date.choose('honest'); date.tick(5.6); date.choose('honest'); date.tick(80);
-  assert.equal(date.view().beat.phase, 'qte');
-  assert.deepEqual(date.view().choices.map(choice => choice.id), ['help', 'ignore']);
-  assert.ok(date.choose('help'));
-  assert.equal(date.view().qteReactionPending, true);
-  assert.ok(date.markQteReacted());
-  assert.equal(date.view().qteReactionPending, false);
-  assert.equal(createDateDirector({ schemaVersion: 1, phase: 'exit', avatarGender: 'female',
-    preference: 'all', matchId: 'bia', substance: 'none' }, {
-    sessionId: 'bathroom-qte', seed: 2, catalog: [event],
-    persona: content('personas').personas.find(person => person.id === 'bia'),
-    dialogue: content('dialogue'), eventConfig: fastEvents, checkpoint: date.snapshot()
-  }).view().qteReactionPending, false);
-  assert.match(date.view().caption, /Ainda bem que você segurou/);
-  assert.match(date.view().summary, /segurou a porta/);
-});
-
-test('the Park restroom beat can resolve through its choice without a door', () => {
-  const event = content('events').events.find(item => item.id === 'bathroom_mishap');
-  const date = createDateDirector({ schemaVersion: 1, phase: 'exit', avatarGender: 'female',
-    preference: 'all', matchId: 'caio', substance: 'none' }, {
-    sessionId: 'picnic-restroom-qte', seed: 2, catalog: [event],
-    persona: content('personas').personas.find(person => person.id === 'caio'),
-    dialogue: content('dialogue'), eventConfig: fastEvents
-  });
-  date.tick(7.5);
-  date.choose('honest');
-  date.tick(5.6);
-  date.choose('honest');
-  date.tick(80);
-  assert.equal(date.view().beat.phase, 'qte');
-  assert.ok(date.choose('help'));
-  assert.equal(date.view().beat.phase, 'resolve');
 });
 
 test('every event choice has an authored reaction instead of silently changing meters', () => {
@@ -351,7 +292,7 @@ test('a spoken event choice and its dialogue are applied at most once, including
   const catalog = content('events').events.filter(event => event.id === 'wrong_order');
   const date = setup(undefined, catalog);
   date.tick(7.5);
-  assert.equal(date.view().choices.length, 0);
+  assert.deepEqual(date.view().choices.map(choice => choice.id), ['finish']);
   assert.equal(date.view().fallbackChoices.length, 3);
   assert.ok(date.remote(0, { text: 'Também fiquei nervoso. E você?', gesture: 'nod',
     relationshipDelta: { interest: 2, awkwardness: -1, patience: 0, safety: 0 } }));
@@ -485,13 +426,12 @@ test('event opportunities respect context, rarity gates and repetition preventio
   const rafa = eligibleEvents({ catalog, venueId: 'sushi', personaId: 'rafa', time: 90, talkTurns: 2,
     relationship: { interest: 50, awkwardness: 20, patience: 70, safety: 100 } });
   assert.ok(rafa.some(event => event.id === 'wrong_order'));
-  assert.ok(!rafa.some(event => event.id === 'bathroom_mishap'));
   const config = { ...fastEvents, minimumGapSeconds: 90, opportunityChance: 1 };
   assert.equal(evaluateEventOpportunity({ catalog, venueId: 'sushi', personaId: 'rafa', time: 100,
     talkTurns: 3, relationship: {}, lastEventAt: 40, rand: () => 0, config }), null);
-  const only = catalog.filter(event => event.id === 'dropped_menu');
+  const only = catalog.filter(event => event.id === 'wrong_order');
   assert.equal(evaluateEventOpportunity({ catalog: only, venueId: 'sushi', personaId: 'rafa', time: 160,
-    talkTurns: 3, relationship: {}, completed: [], lastEventAt: 40, rand: () => 0, config }).id, 'dropped_menu');
+    talkTurns: 3, relationship: {}, completed: [], lastEventAt: 40, rand: () => 0, config }).id, 'wrong_order');
   assert.equal(evaluateEventOpportunity({ catalog: only, venueId: 'sushi', personaId: 'rafa', time: 300,
-    talkTurns: 4, relationship: {}, completed: ['dropped_menu'], lastEventAt: 100, rand: () => 0, config }), null);
+    talkTurns: 4, relationship: {}, completed: ['wrong_order'], lastEventAt: 100, rand: () => 0, config }), null);
 });

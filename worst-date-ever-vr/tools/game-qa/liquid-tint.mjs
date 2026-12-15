@@ -107,7 +107,7 @@ const venueApi = String.raw`
         new THREE.Vector3(0, 0, -1));
       const grabbed = stage.grabNear('mouse', centre.clone(), new THREE.Quaternion(),
         ray.ray.origin.clone(), undefined, .07);
-      const view = { ...wde.date.getView(), worldDelta: 1 / 72, time: 2 };
+      const view = { ...wde.date.getView(), time: 2 };
       const identity = new THREE.Quaternion();
       for (let i = 0; i < 120; i++) {
         stage.move('mouse', ray, identity, stagePoint.clone());

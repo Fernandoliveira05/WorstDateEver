@@ -3,9 +3,8 @@
  * park-drive). Opens ?venue=picnic in an existing headless Chromium, starts the
  * date the way tools/npc-qa/browser.mjs does and waits for the warm-up.
  *
- * The page needs this branch's date server behind the Vite /api proxy
- * (DATE_SERVER_URL, with DATE_ALLOWED_ORIGINS set to the Vite origin): an older
- * server without /api/dates/park/start answers 404 and the date never opens.
+ * To exercise park ticket creation, run the date server behind the Vite /api
+ * proxy and include the Vite origin in DATE_ALLOWED_ORIGINS.
  */
 import WebSocket from 'ws';
 
