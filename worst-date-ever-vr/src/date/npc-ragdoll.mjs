@@ -110,6 +110,78 @@ const SPECS = [
 
 export const RAGDOLL_BODY_KEYS = Object.freeze(SPECS.map(spec => spec.key));
 
+// Sensor activation spheres mirror the articulated bodies' bone-derived
+// centres (bone -> child lerp) instead of sitting at raw bone origins. Roxo's
+// Head bone is at the neck and Head_end is ~0.5 m above it, so a sensor at the
+// bone origin missed the actual head collider entirely. Radii are sized to
+// each body part with a small margin over its collider.
+const SENSOR_RADII = Object.freeze({
+  pelvis: .195, chest: .215, neck: .075, head: .135,
+  upperArmL: .105, upperArmR: .105, lowerArmL: .085, lowerArmR: .085,
+  handL: .072, handR: .072,
+  thighL: .115, thighR: .115, shinL: .095, shinR: .095,
+  footL: .085, footR: .085
+});
+
+export const RAGDOLL_PART_GEOMETRY = Object.freeze(Object.fromEntries(SPECS.map(spec =>
+  [spec.key, Object.freeze({
+    key: spec.key,
+    bone: spec.bone,
+    child: spec.child,
+    center: spec.center ?? .5,
+    kind: spec.kind,
+    radius: spec.radius ?? null,
+    size: spec.size ?? null,
+    sensorRadius: SENSOR_RADII[spec.key] ?? .09
+  })])));
+
+// A thrown prop counts once per throw; every venue release stamps a new
+// releasedAt. A held prop can be swung in again after it has been clear for
+// the cooldown, but pressing/resting against the body never re-emits.
+const PROP_REHIT_SECONDS = .6;
+const PROP_REHIT_SPEED_RATIO = .75;
+
+function propEpisodeToken(prop) {
+  if (prop?.owner) return 'held:' + prop.owner;
+  return 'thrown:' + (prop?.releasedAt ?? '') + ':' + (prop?.npcImpactUntil ?? '');
+}
+
+// Episode memory lives on the shared world, keyed by actor character and prop
+// id, so a rig that settles and hands the pose back mid-throw still remembers
+// that this throw already emitted its one ImpactEvent.
+function propEpisodeMap(world, character) {
+  if (!world.userData) world.userData = {};
+  let byCharacter = world.userData.propEpisodes;
+  if (!byCharacter) world.userData.propEpisodes = byCharacter = new WeakMap();
+  let map = byCharacter.get(character);
+  if (!map) byCharacter.set(character, map = new Map());
+  return map;
+}
+
+function allowPropHit(rig, prop, now, speed, world) {
+  const id = prop?.id ?? prop;
+  if (id == null) return true;
+  const episodes = propEpisodeMap(world, rig.character);
+  rig.propEpisodes = episodes;
+  const token = propEpisodeToken(prop);
+  const prior = episodes.get(id);
+  if (prior && prior.token === token) {
+    if (prop?.owner && now - prior.at >= PROP_REHIT_SECONDS &&
+        speed >= prior.speed * PROP_REHIT_SPEED_RATIO) {
+      prior.at = now;
+      prior.speed = speed;
+      return true;
+    }
+    return false;
+  }
+  episodes.set(id, { token, at: now, speed });
+  if (episodes.size > 64) {
+    const oldest = episodes.keys().next().value;
+    episodes.delete(oldest);
+  }
+  return true;
+}
+
 const HINGE_JOINTS = new Set(['elbow', 'knee']);
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const vec3 = (x, y, z) => new CANNON.Vec3(x, y, z);
@@ -773,6 +845,7 @@ export function createRagdollRig(THREE, {
     const key = entry.key + '|' + (prop?.id ?? hand) + '|' + Math.floor(now / .18);
     if (rig.lastCollisionKey === key) return;
     rig.lastCollisionKey = key;
+    if (prop && !allowPropHit(rig, prop, now, speed, world)) return;
     const onFirstBody = contact.bi === entry.body;
     const point = entry.body.position.vadd(onFirstBody ? contact.ri : contact.rj);
     const direction = onFirstBody ? contact.ni.negate() : contact.ni.clone();
@@ -1323,6 +1396,24 @@ export function createRagdollRig(THREE, {
   state.applyForces = applyForces;
   state.jointLimits = jointLimits;
   state.dispose = dispose;
+  // Swept sensor hits that the discrete solver could not confirm (a grazing
+  // light prop just outside the collider) still classify through the same
+  // state/ImpactEvent path and still debounce per throw.
+  state.hasPropHit = prop => {
+    const id = prop?.id ?? prop;
+    const prior = propEpisodeMap(world, state.character).get(id);
+    return Boolean(prior && prior.token === propEpisodeToken(prop));
+  };
+  state.applySensorImpact = ({ key, prop, impulse, point, source = 'object', sourceMass, other,
+    direction = null, speed = null }) => {
+    const entry = state.byKey.get(key);
+    if (!entry) return false;
+    if (prop && !allowPropHit(state, prop, world.time, speed ?? 0, world)) return false;
+    const p = point instanceof CANNON.Vec3 ? point : new CANNON.Vec3(point.x, point.y, point.z);
+    applyPhysicalImpact(state, entry, impulse, p, source, sourceMass ?? prop?.body?.mass ?? other?.mass ?? 1,
+      other ?? null, direction, speed);
+    return true;
+  };
   state.updateImpact = (impulse, point, source = 'test') => {
     // Accept a scalar impulse or a vector; classification only.
     const magnitude = typeof impulse === 'number' ? Math.abs(impulse)

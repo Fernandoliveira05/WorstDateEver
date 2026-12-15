@@ -7,7 +7,7 @@
  * into a canned bone animation.
  */
 import * as CANNON from 'cannon-es';
-import { createRagdollRig, RAGDOLL_LIMITS } from './npc-ragdoll.mjs';
+import { createRagdollRig, RAGDOLL_LIMITS, RAGDOLL_PART_GEOMETRY } from './npc-ragdoll.mjs';
 import { createRagdollDebugger } from './npc-ragdoll-debug.mjs';
 import { buildImpactEvent } from './impact-event.mjs';
 
@@ -21,21 +21,136 @@ const PROFILES = {
 };
 
 const SENSOR_PARTS = {
-  head: { bones: ['Head', 'Neck'], radius: .135 },
-  chest: { bones: ['Chest', 'Torso'], radius: .215 },
-  abdomen: { bones: ['Abdomen', 'Spine'], radius: .19 },
-  hips: { bones: ['Hips', 'Pelvis'], radius: .195 },
-  shoulderL: { bones: ['UpperArmL'], radius: .105 },
-  shoulderR: { bones: ['UpperArmR'], radius: .105 },
-  elbowL: { bones: ['LowerArmL'], radius: .085 },
-  elbowR: { bones: ['LowerArmR'], radius: .085 },
-  handL: { bones: ['WristL'], radius: .072 },
-  handR: { bones: ['WristR'], radius: .072 },
-  legL: { bones: ['UpperLegL'], radius: .115 },
-  legR: { bones: ['UpperLegR'], radius: .115 },
-  kneeL: { bones: ['LowerLegL'], radius: .095 },
-  kneeR: { bones: ['LowerLegR'], radius: .095 }
+  head: { part: 'head', bones: ['Head', 'Neck'], radius: .135 },
+  chest: { part: 'chest', bones: ['Chest', 'Torso'], radius: .215 },
+  // No separate ragdoll torso collider between chest and pelvis; keep a
+  // live-bone abdomen sensor bridging the gap.
+  abdomen: { bones: ['Abdomen', 'Torso', 'Spine'], radius: .19 },
+  hips: { part: 'pelvis', bones: ['Hips', 'Pelvis'], radius: .195 },
+  shoulderL: { part: 'upperArmL', bones: ['UpperArmL'], radius: .105 },
+  shoulderR: { part: 'upperArmR', bones: ['UpperArmR'], radius: .105 },
+  elbowL: { part: 'lowerArmL', bones: ['LowerArmL'], radius: .085 },
+  elbowR: { part: 'lowerArmR', bones: ['LowerArmR'], radius: .085 },
+  handL: { part: 'handL', bones: ['WristL'], radius: .072 },
+  handR: { part: 'handR', bones: ['WristR'], radius: .072 },
+  legL: { part: 'thighL', bones: ['UpperLegL'], radius: .115 },
+  legR: { part: 'thighR', bones: ['UpperLegR'], radius: .115 },
+  kneeL: { part: 'shinL', bones: ['LowerLegL'], radius: .095 },
+  kneeR: { part: 'shinR', bones: ['LowerLegR'], radius: .095 },
+  footL: { part: 'footL', bones: ['FootL'], radius: .085 },
+  footR: { part: 'footR', bones: ['FootR'], radius: .085 }
 };
+
+// --- Continuous (swept) prop-vs-ragdoll collision -----------------------
+// Fast light props (strawberry at 14 m/s, papaya at 8 m/s) can cross an
+// entire chest box or graze the head between two 1/72 s solver steps, so the
+// discrete narrowphase either never sees the front face or reports a
+// separating contact with a negative normal velocity. Before the world step,
+// rewind such a prop to the exact time-of-impact against the live ragdoll
+// collider so the solver itself resolves the hit with the right normal/speed.
+const IDENTITY_QUAT = new CANNON.Quaternion();
+
+function bodyShapeDescriptors(body) {
+  const descriptors = [];
+  for (let index = 0; index < body.shapes.length; index++) {
+    const shape = body.shapes[index];
+    const offset = body.shapeOffsets?.[index];
+    const orientation = body.shapeOrientations?.[index] ?? IDENTITY_QUAT;
+    const centre = body.quaternion.vmult(offset ?? ZERO_VEC3).vadd(body.position);
+    const quat = body.quaternion.mult(orientation, new CANNON.Quaternion());
+    const axes = [new CANNON.Vec3(1, 0, 0), new CANNON.Vec3(0, 1, 0), new CANNON.Vec3(0, 0, 1)]
+      .map(axis => quat.vmult(axis));
+    if (shape instanceof CANNON.Sphere) {
+      descriptors.push({ kind: 'sphere', radius: shape.radius, radiusMax: shape.radius,
+        centre, axes: null, half: null });
+    } else if (shape instanceof CANNON.Box) {
+      const h = shape.halfExtents;
+      descriptors.push({ kind: 'box', half: [h.x, h.y, h.z],
+        radiusMax: Math.hypot(h.x, h.y, h.z), centre, axes });
+    } else if (shape instanceof CANNON.Cylinder) {
+      const radius = Math.max(shape.radiusTop ?? 0, shape.radiusBottom ?? 0) || .05;
+      const half = [radius, (shape.height ?? radius * 2) / 2, radius];
+      descriptors.push({ kind: 'box', half, radiusMax: Math.hypot(half[0], half[1], half[2]),
+        centre, axes });
+    } else {
+      const radius = shape.boundingSphereRadius ?? .05;
+      descriptors.push({ kind: 'sphere', radius, radiusMax: radius, centre, axes: null, half: null });
+    }
+  }
+  return descriptors;
+}
+const ZERO_VEC3 = new CANNON.Vec3(0, 0, 0);
+
+function sphereBoxOverlap(sphere, box) {
+  const dx = sphere.centre.x - box.centre.x;
+  const dy = sphere.centre.y - box.centre.y;
+  const dz = sphere.centre.z - box.centre.z;
+  let ox = 0, oy = 0, oz = 0;
+  for (let i = 0; i < 3; i++) {
+    const axis = box.axes[i];
+    const local = dx * axis.x + dy * axis.y + dz * axis.z;
+    const clamped = Math.max(-box.half[i], Math.min(box.half[i], local)) - local;
+    ox += axis.x * clamped; oy += axis.y * clamped; oz += axis.z * clamped;
+  }
+  const cx = dx + ox, cy = dy + oy, cz = dz + oz;
+  return cx * cx + cy * cy + cz * cz <= sphere.radius * sphere.radius + 1e-9;
+}
+
+function boxBoxOverlap(a, b) {
+  const dx = b.centre.x - a.centre.x;
+  const dy = b.centre.y - a.centre.y;
+  const dz = b.centre.z - a.centre.z;
+  const axesA = a.axes, axesB = b.axes, halfA = a.half, halfB = b.half;
+  const separated = (ax, ay, az) => {
+    const length = Math.hypot(ax, ay, az);
+    if (length < 1e-6) return false;
+    ax /= length; ay /= length; az /= length;
+    const distance = Math.abs(dx * ax + dy * ay + dz * az);
+    let ra = 0, rb = 0;
+    for (let i = 0; i < 3; i++) {
+      ra += halfA[i] * Math.abs(axesA[i].x * ax + axesA[i].y * ay + axesA[i].z * az);
+      rb += halfB[i] * Math.abs(axesB[i].x * ax + axesB[i].y * ay + axesB[i].z * az);
+    }
+    return distance > ra + rb + 1e-6;
+  };
+  for (const axis of axesA) if (separated(axis.x, axis.y, axis.z)) return false;
+  for (const axis of axesB) if (separated(axis.x, axis.y, axis.z)) return false;
+  for (const axisA of axesA) for (const axisB of axesB) {
+    const cx = axisA.y * axisB.z - axisA.z * axisB.y;
+    const cy = axisA.z * axisB.x - axisA.x * axisB.z;
+    const cz = axisA.x * axisB.y - axisA.y * axisB.x;
+    if (separated(cx, cy, cz)) return false;
+  }
+  return true;
+}
+
+function shapesOverlap(a, b) {
+  if (a.kind === 'sphere' && b.kind === 'sphere') {
+    const dx = a.centre.x - b.centre.x;
+    const dy = a.centre.y - b.centre.y;
+    const dz = a.centre.z - b.centre.z;
+    const radius = a.radius + b.radius;
+    return dx * dx + dy * dy + dz * dz <= radius * radius + 1e-9;
+  }
+  if (a.kind === 'sphere') return sphereBoxOverlap(a, b);
+  if (b.kind === 'sphere') return sphereBoxOverlap(b, a);
+  return boxBoxOverlap(a, b);
+}
+
+function segmentSphereInterval(origin, direction, centre, radius) {
+  const mx = origin.x - centre.x, my = origin.y - centre.y, mz = origin.z - centre.z;
+  const a = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
+  if (a < 1e-12) return null;
+  const b = 2 * (mx * direction.x + my * direction.y + mz * direction.z);
+  const c = mx * mx + my * my + mz * mz - radius * radius;
+  const disc = b * b - 4 * a * c;
+  if (disc < 0) return null;
+  const root = Math.sqrt(disc);
+  const t0 = (-b - root) / (2 * a);
+  const t1 = (-b + root) / (2 * a);
+  if (t1 < 0 || t0 > 1) return null;
+  return [Math.max(0, t0), Math.min(1, t1)];
+}
 
 function segmentSphere(a, b, centre, radius, out) {
   const abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z;
@@ -149,17 +264,68 @@ export function createNpcPhysicalSystem(THREE, {
   const sensorTemp = new THREE.Vector3();
   const sensorPrevious = new THREE.Vector3();
   const sensorCurrent = new THREE.Vector3();
+  const sensorBonePos = new THREE.Vector3();
+  const sensorChildPos = new THREE.Vector3();
+  const sensorBoneQuat = new THREE.Quaternion();
+  const sensorActorQuat = new THREE.Quaternion();
+  const sensorPending = new Map();
 
   for (const [index, character] of actors.entries()) {
     if (!character?.bones) continue;
     const colliders = [];
     for (const [key, definition] of Object.entries(SENSOR_PARTS)) {
-      const bone = definition.bones.map(name => character.bones[name]).find(Boolean);
+      const geometry = definition.part ? RAGDOLL_PART_GEOMETRY[definition.part] : null;
+      const bone = (geometry && character.bones[geometry.bone]) ??
+        definition.bones.map(name => character.bones[name]).find(Boolean);
       if (!bone) continue;
-      colliders.push({ key, bone, radius: definition.radius,
+      const childBone = geometry
+        ? (character.bones[geometry.child] ?? bone.children.find(child => child.isBone) ?? null)
+        : null;
+      colliders.push({ key, bone, childBone, geometry,
+        ragdollKey: definition.part ?? 'chest', radius: definition.radius,
         centre: new THREE.Vector3(), ready: false });
     }
     if (colliders.length) sensors.set(character, { index, colliders });
+  }
+
+  // Centre every sensor on its body part's live, bone-derived collider centre:
+  // Roxo's head sphere is 0.55 along Head->Head_end, chest 0.45 along
+  // Chest->Neck, limbs at the mid-bone, hands at the palm. Re-evaluated from
+  // the current skeleton every frame, so seated poses, knockdowns and get-up
+  // all move the sensors with the animated bones.
+  function updateSensorCollider(collider, character, actorQuat = null) {
+    const geometry = collider.geometry;
+    if (!geometry) {
+      collider.bone.getWorldPosition(collider.centre);
+      collider.ready = true;
+      return;
+    }
+    collider.bone.updateWorldMatrix(true, false);
+    collider.bone.getWorldPosition(sensorBonePos);
+    if (geometry.key.startsWith('foot')) {
+      const quat = actorQuat ?? character.actor.getWorldQuaternion(sensorActorQuat);
+      sensorChildPos.set(0, 0, 1).applyQuaternion(quat);
+      collider.centre.copy(sensorBonePos).addScaledVector(sensorChildPos, .048);
+      collider.centre.y -= .012;
+    } else if (geometry.key.startsWith('hand')) {
+      collider.bone.getWorldQuaternion(sensorBoneQuat);
+      sensorChildPos.set(0, .045, 0).applyQuaternion(sensorBoneQuat);
+      collider.centre.copy(sensorBonePos).add(sensorChildPos);
+    } else {
+      let child = collider.childBone;
+      if (!child) {
+        child = character.bones?.[geometry.child] ??
+          collider.bone.children.find(node => node.isBone) ?? null;
+        collider.childBone = child;
+      }
+      if (child) child.getWorldPosition(sensorChildPos);
+      else {
+        collider.bone.getWorldQuaternion(sensorBoneQuat);
+        sensorChildPos.set(0, .08, 0).applyQuaternion(sensorBoneQuat).add(sensorBonePos);
+      }
+      collider.centre.copy(sensorBonePos).lerp(sensorChildPos, geometry.center);
+    }
+    collider.ready = true;
   }
   const viewer = new THREE.Vector3();
   const temp = new THREE.Vector3();
@@ -357,6 +523,11 @@ export function createNpcPhysicalSystem(THREE, {
   }
 
   function activateSensors(dt) {
+    sensorPending.clear();
+    // The world steps at 1/72 s with an accumulator (up to 3 substeps), so
+    // one rendered frame can advance a prop by dt + one fixed step. Sweep for
+    // that full budget or a fast prop can cross a sensor/collider unseen.
+    const stepTime = Math.min(3 / 72, dt + 1 / 72);
     const activeHands = [...hands.values()].filter(hand => hand.active);
     // Light props (a .008 kg strawberry, a biscuit, a napkin) must also wake
     // the rig: the old speed×mass ≥ .35 gate meant they never did. A thrown
@@ -370,43 +541,163 @@ export function createNpcPhysicalSystem(THREE, {
     });
     if (!activeHands.length && !sweptProps.length && !debuggerView) return;
     for (const [character, sensor] of sensors) {
-      if (rigs.has(character) || !character.actor.visible) continue;
+      if (!character.actor.visible) continue;
       if (distanceToViewer(character) > 7.0) continue;
-      for (const collider of sensor.colliders) {
-        collider.bone.getWorldPosition(collider.centre);
-        collider.ready = true;
+      character.actor.getWorldQuaternion(sensorActorQuat);
+      for (const collider of sensor.colliders) updateSensorCollider(collider, character, sensorActorQuat);
+      // Record the earliest sensor-sphere crossing for each prop this frame.
+      // If the solver confirms a physical hit, that ImpactEvent wins; if a
+      // grazing light prop only clipped the sensor margin, commit() uses this
+      // swept candidate instead of dropping the hit.
+      if (sweptProps.length) {
+        const previous = sensorPrevious;
+        const current = sensorCurrent;
+        for (const prop of sweptProps) {
+          const body = prop.body;
+          previous.copy(body.position);
+          current.copy(previous).addScaledVector(body.velocity, stepTime);
+          let best = null;
+          for (const collider of sensor.colliders) {
+            const t = segmentSphere(previous, current, collider.centre,
+              collider.radius + body.boundingRadius, sensorTemp);
+            if (t != null && (!best || t < best.t)) best = { collider, t };
+          }
+          if (!best) continue;
+          let list = sensorPending.get(character);
+          if (!list) sensorPending.set(character, list = []);
+          list.push({ prop, collider: best.collider, t: best.t,
+            previous: previous.clone(), current: current.clone(),
+            speed: body.velocity.length() });
+        }
       }
+      if (rigs.has(character)) continue;
       // A fast hand or thrown prop gets a physical rig before the solver step.
       // The sensor never applies the impulse itself: once the rig exists, the
       // real hand proxy/prop collides with it in the same world step.
-      let activate = false;
-      for (const hand of activeHands) {
-        const fastSweep = hand.sweepPending && hand.sweepStart &&
-          handImpactKind(hand.speed);
-        for (const collider of sensor.colliders) {
-          const hit = fastSweep ?
-            segmentSphere(hand.sweepStart, hand.target, collider.centre,
-              collider.radius + .068, sensorTemp) != null :
-            hand.sweepPending && hand.speed > .015 &&
-              hand.body.position.distanceTo(collider.centre) < collider.radius + .055;
-          if (hit) { activate = true; break; }
-        }
-        if (activate) break;
-      }
+      let activate = sensorPending.has(character);
       if (!activate) {
-        const previous = sensorPrevious;
-        const current = sensorCurrent;
-        for (const { body } of sweptProps) {
-          previous.copy(body.position);
-          current.copy(previous).addScaledVector(body.velocity, dt);
+        for (const hand of activeHands) {
+          const fastSweep = hand.sweepPending && hand.sweepStart &&
+            handImpactKind(hand.speed);
           for (const collider of sensor.colliders) {
-            if (segmentSphere(previous, current, collider.centre,
-              collider.radius + body.boundingRadius, sensorTemp) != null) { activate = true; break; }
+            const hit = fastSweep ?
+              segmentSphere(hand.sweepStart, hand.target, collider.centre,
+                collider.radius + .068, sensorTemp) != null :
+              hand.sweepPending && hand.speed > .015 &&
+                hand.body.position.distanceTo(collider.centre) < collider.radius + .055;
+            if (hit) { activate = true; break; }
           }
           if (activate) break;
         }
       }
       if (activate) activateRig(character);
+    }
+  }
+
+  // Swept prop-vs-live-ragdoll test. Returns the earliest time-of-impact in
+  // (0, 1] along the prop's frame displacement, or null when it will not
+  // overlap any body this frame (or already overlaps it at t=0, where the
+  // solver already owns the contact).
+  function sweptPropHit(body, displacement, entryShapes) {
+    const propShapes = bodyShapeDescriptors(body);
+    if (!propShapes.length) return null;
+    for (const shapes of entryShapes.values()) {
+      for (const propShape of propShapes) {
+        for (const entryShape of shapes) {
+          if (shapesOverlap(propShape, entryShape)) return null;
+        }
+      }
+    }
+    const length = displacement.length();
+    let best = null;
+    for (const shapes of entryShapes.values()) {
+      for (const propShape of propShapes) {
+        for (const entryShape of shapes) {
+          const interval = segmentSphereInterval(propShape.centre, displacement,
+            entryShape.centre, propShape.radiusMax + entryShape.radiusMax);
+          if (!interval) continue;
+          const spacing = Math.max(.002, Math.min(.008,
+            Math.min(propShape.radiusMax * .5, entryShape.radiusMax * .25)));
+          const samples = Math.max(2, Math.min(256,
+            Math.ceil(((interval[1] - interval[0]) * length) / spacing)));
+          const shifted = { ...propShape, centre: new CANNON.Vec3() };
+          const overlapsAt = t => {
+            shifted.centre.set(
+              propShape.centre.x + displacement.x * t,
+              propShape.centre.y + displacement.y * t,
+              propShape.centre.z + displacement.z * t);
+            return shapesOverlap(shifted, entryShape);
+          };
+          let previous = interval[0];
+          let hit = null;
+          for (let i = 0; i <= samples; i++) {
+            const t = interval[0] + ((interval[1] - interval[0]) * i) / samples;
+            if (overlapsAt(t)) { hit = t; break; }
+            previous = t;
+          }
+          if (hit == null) continue;
+          let lo = previous, hi = hit;
+          for (let i = 0; i < 12; i++) {
+            const mid = (lo + hi) / 2;
+            if (overlapsAt(mid)) hi = mid; else lo = mid;
+          }
+          if (!best || hi < best) best = hi;
+        }
+      }
+    }
+    return best;
+  }
+
+  function continuousCollisions(dt) {
+    if (!rigs.size) return;
+    // Match the accumulator's worst-case advance this frame (dt + one fixed
+    // substep, capped at three substeps).
+    const stepTime = Math.min(3 / 72, dt + 1 / 72);
+    const candidates = props.filter(prop => {
+      if (!prop?.body || prop.broken || prop.cloth) return false;
+      // Held props are steered by the venue after prepare(); only free
+      // (released) props have a settled trajectory to sweep before the step.
+      if (prop.owner) return false;
+      if (prop.releasedAt == null || world.time > prop.npcImpactUntil) return false;
+      const speed = prop.body.velocity.length();
+      return speed >= .45 && speed * stepTime >= .008;
+    });
+    if (!candidates.length) return;
+    const cells = [];
+    for (const rig of rigs.values()) {
+      for (const entry of rig.entries) {
+        const body = entry.body;
+        let near = false;
+        for (const prop of candidates) {
+          const dx = prop.body.position.x - body.position.x;
+          const dy = prop.body.position.y - body.position.y;
+          const dz = prop.body.position.z - body.position.z;
+          if (dx * dx + dy * dy + dz * dz < 1.44) { near = true; break; }
+        }
+        if (near) cells.push({ body, shapes: bodyShapeDescriptors(body) });
+      }
+    }
+    if (!cells.length) return;
+    const entryShapes = new Map(cells.map(cell => [cell.body, cell.shapes]));
+    for (const prop of candidates) {
+      const body = prop.body;
+      const displacement = new CANNON.Vec3(
+        body.velocity.x * stepTime, body.velocity.y * stepTime, body.velocity.z * stepTime);
+      const length = displacement.length();
+      if (length < .008) continue;
+      const tHit = sweptPropHit(body, displacement, entryShapes);
+      if (tHit == null) continue;
+      // Place the prop a few millimetres inside the live collider along its
+      // travel path, keeping its incoming velocity. The solver's narrowphase
+      // then sees the front-face contact with a positive closing speed and
+      // resolves momentum/ImpactEvent normally in this same world step.
+      const advance = tHit + Math.min(.02, .0035 / length);
+      body.position.set(
+        body.position.x + displacement.x * advance,
+        body.position.y + displacement.y * advance,
+        body.position.z + displacement.z * advance);
+      body.aabbNeedsUpdate = true;
+      body.wakeUp();
     }
   }
 
@@ -419,6 +710,7 @@ export function createNpcPhysicalSystem(THREE, {
     }
     updateHands(dt);
     activateSensors(dt);
+    continuousCollisions(dt);
     for (const hand of hands.values()) hand.sweepPending = false;
     for (const rig of rigs.values()) rig.prepare(dt);
   }
@@ -468,12 +760,57 @@ export function createNpcPhysicalSystem(THREE, {
       for (const [character, rig] of rigs) {
         const sensor = sensors.get(character);
         if (!sensor) continue;
+        character.actor.getWorldQuaternion(sensorActorQuat);
         const near = sensor.colliders.some(collider => {
-          collider.bone.getWorldPosition(collider.centre);
+          updateSensorCollider(collider, character, sensorActorQuat);
           return nearHands.some(hand => handNearSensor(hand.target, collider.centre, collider.radius));
         });
         if (near) rig.lastContactAt = world.time;
       }
+    }
+    // Swept sensor hits that did not produce a solver contact this step (a
+    // light prop grazing the sensor margin) still emit exactly one ImpactEvent
+    // and exchange a physical impulse with the body part and prop.
+    if (sensorPending.size) {
+      for (const [character, hits] of sensorPending) {
+        const rig = rigs.get(character);
+        if (!rig || rig.diagnostic) continue;
+        for (const hit of hits) {
+          const { prop, collider, previous, current, t } = hit;
+          const body = prop?.body;
+          if (!body || prop.broken || prop.cloth) continue;
+          // A held prop is steered by the venue; its solver contact owns the
+          // hit (source "held"). Only free throws use the swept sensor
+          // fallback for grazes the discrete collider missed.
+          if (prop.owner) continue;
+          if (prop.releasedAt == null || world.time > prop.npcImpactUntil) continue;
+          if (rig.hasPropHit?.(prop)) continue;
+          const entry = rig.byKey.get(collider.ragdollKey);
+          if (!entry) continue;
+          const speed = body.velocity.length();
+          if (speed < .5) continue;
+          const propMass = body.mass || .1;
+          const reduced = (entry.body.mass * propMass) / (entry.body.mass + propMass);
+          const impulse = speed * reduced;
+          if (impulse < RAGDOLL_LIMITS.propImpulseFloor) continue;
+          const x = previous.x + (current.x - previous.x) * t;
+          const y = previous.y + (current.y - previous.y) * t;
+          const z = previous.z + (current.z - previous.z) * t;
+          const point = new CANNON.Vec3(x, y, z);
+          const direction = body.velocity.unit();
+          const impulseVec = direction.scale(impulse);
+          entry.body.wakeUp();
+          entry.body.applyImpulse(impulseVec, point.vsub(entry.body.position));
+          body.wakeUp();
+          body.applyImpulse(impulseVec.negate(), new CANNON.Vec3(0, 0, 0));
+          rig.applySensorImpact({
+            key: collider.ragdollKey, prop, impulse, point,
+            source: prop.owner ? 'held' : 'object', sourceMass: propMass,
+            other: body, direction, speed
+          });
+        }
+      }
+      sensorPending.clear();
     }
     for (const [character, handoff] of returns) {
       samplePose(handoff.pose);
@@ -588,14 +925,16 @@ export function createNpcPhysicalSystem(THREE, {
   }
 
   function debugSensors() {
-    return [...sensors].map(([character, sensor]) => ({
-      name: character.actor?.name, rigged: rigs.has(character),
-      colliders: sensor.colliders.map(collider => ({
-        key: collider.key,
-        centre: collider.bone.getWorldPosition(collider.centre).toArray(),
-        radius: collider.radius
-      }))
-    }));
+    return [...sensors].map(([character, sensor]) => {
+      character.actor.getWorldQuaternion(sensorActorQuat);
+      return {
+        name: character.actor?.name, rigged: rigs.has(character),
+        colliders: sensor.colliders.map(collider => {
+          updateSensorCollider(collider, character, sensorActorQuat);
+          return { key: collider.key, centre: collider.centre.toArray(), radius: collider.radius };
+        })
+      };
+    });
   }
 
   function debugState() {
@@ -623,6 +962,7 @@ export function createNpcPhysicalSystem(THREE, {
     for (const hand of hands.values()) world.removeBody(hand.body);
     hands.clear();
     events.length = 0;
+    sensorPending.clear();
     debuggerView?.dispose();
   }
 
