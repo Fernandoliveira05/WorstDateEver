@@ -189,9 +189,9 @@ The spec says "hitting an arm should cause the arm to react". At the player's di
 | 2 | Hit sensors at body-part centres, swept CCD, one ImpactEvent per throw | F2 `t3/fix-impact-sensor-events` | 27-case matrix: 22/5/12 → 27/0/0 (hit/miss/duplicate). The live dog run registers exactly one hit. |
 | 3 | Visible flinches (3–5× limb amplitude, torso recoil away from the impact) | F1 | `flinch-after-eye.jpg`: torso recoil is clearly visible; arm and leg are smaller but readable. |
 | 4 | Disgust face (Roxo-only sneer, squint, asymmetric brows, head turned away ~39°) + authored dog sequence (startle → "troglodita" insult → jacket complaint → "Eu vou embora" → leaves) | F4 `t3/a973fb84` | Angry-vs-disgust pair and 10-frame hold read as revulsion. Live re-run: lines in order, result `disaster`, end-screen text correct. Mouth is still an open "O". |
-| 5 | Re-authored Seated_Disgust, Stand_Up_From_Floor, Sit_Down_To_Floor, Stand_Disgust_Leave, both get-ups, Wave/CrossArms/Pain_Head/Point/Dizzy/CheckPhone; dog `Squat` | F3 `t3/63d9f76e` | Blender sheets frame by frame. **Runtime gap:** the departure still uses a 0.7 s procedural seat→stand blend, so the new stand-up clip is not played yet → F6. |
+| 5 | Re-authored Seated_Disgust, Stand_Up_From_Floor, Sit_Down_To_Floor, Stand_Disgust_Leave, both get-ups, Wave/CrossArms/Pain_Head/Point/Dizzy/CheckPhone; dog `Squat` | F3 `t3/63d9f76e` | Blender sheets frame by frame. Wired into the departure by F6 (`t3/3ba5cbe6`): Stand_Up_From_Floor → Stand_Disgust_Leave → Walk. Feet stay within −0.8/+1.2 cm of the grass, no pop at handoffs, end screen only after he walks off. He stands up forward, so his head comes within 0.77 m of the player's eye (0.85–0.95 m during the turn). |
 | 6 | HUD: timer top-left, measured header, readable end card | F5 `t3/date-hud-layout` | Screenshots on desktop and in-world. |
-| 7 | Spirals, blush, joggers in view, crate resting below the grass | F7 (running) | — |
+| 7 | Spirals 2.26× larger and orange, head blush opacity 0.6→0.88, a jogger loop inside ±38° of the seat's view, crate rests on the grass | F7 `t3/b76d0d23` | Spirals and blush seen on a live knockdown. Jogger and crate verified by numbers/tests only. |
 
 Remaining known issues:
 - GetUp_From_Back has a 34° right-foot jump.
