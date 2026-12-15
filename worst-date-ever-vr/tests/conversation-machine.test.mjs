@@ -133,7 +133,7 @@ test('leaving dialogue disables spontaneous entirely and cancels an active beat'
   assert.equal(m.requestSpontaneous(), true, 're-entering dialogue re-arms it');
 });
 
-test('a QTE/menu (blocked) cancels and forbids spontaneous', () => {
+test('a minigame/menu (blocked) cancels and forbids spontaneous', () => {
   const { m } = machine({ spontaneousGap: () => 0 });
   m.dialogue(true);
   assert.equal(m.requestSpontaneous(), true);

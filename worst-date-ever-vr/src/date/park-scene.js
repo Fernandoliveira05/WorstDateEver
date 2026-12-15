@@ -51,8 +51,7 @@ export function loadParkProps() {
  *
  * Movement is owned by the pure `dog-state.mjs` machine: the dog walks with a
  * walker (leash line from the walker's right wrist to its collar), can be sent
- * to a point, and can hold a forced clip until `resume()`. The dog-poop event
- * later drives it through `goTo`/`play`/`resume` without touching three.js.
+ * to a point, and can hold a forced clip until `resume()`.
  */
 export async function loadParkDog(THREE) {
   dogPromise ??= loader.loadAsync(base + 'dalmatian.glb?v=2').catch(error => {
@@ -159,32 +158,6 @@ export async function loadParkDog(THREE) {
   };
 }
 
-/**
- * The dog-poop event's grabbable prop (T14). A small soft brown pile, built
- * procedurally: it is not part of Isadora's authored parque.blend, so it has
- * no layout row or GLB node. The venue builds the body, grip zones and profile
- * around this visual and keeps it hidden until the event fires.
- */
-export function buildParkPoop(THREE) {
-  const material = new THREE.MeshStandardMaterial({ color: 0x5a3a1e, roughness: .94 });
-  const group = new THREE.Group();
-  group.name = 'poop-visual';
-  // A couple of overlapping lumps read as a pile from arm's reach, not a sphere.
-  const lumps = [
-    { r: .046, x: 0, y: .022, z: 0 },
-    { r: .034, x: -.036, y: .013, z: .010 },
-    { r: .030, x: .035, y: .012, z: -.008 }
-  ];
-  for (const lump of lumps) {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(lump.r, 12, 10), material);
-    mesh.position.set(lump.x, lump.y, lump.z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-  return { mesh: group, size: [.112, .055, .112], mass: .05 };
-}
-
 export function parkPropNode(gltf, name) {
   const node = gltf?.scene?.getObjectByName(name);
   if (!node) throw new Error('Park prop node missing: ' + name);
@@ -285,56 +258,4 @@ export function applyParkWindToMesh(THREE, mesh, wind, { amplitude = .022 } = {}
   mesh.material.side = THREE.DoubleSide;
   mesh.name = 'ParkFoliage';
   return mesh;
-}
-
-const CLOTH_EDGES = {
-  Front: [0, 1],
-  Back: [0, -1],
-  Left: [-1, 0],
-  Right: [1, 0]
-};
-
-/**
- * The authored blanket is a static gingham cloth. Instead of the old baked
- * morph targets, one small vertex shader lifts and slides the pulled edge.
- * `setPull` is called every tick by the venue with the blanket pull amount.
- */
-export function createParkCloth(THREE, root, { radius = 1.15 } = {}) {
-  const mesh = root.isMesh ? root : root?.children?.find(child => child.isMesh) ??
-    (() => { let found; root?.traverse?.(child => { if (!found && child.isMesh) found = child; }); return found; })();
-  if (!mesh) return null;
-  const material = mesh.material.clone();
-  material.vertexColors = true;
-  material.side = THREE.DoubleSide;
-  const uniform = { value: 0 };
-  const direction = { value: new THREE.Vector2(0, 1) };
-  const radiusUniform = { value: Math.max(.4, radius) };
-  material.onBeforeCompile = shader => {
-    shader.uniforms.uBlanketPull = uniform;
-    shader.uniforms.uBlanketDir = direction;
-    shader.uniforms.uBlanketRadius = radiusUniform;
-    shader.vertexShader = `uniform float uBlanketPull;
-      uniform vec2 uBlanketDir;
-      uniform float uBlanketRadius;
-    ` + shader.vertexShader;
-    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      float parkEdge = smoothstep(.35, 1.0, dot(position.xz / uBlanketRadius, uBlanketDir));
-      transformed.y += parkEdge * uBlanketPull * .18;
-      transformed.xz += uBlanketDir * parkEdge * uBlanketPull * .06;
-    `);
-  };
-  material.customProgramCacheKey = () => 'park-blanket-pull-v1';
-  mesh.material = material;
-  const uniforms = { pull: uniform, direction, radius: radiusUniform };
-  mesh.userData.parkCloth = uniforms;
-  return {
-    uniforms,
-    setPull(edge, amount, blend = 1) {
-      const vector = CLOTH_EDGES[edge];
-      if (!vector) return;
-      direction.value.set(vector[0], vector[1]);
-      const target = THREE.MathUtils.clamp(Number(amount) || 0, 0, 1);
-      uniform.value += (target - uniform.value) * Math.min(1, Math.max(0, blend));
-    }
-  };
 }

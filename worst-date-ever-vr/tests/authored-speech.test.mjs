@@ -47,7 +47,7 @@ test('saved clips match authored text and the scene plays greetings, event and p
       requests.push({ url: String(url), body: init?.body });
       return new Response(null, { status: 503 });
     } });
-    for (const caption of [person.openingLine, eventFeedback('water_spill', 'help', person.id).line]) {
+    for (const caption of [person.openingLine, eventFeedback('loud_guest', 'joke', person.id).line]) {
       speech.say({ caption, gesture: 'nod' });
       assert.equal(played.at(-1), base + 'assets/date/speech/' + clips[person.id][caption]);
       assert.ok(speech.playing(), 'the microphone waits for playback to start');
@@ -59,6 +59,39 @@ test('saved clips match authored text and the scene plays greetings, event and p
     assert.equal(JSON.parse(requests[0].body).persona, person.id);
     speech.say({ caption: 'Uma resposta nova', speechRef: '/v1/date/speech/clip/123' });
     assert.equal(played.at(-1), 'https://example.test/v1/date/speech/clip/123');
+    speech.say({ caption: person.openingLine, gesture: 'none', speechRef: '/v1/date/speech/clip/456' });
+    assert.equal(played.at(-1), 'https://example.test/v1/date/speech/clip/456');
+    audio.onerror();
+    assert.equal(played.at(-1), base + 'assets/date/speech/' + clips[person.id][person.openingLine]);
     speech.dispose();
   }
+});
+
+test('preparing the farewell synthesizes once and waits for the cue to play it', async t => {
+  const previousLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: { href: 'https://example.test/' } });
+  t.after(() => previousLocation ? Object.defineProperty(globalThis, 'location', previousLocation) : delete globalThis.location);
+  const caption = 'Ai, amei você! Já quero nosso próximo encontro.';
+  let requests = 0;
+  let finishRequest;
+  const pending = new Promise(resolve => { finishRequest = resolve; });
+  const audio = {
+    paused: true,
+    play() { this.paused = false; return Promise.resolve(); },
+    pause() { this.paused = true; },
+    removeAttribute() {}, load() {}
+  };
+  const speech = createNpcSpeech('bia', { audio, fetchImpl: async () => { requests++; return pending; } });
+  t.after(() => speech.dispose());
+  speech.prepare(caption, 'warm');
+  speech.prepare(caption, 'warm');
+  assert.equal(requests, 1);
+  finishRequest(Response.json({ audio: 'AAAA', type: 'audio/mpeg' }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(speech.playing(), false);
+  speech.say({ caption, emotion: 'warm', gesture: 'nod' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(speech.playing(), true);
+  assert.equal(speech.current().text, caption);
+  assert.equal(requests, 1);
 });

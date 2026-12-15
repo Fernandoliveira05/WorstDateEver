@@ -3544,7 +3544,7 @@
       "source": "synth:venue",
       "volume": 1.0,
       "kind": "interaction_hit",
-      "notes": "Acerto de minigame/QTE.",
+      "notes": "Acerto de minigame.",
       "sample": "ui.click"
     },
     "interaction_miss": {
@@ -3657,46 +3657,6 @@
       "volume": 0.8,
       "notes": "Mordida/garfada durante o minigame: a mesma mastigação procedural de `eat`, um pouco mais baixa. Antes tocava liquid.sip (gole)."
     },
-    "qte_start": {
-      "layer": "nondiegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "qte_start",
-      "notes": "QTE começou.",
-      "sample": "ui.click"
-    },
-    "qte_end": {
-      "layer": "nondiegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "qte_end",
-      "notes": "QTE terminou.",
-      "sample": "ui.click"
-    },
-    "qte_tick": {
-      "layer": "nondiegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "qte_tick",
-      "notes": "Contagem do QTE.",
-      "sample": "ui.click"
-    },
-    "friend_arrival": {
-      "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "friend_arrival",
-      "notes": "Amigo chega à mesa.",
-      "sample": "mechanism.door-close"
-    },
-    "water_spill": {
-      "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "water_spill",
-      "notes": "Copo derrama: água e pânico na mesa.",
-      "sample": "liquid.pour"
-    },
     "wrong_order": {
       "layer": "diegetic",
       "source": "file:assets/audio/sfx/ambience/waiter-murmur-01.ogg",
@@ -3713,42 +3673,12 @@
       "kind": "loud_guest",
       "notes": "Cliente fala alto na mesa ao lado."
     },
-    "bathroom_mishap": {
-      "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "bathroom_mishap",
-      "notes": "Porta do banheiro emperra.",
-      "sample": "mechanism.door-knob"
-    },
-    "dropped_menu": {
-      "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "dropped_menu",
-      "notes": "Cardápio cai no chão.",
-      "sample": "continuous.scrape.paper"
-    },
-    "awkward_friend": {
-      "layer": "diegetic",
-      "source": "synth:venue",
-      "volume": 1.0,
-      "kind": "awkward_friend",
-      "notes": "Visita inesperada chega."
-    },
     "waiter_arrives": {
       "layer": "diegetic",
       "source": "file:assets/audio/sfx/horror/step-wood-01.ogg",
       "volume": 0,
       "notes": "Garçom se aproxima: passos e talheres na bandeja; ainda sem som dedicado.",
       "sample": "horror.step"
-    },
-    "water_spill_after": {
-      "layer": "diegetic",
-      "source": "file:assets/audio/sfx/liquid/pour-01.ogg",
-      "volume": 0,
-      "notes": "Água escorrendo da mesa para o chão depois do acidente.",
-      "sample": "liquid.pour"
     },
     "basket_open": {
       "layer": "diegetic",

@@ -397,9 +397,8 @@ def build_prop_specs():
     # Picnic dressing and tableware from 05_Comidas.
     prop('picnic_basket', 'Cesta_Piquenique', mass=.75, material='wood', grip='park-basket',
          category='hook', audio='picnic_basket', name='Cesto de piquenique')
-    prop('picnic_blanket', 'Toalha_Piquenique', mass=0, material='cloth', grip='park-blanket',
-         category='cloth', audio='picnic_blanket', name='Toalha xadrez',
-         shape=('base', 0.008))
+    # Export the blanket in the same GLB, then register it as scenery below.
+    prop('picnic_blanket', 'Toalha_Piquenique', mass=0, material='cloth', shape=('base', 0.008))
     prop('picnic_kombucha', 'Kombucha_Garrafa', mass=.38, material='glass', grip='park-kombucha',
          category='power', breakSpeed=3.0, audio='picnic_kombucha', name='Kombucha de morango')
     prop('park-cup-0', 'Copo_1', mass=.11, material='glass', grip='park-cup', category='power',
@@ -545,8 +544,6 @@ def build_props():
         }
         if spec.get('container'):
             entry['container'] = spec['container']
-        if spec['mass'] == 0:
-            entry['cloth'] = True
         built.append((obj, entry))
         log('prop', spec['id'], 'tris', object_tris(obj), 'size', size, 'pos', position)
     return built
@@ -793,6 +790,12 @@ def main():
     props_stats = glb_stats(props_path)
 
     blanket = next(entry for _, entry in props if entry['id'] == 'picnic_blanket')
+    sheet = blanket['shapes'][0]
+    picnic_surface = {
+        'id': 'park-picnic-surface', 'profile': 'park-picnic-surface', 'shape': 'box', 'size': sheet['size'],
+        'position': [round(center + offset, 5) for center, offset in zip(blanket['position'], sheet['position'])],
+        'material': 'cloth', 'walkable': True,
+    }
 
     layout = {
         'schemaVersion': 1,
@@ -820,6 +823,7 @@ def main():
             'date': {'position': date_cushion, 'cushion': 'Almofada_Caio'},
         },
         'blanket': {
+            'node': blanket['node'],
             'position': blanket['position'],
             'size': blanket['size'],
         },
@@ -843,8 +847,8 @@ def main():
             'arrival': [[5.80, 0, -1.10], [1.50, 0, -1.10], [.35, 0, -.90], [0, 0, -.66]],
             'visitor': [[-5.60, 0, -1.15], [-1.55, 0, -1.15], [-1.30, 0, -.85]],
         },
-        'colliders': colliders,
-        'props': [entry for _, entry in props],
+        'colliders': [picnic_surface, *colliders],
+        'props': [entry for _, entry in props if entry is not blanket],
         # Stable nodes for the 3D ambience. The audio runtime resolves
         # `anchor` by name in the venue group; `position` is the portable
         # fallback stored next to it in audio-design.json.

@@ -25,7 +25,7 @@
       ]
     },
     "visual": {
-      "enum": ["water_spill", "wrong_order", "loud_guest", "bathroom_mishap", "dropped_menu", "awkward_friend", "dog_poop"]
+      "enum": ["wrong_order", "loud_guest"]
     },
     "personaIds": {
       "type": "array",

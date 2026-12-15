@@ -18,7 +18,7 @@
  *
  * It is fed by discrete events from voice.js (VAD start, turn submission, reply,
  * turn end) and by per-frame guard syncs from venue.js (speech start/end, the
- * director's reflecting flag, dialogue/seat state, and QTE/menu "blocked").
+ * director's reflecting flag, dialogue/seat state, and minigame/menu "blocked").
  *
  * Deterministic and testable: the clock is injected (`now`), the machine itself
  * never calls Math.random, and the caller supplies the spontaneous schedule
@@ -54,7 +54,7 @@ export function createConversationMachine({
 } = {}) {
   let state = 'idle';
   let inDialogue = false;   // seated and in the dialogue phase
-  let blocked = false;      // a QTE / menu / other modal is open
+  let blocked = false;      // a minigame / menu / other modal is open
   let reflecting = false;   // the director is holding the floor
   let thinkingAt = null;    // clock time npcThinking began
   let spontaneousUntil = 0;
@@ -117,7 +117,7 @@ export function createConversationMachine({
     else if (state === 'reflecting') enter('idle');
   }
 
-  /** Sync whether a QTE / menu / other modal is open; cancels spontaneous. */
+  /** Sync whether a minigame / menu / other modal is open; cancels spontaneous. */
   function block(value) {
     blocked = Boolean(value);
     if (blocked) cancelSpontaneous();
@@ -148,7 +148,7 @@ export function createConversationMachine({
 
   /**
    * Ask whether a spontaneous topic/gesture may fire now. Only from idle, only
-   * while seated in dialogue, only with no QTE/menu open and no reflecting hold,
+   * while seated in dialogue, only with no minigame/menu open and no reflecting hold,
    * and only once the injected schedule is due. Returns true when it fires (the
    * caller then picks the actual action); otherwise false.
    */

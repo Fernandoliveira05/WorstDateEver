@@ -69,19 +69,14 @@
               "properties": {
                 "id": {
                   "enum": [
-                    "water_spill",
                     "wrong_order",
-                    "loud_guest",
-                    "bathroom_mishap",
-                    "dropped_menu",
-                    "awkward_friend"
+                    "loud_guest"
                   ]
                 },
                 "phase": {
                   "enum": [
                     "announce",
                     "animate",
-                    "qte",
                     "choice_window",
                     "resolve",
                     "cooldown"

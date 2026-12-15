@@ -16,7 +16,7 @@
  *  - The handle/knob is a second one-DOF mechanism whose latch gates the hinge.
  *    Turning the handle past `unlatchDeg` releases the bolt; pushing the leaf
  *    before that only compresses the latch spring (adaptive-hands XRKnob).
- *  - A motor target is offered for scripted events (the bathroom QTE). It drives
+ *  - A motor target is offered for scripted movement. It drives
  *    the same mechanism, so when the event ends the leaf stays physical and can
  *    still be grabbed/pushed.
  */
@@ -236,7 +236,7 @@ export function createSceneMechanismSystem({ world, events = null } = {}) {
         hinge.relatch();
         if (handleState) handleState.target = null;
       },
-      /** Scripted motor (bathroom QTE, NPC use). `force` also releases a bolt. */
+      /** Scripted motor for NPC use. `force` also releases a bolt. */
       drive(value, { force = false } = {}) {
         if (locked) return false;
         target = value;

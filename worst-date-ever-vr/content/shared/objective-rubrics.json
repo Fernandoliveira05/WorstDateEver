@@ -15,24 +15,36 @@
     {
       "id": "fear",
       "playerOnly": false,
-      "label": "Descobrir um medo ou insegurança",
-      "summary": "A pessoa revela um medo ou uma insegurança próprios.",
-      "counts": "A pessoa declara um medo ou insegurança que é dela, de forma específica. Paráfrases e sinônimos valem: 'tenho medo do escuro', 'não gosto de lugar escuro', 'fico nervosa no escuro', 'morre de medo de altura'.",
-      "partial": "A pessoa menciona medo de forma genérica, sem assumir um medo próprio.",
-      "doesNotCount": "Falar de medo alheio, de medo em geral, ameaças ao jogador, ou apenas perguntar o medo do jogador.",
-      "examples": ["Tenho medo do escuro.", "Morro de medo de altura, não consigo olhar pra baixo."],
-      "counterexamples": ["Todo mundo tem medo de alguma coisa.", "Você tem medo de quê?"]
+      "label": "Descobrir o maior medo",
+      "summary": "A pessoa diz o que mais teme.",
+      "counts": "A pessoa revela um medo próprio e específico em resposta a uma pergunta direta, ou diz espontaneamente o que mais teme. Aceite sinônimos e respostas curtas, como “Altura.” depois de “Qual o seu maior medo?”. “Tenho medo do escuro” vale como resposta completa.",
+      "partial": "A pessoa menciona medo sem dizer do que tem medo.",
+      "doesNotCount": "Falar apenas de medo alheio ou perguntar o medo do jogador.",
+      "examples": [
+        "Altura.",
+        "Tenho medo do escuro."
+      ],
+      "counterexamples": [
+        "Todo mundo tem medo de alguma coisa.",
+        "Você tem medo de quê?"
+      ]
     },
     {
       "id": "family",
       "playerOnly": false,
-      "label": "Conhecer alguém importante",
-      "summary": "A pessoa identifica alguém importante na vida dela e diz algo sobre a relação.",
-      "counts": "A pessoa nomeia alguém importante (família, amigo, mentor) e explica por que essa pessoa importa.",
-      "partial": "A pessoa cita alguém importante sem explicar a relação ou a importância.",
-      "doesNotCount": "O jogador falar de alguém importante dele; apenas listar nomes; mencionar famosos.",
-      "examples": ["Minha avó me criou, ela é tudo pra mim."],
-      "counterexamples": ["Tenho dois irmãos.", "Quem é importante pra você?"]
+      "label": "Descobrir o parente favorito",
+      "summary": "A pessoa diz qual parente prefere ou de quem é mais próxima.",
+      "counts": "A pessoa identifica seu parente favorito ou de quem é mais próxima na família. Basta dizer o nome ou o parentesco em resposta à pergunta. Aceite vínculos de família escolhida quando estiverem claros.",
+      "partial": "A pessoa fala da família sem identificar alguém em particular.",
+      "doesNotCount": "Apenas listar parentes, falar da família do jogador ou identificar alguém sem demonstrar proximidade ou responder à pergunta.",
+      "examples": [
+        "Minha avó.",
+        "Sou mais próxima da minha irmã."
+      ],
+      "counterexamples": [
+        "Tenho dois irmãos.",
+        "Quem é seu parente favorito?"
+      ]
     },
     {
       "id": "desire",
@@ -92,13 +104,18 @@
     {
       "id": "food",
       "playerOnly": false,
-      "label": "Descobrir o pedido impossível",
-      "summary": "A pessoa revela um prato ou pedido específico que seria difícil ou impossível de conseguir.",
-      "counts": "A pessoa revela um pedido ou prato específico, difícil ou impossível.",
-      "partial": "A pessoa fala de um pedido incomum sem especificar.",
-      "doesNotCount": "Pedido normal do cardápio, ou pedido do jogador.",
-      "examples": ["Eu pediria pizza de caviar com folha de ouro."],
-      "counterexamples": ["Quero um suco de laranja."]
+      "label": "Descobrir a comida favorita",
+      "summary": "A pessoa diz sua comida ou prato preferido.",
+      "counts": "A pessoa identifica um prato ou comida que prefere. Só o nome em resposta à pergunta já vale, mesmo quando é um prato comum ou do cardápio.",
+      "partial": "A pessoa fala de comida sem revelar uma preferência.",
+      "doesNotCount": "Fazer um pedido sem dizer que prefere o prato ou citar apenas a comida favorita do jogador.",
+      "examples": [
+        "Pizza de margherita.",
+        "Prefiro lasanha."
+      ],
+      "counterexamples": [
+        "Quero um suco, por favor."
+      ]
     },
     {
       "id": "place",
@@ -114,13 +131,18 @@
     {
       "id": "music",
       "playerOnly": false,
-      "label": "Encontrar uma música em comum",
-      "summary": "Os dois demonstram gostar da mesma música, artista ou estilo identificado.",
-      "counts": "Os dois manifestam gostar da mesma música, artista ou estilo identificado.",
-      "partial": "Apenas um dos dois fala do gosto musical, sem o outro confirmar.",
-      "doesNotCount": "Só a pessoa falar do gosto dela, sem o jogador demonstrar gostar também.",
-      "examples": ["Pessoa: 'Amo bossa nova.' Jogador: 'Eu também!'"],
-      "counterexamples": ["Eu gosto de jazz.", "Você ouve o quê?"]
+      "label": "Descobrir a música favorita",
+      "summary": "A pessoa diz sua música preferida.",
+      "counts": "A pessoa identifica uma música que considera favorita ou que mais gosta de ouvir. Só o título em resposta à pergunta já vale.",
+      "partial": "A pessoa cita só um gênero ou artista, sem identificar a música.",
+      "doesNotCount": "Mencionar apenas a música favorita do jogador ou recomendar uma faixa sem declarar preferência ou responder à pergunta.",
+      "examples": [
+        "Tempo Perdido.",
+        "Minha favorita é Love Yourself."
+      ],
+      "counterexamples": [
+        "Escuto bastante jazz."
+      ]
     },
     {
       "id": "habit",

@@ -40,6 +40,7 @@
     }
   },
   "blanket": {
+    "node": "picnic_blanket",
     "position": [
       -0.0,
       0.02723,
@@ -188,6 +189,23 @@
     ]
   },
   "colliders": [
+    {
+      "id": "park-picnic-surface",
+      "profile": "park-picnic-surface",
+      "walkable": true,
+      "shape": "box",
+      "size": [
+        2.20844,
+        0.008,
+        1.92
+      ],
+      "position": [
+        0.0,
+        0.003,
+        0.0
+      ],
+      "material": "cloth"
+    },
     {
       "id": "tree-trunk-0",
       "shape": "cylinder",
@@ -737,45 +755,6 @@
       "breakSpeed": null,
       "edible": false,
       "kind": "box"
-    },
-    {
-      "id": "picnic_blanket",
-      "node": "picnic_blanket",
-      "name": "Toalha xadrez",
-      "position": [
-        -0.0,
-        0.02723,
-        0.0
-      ],
-      "size": [
-        2.30046,
-        0.05645,
-        2.0
-      ],
-      "shapes": [
-        {
-          "type": "box",
-          "size": [
-            2.20844,
-            0.008,
-            1.92
-          ],
-          "position": [
-            0,
-            -0.02423,
-            0
-          ]
-        }
-      ],
-      "mass": 0,
-      "material": "cloth",
-      "grip": "park-blanket",
-      "graspCategory": "cloth",
-      "audioId": "picnic_blanket",
-      "breakSpeed": null,
-      "edible": false,
-      "kind": "box",
-      "cloth": true
     },
     {
       "id": "picnic_kombucha",

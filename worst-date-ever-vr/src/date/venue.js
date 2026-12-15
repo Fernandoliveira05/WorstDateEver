@@ -1,3 +1,4 @@
+import { DATE_CHARACTER_MODELS } from './character-models.mjs';
 import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
 import { createVenueMusic } from './venue-music.js';
@@ -9,7 +10,7 @@ import { createNpcClocks } from './npc-clock.js';
 import { animateNpc } from './npc-cadence.mjs';
 import {
   approachPoint, joggerPose, navigateNpc, parkChatPair, parkDogWalkRoute, parkDogWalkSpeed,
-  parkDogWalkStart, parkJoggerLanes, parkVendor, routeLength, routePointAt, venueNpcRoutes
+  parkDogWalkStart, parkJoggerLanes, parkNavigationObstacles, parkVendor, routeLength, routePointAt, venueNpcRoutes
 } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
 import { createActionController } from './action-controller.mjs';
@@ -26,7 +27,7 @@ import { collectRiders, wakeTouching } from '../interaction/containers.mjs';
 import { gripZoneDistance, preferStackIntent, rankGrabCandidates, restsOn } from '../interaction/stack-select.mjs';
 import layout from '../../content/shared/venue-layout.json';
 import { objectGroup } from '../scene-objects.js';
-import { INTERACTION_STYLE, arcSlots, cardWidth, cardCorners, gazeShowsMenu } from './interaction-arc.mjs';
+import { INTERACTION_STYLE } from './interaction-arc.mjs';
 import { authoredGrip, heldGripPose, gripSurface, objectGrip } from '../grip-pose.mjs';
 import { GRASP, GRIP_PROFILE, createGraspHoldState, createGraspProxy, evaluateGrips, updateGraspHold } from '../grasp.mjs';
 import { seatVenueGripZones, tabletopGripZones } from './venue-grips.js';
@@ -34,17 +35,13 @@ import { venueGripSurface } from './venue-grip-surface.js';
 import { fitCrockery } from './crockery.js';
 import { createVenueImpacts } from './venue-impacts.js';
 import { drawVenueMark, venueBrands } from './venue-brand.js';
-import { blanketPull } from '../asset-registry.mjs';
 import { PARK_LAYOUT, PARK_RESET_BOUNDS, buildPicnicPark, loadPicnicSpread, updateParkWind } from './picnic.js';
 import { authoredWalkSpeed, walkTimeScale } from '../walk-speed.mjs';
 import { fitSourced, loadSourcedSet } from './sourced.js';
 import { placeRoomModel } from './venue-architecture.js';
-import { EVENT_VISUAL_STYLE, eventArcPlacement, eventCueState } from './event-presentation.mjs';
-import { qteConfig, qteMenuAnchor, qteMenuSlots } from './qte.mjs';
-import { FRIEND_VISIT, friendVisitMotion } from './event-visitor.mjs';
-import { SKILL_UI, actionCategories, availablePhysicalActions, fixedSkillAnchor } from './physical-interactions.mjs';
+import { EVENT_VISUAL_STYLE, eventCueState } from './event-presentation.mjs';
+import { availablePhysicalActions } from './physical-interactions.mjs';
 import { createPhysicalScene } from './physical-scene.js';
-import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { menuInReadingRange } from './menu-reading.mjs';
 import { seededRandom } from './event-core.mjs';
@@ -53,11 +50,11 @@ import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mj
 import { shareSkeletons } from './skeleton-share.mjs';
 import { shareIdenticalMaterials } from '../bedroom-batching.mjs';
 import { prewarmAudioContext } from '../audio-warmup.mjs';
-import { mergeCharacterSkins, tintRegionColors } from './character-merge.mjs';
+import { mergeCharacterSkins } from './character-merge.mjs';
 import { planLightBudget, venueLightCaps } from '../light-budget.mjs';
 import { EAT, EDIBLE_PROPS, createCrumbBurst, createMouthTimer, medianColor, mouthPoint } from '../food-eating.js';
 import { loadCantina } from './cantina.js';
-import { buildParkPoop, loadParkDog } from './park-scene.js';
+import { loadParkDog } from './park-scene.js';
 import { loadAuthoredVenue, sushiRoutes, botecoRoutes, botecoSky } from './authored-venue.js';
 import {
   applyScenePropProfile, applyStaticSceneProfiles, createSceneEvents, createSceneLiquids,
@@ -100,7 +97,7 @@ const themes = {
   bar: { wall: 0x3a281e, seat: 0x64557c, sky: 0x3d4270, ceiling: 0x3a263d }
 };
 
-export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, audioContext = null, duckAudio = () => {}, recenter, restart, voice, conversation = null, react, onGesture, getViewer = () => camera, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
+export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, audioContext = null, onObjectiveComplete = () => {}, duckAudio = () => {}, restart, voice, conversation = null, react, getViewer = () => camera, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
   // The venue is built while the bedroom (or headset) keeps rendering. Yield
   // to the event loop between the heavy phases so no single task holds the
   // main thread for more than a few frames (a Quest 2 drops frames past
@@ -158,7 +155,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // Every room is authored now; the sourced set is only the restroom door
   // and the sushi table's ramen and onigiri.
   const venueIds = picnic ? [] : sushi ? ['wood-panel-door', 'sushi-ramen', 'sushi-onigiri'] : ['wood-panel-door'];
-  const [, spread, models, bistroScene, authoredFurnitureScene, parkDog] = await Promise.all([loadHudFont(), picnic ? loadPicnicSpread(THREE) : [], loadSourcedSet(venueIds),
+  const [, spread, models, bistroScene, authoredFurnitureScene, parkDog] = await Promise.all([loadHudFont(), picnic ? loadPicnicSpread(THREE) : null, loadSourcedSet(venueIds),
     venue.id === 'bistro' ? loadCantina(THREE) : null, usesAuthoredFurniture ? loadAuthoredVenue(THREE, venue.id) : null, picnic ? loadParkDog(THREE) : null]);
   await breathe();
   const authoredRoom = bistroScene ?? authoredFurnitureScene;
@@ -187,7 +184,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       files: musicProfile?.files ?? (musicProfile?.source?.startsWith('file:') ? [musicProfile.source] : []),
       label: musicProfile?.label ?? musicProfile?.source ?? null });
   let musicStarted = false;
-  const unlockMusic = () => { if (musicStarted) music.start(); };
+  let paused = false;
+  const unlockMusic = () => { if (musicStarted && !paused) music.start(); };
   if (typeof window !== 'undefined') window.addEventListener('pointerdown', unlockMusic, { passive: true });
   const group = new THREE.Group();
   group.name = 'date-' + venue.id;
@@ -286,7 +284,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         size: [collider.radius * 2, collider.height, collider.radius * 2] });
     } else body = physicsBox(collider.size, collider.position);
     body.userData = { ...body.userData, staticProp: collider.id,
-      soundMaterial: collider.material ?? 'wood' };
+      sceneProfileId: collider.profile, soundMaterial: collider.material ?? 'wood' };
   };
 
   // Park: match Isa's Eevee render (low warm sun, AgX Punchy). A weak cool sky
@@ -362,7 +360,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // The authored lawn is the visible ground; keep only an invisible physics
     // floor (grass impact material) under the play area.
     physicsBox([60, .1, 60], [0, -.05, -2], 0);
-    picnicPark = buildPicnicPark(THREE, { box, cylinder, sphere, mat, architecture, upholstery, wood, models, scenery: spread.scenery });
+    picnicPark = buildPicnicPark(THREE, { architecture, scenery: spread.scenery, blanket: spread.blanket });
     for (const collider of picnicPark.colliders) addParkCollider(collider);
   } else {
     if (authoredFurnitureScene) {
@@ -416,9 +414,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     bistroScene ? door(4.89, routes.restroom.at(-1)[2] - .47, 0x5e3947, restroomYaw) :
       authoredFurnitureScene ? door(authoredFurnitureScene.layout.restroom[0], authoredFurnitureScene.layout.restroom[2], 0x695263, restroomYaw) :
         door(-5.35, -6.03, 0x695263, restroomYaw);
-  const restroomTarget = restroom
-    ? new THREE.Vector3(.47, 0, 0).applyQuaternion(restroom.quaternion).add(restroom.position)
-    : new THREE.Vector3(...routes.restroom.at(-1));
   // The cantina's entrance is part of the static shell; the empty pivot keeps
   // the arrival animation and proximity hooks without a second door mesh.
   const entrance = picnic || boteco ? new THREE.Group() :
@@ -470,8 +465,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   function pressRoomDoor(door) {
     if (!current || current.session.phase === 'waiting') return false;
-    if (door === restroom && current.beat?.definition.id === 'bathroom_mishap' &&
-      ['qte', 'choice_window'].includes(current.beat.phase)) return voice.choose('help');
     if (current.time - (manualDoors.get(door) ?? -10) >= 3.35) {
       manualDoors.set(door, current.time);
       doorAudio.touch(door.userData.mechanism?.objectId);
@@ -682,13 +675,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     props.push({ id, mesh, position, size, body: physicsBox(size, position, mass),
       grip_zones: tabletopGripZones(id, size), material, breakSpeed });
   }
-  for (const model of spread) {
-    const cloth = model.cloth;
-    const body = new CANNON.Body({ mass: cloth ? 0 : model.mass, position: new CANNON.Vec3(...model.position),
+  for (const model of spread?.props ?? []) {
+    const body = new CANNON.Body({ mass: model.mass, position: new CANNON.Vec3(...model.position),
       linearDamping: .35, angularDamping: .4 });
     for (const { size, position } of model.shapes)
       body.addShape(new CANNON.Box(new CANNON.Vec3(...size.map(value => value / 2))), new CANNON.Vec3(...position));
-    body.userData = { ...body.userData, cloth: Boolean(cloth) };
     world.addBody(body);
     // Every authored prop is placed at its settled rest height. Sleeping it
     // before the first step keeps the solver from nudging a fruit pile or a
@@ -700,8 +691,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       body.sleep();
     }
     tableProps.add(model.model);
-    props.push({ ...model, mesh: model.model, body, cloth, pull: 0,
-      material: model.material ?? (cloth ? 'cloth' : 'wood'),
+    props.push({ ...model, mesh: model.model, body,
+      material: model.material ?? 'wood',
       breakSpeed: model.breakSpeed,
       grip_zones: model.grip_zones,
       graspCategory: model.graspCategory ?? null,
@@ -729,30 +720,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     body.aabbNeedsUpdate = true;
     body.sleep();
     props.push({ ...def, mesh, body, grip_zones: tabletopGripZones(def.id, def.size, { grip: def.grip }) });
-  }
-  // The dog-poop event's prop (T14): a real physics prop, hidden until the
-  // event. It is pre-built and profiled like every picnic prop, but lives on a
-  // marker id so the ImpactEvent's `objectKind` resolves to "poop".
-  let poopProp = null;
-  if (picnic) {
-    const poop = buildParkPoop(THREE);
-    const poopId = 'poop';
-    const poopMesh = new THREE.Group();
-    poopMesh.name = poopId;
-    poopMesh.add(poop.mesh);
-    const poopPosition = [0, poop.size[1] / 2 + .005, -3.2];
-    poopMesh.position.fromArray(poopPosition);
-    tableProps.add(poopMesh);
-    const poopBody = physicsBox(poop.size, poopPosition, poop.mass);
-    poopBody.velocity.setZero();
-    poopBody.angularVelocity.setZero();
-    poopBody.aabbNeedsUpdate = true;
-    poopBody.sleep();
-    poopProp = { id: poopId, kind: 'poop', mesh: poopMesh, position: poopPosition,
-      size: poop.size, body: poopBody, material: 'cloth', graspCategory: 'pinch',
-      grip_zones: tabletopGripZones(poopId, poop.size, { grip: 'pinch' }) };
-    props.push(poopProp);
-    poopMesh.visible = false;
   }
   // Resolve the interaction catalog for every authored/realtime prop, then give
   // the static furniture the same material vocabulary (so impact audio and
@@ -810,17 +777,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       gripZones: prop.grip_zones,
       hasHandle: Boolean(prop.grip_zones?.some(zone => zone.finger_pose === 'handle_hook'))
     });
-    // The blanket's visual bounds include the fringe/knots that stand 5 cm
-    // above the sheet, so its OBB used to swallow every plate, book and fruit
-    // resting on it (grabNear always picked the blanket). Keep the cloth's
-    // XZ pick area but flatten Y to the real physics sheet.
-    if (prop.cloth) {
-      const sheet = shapes.find(shape => shape.size[1] > 0);
-      if (sheet) {
-        prop.grasp.primary.center.y = sheet.position[1];
-        prop.grasp.primary.half.y = sheet.size[1] / 2;
-      }
-    }
   }
   const propsById = Object.fromEntries(props.map(prop => [prop.id, prop]));
   const musicAnchor = musicProfile?.anchor && group.getObjectByName(musicProfile.anchor);
@@ -1010,34 +966,31 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   // Slots 4 and 5 are the counter attendant and the table server.
   // Every character in a date is now a teammate-authored model. The date
-  // (index 0) is the best-quality team model for the persona; the extras and
-  // the event visitor are re-cast from the remaining team models, never
+  // (index 0) is the best-quality team model for the persona; extras and
+  // staff are re-cast from the remaining team models, never
   // showing the same model twice in one scene.
-  const DATE_MODEL = { rafa: 'topete', bia: 'bia', luiza: 'cowgirl', caio: 'roxo' };
   const cast = {
-    sushi:  { 1: 'parkredhead', 2: 'barguest', 3: 'barblond', 4: 'kenji', 5: 'yuki', visitor: 'parkcap' },
-    bistro: { 1: 'roxo', 2: 'topete', 3: 'cowgirl', 4: 'tiago', 5: 'biawaitress', visitor: 'kenji' },
-    bar:    { 1: 'parkredhead', 2: 'barguest', 3: 'barblond', 4: 'kenji', 5: 'tiago', visitor: 'yuki' },
-    picnic: { 1: 'parkredhead', 2: 'barguest', 3: 'parkcap', 4: 'biawaitress', 5: 'yuki', visitor: 'kenji' }
+    sushi:  { 1: 'parkredhead', 2: 'barguest', 3: 'barblond', 4: 'kenji', 5: 'yuki' },
+    bistro: { 1: 'roxo', 2: 'topete', 3: 'cowgirl', 4: 'tiago', 5: 'biawaitress' },
+    bar:    { 1: 'parkredhead', 2: 'barguest', 3: 'barblond', 4: 'kenji', 5: 'tiago' },
+    picnic: { 1: 'parkredhead', 2: 'barguest', 3: 'parkcap', 4: 'biawaitress', 5: 'yuki' }
   };
   const venueCast = cast[venue.sceneVariant ?? venue.id] ?? {};
-  const characterNames = [DATE_MODEL[persona.id] ?? persona.id,
+  const characterNames = [DATE_CHARACTER_MODELS[persona.id]?.toLowerCase() ?? persona.id,
     'parkredhead', 'barguest', 'barblond', 'kenji', 'yuki'];
   for (const [index, key] of Object.entries(venueCast)) {
-    if (index === 'visitor') continue;
     characterNames[index] = key;
   }
-  const visitorModel = venueCast.visitor ?? 'kenji';
   const modelledFaces = new Set(['cowgirl', 'roxo', 'topete']);
   const names = Object.fromEntries(['Bia', 'Cowgirl', 'Roxo', 'Topete', 'Tiago', 'BiaWaitress',
     'Kenji', 'Yuki', 'BarGuest', 'BarBlond', 'ParkRedhead', 'ParkCap'].map(name => [name.toLowerCase(), name]));
-  const loaded = await Promise.all([...characterNames, visitorModel].map(key => load('Characters/' + names[key] + '.glb')));
+  const loaded = await Promise.all(characterNames.map(key => load('Characters/' + names[key] + '.glb')));
   // The teammate characters have modelled eyes/lips, so they get no overlay:
   // createModelledFaceRig blinks and opens their own sculpted features.
   // Isa's Cantina chairs: the woven pad's top, from its gameplay collider.
   const bistroPad = bistroScene?.layout.colliders.find(collider => collider.type === 'chair-pad');
   const bistroPadTop = bistroPad ? bistroPad.position[1] + bistroPad.size[1] / 2 : null;
-  const makeActor = ({ scene, animations }, index, key = characterNames[index] ?? visitorModel) => {
+  const makeActor = ({ scene, animations }, index, key = characterNames[index]) => {
     const actor = new THREE.Group();
     actor.name = 'Venue actor ' + index;
     placeCharacter(actor, scene);
@@ -1086,11 +1039,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     actors.push(makeActor(loaded[index], index));
   }
   actors[5].actor.position.fromArray(routes.serviceHome);
-  await breathe();
-  const eventVisitor = makeActor(loaded.at(-1), characterNames.length);
-  eventVisitor.actor.name = 'Event visitor for ' + persona.id;
-  eventVisitor.actor.visible = false;
-  await breathe();
   // Park joggers: two distant extras built from models the picnic cast does
   // not otherwise show (Topete/Tiago). Unique models keep the cast rule
   // intact, so no recoloured duplicate or billboard is needed.
@@ -1107,7 +1055,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       load('Characters/' + names[spec.key] + '.glb')));
     for (const [index, spec] of specs.entries()) {
       await breathe();
-      const jogger = makeActor(loadedExtras[index], characterNames.length + 1 + index, spec.key);
+      const jogger = makeActor(loadedExtras[index], characterNames.length + index, spec.key);
       jogger.actor.name = 'Park jogger ' + (index + 1);
       jogger.jogger = { lane: spec.lane, angle: spec.angle };
       jogger.routeSpeed = 3;
@@ -1115,11 +1063,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       extras.push(jogger);
     }
   }
-  const movingActors = [...actors, eventVisitor, ...extras];
+  const movingActors = [...actors, ...extras];
   // Hook for the lip-sync engine / orchestration: faces.get('bia') etc.
   const faces = new Map();
   for (let index = 0; index < actors.length; index++) faces.set(characterNames[index], actors[index].face);
-  faces.set('visitor', eventVisitor.face);
   // The dog walker starts on its lane near the picnic, with the dalmatian
   // snapped one leash-length behind. Slot 3 (ParkCap) leads the dog.
   if (picnic) {
@@ -1135,15 +1082,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       npcSolids.push({ position: [x,.45,z], size: [.49,.9,.51] });
     }
   } else {
-    // The authored trunks, benches, bins, lamps and rocks are the real
-    // obstacles; feed their fitted colliders to the pedestrian stepper.
-    for (const collider of picnicPark?.colliders ?? []) {
-      const [x, , z] = collider.position;
-      if (Math.hypot(x, z) > 14) continue;
-      const width = collider.shape === 'cylinder' ? collider.radius * 2 : collider.size[0];
-      const depth = collider.shape === 'cylinder' ? collider.radius * 2 : collider.size[2];
-      npcSolids.push({ position: [x, .5, z], size: [width, 1, depth] });
-    }
+    npcSolids.push(...parkNavigationObstacles(picnicPark.colliders));
   }
   const date = actors[0];
   const dateHead = date.bones.Head;
@@ -1179,13 +1118,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let hitReactions = null;
   let hitVfx = null;
   const npcPhysics = createNpcPhysicalSystem(THREE, {
-    world, group, debugGroup: group, actors: [...actors, eventVisitor], date, props,
+    world, group, debugGroup: group, actors, date, props,
     profile: persona.id,
     onHaptic: haptic, onSocial: (action, speed, side, event) => {
-      // A dog-poop hit is a gross-out, not a fight: it skips the pain face /
-      // redness / flinch so the disgust reaction (clip recoil + face) reads
-      // cleanly. The director's react() sees objectKind "poop" and leaves.
-      if (!(picnic && event?.objectKind === 'poop')) hitReactions?.impact(event);
+      hitReactions?.impact(event);
       return react(action, speed, side, event);
     },
     viewerPosition, audio: audioCue,
@@ -1263,13 +1199,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let candyGlimpseAllowed = true;
   const candyEffects = createCandyEffects(THREE, { group, camera, actors, date, candy,
     reduced: reducedEffects(), canGlimpse: () => candyGlimpseAllowed });
-  let interactionMenu = 'root';
-  let interactionCategory = null;
   // Animated every tick, so they live outside the frozen/batched architecture.
   const dateDrink = cylinder([.035,.072,.035], [0,-4,0], ceramic, tableProps);
   dateDrink.visible = false;
-  const glass = new THREE.MeshBasicMaterial({ color: 0x9cc4d0, transparent: true, opacity: .68 });
-  const splash = Array.from({ length: 7 }, () => sphere([.03,.009,.021], [0,0,0], glass, tableProps));
+
   const trayRig = objectGroup(THREE, actors[5].actor, 'Service tray on left hand');
   cylinder([.176, .022, .176], [0, 0, 0], brass, trayRig);
   const trayMount = objectGroup(THREE, trayRig, 'Pedido na bandeja');
@@ -1288,9 +1221,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   wrongDish.rotation.x = -Math.PI / 2;
   wrongDish.visible = false;
 
-  const panel = new THREE.Group();
-  panel.name = 'venue-event-choices';
-  interfaces.add(panel);
   const captionRig = new THREE.Group();
   captionRig.name = 'venue-cinematic-caption';
   camera?.add(captionRig);
@@ -1302,80 +1232,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const heading = textPlane(THREE, CAPTION_UI.width, CAPTION_UI.height,
     '', CAPTION_UI.canvasWidth, CAPTION_UI.canvasHeight, { kind: 'caption', hud: true });
   heading.position.z = .012;
-  heading.userData.action = () => replaySpeech();
   captionRig.add(heading);
   const speakerTab = textPlane(THREE, .40, .082, persona.id.toUpperCase(), 720, 166,
     { kind: 'speaker-tab', hud: true });
   speakerTab.position.set(-.43, .181, .025);
   captionRig.add(speakerTab);
-  const cards = new Map();
-  function makeCard(key) {
-    const card = new THREE.Group();
-    card.name = 'venue-interaction-' + key;
-    const background = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
-      color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, depthTest: false,
-      side: THREE.DoubleSide, toneMapped: false
-    }));
-    applyUiLayer(background, UI_LAYER.worldCard);
-    const label = textPlane(THREE, .82, INTERACTION_STYLE.cardHeight, '', 1000, 260, { kind: 'arc-label' });
-    applyUiLayer(label, UI_LAYER.worldCardText);
-    label.position.z = .002;
-    card.add(background, label);
-    card.userData = { key, background, label, action: null, target: new THREE.Vector3(),
-      opacity: 0, entering: true, width: 0, focused: false, flashUntil: 0 };
-    background.userData.card = card;
-    label.userData.card = card;
-    panel.add(card);
-    cards.set(key, card);
-    return card;
-  }
-  function drawCard(card, width) {
-    const { background, label } = card.userData;
-    const corners = cardCorners(card.userData.key, width);
-    const textureWidth = width + .10;
-    const textureHeight = INTERACTION_STYLE.cardHeight + .08;
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap(([x, y]) => [x, y, 0]), 3));
-    geometry.setIndex([0, 2, 1, 0, 3, 2]);
-    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(corners.flatMap(([x, y]) => [
-      x / textureWidth + .5, y / textureHeight + .5
-    ]), 2));
-    geometry.computeVertexNormals();
-    background.geometry.dispose();
-    background.geometry = geometry;
-    const canvas = document.createElement('canvas');
-    canvas.width = 1024; canvas.height = 320;
-    const ctx = canvas.getContext('2d');
-    const sx = x => (x / textureWidth + .5) * canvas.width;
-    const sy = y => (.5 - y / textureHeight) * canvas.height;
-    ctx.beginPath();
-    corners.forEach(([x, y], i) => i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y)));
-    ctx.closePath();
-    ctx.fillStyle = card.userData.focused || card.userData.selected ? '#51203F' :
-      card.userData.event ? '#5A2146' : INTERACTION_STYLE.fill;
-    ctx.fill();
-    ctx.lineWidth = card.userData.focused || card.userData.selected ? 8 : card.userData.event ? 7 : 5;
-    ctx.strokeStyle = card.userData.focused || card.userData.selected ? INTERACTION_STYLE.text :
-      card.userData.event ? INTERACTION_STYLE.highlight : INTERACTION_STYLE.outline;
-    ctx.stroke();
-    const marker = card.userData.focused || card.userData.selected ? 14 : 11;
-    ctx.fillStyle = card.userData.focused || card.userData.selected ? INTERACTION_STYLE.text : INTERACTION_STYLE.outline;
-    corners.forEach(([x, y]) => ctx.fillRect(sx(x) - marker / 2, sy(y) - marker / 2, marker, marker));
-    if (card.userData.event) {
-      ctx.fillStyle = INTERACTION_STYLE.highlight;
-      ctx.fillRect(sx(corners[0][0]) + 18, sy(corners[0][1]) + 10, 47, 5);
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    background.material.map?.dispose();
-    background.material.map = texture;
-    background.material.needsUpdate = true;
-    label.geometry.dispose();
-    label.geometry = new THREE.PlaneGeometry(width - .04, INTERACTION_STYLE.cardHeight);
-    label.userData.resizeTexture(Math.round((width - .04) / INTERACTION_STYLE.cardHeight * 260), 260);
-    label.userData.draw(card.userData.text ?? '');
-    card.userData.width = width;
-  }
   const playerCaption = textPlane(THREE, 1.18, .155, '', 1400, 184, { kind: 'player-caption', hud: true });
   playerCaption.position.set(0, -.264, .012);
   playerCaption.visible = false;
@@ -1390,7 +1251,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   captionRig.add(orderHud);
   const micMeter = textPlane(THREE, .62, .11, '', 620, 110, { kind: 'mic-meter', hud: true });
   micMeter.position.set(.38, .238, .028);
-  micMeter.userData.action = () => voice.toggleMute();
   captionRig.add(micMeter);
   const micIcon = createMicIcon(THREE);
   micIcon.position.set(-.254, .003, .028);
@@ -1398,39 +1258,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let lastMicKey = '';
   let micClock = 0;
   let lastOrderHint;
-  const optionCenter = new THREE.Vector3();
-  const qteFocusPoint = new THREE.Vector3();
-  const qteSourcePoint = new THREE.Vector3();
-  const qteMenuCenter = new THREE.Vector3();
-  const qteMenuRight = new THREE.Vector3();
-  const qteMenuFacing = new THREE.Vector3();
-  const skillMenuCenter = new THREE.Vector3();
-  const skillMenuRight = new THREE.Vector3();
-  const skillMenuFacing = new THREE.Vector3();
   const playerPosition = new THREE.Vector3();
-  const cardWorldPosition = new THREE.Vector3();
-  function keepCardClear(card) {
-    const { width } = card.userData;
-    const radius = Math.hypot(width / 2 + .04, INTERACTION_STYLE.cardHeight / 2 + .02) * card.scale.x;
-    panel.localToWorld(cardWorldPosition.copy(card.position));
-    clampViewDistance(cardWorldPosition, playerPosition, UI_VIEW.minDistance + radius);
-    card.position.copy(panel.worldToLocal(cardWorldPosition));
-  }
-  const dateRight = new THREE.Vector3();
-  const dateForward = new THREE.Vector3();
-  const gazeVector = new THREE.Vector3();
   const worldUp = new THREE.Vector3(0, 1, 0);
-  let gazeVisible = true;
-  let gazeAwayFor = 0;
-  let menuPresence = 1;
   const objectiveHolds = new Set();
-  let knownObjectives = null, objectiveNotice = '', objectiveNoticeUntil = 0;
+  let knownObjectives = null, objectiveNoticeAt = -Infinity;
   const feelingBars = createFeelingBars(THREE);
   const feelingAnchor = new THREE.Vector3();
   const currentHeadBounds = new THREE.Box3();
-  let sideButtonClearance = .25;
-  const buttonCorner = new THREE.Vector3();
-  const viewerInPanel = new THREE.Vector3();
   const panelOffset = new THREE.Vector3();
   let feelingAnchorReady = false;
   interfaces.add(feelingBars);
@@ -1444,7 +1278,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const timerHud = createDateTimerHud(THREE);
   timerHud.scale.setScalar(1.5);
   const notebookHint = createNotebookHint(THREE);
-  camera?.add(timerHud, notebookHint);
+  const objectiveToast = createObjectiveToast(THREE);
+  const requirementHud = createRequirementHud(THREE);
+  objectiveToast.visible = requirementHud.visible = false;
+  camera?.add(timerHud, notebookHint, objectiveToast, requirementHud);
   const relationshipToast = createRelationshipToast(THREE);
   camera?.add(relationshipToast);
   relationshipToast.position.set(.83, .14, -1.47);
@@ -1464,80 +1301,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   eventNotice.position.set(0, .12, -1.46);
   eventNotice.visible = false;
   camera?.add(eventNotice);
-  const qteShade = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.7), new THREE.MeshBasicMaterial({
-    color: 0x42404b, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false
-  }));
-  qteShade.position.set(0, 0, -1.39);
-  applyUiLayer(qteShade, UI_LAYER.screenShade);
-  camera?.add(qteShade);
-  const qteTimer = textPlane(THREE, .46, .28, '', 640, 380, { kind: 'qte-timer', hud: true });
-  qteTimer.position.set(0, .12, -1.44);
-  qteTimer.visible = false;
-  camera?.add(qteTimer);
-  const skillGuide = textPlane(THREE, .72, .18, '', 1024, 250, { kind: 'skill-feedback', hud: true });
-  skillGuide.visible = false;
-  interfaces.add(skillGuide);
-  const tutorialPanel = new THREE.Group();
-  tutorialPanel.name = 'Skill tutorial';
-  const tutorialSurface = textPlane(THREE, .82, .50, '', 1100, 670, { kind: 'skill-tutorial', hud: true });
-  applyUiLayer(tutorialSurface, UI_LAYER.hudPanel);
-  tutorialPanel.add(tutorialSurface);
-  const tutorialButton = textPlane(THREE, .29, .077, 'Vamos lá!', 580, 155,
-    { kind: 'tutorial-button', hud: true });
-  tutorialButton.position.set(.20, -.19, .018);
-  tutorialButton.userData.action = () => physicalScene.confirm();
-  tutorialPanel.add(tutorialButton);
-  tutorialPanel.visible = false;
-  interfaces.add(tutorialPanel);
-  const skillHelp = textPlane(THREE, .105, .061, '?', 256, 148,
-    { kind: 'skill-help', hud: true });
-  skillHelp.userData.action = () => physicalScene.showTutorial();
-  skillHelp.visible = false;
-  interfaces.add(skillHelp);
-  const skillCancel = textPlane(THREE, .105, .061, '×', 256, 148,
-    { kind: 'skill-help', hud: true });
-  skillCancel.userData.action = () => physicalScene.cancel();
-  skillCancel.visible = false;
-  interfaces.add(skillCancel);
-  const qteCup = new THREE.Group();
-  qteCup.name = 'water-spill-qte-cup';
-  // The cup must rest on the cloth/table surface; the old fixed heights left
-  // it floating well above the picnic blanket and every restaurant table.
-  qteCup.position.set(...(bistroScene ? [-4.32, .84, 1.60] :
-    sushi ? [.24, surfaceHeight + .073, -.09] : [-.32, surfaceHeight + .073, -.20]));
-  qteCup.visible = false;
-  const qteGlass = new THREE.MeshBasicMaterial({ color: 0xb9e4f5, transparent: true,
-    opacity: .56, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
-  const qteWater = new THREE.MeshBasicMaterial({ color: 0x89bcdb, transparent: true,
-    opacity: .72, depthWrite: false, toneMapped: false });
-  qteCup.add(new THREE.Mesh(new THREE.CylinderGeometry(.064, .052, .16, 20, 1, true), qteGlass));
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(.064, .006, 8, 24), qteGlass);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = .08;
-  qteCup.add(rim);
-  const waterLevel = new THREE.Mesh(new THREE.CylinderGeometry(.054, .048, .068, 20), qteWater);
-  waterLevel.position.y = -.042;
-  qteCup.add(waterLevel);
-  for (const child of qteCup.children) applyUiLayer(child, UI_LAYER.worldEffect, { depthTest: true });
-  interfaces.add(qteCup);
-  const qteHalo = new THREE.Group();
-  qteHalo.name = 'qte-event-focus';
-  const haloInner = new THREE.Mesh(new THREE.RingGeometry(.145, .166, 48),
-    new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: .85,
-      depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-  const haloOuter = new THREE.Mesh(new THREE.RingGeometry(.22, .232, 48),
-    new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: .45,
-      depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-  applyUiLayer(haloInner, UI_LAYER.worldEffect + 10);
-  applyUiLayer(haloOuter, UI_LAYER.worldEffect + 10);
-  qteHalo.add(haloInner, haloOuter);
-  qteHalo.visible = false;
-  interfaces.add(qteHalo);
-  const qteFocusLight = new THREE.PointLight(0xf472b6, 0, 2.2, 2);
-  // A zero-intensity light still occupies a slot in every standard material's
-  // light loop, so the QTE accent is enabled only while the QTE runs.
-  qteFocusLight.visible = false;
-  interfaces.add(qteFocusLight);
   const failureScreen = createFailureScreen(THREE, camera, getViewer, venueRenderScene);
   const facePoint = new THREE.Vector3(0,-2,0);
   const face = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC,
@@ -1546,7 +1309,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const torso = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC,
     shape: new CANNON.Sphere(.24), position: new CANNON.Vec3(0,-4,0) });
   world.addBody(torso);
-  const ambientTargets = [...actors.slice(1), eventVisitor].map(character => {
+  const ambientTargets = actors.slice(1).map(character => {
     const body = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC,
       shape: new CANNON.Sphere(.19), position: new CANNON.Vec3(0,-4,0) });
     world.addBody(body);
@@ -1602,85 +1365,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let lastLaughAt;
   let departureCueAt = null;
   let lastBeat;
-  let lastResolvedMenu;
   let lastEventCue = '';
   let lastEventNotice = '';
-  let visitorDeparting = false;
-  // Dog-poop event (T14): a small per-frame driver for the dog squat sequence.
-  let dogEvent = null;
-  let dogWalkerFrozen = false;
-  let dogEventForcedAge = null; // QA-only: forces the sequence (see dogEventQA)
-  const dogSquatPoint = new THREE.Vector3();
-  // While the dog_poop beat is live, freeze the walker, walk the dog to a squat
-  // point beside it, hold the Sit clip and drop the pre-built poop prop at the
-  // dog. When the beat ends (resolved, abandoned on departure, or teardown),
-  // resume the dog and the walker and hide the prop again.
-  function driveDogEvent({ eventVisual, eventAge, beat, walkProgress }) {
-    const forced = dogEventForcedAge != null;
-    const active = forced || (eventVisual === 'dog_poop' && beat &&
-      ['announce', 'animate', 'choice_window'].includes(beat.phase));
-    const age = forced ? dogEventForcedAge : eventAge;
-    if (!active) {
-      if (dogEvent) {
-        dogEvent = null;
-        dogWalkerFrozen = false;
-        parkDog?.resume();
-        if (poopProp && !holds.has('poop') && !handleGrabs.has('poop')) {
-          poopProp.mesh.visible = false;
-          poopProp.body.sleep();
-        }
-      }
-      return walkProgress;
-    }
-    if (!dogEvent) {
-      const owner = actors[3].actor.position;
-      dogSquatPoint.set(owner.x + .4, .012, owner.z + 1.15);
-      dogEvent = { frozenProgress: walkProgress, squatting: false, poopShown: false };
-      dogWalkerFrozen = true;
-      parkDog?.goTo([dogSquatPoint.x, 0, dogSquatPoint.z]);
-    }
-    // Squat once the dog reaches the point, or at latest after 2.2 s.
-    if (!dogEvent.squatting && (parkDog?.state?.mode === 'idle' || age >= 2.2)) {
-      dogEvent.squatting = true;
-      parkDog?.play('Sit');
-    }
-    // Drop the poop at the dog a beat after the squat begins.
-    if (!dogEvent.poopShown && dogEvent.squatting && age >= 2.9 && poopProp && parkDog) {
-      dogEvent.poopShown = true;
-      const at = parkDog.actor.position;
-      poopProp.body.position.set(at.x, poopProp.position[1], at.z + .25);
-      poopProp.body.previousPosition.copy(poopProp.body.position);
-      poopProp.body.velocity.setZero();
-      poopProp.body.angularVelocity.setZero();
-      poopProp.body.aabbNeedsUpdate = true;
-      poopProp.body.wakeUp();
-      poopProp.mesh.position.copy(poopProp.body.position);
-      poopProp.mesh.visible = true;
-    }
-    return dogEvent.frozenProgress;
-  }
   let tableService = null;
   let serviceRandom;
   const handledOrderTurns = new Set();
   const queuedOrders = [];
-  let lastQteActive = false;
-  let qteMenuLocked = false;
-  let skillMenuLocked = false;
-  let skillGuideClock = 0;
-  let lastTutorialFrame = -1;
-  let tutorialPresence = 0;
-  let qteShadeAmount = 0;
-  let lastQteTimerDrawn = -1;
-  let lastQteSecond = 5;
-  let qteMaterials;
-  let qteRegionColors;
-  let lastWorldTint = -1;
-  const grayTint = new THREE.Color();
   let lastCaption, lastGesture, lastSpoken;
   let lastDuck = -1;
   let gestureStart = 0;
   let renderedTime = 0;
-  const hitTarget = new THREE.Vector3();
 
   function audioCue(kind, source, details) {
     const point = source.isObject3D ? source.getWorldPosition(new THREE.Vector3()) : source;
@@ -1749,29 +1443,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   applyBackfaceCulling(THREE, group, picnic ? 'picnic' : venue.id);
   await breathe();
 
-  function tintWorld(amount, settings) {
-    if (Math.abs(amount - lastWorldTint) < .005) return;
-    lastWorldTint = amount;
-    if (!qteMaterials) {
-      qteMaterials = new Map();
-      qteRegionColors = new Map();
-      for (const root of [architecture, furnishings, tableProps, people]) root.traverse(item => {
-        if (!item.isMesh) return;
-        // Merged characters carry their palette in COLOR_0, not in the (white)
-        // material, so the region attribute is what the tint must darken.
-        if (item.userData?.mergedCharacter && item.geometry?.attributes?.color)
-          qteRegionColors.set(item, item.geometry.attributes.color.array.slice());
-        for (const material of Array.isArray(item.material) ? item.material : [item.material])
-          if (material?.color && !qteMaterials.has(material)) qteMaterials.set(material, material.color.clone());
-      });
-    }
-    const tint = amount * (settings?.desaturate ?? .48);
-    for (const [material, original] of qteMaterials) {
-      const luminance = original.r * .2126 + original.g * .7152 + original.b * .0722;
-      material.color.copy(original).lerp(grayTint.setRGB(luminance, luminance, luminance), tint);
-    }
-    for (const [mesh, original] of qteRegionColors) tintRegionColors(mesh, original, tint);
-  }
   function resetProp(prop) {
     if (prop.owner || prop.broken) return;
     prop.releasedAt = null;
@@ -1813,6 +1484,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   function replaySpeech() {
     if (!voice.state().busy) speech.say(current, true);
+  }
+
+  function speechKey(view) {
+    return [view.caption, view.speechRef, view.successStep, view.successStep && view.session.turnSequence].join('|');
+  }
+
+  function speechSettled(view) {
+    return lastSpoken === speechKey(view) && !speech.playing();
   }
 
   function restockProp(prop) {
@@ -1929,7 +1608,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     dimDefaultFill();
     npcPhysics.restoreAnimation();
     tickSeconds = dt;
-    const worldDt = view.worldDelta ?? dt;
     npcClock ??= createNpcClocks(view.session.eventSeed);
     const t = view.time;
     if (viewerPosition) playerPosition.copy(viewerPosition());
@@ -1940,66 +1618,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const eventVisual = beat?.definition.visual ?? beat?.definition.id;
     const eventState = eventCueState(beat, t);
     const eventAge = beat ? Math.max(0, t - beat.at) : 0;
-    const qte = view.qte;
-    const qteSettings = qteConfig(beat?.definition.id);
-    const qteActive = Boolean(qte);
-    if (qteActive) {
-      qteFocusPoint.fromArray(qteSettings.focus);
-      if (eventVisual === 'bathroom_mishap')
-        qteFocusPoint.set(restroomTarget.x, qteFocusPoint.y, restroomTarget.z);
-    }
-    if (qteActive !== lastQteActive) {
-      audioCue(qteActive ? 'qte_start' : 'qte_end', qteFocusPoint);
-      lastQteActive = qteActive;
-      qteMenuLocked = false;
-    }
-    qteShadeAmount = THREE.MathUtils.damp(qteShadeAmount, qteActive ? 1 : 0, qteActive ? 9 : 5, dt);
-    qteShade.material.opacity = qteShadeAmount * (qteSettings?.dim ?? .38);
-    qteShade.visible = qteShadeAmount > .01;
-    if (qteActive || qteShadeAmount > .001) tintWorld(qteShadeAmount, qteSettings);
-    else if (qteMaterials) tintWorld(0);
-    qteTimer.visible = qteActive;
-    if (qteActive) {
-      const rounded = Math.ceil(qte.remaining * 20) / 20;
-      const second = Math.ceil(qte.remaining);
-      if (second < lastQteSecond && second > 0)
-        audioCue('qte_tick', qteFocusPoint);
-      lastQteSecond = second;
-      if (rounded !== lastQteTimerDrawn) {
-        lastQteTimerDrawn = rounded;
-        qteTimer.userData.color = '#' + qteSettings.color.toString(16).padStart(6, '0');
-        qteTimer.userData.draw(rounded, qte.duration, eventState?.title);
-      }
-      qteSourcePoint.copy(qteFocusPoint);
-      if (beat.definition.id === 'water_spill') qteSourcePoint.copy(qteCup.position).addScaledVector(worldUp, .07);
-      if (beat.definition.id === 'dropped_menu')
-        qteSourcePoint.copy(propsById.menu.mesh.position).addScaledVector(worldUp, .12);
-    } else {
-      lastQteTimerDrawn = -1;
-      lastQteSecond = 5;
-    }
-    qteHalo.visible = qteActive;
-    qteFocusLight.intensity = qteShadeAmount * 2.2;
-    qteFocusLight.visible = qteShadeAmount > .01;
-    if (qteActive) {
-      qteHalo.position.copy(qteSourcePoint);
-      qteFocusLight.position.copy(qteSourcePoint);
-      qteHalo.lookAt(playerPosition);
-      qteHalo.scale.setScalar(THREE.MathUtils.clamp(playerPosition.distanceTo(qteSourcePoint) / 2.2, .8, 3.5));
-      haloInner.material.color.setHex(qteSettings.color);
-      haloOuter.material.color.setHex(qteSettings.color);
-      qteFocusLight.color.setHex(qteSettings.color);
-      haloInner.material.opacity = .7 + .12 * Math.sin((qte.duration - qte.remaining) * 5);
-    }
-    qteCup.visible = beat?.definition.id === 'water_spill' &&
-      (qteActive || beat.phase === 'resolve');
-    if (qteCup.visible) {
-      const progress = qteActive ? 1 - qte.remaining / qte.duration : 1;
-      const targetTip = beat?.choiceId === 'help' ? -.08 : -.7;
-      qteCup.rotation.z = qteActive ? -.58 * THREE.MathUtils.smoothstep(progress, 0, 1) :
-        THREE.MathUtils.lerp(qteCup.rotation.z, targetTip, Math.min(1, dt * 8));
-    }
-    eventNotice.visible = Boolean(eventState && eventVisual !== 'loud_guest' && eventState.opacity > .01 && beat.phase !== 'resolve' && !qteActive);
+    eventNotice.visible = Boolean(eventState && eventVisual !== 'loud_guest' && eventState.opacity > .01 && beat.phase !== 'resolve');
     if (eventNotice.visible) {
       eventNotice.material.opacity = eventState.opacity;
       eventNotice.position.y = .12 - eventState.lift * .28;
@@ -2008,29 +1627,21 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         eventNotice.userData.draw(eventState.title);
       }
     } else lastEventNotice = '';
-    eventCue.visible = Boolean(eventState && eventState.opacity > .01 && !qteActive);
+    eventCue.visible = Boolean(eventState && eventState.opacity > .01);
     if (eventState) {
-      if (eventVisual === 'bathroom_mishap')
-        eventCue.position.set(restroomTarget.x, 2.48, restroomTarget.z);
-      else if (eventVisual === 'dog_poop' && parkDog)
-        eventCue.position.set(parkDog.actor.position.x, 1.05, parkDog.actor.position.z);
-      else eventCue.position.fromArray(eventState.anchor);
+      eventCue.position.fromArray(eventState.anchor);
       eventCue.position.y += eventState.lift;
       const distance = playerPosition.distanceTo(eventCue.position);
       eventCue.scale.setScalar(THREE.MathUtils.clamp(distance / 2.3, .8, 1.8));
       clampViewDistance(eventCue.position, playerPosition, UI_VIEW.minDistance + .38 * eventCue.scale.x);
       eventCue.lookAt(playerPosition);
       eventCue.material.opacity = eventState.opacity;
-      const cueLabel = eventState.title + '|' + (eventState.remaining ?? '');
-      if (cueLabel !== lastEventCue) {
-        lastEventCue = cueLabel;
-        eventCue.userData.draw(eventState.title, eventState.remaining);
+      if (eventState.title !== lastEventCue) {
+        lastEventCue = eventState.title;
+        eventCue.userData.draw(eventState.title);
       }
     } else lastEventCue = '';
-    const flashProgress = beat?.phase === 'announce' ? (t - beat.at) / EVENT_VISUAL_STYLE.flashSeconds :
-      qteActive ? (qte.duration - qte.remaining) / EVENT_VISUAL_STYLE.flashSeconds : 1;
-    if (qteActive) eventFlash.material.color.setHex(qteSettings.color);
-    else eventFlash.material.color.setHex(0xec4899);
+    const flashProgress = beat?.phase === 'announce' ? (t - beat.at) / EVENT_VISUAL_STYLE.flashSeconds : 1;
     eventFlash.material.opacity = flashProgress >= 0 && flashProgress < 1 ?
       Math.sin(Math.PI * flashProgress) ** 2 * EVENT_VISUAL_STYLE.flashOpacity : 0;
     if (view.caption !== lastCaption || view.gesture !== lastGesture) {
@@ -2046,18 +1657,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     actors[2].actor.userData.activity = duties[1].active ? 'eating' : 'seated';
     actors[3].actor.userData.activity = duties[2].active ? 'talking' : 'seated';
     actors[4].actor.userData.activity = !duties[3].active ? 'away' : duties[3].age < 5 || duties[3].age > 12 ? 'walking' : 'seated';
-    const visit = friendVisitMotion(beat, t);
-    if (visit.visible) visitorDeparting = Boolean(visit.leaving);
-    const visitorExit = routes.visitor[0];
-    const needsToExit = visitorDeparting && Math.hypot(eventVisitor.actor.position.x - visitorExit[0],
-      eventVisitor.actor.position.z - visitorExit[2]) > .07;
-    const visitorState = !visit.visible && needsToExit ? { visible: true, leaving: true, progress: 1 } : visit;
-    eventVisitor.actor.userData.activity = visitorState.visible ?
-      visitorState.arriving || visitorState.leaving && visitorState.progress > 0 ? 'walking' : 'waiting' : 'away';
-    eventVisitor.actor.userData.need = { need: 'espera', level: visitorState.visible ? .8 : 0,
-      remaining: Math.max(0, (beat?.closesAt ?? t) - t) };
-    date.actor.userData.need = { need: 'conforto', level: view.session.relationship.safety / 100,
-      remaining: Math.max(0, (beat?.closesAt ?? t) - t) };
+    date.actor.userData.need = { need: 'conforto', level: view.session.relationship.safety / 100, remaining: 0 };
     const dateRoute = routes.arrival;
     const moving = view.session.phase === 'arriving';
     const leave = view.departureAt == null ? -1 : t - view.departureAt;
@@ -2067,8 +1667,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     date.actor.visible = view.session.phase !== 'waiting' && !(exitProgress >= 1 && atExit);
     const seated = ['seating', 'dialogue', 'ending', 'completed'].includes(view.session.phase);
     if (leave >= 0) updateActor(date, [...dateRoute].reverse(), exitProgress, leave > .7 && exitProgress < 1,
-      THREE.MathUtils.clamp(1 - leave / .7, 0, 1), worldDt, seats.date_seat.yaw);
-    else updateActor(date, dateRoute, (t - 1) / 5.4, moving, seated ? Math.min(1, (t - 6.5) / .9) : 0, worldDt, seats.date_seat.yaw);
+      THREE.MathUtils.clamp(1 - leave / .7, 0, 1), dt, seats.date_seat.yaw);
+    else updateActor(date, dateRoute, (t - 1) / 5.4, moving, seated ? Math.min(1, (t - 6.5) / .9) : 0, dt, seats.date_seat.yaw);
     if (view.departureAt == null) departureCueAt = null;
     else if (departureCueAt !== view.departureAt && leave >= .6) {
       departureCueAt = view.departureAt;
@@ -2082,12 +1682,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (flinch) date.actor.userData.activity = 'recoiling';
     // Scripted timelines hold their action each frame (they own the clock);
     // the director/LLM gesture is a one-shot started when the line changes.
-    if (qteActive && qte.duration - qte.remaining > 1.6)
-      dateActions.hold('startle', { source: 'qte', age: qte.duration - qte.remaining - 1.6 });
-    if (visitorState.visible && !visitorState.leaving &&
-      eventAge >= FRIEND_VISIT.arrivalSeconds - .25 && eventAge < FRIEND_VISIT.arrivalSeconds + 1.15)
-      dateActions.hold('look_away', { source: 'event', age: eventAge - FRIEND_VISIT.arrivalSeconds + .25 });
-    else if (eventState && ['animate', 'choice_window'].includes(beat.phase) && t - beat.at < 2.65)
+    if (eventState && ['animate', 'choice_window'].includes(beat.phase) && t - beat.at < 2.65)
       dateActions.hold(eventState.gesture, { source: 'event', age: (t - beat.at - 1.1) % 1.7 });
     if (physicalScene.diningState().eating)
       dateActions.hold('eat', { source: 'director', age: physicalScene.diningState().elapsed % 1.5 });
@@ -2095,8 +1690,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // then read its state. The discrete events (VAD start, turn submit, reply,
     // turn end) arrive from voice.js asynchronously between frames.
     conversation.dialogue(seated && leave < 0 && view.session.phase === 'dialogue');
-    conversation.block(qteActive || menuState.held || Boolean(physicalScene.state()) ||
-      Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase)));
+    conversation.block(menuState.held || Boolean(physicalScene.state()) ||
+      Boolean(beat && ['announce', 'animate'].includes(beat.phase)));
     conversation.reflect(view.reflecting);
     const npcSpeakingNow = speech.playing();
     if (npcSpeakingNow !== prevNpcSpeaking) {
@@ -2110,13 +1705,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       dateActions.requestSpontaneous(t, { emotion: view.emotion });
       dateConversation = conversation.state;
     }
-    dateActions.update(t, worldDt, { lookTarget: playerPosition });
+    dateActions.update(t, dt, { lookTarget: playerPosition });
     if (seated && leave < 0) date.animation.mood(view.session.relationship, view.intent, view.emotion);
     const head = date.bones.Head;
     const barsEligible = Boolean(head && date.actor.visible && seated && leave < 0 &&
       view.session.phase !== 'completed');
     const activeSkill = physicalScene.state();
-    const barsTarget = barsEligible && (!activeSkill || activeSkill.action.type === 'instant') ? 1 : 0;
+    const barsTarget = barsEligible && !activeSkill ? 1 : 0;
     feelingBars.material.opacity = THREE.MathUtils.lerp(feelingBars.material.opacity, barsTarget,
       Math.min(1, dt * 9));
     feelingBars.visible = barsEligible && feelingBars.material.opacity > .025;
@@ -2124,19 +1719,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       head.getWorldPosition(facePoint);
       const forward = new THREE.Vector3(0, -.05, .085).applyQuaternion(date.actor.quaternion);
       facePoint.add(forward);
-      optionCenter.copy(facePoint);
-      dateForward.copy(playerPosition).sub(optionCenter).setY(0).normalize();
-      dateRight.crossVectors(worldUp, dateForward).normalize();
-      if (viewerDirection) {
-        const alignment = gazeVector.copy(optionCenter).sub(playerPosition).normalize().dot(viewerDirection());
-        if (gazeShowsMenu(alignment, gazeVisible)) {
-          gazeVisible = true;
-          gazeAwayFor = 0;
-        } else if (gazeVisible) {
-          gazeAwayFor += dt;
-          if (gazeAwayFor >= INTERACTION_STYLE.gazeAwaySeconds) gazeVisible = false;
-        }
-      }
       face.position.copy(facePoint);
       face.aabbNeedsUpdate = true;
       torso.position.copy(facePoint.clone().add(new THREE.Vector3(0,-.36,-.08)));
@@ -2156,23 +1738,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
 
     const bathroomTime = duties[0].active ? duties[0].age : 0;
-    const bathroomBeat = eventVisual === 'bathroom_mishap' &&
-      ['qte','animate','choice_window','resolve','cooldown'].includes(beat.phase);
-    const qteProgress = qteActive ? 1 - qte.remaining / qte.duration : 0;
-    const doorJolt = bathroomBeat ? Math.max(0, 1 - Math.abs(eventAge - 2.1) / 1.8) : 0;
-    const bathroomAngle = qteActive && eventVisual === 'bathroom_mishap' ?
-      Math.sin(qteProgress * Math.PI * 12) * (.07 + .06 * Math.sin(Math.PI * qteProgress)) :
-      bathroomBeat && beat.choiceId === 'help' ?
-        -.72 * THREE.MathUtils.smoothstep(t - beat.resolvedAt, 0, .9) *
-          (1 - THREE.MathUtils.smoothstep(t - beat.resolvedAt, 3.2, 4.5)) :
-        bathroomBeat ? Math.sin(eventAge * 19) * .12 * doorJolt :
-          -(THREE.MathUtils.smoothstep(bathroomTime, 8.1, 9.4) *
-          (1 - THREE.MathUtils.smoothstep(bathroomTime, 15.5, 16.8))) * 1.4;
-    // The QTE and the guest's bathroom trip drive the same physical hinge the
-    // player pushes. This keeps the scripted beat but leaves the leaf a real
-    // dynamic body afterwards: no direct rotation is applied.
+    const bathroomAngle = -1.4 * THREE.MathUtils.smoothstep(bathroomTime, 8.1, 9.4) *
+      (1 - THREE.MathUtils.smoothstep(bathroomTime, 15.5, 16.8));
     if (restroomMechanism) {
-      const restroomDrive = Math.min(bathroomAngle || 0, manualDoorAngle(restroom, t));
+      const restroomDrive = Math.min(bathroomAngle, manualDoorAngle(restroom, t));
       if (restroomDrive < -.01) restroomMechanism.drive(restroomDrive, { force: true });
       else restroomMechanism.releaseDrive();
     }
@@ -2190,20 +1759,18 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const talking = t % 8 < 4;
       actors[1].poseClip = talking ? actors[1].clips.talk : null;
       actors[2].poseClip = talking ? null : actors[2].clips.talk;
-      updateActor(actors[1], [chatA], 0, false, 0, worldDt, yawA);
-      updateActor(actors[2], [chatB], 0, false, 0, worldDt, yawB);
+      updateActor(actors[1], [chatA], 0, false, 0, dt, yawA);
+      updateActor(actors[2], [chatB], 0, false, 0, dt, yawB);
       actors[1].actor.visible = actors[2].actor.visible = true;
       const listener = talking ? actors[2] : actors[1];
       listener.animation.gesture('nod', t % 2, .65);
       // The dog walker loops continuously over both pedestrian lanes so the
-      // dalmatian never despawns at the end of a straight. The dog-poop event
-      // freezes the walker in place while the dog squats and the prop is out.
+      // dalmatian never despawns at the end of a straight.
       const walkLength = routeLength(parkDogWalkRoute);
-      const rawProgress = (parkDogWalkStart + t * parkDogWalkSpeed / Math.max(.01, walkLength)) % 1;
-      const walkProgress = driveDogEvent({ eventVisual, eventAge, beat, walkProgress: rawProgress });
+      const walkProgress = (parkDogWalkStart + t * parkDogWalkSpeed / Math.max(.01, walkLength)) % 1;
       actors[3].actor.visible = true;
-      updateActor(actors[3], parkDogWalkRoute, walkProgress, true, 0, worldDt, 0);
-      actors[3].actor.userData.activity = dogEvent ? 'waiting' : 'walking';
+      updateActor(actors[3], parkDogWalkRoute, walkProgress, true, 0, dt, 0);
+      actors[3].actor.userData.activity = 'walking';
       actors[1].actor.userData.activity = talking ? 'talking' : 'listening';
       actors[2].actor.userData.activity = talking ? 'listening' : 'talking';
       // Joggers keep to the authored track centre line. The lane is open, so
@@ -2213,19 +1780,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         const meanRadius = Math.max(1, (lane.radius[0] + lane.radius[1]) / 2);
         const theta = angle + t * jogger.routeSpeed / meanRadius;
         const pose = joggerPose(lane, theta);
-        updateJogger(jogger, pose.position, pose.yaw, worldDt);
+        updateJogger(jogger, pose.position, pose.yaw, dt);
         jogger.actor.userData.activity = 'running';
       }
       // Move the dog after its owner: the leash stays tight and the dog does
       // not trail last frame's path.
-      parkDog?.update(worldDt);
+      parkDog?.update(dt);
     } else {
       const returning = bathroomTime >= 14;
       updateActor(actors[1], returning ? [...routes.restroom].reverse() : routes.restroom,
-        returning ? 1 - bath : bath, bath > 0 && bath < 1, bathSit, worldDt, seats.restroom_guest.yaw);
+        returning ? 1 - bath : bath, bath > 0 && bath < 1, bathSit, dt, seats.restroom_guest.yaw);
       for (const [index, name] of [[2, 'chat_near'], [3, 'chat_far']]) {
         const seat = seats[name];
-        updateActor(actors[index], [seat.position], 0, false, 1, worldDt, seat.yaw);
+        updateActor(actors[index], [seat.position], 0, false, 1, dt, seat.yaw);
         if (duties[index - 1].active && beat?.phase !== 'animate' && beat?.phase !== 'choice_window')
           actors[index].animation.gesture(index === 2 ? 'sip' : 'nod', duties[index-1].age);
       }
@@ -2238,7 +1805,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       bistroScene ? [2.84, 0, -6.91] : venue.id === 'bar' ? [4.65, 0, -4.88] : null;
     actors[4].actor.visible = Boolean(staff) || entryDuty.active;
     if (staff) {
-      updateActor(actors[4], [staff], 0, false, 0, worldDt, picnic ? 0 : boteco ? Math.PI / 2 : 0);
+      updateActor(actors[4], [staff], 0, false, 0, dt, picnic ? 0 : boteco ? Math.PI / 2 : 0);
       const age = (t + 2.2) % 9;
       const work = THREE.MathUtils.smoothstep(age, .9, 1.4) *
         (1 - THREE.MathUtils.smoothstep(age, 4.2, 4.9));
@@ -2256,31 +1823,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const route = seatedAtStart ? [seats.entry_guest.position] :
         leaving ? [...routes.guest].reverse() : routes.guest;
       updateActor(actors[4], route, seatedAtStart ? 0 : leaving ? 1 - guest : guest,
-        !seatedAtStart && guest > 0 && guest < 1, seatedAtStart ? 1 : guestSit, worldDt, seats.entry_guest.yaw);
-    }
-    eventVisitor.actor.visible = visitorState.visible;
-    if (!visitorState.visible) visitorDeparting = false;
-    if (visitorState.visible) {
-      const route = visitorState.leaving ? [...routes.visitor].reverse() : routes.visitor;
-      updateActor(eventVisitor, route, visitorState.progress,
-        visitorState.leaving ? visitorState.progress > 0 && visitorState.progress < 1 : visitorState.arriving,
-        0, worldDt, -Math.PI / 2);
-      if (!visitorState.leaving && eventAge >= FRIEND_VISIT.arrivalSeconds - .45)
-        eventVisitor.animation.gesture('wave', eventAge - FRIEND_VISIT.arrivalSeconds + .45);
-      if (visitorState.leaving && beat?.choiceId === 'introduce')
-        eventVisitor.animation.gesture('nod', t - beat.resolvedAt);
-      if (eventCue.visible && eventVisual === 'awkward_friend') {
-        eventCue.position.copy(eventVisitor.actor.position).addScaledVector(worldUp, 1.84);
-        eventCue.lookAt(playerPosition);
-      }
-      if (!visitorState.leaving && renderedTime < beat.at + FRIEND_VISIT.arrivalSeconds &&
-        t >= beat.at + FRIEND_VISIT.arrivalSeconds)
-        audioCue('friend_arrival', eventVisitor.actor.position);
+        !seatedAtStart && guest > 0 && guest < 1, seatedAtStart ? 1 : guestSit, dt, seats.entry_guest.yaw);
     }
     if (!picnic && !boteco) {
       const [entryX, entryZ] = authoredFurnitureScene ? [entrance.position.x + .47, entrance.position.z] :
         bistroScene ? [2.6, 6.1] : [4.19, -7.72];
-      const doorProximity = Math.min(...[date, actors[4], eventVisitor].filter(({ actor }) => actor.visible)
+      const doorProximity = Math.min(...[date, actors[4]].filter(({ actor }) => actor.visible)
         .map(({ actor }) => Math.hypot(actor.position.x - entryX, actor.position.z - entryZ)));
       const angle = -1.50 * (1 - THREE.MathUtils.smoothstep(doorProximity, .40, 1.42));
       const targetAngle = Math.min(angle, manualDoorAngle(entrance, t));
@@ -2289,13 +1837,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         else entranceMechanism.releaseDrive();
       }
     }
-    const waiterAtDate = ['water_spill','wrong_order'].includes(eventVisual) && beat.phase !== 'cooldown';
+    const waiterAtDate = eventVisual === 'wrong_order' && beat.phase !== 'cooldown';
     const server = actors[5];
     const serviceProgress = THREE.MathUtils.smoothstep(eventAge, .05, 4.4);
-    const tableMotion = updateTableService(t, worldDt, view.orders, view.session.phase === 'dialogue');
+    const tableMotion = updateTableService(t, dt, view.orders, view.session.phase === 'dialogue');
     server.actor.visible = Boolean(tableMotion) || waiterAtDate;
     if (!tableMotion && waiterAtDate) {
-      updateActor(server, routes.service, serviceProgress, serviceProgress < 1, 0, worldDt, -Math.PI / 2);
+      updateActor(server, routes.service, serviceProgress, serviceProgress < 1, 0, dt, -Math.PI / 2);
     }
     const eventTray = !tableMotion && waiterAtDate;
     const orderOnTray = tableMotion?.phase === 'returning' || tableMotion?.phase === 'presenting' && !tableMotion.delivered;
@@ -2304,11 +1852,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     wrongDish.visible = eventTray && eventVisual === 'wrong_order';
     server.actor.userData.activity = server.actor.visible ?
       server.walking ? 'walking' : tableMotion?.phase === 'presenting' || waiterAtDate ? 'serving' : 'waiting' : 'away';
-    if (beat && ['qte', 'animate', 'choice_window'].includes(beat.phase)) {
-      if (eventTray && eventVisual === 'water_spill') server.animation.gesture('startle',
-        qteActive ? qte.duration - qte.remaining - 1.4 : eventAge - 2.05);
-      if (eventTray && eventVisual === 'wrong_order') server.animation.gesture('shrug', eventAge - 2.0);
-    }
+    if (eventTray && ['animate', 'choice_window'].includes(beat.phase))
+      server.animation.gesture('shrug', eventAge - 2.0);
     if (eventVisual === 'loud_guest' && eventAge < 2.5) {
       const guest = actors[2];
       if (lastLaughAt !== beat.at) {
@@ -2323,46 +1868,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       guest.animation.gesture('laugh', eventAge % 1.25);
       guest.bones.Jaw?.rotateX(.17 * pulse);
     }
-    if (trayRig.visible) {
-      trayRig.rotation.z = eventTray && eventVisual === 'water_spill' ?
-        qteActive ? .44 * THREE.MathUtils.smoothstep(1 - qte.remaining / qte.duration, .1, .92) :
-          .43 * Math.sin(Math.PI * THREE.MathUtils.smoothstep(eventAge, 2.2, 3.5)) : 0;
-      poseWaiter(server, tableMotion, t);
-    }
-    if (beat && (beat.phase === 'animate' || qteActive && eventVisual !== 'water_spill') &&
-      lastBeat !== beat.definition.id) {
+    if (trayRig.visible) poseWaiter(server, tableMotion, t);
+    if (beat?.phase === 'animate' && lastBeat !== beat.definition.id) {
       lastBeat = beat.definition.id;
-      const emitter = picnic && eventVisual === 'water_spill' ? propsById.picnic_kombucha.mesh.position :
-        eventVisual === 'loud_guest' ? (actors[2].bones.Head ?? actors[2].actor) :
-        eventVisual === 'bathroom_mishap' ? (restroom ?? restroomTarget) :
-          eventVisual === 'awkward_friend' ? (eventVisitor.bones.Head ?? eventVisitor.actor) :
-            eventVisual === 'wrong_order' ? (server.bones.Head ?? server.actor) : server.actor;
+      const emitter = eventVisual === 'loud_guest' ? (actors[2].bones.Head ?? actors[2].actor) :
+        eventVisual === 'wrong_order' ? (server.bones.Head ?? server.actor) : server.actor;
       audioCue(eventVisual, emitter, { maxVoices: 1 });
-      if (beat.presentation.prop) {
-        const prop = propsById[beat.presentation.prop];
-        if (prop) {
-          resetProp(prop);
-          if (!prop.owner && eventVisual === 'dropped_menu') prop.body.velocity.set(0, .17, 1.27);
-          if (picnic && !prop.owner && eventVisual === 'water_spill')
-            prop.body.angularVelocity.set(0, 0, 7);
-        }
-      }
-    }
-    if (eventVisual === 'dropped_menu' && beat.phase === 'resolve' && beat.choiceId === 'grab' &&
-      lastResolvedMenu !== beat.resolvedAt) {
-      lastResolvedMenu = beat.resolvedAt;
-      resetProp(propsById.menu);
-    }
-    const water = eventVisual === 'water_spill' && beat.choiceId !== 'help' &&
-      ['animate','choice_window','resolve'].includes(beat.phase);
-    for (let i = 0; i < splash.length; i++) {
-      const flying = water && eventAge >= 2 && eventAge < 3.45;
-      splash[i].visible = water && (flying || eventAge >= 3.45);
-      const flight = THREE.MathUtils.clamp((eventAge - 2 - i * .055) / .75, 0, 1);
-      const angle = i * 2.4;
-      splash[i].position.set((picnic ? .25 : -.32) + Math.cos(angle) * (.035 + flight * .14),
-        (picnic ? .031 : .793) + (flying ? .027 + Math.sin(Math.PI * flight) * (.09 + i * .008) : 0),
-        (picnic ? .27 : beat?.choiceId === 'protect' ? .08 : -.25) + Math.sin(angle) * (.035 + flight * .15));
+      const prop = propsById[beat.presentation.prop];
+      if (prop) resetProp(prop);
     }
     if (renderedTime < 1 && t >= 1) {
       audioCue('entrance', date.actor.position);
@@ -2388,7 +1901,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       } else body.position.set(0,-4,0);
       body.aabbNeedsUpdate = true;
     }
-    npcPhysics.prepare(worldDt);
+    npcPhysics.prepare(dt);
     // The headset presents at 72 Hz, so simulate at that cadence instead of
     // oversampling at 90 Hz. Three substeps cover a slow frame; the director's
     // clock is already clamped by the caller.
@@ -2405,7 +1918,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // Heavy props (venue chairs) reuse the bedroom's overload timer: one hand
       // sags and drops after ~2 s, a second hand clears the countdown.
       const hands = held.prop.twoHanded ? 2 : 1;
-      const load = advanceGripLoad(held.load ?? 0, worldDt, hands, held.prop.profile);
+      const load = advanceGripLoad(held.load ?? 0, dt, hands, held.prop.profile);
       held.load = load.seconds;
       if (load.drop) { release(id, false); continue; }
       driveHeldBody(held.prop.body, held.target, held.rotation, world.contacts, 8,
@@ -2413,18 +1926,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       held.speed = new THREE.Vector3().copy(held.prop.body.velocity);
     }
     updateChairSeating(view);
-    mechanisms.step(worldDt);
-    world.step(1 / 72, worldDt, 3);
+    mechanisms.step(dt);
+    world.step(1 / 72, dt, 3);
     mechanisms.sync();
-    impacts.update(worldDt);
+    impacts.update(dt);
     for (const prop of props) {
       if (prop.broken) {
         if (prop.restockAt <= world.time) restockProp(prop);
         continue;
-      }
-      if (prop.cloth) {
-        const target = prop.owner ? prop.pull : 0;
-        prop.setPull(prop.edge, target, Math.min(1, dt * 12), prop.clothAnchor);
       }
       const at = prop.body.position;
       const outside = picnic
@@ -2456,16 +1965,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     crumbs.tick(dt);
     physicalScene.tick(dt, view);
     if (viewerPosition && viewerDirection)
-      liquids.tick(worldDt, mouthPoint(THREE, viewerPosition(), viewerDirection()));
-    npcPhysics.commit(worldDt);
+      liquids.tick(dt, mouthPoint(THREE, viewerPosition(), viewerDirection()));
+    npcPhysics.commit(dt);
     hitReactions?.update();
-    hitVfx?.update(worldDt, camera);
+    hitVfx?.update(dt, camera);
     if (head && !headModelBounds.isEmpty()) {
       head.updateWorldMatrix(true, false);
       currentHeadBounds.copy(headModelBounds).applyMatrix4(head.matrixWorld);
-      const headWidth = Math.abs(dateRight.x) * (currentHeadBounds.max.x - currentHeadBounds.min.x) +
-        Math.abs(dateRight.z) * (currentHeadBounds.max.z - currentHeadBounds.min.z);
-      sideButtonClearance = THREE.MathUtils.clamp(headWidth * .5 + .10, .25, .43);
     }
     if (feelingBars.visible) {
       // Read the final head pose after physics so the hair cannot move into the panel.
@@ -2485,18 +1991,18 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       feelingBars.lookAt(playerPosition);
       feelingBars.userData.draw(view.session.relationship, t);
     } else feelingAnchorReady = false;
-    updateFaces(worldDt);
-    candyGlimpseAllowed = !qteActive && !physicalScene.state() &&
-      !(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
+    updateFaces(dt);
+    candyGlimpseAllowed = !physicalScene.state() &&
+      !(beat && ['animate', 'choice_window'].includes(beat.phase));
     candyEffects.tick(dt);
     animateMenu(dt);
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const voiceSkill = physicalScene.state();
     const ordering = menuState.held || ['approaching', 'ready', 'presenting'].includes(tableService?.phase);
     const voiceBlocked = view.timeRemaining === 0 || (!view.canSpeak && !(view.reflecting && ordering)) ||
-      Boolean(speech.playing()) || Boolean(voiceSkill) || qteActive ||
-      Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
-    voice.tick(voiceBlocked);
+      Boolean(speech.playing()) || Boolean(voiceSkill) ||
+      Boolean(beat && ['announce', 'animate'].includes(beat.phase));
+    voice.tick(voiceBlocked, npcSpeakingNow);
     const voiceState = voice.state();
     micIcon.userData.update(voiceState, dt);
     const objectivesOpen = objectiveHolds.size > 0;
@@ -2504,10 +2010,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const completedObjectives = (view.objectives ?? []).filter(item => item.complete).map(item => item.id);
     const newlyCompleted = knownObjectives ? completedObjectives.filter(id => !knownObjectives.has(id)) : [];
     if (newlyCompleted.length) {
-      objectiveNotice = newlyCompleted.length === 1 ?
-        'Objetivo cumprido · ' + objectiveDefinition(newlyCompleted[0]).label :
-        newlyCompleted.length + ' objetivos cumpridos';
-      objectiveNoticeUntil = t + 4;
+      objectiveToast.userData.draw(newlyCompleted, view.objectiveProgress);
+      objectiveNoticeAt = t;
+      onObjectiveComplete();
     }
     knownObjectives = new Set(completedObjectives);
     const vrHud = isVr();
@@ -2516,10 +2021,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const halfWidth = vrHud ? .90 : halfHeight * (perspectiveCamera?.aspect ?? 1);
     const timerHalfHeight = timerHud.geometry.parameters.height * timerHud.scale.y / 2;
     timerHud.position.set(0, halfHeight - timerHalfHeight - .018, -hudDepth);
+    timerHud.userData.draw(view.timeRemaining);
     const hintScale = Math.min(vrHud ? 1.8 : 1.45, halfWidth / .22);
+    const noticeAge = t - objectiveNoticeAt;
+    const toastScale = Math.min(1.15, halfWidth * 2 * .92 / objectiveToast.geometry.parameters.width);
+    const toastEntrance = reducedEffects() ? 0 : Math.max(0, 1 - noticeAge / .22);
+    objectiveToast.scale.setScalar(toastScale);
+    objectiveToast.position.set(0, halfHeight - .29 + .05 * toastEntrance, -hudDepth);
+    requirementHud.scale.setScalar(Math.min(1.3, halfWidth * 2 * .92 / requirementHud.geometry.parameters.width));
+    requirementHud.position.set(0, halfHeight - (noticeAge < 5 ? .447 : .29), -hudDepth);
+    requirementHud.visible = Boolean(view.requirementNotice) && !objectivesOpen;
+    if (requirementHud.visible) requirementHud.userData.draw(view.requirementNotice);
     notebookHint.scale.setScalar(hintScale);
     notebookHint.position.set(Math.min(0, .19 * hintScale + .04 - halfWidth), -halfHeight + .13, -hudDepth);
-    timerHud.userData.draw(view.timeRemaining);
     notebookHint.userData.draw(objectivesOpen, vrHud, view.objectiveProgress);
     const relationshipChange = view.relationshipDelta;
     relationshipToast.userData.update(relationshipChange, dt);
@@ -2544,7 +2058,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     status.scale.y = voiceState.error ? 1.9 : 1;
     status.position.y = playerCaption.visible ? -.414 : -.245;
     const waiterReady = tableService?.phase === 'ready';
-    const orderHint = activeServiceNotice(t) || ((menuState.held || waiterReady) && !qteActive ? (
+    const orderHint = activeServiceNotice(t) || ((menuState.held || waiterReady) ? (
       voiceState.muted ? 'Microfone mudo · ative para ditar o pedido' :
         voiceState.unavailable ? 'Microfone indisponível neste navegador' :
           voiceState.menuRecording ? '● Microfone aberto · diga o nome do item' :
@@ -2559,19 +2073,25 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     micClock += dt;
     if (micClock >= 1 / 15) {
       micClock = 0;
+      const awaitingMic = voiceState.inputSuspended || voiceState.needsActivation;
       const meterLabel = voiceState.muted ? 'Mudo' :
         voiceState.unavailable ? 'Microfone indisponível' :
           voiceState.speaking ? 'Você está falando' :
-            voiceState.busy || voiceBlocked ? 'Aguardando resposta' : 'Ouvindo';
+            voiceState.busy || voiceBlocked ? 'Aguardando resposta' :
+              voiceState.manual ? 'Pronto para gravar' :
+                voiceState.listening && !awaitingMic ? 'Ouvindo' : 'Microfone inativo';
       const meterTone = voiceState.muted ? 'muted' :
         voiceState.unavailable ? 'off' :
-          voiceState.speaking ? 'speaking' :
-            voiceState.busy || voiceBlocked ? 'waiting' : 'listening';
+          voiceState.speaking ? 'speaking' : meterLabel === 'Ouvindo' ? 'listening' : 'waiting';
       const shortcut = isVr() ? 'X' : 'M';
-      const meterKey = shortcut + meterLabel + '|' + meterTone + '|' + Math.round(voiceState.level * 8);
+      const micAction = voiceState.muted || awaitingMic ? 'Ativar microfone' :
+        voiceState.manual ? 'Falar' :
+          voiceState.captureStarting ? 'Abrindo microfone…' :
+            voiceState.unavailable ? (voiceState.ready ? 'Tentar novamente' : 'Microfone indisponível') : 'Silenciar';
+      const meterKey = shortcut + micAction + meterLabel + '|' + meterTone + '|' + Math.round(voiceState.level * 8);
       if (meterKey !== lastMicKey) {
         lastMicKey = meterKey;
-        micMeter.userData.draw([meterLabel, shortcut + (voiceState.muted ? ' · Ativar microfone' : ' · Silenciar')], voiceState.level, meterTone);
+        micMeter.userData.draw([meterLabel, shortcut + ' · ' + micAction], voiceState.level, meterTone);
       }
     }
     micMeter.visible = view.session.phase === 'dialogue';
@@ -2579,130 +2099,29 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     objectiveHud.visible = dateHudVisible && objectivesOpen;
     timerHud.visible = view.session.phase !== 'completed';
     notebookHint.visible = dateHudVisible;
+    objectiveToast.visible = dateHudVisible && noticeAge < 5;
     relationshipToast.visible = dateHudVisible && relationshipToast.userData.visible;
-    const spoken = view.caption + '|' + (view.speechRef ?? '');
-    if (voiceState.busy) speech.stop();
+    const spoken = speechKey(view);
+    if (voiceState.busy && !view.successStep) speech.stop();
     else if (spoken !== lastSpoken) {
       lastSpoken = spoken;
-      speech.say(view);
+      speech.say(view, view.successStep === 'reply');
+      if (view.successStep === 'reply') speech.prepare(view.farewellCaption, 'warm');
     }
     const duck = voiceState.busy || voiceState.recording || speech.playing();
     music.tick(dt, { duck });
     const duckLevel = duck ? 1 : 0;
     if (duckLevel !== lastDuck) { lastDuck = duckLevel; duckAudio(duckLevel); }
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
-    const skill = physicalScene.state();
-    if (!skill) {
-      skillMenuLocked = false;
-      skillGuide.visible = skillHelp.visible = skillCancel.visible = false;
-      tutorialPresence = Math.max(0, tutorialPresence - dt * 5);
-      tutorialPanel.visible = tutorialPresence > .02;
-    }
-    else {
-      if (!skillMenuLocked) {
-        skillMenuCenter.fromArray(fixedSkillAnchor(playerPosition.toArray(),
-          viewerDirection?.().toArray() ?? [0,0,-1]));
-        skillMenuFacing.copy(playerPosition).sub(skillMenuCenter).setY(0).normalize();
-        skillMenuRight.crossVectors(worldUp, skillMenuFacing).normalize();
-        skillMenuLocked = true;
-        skillGuideClock = 1;
-      }
-      const tutorial = skill.stage === 'tutorial';
-      tutorialPresence = THREE.MathUtils.clamp(tutorialPresence + dt * (tutorial ? 4 : -5), 0, 1);
-      tutorialPanel.visible = tutorialPresence > .02;
-      if (tutorialPanel.visible) {
-        tutorialPanel.position.copy(skillMenuCenter).addScaledVector(skillMenuRight, .57)
-          .addScaledVector(worldUp, .065 - (1 - tutorialPresence) * .045);
-        clampViewDistance(tutorialPanel.position, playerPosition, UI_VIEW.minDistance + .49);
-        tutorialPanel.lookAt(playerPosition);
-        tutorialPanel.scale.setScalar(.94 + tutorialPresence * .06);
-        tutorialSurface.material.opacity = tutorialButton.material.opacity = tutorialPresence;
-      }
-      if (tutorial) {
-        const frame = Math.floor(t * 20);
-        if (frame !== lastTutorialFrame) {
-          tutorialSurface.userData.draw({ info: SKILL_TUTORIALS[skill.action.id],
-            vr: isVr(), age: t });
-          lastTutorialFrame = frame;
-        }
-      }
-      skillHelp.visible = skill.action.type !== 'instant' && skill.stage !== 'tutorial' && skill.stage !== 'result';
-      skillCancel.visible = skill.action.type !== 'instant' && skill.stage !== 'result';
-      for (const [item, side] of [[skillHelp, 1], [skillCancel, -1]]) if (item.visible) {
-        item.position.copy(skillMenuCenter).addScaledVector(skillMenuRight, side * .63)
-          .addScaledVector(worldUp, .37);
-        clampViewDistance(item.position, playerPosition, UI_VIEW.minDistance + .07);
-        item.lookAt(playerPosition);
-        item.userData.draw(item === skillHelp ? '?' : '×', null, item.userData.focused ? 'focus' : 'default');
-      }
-      skillGuide.visible = skill.action.type !== 'instant' && !tutorial &&
-        (skill.stage === 'countdown' || skill.stage === 'result' || skill.feedback?.age < 1.05);
-      if (skillGuide.visible) {
-        skillGuide.position.copy(skillMenuCenter).addScaledVector(skillMenuRight, -.46)
-          .addScaledVector(worldUp, SKILL_UI.guideLift);
-        clampViewDistance(skillGuide.position, playerPosition, UI_VIEW.minDistance + .38);
-        skillGuide.lookAt(playerPosition);
-        skillGuideClock += dt;
-        if (skillGuideClock >= .033) { skillGuide.userData.draw(skill); skillGuideClock = 0; }
-      }
-    }
-    const eventChoice = beat && ['qte', 'animate', 'choice_window'].includes(beat.phase);
-    if (eventChoice || view.session.phase !== 'dialogue') interactionMenu = 'root';
-    const contextualChoices = eventChoice ? view.choices : view.choices.filter(choice => choice.id === 'finish');
-    const actions = contextualChoices.map(choice => ({
-      key: 'choice:' + choice.id,
-      label: choice.label,
-      event: beat && ['qte', 'animate', 'choice_window'].includes(beat.phase),
-      tone: choice.id === 'middle_finger' ? 'danger' : 'default',
-      action: () => {
-      if (choice.id === 'middle_finger') onGesture?.();
-      voice.choose(choice.id);
-      }
-    }));
-    const utilities = [];
-    if (skill) {
-      // Skill scenes use their own spatial controls and tutorial, not the conversation arc.
-    } else if (view.session.phase === 'completed') utilities.push({ key: 'exit', label: 'Sair', action: restart });
-    else if (view.session.phase === 'dialogue' && !eventChoice && (!voiceState.busy || voiceState.recording)) {
-      const availablePhysical = availablePhysicalActions({ phase: view.session.phase, event: beat,
-        busy: voiceState.busy || !view.canSpeak || holds.size > 0, time: t,
-        lastUsed: physicalScene.lastUsed(), objects: physicalScene.objects() });
-      if (interactionMenu === 'root') {
-        if (availablePhysical.length) utilities.push({ key: 'interact', label: 'Interagir',
-          action: () => { interactionMenu = 'categories'; } });
-        if (voiceState.ready && voiceState.manual && !voiceBlocked)
-          utilities.push({ key: 'mute',
-            label: voiceState.recording ? 'Enviar fala' : 'Falar',
-            action: voice.toggle, tone: voiceState.recording ? 'recording' : 'voice' });
-      } else if (interactionMenu === 'categories') {
-        for (const category of actionCategories.filter(item => availablePhysical.some(action => action.category === item)))
-          utilities.push({ key: 'category:' + category, label: category,
-            action: () => { interactionCategory = category; interactionMenu = 'actions'; } });
-        utilities.push({ key: 'back', label: 'Voltar', action: () => { interactionMenu = 'root'; } });
-      } else {
-        for (const action of availablePhysical.filter(item => item.category === interactionCategory))
-          utilities.push({ key: 'physical:' + action.id, label: action.label,
-            action: () => { if (physicalScene.begin(action.id, view)) {
-              speech.stop();
-              interactionMenu = 'root';
-            } } });
-        utilities.push({ key: 'back', label: 'Voltar', action: () => { interactionMenu = 'categories'; } });
-      }
-    }
-    const showRecenter = !skill && !eventChoice && view.session.phase === 'dialogue' && interactionMenu === 'root';
-    if (showRecenter) utilities.push({ key: 'recenter', label: 'Centralizar', action: recenter });
-    const remaining = beat?.phase === 'choice_window' && Number.isFinite(beat.closesAt) ?
-      Math.max(0, Math.ceil(beat.closesAt - t)) : null;
-    const statusLine = voiceState.error ? voiceState.message : [view.reflecting ? 'Ouça a resposta antes de continuar' : '',
-      view.session.phase === 'dialogue' && t < objectiveNoticeUntil ? objectiveNotice : '',
+    const statusLine = voiceState.error ? voiceState.message : [
+      view.beat?.phase === 'choice_window' ? (isVr() ? 'Abra o menu para responder' : 'Esc · abra o menu para responder') : '',
+      view.reflecting ? 'Ouça a resposta antes de continuar' : '',
       view.round === 'answer' && view.canSpeak ? 'Ela quer ouvir você' : '',
       view.session.phase !== 'dialogue' ? '' : view.timeRemaining === 0 ? 'Avaliando a última resposta…' :
-        view.timeRemaining <= 30 ? 'Últimos segundos · faça uma última pergunta ou peça a conta' : '',
-      !menuState.held && voiceState.message ? voiceState.message : '',
-      remaining == null ? '' : remaining + ' s para decidir'
+        view.timeRemaining <= 30 ? 'Últimos segundos · peça a conta pelo menu' : '',
+      !menuState.held && voiceState.message ? voiceState.message : ''
     ].filter(Boolean).join('  ·  ');
-    const label = [view.caption, view.result, statusLine, ...actions.map(action => action.label),
-      ...utilities.map(action => action.label)].join('|');
+    const label = [view.caption, view.result, statusLine].join('|');
     if (label !== lastView) {
       lastView = label;
       heading.userData.draw(view.caption);
@@ -2710,115 +2129,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (status.visible) status.userData.draw(statusLine, null, voiceState.error ? 'error' : 'default');
       panelSurface.userData.draw();
     }
-    const available = [...actions, ...utilities];
-    const eventNeedsChoice = eventChoice;
-    menuPresence = THREE.MathUtils.clamp(menuPresence + dt /
-      (gazeVisible || eventNeedsChoice ? INTERACTION_STYLE.gazeEnterSeconds : -INTERACTION_STYLE.gazeExitSeconds), 0, 1);
-    // Keep the right-hand slot reserved while speech changes the other actions.
-    const slotCount = showRecenter ? Math.max(3, available.length) : available.length;
-    const slots = qteActive || skill ? qteMenuSlots(slotCount) : arcSlots(slotCount);
-    const eventPlacement = eventArcPlacement(beat);
-    if (qteActive && !qteMenuLocked) {
-      qteMenuCenter.fromArray(qteMenuAnchor(qteFocusPoint.toArray(), playerPosition.toArray(),
-        viewerDirection?.().toArray() ?? [0,0,-1]));
-      qteMenuFacing.copy(playerPosition).sub(qteMenuCenter).setY(0).normalize();
-      qteMenuRight.crossVectors(worldUp, qteMenuFacing).normalize();
-      qteMenuLocked = true;
-    }
-    const width = cardWidth(slotCount);
-    const activeKeys = new Set();
-    available.forEach((option, index) => {
-      activeKeys.add(option.key);
-      const card = cards.get(option.key) ?? makeCard(option.key);
-      const data = card.userData;
-      data.action = option.action;
-      if (data.event !== Boolean(option.event)) {
-        data.event = Boolean(option.event);
-        data.width = 0;
-      }
-      if (data.text !== option.label || data.width !== width) {
-        data.text = option.label;
-        drawCard(card, width);
-      }
-      let slot = slots[index];
-      if (!eventChoice && !qteActive && !skill) {
-        // Reserve the space in front of the face for the character. Fan the
-        // buttons around both sides, with Centralizar in the upper right.
-        const position = option.key === 'recenter' ? 1 : index + (showRecenter && index >= 1 ? 1 : 0);
-        const side = position % 2 ? 1 : -1;
-        const row = Math.floor(position / 2);
-        slot = { x: side * (sideButtonClearance + width * .55 + .085 * Math.min(row, 2)), y: .22 - row * .22,
-          depth: INTERACTION_STYLE.depth, tilt: -side * INTERACTION_STYLE.tilt };
-      }
-      const slotY = slot.y - (eventChoice && !qteActive && !skill ? eventPlacement.drop : 0);
-      data.target.copy(qteActive ? qteMenuCenter : skill ? skillMenuCenter : optionCenter)
-        .addScaledVector(qteActive ? qteMenuRight : skill ? skillMenuRight : dateRight, slot.x)
-        .addScaledVector(worldUp, slotY)
-        .addScaledVector(qteActive ? qteMenuFacing : skill ? skillMenuFacing : dateForward,
-          qteActive || skill ? 0 : slot.depth + eventPlacement.forward)
-        .addScaledVector(worldUp, -INTERACTION_STYLE.gazeRise * (1 - menuPresence));
-      panel.worldToLocal(data.target);
-      if (data.entering) {
-        card.position.copy(data.target).addScaledVector(worldUp, -.075);
-        data.entering = false;
-      }
-      card.visible = menuPresence > .04;
-      card.position.lerp(data.target, Math.min(1, dt * INTERACTION_STYLE.moveSpeed));
-      data.opacity = Math.min(1, data.opacity + dt / INTERACTION_STYLE.enterSeconds);
-      const selected = data.focused || t < data.flashUntil;
-      if (data.selected !== (t < data.flashUntil)) {
-        data.selected = t < data.flashUntil;
-        drawCard(card, width);
-      }
-      data.background.material.opacity = data.opacity * menuPresence * (selected ? 1 : INTERACTION_STYLE.opacity);
-      data.label.material.opacity = data.opacity * menuPresence;
-      const cueAge = beat?.phase === 'choice_window' ? Math.max(0, t - beat.at - 3.2) : Infinity;
-      const cuePulse = data.event && cueAge < EVENT_VISUAL_STYLE.focusPulseSeconds ?
-        Math.sin(Math.PI * cueAge / EVENT_VISUAL_STYLE.focusPulseSeconds) * (EVENT_VISUAL_STYLE.pulseScale - 1) : 0;
-      const scale = data.focused ? INTERACTION_STYLE.focusScale : 1 + cuePulse;
-      card.scale.setScalar(THREE.MathUtils.lerp(card.scale.x, scale, Math.min(1, dt * 14)));
-      keepCardClear(card);
-      card.lookAt(playerPosition);
-      card.rotateZ(slot.tilt);
-    });
-    for (const [key, card] of cards) {
-      if (activeKeys.has(key)) continue;
-      const data = card.userData;
-      data.action = null;
-      data.opacity = Math.max(0, data.opacity - dt / INTERACTION_STYLE.enterSeconds);
-      data.background.material.opacity = data.opacity * menuPresence * INTERACTION_STYLE.opacity;
-      data.label.material.opacity = data.opacity * menuPresence;
-      card.visible = data.opacity > 0 && menuPresence > .04;
-      if (card.visible) keepCardClear(card);
-    }
-    if (feelingBars.visible) {
-      // Project the visible cards onto the panel plane from the player's eye.
-      // Include their animated tilt and focus scale, even during fade-out.
-      viewerInPanel.copy(playerPosition);
-      feelingBars.worldToLocal(viewerInPanel);
-      let lift = 0;
-      for (const card of cards.values()) {
-        if (!card.visible) continue;
-        let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
-        for (const x of [-1, 1]) for (const y of [-1, 1]) {
-          buttonCorner.set(x * (card.userData.width / 2 + .035), y * (INTERACTION_STYLE.cardHeight / 2 + .025), 0);
-          card.localToWorld(buttonCorner);
-          feelingBars.worldToLocal(buttonCorner);
-          const depth = viewerInPanel.z - buttonCorner.z;
-          if (depth <= 0) continue;
-          const ratio = viewerInPanel.z / depth;
-          const px = viewerInPanel.x + (buttonCorner.x - viewerInPanel.x) * ratio;
-          const py = viewerInPanel.y + (buttonCorner.y - viewerInPanel.y) * ratio;
-          left = Math.min(left, px); right = Math.max(right, px);
-          bottom = Math.min(bottom, py); top = Math.max(top, py);
-        }
-        if (right >= -.30 && left <= .30 && top >= -.10 && bottom <= .10) {
-          lift = Math.max(lift, top + .11);
-        }
-      }
-      feelingBars.translateY(Math.min(lift * feelingBars.scale.y, .10));
-    }
-    failureScreen.update(view, dt);
+    if (view.result !== 'good' || view.showSuccessSummary) failureScreen.update(view, dt);
   }
 
   // Reused between actors inside a tick: the pedestrian stepper only reads it.
@@ -3025,7 +2336,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     actors[5].navigation = null;
   }
 
-  function updateTableService(time, worldDt, orders, dialogue) {
+  function updateTableService(time, dt, orders, dialogue) {
     if (!dialogue) {
       tableService = null;
       return null;
@@ -3073,7 +2384,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const from = state.route[state.leg];
       const to = state.route[state.leg + 1];
       const placed = server.placed;
-      updateActor(server, [from, to], placed ? 1 : 0, true, 0, worldDt, -Math.PI / 2);
+      updateActor(server, [from, to], placed ? 1 : 0, true, 0, dt, -Math.PI / 2);
       if (time - state.startedAt > state.travelLimit) {
         if (state.order || queuedOrders.length) {
           if (state.phase === 'approaching') queuedOrders.shift();
@@ -3110,7 +2421,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         THREE.MathUtils.smoothstep(age, .10, .95) * (1 - THREE.MathUtils.smoothstep(age, 1.55, 2.30)) : 0;
       const stance = bend ? [point[0] - .096 * bend, 0, point[2] + (state.isDrink ? .30 : .27) * bend] : point;
       const crouch = picnic ? 1 : state.isDrink ? .58 : .53;
-      updateActor(server, [stance], 0, false, bend * crouch, worldDt, -Math.PI / 2);
+      updateActor(server, [stance], 0, false, bend * crouch, dt, -Math.PI / 2);
       if (state.phase === 'acknowledging') {
         const elapsed = time - state.startedAt;
         server.animation.gesture('nod', elapsed);
@@ -3134,7 +2445,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // driving the body, so the two-hand rule cannot fight the solver.
       if (prop.heavy && prop.owner !== id && !prop.twoHanded) {
         prop.twoHanded = true;
-        holds.set(id, { prop, support: true, start: point.clone() });
+        holds.set(id, { prop, support: true });
         return true;
       }
       return false;
@@ -3147,7 +2458,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const side = id.endsWith('left') ? 'left' : 'right';
     const shape = prop.kind === 'plate' ? 'plate' : prop.kind === 'cup' || ['coffee-cup', 'beer-mug'].includes(prop.id) ? 'mug' :
       Math.min(...prop.size) < .05 ? 'pinch' : 'wrap';
-    if (!adaptive && prop.grip_zones && !prop.cloth && !prop.body.venueGripSurface) {
+    if (!adaptive && prop.grip_zones && !prop.body.venueGripSurface) {
       const surface = venueGripSurface(THREE, prop.mesh, prop.body);
       const zones = seatVenueGripZones(THREE, prop.grip_zones, surface);
       if (surface && zones.length) {
@@ -3161,24 +2472,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       position: point.clone(), orientation: rotation.clone(),
       profile: GRIP_PROFILE[gripType] ?? 'wrap', zone: 'adaptive', type: gripType
     } : (prop.grip_zones && authoredGrip(THREE, prop.body, prop.grip_zones, point, from, rotation, side)) ||
-      (!prop.cloth && objectGrip(THREE, prop.body, shape, point, rotation, side));
-    const hold = { prop, offset, q, distance, grip, start: point.clone(), adaptive, gripType, load: 0,
+      objectGrip(THREE, prop.body, shape, point, rotation, side);
+    const hold = { prop, offset, q, distance, grip, adaptive, gripType, load: 0,
       ...(adaptive ? createGraspHoldState(gripType, gripThickness) : {}) };
     // A tracked hand seats the prop in its grip, as in the bedroom: it turns
     // fully into the grip and slides at most a few centimetres toward the
     // real wrist, and the drawn hand snaps the rest.
-    if (!adaptive && wrist && grip && !distance && !prop.cloth && prop.id !== 'menu') {
+    if (!adaptive && wrist && grip && !distance && prop.id !== 'menu') {
       const seatQ = grip.orientation.clone().invert();
       const seatOffset = wrist.clone().sub(point).applyQuaternion(rotation.clone().invert())
         .sub(grip.position.clone().applyQuaternion(seatQ));
       hold.seat = { offset: offset.clone().add(seatOffset.sub(offset).clampLength(0, .045)), q: seatQ };
     }
     holds.set(id, hold);
-    if (prop.cloth) {
-      prop.pull = 0;
-      prop.edge = grip?.zone;
-      prop.clothAnchor = grip?.anchor;
-    } else if (prop === menuProp) makeKinematic(prop.body);
+    if (prop === menuProp) makeKinematic(prop.body);
     else {
       releaseDynamic(prop.body);
       // Two sleeping bodies have no contact, so wake what rests on or against
@@ -3196,24 +2503,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (!menuPhysical) presentMenu();
       beginTableService();
     }
-    if (current?.beat && ['qte', 'animate', 'choice_window'].includes(current.beat.phase) &&
+    if (current?.beat && ['animate', 'choice_window'].includes(current.beat.phase) &&
       current.beat.presentation.prop === prop.id)
       voice.choose(current.beat.presentation.action);
     if (prop.id === 'menu') {
-      interactionMenu = 'root';
       voice.setMenuHeld(true, !speech.playing());
     }
     return true;
-  }
-
-  function menuButtonHit(ray) {
-    if (!ray) return null;
-    const targets = [tutorialButton, skillHelp, skillCancel].filter(item => item.visible && item.parent?.visible);
-    for (const card of cards.values()) {
-      if (card.visible && card.userData.action) targets.push(...card.children);
-    }
-    for (const target of targets) target.updateWorldMatrix(true, false);
-    return ray.intersectObjects(targets, false)[0];
   }
 
   function press(id, ray, rotation, directPoint, grab, wrist = ray.ray.origin) {
@@ -3221,28 +2517,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (failureScreen.ready && !grab) restart();
       return true;
     }
-    const button = !grab && menuButtonHit(ray);
-    if (!grab && button) {
-      const card = button.object.userData.card;
-      if (card) {
-        card.userData.flashUntil = current.time + .18;
-        card.userData.selected = true;
-        drawCard(card, card.userData.width);
-        card.userData.action?.();
-      } else button.object.userData.action?.();
-      return true;
-    }
-    if (!grab && micMeter.visible && ray.intersectObject(micMeter).length) {
-      micMeter.userData.action();
-      return true;
-    }
-    if (!grab && speech.canSay(current) && ray.intersectObject(heading).length) {
-      replaySpeech();
-      return true;
-    }
     const skillState = physicalScene.state();
     if (skillState) {
-      if (skillState.action.id === 'toast' && grab) {
+      if (skillState.action.id === 'toast' && !skillState.result && grab) {
         const prop = propsById.cup;
         if (prop.broken) return true;
         if (directPoint && directPoint.distanceTo(prop.mesh.position) < .18)
@@ -3250,11 +2527,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         const cupHit = ray.intersectObjects([prop.mesh], true)[0];
         if (cupHit && cupHit.distance < 3.8) return pickup(id, prop, cupHit.point, rotation, cupHit.distance);
       }
-      return true;
-    }
-    if (current?.qte && qteCup.visible && (ray.intersectObjects(qteCup.children, true)[0]?.distance < 3.8 ||
-      directPoint?.distanceTo(qteCup.position) < .17)) {
-      voice.choose('help');
       return true;
     }
     const eligible = props.filter(prop => !prop.broken && !prop.owner);
@@ -3309,73 +2581,22 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       .some(prop => pickup(id, prop, hit.point, rotation, hit.distance, ray.ray.origin));
   }
 
-  function focus(ray) {
-    if (failureScreen.visible) return;
-    const minigameButtons = [tutorialButton, skillHelp, skillCancel].filter(item => item.visible && item.parent?.visible);
-    const hit = menuButtonHit(ray);
-    const next = hit?.object.userData.card ?? null;
-    for (const item of minigameButtons) {
-      const focused = hit?.object === item;
-      if (item.userData.focused === focused) continue;
-      item.userData.focused = focused;
-      item.userData.draw(item === tutorialButton ? 'Vamos lá!' : item === skillHelp ? '?' : '×',
-        null, focused ? 'focus' : 'default');
-    }
-    for (const card of cards.values()) {
-      const focused = card === next;
-      if (focused === card.userData.focused) continue;
-      card.userData.focused = focused;
-      drawCard(card, card.userData.width);
-    }
-  }
-
   function pokeNear(point, activate = false) {
     if (failureScreen.visible) {
       if (activate && failureScreen.ready) restart();
       return true;
     }
-    if (current?.qte && qteCup.visible && point.distanceTo(qteCup.position) < .17) {
-      if (activate) voice.choose('help');
-      return true;
-    }
-    for (const item of [tutorialButton, skillHelp, skillCancel]) {
-      if (!item.visible || !item.parent?.visible) continue;
-      item.worldToLocal(hitTarget.copy(point));
-      if (Math.abs(hitTarget.x) < item.userData.hitHalf[0] &&
-        Math.abs(hitTarget.y) < item.userData.hitHalf[1] && Math.abs(hitTarget.z) < .085) {
-        if (activate) item.userData.action?.();
-        return true;
-      }
-    }
-    for (const item of cards.values()) {
-      if (!item.visible || !item.userData.action) continue;
-      item.worldToLocal(hitTarget.copy(point));
-      const halfWidth = item.userData.width / 2, halfHeight = INTERACTION_STYLE.cardHeight / 2;
-      if (Math.abs(hitTarget.x) < halfWidth && Math.abs(hitTarget.y) < halfHeight && Math.abs(hitTarget.z) < .023) {
-        if (activate) {
-          item.userData.flashUntil = current.time + .18;
-          item.userData.selected = true;
-          drawCard(item, item.userData.width);
-          item.userData.action();
-        }
-        return true;
-      }
-    }
     if (physicalScene.state()) return true;
     return false;
   }
 
-  // Props a closed hand can take at `point`: the toast cup during the toast
-  // minigame, otherwise any free, unbroken table prop.
+  // Keep the toast cup available while the date holds theirs out.
   function grabbable() {
     if (failureScreen.visible) return [];
     const skill = physicalScene.state();
     const cup = propsById.cup;
-    if (skill) return skill.action.id === 'toast' && cup && !cup.broken && !cup.owner ? [cup] : [];
+    if (skill) return !skill.result && skill.action.id === 'toast' && cup && !cup.broken && !cup.owner ? [cup] : [];
     return props.filter(prop => !prop.broken && !prop.rig?.occupied &&
-      // The picnic blanket is scenery, not a prop: it must never be picked up
-      // (it is also the floor the rest of the picnic rests on).
-      !prop.cloth &&
       (!prop.owner || (prop.heavy && !prop.twoHanded)) &&
       !(prop === menuProp && menuReturning));
   }
@@ -3392,8 +2613,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // Selection measures for stacked props (stack-select.mjs): the physical
   // collider, the visual box and the authored grip zones, never contacts.
   const stackMeasure = {
-    // The blanket under the whole picnic is never the intended "lower" prop.
-    body: prop => prop.cloth ? null : prop.body,
+    body: prop => prop.body,
     // Built per query: gripSurface snapshots the body pose, and props move.
     collider: (prop, point) => gripSurface(THREE, prop.body)(point),
     visual: (prop, point) => prop.grasp ? propDistance(prop, point) : Infinity,
@@ -3543,10 +2763,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       return;
     }
     const point = distance ? ray.ray.at(distance, new THREE.Vector3()) : directPoint.clone();
-    if (prop.cloth) {
-      prop.pull = blanketPull(THREE, prop.body, held.grip, point.sub(held.start));
-      return;
-    }
     const target = point.add(offset.clone().applyQuaternion(rotation));
     // A heavy chair is dragged along the floor with one hand; a second hand
     // flips `twoHanded` and lets the same drive lift it.
@@ -3589,7 +2805,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       menuPhysical = false;
     }
     held.prop.owner = null;
-    if (held.prop.cloth) return;
     held.prop.releasedAt = throwIt ? current?.time : null;
     held.prop.npcImpactUntil = throwIt ? world.time + 2 : 0;
     // A real throw carries the hand velocity; place-downs do not. Emit the
@@ -3643,13 +2858,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       dateStage: current.dateStage,
       timeRemaining: current.timeRemaining,
       objectives: current.objectives?.map(({ id, progress, complete }) => ({ id, progress, complete })) ?? [],
-      event: beat ? { id: beat.definition.id, phase: beat.phase,
-        remaining: Math.max(0, Math.min(90, Math.ceil((beat.closesAt ?? current.time) - current.time))) } : null,
+      event: beat ? { id: beat.definition.id, phase: beat.phase, remaining: 0 } : null,
       actors: actors.map(({ actor }, index) => {
-        const observed = index === 4 && eventVisitor.actor.visible ? eventVisitor.actor : actor;
-        return { id: names[index], activity: observed.userData.activity,
-          need: observed.userData.need.need, level: Math.round(observed.userData.need.level * 100),
-          remaining: Math.max(0, Math.min(90, Math.ceil(observed.userData.need.remaining))) };
+        return { id: names[index], activity: actor.userData.activity,
+          need: actor.userData.need.need, level: Math.round(actor.userData.need.level * 100),
+          remaining: Math.max(0, Math.min(90, Math.ceil(actor.userData.need.remaining))) };
       }),
       // The voice contract only knows these ids; any other held prop (food,
       // picnic items) made the server reject the whole turn, so the date
@@ -3659,6 +2872,47 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       menu: { page: menuState.page, held: menuState.held,
         waiterNearby: Boolean(tableService && ['approaching', 'ready', 'presenting'].includes(tableService.phase)) }
     };
+  }
+
+  function pauseActions() {
+    const view = current;
+    if (view?.session.phase !== 'dialogue') return [];
+    const skill = physicalScene.state();
+    if (skill?.action.id === 'toast' && !skill.result) {
+      const cancel = { label: 'Cancelar brinde', action: physicalScene.cancel };
+      return skill.response === 'refuse' ? [cancel] : [{ label: 'Brindar', action: physicalScene.finishToast }, cancel];
+    }
+    if (skill) return [];
+
+    const eventChoice = ['announce', 'animate', 'choice_window'].includes(view.beat?.phase);
+    const choices = eventChoice ? view.choices : view.choices.filter(choice => choice.id === 'finish');
+    const actions = choices.map(choice => ({ label: choice.label, action: () => voice.choose(choice.id) }));
+    if (eventChoice) return actions;
+    const microphone = voice.state();
+    if (microphone.ready && (microphone.unavailable || microphone.inputSuspended || microphone.needsActivation))
+      actions.unshift({ label: 'Reativar microfone', action: voice.toggle });
+    else if (microphone.ready && microphone.manual && view.canSpeak)
+      actions.unshift({ label: 'Falar', action: voice.toggle });
+
+    for (const action of availablePhysicalActions({ phase: view.session.phase, event: view.beat,
+      busy: !view.canSpeak || holds.size > 0, time: view.time,
+      lastUsed: physicalScene.lastUsed(), objects: physicalScene.objects() })) {
+      actions.push({ label: action.label, action: () => {
+        if (physicalScene.begin(action.id, view)) speech.stop();
+      } });
+    }
+    return actions;
+  }
+
+  function setPaused(value) {
+    paused = value;
+    if (!paused) return;
+    objectiveHolds.clear();
+    objectiveHud.visible = false;
+    if (speech.playing()) {
+      speech.stop();
+      lastSpoken = null;
+    }
   }
 
   function menuHands() {
@@ -3672,15 +2926,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
-  return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces,
-    // Public hook for the later dog-poop event: goTo/play/resume/mode.
+  return { group, tick, press, pauseActions, setPaused, speechSettled, music, events, npcPhysics, candyEffects, faces,
     dog: () => parkDog,
-    // T14 QA hook (tools/hit-qa/dog-event-live.mjs): force the dog-poop
-    // sequence deterministically so the live capture never waits on the seeded
-    // scheduler, and expose the poop prop for the grab/throw. `force(null)`
-    // hands the sequence back to the beat.
-    dogEventQA: () => ({ poop: () => poopProp, dog: () => parkDog,
-      force: age => { dogEventForcedAge = age == null ? null : Number(age); } }),
     // T5 QA hook (tools/hit-qa/capture.mjs drives the real reaction machine).
     reactionQA: () => ({ hitReactions, hitVfx, dateActions, date }),
     // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.
@@ -3695,12 +2942,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       else objectiveHolds.delete(source);
     },
     turnMenuPage, menuHands,
-    skillInput: (direction, cut) => physicalScene.input(direction, cut),
-    skillSlash: (side, x, y, z) => physicalScene.slash(side, x, y, z),
-    dancePlaying: () => { const state = physicalScene.state(); return state?.action.id === 'dance' && state.stage === 'playing'; },
-    skillAxis: (value, vertical, dt, allowTap) => physicalScene.axis(value, vertical, dt, allowTap),
-    skillConfirm: () => physicalScene.confirm(), skillHelp: () => physicalScene.showTutorial(),
-    skillPlaying: () => physicalScene.state()?.stage === 'playing',
     cancelInteraction: () => physicalScene.cancel(), isInteracting: () => Boolean(physicalScene.state()),
     nearestGrabbable, grabNear, grabAdaptive, adaptiveTarget, updateGrasp, setGripMode,
     holding: id => handleGrabs.has(id) || Boolean(holds.get(id) && !holds.get(id).distance),
@@ -3715,7 +2956,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         return { ...pose, heldBody: prop.body, preset: grip?.profile,
           heldProxy: prop.grasp, gripType: hold.gripType };
       }
-      const held = heldGripPose(THREE, prop.body, prop.cloth ? prop.displaceGrip(grip) : grip, pose);
+      const held = heldGripPose(THREE, prop.body, grip, pose);
       // A bare hand drawn as holding keeps the grip shape at its own wrist
       // when the prop is beyond the snap reach.
       return pose.handHeld && !held.heldBody ? { ...pose, heldBody: prop.body, preset: grip?.profile } : held;
@@ -3757,23 +2998,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       camera?.remove(objectiveHud);
       timerHud.removeFromParent();
       notebookHint.removeFromParent();
+      objectiveToast.removeFromParent();
+      requirementHud.removeFromParent();
       camera?.remove(relationshipToast);
       camera?.remove(eventFlash);
       camera?.remove(eventNotice);
       eventNotice.geometry.dispose();
       eventNotice.material.map?.dispose();
       eventNotice.material.dispose();
-      camera?.remove(qteTimer);
-      qteTimer.geometry.dispose();
-      qteTimer.material.map?.dispose();
-      qteTimer.material.dispose();
-      skillGuide.removeFromParent();
-      skillGuide.geometry.dispose();
-      skillGuide.material.map?.dispose();
-      skillGuide.material.dispose();
-      camera?.remove(qteShade);
-      qteShade.geometry.dispose();
-      qteShade.material.dispose();
       eventFlash.geometry.dispose();
       eventFlash.material.dispose();
       feelingBars.geometry.dispose();
@@ -3782,6 +3014,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       objectiveHud.userData.dispose();
       timerHud.userData.dispose();
       notebookHint.userData.dispose();
+      objectiveToast.userData.dispose();
+      requirementHud.userData.dispose();
       relationshipToast.userData.dispose();
       group.removeFromParent();
       const geometry = new Set();
@@ -3796,9 +3030,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           if (material.map?.isCanvasTexture) maps.add(material.map);
         }
       });
-      for (const [material, original] of qteMaterials ?? []) material.color.copy(original);
-      for (const [mesh, original] of qteRegionColors ?? []) tintRegionColors(mesh, original, 0);
-      for (const { actor, mixer } of [...actors, eventVisitor, ...extras]) {
+      for (const { actor, mixer } of [...actors, ...extras]) {
         mixer.stopAllAction();
         mixer.uncacheRoot(actor.children[0]);
         actor.traverse(item => {
@@ -3877,201 +3109,6 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
     }
     context.textBaseline = 'middle';
     const font = hudFont;
-    if (kind === 'skill-tutorial') {
-      const { info, vr, age } = text ?? {};
-      if (!info) { map.needsUpdate = true; return; }
-      const gradient = context.createLinearGradient(20, 20, w - 20, h);
-      gradient.addColorStop(0, '#2C1331F2');
-      gradient.addColorStop(.52, '#3D1939ED');
-      gradient.addColorStop(1, '#21162BEF');
-      context.shadowColor = '#EC489955'; context.shadowBlur = 27;
-      round(23, 21, w - 46, h - 42, 54, gradient, '#F9A8D4');
-      context.shadowBlur = 0;
-      context.strokeStyle = '#B995FF99'; context.lineWidth = 3;
-      context.beginPath(); context.moveTo(76, 142); context.lineTo(w - 76, 142); context.stroke();
-      context.fillStyle = '#F472B6'; context.font = `700 26px ${font}`;
-      context.textAlign = 'left'; context.fillText('WORST DATE EVER  /  MINI JOGO', 77, 76);
-      context.fillStyle = '#FFF5FA'; context.font = `800 69px ${font}`;
-      context.fillText(info.title, 75, 115, w - 145);
-      context.fillStyle = '#E9C7E4'; context.font = `500 29px ${font}`;
-      context.fillText(info.tagline, 77, 181, w - 150);
-      const cx = w * .50, cy = 310;
-      const pulse = .5 + .5 * Math.sin(age * 3.2);
-      if (info.title === 'EQUILÍBRIO') {
-        for (const radius of [58, 94, 118]) {
-          context.beginPath(); context.arc(cx, cy, radius, 0, Math.PI * 2);
-          context.strokeStyle = radius === 94 ? '#F9A8D4' : '#B995FF88';
-          context.lineWidth = radius === 94 ? 6 : 3; context.stroke();
-        }
-        context.beginPath(); context.arc(cx + Math.sin(age * 1.7) * 47,
-          cy + Math.cos(age * 1.3) * 31, 20, 0, Math.PI * 2);
-        context.fillStyle = '#FFF5FA'; context.fill();
-        context.strokeStyle = '#F472B6'; context.lineWidth = 7; context.stroke();
-      } else if (info.title === 'MALABARES') {
-        for (let i = 0; i < 3; i++) {
-          const x = cx - 115 + i * 115;
-          const y = cy + Math.sin(age * 3 + i * 2.1) * 62;
-          context.beginPath(); context.arc(x, y, 33, 0, Math.PI * 2);
-          context.fillStyle = ['#F5A66A','#F5D979','#A8D28A'][i]; context.fill();
-          context.strokeStyle = '#FFF5FA'; context.lineWidth = 4; context.stroke();
-        }
-        for (const x of [cx - 130, cx + 130]) {
-          context.beginPath(); context.arc(x, cy + 99, 40 - pulse * 9, 0, Math.PI * 2);
-          context.strokeStyle = '#F472B6'; context.lineWidth = 6; context.stroke();
-        }
-      } else {
-        for (const x of [cx - 120, cx + 120]) {
-          context.beginPath(); context.arc(x, cy + 65, 48, 0, Math.PI * 2);
-          context.strokeStyle = '#F472B6'; context.lineWidth = 7; context.stroke();
-          context.fillStyle = '#B995FF';
-          round(x - 31, cy - 83 + pulse * 110, 62, 61, 15, '#A774D8', '#FFF5FA');
-        }
-      }
-      context.fillStyle = '#F472B6'; context.font = `700 25px ${font}`;
-      context.fillText('OBJETIVO', 78, 467);
-      context.fillText(vr ? 'EM VR' : 'NO COMPUTADOR', 78, 548);
-      context.fillStyle = '#FFF5FA'; context.font = `500 29px ${font}`;
-      context.fillText(info.objective, 78, 501, w - 145);
-      context.fillText(vr ? info.vr : info.desktop, 78, 582, w - 145);
-      context.fillStyle = '#D8AFCE'; context.font = `500 24px ${font}`;
-      context.fillText(info.failure, 78, 628, w - 145);
-      map.needsUpdate = true;
-      return;
-    }
-    if (kind === 'tutorial-button' || kind === 'skill-help') {
-      const focused = tone === 'focus';
-      const gradient = context.createLinearGradient(0, 0, w, h);
-      gradient.addColorStop(0, focused ? '#F472B6' : '#B72D79');
-      gradient.addColorStop(1, focused ? '#BD8AF7' : '#6E2C78');
-      context.shadowColor = '#F472B6'; context.shadowBlur = focused ? 26 : 13;
-      round(12, 12, w - 24, h - 24, kind === 'skill-help' ? h / 2 : 45, gradient, '#FFF5FA');
-      context.shadowBlur = 0;
-      context.textAlign = 'center'; context.fillStyle = '#FFF5FA';
-      context.font = `800 ${kind === 'skill-help' ? 92 : 58}px ${font}`;
-      context.fillText(text, w / 2, h / 2 + (kind === 'skill-help' ? 5 : 2));
-      map.needsUpdate = true;
-      return;
-    }
-    if (kind === 'skill-feedback') {
-      const game = text;
-      if (!game?.action) { map.needsUpdate = true; return; }
-      const countdown = game.stage === 'countdown';
-      const result = game.stage === 'result';
-      const flash = game.feedback?.age < 1.05 ? game.feedback : null;
-      const word = countdown ? String(Math.max(1, Math.ceil(game.countdown))) : result ?
-        { success: 'BRILHANTE!', partial: 'QUASE!', failure: 'OPS!' }[game.result] ?? '' :
-          flash?.text ?? '';
-      if (!word) { map.needsUpdate = true; return; }
-      const age = flash?.age ?? 0;
-      const lift = Math.min(31, age * 32);
-      const alpha = countdown || result ? 1 : Math.max(0, 1 - Math.max(0, age - .50) / .55);
-      context.globalAlpha = alpha;
-      context.textAlign = 'center'; context.fillStyle = '#FFF5FA';
-      context.shadowColor = result && game.result === 'failure' ? '#FF8C9D' : '#EC4899';
-      context.shadowBlur = 26;
-      context.font = `900 ${countdown ? 134 : 91}px ${font}`;
-      context.fillText(word, w / 2, 107 - lift, w - 100);
-      context.shadowBlur = 0;
-      if (flash?.combo > 1 && !result) {
-        context.fillStyle = '#F9A8D4'; context.font = `800 44px ${font}`;
-        context.fillText('COMBO ×' + flash.combo, w / 2, 184 - lift);
-      } else if (countdown) {
-        context.fillStyle = '#F9A8D4'; context.font = `700 44px ${font}`;
-        context.fillText('PREPARE-SE', w / 2, 207);
-      }
-      context.globalAlpha = 1;
-      map.needsUpdate = true;
-      return;
-    }
-    if (kind === 'skill-guide') {
-      const game = text;
-      if (!game?.action) { map.needsUpdate = true; return; }
-      const title = { balance: 'EQUILIBRE', juggle: 'PEGUE A FRUTA', dance: 'SIGA A BATIDA' }[game.action.id];
-      const remaining = Math.max(0, game.action.duration - game.elapsed);
-      context.textAlign = 'left';
-      context.font = `700 38px ${font}`;
-      context.fillStyle = '#FFF5FA';
-      context.fillText(title, 56, 42);
-      context.textAlign = 'right';
-      context.fillStyle = '#F9A8D4';
-      context.fillText(remaining.toFixed(1) + 's', w - 56, 42);
-      if (game.action.id === 'balance') {
-        context.lineCap = 'round';
-        context.lineWidth = 19;
-        context.strokeStyle = '#8B4669';
-        context.beginPath(); context.moveTo(154, 164); context.lineTo(870, 164); context.stroke();
-        context.lineWidth = 23;
-        context.strokeStyle = '#F9A8D4';
-        context.beginPath(); context.moveTo(392, 164); context.lineTo(632, 164); context.stroke();
-        const needle = 512 + Math.max(-1, Math.min(1, game.tilt / .65)) * 350;
-        context.strokeStyle = Math.abs(game.tilt) < .22 ? '#FFF5FA' : '#FFB389';
-        context.lineWidth = 8;
-        context.beginPath(); context.moveTo(needle, 113); context.lineTo(needle, 214); context.stroke();
-        context.textAlign = 'center'; context.font = `600 25px ${font}`; context.fillStyle = '#F9A8D4';
-        context.fillText('CORRIJA PARA MANTER O COPO NO CENTRO', 512, 258);
-      } else if (game.action.id === 'juggle') {
-        const next = game.beats[game.beat];
-        for (const [index, cx] of [310,714].entries()) {
-          context.beginPath(); context.arc(cx, 198, 47, 0, Math.PI * 2);
-          context.strokeStyle = next?.side === (index ? 'right' : 'left') ? '#FFF5FA' : '#A87691';
-          context.lineWidth = 8; context.stroke();
-          context.textAlign = 'center'; context.font = `700 28px ${font}`;
-          context.fillStyle = '#FFF5FA'; context.fillText(index ? 'D' : 'E', cx, 199);
-        }
-        if (next) {
-          const cx = next.side === 'left' ? 310 : 714;
-          const fall = Math.max(0, Math.min(1, 1 - (next.at - game.elapsed) / .82));
-          context.beginPath(); context.arc(cx, 87 + fall * 83, 21, 0, Math.PI * 2);
-          context.fillStyle = ['#C4764C','#E0AD5A','#9CA95D'][next.fruit]; context.fill();
-        }
-        context.textAlign = 'center'; context.font = `600 24px ${font}`; context.fillStyle = '#F9A8D4';
-        context.fillText(`${game.hits} RECEPÇÕES  ·  ${game.misses} QUEDAS`, 512, 266);
-      } else if (game.action.id === 'dance') {
-        const next = game.beats[game.beat];
-        const pulse = next ? Math.max(0, Math.min(1, 1 - Math.abs(next.at - game.elapsed) / .69)) : 0;
-        for (const [index, cx] of [310,714].entries()) {
-          const activeSide = next?.side === (index ? 'right' : 'left');
-          context.beginPath(); context.arc(cx, 166, 49 + (activeSide ? 30 * (1 - pulse) : 0), 0, Math.PI * 2);
-          context.strokeStyle = activeSide ? '#F472B6' : '#87546F';
-          context.lineWidth = activeSide ? 12 : 7; context.stroke();
-          context.textAlign = 'center'; context.font = `700 34px ${font}`;
-          context.fillStyle = '#FFF5FA'; context.fillText(index ? 'D' : 'E', cx, 168);
-        }
-        for (let index = 0; index < game.beats.length; index++) {
-          const x = 317 + index * 65;
-          context.fillStyle = game.taps.some(tap => tap.index === index) ? '#F9A8D4' :
-            game.failures.some(failure => failure.index === index) ? '#AE627F' : '#62465C';
-          context.fillRect(x, 252, 43, 8);
-        }
-      }
-      map.needsUpdate = true;
-      return;
-    }
-    if (kind === 'qte-timer') {
-      const cx = w / 2, cy = h * .57, radius = 102;
-      context.textAlign = 'center';
-      context.fillStyle = mesh.userData.color ?? '#F9A8D4';
-      context.font = `700 52px ${font}`;
-      context.fillText('MOMENTO CRÍTICO', cx, 48, w - 60);
-      context.font = `600 38px ${font}`;
-      context.fillText(tone || '', cx, 94, w - 80);
-      context.lineCap = 'round';
-      context.lineWidth = 17;
-      context.strokeStyle = '#7F697D99';
-      context.beginPath();
-      context.arc(cx, cy, radius, -Math.PI / 2, Math.PI * 1.5);
-      context.stroke();
-      context.strokeStyle = mesh.userData.color ?? '#F472B6';
-      context.beginPath();
-      context.arc(cx, cy, radius, -Math.PI / 2,
-        -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, Number(text) / Number(eyebrow))));
-      context.stroke();
-      context.fillStyle = '#FFF5FA';
-      context.font = `700 91px ${font}`;
-      context.fillText(Number(text).toFixed(1) + 's', cx, cy + 8);
-      map.needsUpdate = true;
-      return;
-    }
     if (kind === 'event-notice') {
       context.beginPath();
       context.moveTo(30, 17);
@@ -4116,8 +3153,7 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
       context.fillText(text, w / 2, 122, w - 100);
       context.font = `550 72px ${font}`;
       context.fillStyle = '#F9A8D4';
-      context.fillText(Number.isFinite(eyebrow) ? `${eyebrow} s · escolha uma reação` : 'ALGO ACONTECEU',
-        w / 2, 218, w - 110);
+      context.fillText('ALGO ACONTECEU', w / 2, 218, w - 110);
       map.needsUpdate = true;
       return;
     }
@@ -4612,6 +3648,68 @@ function canvasHud(THREE, width, height, position = [0, 0, 0]) {
   return mesh;
 }
 
+function createObjectiveToast(THREE) {
+  const mesh = canvasHud(THREE, 940, 160);
+  mesh.name = 'Objective completion HUD';
+  const { paint, texture } = mesh.userData;
+  mesh.userData.draw = (ids, progress) => {
+    paint.clearRect(0, 0, 940, 160);
+    paint.fillStyle = '#112f27';
+    paint.beginPath(); paint.roundRect(4, 4, 932, 152, 28); paint.fill();
+    paint.strokeStyle = '#73f0b2';
+    paint.lineWidth = 6;
+    paint.stroke();
+    paint.fillStyle = '#73f0b2';
+    paint.beginPath(); paint.arc(81, 80, 48, 0, Math.PI * 2); paint.fill();
+    paint.font = `800 61px ${hudFont}`;
+    paint.textAlign = 'center';
+    paint.fillStyle = '#112f27';
+    paint.fillText('✓', 81, 102);
+    paint.textAlign = 'left';
+    paint.fillStyle = '#73f0b2';
+    paint.font = `800 34px ${hudFont}`;
+    paint.fillText(ids.length === 1 ? 'OBJETIVO CUMPRIDO' : `${ids.length} OBJETIVOS CUMPRIDOS`, 151, 61, 590);
+    paint.fillStyle = '#f3fff8';
+    paint.font = `700 41px ${hudFont}`;
+    const label = objectiveDefinition(ids[0])?.label ?? ids[0];
+    paint.fillText(ids.length === 1 ? label : `${label} + ${ids.length - 1}`, 151, 119, 598);
+    paint.textAlign = 'right';
+    paint.fillStyle = '#73f0b2';
+    paint.fillText(`${progress}/${REQUIRED_OBJECTIVES}`, 899, 84);
+    paint.font = `750 23px ${hudFont}`;
+    paint.fillText('META', 899, 115);
+    texture.needsUpdate = true;
+  };
+  return mesh;
+}
+
+function createRequirementHud(THREE) {
+  const mesh = canvasHud(THREE, 1000, 148);
+  mesh.name = 'Date requirement HUD';
+  const { paint, texture } = mesh.userData;
+  let rendered = '';
+  mesh.userData.draw = ({ title, text }) => {
+    const key = title + text;
+    if (key === rendered) return;
+    rendered = key;
+    paint.clearRect(0, 0, 1000, 148);
+    paint.fillStyle = '#341f20';
+    paint.beginPath(); paint.roundRect(4, 4, 992, 140, 27); paint.fill();
+    paint.strokeStyle = '#ffc874';
+    paint.lineWidth = 5;
+    paint.stroke();
+    paint.textAlign = 'center';
+    paint.fillStyle = '#ffc874';
+    paint.font = `800 35px ${hudFont}`;
+    paint.fillText(title, 500, 59, 930);
+    paint.fillStyle = '#fff5e5';
+    paint.font = `700 32px ${hudFont}`;
+    paint.fillText(text, 500, 111, 930);
+    texture.needsUpdate = true;
+  };
+  return mesh;
+}
+
 function createObjectiveHud(THREE) {
   const mesh = canvasHud(THREE, 1040, 440);
   let rendered = '';
@@ -4649,15 +3747,24 @@ function createObjectiveHud(THREE) {
       const definition = objectiveDefinition(item.id);
       const y = 94 + index * 47;
       const complete = item.complete || item.progress >= 2;
-      paint.fillStyle = complete ? '#d94f91' : item.progress ? '#b8668e' : '#a9879a';
+      if (complete) {
+        paint.fillStyle = '#d4f0e0';
+        paint.beginPath(); paint.roundRect(18, y - 30, 1003, 36, 10); paint.fill();
+      }
+      paint.fillStyle = complete ? '#166044' : item.progress ? '#b8668e' : '#a9879a';
       paint.beginPath(); paint.arc(35, y - 8, complete ? 13 : 10, 0, Math.PI * 2); paint.fill();
-      paint.fillStyle = '#38162d';
+      if (complete) {
+        paint.fillStyle = '#ffffff';
+        paint.font = `800 19px ${hudFont}`;
+        paint.fillText('✓', 27, y - 1);
+      }
+      paint.fillStyle = complete ? '#143d2c' : '#38162d';
       paint.font = `620 27px ${hudFont}`;
       paint.fillText(definition?.label ?? item.id, 70, y, 740);
       paint.textAlign = 'right';
-      paint.fillStyle = complete ? '#c43e7d' : item.progress ? '#a54b77' : '#7b6470';
+      paint.fillStyle = complete ? '#166044' : item.progress ? '#a54b77' : '#7b6470';
       paint.font = `700 24px ${hudFont}`;
-      paint.fillText(complete ? 'Cumprido' : 'Pendente', 1004, y);
+      paint.fillText(complete ? 'Cumprido' : item.progress ? 'Em andamento' : 'Pendente', 1004, y);
       paint.textAlign = 'left';
     });
     texture.needsUpdate = true;
@@ -4667,10 +3774,10 @@ function createObjectiveHud(THREE) {
 
 function createDateTimerHud(THREE) {
   const mesh = canvasHud(THREE, 440, 152);
+  mesh.name = 'Date timer HUD';
   const { paint, texture } = mesh.userData;
   let previous;
-  mesh.userData.draw = remaining => {
-    const seconds = Math.max(0, Math.ceil(remaining));
+  mesh.userData.draw = seconds => {
     if (previous === seconds) return;
     previous = seconds;
     paint.clearRect(0, 0, 440, 152);

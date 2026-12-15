@@ -87,9 +87,13 @@ test('containers, liquids and cutlery compose the right optional modules', () =>
   for (const id of ['cantina-fork-1', 'cantina-knife-2', 'cantina-spoon-1', 'chopsticks']) {
     assert.equal(sceneProfile(id).modules.GrabProfile.gripType, 'pinch', `${id} pinch grip`);
   }
-  for (const id of ['cantina-napkin-1', 'bistro-towel', 'picnic_blanket']) {
+  for (const id of ['cantina-napkin-1', 'bistro-towel']) {
     assert.equal(sceneProfile(id).modules.MaterialProfile.material, 'cloth', `${id} cloth`);
   }
+  const picnicSurface = sceneProfile('park-picnic-surface').modules;
+  assert.equal(picnicSurface.MaterialProfile.material, 'cloth');
+  assert.equal(picnicSurface.PhysicsBody.mass, 0);
+  assert.equal(picnicSurface.GrabProfile, null);
 });
 
 test('corridor machine, locked doors and candy props are covered', () => {

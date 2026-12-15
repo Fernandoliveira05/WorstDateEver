@@ -563,8 +563,7 @@
       "tags": [
         "door",
         "hinge",
-        "physical",
-        "qte-target"
+        "physical"
       ]
     },
     "venue-door-handle": {
@@ -1260,41 +1259,6 @@
         "container",
         "hollow",
         "handle"
-      ]
-    },
-    "park-cloth": {
-      "scene": "park",
-      "category": "soft",
-      "material": "cloth",
-      "source": {
-        "kind": "code",
-        "file": "src/date/picnic.js",
-        "builder": "loadPicnicSpread"
-      },
-      "physics": {
-        "mass": 0,
-        "dynamic": false,
-        "kinematic": true,
-        "collider": "compound"
-      },
-      "grab": {
-        "enabled": true,
-        "gripType": "cloth",
-        "hands": 1,
-        "assistRadiusM": 0.14,
-        "throwScale": 0
-      },
-      "haptic": {
-        "touch": 0.03,
-        "impact": 0.06,
-        "resistance": 0.02,
-        "frequencyHz": 36
-      },
-      "tags": [
-        "blanket",
-        "cloth",
-        "soft",
-        "static"
       ]
     },
     "park-cup": {
@@ -4983,6 +4947,11 @@
         "ground",
         "grass"
       ]
+    },
+    "park-picnic-surface": {
+      "extends": "venue-structure",
+      "name": "Apoio da toalha de piquenique",
+      "material": "cloth"
     },
     "venue-door": {
       "extends": "venue-door",
@@ -8687,10 +8656,6 @@
         "contents": []
       }
     },
-    "picnic_blanket": {
-      "extends": "park-cloth",
-      "name": "Toalha xadrez"
-    },
     "picnic_kombucha": {
       "extends": "venue-bottle",
       "name": "Kombucha de morango",
@@ -10006,38 +9971,6 @@
         "tableware",
         "paper",
         "park"
-      ]
-    },
-    "poop": {
-      "name": "Cocô de cachorro",
-      "category": "prop",
-      "material": "cloth",
-      "source": {
-        "kind": "code",
-        "file": "src/date/park-scene.js",
-        "builder": "buildParkPoop"
-      },
-      "physics": {
-        "mass": 0.05,
-        "dynamic": true,
-        "collider": "box"
-      },
-      "grab": {
-        "enabled": true,
-        "gripType": "pinch",
-        "hands": 1,
-        "assistRadiusM": 0.09,
-        "throwScale": 0.86
-      },
-      "damage": {
-        "enabled": false
-      },
-      "tags": [
-        "poop",
-        "dog",
-        "park",
-        "soft",
-        "cloth"
       ]
     },
     "corridor-door": {

@@ -6,13 +6,13 @@ import { batchStaticMeshes } from '../src/static-matrices.mjs';
 import { tabletopGripZones } from '../src/date/venue-grips.js';
 import { gripCategory } from '../src/grasp.mjs';
 import {
-  PARK_AMBIENCE_ANCHORS, PARK_ANIMATED, PARK_COLLIDER_TABLE, PARK_LAYOUT, PARK_PROP_TABLE,
+  PARK_AMBIENCE_ANCHORS, PARK_COLLIDER_TABLE, PARK_LAYOUT, PARK_PROP_TABLE,
   PARK_RESET_BOUNDS, PARK_WIND_IDS
 } from '../src/date/picnic.js';
 import { bakeParkWind, createParkWind, updateParkWind } from '../src/date/park-wind.mjs';
-import { createParkCloth } from '../src/date/park-scene.js';
+import { SCENE_OBJECT_IDS } from '../src/interaction/scene-coverage.mjs';
 import { EDIBLE_PROPS } from '../src/food-eating.js';
-import { venueNpcRoutes, parkWalkerRoutes } from '../src/date/npc-traffic.mjs';
+import { navigateNpc, parkNavigationObstacles, parkWalkerRoutes, venueNpcRoutes } from '../src/date/npc-traffic.mjs';
 
 const MATERIALS = new Set(['ceramic', 'glass', 'wood', 'metal', 'plastic', 'paper', 'cloth', 'tile']);
 const root = new URL('../', import.meta.url);
@@ -57,7 +57,7 @@ test('park props use the venue material vocabulary, grips and break rules', () =
       assert.ok(shape.size.every(value => value > 0), `${prop.id} shape size`);
     }
     assert.ok(prop.grip, `${prop.id} grip profile`);
-    if (!['park-basket', 'park-blanket'].includes(prop.grip)) {
+    if (prop.grip !== 'park-basket') {
       const zones = tabletopGripZones(prop.grip, prop.size);
       assert.ok(zones?.length > 0, `${prop.id} authored grip zones`);
     }
@@ -82,8 +82,6 @@ test('park props use the venue material vocabulary, grips and break rules', () =
   assert.ok(ceramic >= 1, 'the ceramic plate can break');
   assert.ok(edible >= 30, 'fruit, bread and sandwiches are edible');
   assert.equal(books, 3, 'three authored books');
-  assert.ok(PARK_PROP_TABLE.some(prop => prop.cloth), 'the blanket is a cloth prop');
-  assert.equal(PARK_ANIMATED.cloth[0], 'picnic_blanket');
 });
 
 test('authored props map onto grip categories and audio ids', () => {
@@ -193,15 +191,12 @@ test('no park prop spawns inside another prop or a static collider', () => {
     const a = propAabb(prop);
     for (let j = i + 1; j < PARK_PROP_TABLE.length; j++) {
       const other = PARK_PROP_TABLE[j];
-      // The blanket is the rest surface and the fruit piles/stacks share a
-      // bowl/crate; those authored nests are allowed to touch.
-      if (prop.cloth || other.cloth) continue;
+      // The fruit piles and stacks share a bowl or crate.
       if (prop.container && prop.container === other.container) continue;
       assert.equal(overlaps(a, propAabb(other)), false,
         `${prop.id} overlaps ${other.id} at spawn`);
     }
     for (const collider of PARK_COLLIDER_TABLE) {
-      if (prop.cloth) continue;
       assert.equal(overlaps(a, colliderAabb(collider)), false,
         `${prop.id} overlaps static ${collider.id} at spawn`);
     }
@@ -215,7 +210,7 @@ test('park props spawn settled, above the blanket and inside the reset bounds', 
     assert.ok(x > PARK_RESET_BOUNDS.minX && x < PARK_RESET_BOUNDS.maxX, `${prop.id} x in bounds`);
     assert.ok(z > PARK_RESET_BOUNDS.minZ && z < PARK_RESET_BOUNDS.maxZ, `${prop.id} z in bounds`);
     assert.ok(y >= PARK_RESET_BOUNDS.minY, `${prop.id} y in bounds`);
-    assert.ok(bottom >= (prop.cloth ? -.01 : .010), `${prop.id} rests above the blanket (${bottom})`);
+    assert.ok(bottom >= .010, `${prop.id} rests above the blanket (${bottom})`);
   }
 });
 
@@ -251,21 +246,35 @@ test('pedestrian routes stay on the lawn and clear of authored trunks', () => {
   }
 });
 
-test('the authored blanket keeps a real cloth pull shader', () => {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
-    new THREE.MeshStandardMaterial({ vertexColors: false }));
-  const cloth = createParkCloth(THREE, mesh, { radius: 1 });
-  assert.ok(cloth, 'blanket cloth bound');
-  cloth.setPull('Front', 1, 1);
-  assert.equal(cloth.uniforms.pull.value, 1);
-  assert.deepEqual(cloth.uniforms.direction.value.toArray(), [0, 1]);
-  cloth.setPull('Left', .5, 1);
-  assert.deepEqual(cloth.uniforms.direction.value.toArray(), [-1, 0]);
-  const shader = { uniforms: {}, vertexShader: '#include <begin_vertex>\n', fragmentShader: '' };
-  mesh.material.onBeforeCompile(shader);
-  assert.ok(shader.uniforms.uBlanketPull, 'pull uniform');
-  assert.match(shader.vertexShader, /uBlanketDir/);
-  assert.equal(mesh.userData.parkCloth, cloth.uniforms);
+test('the blanket keeps its visual node and a passive support outside the interactable props', () => {
+  const { node } = PARK_LAYOUT.blanket;
+  const glb = readFileSync(new URL('../public/' + PARK_LAYOUT.propsFile.file, import.meta.url));
+  const asset = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+  assert.ok(asset.nodes.some(entry => entry.name === node));
+  assert.ok(!PARK_PROP_TABLE.some(prop => prop.id === node || prop.node === node));
+  assert.ok(!SCENE_OBJECT_IDS.park.includes(node));
+  const support = PARK_COLLIDER_TABLE.find(collider => collider.id === 'park-picnic-surface');
+  assert.equal(support.material, 'cloth');
+  assert.equal(support.position[1] + support.size[1] / 2, .007);
+});
+
+test('the date can cross the blanket edge on the way to and from the cushion', () => {
+  const route = venueNpcRoutes(true).arrival.slice(-3);
+  const obstacles = parkNavigationObstacles(PARK_COLLIDER_TABLE);
+  assert.ok(obstacles.length > 0, 'park scenery still blocks pedestrian movement');
+  for (const path of [route, [...route].reverse()]) {
+    const state = {};
+    let [x, , z] = path[0];
+    for (const [goalX, , goalZ] of path.slice(1)) {
+      for (let frame = 0; frame < 120; frame++) {
+        const step = navigateNpc(state, x, z, goalX, goalZ, 1 / 72, 2.45, obstacles, [], path);
+        assert.equal(step.snapped, false);
+        [x, z] = step.next;
+        if (step.arrived) break;
+      }
+      assert.ok(Math.hypot(x - goalX, z - goalZ) < .07, 'the walker reached the waypoint');
+    }
+  }
 });
 
 test('the merged park foliage keeps the shared wind shader and batches', () => {

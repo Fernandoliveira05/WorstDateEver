@@ -435,7 +435,7 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
         next.sneer * 0.010 * mouthUpper[k] * (mouthSx[k] < 0 ? 1 : -0.3)) * faceScale;
       position.array[i * 3] = mouthCentreX + (rest[i * 3] - mouthCentreX) * next.width;
     }
-    // Brows: raise/lower, inner-down-together (pain) and inner-up (worry).
+    // Layer brow lift over the blink pose. Compute horizontal pinch from rest.
     for (let k = 0; k < brows.length; k++) {
       const i = brows[k];
       const inner = browInner[k], outer = 1 - inner, side = browSide[k];
@@ -443,7 +443,7 @@ export function createModelledFaceRig(THREE, characterRoot, options = {}) {
       const furrow = next.browFurrow * (-0.009 * inner + 0.002 * outer);
       const sad = next.browSad * (0.010 * inner - 0.007 * outer);
       position.array[i * 3 + 1] += (lift + furrow + sad) * faceScale;
-      position.array[i * 3] += -side * next.browFurrow * 0.006 * inner * faceScale;
+      position.array[i * 3] = rest[i * 3] - side * next.browFurrow * 0.006 * inner * faceScale;
     }
     position.needsUpdate = true;
     Object.assign(shown, next);

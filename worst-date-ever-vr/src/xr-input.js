@@ -95,3 +95,27 @@ export function nativeControllerButtons(session) {
     }
   };
 }
+
+export function createXRWeddingShortcut() {
+  let held = 0;
+  let fired = false;
+
+  return function update(sources, delta, available) {
+    const stickPressed = side => sources.some(source => source.handedness === side &&
+      !source.hand && source.gamepad?.mapping === 'xr-standard' && source.gamepad.buttons[3]?.pressed);
+    if (!stickPressed('left') || !stickPressed('right')) {
+      held = 0;
+      fired = false;
+      return false;
+    }
+    if (!available) {
+      held = 0;
+      return false;
+    }
+    if (fired) return false;
+    held += delta;
+    if (held < .45) return false;
+    fired = true;
+    return true;
+  };
+}

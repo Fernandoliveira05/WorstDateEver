@@ -16,6 +16,7 @@
       #retry-load { cursor: pointer; border: 0; border-radius: 8px; padding: 10px 16px; color: #271836; background: #f6dcdf; font: 700 15px system-ui, sans-serif; }
       #narrator { left: 50%; bottom: 81px; transform: translateX(-50%); max-width: min(80vw, 620px); text-align: center; pointer-events: none; }
       body.menu-open #narrator { bottom: 53px; }
+      body.menu-open #controls > :not(#open-game-menu) { display: none; }
       #narrator:empty { display: none; }
       #controls, #narrator { padding: 10px 13px; border-radius: 10px; background: #211628e8; }
       #controls { left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 7px 12px; align-items: center; max-width: calc(100% - 105px); }
@@ -44,6 +45,8 @@
       #opening-begin-vr[hidden] { display: none; }
       #opening-begin { border: 1px solid #f7efdf88; color: #f7efdf; background: transparent; }
       #opening-gate.browser-only #opening-begin { border: 0; background: transparent; min-width: 0; padding: 18px 26px; font-size: clamp(15px, 2.2vw, 19px); letter-spacing: .32em; }
+      #opening-gate.browser-only #opening-mic-permission { display: none; }
+      #opening-gate #opening-mic-permission { background: transparent; color: #f7efdf; border: 1px solid #f7efdf88; font-size: 13px; letter-spacing: .05em; padding: 10px 16px; }
       #opening-gate button:hover { filter: brightness(1.08); }
       #opening-gate button:focus-visible { outline: 2px solid #c77c93; outline-offset: 4px; }
       #opening-gate small { font-size: 13px; opacity: .55; letter-spacing: .04em; }
@@ -79,6 +82,7 @@
           <button id="opening-begin-vr" type="button" hidden>Entrar em VR</button>
           <button id="opening-begin" type="button">Clique para começar</button>
         </div>
+        <button id="opening-mic-permission" type="button">Permitir microfone</button>
         <small id="opening-gate-help">Use fones de ouvido · Esc pula a abertura</small>
         <p id="opening-gate-status" role="status"></p>
       </div>

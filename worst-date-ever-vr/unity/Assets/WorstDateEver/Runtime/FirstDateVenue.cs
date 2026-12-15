@@ -71,7 +71,6 @@ namespace WorstDateEver
         private Transform entrance, restroom, tray;
         private GameObject wrongOrder;
         private float worldTime;
-        private GameObject[] splash;
         private Actor[] actors;
         private string lastCaption, lastBeat;
         private float gestureTime;
@@ -356,14 +355,6 @@ namespace WorstDateEver
             wrongOrder = Cylinder("Unexpected pink dessert", new(.14f,.045f,.14f), new(.23f,1.057f,.28f),
                 Make(new Color(.87f,.35f,.58f)), actors[5].root.transform);
             wrongOrder.SetActive(false);
-            var water = Make(new Color(.36f,.62f,.71f));
-            splash = Enumerable.Range(0, 7).Select(i =>
-            {
-                var position = new Vector3(-.32f + Mathf.Cos(i * 2.4f) * .12f,.79f,.13f + Mathf.Sin(i * 2.4f) * .15f);
-                var drop = Shape(PrimitiveType.Sphere, "Spilled water", new(.06f,.014f,.042f), position, water);
-                drop.SetActive(false);
-                return drop;
-            }).ToArray();
             var names = new Dictionary<string, string> { ["cup"] = "Caneca de cerâmica", ["plate"] = "Prato de sobremesa", ["menu"] = "Caderno de capa dura" };
             foreach (var spec in layout.props)
                 AddProp(spec, existing.FirstOrDefault(prop => prop.name == names[spec.id]));
@@ -818,9 +809,7 @@ namespace WorstDateEver
             var bathTime = (t + 5) % 33;
             var bath = bathTime < 6 ? 0 : bathTime < 11 ? (bathTime - 6) / 5 :
                 bathTime < 14 ? 1 : Mathf.Max(0, 1 - (bathTime - 14) / 5);
-            restroom.localRotation = Quaternion.Euler(0,-90 + (story.Beat?.id == "bathroom_mishap" &&
-                (story.BeatPhase == "animate" || story.BeatPhase == "choice_window") ? Mathf.Sin(t * 16) * 6 :
-                (bathTime >= 9 && bathTime < 11 || bathTime >= 14 && bathTime < 16) ? 45 : 0),0);
+            restroom.localRotation = Quaternion.Euler(0,-90 + ((bathTime >= 9 && bathTime < 11 || bathTime >= 14 && bathTime < 16) ? 45 : 0),0);
             var bathSit = bathTime < 6 ? Mathf.Clamp01(6 - bathTime) : Mathf.Clamp01(bathTime - 19);
             actors[1].root.SetActive(bath != 1);
             if (bath != 1) Walk(actors[1], layout.restroomRoute, bath, bath > 0 && bath < 1,
@@ -845,7 +834,7 @@ namespace WorstDateEver
             }
             var shift = (t + 2) % 22;
             var service = shift < 3 ? 0 : shift < 9 ? (shift - 3) / 6 : shift < 12 ? 1 : Mathf.Max(0, 1 - (shift - 12) / 6);
-            var tableService = (story.Beat?.id == "water_spill" || story.Beat?.id == "wrong_order") &&
+            var tableService = story.Beat?.id == "wrong_order" &&
                 story.BeatPhase != "cooldown";
             var prevServer = actors[5].root.transform.localPosition;
             Walk(actors[5], tableService ? Single(1.15f,-.7f) : layout.waiterRoute, service,
@@ -856,17 +845,9 @@ namespace WorstDateEver
             {
                 if (story.Beat.id == "loud_guest" && actors[2].head)
                     actors[2].head.Rotate(-13 + 7 * Mathf.Sin(t * 13), 0, 0);
-                if (story.Beat.id == "awkward_friend" && actors[4].arms[1])
-                {
-                    actors[4].arms[1].Rotate(0,0, -55 + 14 * Mathf.Sin(t * 9));
-                }
             }
             wrongOrder.SetActive(story.Beat?.id == "wrong_order" &&
                 (story.BeatPhase == "animate" || story.BeatPhase == "choice_window" || story.BeatPhase == "resolve"));
-            var water = story.Beat?.id == "water_spill";
-            tray.localRotation = Quaternion.Euler(0,0,water && story.BeatPhase == "animate" ? 26 : 0);
-            foreach (var drop in splash)
-                drop.SetActive(water && (story.BeatPhase == "choice_window" || story.BeatPhase == "resolve"));
             if (story.BeatPhase == "animate" && lastBeat != story.Beat.id)
             {
                 lastBeat = story.Beat.id;
@@ -874,7 +855,6 @@ namespace WorstDateEver
                 if (props.TryGetValue(story.BeatVisual.prop ?? "", out var prop) && !prop.held)
                 {
                     prop.Reset();
-                    if (lastBeat == "dropped_menu") prop.body.linearVelocity = new Vector3(0,.17f,-1.3f);
                 }
             }
             if (t >= 1 && worldTime < 1) Play(chime, actors[0].root.transform.position, .25f);

@@ -2,8 +2,7 @@
  * Pure state machine for the park's dalmatian.
  *
  * The GLB wrapper (park-scene.js) only owns the mixer and the meshes; this
- * module owns where the dog is and what it is doing, so the later dog-poop
- * event can drive it without touching three.js. Modes:
+ * module owns where the dog is and what it is doing. Modes:
  *   - walkWithOwner: follow a leash-length behind the walker's right shoulder;
  *   - idle: stand still and play Idle;
  *   - scripted: walk to a point, then fall back to idle.
@@ -143,7 +142,7 @@ export function createDogState({
       state.clip = 'Idle';
       return state;
     },
-    /** Leave the walker and go to a world point (dog-poop event hook). */
+    /** Leave the walker and go to a world point. */
     goTo(point) {
       const target = pointOf(point);
       state.target = target;

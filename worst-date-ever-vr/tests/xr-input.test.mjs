@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { controllerSpaces, pointRay, sampleViewerPose } from '../src/xr-input.js';
+import { controllerSpaces, createXRWeddingShortcut, pointRay, sampleViewerPose } from '../src/xr-input.js';
 import { handTriangles } from '../src/avatar-hands.js';
 
 test('controller model uses grip independently from the pointing ray', () => {
@@ -107,4 +107,22 @@ test('native hand select pulses survive missing or incomplete joint samples', as
   assert.deepEqual(buttons.read(hand), [true, false]);
   assert.deepEqual(buttons.read(hand), [false, false]);
   buttons.dispose();
+});
+
+test('the VR dev shortcut requires both thumbsticks and fires once per hold', () => {
+  const update = createXRWeddingShortcut();
+  const stick = side => ({
+    handedness: side, gamepad: { mapping: 'xr-standard', buttons: [{}, {}, {}, { pressed: true }] }
+  });
+  const left = stick('left'), right = stick('right');
+  const controllers = [left, right];
+  assert.equal(update([left], .7, true), false);
+  assert.equal(update([left, { ...right, hand: {} }], .7, true), false);
+  assert.equal(update(controllers, .3, true), false);
+  assert.equal(update(controllers, .3, false), false);
+  assert.equal(update(controllers, .2, true), false);
+  assert.equal(update(controllers, .26, true), true);
+  assert.equal(update(controllers, .7, true), false);
+  assert.equal(update([left], .1, true), false);
+  assert.equal(update(controllers, .5, true), true);
 });

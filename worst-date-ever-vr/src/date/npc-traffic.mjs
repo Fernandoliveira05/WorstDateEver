@@ -26,6 +26,17 @@ export const parkDogWalkRoute = [
 export const parkDogWalkStart = .22;
 export const parkDogWalkSpeed = 1.15;
 
+export function parkNavigationObstacles(colliders) {
+  // Ground supports still collide with props in the physics world.
+  return colliders.filter(({ position: [x, , z], walkable }) => !walkable && Math.hypot(x, z) <= 14)
+    .map(collider => {
+      const [x, , z] = collider.position;
+      const [width, , depth] = collider.shape === 'cylinder' ?
+        [collider.radius * 2, 1, collider.radius * 2] : collider.size;
+      return { position: [x, .5, z], size: [width, 1, depth] };
+    });
+}
+
 /** Cumulative lengths of a polyline route (metres). */
 export function routeLength(route) {
   let total = 0;

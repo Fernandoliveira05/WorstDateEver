@@ -21,7 +21,7 @@ test('only complete physical interactions appear when objects and cooldown permi
     ['juggle','dance']);
   assert.deepEqual(availablePhysicalActions({ ...context, lastUsed: { toast: 70 } }).map(action => action.id),
     ['balance','juggle','offer_food','eat','dance']);
-  assert.deepEqual(availablePhysicalActions({ ...context, event: { id: 'water_spill' } }), []);
+  assert.deepEqual(availablePhysicalActions({ ...context, event: { id: 'wrong_order' } }), []);
   assert.deepEqual(availablePhysicalActions({ ...context, busy: true }), []);
 });
 

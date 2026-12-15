@@ -96,7 +96,7 @@ test('priorities: scripted > reaction > director/event > llm > spontaneous', () 
   const controller = createActionController({ animation });
   assert.equal(controller.play('nod', { source: 'llm', at: 0 }).accepted, true);
   controller.hold('look_away', { source: 'event', age: .3 });
-  controller.hold('startle', { source: 'qte', age: .2 });
+  controller.hold('startle', { source: 'scripted', age: .2 });
   controller.update(.1, .1);
   assert.equal(controller.current().id, 'startle');
   assert.deepEqual(animation.calls.at(-1), { kind: 'startle', age: .2, amount: 1, direction: 0 });
@@ -114,7 +114,7 @@ test('interruption rules and cooldowns', () => {
   assert.equal(canInterrupt({ entry: pain, source: 'reaction' }, { entry: laugh, source: 'llm' }), false);
   assert.equal(canInterrupt({ entry: pain, source: 'reaction' }, { entry: laugh, source: 'reaction' }), false,
     'non-interruptible only yields to a higher source');
-  assert.equal(canInterrupt({ entry: pain, source: 'reaction' }, { entry: nod, source: 'qte' }), true);
+  assert.equal(canInterrupt({ entry: pain, source: 'reaction' }, { entry: nod, source: 'scripted' }), true);
   assert.equal(canInterrupt({ entry: laugh, source: 'llm' }, { entry: nod, source: 'llm' }), true,
     'a new line replaces the previous line gesture');
   assert.equal(canInterrupt({ entry: laugh, source: 'event' }, { entry: nod, source: 'llm' }), false);
@@ -142,7 +142,7 @@ test('the controller yields to the ragdoll and resumes after it', () => {
   controller.play('laugh', { source: 'llm', at: 0 });
   for (const state of RAGDOLL_YIELD_STATES) {
     rig = state;
-    controller.hold('startle', { source: 'qte', age: .1 });
+    controller.hold('startle', { source: 'scripted', age: .1 });
     const before = animation.calls.length;
     const frame = controller.update(.2, .016);
     assert.equal(frame.yielded, true, state);
@@ -289,7 +289,7 @@ test('clip layers blend over the base on a real mixer and fall back when clips a
 test('venue routes the date gestures through the controller only', () => {
   const source = readFileSync(new URL('../src/date/venue.js', import.meta.url), 'utf8');
   assert.ok(!/date\.animation\.gesture\(/.test(source), 'no direct date gesture calls left');
-  assert.match(source, /dateActions\.update\(t, worldDt/);
+  assert.match(source, /dateActions\.update\(t, dt/);
   assert.match(source, /npcPhysics\.rigFor\(date\)/);
   for (const kind of PROCEDURAL_GESTURES.filter(kind => !['clap', 'impact'].includes(kind)))
     assert.ok(DATE_ACTIONS.some(action => action.proceduralFallback === kind), kind);

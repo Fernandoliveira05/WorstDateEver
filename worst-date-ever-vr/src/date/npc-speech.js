@@ -78,6 +78,7 @@ export function createNpcSpeech(persona, {
   let startupTimer;
   let awaitingPlayback = false;
   let request;
+  let prepared;
   let objectUrl;
   let serverVoice = true;
   let line = null;
@@ -181,6 +182,8 @@ export function createNpcSpeech(persona, {
    */
   function dispose() {
     stop();
+    prepared?.controller.abort();
+    prepared = null;
     speechVoice?.release?.();
     speechVoice = null;
     try { elementSource?.disconnect(); } catch { /* already gone */ }
@@ -259,35 +262,41 @@ export function createNpcSpeech(persona, {
     } catch { /* alignment is optional; the line still plays */ }
   }
 
-  async function synthesize(token, text, emotion) {
-    if (!serverVoice || !fetchImpl) { browserSpeech(text, rateFor()); return; }
+  async function fetchSpeech(text, emotion, controller) {
+    const response = await fetchImpl(new URL('v1/date/speech/say?format=json', base), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ persona, text, emotion }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(18000)])
+    });
+    if (response.status === 404) serverVoice = false;
+    if (!response.ok) throw new Error('speech ' + response.status);
+    const type = response.headers.get('content-type') ?? '';
+    if (!type.includes('application/json')) {
+      return { blob: await response.blob(), alignment: null, provider: type.includes('wav') ? 'local' : 'elevenlabs' };
+    }
+    const payload = await response.json();
+    return { blob: new Blob([decodeBase64(payload.audio)], { type: payload.type || 'audio/mpeg' }),
+      alignment: normalizeAlignment(payload.alignment), provider: payload.type === 'audio/wav' ? 'local' : 'elevenlabs' };
+  }
+
+  function prepare(text, emotion) {
+    if (!serverVoice || !fetchImpl || clips[persona]?.[text] || prepared?.text === text && prepared.emotion === emotion) return;
+    prepared?.controller.abort();
     const controller = new AbortController();
+    prepared = { text, emotion, controller, audio: fetchSpeech(text, emotion, controller).catch(() => null) };
+  }
+
+  async function synthesize(token, text, emotion) {
+    const ready = prepared?.text === text && prepared.emotion === emotion ? prepared : null;
+    if (ready) prepared = null;
+    if (!ready && (!serverVoice || !fetchImpl)) { browserSpeech(text, rateFor()); return; }
+    const controller = ready?.controller ?? new AbortController();
     request = controller;
     try {
-      const response = await fetchImpl(new URL('v1/date/speech/say?format=json', base), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ persona, text, emotion }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(18000)])
-      });
+      const speech = await (ready?.audio ?? fetchSpeech(text, emotion, controller));
       if (generation !== token) return;
-      // No voice configured on the server: stop asking for this date.
-      if (response.status === 404) serverVoice = false;
-      if (!response.ok) throw new Error('speech ' + response.status);
-      let blob;
-      let alignment = null;
-      let provider = 'elevenlabs';
-      const type = response.headers.get('content-type') ?? '';
-      if (type.includes('application/json')) {
-        const payload = await response.json();
-        alignment = normalizeAlignment(payload.alignment);
-        provider = payload.type === 'audio/wav' ? 'local' : 'elevenlabs';
-        blob = new Blob([decodeBase64(payload.audio)], { type: payload.type || 'audio/mpeg' });
-      } else {
-        // Older server: binary body, no timing data.
-        provider = type.includes('wav') ? 'local' : 'elevenlabs';
-        blob = await response.blob();
-      }
-      if (generation !== token) return;
+      if (!speech) { browserSpeech(text, rateFor()); return; }
+      const { blob, alignment, provider } = speech;
       clearObjectUrl();
       objectUrl = URL.createObjectURL(blob);
       audio.src = objectUrl;
@@ -308,10 +317,10 @@ export function createNpcSpeech(persona, {
   }
 
   function say(view, repeat = false) {
-    if (!view || !view.caption || (!view.speechRef && (view.gesture === 'none' ||
-      view.caption === view.beat?.presentation.line))) return;
+    if (!view?.caption) return;
     const ref = /^\/v1\/date\/speech\/clip\/[a-z0-9-]+$/.test(view.speechRef ?? '') ? view.speechRef : null;
     const file = clips[persona]?.[view.caption];
+    if (!repeat && !ref && (view.gesture === 'none' || view.caption === view.beat?.presentation.line)) return;
     if (!ref && !file) {
       const key = 'line:' + persona + ':' + view.caption;
       if (!repeat && source === key) return;
@@ -321,7 +330,7 @@ export function createNpcSpeech(persona, {
       return;
     }
     const assetBase = new URL('assets/date/speech/', globalThis.document?.baseURI || location.href);
-    const url = file ? new URL(file, assetBase).href : new URL(ref, base).href;
+    const url = ref ? new URL(ref, base).href : new URL(file, assetBase).href;
     if (!repeat && source === url) return;
     stop();
     source = url;
@@ -341,7 +350,8 @@ export function createNpcSpeech(persona, {
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
-      if (file) void synthesize(token, view.caption, view.emotion);
+      if (ref && file) say({ ...view, speechRef: null }, true);
+      else if (file) void synthesize(token, view.caption, view.emotion);
       else browserSpeech(view.caption, rateFor());
     };
     startupTimer = setTimeout(fallback, 18000);
@@ -350,7 +360,7 @@ export function createNpcSpeech(persona, {
       awaitingPlayback = false;
       clearTimeout(startupTimer);
       // The clip request populated the cache, so alignment never synthesizes twice.
-      if (!file && line && !line.alignment) void loadClipAlignment(url, token);
+      if (ref && line && !line.alignment) void loadClipAlignment(url, token);
       if (generation === token) { ensureAnalyser(); beginDucking(); }
     };
     audio.onended = () => endDucking();
@@ -394,11 +404,11 @@ export function createNpcSpeech(persona, {
   }
 
   function playing() {
+    const browserVoice = globalThis.speechSynthesis;
     return Boolean(source && (awaitingPlayback || request ||
-      (line?.source === 'browser' && elapsed() <= line.duration + 2 &&
-        (globalThis.speechSynthesis?.speaking ?? false)) ||
+      (line?.source === 'browser' && (browserVoice?.pending || browserVoice?.speaking)) ||
       isAudioPlaying()));
   }
 
-  return { say, stop, dispose, playing, current, level: levelOf };
+  return { say, prepare, stop, dispose, playing, current, level: levelOf };
 }

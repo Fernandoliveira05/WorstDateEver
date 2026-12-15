@@ -133,7 +133,7 @@ export function createGameMenu(THREE, scene, artwork, options) {
   const heading = labelSurface(.38, .063, 510, 84, 3);
   heading.mesh.position.y = -.085;
   group.add(heading.mesh);
-  const buttons = Array.from({ length: 3 }, (_, index) => {
+  const buttons = Array.from({ length: 6 }, (_, index) => {
     const layer = labelSurface(.39, .075, 520, 100, 3);
     layer.mesh.position.set(0, -.116 - .083 * index, .018);
     layer.mesh.userData.menuIndex = index;
@@ -154,7 +154,20 @@ export function createGameMenu(THREE, scene, artwork, options) {
 
   function draw() {
     let title = '';
-    if (view === 'settings') {
+    if (view === 'date-actions') {
+      title = 'Encontro';
+      rows = [
+        ...options.dateActions().map(({ label, action }) => [label, teal, cream, () => { close(); action(); }]),
+        ['Voltar', dark, cream, () => show('main')]
+      ];
+    } else if (view === 'wedding-characters') {
+      title = 'Escolha o personagem';
+      rows = [
+        ...options.weddingCharacters.map(({ id, name }) =>
+          [name, teal, cream, () => { close(); options.previewWedding(id); }]),
+        ['Voltar', dark, cream, () => show('main')]
+      ];
+    } else if (view === 'settings') {
       title = 'Configurações';
       rows = [
         ['Janela · ' + ['Entardecer', 'Dia', 'Noite'][preferences.windowTime], teal, cream, options.cycleWindow],
@@ -165,9 +178,14 @@ export function createGameMenu(THREE, scene, artwork, options) {
       title = 'Jogo encerrado';
       rows = [['Voltar ao menu', cream, dark, () => show('main')]];
     } else {
+      title = 'Jogo pausado';
       rows = [
         ['Continuar', cream, dark, close],
+        ...(options.dateActions?.().length ? [['Ações do encontro', teal, cream, () => show('date-actions')]] : []),
+        ...(options.inDate?.() ? [['Centralizar', teal, cream, () => { close(); options.recenter(); }]] : []),
+        ...(options.canPreviewWedding?.() ? [['Ver casamento', teal, cream, () => show('wedding-characters')]] : []),
         ['Configurações', teal, cream, () => show('settings')],
+        ['Reiniciar jogo', rose, dark, () => { close(); options.restart(); }],
         ['Sair', dark, cream, () => { show('exited'); options.quit(); }]
       ];
     }
@@ -175,7 +193,9 @@ export function createGameMenu(THREE, scene, artwork, options) {
     if (title) label(heading, title, dark, cream, false);
     buttons.forEach((button, i) => {
       button.mesh.visible = Boolean(rows[i]);
-      button.mesh.position.y = (title ? -.167 : -.107) - i * .083;
+      const compact = rows.length > 4;
+      button.mesh.position.y = (title ? -.167 : -.107) - i * (compact ? .059 : .083);
+      button.mesh.scale.y = compact ? .71 : 1;
       if (!rows[i]) return;
       const [name, fill, ink] = rows[i];
       const focus = hovered === i || (keyboard && selected === i);
@@ -190,22 +210,29 @@ export function createGameMenu(THREE, scene, artwork, options) {
   }
 
   function close() {
+    if (!group.visible) return;
     resetGaze();
     follow.reset();
     group.visible = false;
     document.body.classList.remove('menu-open');
     status.textContent = '';
+    options.setPaused?.(false);
   }
 
   function show(name = 'main') {
+    const wasVisible = group.visible;
     view = name;
     hovered = -1;
     keyboard = false;
-    selected = 0;
+    selected = name === 'wedding-characters'
+      ? Math.max(0, options.weddingCharacters.findIndex(character => character.id === options.lastWeddingPartner()))
+      : 0;
+    if (name === 'wedding-characters') keyboard = true;
     dwell = 0;
     gazeIndex = -1;
     group.visible = true;
     document.body.classList.add('menu-open');
+    if (!wasVisible) options.setPaused?.(true);
     draw();
     status.textContent = rows.map(row => row[0]).join(', ');
   }
@@ -273,7 +300,8 @@ export function createGameMenu(THREE, scene, artwork, options) {
     return true;
   }
 
-  openButton.addEventListener('click', () => group.visible ? close() : show());
+  function toggle() { if (group.visible) close(); else if (!options.blocked?.()) show(); }
+  openButton.addEventListener('click', toggle);
   window.addEventListener('keydown', event => {
     // The opening cinematic owns the keyboard (Esc skips it) until gameplay.
     if (event.repeat || options.blocked?.()) return;
@@ -292,6 +320,6 @@ export function createGameMenu(THREE, scene, artwork, options) {
     event.preventDefault();
   });
 
-  return { show, close, follow: followMenu, hit, hover, activate, gaze, resetGaze, get visible() { return group.visible; },
+  return { show, close, toggle, follow: followMenu, hit, hover, activate, gaze, resetGaze, get visible() { return group.visible; },
     settings(value) { preferences = value; if (group.visible) draw(); } };
 }

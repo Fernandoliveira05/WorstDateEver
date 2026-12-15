@@ -70,7 +70,7 @@ const ANCHOR_CATEGORIES = Object.freeze([
   [/porta|door|vaiv[eé]m/i, 'door']
 ]);
 const IMPACT_EVENTS = /^(hit|impact|drop|dropped|collision|break|prop_impact|prop_break)$/i;
-const DOOR_EVENTS = /porta|door|latch|knob|hinge|vaiv[eé]m|bathroom_mishap/i;
+const DOOR_EVENTS = /porta|door|latch|knob|hinge|vaiv[eé]m/i;
 
 /** Maps an authored anchor name to an attenuation/ducking category. */
 export function categoryForAnchor(anchor) {
@@ -867,7 +867,7 @@ function echoRoomSound(context, source, amount, output) {
  * Keeping it here (instead of in main.js) is what makes "synth:venue" honest.
  */
 export function playVenueTone(context, offset, kind, {
-  output = context.destination, reduced = false, echo = 0, volumeScale = 1, qteActive = false, spatial = false, own, finish
+  output = context.destination, reduced = false, echo = 0, volumeScale = 1, spatial = false, own, finish
 } = {}) {
   const pan = spatial ? null : context.createStereoPanner();
   const gain = context.createGain();
@@ -875,21 +875,18 @@ export function playVenueTone(context, offset, kind, {
   const filter = context.createBiquadFilter();
   const now = context.currentTime;
   const chime = kind === 'entrance';
-  const qteCue = kind.startsWith('qte_');
   const interactionCue = kind.startsWith('interaction_');
   const mint = kind === 'mint';
-  const level = (mint ? (reduced ? .012 : .026) : qteCue ? kind === 'qte_start' ? .12 : .055 :
+  const level = (mint ? (reduced ? .012 : .026) :
     kind === 'interaction_pulse' ? .065 : kind === 'interaction_downbeat' ? .12 : interactionCue ? .075 :
-    (kind === 'ambience' || kind === 'step' ? .028 : .09) * (qteActive ? .36 : 1)) * volumeScale;
-  const duration = kind === 'qte_start' ? .82 : kind === 'qte_end' ? .42 :
-    kind === 'interaction_perfect' ? .34 : kind === 'interaction_combo' ? .40 :
+    (kind === 'ambience' || kind === 'step' ? .028 : .09)) * volumeScale;
+  const duration = kind === 'interaction_perfect' ? .34 : kind === 'interaction_combo' ? .40 :
       kind === 'interaction_warning' ? .19 : kind === 'interaction_countdown' ? .14 :
     kind === 'interaction_drop' ? .38 : kind === 'interaction_success' ? .4 : .25;
   if (pan) pan.pan.value = clamp(offset.x / Math.max(offset.length(), .1), -1, 1);
-  oscillator.type = kind === 'ambience' || kind === 'qte_start' || kind === 'interaction_drop' ||
+  oscillator.type = kind === 'ambience' || kind === 'interaction_drop' ||
     kind === 'interaction_warning' ? 'triangle' : 'sine';
-  oscillator.frequency.setValueAtTime(mint ? 580 : kind === 'qte_start' ? 230 : kind === 'qte_end' ? 360 :
-    kind === 'qte_tick' ? 620 : kind === 'interaction_clink' ? 1100 :
+  oscillator.frequency.setValueAtTime(mint ? 580 : kind === 'interaction_clink' ? 1100 :
     kind === 'interaction_drop' ? 320 : kind === 'interaction_hit' ? 700 :
     kind === 'interaction_perfect' ? 960 : kind === 'interaction_combo' ? 740 :
     kind === 'interaction_warning' ? 160 : kind === 'interaction_countdown' ? 520 :
@@ -897,9 +894,7 @@ export function playVenueTone(context, offset, kind, {
     kind === 'interaction_beat' ? 260 : kind === 'interaction_toss' ? 410 :
     kind === 'interaction_success' ? 760 : kind === 'interaction_fail' ? 180 :
     kind === 'interaction_bite' ? 420 : chime ? 780 : kind === 'ambience' ? 190 : kind === 'step' ? 96 : 490, now);
-  oscillator.frequency.exponentialRampToValueAtTime(mint ? 463 : kind === 'qte_start' ? 76 :
-    kind === 'qte_end' ? 690 : kind === 'qte_tick' ? 420 :
-    kind === 'interaction_clink' ? 700 : kind === 'interaction_success' ? 1180 :
+  oscillator.frequency.exponentialRampToValueAtTime(mint ? 463 : kind === 'interaction_clink' ? 700 : kind === 'interaction_success' ? 1180 :
     kind === 'interaction_perfect' ? 1480 : kind === 'interaction_combo' ? 1120 :
     kind === 'interaction_warning' ? 100 : kind === 'interaction_countdown' ? 380 :
     kind === 'interaction_pulse' ? 72 : kind === 'interaction_downbeat' ? 48 :
@@ -907,7 +902,7 @@ export function playVenueTone(context, offset, kind, {
     kind === 'interaction_beat' ? 180 : kind === 'interaction_toss' ? 300 :
     chime ? 520 : 135, now + duration);
   filter.type = 'lowpass';
-  filter.frequency.value = qteActive && !qteCue ? 650 : 12000;
+  filter.frequency.value = 12000;
   gain.gain.setValueAtTime(.001, now);
   gain.gain.exponentialRampToValueAtTime(Math.max(.0001, level / (1 + (spatial ? 0 : .15 * offset.length()))), now + .03);
   gain.gain.exponentialRampToValueAtTime(.001, now + duration);
@@ -1236,8 +1231,7 @@ export function createAudioDesign({
         reduced: options.reduced ?? isReduced,
         echo: options.echo ?? 0,
         volumeScale: options.volume,
-        own: options.own, finish: options.finish,
-        qteActive: options.qteActive
+        own: options.own, finish: options.finish
       });
     }
     const handler = handlers[preset];

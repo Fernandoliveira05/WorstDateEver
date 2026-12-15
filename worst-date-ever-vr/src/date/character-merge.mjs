@@ -180,26 +180,3 @@ export function findRegion(regions, matcher) {
   for (const region of regions) if (matcher(region.material, region.mesh, region)) return region;
   return null;
 }
-
-/**
- * Desaturate a merged character's baked region colours in place. The merged
- * palette material is white, so `material.color` can no longer carry the QTE
- * / candy tint: the authored hue lives in the COLOR_0 attribute, per region.
- * `original` is a copy of that attribute before any tint (see venue.js
- * tintWorld); passing amount 0 restores the authored colours.
- */
-export function tintRegionColors(mesh, original, amount) {
-  const attribute = mesh?.geometry?.attributes?.color;
-  if (!attribute || !original || original.length !== attribute.array.length) return false;
-  const weight = Math.max(0, Math.min(1, Number(amount) || 0));
-  const array = attribute.array;
-  for (let i = 0; i < array.length; i += 3) {
-    const r = original[i], g = original[i + 1], b = original[i + 2];
-    const luminance = r * .2126 + g * .7152 + b * .0722;
-    array[i] = r + (luminance - r) * weight;
-    array[i + 1] = g + (luminance - g) * weight;
-    array[i + 2] = b + (luminance - b) * weight;
-  }
-  attribute.needsUpdate = true;
-  return true;
-}

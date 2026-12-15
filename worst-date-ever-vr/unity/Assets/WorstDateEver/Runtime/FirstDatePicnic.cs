@@ -406,15 +406,6 @@ namespace WorstDateEver
             wrongOrder = Shape(PrimitiveType.Cylinder, "Unexpected pink dessert", new(.14f, .045f, .14f),
                 new(.2f, .07f, -.18f), Make(new Color(.87f, .35f, .58f)));
             wrongOrder.SetActive(false);
-            var water = Make(new Color(.36f, .62f, .71f));
-            splash = Enumerable.Range(0, 7).Select(i =>
-            {
-                var position = new Vector3(-.28f + Mathf.Cos(i * 2.4f) * .12f, .04f,
-                    .1f + Mathf.Sin(i * 2.4f) * .13f);
-                var drop = Shape(PrimitiveType.Sphere, "Spilled water", new(.06f, .012f, .042f), position, water);
-                drop.SetActive(false);
-                return drop;
-            }).ToArray();
 
             var key = new GameObject("Picnic sun", typeof(Light));
             key.transform.SetParent(lights, false);
@@ -664,11 +655,8 @@ namespace WorstDateEver
                 actors[0].head.Rotate(wave * (story.Gesture == "nod" ? 12 : 4), 0, wave * 7);
                 if (story.Gesture == "wave" && actors[0].arms[1]) actors[0].arms[1].Rotate(0, 0, -40 + wave * 16);
             }
-            var water = story.Beat?.id == "water_spill";
             wrongOrder.SetActive(story.Beat?.id == "wrong_order" &&
                 story.BeatPhase is "animate" or "choice_window" or "resolve");
-            foreach (var drop in splash)
-                drop.SetActive(water && story.BeatPhase is "choice_window" or "resolve");
             if (story.BeatPhase == "animate" && lastBeat != story.Beat.id)
             {
                 lastBeat = story.Beat.id;
@@ -676,7 +664,6 @@ namespace WorstDateEver
                 if (props.TryGetValue(story.BeatVisual.prop ?? "", out var prop) && !prop.held)
                 {
                     prop.Reset();
-                    if (lastBeat == "dropped_menu") prop.body.linearVelocity = new Vector3(0, .17f, -1.3f);
                 }
             }
             if (t >= 1 && worldTime < 1) Play(chime, PicnicDateSeat, .22f);

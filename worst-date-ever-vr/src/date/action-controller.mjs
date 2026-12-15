@@ -15,7 +15,7 @@
  * fallback (npc-animation.js gesture kinds) draws the action instead.
  *
  * Requests come from five sources; a higher source always wins:
- *   scripted/qte > reaction (physical) > director/event > llm > spontaneous.
+ *   scripted > reaction (physical) > director/event > llm > spontaneous.
  * Within a source, the catalog `priority` breaks ties. A non-interruptible
  * action only yields to a strictly higher source; an interruptible one also
  * yields to a newer request from its own source (a new line replaces the
@@ -25,14 +25,14 @@
  * Two request styles:
  *   play(id, {source, at})     one-shot, timed by the catalog/clip duration;
  *   hold(id, {source, age})    a per-frame claim for scripted timelines that
- *                              already know their own clock (QTE, events).
+ *                              already know their own clock (scripted actions, events).
  *                              Holds last one update() and do not cancel the
  *                              one-shot underneath, which resumes if still due.
  */
 import { DATE_ACTIONS, PROCEDURAL_GESTURES, actionById as catalogActionById } from './date-actions.mjs';
 
 export const SOURCE_PRIORITY = Object.freeze({
-  spontaneous: 1, llm: 2, director: 3, event: 3, reaction: 4, scripted: 5, qte: 5
+  spontaneous: 1, llm: 2, director: 3, event: 3, reaction: 4, scripted: 5
 });
 export const RAGDOLL_YIELD_STATES = Object.freeze(['partial', 'staggering', 'ragdoll', 'downed', 'recovery']);
 export const CONVERSATION_STATES = Object.freeze(['idle', 'playerSpeaking', 'npcThinking', 'npcSpeaking', 'reflecting', 'spontaneous']);

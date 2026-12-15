@@ -2,7 +2,6 @@
 // their normal depth test. Only overlays that must stay readable bypass it.
 export const UI_LAYER = Object.freeze({
   worldEffect: 2000,
-  screenShade: 3000,
   screenFlash: 3100,
   worldCue: 3200,
   worldCard: 3300,

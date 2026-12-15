@@ -6,10 +6,9 @@ import {
   CAPTION_UI, END_SCREEN, UI_LAYER, UI_VIEW, applyUiLayer, clampViewDistance,
   createPanelFollow, fontDegrees
 } from '../src/ui-layout.mjs';
-import { cardWidth, INTERACTION_STYLE } from '../src/date/interaction-arc.mjs';
-import { QTE_MENU, qteMenuAnchor, qteMenuSlots } from '../src/date/qte.mjs';
+import { createGameMenu } from '../src/game-menu.js';
 
-test('late physical props and the QTE cup sort below readable UI in the Three render list', () => {
+test('late physical props sort below readable UI in the Three render list', () => {
   const scene = new THREE.Scene();
   const mesh = () => new THREE.Mesh(
     new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({ transparent: true }));
@@ -57,16 +56,49 @@ test('near clamp handles a close card, a coincident center and a card already in
   }
 });
 
-test('QTE cards preserve spacing for every supported count and anchor with vertical gaze', () => {
-  for (let count = 1; count <= 9; count++) {
-    const slots = qteMenuSlots(count);
-    slots.slice(1).forEach((slot, index) => {
-      assert.ok(slot.x - slots[index].x >= cardWidth(count) + INTERACTION_STYLE.cardGap - 1e-8);
-    });
+test('the pause menu opens from Escape and offers encounter actions and restart', t => {
+  const browser = new EventTarget();
+  const status = { textContent: '' };
+  const paint = { clearRect() {}, beginPath() {}, roundRect() {}, fill() {}, stroke() {}, fillText() {} };
+  const globals = new Map();
+  for (const [name, value] of Object.entries({
+    window: browser,
+    document: {
+      getElementById: id => id === 'menu-status' ? status : new EventTarget(),
+      createElement: () => ({ getContext: () => paint }),
+      body: { classList: { add() {}, remove() {} } }
+    }
+  })) {
+    globals.set(name, Object.getOwnPropertyDescriptor(globalThis, name));
+    Object.defineProperty(globalThis, name, { configurable: true, value });
   }
-  const viewer = [0, 1.6, 0];
-  const anchor = qteMenuAnchor(viewer, viewer, [0, 1, 0]);
-  assert.deepEqual(anchor, [0, viewer[1] - QTE_MENU.eyeDrop, -QTE_MENU.distance]);
+  t.after(() => {
+    for (const [name, original] of globals) {
+      if (original) Object.defineProperty(globalThis, name, original);
+      else delete globalThis[name];
+    }
+  });
+  const events = [];
+  const menu = createGameMenu(THREE, { object3D: new THREE.Scene() }, new Promise(() => {}), {
+    setPaused: paused => events.push(paused),
+    dateActions: () => [{ label: 'Pedir a conta', action: () => events.push('bill') }],
+    restart: () => events.push('restart')
+  });
+  const key = key => browser.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }),
+    { key, repeat: false }));
+  key('Escape');
+  assert.equal(menu.visible, true);
+  assert.match(status.textContent, /Reiniciar jogo/);
+  key('ArrowDown');
+  key('Enter');
+  assert.match(status.textContent, /Pedir a conta/);
+  key('Enter');
+  assert.equal(menu.visible, false);
+  key('Escape');
+  for (let i = 0; i < 3; i++) key('ArrowDown');
+  key('Enter');
+  assert.equal(menu.visible, false);
+  assert.deepEqual(events, [true, false, 'bill', true, false, 'restart']);
 });
 
 const head = (yaw, pitch = 0, roll = 0) => new THREE.Quaternion()
