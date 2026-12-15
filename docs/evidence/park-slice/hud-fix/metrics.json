@@ -1,0 +1,56 @@
+{
+  "camera": { "width": 1280, "height": 720, "fov": 80, "aspect": 1.7777777777777777, "harness": "visual-qa/C date-hud + dog-event" },
+  "objectivesHeader": {
+    "canvasLogical": [1040, 440],
+    "canvasActual": [2080, 880],
+    "pixelRatio": 2,
+    "measuredFontPx": { "title": 34, "metaStage": 30 },
+    "measuredWidthsPx": { "title": 288.9, "metaMin": 158.2, "metaMax": 167.9, "stageMin": 50.1, "stageMax": 134.3 },
+    "layout": { "left": 62, "right": 1005, "gap": 20 },
+    "combinationsChecked": 24,
+    "counts": [0, 7],
+    "stages": ["COMEÇO", "MEIO", "FIM"],
+    "minMetaStageGapPx": 20.0,
+    "minTitleMetaGapPx": 331.8,
+    "fitsAll": true,
+    "before": "meta right edge 885 vs stage right edge 1005; actual widths 167.9 + 134.3 = 302.2 > 120 available -> ~182 px overlap; soft 1040x440 canvas",
+    "after": "meta right edge = stage.left - 20; stage right edge 1005; zero overlap"
+  },
+  "timer": {
+    "plane": { "widthM": 0.44, "heightM": 0.152, "depthM": 1.55 },
+    "canvasActual": [880, 304],
+    "beforeScreenBBoxPx": { "x": 579, "y": 5, "right": 701, "bottom": 47, "topMargin": 5 },
+    "afterScreenBBoxPx": { "x": 23, "y": 24, "right": 146, "bottom": 66, "leftMargin": 24, "topMargin": 24 },
+    "desktopNdc": { "left": -0.9625, "right": -0.7722, "bottom": 0.8165, "top": 0.9333 },
+    "vrAnglesDeg": { "topElevation": 24.88, "bottomElevation": 20.08, "leftAzimuth": -29.20, "rightAzimuth": -15.38 },
+    "vrComfortWindowDeg": { "vertical": 90, "horizontal": 100, "halfVertical": 45, "halfHorizontal": 50 },
+    "faceCenterPx": [640.8, 307.2],
+    "timerOverlapsFace": false
+  },
+  "relationshipBars": {
+    "beforeScreenBBoxPx": { "x": 510, "y": 28, "w": 250, "h": 74, "overlappedTimer": true },
+    "afterScreenBBoxPx": { "x": 525, "y": 69, "w": 228, "h": 73, "topMargin": 69 },
+    "afterClampWorldTopElevationDeg": 22.0,
+    "afterWorldBBoxY": [1.337, 1.51],
+    "headHairTopApproxPx": 160,
+    "overlapsFace": false
+  },
+  "endScreen": {
+    "backingMesh": { "name": "Date failure backing", "geometry": "ShapeGeometry", "visible": true, "opacity": 1, "color": "#2b1630", "depthTest": false, "renderOrder": 9000 },
+    "textMesh": { "name": "Date failure text", "opacity": 1, "renderOrder": 9010 },
+    "desktopBackdrop": { "name": "Date failure backdrop", "color": "#211628", "opacity": 1, "visibleOnDesktop": true, "visibleInVr": false },
+    "panelAngularSizeDeg": { "desktop": { "width": 95.4, "height": 47.4 }, "vr": { "width": 61.4, "height": 26.7 } },
+    "textLineDegrees": {
+      "vr": { "eyebrow": 1.67, "title": 4.12, "body": 2.68, "bodyMin": 1.93, "cue": 2.02 },
+      "desktop": { "eyebrow": 3.08, "title": 7.62, "body": 4.95, "bodyMin": 3.57, "cue": 3.73 }
+    },
+    "contrastRatiosOnPanel": { "eyebrow": 9.19, "titleBad": 8.72, "titleGood": 12.26, "body": 15.36, "cue": 10.82, "rule": 5.39 },
+    "minTextContrast": 8.72,
+    "requiresWCAGish": 4.5
+  },
+  "sideHelperCards": {
+    "whatTheyAre": "Gaze-triggered controls shown on desktop and VR: Interagir opens the physical-action categories (grab/throw/eat); Centralizar re-centres the seated view (same as R key / VR recentre).",
+    "before": { "y": 0.22, "scale": 1.0, "description": "at date eye level beside the head, covering background NPCs" },
+    "after": { "y": -0.12, "rowGap": 0.20, "scale": 0.85, "description": "0.34 m lower and 15% smaller; background NPC faces/bodies visible" }
+  }
+}
