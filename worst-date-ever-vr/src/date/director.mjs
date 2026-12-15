@@ -8,6 +8,7 @@ import { FRIEND_VISIT } from './event-visitor.mjs';
 import { actionById, amplifyPhysicalDelta, physicalLine, physicalSocialResult, physicalSummary } from './physical-interactions.mjs';
 import { isPersonaGesture } from './date-actions.mjs';
 import { compactImpact, describeImpact } from './impact-event.mjs';
+import { departurePlan } from './departure-timeline.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, applyObjectiveState, completeObjectives, createObjectiveState, dateStage,
   objectiveProgress, planObjectivesFromSpeech, restoreObjectives } from './objectives.mjs';
@@ -63,7 +64,7 @@ function dateEndingLine(seed, outcome) {
 }
 
 export function createDateDirector(handoff, { sessionId, seed, catalog, persona, dialogue, reactions = [], checkpoint,
-  eventConfig: eventOverrides = {}, qteEnabled = true }) {
+  eventConfig: eventOverrides = {}, qteEnabled = true, floorSeat = false }) {
   let session = createDateSession(handoff, sessionId, seed);
   const eventRandomSource = seededRandom(seed ^ 0x6d2b79f5);
   let eventRolls = 0;
@@ -86,6 +87,10 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   let summary = '';
   let endingAt = 0;
   let departureAt = null;
+  // How the date leaves (departure-timeline.mjs): the park's cushion date
+  // (`floorSeat`) stands up on the authored clips, longer than the 0.7 s seat
+  // blend, so the `completed` deadline waits for him to walk off.
+  let departure = departurePlan({ floorSeat });
   let finalFeedback = '';
   let talkTurns = 0;
   let personalTurns = 0;
@@ -194,7 +199,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       objectives = completeObjectives(objectives, ['laugh']);
   }
 
-  function leaveDate(line, delay = 1.4, preserveSpeech = false) {
+  function leaveDate(line, delay = 1.4, preserveSpeech = false, { disgust = false } = {}) {
     result = 'disaster';
     caption = line;
     finalFeedback = line.trim().slice(0, 180) || 'O encontro terminou antes da hora.';
@@ -202,8 +207,9 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     gesture = 'look_away';
     beat = undefined;
     session = advanceDatePhase({ ...session, activeEventId: null }, 'DATE_FINISHES');
+    departure = departurePlan({ floorSeat, disgust });
     departureAt = time + delay;
-    endingAt = departureAt + 5.2;
+    endingAt = departureAt + departure.endingDelay;
   }
 
   /** Step an authored reaction sequence on the director clock. */
@@ -245,8 +251,9 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     gesture = outcome === 'good' ? 'laugh' : 'look_away';
     beat = undefined;
     session = advanceDatePhase({ ...session, activeEventId: null }, 'DATE_FINISHES');
+    departure = departurePlan({ floorSeat });
     departureAt = time + (outcome === 'good' ? 4.2 : 1.25);
-    endingAt = departureAt + 5.2;
+    endingAt = departureAt + departure.endingDelay;
   }
 
   function tick(seconds, allowBeat = true, awaitingPlayerReply = false) {
@@ -442,13 +449,14 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       // reply can cut in); departure waits for the last line.
       const steps = authored.steps;
       sequence = { id: reactionId, steps, start: time, index: 0 };
-      leaveDate(steps[0].line, steps.at(-1).at + (authored.departAfterS ?? 1.5));
+      leaveDate(steps[0].line, steps.at(-1).at + (authored.departAfterS ?? 1.5), false,
+        { disgust: steps.some(step => step.gesture === 'disgust') });
       finalFeedback = String(authored.ending ?? item.line).slice(0, 180);
       gesture = steps[0].gesture;
       if (authored.summary) summary = (summary ? summary + ' ' : '') + authored.summary;
     } else if (poop) {
       // Disgust: the clip recoil + the face, the line, then the departure.
-      leaveDate(item.line, 1.5);
+      leaveDate(item.line, 1.5, false, { disgust: item.gesture === 'disgust' });
       gesture = item.gesture; // leaveDate() set look_away; keep the disgust clip
     } else if (session.relationship.safety <= 40) {
       leaveDate('Chega. Eu vou embora.', 1.15);
@@ -594,6 +602,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       worldDelta, timeScale: qteWorldSpeed(beat, qteRecovery),
       qte: beat?.phase === 'qte' ? { remaining: qteRemaining, duration: qteConfig(beat.definition.id).duration } : null,
       beat, caption, gesture, result, departureAt, finalFeedback,
+      departure: departureAt == null ? null : departure,
       orders: orders.slice(),
       intent: lastIntent, emotion: lastEmotion, round: lastIntent === 'ask_question' ? 'answer' :
         (session.phase === 'dialogue' && time >= nextInitiativeAt ? 'question' : 'conversation'),

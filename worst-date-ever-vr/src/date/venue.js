@@ -51,6 +51,9 @@ import menuCatalog from '../../content/shared/menu-items.json' with { type: 'jso
 import { menuInReadingRange } from './menu-reading.mjs';
 import { seededRandom } from './event-core.mjs';
 import { departureCueFor } from './departure-cue.mjs';
+import { departurePlan, departureStage, endFadeProgress, exitProgress as departureExitProgress,
+  parkExitRoute } from './departure-timeline.mjs';
+import { createFloorDeparture } from './floor-departure.mjs';
 import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mjs';
 import { shareSkeletons } from './skeleton-share.mjs';
 import { shareIdenticalMaterials } from '../bedroom-batching.mjs';
@@ -1227,8 +1230,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // and spontaneous idle actions. Elsewhere it draws the same procedural
   // gestures the old if/else chain did.
   const dateActionsEnhanced = picnic;
+  // The park date is standing once his authored stand-up is through
+  // (departure-timeline.mjs): a knockdown then gets the standing get-up.
+  const dateStoodUp = () => Boolean(current?.departure?.floorSeat && current.departureAt != null &&
+    current.time - current.departureAt >= current.departure.standUpEnd);
   const datePosture = () => date.seatPose && current && ['seating', 'dialogue', 'ending', 'completed']
-    .includes(current.session.phase) ? 'seated' : 'standing';
+    .includes(current.session.phase) && !dateStoodUp() ? 'seated' : 'standing';
   let dateConversation = 'idle';
   let prevNpcSpeaking = false;
   const dateActions = createActionController({
@@ -1290,6 +1297,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         amount: seatedGetUp ? 0 : 1 });
     }
   });
+  // The cushion date's departure on Roxo's authored clips (floor-departure.mjs);
+  // null elsewhere, or if the model lacks Stand_Up_From_Floor.
+  const dateDeparture = picnic && date.seatPose ? createFloorDeparture(THREE, { mixer: date.mixer,
+    animations: loaded[0].animations, bones: date.bones, actor: date.actor }) : null;
+  // { at: departureAt, route: exit route once the walk started }
+  let departureState = null;
   const seatedRecovery = createSeatedRecovery(THREE, { actor: date.actor, bones: date.bones,
     playerHead: () => playerPosition, physicsOwned: () => Boolean(npcPhysics.rigFor(date)) });
   dateActions.setHitLayer(ctx => hitReactions.hitLayer(ctx));
@@ -2096,16 +2109,57 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const dateRoute = routes.arrival;
     const moving = view.session.phase === 'arriving';
     const leave = view.departureAt == null ? -1 : t - view.departureAt;
-    const exitProgress = THREE.MathUtils.clamp((leave - .7) / Math.max(4.1, pathLength(dateRoute) / 2), 0, 1);
-    const exit = dateRoute[0];
+    // Departure timeline (departure-timeline.mjs), from the director: the
+    // legacy 0.7 s seat blend, or the park date's authored stand-up / turn.
+    const plan = view.departure ?? departurePlan();
+    const departing = departureStage(plan, leave);
+    const floorDeparture = Boolean(leave >= 0 && plan.floorSeat && dateDeparture);
+    if (view.departureAt == null) {
+      if (departureState) dateDeparture?.reset();
+      departureState = null;
+    } else if (floorDeparture && departureState?.at !== view.departureAt) {
+      const [x, , z] = seats.date_seat.position;
+      dateDeparture.start({ x, z, yaw: seats.date_seat.yaw });
+      departureState = { at: view.departureAt, route: null };
+    }
+    dateActions.setBodyScripted(floorDeparture);
+    if (floorDeparture && departing.stage === 'walk' && !departureState.route) {
+      // Hand the authored clips to the exit walk: the actor takes the
+      // placement they end on, and the in-place clip stays `active` so
+      // updateActor cross-fades it into Walk with no root pop.
+      const end = dateDeparture.update('walk', 0);
+      if (!date.referenceFrozen) {
+        date.referenceX = end.x;
+        date.referenceZ = end.z;
+        date.referenceYaw = end.yaw;
+        date.active = dateDeparture.handoffAction() ?? date.active;
+        if (date.navigation) date.navigation.recovery = {};
+      }
+      departureState.route = parkExitRoute([date.referenceX ?? end.x, 0, date.referenceZ ?? end.z],
+        { disgust: plan.disgust && dateDeparture.hasTurn });
+    }
+    const exitRoute = floorDeparture && departureState.route ? departureState.route : [...dateRoute].reverse();
+    const exitProgress = departureExitProgress(plan, leave, pathLength(exitRoute));
+    const exit = exitRoute.at(-1);
     const atExit = Math.hypot(date.actor.position.x - exit[0], date.actor.position.z - exit[2]) < .07;
     date.actor.visible = view.session.phase !== 'waiting' && !(exitProgress >= 1 && atExit);
     const seated = ['seating', 'dialogue', 'ending', 'completed'].includes(view.session.phase);
-    if (leave >= 0) updateActor(date, [...dateRoute].reverse(), exitProgress, leave > .7 && exitProgress < 1,
-      THREE.MathUtils.clamp(1 - leave / .7, 0, 1), worldDt, seats.date_seat.yaw);
+    if (floorDeparture && departing.stage !== 'walk' && !date.referenceFrozen && date.actor.visible) {
+      // Stand-up (+ leave turn): the clips own the body and the actor root.
+      placeScripted(date, dateDeparture.update(departing.stage, departing.clipTime, { base: date.active }), worldDt);
+      date.active = null;
+      dateDeparture.afterSample();
+    } else if (leave >= 0) {
+      // Legacy procedural blend; a cushion date without the clips lifts over
+      // the same (longer) stand-up time so the timeline still holds.
+      const sitting = plan.floorSeat && !dateDeparture ?
+        THREE.MathUtils.clamp(1 - leave / plan.standUpEnd, 0, 1) : floorDeparture ? 0 : departing.sitting;
+      updateActor(date, exitRoute, exitProgress, departing.stage === 'walk' && exitProgress < 1,
+        sitting, worldDt, seats.date_seat.yaw);
+    }
     else updateActor(date, dateRoute, (t - 1) / 5.4, moving, seated ? Math.min(1, (t - 6.5) / .9) : 0, worldDt, seats.date_seat.yaw);
     if (view.departureAt == null) departureCueAt = null;
-    else if (departureCueAt !== view.departureAt && leave >= .6) {
+    else if (departureCueAt !== view.departureAt && leave >= plan.cueAt) {
       departureCueAt = view.departureAt;
       // The park has no door to close: the date's exit is heard as footsteps
       // on grass that follow the walking actor. Other venues keep the
@@ -2155,7 +2209,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       dateActions.requestSpontaneous(t, { emotion: view.emotion });
       dateConversation = conversation.state;
     }
-    dateActions.update(t, worldDt, { lookTarget: playerPosition });
+    // Turning away and walking off, he no longer looks back at the player.
+    dateActions.update(t, worldDt, { lookTarget: floorDeparture && departing.stage !== 'standUp' ? null : playerPosition });
     if (seated && leave < 0) date.animation.mood(view.session.relationship, view.intent, view.emotion);
     const head = date.bones.Head;
     const barsEligible = Boolean(head && date.actor.visible && seated && leave < 0 &&
@@ -2900,6 +2955,22 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // Reused between actors inside a tick: the pedestrian stepper only reads it.
   const occupiedScratch = [];
   const seatGlideSpeed = .6;
+
+  // A scripted base (the park date's authored departure clips) placed the
+  // root itself: keep the route reference in step so the walk that follows
+  // starts from here, then sample the clips (no seat IK).
+  function placeScripted(character, { x, z, yaw }, dt) {
+    const { actor } = character;
+    character.referenceX = x;
+    character.referenceZ = z;
+    character.referenceYaw = yaw;
+    actor.rotation.set(0, yaw, 0);
+    actor.position.set(x, 0, z);
+    character.placed = true;
+    character.walking = false;
+    if (character.navigation) character.navigation.recovery = {};
+    animateNpc(character, dt, { moving: false, sitting: 0 });
+  }
 
   function updateActor(character, route, amount, walk, sitting, dt, yaw) {
     const { actor, clips } = character;
@@ -3758,7 +3829,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     dogEventQA: () => ({ poop: () => poopProp, dog: () => parkDog,
       force: age => { dogEventForcedAge = age == null ? null : Number(age); } }),
     // T5 QA hook (tools/hit-qa/capture.mjs drives the real reaction machine).
-    reactionQA: () => ({ hitReactions, hitVfx, dateActions, date, seatedRecovery }),
+    reactionQA: () => ({ hitReactions, hitVfx, dateActions, date, seatedRecovery, dateDeparture,
+      endScreenVisible: () => failureScreen.visible }),
     // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.
     npcs: () => movingActors, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     exitResult() {
@@ -4544,7 +4616,8 @@ function createFailureScreen(THREE, camera, getViewer, scene, isVr = () => false
     update(view, dt = 0) {
       const elapsed = view.departureAt == null ? -1 : view.time - view.departureAt;
       const complete = view.session.phase === 'completed';
-      const progress = complete ? 1 : THREE.MathUtils.clamp((elapsed - 4.1) / 1.1, 0, 1);
+      // Fades in as the date finishes walking off (departure-timeline.mjs).
+      const progress = complete ? 1 : endFadeProgress(view.departure ?? departurePlan(), elapsed);
       const opacity = progress * progress * (3 - 2 * progress);
       const desktop = !isVr();
       backdrop.visible = desktop && progress > 0;

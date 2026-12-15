@@ -1,0 +1,6486 @@
+{
+ "step": 0.1,
+ "disgust": {
+  "setup": {
+   "phase": "dialogue",
+   "persona": "caio",
+   "seat": [
+    0,
+    -0.463,
+    -0.66
+   ],
+   "eye": [
+    0,
+    0.96,
+    0.72
+   ],
+   "footVertices": 1416,
+   "departure": true
+  },
+  "throw": {
+   "reaction": "impact_poop",
+   "sequence": true,
+   "phase": "ending",
+   "departureIn": 12.25
+  },
+  "frames": [
+   {
+    "leave": -0.183,
+    "phase": "ending",
+    "stage": "none",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.235,
+    "headY": 0.685,
+    "ankleY": [
+     0.1,
+     0.097
+    ],
+    "toPlayer": 1.531,
+    "actions": [
+     "Idle:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": -0.083,
+    "phase": "ending",
+    "stage": "none",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0.001,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.235,
+    "headY": 0.685,
+    "ankleY": [
+     0.1,
+     0.097
+    ],
+    "toPlayer": 1.531,
+    "actions": [
+     "Idle:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.017,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0,
+    "hipStep": 0.004,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.235,
+    "headY": 0.678,
+    "ankleY": [
+     0.097,
+     0.106
+    ],
+    "toPlayer": 1.549,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.117,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": -0.4,
+    "hipsY": 0.235,
+    "headY": 0.705,
+    "ankleY": [
+     0.097,
+     0.147
+    ],
+    "toPlayer": 1.488,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.217,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": -0.8,
+    "hipsY": 0.235,
+    "headY": 0.722,
+    "ankleY": [
+     0.097,
+     0.145
+    ],
+    "toPlayer": 1.372,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.317,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.002,
+    "cushionSink": 0.002,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": -0.2,
+    "hipsY": 0.235,
+    "headY": 0.707,
+    "ankleY": [
+     0.097,
+     0.104
+    ],
+    "toPlayer": 1.266,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.417,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.002,
+    "hipStep": 0.003,
+    "root": [
+     0.001,
+     -0.662
+    ],
+    "yawDeg": 1.8,
+    "hipsY": 0.233,
+    "headY": 0.684,
+    "ankleY": [
+     0.133,
+     0.097
+    ],
+    "toPlayer": 1.207,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.517,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.002,
+    "cushionSink": 0.002,
+    "rootStep": 0.004,
+    "hipStep": 0.006,
+    "root": [
+     0.002,
+     -0.666
+    ],
+    "yawDeg": 4.6,
+    "hipsY": 0.229,
+    "headY": 0.64,
+    "ankleY": [
+     0.152,
+     0.096
+    ],
+    "toPlayer": 1.148,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.617,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.004,
+    "cushionSink": 0.004,
+    "rootStep": 0.001,
+    "hipStep": 0.001,
+    "root": [
+     0.003,
+     -0.666
+    ],
+    "yawDeg": 7,
+    "hipsY": 0.228,
+    "headY": 0.588,
+    "ankleY": [
+     0.135,
+     0.097
+    ],
+    "toPlayer": 1.099,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.717,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.007,
+    "cushionSink": 0.007,
+    "rootStep": 0.008,
+    "hipStep": 0.012,
+    "root": [
+     -0.001,
+     -0.659
+    ],
+    "yawDeg": 8.2,
+    "hipsY": 0.236,
+    "headY": 0.551,
+    "ankleY": [
+     0.096,
+     0.097
+    ],
+    "toPlayer": 1.06,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.817,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.007,
+    "cushionSink": 0.007,
+    "rootStep": 0.025,
+    "hipStep": 0.034,
+    "root": [
+     -0.012,
+     -0.637
+    ],
+    "yawDeg": 8.8,
+    "hipsY": 0.259,
+    "headY": 0.554,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 1.023,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 0.917,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.007,
+    "cushionSink": 0.007,
+    "rootStep": 0.039,
+    "hipStep": 0.052,
+    "root": [
+     -0.027,
+     -0.6
+    ],
+    "yawDeg": 9.1,
+    "hipsY": 0.293,
+    "headY": 0.585,
+    "ankleY": [
+     0.097,
+     0.097
+    ],
+    "toPlayer": 0.978,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.017,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.008,
+    "cushionSink": 0.008,
+    "rootStep": 0.045,
+    "hipStep": 0.059,
+    "root": [
+     -0.032,
+     -0.556
+    ],
+    "yawDeg": 8.4,
+    "hipsY": 0.331,
+    "headY": 0.628,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.925,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.117,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.007,
+    "cushionSink": 0.007,
+    "rootStep": 0.054,
+    "hipStep": 0.069,
+    "root": [
+     -0.023,
+     -0.502
+    ],
+    "yawDeg": 5.4,
+    "hipsY": 0.373,
+    "headY": 0.68,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.861,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.217,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.005,
+    "cushionSink": 0.005,
+    "rootStep": 0.058,
+    "hipStep": 0.075,
+    "root": [
+     -0.008,
+     -0.446
+    ],
+    "yawDeg": 1.8,
+    "hipsY": 0.42,
+    "headY": 0.74,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.803,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.317,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.003,
+    "cushionSink": 0.003,
+    "rootStep": 0.048,
+    "hipStep": 0.066,
+    "root": [
+     0.001,
+     -0.399
+    ],
+    "yawDeg": -0.3,
+    "hipsY": 0.465,
+    "headY": 0.805,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.772,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.417,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.002,
+    "cushionSink": 0.002,
+    "rootStep": 0.035,
+    "hipStep": 0.057,
+    "root": [
+     0.002,
+     -0.364
+    ],
+    "yawDeg": -0.6,
+    "hipsY": 0.511,
+    "headY": 0.878,
+    "ankleY": [
+     0.097,
+     0.097
+    ],
+    "toPlayer": 0.766,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.517,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.026,
+    "hipStep": 0.052,
+    "root": [
+     0.001,
+     -0.337
+    ],
+    "yawDeg": -0.2,
+    "hipsY": 0.556,
+    "headY": 0.955,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.78,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.617,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.022,
+    "hipStep": 0.048,
+    "root": [
+     0,
+     -0.315
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.598,
+    "headY": 1.03,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.811,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.717,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.019,
+    "hipStep": 0.047,
+    "root": [
+     0,
+     -0.296
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.641,
+    "headY": 1.106,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.87,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.817,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.006,
+    "hipStep": 0.038,
+    "root": [
+     0,
+     -0.29
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.678,
+    "headY": 1.162,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.945,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 1.917,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.023,
+    "hipStep": 0.026,
+    "root": [
+     0,
+     -0.267
+    ],
+    "yawDeg": 0.4,
+    "hipsY": 0.69,
+    "headY": 1.176,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.953,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.017,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0.082,
+    "hipStep": 0.082,
+    "root": [
+     -0.001,
+     -0.186
+    ],
+    "yawDeg": 1.6,
+    "hipsY": 0.694,
+    "headY": 1.181,
+    "ankleY": [
+     0.098,
+     0.102
+    ],
+    "toPlayer": 0.917,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.117,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0.005,
+    "cushionSink": 0,
+    "rootStep": 0.029,
+    "hipStep": 0.029,
+    "root": [
+     -0.002,
+     -0.156
+    ],
+    "yawDeg": 2.5,
+    "hipsY": 0.694,
+    "headY": 1.177,
+    "ankleY": [
+     0.101,
+     0.108
+    ],
+    "toPlayer": 0.94,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.217,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0.001,
+    "cushionSink": 0,
+    "rootStep": 0.011,
+    "hipStep": 0.012,
+    "root": [
+     -0.001,
+     -0.168
+    ],
+    "yawDeg": 2.1,
+    "hipsY": 0.691,
+    "headY": 1.169,
+    "ankleY": [
+     0.097,
+     0.104
+    ],
+    "toPlayer": 0.982,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.317,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.007,
+    "hipStep": 0.007,
+    "root": [
+     0,
+     -0.174
+    ],
+    "yawDeg": -0.4,
+    "hipsY": 0.69,
+    "headY": 1.164,
+    "ankleY": [
+     0.097,
+     0.099
+    ],
+    "toPlayer": 1.005,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.417,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0.005,
+    "cushionSink": 0,
+    "rootStep": 0.007,
+    "hipStep": 0.007,
+    "root": [
+     0.007,
+     -0.173
+    ],
+    "yawDeg": -8.4,
+    "hipsY": 0.69,
+    "headY": 1.165,
+    "ankleY": [
+     0.102,
+     0.109
+    ],
+    "toPlayer": 0.996,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.517,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0.012,
+    "cushionSink": 0,
+    "rootStep": 0.011,
+    "hipStep": 0.011,
+    "root": [
+     0.015,
+     -0.166
+    ],
+    "yawDeg": -21.1,
+    "hipsY": 0.69,
+    "headY": 1.17,
+    "ankleY": [
+     0.111,
+     0.14
+    ],
+    "toPlayer": 0.967,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.617,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.008,
+    "hipStep": 0.008,
+    "root": [
+     0.018,
+     -0.159
+    ],
+    "yawDeg": -34.1,
+    "hipsY": 0.69,
+    "headY": 1.173,
+    "ankleY": [
+     0.118,
+     0.096
+    ],
+    "toPlayer": 0.936,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.717,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.011,
+    "hipStep": 0.011,
+    "root": [
+     0.014,
+     -0.149
+    ],
+    "yawDeg": -48.5,
+    "hipsY": 0.686,
+    "headY": 1.173,
+    "ankleY": [
+     0.118,
+     0.096
+    ],
+    "toPlayer": 0.902,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.817,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.013,
+    "hipStep": 0.014,
+    "root": [
+     0.006,
+     -0.138
+    ],
+    "yawDeg": -64.5,
+    "hipsY": 0.683,
+    "headY": 1.17,
+    "ankleY": [
+     0.14,
+     0.097
+    ],
+    "toPlayer": 0.869,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 2.917,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.009,
+    "hipStep": 0.009,
+    "root": [
+     -0.001,
+     -0.133
+    ],
+    "yawDeg": -78,
+    "hipsY": 0.682,
+    "headY": 1.17,
+    "ankleY": [
+     0.097,
+     0.11
+    ],
+    "toPlayer": 0.851,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.017,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.005,
+    "hipStep": 0.006,
+    "root": [
+     -0.006,
+     -0.132
+    ],
+    "yawDeg": -89.2,
+    "hipsY": 0.685,
+    "headY": 1.172,
+    "ankleY": [
+     0.097,
+     0.153
+    ],
+    "toPlayer": 0.848,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.117,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.006,
+    "hipStep": 0.007,
+    "root": [
+     -0.011,
+     -0.135
+    ],
+    "yawDeg": -99.2,
+    "hipsY": 0.688,
+    "headY": 1.176,
+    "ankleY": [
+     0.096,
+     0.133
+    ],
+    "toPlayer": 0.853,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.217,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.009,
+    "hipStep": 0.009,
+    "root": [
+     -0.019,
+     -0.14
+    ],
+    "yawDeg": -107.5,
+    "hipsY": 0.69,
+    "headY": 1.177,
+    "ankleY": [
+     0.121,
+     0.097
+    ],
+    "toPlayer": 0.862,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.317,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.014,
+    "hipStep": 0.014,
+    "root": [
+     -0.03,
+     -0.148
+    ],
+    "yawDeg": -114.2,
+    "hipsY": 0.688,
+    "headY": 1.175,
+    "ankleY": [
+     0.16,
+     0.097
+    ],
+    "toPlayer": 0.879,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.417,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.014,
+    "hipStep": 0.014,
+    "root": [
+     -0.041,
+     -0.157
+    ],
+    "yawDeg": -119.3,
+    "hipsY": 0.686,
+    "headY": 1.172,
+    "ankleY": [
+     0.107,
+     0.097
+    ],
+    "toPlayer": 0.896,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.517,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.011,
+    "hipStep": 0.011,
+    "root": [
+     -0.05,
+     -0.162
+    ],
+    "yawDeg": -121,
+    "hipsY": 0.687,
+    "headY": 1.173,
+    "ankleY": [
+     0.097,
+     0.097
+    ],
+    "toPlayer": 0.905,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.617,
+    "phase": "ending",
+    "stage": "turn",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.007,
+    "hipStep": 0.007,
+    "root": [
+     -0.056,
+     -0.166
+    ],
+    "yawDeg": -120.1,
+    "hipsY": 0.69,
+    "headY": 1.176,
+    "ankleY": [
+     0.097,
+     0.098
+    ],
+    "toPlayer": 0.907,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.717,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.004,
+    "cushionSink": 0.004,
+    "rootStep": 0.111,
+    "hipStep": 0.112,
+    "root": [
+     -0.164,
+     -0.189
+    ],
+    "yawDeg": -102.3,
+    "hipsY": 0.679,
+    "headY": 1.167,
+    "ankleY": [
+     0.093,
+     0.141
+    ],
+    "toPlayer": 0.931,
+    "actions": [
+     "Walk:0.52"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.817,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.149,
+    "root": [
+     -0.309,
+     -0.221
+    ],
+    "yawDeg": -102.3,
+    "hipsY": 0.696,
+    "headY": 1.183,
+    "ankleY": [
+     0.097,
+     0.255
+    ],
+    "toPlayer": 0.99,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 3.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.02,
+    "rootStep": 0.148,
+    "hipStep": 0.149,
+    "root": [
+     -0.453,
+     -0.253
+    ],
+    "yawDeg": -102.3,
+    "hipsY": 0.677,
+    "headY": 1.165,
+    "ankleY": [
+     0.096,
+     0.158
+    ],
+    "toPlayer": 1.073,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -0.598,
+     -0.284
+    ],
+    "yawDeg": -102.3,
+    "hipsY": 0.673,
+    "headY": 1.161,
+    "ankleY": [
+     0.137,
+     0.096
+    ],
+    "toPlayer": 1.169,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -0.743,
+     -0.316
+    ],
+    "yawDeg": -102.3,
+    "hipsY": 0.662,
+    "headY": 1.15,
+    "ankleY": [
+     0.169,
+     0.097
+    ],
+    "toPlayer": 1.274,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.217,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.151,
+    "root": [
+     -0.887,
+     -0.347
+    ],
+    "yawDeg": -102.3,
+    "hipsY": 0.69,
+    "headY": 1.178,
+    "ankleY": [
+     0.259,
+     0.096
+    ],
+    "toPlayer": 1.388,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.317,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.144,
+    "hipStep": 0.144,
+    "root": [
+     -0.969,
+     -0.466
+    ],
+    "yawDeg": -148.1,
+    "hipsY": 0.689,
+    "headY": 1.177,
+    "ankleY": [
+     0.199,
+     0.096
+    ],
+    "toPlayer": 1.532,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.417,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.15,
+    "root": [
+     -1.046,
+     -0.593
+    ],
+    "yawDeg": -149,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.116
+    ],
+    "toPlayer": 1.678,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.517,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -1.122,
+     -0.72
+    ],
+    "yawDeg": -149,
+    "hipsY": 0.658,
+    "headY": 1.146,
+    "ankleY": [
+     0.097,
+     0.14
+    ],
+    "toPlayer": 1.825,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.617,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.15,
+    "root": [
+     -1.198,
+     -0.846
+    ],
+    "yawDeg": -149,
+    "hipsY": 0.681,
+    "headY": 1.169,
+    "ankleY": [
+     0.097,
+     0.25
+    ],
+    "toPlayer": 1.972,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.717,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0.001,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.149,
+    "root": [
+     -1.288,
+     -0.964
+    ],
+    "yawDeg": -142.1,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.098,
+     0.234
+    ],
+    "toPlayer": 2.12,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.817,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.153,
+    "root": [
+     -1.379,
+     -1.08
+    ],
+    "yawDeg": -142.1,
+    "hipsY": 0.66,
+    "headY": 1.147,
+    "ankleY": [
+     0.096,
+     0.11
+    ],
+    "toPlayer": 2.268,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 4.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -1.47,
+     -1.197
+    ],
+    "yawDeg": -142.1,
+    "hipsY": 0.663,
+    "headY": 1.151,
+    "ankleY": [
+     0.136,
+     0.096
+    ],
+    "toPlayer": 2.416,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.142,
+    "hipStep": 0.142,
+    "root": [
+     -1.568,
+     -1.3
+    ],
+    "yawDeg": -134.5,
+    "hipsY": 0.671,
+    "headY": 1.159,
+    "ankleY": [
+     0.221,
+     0.097
+    ],
+    "toPlayer": 2.557,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.15,
+    "root": [
+     -1.716,
+     -1.296
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.696,
+    "headY": 1.184,
+    "ankleY": [
+     0.253,
+     0.097
+    ],
+    "toPlayer": 2.647,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.217,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.15,
+    "root": [
+     -1.864,
+     -1.292
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.675,
+    "headY": 1.163,
+    "ankleY": [
+     0.15,
+     0.096
+    ],
+    "toPlayer": 2.743,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.317,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -2.012,
+     -1.289
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.672,
+    "headY": 1.159,
+    "ankleY": [
+     0.095,
+     0.137
+    ],
+    "toPlayer": 2.843,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.417,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -2.16,
+     -1.285
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.663,
+    "headY": 1.151,
+    "ankleY": [
+     0.097,
+     0.178
+    ],
+    "toPlayer": 2.947,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.517,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.151,
+    "root": [
+     -2.308,
+     -1.281
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.691,
+    "headY": 1.179,
+    "ankleY": [
+     0.096,
+     0.258
+    ],
+    "toPlayer": 3.054,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.617,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -2.455,
+     -1.278
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.687,
+    "headY": 1.175,
+    "ankleY": [
+     0.096,
+     0.191
+    ],
+    "toPlayer": 3.165,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.717,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.149,
+    "root": [
+     -2.603,
+     -1.274
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.668,
+    "headY": 1.156,
+    "ankleY": [
+     0.122,
+     0.096
+    ],
+    "toPlayer": 3.279,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.817,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -2.751,
+     -1.27
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.659,
+    "headY": 1.146,
+    "ankleY": [
+     0.145,
+     0.097
+    ],
+    "toPlayer": 3.396,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 5.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.15,
+    "root": [
+     -2.899,
+     -1.267
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.683,
+    "headY": 1.171,
+    "ankleY": [
+     0.252,
+     0.096
+    ],
+    "toPlayer": 3.515,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0.001,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.149,
+    "root": [
+     -3.047,
+     -1.263
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.696,
+    "headY": 1.183,
+    "ankleY": [
+     0.227,
+     0.098
+    ],
+    "toPlayer": 3.636,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0.003,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.152,
+    "root": [
+     -3.195,
+     -1.259
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.659,
+    "headY": 1.147,
+    "ankleY": [
+     0.105,
+     0.1
+    ],
+    "toPlayer": 3.759,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.217,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -3.343,
+     -1.256
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.661,
+    "headY": 1.148,
+    "ankleY": [
+     0.096,
+     0.134
+    ],
+    "toPlayer": 3.883,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.317,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.149,
+    "root": [
+     -3.491,
+     -1.252
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.674,
+    "headY": 1.162,
+    "ankleY": [
+     0.097,
+     0.229
+    ],
+    "toPlayer": 4.01,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.417,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.15,
+    "root": [
+     -3.639,
+     -1.248
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.696,
+    "headY": 1.184,
+    "ankleY": [
+     0.096,
+     0.248
+    ],
+    "toPlayer": 4.137,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.517,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.15,
+    "root": [
+     -3.787,
+     -1.245
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.671,
+    "headY": 1.159,
+    "ankleY": [
+     0.096,
+     0.139
+    ],
+    "toPlayer": 4.266,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.617,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -3.935,
+     -1.241
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.67,
+    "headY": 1.157,
+    "ankleY": [
+     0.138,
+     0.095
+    ],
+    "toPlayer": 4.397,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.717,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -4.083,
+     -1.237
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.191,
+     0.097
+    ],
+    "toPlayer": 4.528,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.817,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.148,
+    "hipStep": 0.15,
+    "root": [
+     -4.231,
+     -1.234
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.693,
+    "headY": 1.18,
+    "ankleY": [
+     0.257,
+     0.096
+    ],
+    "toPlayer": 4.66,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 6.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -4.379,
+     -1.23
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.684,
+    "headY": 1.172,
+    "ankleY": [
+     0.179,
+     0.097
+    ],
+    "toPlayer": 4.794,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.149,
+    "root": [
+     -4.527,
+     -1.226
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.671,
+    "headY": 1.159,
+    "ankleY": [
+     0.097,
+     0.13
+    ],
+    "toPlayer": 4.928,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -4.675,
+     -1.223
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.659,
+    "headY": 1.147,
+    "ankleY": [
+     0.097,
+     0.152
+    ],
+    "toPlayer": 5.062,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.217,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.15,
+    "root": [
+     -4.823,
+     -1.219
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.686,
+    "headY": 1.173,
+    "ankleY": [
+     0.096,
+     0.254
+    ],
+    "toPlayer": 5.198,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.317,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -4.971,
+     -1.216
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.693,
+    "headY": 1.181,
+    "ankleY": [
+     0.097,
+     0.216
+    ],
+    "toPlayer": 5.334,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.417,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0.005,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.151,
+    "root": [
+     -5.119,
+     -1.212
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.662,
+    "headY": 1.149,
+    "ankleY": [
+     0.106,
+     0.101
+    ],
+    "toPlayer": 5.471,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.517,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.148,
+    "root": [
+     -5.267,
+     -1.208
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.658,
+    "headY": 1.145,
+    "ankleY": [
+     0.132,
+     0.097
+    ],
+    "toPlayer": 5.608,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.617,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.149,
+    "root": [
+     -5.415,
+     -1.205
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.677,
+    "headY": 1.165,
+    "ankleY": [
+     0.238,
+     0.097
+    ],
+    "toPlayer": 5.746,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.717,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.148,
+    "hipStep": 0.149,
+    "root": [
+     -5.563,
+     -1.201
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.696,
+    "headY": 1.184,
+    "ankleY": [
+     0.242,
+     0.096
+    ],
+    "toPlayer": 5.885,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.817,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0.025,
+    "hipStep": 0.025,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 7.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.217,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.317,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.417,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.517,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.617,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.717,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.817,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 8.917,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 9.017,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 9.117,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 9.217,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 9.317,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 9.417,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   },
+   {
+    "leave": 9.517,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0.002,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     -5.587,
+     -1.2
+    ],
+    "yawDeg": -88.6,
+    "hipsY": 0.697,
+    "headY": 1.185,
+    "ankleY": [
+     0.233,
+     0.098
+    ],
+    "toPlayer": 5.908,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": true,
+     "standUpEnd": 1.85,
+     "turnEnd": 3.6420000000000003,
+     "walkStart": 3.6420000000000003,
+     "cueAt": 2.4000000000000004,
+     "endFadeStart": 7.042,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 8.142
+    }
+   }
+  ],
+  "ending": {
+   "endScreenAt": 7.117,
+   "hiddenAt": 7.817,
+   "completedAt": 8.217,
+   "walkStart": 3.6420000000000003,
+   "planEndFadeStart": 7.042
+  },
+  "summary": {
+   "frames": 78,
+   "lowestFootMin": -0.008,
+   "lowestFootMax": 0.012,
+   "cushionSinkMax": 0.02,
+   "standUpRootStepMax": 0.082,
+   "standUpHipStepMax": 0.082,
+   "toPlayerMin": 0.766
+  }
+ },
+ "timeout": {
+  "setup": {
+   "phase": "dialogue",
+   "persona": "caio",
+   "seat": [
+    0,
+    -0.463,
+    -0.66
+   ],
+   "eye": [
+    0,
+    0.96,
+    0.72
+   ],
+   "footVertices": 1416,
+   "departure": true
+  },
+  "finish": {
+   "result": "awkward",
+   "phase": "ending",
+   "departureIn": 1.25
+  },
+  "frames": [
+   {
+    "leave": -0.183,
+    "phase": "ending",
+    "stage": "none",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.235,
+    "headY": 0.721,
+    "ankleY": [
+     0.101,
+     0.096
+    ],
+    "toPlayer": 1.413,
+    "actions": [
+     "Idle:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": -0.083,
+    "phase": "ending",
+    "stage": "none",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.235,
+    "headY": 0.721,
+    "ankleY": [
+     0.1,
+     0.096
+    ],
+    "toPlayer": 1.414,
+    "actions": [
+     "Idle:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.017,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0,
+    "hipStep": 0.004,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.235,
+    "headY": 0.72,
+    "ankleY": [
+     0.097,
+     0.106
+    ],
+    "toPlayer": 1.426,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.117,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": -0.4,
+    "hipsY": 0.235,
+    "headY": 0.721,
+    "ankleY": [
+     0.097,
+     0.147
+    ],
+    "toPlayer": 1.406,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.217,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": -0.8,
+    "hipsY": 0.235,
+    "headY": 0.721,
+    "ankleY": [
+     0.097,
+     0.145
+    ],
+    "toPlayer": 1.344,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.317,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.002,
+    "cushionSink": 0.002,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     0,
+     -0.66
+    ],
+    "yawDeg": -0.2,
+    "hipsY": 0.235,
+    "headY": 0.707,
+    "ankleY": [
+     0.097,
+     0.104
+    ],
+    "toPlayer": 1.266,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.417,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.002,
+    "hipStep": 0.003,
+    "root": [
+     0.001,
+     -0.662
+    ],
+    "yawDeg": 1.8,
+    "hipsY": 0.233,
+    "headY": 0.684,
+    "ankleY": [
+     0.133,
+     0.097
+    ],
+    "toPlayer": 1.207,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.517,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.002,
+    "cushionSink": 0.002,
+    "rootStep": 0.004,
+    "hipStep": 0.006,
+    "root": [
+     0.002,
+     -0.666
+    ],
+    "yawDeg": 4.6,
+    "hipsY": 0.229,
+    "headY": 0.64,
+    "ankleY": [
+     0.152,
+     0.096
+    ],
+    "toPlayer": 1.148,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.617,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.004,
+    "cushionSink": 0.004,
+    "rootStep": 0.001,
+    "hipStep": 0.001,
+    "root": [
+     0.003,
+     -0.666
+    ],
+    "yawDeg": 7,
+    "hipsY": 0.228,
+    "headY": 0.588,
+    "ankleY": [
+     0.135,
+     0.097
+    ],
+    "toPlayer": 1.099,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.717,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.007,
+    "cushionSink": 0.007,
+    "rootStep": 0.008,
+    "hipStep": 0.012,
+    "root": [
+     -0.001,
+     -0.659
+    ],
+    "yawDeg": 8.2,
+    "hipsY": 0.236,
+    "headY": 0.551,
+    "ankleY": [
+     0.096,
+     0.097
+    ],
+    "toPlayer": 1.06,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.817,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.007,
+    "cushionSink": 0.007,
+    "rootStep": 0.025,
+    "hipStep": 0.034,
+    "root": [
+     -0.012,
+     -0.637
+    ],
+    "yawDeg": 8.8,
+    "hipsY": 0.259,
+    "headY": 0.554,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 1.023,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 0.917,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.007,
+    "cushionSink": 0.007,
+    "rootStep": 0.039,
+    "hipStep": 0.052,
+    "root": [
+     -0.027,
+     -0.6
+    ],
+    "yawDeg": 9.1,
+    "hipsY": 0.293,
+    "headY": 0.585,
+    "ankleY": [
+     0.097,
+     0.097
+    ],
+    "toPlayer": 0.978,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.017,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.008,
+    "cushionSink": 0.008,
+    "rootStep": 0.045,
+    "hipStep": 0.059,
+    "root": [
+     -0.032,
+     -0.556
+    ],
+    "yawDeg": 8.4,
+    "hipsY": 0.331,
+    "headY": 0.628,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.925,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.117,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.007,
+    "cushionSink": 0.007,
+    "rootStep": 0.054,
+    "hipStep": 0.069,
+    "root": [
+     -0.023,
+     -0.502
+    ],
+    "yawDeg": 5.4,
+    "hipsY": 0.373,
+    "headY": 0.68,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.861,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.217,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.005,
+    "cushionSink": 0.005,
+    "rootStep": 0.058,
+    "hipStep": 0.075,
+    "root": [
+     -0.008,
+     -0.446
+    ],
+    "yawDeg": 1.8,
+    "hipsY": 0.42,
+    "headY": 0.74,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.803,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.317,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.003,
+    "cushionSink": 0.003,
+    "rootStep": 0.048,
+    "hipStep": 0.066,
+    "root": [
+     0.001,
+     -0.399
+    ],
+    "yawDeg": -0.3,
+    "hipsY": 0.465,
+    "headY": 0.805,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.772,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.417,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.002,
+    "cushionSink": 0.002,
+    "rootStep": 0.035,
+    "hipStep": 0.057,
+    "root": [
+     0.002,
+     -0.364
+    ],
+    "yawDeg": -0.6,
+    "hipsY": 0.511,
+    "headY": 0.878,
+    "ankleY": [
+     0.097,
+     0.097
+    ],
+    "toPlayer": 0.766,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.517,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.026,
+    "hipStep": 0.052,
+    "root": [
+     0.001,
+     -0.337
+    ],
+    "yawDeg": -0.2,
+    "hipsY": 0.556,
+    "headY": 0.955,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.78,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.617,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.022,
+    "hipStep": 0.048,
+    "root": [
+     0,
+     -0.315
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.598,
+    "headY": 1.03,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.811,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.717,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.019,
+    "hipStep": 0.047,
+    "root": [
+     0,
+     -0.296
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.641,
+    "headY": 1.106,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.87,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.817,
+    "phase": "ending",
+    "stage": "standUp",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.006,
+    "hipStep": 0.038,
+    "root": [
+     0,
+     -0.29
+    ],
+    "yawDeg": 0,
+    "hipsY": 0.678,
+    "headY": 1.162,
+    "ankleY": [
+     0.096,
+     0.096
+    ],
+    "toPlayer": 0.945,
+    "actions": [],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 1.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.005,
+    "cushionSink": 0.084,
+    "rootStep": 0.105,
+    "hipStep": 0.105,
+    "root": [
+     0.102,
+     -0.269
+    ],
+    "yawDeg": 30.6,
+    "hipsY": 0.68,
+    "headY": 1.167,
+    "ankleY": [
+     0.091,
+     0.113
+    ],
+    "toPlayer": 0.974,
+    "actions": [
+     "Walk:0.42"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0.077,
+    "rootStep": 0.158,
+    "hipStep": 0.159,
+    "root": [
+     0.256,
+     -0.232
+    ],
+    "yawDeg": 76.4,
+    "hipsY": 0.696,
+    "headY": 1.184,
+    "ankleY": [
+     0.097,
+     0.255
+    ],
+    "toPlayer": 0.986,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0.106,
+    "rootStep": 0.158,
+    "hipStep": 0.159,
+    "root": [
+     0.409,
+     -0.196
+    ],
+    "yawDeg": 76.6,
+    "hipsY": 0.673,
+    "headY": 1.161,
+    "ankleY": [
+     0.096,
+     0.146
+    ],
+    "toPlayer": 1.003,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.217,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.035,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     0.563,
+     -0.159
+    ],
+    "yawDeg": 76.6,
+    "hipsY": 0.669,
+    "headY": 1.157,
+    "ankleY": [
+     0.138,
+     0.096
+    ],
+    "toPlayer": 1.044,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.317,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.128,
+    "hipStep": 0.128,
+    "root": [
+     0.635,
+     -0.264
+    ],
+    "yawDeg": 114.8,
+    "hipsY": 0.666,
+    "headY": 1.154,
+    "ankleY": [
+     0.197,
+     0.097
+    ],
+    "toPlayer": 1.171,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.417,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.16,
+    "root": [
+     0.681,
+     -0.415
+    ],
+    "yawDeg": 160.6,
+    "hipsY": 0.695,
+    "headY": 1.182,
+    "ankleY": [
+     0.256,
+     0.096
+    ],
+    "toPlayer": 1.324,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.517,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.159,
+    "root": [
+     0.728,
+     -0.566
+    ],
+    "yawDeg": 162.9,
+    "hipsY": 0.677,
+    "headY": 1.165,
+    "ankleY": [
+     0.157,
+     0.096
+    ],
+    "toPlayer": 1.477,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.617,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     0.774,
+     -0.716
+    ],
+    "yawDeg": 162.9,
+    "hipsY": 0.671,
+    "headY": 1.159,
+    "ankleY": [
+     0.095,
+     0.138
+    ],
+    "toPlayer": 1.632,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.717,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     0.826,
+     -0.865
+    ],
+    "yawDeg": 158.2,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.19
+    ],
+    "toPlayer": 1.788,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.817,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.16,
+    "root": [
+     0.885,
+     -1.012
+    ],
+    "yawDeg": 158.2,
+    "hipsY": 0.694,
+    "headY": 1.182,
+    "ankleY": [
+     0.096,
+     0.256
+    ],
+    "toPlayer": 1.945,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 2.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.14,
+    "hipStep": 0.141,
+    "root": [
+     1.016,
+     -1.06
+    ],
+    "yawDeg": 120,
+    "hipsY": 0.68,
+    "headY": 1.168,
+    "ankleY": [
+     0.096,
+     0.166
+    ],
+    "toPlayer": 2.049,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     1.173,
+     -1.073
+    ],
+    "yawDeg": 94.8,
+    "hipsY": 0.673,
+    "headY": 1.161,
+    "ankleY": [
+     0.137,
+     0.096
+    ],
+    "toPlayer": 2.143,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     1.331,
+     -1.086
+    ],
+    "yawDeg": 94.8,
+    "hipsY": 0.664,
+    "headY": 1.151,
+    "ankleY": [
+     0.18,
+     0.097
+    ],
+    "toPlayer": 2.243,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.217,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": -0.001,
+    "cushionSink": 0.001,
+    "rootStep": 0.158,
+    "hipStep": 0.16,
+    "root": [
+     1.488,
+     -1.099
+    ],
+    "yawDeg": 94.8,
+    "hipsY": 0.693,
+    "headY": 1.18,
+    "ankleY": [
+     0.257,
+     0.096
+    ],
+    "toPlayer": 2.35,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.317,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     1.646,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.682,
+    "headY": 1.169,
+    "ankleY": [
+     0.171,
+     0.096
+    ],
+    "toPlayer": 2.454,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.417,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     1.803,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.673,
+    "headY": 1.161,
+    "ankleY": [
+     0.096,
+     0.136
+    ],
+    "toPlayer": 2.562,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.517,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     1.961,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.663,
+    "headY": 1.15,
+    "ankleY": [
+     0.097,
+     0.174
+    ],
+    "toPlayer": 2.675,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.617,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.16,
+    "root": [
+     2.119,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.692,
+    "headY": 1.18,
+    "ankleY": [
+     0.096,
+     0.257
+    ],
+    "toPlayer": 2.793,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.717,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     2.277,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.683,
+    "headY": 1.171,
+    "ankleY": [
+     0.096,
+     0.177
+    ],
+    "toPlayer": 2.915,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.817,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     2.434,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.673,
+    "headY": 1.16,
+    "ankleY": [
+     0.134,
+     0.096
+    ],
+    "toPlayer": 3.04,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 3.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     2.592,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.662,
+    "headY": 1.15,
+    "ankleY": [
+     0.168,
+     0.097
+    ],
+    "toPlayer": 3.167,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.16,
+    "root": [
+     2.75,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.691,
+    "headY": 1.179,
+    "ankleY": [
+     0.258,
+     0.096
+    ],
+    "toPlayer": 3.298,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     2.908,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.685,
+    "headY": 1.173,
+    "ankleY": [
+     0.183,
+     0.097
+    ],
+    "toPlayer": 3.43,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.217,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     3.065,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.672,
+    "headY": 1.16,
+    "ankleY": [
+     0.096,
+     0.132
+    ],
+    "toPlayer": 3.565,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.317,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     3.223,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.661,
+    "headY": 1.149,
+    "ankleY": [
+     0.097,
+     0.162
+    ],
+    "toPlayer": 3.702,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.417,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.16,
+    "root": [
+     3.381,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.69,
+    "headY": 1.178,
+    "ankleY": [
+     0.096,
+     0.259
+    ],
+    "toPlayer": 3.84,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.517,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     3.539,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.686,
+    "headY": 1.174,
+    "ankleY": [
+     0.096,
+     0.188
+    ],
+    "toPlayer": 3.979,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.617,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     3.696,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.671,
+    "headY": 1.159,
+    "ankleY": [
+     0.13,
+     0.097
+    ],
+    "toPlayer": 4.12,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.717,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     3.854,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.66,
+    "headY": 1.148,
+    "ankleY": [
+     0.157,
+     0.097
+    ],
+    "toPlayer": 4.262,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.817,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.16,
+    "root": [
+     4.012,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.689,
+    "headY": 1.177,
+    "ankleY": [
+     0.259,
+     0.096
+    ],
+    "toPlayer": 4.406,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 4.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     4.17,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.687,
+    "headY": 1.175,
+    "ankleY": [
+     0.193,
+     0.096
+    ],
+    "toPlayer": 4.55,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.159,
+    "root": [
+     4.328,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.67,
+    "headY": 1.157,
+    "ankleY": [
+     0.097,
+     0.127
+    ],
+    "toPlayer": 4.695,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     4.485,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.66,
+    "headY": 1.147,
+    "ankleY": [
+     0.097,
+     0.154
+    ],
+    "toPlayer": 4.84,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.217,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.16,
+    "root": [
+     4.643,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.688,
+    "headY": 1.176,
+    "ankleY": [
+     0.096,
+     0.257
+    ],
+    "toPlayer": 4.987,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": false,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.317,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     4.801,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.689,
+    "headY": 1.176,
+    "ankleY": [
+     0.096,
+     0.197
+    ],
+    "toPlayer": 5.134,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.417,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.159,
+    "root": [
+     4.959,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.668,
+    "headY": 1.156,
+    "ankleY": [
+     0.123,
+     0.096
+    ],
+    "toPlayer": 5.282,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.517,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     5.116,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.659,
+    "headY": 1.147,
+    "ankleY": [
+     0.151,
+     0.097
+    ],
+    "toPlayer": 5.43,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.617,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.16,
+    "root": [
+     5.274,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.687,
+    "headY": 1.175,
+    "ankleY": [
+     0.256,
+     0.096
+    ],
+    "toPlayer": 5.579,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.717,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     5.432,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.69,
+    "headY": 1.177,
+    "ankleY": [
+     0.202,
+     0.096
+    ],
+    "toPlayer": 5.729,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.817,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.159,
+    "root": [
+     5.59,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.667,
+    "headY": 1.155,
+    "ankleY": [
+     0.096,
+     0.12
+    ],
+    "toPlayer": 5.878,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 5.917,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": true,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.158,
+    "hipStep": 0.158,
+    "root": [
+     5.747,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.659,
+    "headY": 1.147,
+    "ankleY": [
+     0.097,
+     0.148
+    ],
+    "toPlayer": 6.029,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.017,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0.053,
+    "hipStep": 0.053,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.117,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.217,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.317,
+    "phase": "ending",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.417,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.517,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.617,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.717,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.817,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 6.917,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 7.017,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 7.117,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 7.217,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 7.317,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 7.417,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   },
+   {
+    "leave": 7.517,
+    "phase": "completed",
+    "stage": "walk",
+    "visible": false,
+    "lowestFoot": 0,
+    "cushionSink": 0,
+    "rootStep": 0,
+    "hipStep": 0,
+    "root": [
+     5.8,
+     -1.1
+    ],
+    "yawDeg": 90,
+    "hipsY": 0.665,
+    "headY": 1.153,
+    "ankleY": [
+     0.097,
+     0.191
+    ],
+    "toPlayer": 6.079,
+    "actions": [
+     "Walk:1.00"
+    ],
+    "endScreen": true,
+    "plan": {
+     "floorSeat": true,
+     "disgust": false,
+     "standUpEnd": 1.85,
+     "turnEnd": 1.85,
+     "walkStart": 1.85,
+     "cueAt": 1.75,
+     "endFadeStart": 5.25,
+     "endFadeSeconds": 1.1,
+     "endingDelay": 6.35
+    }
+   }
+  ],
+  "ending": {
+   "endScreenAt": 5.317,
+   "hiddenAt": 6.017,
+   "completedAt": 6.417,
+   "walkStart": 1.85,
+   "planEndFadeStart": 5.25
+  },
+  "summary": {
+   "frames": 60,
+   "lowestFootMin": -0.008,
+   "lowestFootMax": 0,
+   "cushionSinkMax": 0.106,
+   "standUpRootStepMax": 0.058,
+   "standUpHipStepMax": 0.075,
+   "toPlayerMin": 0.766
+  }
+ }
+}
