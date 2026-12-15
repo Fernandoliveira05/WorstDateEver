@@ -1,31 +1,60 @@
 // Entrance music for the opening: fades in when the city shot starts and is
 // fully faded out by the time the phone first rings (end of PHONE_FOCUS).
-// Plays through the 'music' category bus so the Ajustes volume applies, and
-// streams from a media element so the 2 MB track never blocks the cinematic.
+// Plays through the 'music' category bus so the Ajustes volume applies.
+//
+// Two modes:
+//   * legacy (dropTime == null): the original HTMLAudioElement + MediaElementSource
+//     stream, starting at 0 on CITY_ESTABLISHING with the original fade-in/out.
+//   * synced (dropTime finite): the track is fetched + decoded into an AudioBuffer
+//     and scheduled sample-accurately with AudioBufferSourceNode.start(when, offset)
+//     so the musical drop lands on the bird sync mark (plan.marks()[syncMark]).
+//     The opening clock then follows the AudioContext clock (clockDelta) so the
+//     visual landing cannot drift from the drop.
 import { volumeBus } from '../audio-design.mjs';
 import { OPENING_STATES, S } from './opening-states.mjs';
+import { computeMusicSchedule } from './opening-music-sync.mjs';
 
 const RING_INDEX = OPENING_STATES.indexOf(S.FIRST_PHONE_RING);
 
 /**
  * @param {{ getContext: () => AudioContext|null, src: string, durations: Record<string, number>,
- *   volume?: number, fadeIn?: number, fadeOut?: number }} options
+ *   volume?: number, fadeIn?: number, fadeOut?: number,
+ *   dropTime?: number|null, syncMark?: string, landingAt?: number|null }} options
  */
-export function createOpeningMusic({ getContext, src, durations, volume = .5, fadeIn = 4, fadeOut = 6 }) {
+export function createOpeningMusic({
+  getContext, src, durations, volume = .5, fadeIn = 4, fadeOut = 6,
+  dropTime = null, syncMark = 'contact', landingAt = null
+}) {
+  const synced = Number.isFinite(dropTime);
   let element = null, gain = null, ended = false;
+
+  // Synced (WebAudio AudioBuffer) state.
+  let ctx = null;
+  let buffer = null, bufferLoading = null, bufferError = null;
+  let source = null, started = false, startPending = false;
+  let schedule = null;
+  let anchorCtx = null, anchorSequence = 0;
+  let sourceStartCtx = null, sourceFileOffset = null;
+  let lastMaster = 0, prevAudioPos = null, measuredAtMark = null;
 
   function ensure() {
     if (gain) return true;
-    const ctx = getContext();
-    if (!ctx) return false;
+    const current = getContext();
+    if (!current) return false;
+    ctx = current;
+    gain = current.createGain();
+    gain.gain.value = 0;
+    if (synced) {
+      gain.connect(volumeBus(current, 'music', 'nondiegetic') ?? current.destination);
+      void loadBuffer();
+      return true;
+    }
     element = new Audio(src);
     element.crossOrigin = 'anonymous';
     element.loop = true;
     element.preload = 'auto';
-    gain = ctx.createGain();
-    gain.gain.value = 0;
-    ctx.createMediaElementSource(element).connect(gain);
-    gain.connect(volumeBus(ctx, 'music', 'nondiegetic') ?? ctx.destination);
+    current.createMediaElementSource(element).connect(gain);
+    gain.connect(volumeBus(current, 'music', 'nondiegetic') ?? current.destination);
     return true;
   }
 
@@ -38,12 +67,128 @@ export function createOpeningMusic({ getContext, src, durations, volume = .5, fa
     param.linearRampToValueAtTime(to, now + delay + Math.max(.05, seconds));
   }
 
+  function loadBuffer() {
+    bufferLoading ??= (async () => {
+      try {
+        const response = await fetch(src);
+        if (!response.ok) throw new Error('opening music ' + response.status);
+        buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+        // Guard against a file shorter than the computed start offset.
+        if (!started && !ended && schedule?.mode === 'synced') {
+          const checked = computeMusicSchedule({
+            musicStartAt: anchorSequence, landingAt, dropTime, fadeIn, duration: buffer.duration
+          });
+          if (checked.mode !== schedule.mode || checked.fileOffset !== schedule.fileOffset || checked.startDelay !== schedule.startDelay) {
+            schedule = checked;
+          }
+        }
+        tryStart();
+      } catch (error) {
+        bufferError = error?.message ?? String(error);
+        console.warn('[opening] music load failed', error);
+      }
+    })();
+    return bufferLoading;
+  }
+
+  function tryStart() {
+    if (started || !startPending) return;
+    if (!buffer || !ctx || !gain || !schedule || anchorCtx == null) return;
+    const now = ctx.currentTime;
+    const desired = anchorCtx + schedule.startDelay;
+    let when, offset;
+    if (now <= desired) {
+      when = desired;
+      offset = schedule.fileOffset;
+    } else {
+      // Decode finished after the ideal start: catch up so the drop still lands.
+      const late = now - desired;
+      when = desired;
+      offset = schedule.fileOffset + late;
+      const duration = buffer.duration;
+      if (Number.isFinite(duration) && duration > 0 && offset >= duration) offset %= duration;
+    }
+    if (!Number.isFinite(when) || !Number.isFinite(offset) || offset < 0) return;
+    source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(gain);
+    const param = gain.gain;
+    const fade = Math.max(.05, schedule.fadeIn);
+    const startAt = Math.max(now, when);
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(0, startAt);
+    param.linearRampToValueAtTime(volume, startAt + fade);
+    source.start(startAt, offset);
+    sourceStartCtx = when;
+    sourceFileOffset = schedule.fileOffset;
+    started = true;
+    startPending = false;
+  }
+
+  function audioPosition() {
+    if (!synced) return element ? element.currentTime : null;
+    if (!ctx || !started || sourceStartCtx == null) return null;
+    if (ctx.currentTime <= sourceStartCtx) return sourceFileOffset;
+    return sourceFileOffset + (ctx.currentTime - sourceStartCtx);
+  }
+
+  /**
+   * Delta for the opening clock. In synced mode it follows AudioContext.currentTime
+   * while the audio clock is running; otherwise it returns the frame delta unchanged.
+   */
+  function clockDelta(fallbackDelta) {
+    if (!synced) return fallbackDelta;
+    const frame = Number.isFinite(fallbackDelta) ? Math.max(0, fallbackDelta) : 0;
+    if (ended || !ctx || anchorCtx == null) return frame;
+    const previous = lastMaster;
+    let candidate;
+    if (ctx.state === 'running') {
+      candidate = ctx.currentTime - anchorCtx + anchorSequence;
+      if (candidate < lastMaster - 1e-6) candidate = lastMaster;
+    } else {
+      candidate = lastMaster + frame;
+    }
+    let delta = candidate - previous;
+    if (!(delta > 0)) delta = 0;
+
+    const position = audioPosition();
+    if (!measuredAtMark && Number.isFinite(landingAt) && previous < landingAt && candidate >= landingAt && position != null) {
+      const span = candidate - previous;
+      let measured = position;
+      if (span > 1e-6 && prevAudioPos != null) {
+        const f = Math.min(1, Math.max(0, (landingAt - previous) / span));
+        measured = prevAudioPos + (position - prevAudioPos) * f;
+      }
+      measuredAtMark = {
+        mark: syncMark,
+        landingAt,
+        dropTime,
+        audioPosition: measured,
+        error: measured - dropTime,
+        samplePosition: position,
+        sequenceTimeAtSample: candidate,
+        audioClock: ctx.currentTime,
+        sourceStarted: started
+      };
+    }
+    prevAudioPos = position;
+    lastMaster = candidate;
+    return delta;
+  }
+
   function stop(seconds = .8) {
     if (ended) return;
     ended = true;
     if (!gain) return;
     ramp(0, seconds);
-    setTimeout(() => element?.pause(), (seconds + .2) * 1000);
+    if (synced) {
+      if (source && ctx) {
+        try { source.stop(ctx.currentTime + seconds + .2); } catch { /* already stopped */ }
+      }
+    } else {
+      setTimeout(() => element?.pause(), (seconds + .2) * 1000);
+    }
   }
 
   function onState({ state }) {
@@ -52,7 +197,21 @@ export function createOpeningMusic({ getContext, src, durations, volume = .5, fa
     // Skipped straight to the phone/menu or beyond: never start, fade if playing.
     if (index >= RING_INDEX) { stop(); return; }
     if (state === S.INITIALIZING || !ensure()) return;
-    if (element.paused) {
+    if (synced) {
+      if (anchorCtx == null) {
+        // Sequence time 0 = CITY_ESTABLISHING start (the music start moment).
+        anchorCtx = ctx.currentTime;
+        anchorSequence = 0;
+        lastMaster = 0;
+        prevAudioPos = null;
+        schedule = computeMusicSchedule({ musicStartAt: anchorSequence, landingAt, dropTime, fadeIn });
+      }
+      if (!started && !startPending) {
+        void ctx.resume?.();
+        startPending = true;
+        tryStart();
+      }
+    } else if (element.paused) {
       void gain.context.resume?.();
       element.play().catch(() => {});
       ramp(volume, fadeIn);
@@ -65,5 +224,21 @@ export function createOpeningMusic({ getContext, src, durations, volume = .5, fa
     }
   }
 
-  return { onState, stop };
+  function debug() {
+    return {
+      mode: synced ? 'synced' : 'legacy',
+      config: { src, dropTime, syncMark, landingAt, volume, fadeIn, fadeOut },
+      schedule,
+      ready: synced ? Boolean(buffer) : Boolean(element),
+      started,
+      audioPosition: audioPosition(),
+      measuredAtMark,
+      anchorCtx,
+      ctxState: ctx?.state ?? null,
+      bufferDuration: buffer?.duration ?? null,
+      error: bufferError
+    };
+  }
+
+  return { onState, stop, clockDelta, audioPosition, debug };
 }

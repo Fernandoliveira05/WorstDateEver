@@ -78,6 +78,7 @@ import { installOpeningShots, findInnerPerch } from './cinematic/opening-shots.j
 import { OPENING_SHOTS } from './cinematic/opening-shots.config.mjs';
 import { createOpeningCityAudio } from './cinematic/opening-city-audio.js';
 import { createOpeningMusic } from './cinematic/opening-music.js';
+import { OPENING_MUSIC } from './opening-music-config.js';
 import { OPENING_TIMELINE } from './cinematic/opening-timeline.mjs';
 import { colliderBoxes } from './cinematic/opening-clearance.mjs';
 import { createXrCinematicRig, XR_COMFORT } from './cinematic/xr-cinematic-rig.js';
@@ -298,6 +299,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   // Opening cinematic (src/cinematic). Null when ?opening=off or a QA URL.
   let opening = null;
   let openingShots = null;
+  let openingMusic = null;
   let openingRoomLevel = 1;
 
   function viewer() {
@@ -2293,8 +2295,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     menuHover = null;
     // Before the physics step: the phone's vibration moves its body this frame.
-    opening?.tick(delta);
-    openingShots?.tick(delta);
+    // When the music is drop-synced, the opening clock follows AudioContext time
+    // so the bird's feet contact cannot drift from the musical drop.
+    const openingDelta = openingMusic?.clockDelta(delta) ?? delta;
+    opening?.tick(openingDelta);
+    openingShots?.tick(openingDelta);
     date.tick(delta);
     if (date.active()) {
       scenePhysics.physicalHands.clear();
@@ -3138,11 +3143,35 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         }
       }
     });
-    // Entrance jazz: fades in with the city, silent by the first ring.
-    const music = createOpeningMusic({ getContext: () => sound.context ?? null,
-      src: `${import.meta.env.BASE_URL}assets/audio/opening/entrance-jazz.mp3`,
-      durations: OPENING_TIMELINE.durations });
+    // Opening music: config-driven (see src/opening-music-config.js). With
+    // dropTime null it keeps the legacy element stream; with dropTime set the
+    // drop is scheduled onto plan.marks()[syncMark] (feet contact by default).
+    const planMarks = plan?.marks?.() ?? null;
+    const landingAt = planMarks && Number.isFinite(planMarks[OPENING_MUSIC.syncMark])
+      ? planMarks[OPENING_MUSIC.syncMark] : null;
+    const music = createOpeningMusic({
+      getContext: () => sound.context ?? null,
+      src: `${import.meta.env.BASE_URL}${OPENING_MUSIC.src}`,
+      durations: OPENING_TIMELINE.durations,
+      dropTime: OPENING_MUSIC.dropTime,
+      syncMark: OPENING_MUSIC.syncMark,
+      landingAt,
+      volume: OPENING_MUSIC.volume,
+      fadeIn: OPENING_MUSIC.fadeIn,
+      fadeOut: OPENING_MUSIC.fadeOut
+    });
+    openingMusic = music;
     controller.on('state', detail => music.onState(detail));
+    if (import.meta.env.DEV || startupOptions.has('openingQA') || startupOptions.has('xremu')) {
+      window.__openingMusicDebug = {
+        config: OPENING_MUSIC,
+        get debug() { return music.debug(); },
+        get schedule() { return music.debug().schedule; },
+        get audioPosition() { return music.audioPosition(); },
+        get measuredAtContact() { return music.debug().measuredAtMark; },
+        get measuredAtMark() { return music.debug().measuredAtMark; }
+      };
+    }
     if (plan) {
       const cityAudio = createOpeningCityAudio({ getContext: () => sound.context ?? null,
         base: `${import.meta.env.BASE_URL}assets/audio/`, config: OPENING_SHOTS.audio });
