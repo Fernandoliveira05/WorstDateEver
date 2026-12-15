@@ -327,7 +327,44 @@ test('the head flush is a cheek blush, not a face mask (QA run 2)', () => {
     assert.ok(patch.scale <= .22, 'never a 26-40 cm quad');
     assert.ok(patch.scale <= faceWidth * .75, `covers at most ~3/4 of the face (${patch.scale} vs ${faceWidth})`);
     assert.ok(patch.y < metrics.eyeY, 'centred under the eye line, on the cheeks');
-    // Peak opacity at strength 1 (pulse max 1): the eyes stay readable.
-    assert.ok(patch.opacityScale <= .62);
+    // Peak opacity at strength 1 (pulse max 1): raised from .60 to .88 in QA
+    // run 3 so the localized cheek flush reads at 1.38 m without returning to
+    // a full-opacity face mask.
+    assert.ok(patch.opacityScale <= .88 && patch.opacityScale >= .8);
   }
+});
+
+test('dizzy spirals are ≥2x larger, opaque and saturated for the 1.38 m view', () => {
+  const parts = make();
+  parts.vfx.dizzy(true, .55);
+  parts.vfx.update(.5, parts.cam);
+  const sprites = parts.vfx.roots.dizzy.children;
+  assert.equal(sprites.length, 4);
+  for (const sprite of sprites) {
+    // Old baseline at level .55: base size .1221 m (min clamp .11 + .022*.55);
+    // new base is .2775 m, so even the low end of the ±8 % pulse is > 2x old.
+    assert.ok(sprite.scale.x >= .244, `world size ${sprite.scale.x} ≥ 2x old .1221`);
+    assert.ok(sprite.material.opacity >= .9, `opacity ${sprite.material.opacity}`);
+    assert.equal(sprite.material.color.getHex(), 0xff8c1c, 'saturated orange');
+  }
+  parts.vfx.dispose();
+});
+
+test('head blush is raised to an 88 % authored peak for the 1.38 m view', () => {
+  close(headBlushPatch({ eyeSpan: .0455, eyeY: .2, eyeZ: .12, eyeWidth: .09 }).opacityScale, .88);
+  const parts = make();
+  assert.ok(parts.vfx.redness('head', 1, 10));
+  const anchor = parts.vfx.roots.anchors.get(parts.head);
+  const quad = anchor.children.find(child => /^hit-vfx-redness-/.test(child.name));
+  assert.ok(quad, 'head blush quad exists');
+  let peak = 0;
+  for (let i = 0; i < 400; i++) {
+    parts.vfx.update(.005, parts.cam);
+    peak = Math.max(peak, quad.material.opacity);
+  }
+  // The synthetic rig has no skinned mesh, so it takes the generic head patch
+  // (opacityScale 1.3, clamped to 1); measured Roxo takes the 0.88 blush patch.
+  assert.ok(peak >= .88, `peak opacity ${peak}`);
+  assert.equal(quad.material.color.getHex(), 0xff2f22);
+  parts.vfx.dispose();
 });

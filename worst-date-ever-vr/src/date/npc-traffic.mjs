@@ -11,6 +11,14 @@ export const parkVendor = layout.routes.vendor;
 export const parkGuest = layout.routes.guest;
 export const parkChatPair = layout.routes.chatPair;
 export const parkJoggerLanes = layout.routes.joggerLanes;
+/**
+ * Foreground jogging circuit on the open lawn in front of the picnic. The
+ * distant track ellipses were hidden behind the date/hair and tree canopies
+ * from the seated camera (VISUAL-QA §7), so one jogger loops here instead:
+ * 6.3–11.0 m from the player seat, within ±38.3° of forward, 4.94 m from the
+ * date and 4.6 m clear of the blanket. Closed polyline, 28.64 m per lap.
+ */
+export const parkJoggerCircuit = layout.routes.joggerCircuit;
 
 /**
  * The dog walker loops over both pedestrian lanes instead of despawning at the
@@ -66,6 +74,16 @@ export function joggerPose(lane, angle) {
   const nextX = cx + Math.cos(angle + 1e-3) * rx;
   const nextZ = cz + Math.sin(angle + 1e-3) * rz;
   return { position: [x, 0, z], yaw: Math.atan2(nextX - x, nextZ - z) };
+}
+
+/** Pose on a closed polyline after `distance` metres from its first point. */
+export function closedRoutePose(route, distance) {
+  const total = Math.max(1e-6, routeLength(route));
+  const wrapped = ((distance % total) + total) % total;
+  const sample = value => routePointAt(route, (value % total) / total);
+  const position = sample(wrapped);
+  const ahead = sample(wrapped + .08);
+  return { position, yaw: Math.atan2(ahead[0] - position[0], ahead[2] - position[2]) };
 }
 
 export function venueNpcRoutes(picnic) {

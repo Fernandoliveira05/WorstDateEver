@@ -41,14 +41,17 @@ const DIZZY = Object.freeze({
   durationPerLevel: 1.7,
   speed: .9,
   speedPerLevel: 1.8,
-  opacity: .48,
-  opacityPerLevel: .45,
-  radius: .15,
-  radiusPerLevel: .025,
-  height: .36,
-  heightPerLevel: .035,
-  size: .100,
-  sizePerLevel: .022
+  // QA run 3: the original .48 + .45*level ring was ~.73 opaque at medium
+  // severity and its pale yellow / thin strokes vanished at 1.38 m. Keep the
+  // top end opaque and saturated orange.
+  opacity: .78,
+  opacityPerLevel: .22,
+  radius: .20,
+  radiusPerLevel: .035,
+  height: .48,
+  heightPerLevel: .04,
+  size: .25,
+  sizePerLevel: .05
 });
 
 /**
@@ -56,11 +59,13 @@ const DIZZY = Object.freeze({
  * The first version was a 26-40 cm quad at full opacity drawn over everything,
  * which painted most of Roxo's face like a mask. A hit flush is a cheek/nose
  * blush: about 3.6 eye-half-spans across (the face is ~6), centred just under
- * the eye line, and never more than ~60 % opaque, so the eyes (and the X eyes)
- * stay readable at full strength. Strength still scales it linearly.
+ * the eye line. QA run 2 capped it at 60 % to stop the face mask, which made
+ * the cheek flush barely visible at 1.38 m (QA run 3 §5); the same localized
+ * patch now peaks at 88 %, still keeping the eyes readable. Strength scales it
+ * linearly.
  */
 export const HEAD_BLUSH = Object.freeze({ spanScale: 3.6, minScale: .12, maxScale: .22,
-  drop: .45, opacityScale: .6 });
+  drop: .45, opacityScale: .88 });
 
 export function headBlushPatch(metrics) {
   const span = Number.isFinite(metrics?.eyeSpan) ? metrics.eyeSpan : .0455;
@@ -193,13 +198,15 @@ function makeSpiralTexture(THREE) {
     for (let arm = 0; arm < arms; arm++) {
       const phase = ((angle + Math.PI) / (Math.PI * 2) + arm / arms) % 1;
       const curve = .065 + .40 * phase;
-      const width = .050 + .030 * phase;
+      // Wider strokes so the spiral survives the 1280x720 pixel footprint at
+      // 1.38 m instead of thinning to one antialiased pixel.
+      const width = .075 + .035 * phase;
       const distance = Math.abs(radius - curve);
       stroke = Math.max(stroke, smooth(clamp01(1 - distance / width)));
     }
     // Soft falloff so the icon stays readable at 1.38 m and does not shimmer.
     const edge = smooth(clamp01((.50 - radius) / .10));
-    const core = smooth(clamp01((.13 - radius) / .13)) * .65;
+    const core = smooth(clamp01((.13 - radius) / .13)) * .85;
     return Math.max(stroke, core) * edge;
   });
 }
@@ -423,9 +430,9 @@ export function createHitVfx(THREE, {
 
   const headMetrics = measureHead();
   // Above the hair, not inside it.
-  const dizzyHeight = headMetrics.top + .115;
-  const dizzyRadius = Math.max(.16, Math.min(.24, headMetrics.halfWidth * .76));
-  const dizzySize = Math.max(.11, Math.min(.16, headMetrics.halfWidth * .42));
+  const dizzyHeight = headMetrics.top + .20;
+  const dizzyRadius = Math.max(.20, Math.min(.32, headMetrics.halfWidth * .95));
+  const dizzySize = Math.max(.25, Math.min(.36, headMetrics.halfWidth * .95));
 
   // --- textures + sprite pool ------------------------------------------
   const textures = [
@@ -587,7 +594,7 @@ export function createHitVfx(THREE, {
       const slot = acquire();
       if (!slot) break;
       slot.owner = 'dizzy';
-      configureSprite(slot, spiralMap, 0xffd25a);
+      configureSprite(slot, spiralMap, 0xff8c1c);
       dizzyRoot.add(slot.sprite);
       dizzySprites.push(slot);
     }
