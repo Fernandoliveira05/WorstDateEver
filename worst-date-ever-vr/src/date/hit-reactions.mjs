@@ -111,7 +111,54 @@ export function getUpSequence(frontUp, woozy = false, posture = 'standing') {
   return sequence;
 }
 
-const MAX_FLINCH_RAD = .30;
+/**
+ * The additive flinch, per struck region. Angles are radians at full gain;
+ * the gain scales with severity (flinchGain). `hit` bends the struck part
+ * along the striker's travel direction; `recoil` leans the upper body away
+ * from the impact (the same travel direction, actor-local, horizontal). At
+ * the player's 1.38 m the old layer (0.30 rad × severity on bone-local axes,
+ * torso peak 4.6°, arm 11°) did not read (VISUAL-QA §9); these are ~3-4×.
+ */
+export const FLINCH_PLAN = Object.freeze({
+  torso: Object.freeze({
+    hit: Object.freeze([]),
+    recoil: Object.freeze([['Abdomen', .34], ['Torso', .34], ['Chest', .40], ['Neck', .14]])
+  }),
+  armL: Object.freeze({
+    hit: Object.freeze([['ShoulderL', .22], ['UpperArmL', .85], ['LowerArmL', .55], ['WristL', .30]]),
+    recoil: Object.freeze([['Abdomen', .08], ['Torso', .08], ['Chest', .12]])
+  }),
+  armR: Object.freeze({
+    hit: Object.freeze([['ShoulderR', .22], ['UpperArmR', .85], ['LowerArmR', .55], ['WristR', .30]]),
+    recoil: Object.freeze([['Abdomen', .08], ['Torso', .08], ['Chest', .12]])
+  }),
+  legL: Object.freeze({
+    hit: Object.freeze([['UpperLegL', .55], ['LowerLegL', .45], ['FootL', .30]]),
+    recoil: Object.freeze([['Abdomen', .07], ['Torso', .07], ['Chest', .10]])
+  }),
+  legR: Object.freeze({
+    hit: Object.freeze([['UpperLegR', .55], ['LowerLegR', .45], ['FootR', .30]]),
+    recoil: Object.freeze([['Abdomen', .07], ['Torso', .07], ['Chest', .10]])
+  })
+});
+
+/** Flinch attack, seconds: fast in, then a smooth decay to 0 at flinchHold. */
+export const FLINCH_ATTACK = .07;
+
+/** Severity → flinch gain: even a light hit reads, a hard one reads more. */
+export function flinchGain(severity) {
+  return .45 + .55 * clamp01(severity);
+}
+
+/** 0..1 envelope of the flinch at `age` seconds (0 before and after). */
+export function flinchEnvelope(age, hold = REACTION_TIMING.flinchHold, attack = FLINCH_ATTACK) {
+  if (!(age >= 0) || age >= hold) return 0;
+  if (age < attack) {
+    const x = age / attack;
+    return x * x * (3 - 2 * x);
+  }
+  return .5 * (1 + Math.cos(Math.PI * (age - attack) / (hold - attack)));
+}
 
 /** States that can still fall into a knockdown (before the get-up has begun). */
 const PRE_DOWN = new Set(['animated', 'flinch', 'dizzy', 'ragdoll']);
@@ -246,6 +293,9 @@ export function createHitReactions({
       onGetUp(clip);
     }
     if (state === 'getUp' && t >= getUpAt + REACTION_TIMING.getUpDuration) {
+      // He is upright again: the knockout X eyes end with the recovery. Any
+      // wooziness left is the dizzy clip + spirals, never the X eyes.
+      onX(false);
       if (woozy) {
         enterState('dizzy');
         dizzyUntil = t + REACTION_TIMING.dizzyHold;
@@ -258,33 +308,77 @@ export function createHitReactions({
     return snapshot();
   }
 
-  /** The additive flinch, applied each frame by the ActionController hit layer. */
-  function hitLayer({ t, bones } = {}) {
+  /**
+   * The additive flinch, applied each frame by the ActionController hit layer
+   * (after the clips, seat IK and head look; never while the ragdoll owns the
+   * body: the controller yields and does not call it). Rotations are built in
+   * actor space and applied about world axes, so "lean away from the hit"
+   * means the same thing on every bone whatever its local axes.
+   */
+  let scratch = null;
+  function hitLayer({ t, bones, actor } = {}) {
     if (state !== 'flinch' || !flinchRegion || !bones) return;
-    const age = t - flinchStartedAt;
-    const remain = flinchUntil - t;
-    if (age < 0 || remain <= 0) return;
-    // Fast in, fast out, scaled by the hit severity.
-    const fade = Math.min(1, age * 9, remain * 5);
-    const amount = (flinchAmount || 0) * fade * MAX_FLINCH_RAD;
-    if (amount <= 0) return;
-    const [x, , z] = flinchVector;
-    // Recoil leans the struck region along the striker's travel direction
-    // (flinchVector = localVector). rotateX(+θ) pitches toward +Z/front, so a
-    // front hit (z < 0) pitches back; rotateZ(+θ) rolls the top toward −X, so a
-    // leftward hit (x > 0) rolls right.
-    const pitch = z;
-    const roll = -x;
-    for (const name of REGION_BONES[flinchRegion] ?? []) {
+    const envelope = flinchEnvelope(t - flinchStartedAt, flinchUntil - flinchStartedAt);
+    const gain = flinchGain(flinchAmount) * envelope;
+    const plan = FLINCH_PLAN[flinchRegion];
+    if (!(gain > 0) || !plan) return;
+    const any = bones.Hips ?? bones.Chest ?? Object.values(bones)[0];
+    if (!any?.quaternion?.constructor || !any?.position?.constructor) return;
+    if (!scratch) {
+      const Q = any.quaternion.constructor, V = any.position.constructor;
+      scratch = { Q, V, actorQ: new Q(), parentQ: new Q(), rotation: new Q(), invParent: new Q(),
+        travel: new V(), flat: new V(), up: new V(), axis: new V(), from: new V(), to: new V(), limb: new V() };
+    }
+    const { actorQ, parentQ, rotation, invParent, travel, flat, up, axis, from, to, limb } = scratch;
+    if (actor?.getWorldQuaternion) {
+      actor.updateWorldMatrix?.(true, false);
+      actor.getWorldQuaternion(actorQ);
+    } else actorQ.identity();
+    const [x = 0, y = 0, z = -1] = flinchVector ?? [];
+    travel.set(x, y, z);
+    if (travel.lengthSq() < 1e-8) travel.set(0, 0, -1);
+    travel.normalize();
+    flat.set(travel.x, 0, travel.z);
+    if (flat.lengthSq() < 1e-6) flat.set(0, 0, -1);
+    flat.normalize().applyQuaternion(actorQ);
+    travel.applyQuaternion(actorQ);
+    up.set(0, 1, 0).applyQuaternion(actorQ);
+
+    const turn = (bone, angle, worldAxis) => {
+      if (!bone || !(Math.abs(angle) > 1e-5) || worldAxis.lengthSq() < 1e-8) return;
+      rotation.setFromAxisAngle(worldAxis, angle);
+      if (bone.parent?.getWorldQuaternion) {
+        bone.parent.updateWorldMatrix?.(true, false);
+        bone.parent.getWorldQuaternion(parentQ);
+      } else parentQ.identity();
+      // local' = parent⁻¹ · R · parent · local: R applied about the bone's pivot.
+      invParent.copy(parentQ).invert();
+      bone.quaternion.premultiply(parentQ).premultiply(rotation).premultiply(invParent);
+      bone.updateWorldMatrix?.(false, true);
+    };
+    // Upper-body recoil: the top of the trunk moves along the travel
+    // direction (axis = up × travel), i.e. away from the impact.
+    axis.crossVectors(up, flat).normalize();
+    for (const [name, angle] of plan.recoil) turn(bones[name], angle * gain, axis);
+    // The struck limb swings along the travel direction about its own pivot.
+    for (const [name, angle] of plan.hit) {
       const bone = bones[name];
       if (!bone) continue;
-      bone.rotateX(pitch * amount);
-      bone.rotateZ(roll * amount);
+      const child = bone.children?.find(node => node.isBone !== false && node.position);
+      if (child?.getWorldPosition && bone.getWorldPosition) {
+        bone.getWorldPosition(from);
+        child.getWorldPosition(to);
+        limb.copy(to).sub(from);
+      } else limb.copy(up);
+      axis.crossVectors(limb.normalize(), travel);
+      if (axis.lengthSq() < 1e-4) axis.crossVectors(up, flat);
+      turn(bone, angle * gain, axis.normalize());
     }
   }
 
   /** Release the machine back to animation (date stopped / venue teardown). */
   function stop() {
+    if (getUpAt != null || state !== 'animated') onX(false);
     enterState('animated');
     getUpAt = null;
     woozy = false;

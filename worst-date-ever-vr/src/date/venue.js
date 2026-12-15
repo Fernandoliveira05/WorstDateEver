@@ -14,6 +14,7 @@ import {
 import { createNpcAnimation } from './npc-animation.js';
 import { createActionController } from './action-controller.mjs';
 import { createHitReactions } from './hit-reactions.mjs';
+import { createSeatedRecovery } from './seated-recovery.mjs';
 import { createHitVfx } from './hit-vfx.js';
 import { createFaceRig, createModelledFaceRig, NEUTRAL_FACE_PARAMS } from '../face/face-rig.js';
 import { createJaliTrack, emotionLayer } from '../face/jali.mjs';
@@ -1273,8 +1274,18 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     onX: on => hitVfx.xEyes(on),
     onRedness: (region, strength) => hitVfx.redness(region, strength, 2.6),
     onPuff: point => hitVfx.puff(point),
-    onGetUp: clipName => dateActions.play('get_up', { source: 'reaction', at: renderedTime, clip: clipName })
+    onGetUp: clipName => {
+      // The floor-seated date sits back up from the ragdoll pose onto the
+      // cushion (seated-recovery.mjs); the standing GetUp clips only hold the
+      // reaction slot and the face at zero weight. Standing dates keep them.
+      const seatedGetUp = datePosture() === 'seated' &&
+        seatedRecovery.start(npcPhysics.rigFor(date)?.entries?.map(entry => entry.bone));
+      dateActions.play('get_up', { source: 'reaction', at: renderedTime, clip: clipName,
+        amount: seatedGetUp ? 0 : 1 });
+    }
   });
+  const seatedRecovery = createSeatedRecovery(THREE, { actor: date.actor, bones: date.bones,
+    playerHead: () => playerPosition, physicsOwned: () => Boolean(npcPhysics.rigFor(date)) });
   dateActions.setHitLayer(ctx => hitReactions.hitLayer(ctx));
   await breathe();
   let candyGlimpseAllowed = true;
@@ -1945,6 +1956,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     dimDefaultFill();
     npcPhysics.restoreAnimation();
+    seatedRecovery.restore();
     tickSeconds = dt;
     const worldDt = view.worldDelta ?? dt;
     npcClock ??= createNpcClocks(view.session.eventSeed);
@@ -2484,8 +2496,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     physicalScene.tick(dt, view);
     if (viewerPosition && viewerDirection)
       liquids.tick(worldDt, mouthPoint(THREE, viewerPosition(), viewerDirection()));
+    seatedRecovery.sampleTarget();
     npcPhysics.commit(worldDt);
     hitReactions?.update();
+    seatedRecovery.apply(worldDt);
     hitVfx?.update(worldDt, camera);
     if (head && !headModelBounds.isEmpty()) {
       head.updateWorldMatrix(true, false);
@@ -3732,7 +3746,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     dogEventQA: () => ({ poop: () => poopProp, dog: () => parkDog,
       force: age => { dogEventForcedAge = age == null ? null : Number(age); } }),
     // T5 QA hook (tools/hit-qa/capture.mjs drives the real reaction machine).
-    reactionQA: () => ({ hitReactions, hitVfx, dateActions, date }),
+    reactionQA: () => ({ hitReactions, hitVfx, dateActions, date, seatedRecovery }),
     // QA/diagnostics (tools/game-qa/npc-stability.mjs): the live NPC records.
     npcs: () => movingActors, poke: point => pokeNear(point, true), pokeNear, move, release, handContact, beginSwipe, observe, replaySpeech,
     exitResult() {
