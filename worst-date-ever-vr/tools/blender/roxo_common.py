@@ -233,6 +233,11 @@ def ik_arm(rig, side, hand_world, elbow_pole_world):
     bend = max(0.0, upper_len * upper_len - along * along) ** 0.5
     elbow = shoulder + line * along + pole * bend
     orient_bone_to(rig, upper, elbow - shoulder)
+    # Bend the forearm from straight (rest: colinear with the upper arm), so
+    # the minimal rotation is always about the elbow hinge. Aiming it from
+    # whatever bend it inherited flips its roll when the elbow folds past
+    # ~150 deg (QA: Seated_Wave / Stand_Disgust_Leave forearm pops).
+    rig.pose.bones[lower].rotation_quaternion = (1, 0, 0, 0)
     bpy.context.view_layer.update()
     elbow_now = joint_world(rig, lower)[0]
     orient_bone_to(rig, lower, Vector(hand_world) - elbow_now)

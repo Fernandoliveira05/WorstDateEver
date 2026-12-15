@@ -3,13 +3,19 @@
 blender --factory-startup -b assets/cachorro-parque-npc.blend --python tools/build-park-dog.py
 node tools/normalize-characters.mjs dalmatian   # grounds Idle/Walk/Wag (the Walk lifted every paw 4 cm)
 node scripts/optimize-assets.mjs venues
+
+Shipped dog: the current .blend rebuilds at 75k triangles (shipped: 21k), so the
+Squat clip (poop event, src/date/venue.js) was grafted onto the shipped GLB
+instead of replacing it: export to a scratch path, then
+  node tools/graft-glb-clip.mjs public/assets/park/dalmatian.glb <scratch>.glb Squat public/assets/park/dalmatian.glb
+  node scripts/optimize-assets.mjs ensure public/assets/park/dalmatian.glb
 """
 
 import math
 from pathlib import Path
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 OUTPUT = Path(__file__).resolve().parent.parent / 'public/assets/park/dalmatian.glb'
 RIG = bpy.data.objects['Dalmata_Rig']
@@ -128,6 +134,94 @@ def author(name, frames):
             pose.keyframe_insert(data_path=turn(pose, (0, 0, 1), angle), frame=frame)
 
 
+def key_rotation(pose, frame):
+    path = 'rotation_quaternion' if pose.rotation_mode == 'QUATERNION' else 'rotation_euler'
+    pose.keyframe_insert(data_path=path, frame=frame)
+
+
+def aim(pose, target):
+    """Point `pose`'s +Y (head -> tail) at world point `target`, keeping its
+    head in place (sets pose.matrix; Euler bones keep their Euler mode)."""
+    bpy.context.view_layer.update()
+    current = RIG.matrix_world @ pose.matrix
+    head = current.translation
+    along = (current.to_3x3() @ Vector((0, 1, 0))).normalized()
+    swing = along.rotation_difference((Vector(target) - head).normalized())
+    world = Matrix.Translation(head) @ (swing.to_matrix() @ current.to_3x3()).to_4x4()
+    pose.matrix = RIG.matrix_world.inverted() @ world
+    bpy.context.view_layer.update()
+
+
+def two_bone(upper, lower, foot, pole):
+    """Place the end of `lower` at world point `foot`, bending toward `pole`."""
+    bpy.context.view_layer.update()
+    a, b = RIG.pose.bones[upper], RIG.pose.bones[lower]
+    hip = (RIG.matrix_world @ a.matrix).translation
+    l1, l2 = a.bone.length, b.bone.length
+    line = Vector(foot) - hip
+    d = max(abs(l1 - l2) + 1e-3, min(l1 + l2 - 1e-3, line.length))
+    line.normalize()
+    bend = Vector(pole) - Vector(pole).project(line)
+    bend.normalize()
+    along = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+    knee = hip + line * along + bend * max(0.0, l1 * l1 - along * along) ** .5
+    aim(a, knee)
+    aim(b, foot)
+
+
+def author_squat():
+    """Squat (defecation posture), a 32-frame loop held while the poop drops.
+
+    Reference (REFERENCES.md, "Dog squat"): rear end lowered and tucked, back
+    rounded up into a hump, tail lifted clear of the rump, hind feet stepped
+    forward under the belly with the stifles bent, front legs straight and
+    planted, head level. The loop only adds a straining tremble in the
+    haunches and a small tail flick, so it can be held indefinitely; the
+    runtime crossfades into it (park-scene.js setClip, 0.22 s)."""
+    animation = RIG.animation_data
+    action = bpy.data.actions.new('Squat')
+    animation.action = action
+    action.use_fake_user = True
+    names = ['root', 'quadril', 'peito', 'pescoco', 'cabeca', 'rabo.1', 'rabo.2'] + [
+        part + side for side in ('.FL', '.FR', '.BL', '.BR') for part in ('coxa', 'canela', 'pata')]
+    for frame in range(1, 34, 2):
+        phase = (frame - 1) * math.tau / 32
+        strain = .012 * math.sin(phase * 2)
+        for name in names:
+            pose = RIG.pose.bones[name]
+            pose.location = (0, 0, 0)
+            if pose.rotation_mode == 'QUATERNION':
+                pose.rotation_quaternion = (1, 0, 0, 0)
+            else:
+                pose.rotation_euler = (0, 0, 0)
+        root = RIG.pose.bones['root']
+        root.location = root.bone.matrix_local.to_quaternion().inverted() @ Vector((0, .02, -.11 + strain))
+        # Rear tips down about the hips' far end; the front half tips back
+        # the other way, leaving the back humped over the middle.
+        for bone, angle in (('quadril', -.42), ('peito', .62), ('pescoco', -.12), ('cabeca', -.08)):
+            turn(RIG.pose.bones[bone], (1, 0, 0), angle)
+        bpy.context.view_layer.update()
+        # Tail up and curled over: point it up-and-back, the tip forward.
+        rabo = RIG.pose.bones['rabo.1']
+        base = (RIG.matrix_world @ rabo.matrix).translation
+        flick = .03 * math.sin(phase)
+        aim(rabo, base + Vector((flick, .05, .16)))
+        tip = (RIG.matrix_world @ rabo.matrix @ Vector((0, rabo.bone.length, 0)))
+        aim(RIG.pose.bones['rabo.2'], tip + Vector((flick * 2, -.04, .15)))
+        # Front legs straight down onto their rest paws.
+        for side, x in (('FL', .11), ('FR', -.11)):
+            two_bone('coxa.' + side, 'canela.' + side, (x, -.20, .06), (0, 1, 0))
+            aim(RIG.pose.bones['pata.' + side], (x, -.30, .03))
+        # Hind feet forward under the belly, stifles forward, hocks low.
+        for side, x in (('BL', .13), ('BR', -.13)):
+            two_bone('coxa.' + side, 'canela.' + side, (x, .17, .06), (0, -1, .2))
+            aim(RIG.pose.bones['pata.' + side], (x, .07, .03))
+        for name in names:
+            pose = RIG.pose.bones[name]
+            key_rotation(pose, frame)
+        root.keyframe_insert(data_path='location', frame=frame)
+
+
 def main():
     join_skin()
     idle = bpy.data.actions['Feliz_Parado']
@@ -140,6 +234,7 @@ def main():
             bone.constraints.remove(constraint)
     author('Sit', [(f, 1, .25 * math.sin((f - 1) * math.tau / 16)) for f in range(1, 34, 2)])
     author('Wag', [(f, 0, .53 * math.sin((f - 1) * math.tau / 12)) for f in range(1, 26, 2)])
+    author_squat()
     RIG.animation_data.action = idle
     bpy.context.scene.frame_set(1)
     bpy.ops.object.select_all(action='DESELECT')

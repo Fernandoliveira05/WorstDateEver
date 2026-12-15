@@ -1659,7 +1659,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // Squat once the dog reaches the point, or at latest after 2.2 s.
     if (!dogEvent.squatting && (parkDog?.state?.mode === 'idle' || age >= 2.2)) {
       dogEvent.squatting = true;
-      parkDog?.play('Sit');
+      parkDog?.play('Squat');
     }
     // Drop the poop at the dog a beat after the squat begins.
     if (!dogEvent.poopShown && dogEvent.squatting && age >= 2.9 && poopProp && parkDog) {

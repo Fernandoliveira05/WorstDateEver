@@ -75,7 +75,7 @@
   "animal": {
     "nativeHeight": [0.7, 0.95],
     "footToOrigin": 0.01,
-    "requiredClips": ["Idle", "Walk", "Sit", "Wag"],
+    "requiredClips": ["Idle", "Walk", "Sit", "Wag", "Squat"],
     "groundedClips": ["Idle", "Walk", "Wag"],
     "groundTolerance": 0.02,
     "triangles": 24000,
