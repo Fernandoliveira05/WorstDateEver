@@ -54,14 +54,18 @@ export const CAPTION_UI = Object.freeze({
 /** End-of-date summary. Modal, spawned by yaw only, lazily re-centred. */
 export const END_SCREEN = Object.freeze({
   distance: 1.6,
-  width: 1.55,
-  height: .60,
+  // World-space card (VR scale). Desktop scales the same card up to fill a
+  // comfortable 16:9 overlay without changing the texture resolution.
+  width: 1.90,
+  height: .76,
+  desktopScale: 1.85,
+  vrScale: 1,
   canvasWidth: 1600,
   canvasHeight: 620,
   bodyPx: 61,
   bodyMinPx: 44,
-  titlePx: 99,
-  eyebrowPx: 34,
+  titlePx: 94,
+  eyebrowPx: 38,
   cuePx: 46,
   // Centre the panel a touch below the eyes.
   drop: .04,

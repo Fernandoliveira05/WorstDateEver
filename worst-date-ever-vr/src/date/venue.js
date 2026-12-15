@@ -65,6 +65,10 @@ import {
 } from './scene-profile-runtime.js';
 import { profileIdForSceneObject, sceneProfile } from '../interaction/scene-coverage.mjs';
 import { CAPTION_UI, END_SCREEN, UI_LAYER, UI_VIEW, applyUiLayer, clampViewDistance, createPanelFollow } from '../ui-layout.mjs';
+import {
+  DATE_HUD, END_SCREEN_PALETTE, SIDE_MENU_STYLE, clampPanelTopToElevation,
+  hudViewBounds, objectiveHeaderLayout, placeHudCorner
+} from './hud-layout.mjs';
 import { createInteractionEvents } from '../interaction/events.mjs';
 import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene-mechanisms.mjs';
 import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs';
@@ -1452,7 +1456,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   objectiveHud.renderOrder = 10100;
   objectiveHud.scale.setScalar(1.18);
   const timerHud = createDateTimerHud(THREE);
-  timerHud.scale.setScalar(1.5);
+  timerHud.scale.setScalar(DATE_HUD.timerScale);
   const notebookHint = createNotebookHint(THREE);
   camera?.add(timerHud, notebookHint);
   const relationshipToast = createRelationshipToast(THREE);
@@ -1548,7 +1552,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // light loop, so the QTE accent is enabled only while the QTE runs.
   qteFocusLight.visible = false;
   interfaces.add(qteFocusLight);
-  const failureScreen = createFailureScreen(THREE, camera, getViewer, venueRenderScene);
+  const failureScreen = createFailureScreen(THREE, camera, getViewer, venueRenderScene, isVr);
   const facePoint = new THREE.Vector3(0,-2,0);
   const face = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC,
     shape: new CANNON.Sphere(.125), position: new CANNON.Vec3(0,-4,0) });
@@ -2490,6 +2494,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (feelingAnchorReady) panelOffset.lerp(feelingAnchor, 1 - Math.exp(-12 * dt));
       else panelOffset.copy(feelingAnchor);
       panelOffset.y = Math.max(panelOffset.y, feelingAnchor.y);
+      // Keep the bars off the top edge of both the 16:9 camera and a VR view
+      // while still staying above the date's hair (never over the face).
+      panelOffset.y = clampPanelTopToElevation({ anchor: panelOffset, halfHeight: panelHalfHeight,
+        eye: playerPosition, maxElevationDeg: DATE_HUD.barsMaxTopElevationDeg }).y;
       feelingBars.position.copy(panelOffset);
       feelingAnchorReady = true;
       feelingBars.lookAt(playerPosition);
@@ -2521,11 +2529,21 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     knownObjectives = new Set(completedObjectives);
     const vrHud = isVr();
-    const hudDepth = 1.55;
-    const halfHeight = vrHud ? .77 : hudDepth * Math.tan((perspectiveCamera?.fov ?? 60) * Math.PI / 360);
-    const halfWidth = vrHud ? .90 : halfHeight * (perspectiveCamera?.aspect ?? 1);
-    const timerHalfHeight = timerHud.geometry.parameters.height * timerHud.scale.y / 2;
-    timerHud.position.set(0, halfHeight - timerHalfHeight - .018, -hudDepth);
+    const hudDepth = DATE_HUD.depth;
+    const hudBounds = hudViewBounds({
+      fovDeg: perspectiveCamera?.fov ?? 80,
+      aspect: perspectiveCamera?.aspect ?? 16 / 9,
+      isVr: vrHud
+    });
+    const halfHeight = hudBounds.halfHeight;
+    const halfWidth = hudBounds.halfWidth;
+    // Top-left with a 24 px (1280x720) inset on both axes: fully inside the
+    // 16:9 frustum, inside the VR comfort cone, and clear of the date's face.
+    const timerPlacement = placeHudCorner(hudBounds, {
+      width: timerHud.geometry.parameters.width * timerHud.scale.x,
+      height: timerHud.geometry.parameters.height * timerHud.scale.y
+    }, 'top-left');
+    timerHud.position.set(timerPlacement.x, timerPlacement.y, -hudDepth);
     const hintScale = Math.min(vrHud ? 1.8 : 1.45, halfWidth / .22);
     notebookHint.scale.setScalar(hintScale);
     notebookHint.position.set(Math.min(0, .19 * hintScale + .04 - halfWidth), -halfHeight + .13, -hudDepth);
@@ -2669,6 +2687,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       voice.choose(choice.id);
       }
     }));
+    // Gaze-triggered interaction controls shown on desktop and in VR:
+    // "Interagir" opens the physical-action categories (pick up/throw/eat),
+    // "Centralizar" re-centres the seated view (same as R / VR recenter).
+    // Their side layout lives below eye level and slightly smaller
+    // (SIDE_MENU_STYLE) so they do not cover background NPCs beside the head.
     const utilities = [];
     if (skill) {
       // Skill scenes use their own spatial controls and tutorial, not the conversation arc.
@@ -2736,6 +2759,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       qteMenuLocked = true;
     }
     const width = cardWidth(slotCount);
+    const sideCards = !eventChoice && !qteActive && !skill;
     const activeKeys = new Set();
     available.forEach((option, index) => {
       activeKeys.add(option.key);
@@ -2751,13 +2775,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         drawCard(card, width);
       }
       let slot = slots[index];
-      if (!eventChoice && !qteActive && !skill) {
+      if (sideCards) {
         // Reserve the space in front of the face for the character. Fan the
-        // buttons around both sides, with Centralizar in the upper right.
+        // buttons around both sides, below eye level, with Centralizar on the
+        // right so background NPCs beside the head stay visible.
         const position = option.key === 'recenter' ? 1 : index + (showRecenter && index >= 1 ? 1 : 0);
         const side = position % 2 ? 1 : -1;
         const row = Math.floor(position / 2);
-        slot = { x: side * (sideButtonClearance + width * .55 + .085 * Math.min(row, 2)), y: .22 - row * .22,
+        slot = { x: side * (sideButtonClearance + width * .55 + .085 * Math.min(row, 2)),
+          y: SIDE_MENU_STYLE.y - row * SIDE_MENU_STYLE.rowGap,
           depth: INTERACTION_STYLE.depth, tilt: -side * INTERACTION_STYLE.tilt };
       }
       const slotY = slot.y - (eventChoice && !qteActive && !skill ? eventPlacement.drop : 0);
@@ -2785,7 +2811,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const cueAge = beat?.phase === 'choice_window' ? Math.max(0, t - beat.at - 3.2) : Infinity;
       const cuePulse = data.event && cueAge < EVENT_VISUAL_STYLE.focusPulseSeconds ?
         Math.sin(Math.PI * cueAge / EVENT_VISUAL_STYLE.focusPulseSeconds) * (EVENT_VISUAL_STYLE.pulseScale - 1) : 0;
-      const scale = data.focused ? INTERACTION_STYLE.focusScale : 1 + cuePulse;
+      const scale = (data.focused ? INTERACTION_STYLE.focusScale : 1 + cuePulse) *
+        (sideCards ? SIDE_MENU_STYLE.scale : 1);
       card.scale.setScalar(THREE.MathUtils.lerp(card.scale.x, scale, Math.min(1, dt * 14)));
       keepCardClear(card);
       card.lookAt(playerPosition);
@@ -4372,20 +4399,43 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
   return mesh;
 }
 
-function createFailureScreen(THREE, camera, getViewer, scene) {
+function roundedPanelGeometry(THREE, width, height, radius) {
+  const x = -width / 2, y = -height / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(x + radius, y);
+  shape.lineTo(x + width - radius, y);
+  shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+  shape.lineTo(x + width, y + height - radius);
+  shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  shape.lineTo(x + radius, y + height);
+  shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+  shape.lineTo(x, y + radius);
+  shape.quadraticCurveTo(x, y, x + radius, y);
+  return new THREE.ShapeGeometry(shape, 12);
+}
+
+function createFailureScreen(THREE, camera, getViewer, scene, isVr = () => false) {
+  const palette = END_SCREEN_PALETTE;
   const group = new THREE.Group();
   group.name = 'Date failure screen';
   group.visible = false;
-  // Keep the readable summary world-anchored. The cut covers the viewport
-  // independently so head tilt and recentering cannot expose the old scene.
+  // Keep the readable summary world-anchored. On desktop the dark modal cut
+  // covers the viewport independently; in VR the world stays visible behind
+  // the card, which has its own solid backing mesh.
   (scene ?? camera?.parent)?.add(group);
-  const white = new THREE.Mesh(new THREE.PlaneGeometry(END_SCREEN.backdropSize, END_SCREEN.backdropSize),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, opacity: 0, toneMapped: false }));
-  white.position.z = -END_SCREEN.distance;
-  white.frustumCulled = false;
-  white.visible = false;
-  applyUiLayer(white, UI_LAYER.modal);
-  camera?.add(white);
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(END_SCREEN.backdropSize, END_SCREEN.backdropSize),
+    new THREE.MeshBasicMaterial({ color: palette.backdrop, opacity: 0, toneMapped: false }));
+  backdrop.name = 'Date failure backdrop';
+  backdrop.position.z = -END_SCREEN.distance;
+  backdrop.frustumCulled = false;
+  backdrop.visible = false;
+  applyUiLayer(backdrop, UI_LAYER.modal);
+  camera?.add(backdrop);
+  const backing = new THREE.Mesh(
+    roundedPanelGeometry(THREE, END_SCREEN.width, END_SCREEN.height, .10),
+    new THREE.MeshBasicMaterial({ color: palette.panel, opacity: 0, toneMapped: false }));
+  backing.name = 'Date failure backing';
+  applyUiLayer(backing, UI_LAYER.modal);
   const canvas = Object.assign(document.createElement('canvas'),
     { width: END_SCREEN.canvasWidth, height: END_SCREEN.canvasHeight });
   const paint = canvas.getContext('2d');
@@ -4394,9 +4444,10 @@ function createFailureScreen(THREE, camera, getViewer, scene) {
   const ink = new THREE.Mesh(new THREE.PlaneGeometry(END_SCREEN.width, END_SCREEN.height),
     new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0,
       depthTest: false, depthWrite: false, toneMapped: false }));
-  ink.position.z = .012;
+  ink.name = 'Date failure text';
+  ink.position.z = .006;
   applyUiLayer(ink, UI_LAYER.modalText);
-  group.add(ink);
+  group.add(backing, ink);
   const follow = createPanelFollow(THREE, { distance: END_SCREEN.distance, drop: END_SCREEN.drop });
   const headPosition = new THREE.Vector3();
   const headQuaternion = new THREE.Quaternion();
@@ -4407,18 +4458,20 @@ function createFailureScreen(THREE, camera, getViewer, scene) {
     paint.clearRect(0, 0, canvas.width, canvas.height);
     paint.textAlign = 'center';
     paint.textBaseline = 'middle';
-    paint.fillStyle = '#a44970';
+    paint.strokeStyle = palette.rule;
+    paint.lineWidth = 7;
+    paint.beginPath();
+    paint.roundRect(24, 24, canvas.width - 48, canvas.height - 48, 42);
+    paint.stroke();
+    paint.fillStyle = palette.eyebrow;
     paint.font = `700 ${END_SCREEN.eyebrowPx}px ${hudFont}`;
-    paint.fillText('WORST DATE EVER', 800, 69);
-    paint.shadowColor = '#e9c2d0';
-    paint.shadowBlur = 15;
+    paint.fillText('WORST DATE EVER', 800, 82, 1460);
     const success = result === 'good';
-    paint.fillStyle = success ? '#9c2b78' : '#871b45';
+    paint.fillStyle = success ? palette.titleGood : palette.titleBad;
     paint.font = `900 ${END_SCREEN.titlePx}px ${hudFont}`;
-    paint.fillText(success ? 'VOCÊS DERAM CERTO!' : 'ENCONTRO FRACASSADO', 800, 183);
-    paint.shadowBlur = 0;
-    paint.fillStyle = '#d77ca3';
-    paint.fillRect(310, 247, 980, 4);
+    paint.fillText(success ? 'VOCÊS DERAM CERTO!' : 'ENCONTRO FRACASSADO', 800, 188, 1460);
+    paint.fillStyle = palette.rule;
+    paint.fillRect(330, 252, 940, 4);
 
     let size = END_SCREEN.bodyPx;
     let lines;
@@ -4438,11 +4491,11 @@ function createFailureScreen(THREE, camera, getViewer, scene) {
       while (paint.measureText(lines[1] + '…').width > 1340) lines[1] = lines[1].slice(0, -1);
       lines[1] += '…';
     }
-    paint.fillStyle = '#38162d';
-    lines.forEach((part, index) => paint.fillText(part, 800, 343 + index * 75, 1340));
-    paint.fillStyle = '#a44970';
-    paint.font = `700 35px ${hudFont}`;
-    paint.fillText('VOLTAR AO QUARTO · ENTER, CLIQUE OU GATILHO', 800, 558);
+    paint.fillStyle = palette.body;
+    lines.forEach((part, index) => paint.fillText(part, 800, 346 + index * 75, 1340));
+    paint.fillStyle = palette.cue;
+    paint.font = `700 ${END_SCREEN.cuePx}px ${hudFont}`;
+    paint.fillText('VOLTAR AO QUARTO · ENTER, CLIQUE OU GATILHO', 800, 556, 1440);
     texture.needsUpdate = true;
   }
 
@@ -4454,7 +4507,10 @@ function createFailureScreen(THREE, camera, getViewer, scene) {
       const complete = view.session.phase === 'completed';
       const progress = complete ? 1 : THREE.MathUtils.clamp((elapsed - 4.1) / 1.1, 0, 1);
       const opacity = progress * progress * (3 - 2 * progress);
-      white.visible = group.visible = progress > 0;
+      const desktop = !isVr();
+      backdrop.visible = desktop && progress > 0;
+      group.visible = progress > 0;
+      group.scale.setScalar(isVr() ? END_SCREEN.vrScale : END_SCREEN.desktopScale);
       ready = complete;
       if (!group.visible) {
         follow.reset();
@@ -4469,14 +4525,18 @@ function createFailureScreen(THREE, camera, getViewer, scene) {
       const line = view.finalFeedback || view.caption || 'O encontro terminou antes da hora.';
       const key = view.result + ':' + line;
       if (key !== lastLine) { lastLine = key; draw(line, view.result); }
-      white.material.opacity = opacity;
-      ink.material.opacity = THREE.MathUtils.clamp((progress - .62) / .35, 0, 1);
+      const inkOpacity = THREE.MathUtils.clamp((progress - .62) / .35, 0, 1);
+      backdrop.material.opacity = opacity;
+      backing.material.opacity = inkOpacity;
+      ink.material.opacity = inkOpacity;
     },
     dispose() {
       group.removeFromParent();
-      white.removeFromParent();
-      white.geometry.dispose();
-      white.material.dispose();
+      backdrop.removeFromParent();
+      backdrop.geometry.dispose();
+      backdrop.material.dispose();
+      backing.geometry.dispose();
+      backing.material.dispose();
       ink.geometry.dispose();
       ink.material.dispose();
       texture.dispose();
@@ -4607,9 +4667,12 @@ function createMicIcon(THREE) {
   return group;
 }
 
-function canvasHud(THREE, width, height, position = [0, 0, 0]) {
-  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+function canvasHud(THREE, width, height, position = [0, 0, 0], pixelRatio = 1) {
+  const canvas = Object.assign(document.createElement('canvas'),
+    { width: width * pixelRatio, height: height * pixelRatio });
   const paint = canvas.getContext('2d');
+  // Drawing helpers keep using logical (width x height) coordinates.
+  if (pixelRatio !== 1) paint.scale(pixelRatio, pixelRatio);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width / 1500, height / 1500),
@@ -4623,14 +4686,16 @@ function canvasHud(THREE, width, height, position = [0, 0, 0]) {
 }
 
 function createObjectiveHud(THREE) {
-  const mesh = canvasHud(THREE, 1040, 440);
+  const width = DATE_HUD.objectiveCanvasWidth;
+  const height = DATE_HUD.objectiveCanvasHeight;
+  const mesh = canvasHud(THREE, width, height, [0, 0, 0], DATE_HUD.objectivePixelRatio);
   let rendered = '';
   mesh.userData.draw = (objectives = [], progress = 0, stage = 'opening') => {
     const key = `${progress}|${stage}|${objectives.map(item => item.id + item.progress).join(',')}`;
     if (key === rendered) return;
     rendered = key;
     const { paint, texture } = mesh.userData;
-    paint.clearRect(0, 0, 1040, 440);
+    paint.clearRect(0, 0, width, height);
     paint.fillStyle = '#fff4df';
     paint.beginPath(); paint.roundRect(4, 4, 1032, 432, 24); paint.fill();
     paint.strokeStyle = '#f9a8d4';
@@ -4647,13 +4712,22 @@ function createObjectiveHud(THREE) {
     paint.textAlign = 'left';
     paint.fillStyle = '#38162d';
     paint.font = `800 34px ${hudFont}`;
-    paint.fillText('Objetivos da noite', 62, 56);
-    paint.textAlign = 'right';
+    const titleText = 'Objetivos da noite';
+    const titleWidth = paint.measureText(titleText).width;
+    paint.fillText(titleText, DATE_HUD.headerLeft, 56);
     paint.font = `750 30px ${hudFont}`;
+    const metaText = `${progress}/${objectives.length} · meta ${REQUIRED_OBJECTIVES}`;
+    const stageText = stage === 'opening' ? 'COMEÇO' : stage === 'middle' ? 'MEIO' : 'FIM';
+    const header = objectiveHeaderLayout({
+      titleWidth,
+      metaWidth: paint.measureText(metaText).width,
+      stageWidth: paint.measureText(stageText).width
+    });
+    paint.textAlign = 'right';
     paint.fillStyle = '#7b3458';
-    paint.fillText(`${progress}/${objectives.length} · meta ${REQUIRED_OBJECTIVES}`, 885, 48);
+    paint.fillText(metaText, header.meta.right, 48);
     paint.fillStyle = '#a54b77';
-    paint.fillText(`${stage === 'opening' ? 'COMEÇO' : stage === 'middle' ? 'MEIO' : 'FIM'}`, 1005, 48);
+    paint.fillText(stageText, header.stage.right, 48);
     paint.textAlign = 'left';
     objectives.slice(0, 7).forEach((item, index) => {
       const definition = objectiveDefinition(item.id);
@@ -4676,7 +4750,8 @@ function createObjectiveHud(THREE) {
 }
 
 function createDateTimerHud(THREE) {
-  const mesh = canvasHud(THREE, 440, 152);
+  const mesh = canvasHud(THREE, DATE_HUD.timerCanvasWidth, DATE_HUD.timerCanvasHeight,
+    [0, 0, 0], DATE_HUD.timerPixelRatio);
   const { paint, texture } = mesh.userData;
   let previous;
   mesh.userData.draw = remaining => {
