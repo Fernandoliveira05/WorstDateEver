@@ -11,6 +11,11 @@
  *   5. hit         additive hook for a later reaction controller (setHitLayer)
  *   6. ragdoll     override: while the physics rig is partial / staggering /
  *                  ragdoll / downed / recovery the controller yields entirely.
+ * While a scripted base owns the whole body (setBodyScripted: the park date's
+ * authored stand-up and leave turn, floor-departure.mjs) only reaction and
+ * scripted/qte sources may draw on top; llm/director/event/spontaneous
+ * gestures and the Talk overlay are held off, since their seated clips would
+ * pull the rising body back into a sitting pose.
  * When a clip is missing for the current posture, the catalog's procedural
  * fallback (npc-animation.js gesture kinds) draws the action instead.
  *
@@ -121,6 +126,7 @@ export function createActionController({
   let hitLayer = null;
   let now = 0;
   let yielded = false;
+  let bodyScripted = false;
   let look = 0;
   let avert = 0;
   let avertSpec = null;
@@ -202,6 +208,7 @@ export function createActionController({
     const entry = byId(id);
     if (!entry) return { accepted: false, reason: 'unknown' };
     if (yielded && sourceLevel(source) < SOURCE_PRIORITY.reaction) return { accepted: false, reason: 'ragdoll' };
+    if (bodyScripted && sourceLevel(source) < SOURCE_PRIORITY.reaction) return { accepted: false, reason: 'scripted_body' };
     if (source === 'spontaneous' && !IDLE_LIKE.has(conversation())) return { accepted: false, reason: 'conversation' };
     const next = { entry, source };
     const current = running(active, at) ? active : null;
@@ -222,6 +229,7 @@ export function createActionController({
   function hold(id, { source = 'scripted', age = 0, amount = 1, direction = 0 } = {}) {
     const entry = byId(id);
     if (!entry || entry.id === 'none') return false;
+    if (bodyScripted && sourceLevel(source) < SOURCE_PRIORITY.reaction) return false;
     holds.push({ entry, source, age, amount, direction, hold: true });
     return true;
   }
@@ -333,6 +341,7 @@ export function createActionController({
       return snapshot(state, ragdoll);
     }
     if (active?.source === 'spontaneous' && !IDLE_LIKE.has(state)) active = null;
+    if (bodyScripted && active && sourceLevel(active.source) < SOURCE_PRIORITY.reaction) active = null;
     if (active && !running(active, t)) active = null;
     const best = pick(t);
     holds = [];
@@ -374,7 +383,7 @@ export function createActionController({
       best.clip = clip ? shortName(clip) : null;
     }
     let talkSlot = null;
-    if (useClips && state === 'npcSpeaking' && !clipSlots.length && library.has('Talk')) {
+    if (useClips && !bodyScripted && state === 'npcSpeaking' && !clipSlots.length && library.has('Talk')) {
       talkSlot = layerFor(library.get('Talk'), 'upper');
       talkSlot.action.time = t % talkSlot.duration;
       talkSlot.target = TALK_SHARE;
@@ -457,6 +466,9 @@ export function createActionController({
   return {
     play, hold, stop, update, requestSpontaneous, face, current,
     setHitLayer(fn) { hitLayer = typeof fn === 'function' ? fn : null; },
+    /** A scripted base clip owns the whole body (see the header). */
+    setBodyScripted(on) { bodyScripted = Boolean(on); },
+    get bodyScripted() { return bodyScripted; },
     get yielded() { return yielded; },
     get usesClips() { return useClips; },
     hasClip: (id, pose) => Boolean(clipFor(byId(id), pose))
