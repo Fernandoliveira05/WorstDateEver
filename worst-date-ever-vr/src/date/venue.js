@@ -4910,7 +4910,7 @@ function createObjectiveHud(THREE) {
   return mesh;
 }
 
-function createDateTimerHud(THREE) {
+export function createDateTimerHud(THREE, duration = DATE_DURATION_SECONDS, label = 'TEMPO DOS OBJETIVOS') {
   const mesh = canvasHud(THREE, DATE_HUD.timerCanvasWidth, DATE_HUD.timerCanvasHeight,
     [0, 0, 0], DATE_HUD.timerPixelRatio);
   const { paint, texture } = mesh.userData;
@@ -4925,10 +4925,10 @@ function createDateTimerHud(THREE) {
     paint.moveTo(0, 0); paint.lineTo(440, 0); paint.lineTo(406, 150);
     paint.lineTo(34, 150); paint.closePath(); paint.fill();
     paint.fillStyle = seconds <= 30 ? '#ff986e' : '#ff9ec9';
-    paint.fillRect(34, 143, 372 * seconds / DATE_DURATION_SECONDS, 7);
+    paint.fillRect(34, 143, 372 * seconds / duration, 7);
     paint.textAlign = 'center';
     paint.font = `700 25px ${hudFont}`;
-    paint.fillText('TEMPO DOS OBJETIVOS', 220, 34);
+    paint.fillText(label, 220, 34);
     paint.font = `800 88px ${hudFont}`;
     paint.fillStyle = '#fff4fa';
     paint.fillText(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, 220, 121);

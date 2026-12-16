@@ -22,21 +22,8 @@ export const profiles = Object.freeze([
   }
 ]);
 
-// Only the park picnic date is authored and playable in this slice. Keep the
-// restriction in one constant so reverting to the full dating deck is a
-// one-line change. Handoff/save compatibility still validates the full catalog
-// through the `playableOnly: false` escape hatch below.
-export const PLAYABLE = Object.freeze(new Set(['caio']));
-
-export function eligibleProfiles(preference, { playableOnly = true } = {}) {
-  let matching;
-  if (preference === 'all') matching = [...profiles];
-  else if (preference === 'men') matching = profiles.filter(p => p.gender === 'male');
-  else if (preference === 'women') matching = profiles.filter(p => p.gender === 'female');
-  else return [];
-  if (!playableOnly || !matching.length) return matching;
-  const available = matching.filter(profile => PLAYABLE.has(profile.id));
-  // A preference with no playable match (for example "women" in the park
-  // slice) falls back to the authored park date instead of an empty deck.
-  return available.length ? available : profiles.filter(profile => PLAYABLE.has(profile.id));
+export function eligibleProfiles(preference) {
+  if (preference === 'all') return [...profiles];
+  const gender = { men: 'male', women: 'female' }[preference];
+  return profiles.filter(person => person.gender === gender);
 }

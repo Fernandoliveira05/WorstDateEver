@@ -1,3 +1,4 @@
+import { validateSceneHandoff } from '../src/date/session-core.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PHASES, SUBSTANCES, initialState, storyTime, transition, validateSave } from '../src/game-machine.mjs';
@@ -13,33 +14,26 @@ test('new game begins before any personal data is chosen', () => {
   assert.equal(initialState().avatarGender, null);
 });
 
-test('gender is separate from preference; the park slice falls back to Caio', () => {
-  let state = step(initialState(), 'START');
-  state = step(state, 'CHOOSE_AVATAR', 'female');
-  state = step(state, 'CHOOSE_PREFERENCE', 'women');
-  assert.equal(state.phase, PHASES.BROWSE);
-  // Only the park date is playable; a preference with no playable match keeps
-  // a non-empty deck instead of showing an empty browse card.
-  assert.deepEqual(eligibleProfiles(state.preference).map(person => person.id), ['caio']);
-  assert.equal(eligibleProfiles(state.preference, { playableOnly: false }).length, 2);
-  state = step(state, 'LIKE_PROFILE');
-  assert.equal(state.matchId, 'caio');
-  assert.equal(state.phase, PHASES.MATCH);
-});
-
-test('all preference exposes the authored park date and keeps the full catalog', () => {
-  assert.deepEqual(eligibleProfiles('all').map(person => person.id), ['caio']);
-  const values = eligibleProfiles('all', { playableOnly: false });
-  assert.equal(values.length, 4);
-  assert.equal(new Set(values.map(p => p.archetype)).size, 4);
-});
-
-test('profile skip wraps in the full authored deck', () => {
-  let s = step(step(step(initialState(), 'START'), 'CHOOSE_AVATAR', 'male'), 'CHOOSE_PREFERENCE', 'men');
-  s = transition(s, { type: 'SKIP_PROFILE' }, { playableOnly: false });
-  assert.equal(s.profileIndex, 1);
-  s = transition(s, { type: 'SKIP_PROFILE' }, { playableOnly: false });
-  assert.equal(s.profileIndex, 0);
+test('Entrar opens preferences and each filtered deck loops and matches the displayed person', () => {
+  const entry = step(initialState(), 'ENTER_APP');
+  assert.equal(entry.phase, PHASES.PREFERENCE);
+  assert.equal(step(entry, 'PHONE_BACK').phase, PHASES.INTRO);
+  for (const [filter, ids] of Object.entries({
+    men: ['caio', 'rafa'], women: ['bia', 'luiza'], all: ['caio', 'rafa', 'bia', 'luiza']
+  })) {
+    assert.deepEqual(eligibleProfiles(filter).map(p => p.id), ids);
+    let state = step(entry, 'CHOOSE_PREFERENCE', filter);
+    for (const id of ids) {
+      const match = step(state, 'LIKE_PROFILE');
+      assert.equal(match.matchId, id);
+      assert.deepEqual(step(match, 'PHONE_BACK'), state);
+      const exit = step(step(match, 'ADVANCE_TIME'), 'CHOOSE_SUBSTANCE', 'none');
+      assert.ok(validateSceneHandoff(exit));
+      state = step(state, 'SKIP_PROFILE');
+    }
+    assert.equal(state.profileIndex, 0);
+    assert.deepEqual(step(state, 'PHONE_BACK'), entry);
+  }
 });
 
 test('the match button goes straight to the night hub instead of a wait screen', () => {

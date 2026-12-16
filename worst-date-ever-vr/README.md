@@ -56,14 +56,16 @@ Keep that terminal open, then run `npm run dev` in a second terminal. Vite proxi
 
 ### Docker Compose (game + voice + ngrok)
 
-One command runs the production build, the date voice service, and the public tunnel:
+Start the production build and the date voice service locally without a tunnel.
 
 ```sh
 docker compose up -d --build
 docker compose ps
 ```
 
-Set `NGROK_AUTHTOKEN` and `NGROK_DOMAIN` in `.env` first; Compose reads that file for the tunnel and injects it into the voice container at runtime, so the key is never baked into the image. The stack serves:
+If port 5173 is busy, set `GAME_PORT=5174` in `.env` and use the fixed URL `http://localhost:4188`. Include the URL in `DATE_ALLOWED_ORIGINS` if you override the defaults.
+
+For the optional public Quest tunnel, set `NGROK_AUTHTOKEN` and `NGROK_DOMAIN` in `.env` and run `docker compose --profile tunnel up -d --build`. The dashboard and public URL below apply only to this profile.
 
 | URL | What |
 | --- | --- |

@@ -45,7 +45,7 @@ services:
     ports:
       # 5173 is the canonical local URL; 4188 is kept so existing bookmarks and
       # the already-running cloudflared tunnel keep working.
-      - "5173:5173"
+      - "${GAME_PORT:-5173}:5173"
       - "4188:5173"
     depends_on:
       voice:
@@ -60,10 +60,11 @@ services:
 
   # Public HTTPS URL for the Quest browser. Requires NGROK_AUTHTOKEN in .env.
   ngrok:
+    profiles: ["tunnel"]
     image: ngrok/ngrok:latest
     command: ["http", "app:5173", "--url=https://${NGROK_DOMAIN:-giving-thankfully-bear.ngrok-free.app}", "--log=stdout"]
     environment:
-      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?add NGROK_AUTHTOKEN to .env}
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
     ports:
       - "4040:4040"
     depends_on:

@@ -1,3 +1,5 @@
+import { createDateTimerHud } from './date/venue.js';
+import { DATE_HUD, hudViewBounds, placeHudCorner } from './date/hud-layout.mjs';
 import { profiles } from './profiles.mjs';
 import './xr-emulation.js';
 import { bufferedGrip } from './interaction/grab-motion.mjs';
@@ -25,7 +27,7 @@ import { upgradeBedroom } from './bedroom-upgrade.js';
 import { createBedroomPhysics } from './bedroom-physics.js';
 import { createCandyHints } from './bedroom-candy-hints.js';
 import { storyTime, PHASES } from './game-machine.mjs';
-import { createPhone, stylePhoneCase } from './bedroom-phone.js';
+import { createPhone, stylePhoneCase, EXPLORATION_SECONDS } from './bedroom-phone.js';
 import { installInteractionAudio } from './interaction/audio-wiring.mjs';
 import { loadBrandArt } from './brand-art.js';
 import { createGameMenu } from './game-menu.js';
@@ -221,7 +223,7 @@ AFRAME.registerComponent('wde-bedroom', {
   },
   tick(_, milliseconds) {
     if (vrTrace?.active && this.el.renderer?.xr.isPresenting) vrTrace.mark('tick');
-    if (milliseconds > 0 && !vrEntry?.loading) this.bedroom?.tick(Math.min(milliseconds / 1000, .05));
+    if (milliseconds > 0 && !vrEntry?.loading) this.bedroom?.tick(milliseconds / 1000);
   },
   tock() {
     if (vrTrace?.active && this.el.renderer?.xr.isPresenting) vrTrace.mark('tock');
@@ -269,6 +271,28 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let pausePinchTime = 0;
   let pausePinchHeld = false;
   let phase;
+  let remaining = 0;
+  const roomTimer = createDateTimerHud(THREE, EXPLORATION_SECONDS, 'TEMPO ATÉ O DATE');
+  roomTimer.scale.setScalar(DATE_HUD.timerScale);
+  roomTimer.visible = false;
+  scene.camera.add(roomTimer);
+
+  function choosingMatch() {
+    return phase === PHASES.PREFERENCE || phase === PHASES.BROWSE || phase === PHASES.MATCH ||
+      (phase === PHASES.INTRO && !phone.hasOverlay());
+  }
+
+  function tickExploration(seconds) {
+    if (phase !== PHASES.PREP || phone.hasOverlay()) return;
+    remaining = phone.tickExploration(seconds);
+    roomTimer.visible = remaining > 0;
+    if (!remaining) return;
+    const bounds = hudViewBounds({ fovDeg: scene.camera.fov, aspect: scene.camera.aspect, isVr: immersive });
+    const { width, height } = roomTimer.geometry.parameters;
+    const pos = placeHudCorner(bounds, { width: width * roomTimer.scale.x, height: height * roomTimer.scale.y }, 'top-left');
+    roomTimer.position.set(pos.x, pos.y, -DATE_HUD.depth);
+    roomTimer.userData.draw(remaining);
+  }
   let dispensed;
   let mouthTime = 0;
   let candyCrumbs;
@@ -545,7 +569,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     side => loader.loadAsync(`${import.meta.env.BASE_URL}assets/hand/${side}.glb`));
   const xrHands = createXrHands(THREE, loader, rig.object3D,
     `${import.meta.env.BASE_URL}assets/hand/`, { enabled: startupOptions.get('hands') === 'xr', uniformSkinning: compatibilityMode, trace: vrTrace });
-  const phone = createPhone(THREE, node(data.phone.id), data.phone, assets, updateStory, brandArt, state => { void date?.start(state); });
+  const phone = createPhone(THREE, node(data.phone.id), data.phone, assets, updateStory, brandArt, async state => {
+    await date.start(state);
+    return Boolean(date.starting() || date.active());
+  });
   const menu = createGameMenu(THREE, scene, brandArt, {
     cycleWindow: phone.cycleWindow, toggleEffects: phone.toggleEffects,
     quit: () => { void scene.xrSession?.end().catch(console.warn); },
@@ -685,23 +712,25 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   function applyRoomTime(position) {
     // The corridor is always night. Every other room follows the story, so a
     // saved windowTime can only change the look before the night hub begins.
-    const story = opening?.forcesDay ? 1 : requestedTime;
+    const story = opening?.forcesDay ? 1 : phase === PHASES.PREP ? 0 : requestedTime;
     const next = story !== 2 && upgrade.corridorContains(position) ? 2 : story;
     if (scenery.time !== next || scenery.reduced !== requestedReduced) {
       scenery.setTime(next, requestedReduced);
       setDefaultFill(Boolean(date?.active()));
       setDefaultAmbient(next !== 2 || Boolean(date?.active()));
     }
+    if (phase === PHASES.PREP && next === 0) scenery.setDusk(1 - remaining / EXPLORATION_SECONDS);
     if (appliedTime !== next) {
       upgrade.bedside.setClockTime(next);
       appliedTime = next;
     }
     const night = next === 2;
     setBedroomNight(night);
-    if (appliedNight !== night) {
-      appliedNight = night;
-      scenePhysics.setDoorAvailable(night);
-      upgrade.setCorridorAvailable(night);
+    const accessible = night || phase === PHASES.PREP;
+    if (appliedNight !== accessible) {
+      appliedNight = accessible;
+      scenePhysics.setDoorAvailable(accessible);
+      upgrade.setCorridorAvailable(accessible);
     }
     if (appliedReduced !== requestedReduced) {
       appliedReduced = requestedReduced;
@@ -710,6 +739,12 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   function updateStory(state, reply) {
+    const previousPhase = phase;
+    phase = state.phase;
+    if (phase !== previousPhase) {
+      roomTimer.visible = false;
+      if (phase === PHASES.PREP) remaining = EXPLORATION_SECONDS;
+    }
     if (state.phase !== 'exit') date?.cancelStart();
     menu.settings({ windowTime: phone.windowTime(), reducedIntensity: state.reducedIntensity });
     requestedTime = forceHaunt ? 2 : storyTime(state.phase, state.windowTime);
@@ -721,18 +756,17 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     scenery.setAftermath(state.phase === 'aftermath');
     avatar.activate(state.avatarGender, state.appearance || 0);
     if (reply) show(reply);
-    if (state.phase !== phase) {
-      if (phase && state.phase === 'intro') clearCandy();
+    if (state.phase !== previousPhase) {
+      if (previousPhase && state.phase === 'intro') clearCandy();
       if (state.phase === 'match') {
-        show('Deu match! Toque em "Combinar para hoje à noite" no celular.');
         playDesignEvent('match');
       }
-      if (state.phase === 'wait' || state.phase === 'prep') {
-        show('Já é noite. No celular: troque de roupa e, se quiser, pegue um doce. A máquina fica no fim do corredor — solte o celular e vá até ela.', 10);
+      if (phase === PHASES.PREP) {
+        queueMicrotask(leavePhone);
+        show('Explore o quarto. O date começa em ' + EXPLORATION_SECONDS + ' segundos.', 4);
       }
-      if (state.phase === 'exit') show('Tudo pronto. Inicie o encontro pelo celular.', 6);
+      if (phase === PHASES.EXIT) show('Indo para o date…', 3);
       if (state.phase === 'aftermath') show('A noite saiu do plano.');
-      phase = state.phase;
     }
   }
 
@@ -1392,6 +1426,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   function reachableFloor(landing) {
+    if (choosingMatch()) return null;
     const head = viewer().getWorldPosition(new THREE.Vector3());
     const inRoom = Math.abs(landing.x) <= 2.2 && landing.z >= -1.71 && landing.z <= 3.40;
     if ((!inRoom && !upgrade.corridorContains(landing)) ||
@@ -1869,7 +1904,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const right = direction.clone().cross(up);
     const { stick } = controls.left;
     const goal = point.clone();
-    if (stick.lengthSq() > .045) {
+    if (!choosingMatch() && stick.lengthSq() > .045) {
       goal.addScaledVector(direction, -stick.y * delta * 1.1);
       goal.addScaledVector(right, stick.x * delta * 1.1);
     }
@@ -2297,7 +2332,6 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       for (const control of Object.values(controls)) displayRay(control, null);
       return;
     }
-    phone.cancelSpeech();
     desktopMenuPress = desktopGesture = undefined;
     if (look) look.mouseDown = false;
     const stage = date?.active();
@@ -2377,6 +2411,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   }
 
   function tick(delta) {
+    const seconds = delta;
+    delta = Math.min(delta, .05);
     scene.renderer.info.reset();
     const menuSources = immersive && !opening?.capturesInput ? Array.from(xrSources()) : [];
     if (immersive && !opening?.capturesInput && date.active()?.kind !== 'wedding')
@@ -2409,6 +2445,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const openingDelta = openingMusic?.clockDelta(delta) ?? delta;
     opening?.tick(openingDelta);
     openingShots?.tick(openingDelta);
+    tickExploration(seconds);
     date.tick(delta);
     if (date.active()) {
       scenePhysics.physicalHands.clear();
@@ -2450,7 +2487,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const openingXr = immersive && Boolean(opening?.capturesInput);
     if (immersive && !openingXr) moveXR(delta);
     else if (!immersive && !readFrom && !opening?.ownsCamera) {
-      const goal = camera.object3D.position;
+      const goal = choosingMatch() ? desktopLast : camera.object3D.position;
       const end = walkBedroom(desktopLast, goal, scenePhysics.playerObstacles(), data.start[1]);
       camera.object3D.position.copy(end);
       const held = dispensed?.held === 'mouse' && scenePhysics.hand.get('mouse');
@@ -2736,7 +2773,6 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     phone.clearGuide();
     for (const id of handPokes.keys()) phone.release(id, { inside: false }, false);
     handPokes.clear();
-    phone.cancelSpeech();
     if (!menu.visible && !opening?.capturesInput) camera.setAttribute('look-controls', 'enabled', !readFrom);
     if (date.active()) date.recenter();
     else if (desktopPose) {
@@ -2868,7 +2904,6 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       clearWeddingHolds();
       date.active()?.cancelInteraction?.();
       date.voice()?.cancel();
-      phone.cancelSpeech();
       leavePhone();
       for (const id of [...scenePhysics.hand.keys()]) finish(id, false, false);
     }
@@ -2960,7 +2995,6 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         handPokes.clear();
         previous.clear();
         dateKeys.clear();
-        phone.cancelSpeech();
         if (!previousController) lastPlace = { camera: clone(camera.object3D.position), rig: clone(rig.object3D.position),
           rotation: rig.object3D.rotation.clone(), shadow: scene.renderer.shadowMap.enabled, forward: scene.camera.getWorldDirection(new THREE.Vector3()) };
         root.removeFromParent();
@@ -3342,7 +3376,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         },
         phoneHeld: () => Boolean(phoneProp?.held),
         onFinished() {
-          if (phone.getState().phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
+          if (phone.getState().phase === 'intro') show('Toque em Entrar para escolher seu date.', 9);
         }
       }
     });
@@ -3462,7 +3496,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     cube.name = 'VR simple cube';
     scene.object3D.add(floor, cube);
   }
-  if (!opening && phone.getState().phase === 'intro') show('Preciso arrumar uma namorada. Deixa eu ver o que tem no meu celular.', 9);
+  if (!opening && phone.getState().phase === 'intro') show('Toque em Entrar para escolher seu date.', 9);
   if (startupOptions.has('perf')) logRuntimeBudget('bedroom');
   // One pass per kind the real-time light slot can take (sun by day, moon
   // spot by night), so the time-of-day switch finds its programs linked.

@@ -32,6 +32,23 @@ export function initialState() {
 export function transition(state, action, { playableOnly = true } = {}) {
   const next = { ...state };
   switch (action.type) {
+    case 'ENTER_APP':
+      if (state.phase !== PHASES.INTRO) return state;
+      // Use the bedroom avatar default when the player has no saved avatar.
+      next.avatarGender ??= 'male';
+      next.phase = PHASES.PREFERENCE;
+      break;
+    case 'PHONE_BACK':
+      if (state.phase === PHASES.MATCH) {
+        next.matchId = null;
+        next.phase = PHASES.BROWSE;
+      } else if (state.phase === PHASES.BROWSE) {
+        next.preference = null;
+        next.profileIndex = 0;
+        next.phase = PHASES.PREFERENCE;
+      } else if (state.phase === PHASES.PREFERENCE) next.phase = PHASES.INTRO;
+      else return state;
+      break;
     case 'START':
       if (state.phase !== PHASES.INTRO) return state;
       next.phase = PHASES.IDENTITY;
