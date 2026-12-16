@@ -166,6 +166,20 @@ const openingBounds = OPENING_MODE.enabled && (import.meta.env.DEV || startupOpt
   : Promise.resolve(null);
 const clone = vector => vector.clone();
 const up = new THREE.Vector3(0, 1, 0);
+// A single exception inside the XR animation loop makes A-Frame stop
+// requesting frames and freezes the headset. Log each distinct message at
+// most once per 5 s (with a running count) and keep the loop alive.
+const loopErrors = new Map();
+function reportLoopError(where, error) {
+  const message = `${where}: ${error?.message ?? error}`;
+  const now = globalThis.performance?.now?.() ?? Date.now();
+  const entry = loopErrors.get(message) ?? { at: -Infinity, count: 0 };
+  entry.count++;
+  loopErrors.set(message, entry);
+  if (now - entry.at < 5000) return;
+  entry.at = now;
+  console.error(`[wde-bedroom] ${message} (${entry.count}x)`, error);
+}
 AFRAME.registerComponent('wde-bedroom', {
   init() {
     if (this.el.hasLoaded) this.load();
@@ -232,12 +246,17 @@ AFRAME.registerComponent('wde-bedroom', {
   },
   tick(_, milliseconds) {
     if (vrTrace?.active && this.el.renderer?.xr.isPresenting) vrTrace.mark('tick');
-    if (milliseconds > 0 && !vrEntry?.loading) this.bedroom?.tick(milliseconds / 1000);
+    if (milliseconds > 0 && !vrEntry?.loading) {
+      try { this.bedroom?.tick(milliseconds / 1000); }
+      catch (error) { reportLoopError('tick', error); }
+    }
   },
   tock() {
     if (vrTrace?.active && this.el.renderer?.xr.isPresenting) vrTrace.mark('tock');
-    this.firstFrame?.();
-    vrEntry?.tock();
+    try {
+      this.firstFrame?.();
+      vrEntry?.tock();
+    } catch (error) { reportLoopError('tock', error); }
   }
 });
 

@@ -7,6 +7,42 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const base = `${import.meta.env?.BASE_URL ?? '/'}assets/`;
 const cache = new Map();
 
+// The boteco room ships as one merged mesh and its restroom opening contains
+// a closed double glass door baked into the shell. Drop only the triangles
+// wholly inside the authored clearance box so the gameplay leaf can sit in the
+// real wall recess without overlapping or z-fighting the static panel.
+function clearRoomRegion(THREE, room, { min, max }) {
+  const inside = (x, y, z) => x >= min[0] && x <= max[0] && y >= min[1] && y <= max[1]
+    && z >= min[2] && z <= max[2];
+  room.traverse(node => {
+    if (!node.isMesh || node.material?.name !== 'Boteco_Flat') return;
+    const geometry = node.geometry;
+    const position = geometry.getAttribute('position');
+    if (!position) return;
+    const index = geometry.getIndex();
+    const triangleCount = (index ? index.count : position.count) / 3;
+    const kept = [];
+    let removed = 0;
+    for (let triangle = 0; triangle < triangleCount; triangle++) {
+      const a = index ? index.getX(triangle * 3) : triangle * 3;
+      const b = index ? index.getX(triangle * 3 + 1) : triangle * 3 + 1;
+      const c = index ? index.getX(triangle * 3 + 2) : triangle * 3 + 2;
+      const drop = [a, b, c].every(vertex => inside(
+        position.getX(vertex), position.getY(vertex), position.getZ(vertex)));
+      if (drop) { removed++; continue; }
+      kept.push(a, b, c);
+    }
+    if (!removed) return;
+    const filtered = new THREE.BufferGeometry();
+    for (const [name, attribute] of Object.entries(geometry.attributes))
+      filtered.setAttribute(name, attribute);
+    filtered.setIndex(kept);
+    filtered.computeBoundingBox();
+    filtered.computeBoundingSphere();
+    node.geometry = filtered;
+  });
+}
+
 export async function loadAuthoredVenue(THREE, id) {
   const layout = id === 'sushi' ? sushiLayout : botecoLayout;
   const dir = id === 'sushi' ? 'sushi' : 'boteco';
@@ -17,6 +53,8 @@ export async function loadAuthoredVenue(THREE, id) {
   const [roomSource, propSource] = await cache.get(id);
   const room = roomSource.clone(true);
   room.name = id === 'sushi' ? 'Japanese restaurant' : 'Boteco da Esquina';
+  if (layout.doors?.restroom?.clearModelGeometry)
+    clearRoomRegion(THREE, room, layout.doors.restroom.clearModelGeometry);
   const materials = new Map();
   room.traverse(node => {
     if (!node.isMesh) return;
