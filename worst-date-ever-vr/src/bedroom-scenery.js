@@ -83,9 +83,9 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
           st=uv;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         }`,
-      fragmentShader: `uniform float hour; uniform float strength;
+      fragmentShader: `uniform float dusk; uniform float hour; uniform float strength;
         varying vec3 wpos; varying vec3 wnorm; varying vec2 st; ${source}`,
-      uniforms: { hour: { value: 0 }, strength: { value: 1 }, ...options.uniforms },
+      uniforms: { dusk: { value: 0 }, hour: { value: 0 }, strength: { value: 1 }, ...options.uniforms },
       side: options.side ?? THREE.FrontSide,
       transparent: Boolean(options.transparent), depthWrite: !options.transparent,
       blending: options.blending ?? THREE.NormalBlending
@@ -101,19 +101,19 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
       vec2 p=vec2(az,el)*19.+vec2(0.,1.45);
       float v=smoothstep(1.4,8.8,p.y);
       vec3 col=mix(${rgb(skyPalette.golden.horizon)},${rgb(skyPalette.golden.zenith)},v);
-      if(hour>1.5){
+      float sun=length((p-vec2(-6.05,4.15))*vec2(1.,1.07));
+      col=mix(col,${rgb(skyPalette.golden.sun)},(1.-smoothstep(.3,2.8,sun))*.52);
+      col=mix(col,${rgb(skyPalette.day.sun)},1.-smoothstep(.41,.44,sun));
+      vec3 sunset=col;
+      if(hour>1.5 || dusk>0.){
         col=mix(${rgb(skyPalette.night.horizon)},${rgb(skyPalette.night.zenith)},v);
         vec2 star=p*3.9;
         col+=.62*(1.-smoothstep(.027,.09,length(fract(star)-.5)))*step(.80,hash(floor(star)));
         vec2 moon=p-vec2(-4.63,6.32);
         float crescent=(1.-smoothstep(.29,.32,length(moon)))*smoothstep(.27,.31,length(moon-vec2(.14,.09)));
         col=mix(col,${rgb(skyPalette.day.star)},crescent);
+        col=mix(sunset,col,hour>1.5 ? 1. : dusk);
       } else if(hour>.5) col=mix(${rgb(skyPalette.day.horizon)},${rgb(skyPalette.day.zenith)},v);
-      else {
-        float sun=length((p-vec2(-6.05,4.15))*vec2(1.,1.07));
-        col=mix(col,${rgb(skyPalette.golden.sun)},(1.-smoothstep(.3,2.8,sun))*.52);
-        col=mix(col,${rgb(skyPalette.day.sun)},1.-smoothstep(.41,.44,sun));
-      }
       gl_FragColor=vec4(col,1.);
     }`, { side: THREE.BackSide });
   // The sky box (±89 m around the room) is shaded by view direction only, so
@@ -199,7 +199,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
           void main(){
             float edge=smoothstep(0.,.24,st.x)*(1.-smoothstep(.76,1.,st.x));
             float depth=smoothstep(0.,.14,st.y)*(1.-smoothstep(.26,1.,st.y));
-            gl_FragColor=vec4(1.,.76,.46,.14*edge*depth*strength);
+            gl_FragColor=vec4(1.,.76,.46,.14*edge*depth*strength*(1.-dusk));
           }`, { transparent: true, side: THREE.DoubleSide });
         atmosphere.push(object.material);
       }
@@ -220,7 +220,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
         float haze=clamp(.16+depth*.4+.32*(1.-smoothstep(-.7,5.7,wpos.y)),0.,1.);
         vec3 air=hour>1.5 ? vec3(.14,.19,.31) : hour>.5 ? vec3(.54,.65,.73) : vec3(.62,.64,.68);
         vec3 rock=hour>1.5 ? vec3(.065,.083,.15) : vTint;
-        gl_FragColor=vec4(mix(rock*shade,air,haze),1.);
+        gl_FragColor=vec4(mix(mix(rock*shade,air,haze),mix(vec3(.065,.083,.15)*shade,vec3(.14,.19,.31),haze),dusk),1.);
       }`, { side: THREE.DoubleSide, vertexShader: `
         attribute vec3 tint;
         varying vec3 wpos; varying vec3 wnorm; varying vec3 vTint; varying vec2 st;
@@ -458,6 +458,26 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
     origin: node(bird.body).position.clone()
   }));
 
+  const moonSun = new THREE.Color('#b1c4ff');
+  const nightCloud = new THREE.Color('#343e60');
+  function setDusk(progress) {
+    for (const material of atmosphere) material.uniforms.dusk.value = progress;
+    const effect = candyAtmosphere(candy, effectsReduced);
+    ambient.color.copy(afternoon).lerp(moonlight, progress)
+      .lerp(amberTint, effect.amber * .29).lerp(roseTint, effect.rose * .22)
+      .lerp(clearTint, effect.clarity * .27);
+    ambient.intensity = 1.45 - .89 * progress + effect.amber * .10;
+    for (const { light, def } of lights) {
+      if (def.name === 'Sol pela janela') {
+        light.color.set('#ffd499').lerp(moonSun, progress);
+        light.intensity = 23.8 - 21.3 * progress;
+      }
+      if (def.name === 'Preenchimento do quarto') light.intensity = 2.3 - 2.02 * progress;
+    }
+    for (const cloud of clouds) for (const mesh of cloud.meshes)
+      mesh.material.color.set('#edd0b2').lerp(nightCloud, progress);
+  }
+
   function setTime(next, reduced) {
     time = next;
     effectsReduced = reduced;
@@ -467,6 +487,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
     node(data.window.fixtures).visible = night;
     node(data.window.beams).visible = time === 0;
     for (const material of atmosphere) {
+      material.uniforms.dusk.value = 0;
       material.uniforms.hour.value = time;
       material.uniforms.strength.value = reduced ? .37 : 1;
     }
@@ -562,7 +583,7 @@ export function createScenery(THREE, root, data, node, loadModel, streetLights, 
 
   setTime(0, false);
   return {
-    tick, setTime, setImmersive, updateExterior, cars, walkers, birds, clouds,
+    tick, setTime, setDusk, setImmersive, updateExterior, cars, walkers, birds, clouds,
     setCorridor(active) { inCorridor = active; },
     setCandy(next) {
       if (candy === next) return;

@@ -1,14 +1,14 @@
-import { candyById } from './candies.mjs';
 import { PHASES, STORAGE_KEY, SUBSTANCES, NIGHT_PHASES, HUB_PHASES, storyTime, initialState, transition, validateSave } from './game-machine.mjs';
 import { eligibleProfiles, profiles } from './profiles.mjs';
 import { guidedPhoneButton } from './phone-interaction.mjs';
 
+export const EXPLORATION_SECONDS = 40;
 const WIDTH = 420;
 const HEIGHT = 800;
 const dark = '#271836';
 const pearl = '#f7efdf';
-const rose = '#c77c93';
-const teal = '#476f73';
+const rose = '#d16086';
+const teal = '#39848a';
 const amber = '#a97f43';
 
 export function stylePhoneCase(THREE, model, data) {
@@ -50,14 +50,7 @@ export function stylePhoneCase(THREE, model, data) {
   model.add(camera);
 }
 
-const outfits = ['Camiseta', 'Jaqueta', 'Traje social'];
 const portrait = { caio: 'Roxo', rafa: 'Topete', bia: 'Bia', luiza: 'Cowgirl' };
-const replies = {
-  caio: 'Uma coisa antes: você prefere café ou debater o conceito de café?',
-  rafa: 'Show. Reservei duas cadeiras. Três, se a minha ex aparecer.',
-  bia: 'Fechado. Chega cedo para eu fingir que não fiquei te esperando.',
-  luiza: 'Combinado. Se o garçom perguntar, o cavalo ficou lá fora.'
-};
 
 export function loadBedroomStory() {
   try {
@@ -101,12 +94,12 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     images[key] = image;
   };
   const hits = [];
-  let state = loadBedroomStory();
-  let home = true;
-  let reply = '';
+  const saved = loadBedroomStory();
+  let state = { ...initialState(), avatarGender: saved.avatarGender, appearance: saved.appearance,
+    reducedIntensity: saved.reducedIntensity };
+  let retry = false;
+  let remaining = 0;
   let gesture = null;
-  let speech = null;
-  let voiceAction = 0;
   let focus = -1, focusOwner;
   // The opening cinematic paints the same screen (dark, ringing, main menu)
   // through an overlay. While it is set, the app UI is not drawn or hit.
@@ -129,11 +122,10 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
   function dispatch(type, value) {
     const next = transition(state, { type, value });
     if (next !== state) {
+      if (next.phase === PHASES.PREP && state.phase !== PHASES.PREP) remaining = EXPLORATION_SECONDS;
       state = type === 'RESET' ? next : { ...state, ...next };
       focus = -1;
       focusOwner = undefined;
-      cancelSpeech();
-      reply = '';
       save();
       return true;
     }
@@ -156,7 +148,7 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     return dispatch('SET_SUBSTANCE', Number(index));
   }
 
-  function reset() { cancelSpeech(); home = true; dispatch('RESET'); }
+  function reset() { retry = false; dispatch('RESET'); }
 
   function eatCandy(id) { return dispatch('EAT_CANDY', id); }
 
@@ -172,108 +164,23 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     save();
   }
 
-  function startDate() {
+  function tickExploration(seconds) {
+    if (state.phase !== PHASES.PREP || overlay) return 0;
+    remaining = Math.max(0, remaining - seconds);
+    if (!remaining) void startDate();
+    return remaining;
+  }
+
+  async function startDate() {
+    retry = false;
     const item = SUBSTANCES[state.prep ?? 0] ?? 'none';
     if (!dispatch('CHOOSE_SUBSTANCE', item)) return;
     // DMT keeps its bedroom-only aftermath ending; every other choice hands
     // off to the date immediately.
-    if (state.phase === PHASES.EXIT) onStartDate(state);
-  }
-
-  function answer(heard) {
-    const text = heard.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
-    const person = profiles.find(item => item.id === state.matchId);
-    if (!person) return;
-    if (/onde|lugar/.test(text)) reply = person.location + '. Vou estar na mesa com a cadeira desmontando.';
-    else if (/hora|quando/.test(text)) reply = 'Daqui a duas horas. Se eu disser que já estou saindo, acrescenta meia hora.';
-    else reply = replies[person.id];
-    notify(state, reply);
-    draw();
-  }
-
-  function cancelSpeech() {
-    voiceAction++;
-    if (!speech) return;
-    const recognition = speech;
-    speech = null;
-    recognition.abort();
-  }
-
-  async function talk() {
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Recognition) {
-      reply = 'Reconhecimento de fala indisponível. Escolha uma pergunta abaixo.';
+    if (state.phase === PHASES.EXIT && !await onStartDate(state) && state.phase === PHASES.EXIT) {
+      retry = true;
       draw();
-      return;
     }
-    if (speech) {
-      cancelSpeech();
-      reply = 'Microfone desligado.';
-      draw();
-      return;
-    }
-    const recognition = new Recognition();
-    recognition.lang = 'pt-BR';
-    recognition.continuous = false;
-    if (!('processLocally' in recognition)) {
-      reply = 'Reconhecimento local indisponível. Escolha uma pergunta abaixo.';
-      draw();
-      return;
-    }
-    recognition.processLocally = true;
-    const request = ++voiceAction;
-    const preferences = { langs: ['pt-BR'], processLocally: true };
-    if (Recognition.available) {
-      try {
-        const availability = await Recognition.available(preferences);
-        if (request !== voiceAction) return;
-        if (availability !== 'available') {
-          reply = availability === 'downloadable' || availability === 'downloading'
-            ? 'Instalando o reconhecimento em português…' : 'Reconhecimento local indisponível.';
-          draw();
-          const installed = ['downloadable', 'downloading'].includes(availability) &&
-            Boolean(await Recognition.install?.(preferences));
-          if (request !== voiceAction) return;
-          if (!installed) {
-            reply = 'Fala em português indisponível. Escolha uma pergunta abaixo.';
-            draw();
-            return;
-          }
-        }
-      } catch {
-        if (request === voiceAction) {
-          reply = 'Não consegui preparar o microfone. Escolha uma pergunta abaixo.';
-          draw();
-        }
-        return;
-      }
-    }
-    recognition.onresult = event => {
-      if (speech !== recognition) return;
-      speech = null;
-      answer(event.results[0][0].transcript);
-    };
-    recognition.onerror = () => {
-      if (speech !== recognition) return;
-      speech = null;
-      reply = 'Não consegui ouvir. Tente outra vez ou escolha uma pergunta.';
-      draw();
-    };
-    recognition.onend = () => {
-      if (speech !== recognition) return;
-      speech = null;
-      reply = 'Nenhuma fala detectada.';
-      draw();
-    };
-    try {
-      speech = recognition;
-      recognition.start();
-      reply = 'Ouvindo… fale em português.';
-    } catch {
-      speech = null;
-      reply = 'Microfone indisponível. Escolha uma pergunta abaixo.';
-    }
-    draw();
   }
 
   function box(x, y, width, height, color, radius = 12) {
@@ -377,18 +284,6 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     ctx.fillText(label, x, y, WIDTH - 42);
   }
 
-  function launcher() {
-    const open = () => { home = false; focus = -1; focusOwner = undefined; draw(); };
-    box(109, 138, 202, 191, '#39243e', 40);
-    heartMark(203, 158, 143);
-    title('Deu Ruim', 210, 379, 54);
-    hits.push({ x: 83, y: 124, w: 254, h: 291, fn: open, anchorX: 210, anchorY: 237 });
-    button('Abrir', open, 44, 446, 332, 62, rose, dark, 27);
-    button('Janela · ' + ['Entardecer', 'Dia', 'Noite'][windowTime()], cycleWindow, 44, 578, 332, 58);
-    button(state.reducedIntensity ? 'Efeitos · Suaves' : 'Efeitos · Padrão', toggleEffects,
-      44, 650, 332, 58, dark);
-  }
-
   function datingAction(kind, fn, cx, cy, label = '') {
     const like = kind === 'like';
     box(cx - 43, cy - 43, 86, 86, like ? rose : pearl, 43);
@@ -436,48 +331,60 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     datingAction('like', () => dispatch('LIKE_PROFILE'), 290, 659, 'Curtir');
   }
 
-  function hub() {
-    const candy = candyById(state.candy);
-    text('Preparar para hoje à noite', 210, 132, 27, pearl, 790, 'center');
-
-    box(23, 150, 374, 104, '#39243e', 16);
-    text('ROUPA', 41, 174, 16, '#e9bfae', 760);
-    text(outfits[state.appearance || 0] ?? outfits[0], 41, 204, 25, pearl, 700);
-    button('TROCAR ROUPA', appearance, 231, 164, 148, 76, rose, dark, 17);
-
-    // The candy is the only optional choice. Make the errand explicit: the
-    // machine lives at the far end of the corridor, not on the desk.
-    box(23, 272, 374, 212, '#39243e', 16);
-    text('DOCE (OPCIONAL)', 41, 298, 16, '#e9bfae', 760);
-    text(candy ? candy.name : 'Nenhum ainda', 41, 331, 28, pearl, 720);
-    copy(candy
-      ? 'Já comido. A coragem está garantida.'
-      : 'Quer um doce? Solte o celular, saia pela porta do quarto e vá até a máquina no fim do corredor. Escolha o doce na máquina e leve-o à boca.',
-      41, 364, 330, 17, pearl, 1.2);
-
-    button('IR AO ENCONTRO', startDate, 23, 510, 374, 82, teal, pearl, 25);
-    button('RECOMEÇAR', reset, 116, 622, 188, 58, dark, pearl, 18);
+  function match(person) {
+    title('Deu Match!', 210, 174, 54);
+    for (const side of [-1, 1]) {
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 7;
+      for (const i of [-1, 0, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(210 + side * 157, 174 + i * 15);
+        ctx.lineTo(210 + side * 180, 174 + i * 23);
+        ctx.stroke();
+      }
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(210, 463);
+    ctx.bezierCurveTo(175, 450, 64, 369, 64, 296);
+    ctx.bezierCurveTo(64, 219, 158, 196, 210, 251);
+    ctx.bezierCurveTo(262, 196, 356, 219, 356, 296);
+    ctx.bezierCurveTo(356, 369, 245, 450, 210, 463);
+    ctx.closePath();
+    ctx.fillStyle = rose;
+    ctx.fill();
+    ctx.strokeStyle = pearl;
+    ctx.lineWidth = 13;
+    ctx.stroke();
+    ctx.clip();
+    image(person.id, 61, 217, 298, 271);
+    ctx.restore();
+    text('✦', 84, 251, 59, amber, 800, 'center');
+    text('✦', 325, 415, 48, amber, 800, 'center');
+    text('♥', 351, 286, 58, rose, 800, 'center');
+    text('♥', 84, 376, 54, rose, 800, 'center');
+    title('Você deu match com', 210, 499, 28);
+    box(123, 522, 174, 54, pearl, 27);
+    text(person.name + '!', 210, 549, 39, dark, 850, 'center');
+    button('', () => dispatch('ADVANCE_TIME'), 32, 636, 356, 83);
+    title('Explore o quarto', 210, 662, 29);
+    title('antes do date', 210, 694, 29);
   }
 
   function app() {
-    const goHome = () => { cancelSpeech(); home = true; focus = -1; focusOwner = undefined; draw(); };
-    if (state.phase !== PHASES.INTRO) {
-      button('‹', goHome, 22, 62, 55, 50, '#422641', pearl, 35);
-      title('Deu Ruim', 214, 87, 36);
-      heartMark(358, 66, 42);
+    if (state.phase !== PHASES.INTRO && state.phase !== PHASES.IDENTITY) {
+      button('‹', () => dispatch('PHONE_BACK'), 22, 62, 55, 50, '#562947', pearl, 35);
+      title('Worst Date Ever', 211, 87, 29);
+      heartMark(362, 66, 43);
     }
     switch (state.phase) {
-      case PHASES.INTRO:
-        heartMark(199, 156, 151);
-        title('Deu Ruim', 210, 343, 65);
-        text('O que poderia dar errado?', 210, 425, 26, pearl, 550, 'center');
-        datingAction('pass', goHome, 129, 627, 'Voltar');
-        datingAction('like', () => dispatch('START'), 291, 627, 'Começar');
-        break;
       case PHASES.IDENTITY:
-        text('Quem é você?', 210, 216, 36, pearl, 790, 'center');
-        button('HOMEM', () => dispatch('CHOOSE_AVATAR', 'male'), 23, 356, 374, 72);
-        button('MULHER', () => dispatch('CHOOSE_AVATAR', 'female'), 23, 454, 374, 72);
+      case PHASES.INTRO:
+        box(99, 138, 222, 211, '#492342', 51);
+        heartMark(201, 175, 155);
+        title('Worst Date Ever', 210, 397, 48);
+        button('Entrar', () => dispatch(state.phase === PHASES.IDENTITY ? 'CHOOSE_AVATAR' : 'ENTER_APP',
+          state.avatarGender ?? 'male'), 36, 541, 348, 72, teal, pearl, 33);
         break;
       case PHASES.PREFERENCE:
         text('Quem você quer ver?', 210, 216, 31, pearl, 790, 'center');
@@ -491,19 +398,11 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
       case PHASES.MATCH: {
         const person = profiles.find(item => item.id === state.matchId);
         if (!person) break;
-        text(`Match com ${person.name}!`, 210, 142, 30, pearl, 790, 'center');
-        image(person.id, 127, 169, 166, 151);
-        box(25, 341, 370, 126, pearl);
-        copy(reply || replies[person.id], 41, 375, 337, 22);
-        button('COMBINAR PARA HOJE À NOITE', () => dispatch('ADVANCE_TIME'),
-          24, 512, 372, 74, rose, dark, 20);
+        match(person);
         break;
       }
-      case PHASES.WAIT:
-      case PHASES.PREP:
       case PHASES.EXIT:
-        // WAIT and EXIT are legacy phases: old saves land on the same night hub.
-        hub();
+        if (retry) button('Tentar novamente', startDate, 32, 528, 356, 74);
         break;
       case PHASES.AFTERMATH:
         text('A noite saiu do plano.', 210, 247, 30, pearl, 790, 'center');
@@ -529,9 +428,14 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
       texture.needsUpdate = true;
       return;
     }
+    if (HUB_PHASES.includes(state.phase) && !retry) {
+      box(0, 0, WIDTH, HEIGHT, '#09070d', 0);
+      ctx.restore();
+      texture.needsUpdate = true;
+      return;
+    }
     backdrop();
-    if (home) launcher();
-    else app();
+    app();
     const selected = hits[focus];
     if (selected) {
       const { x, y, w, h } = selected;
@@ -584,7 +488,7 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
 
   function press(id, at) {
     if (overlay || !at.inside || gesture) return false;
-    const swipe = !home && state.phase === PHASES.BROWSE && at.x > 20 && at.x < 400 && at.y > 125 && at.y < 594;
+    const swipe = state.phase === PHASES.BROWSE && at.x > 20 && at.x < 400 && at.y > 125 && at.y < 594;
     gesture = { id, at, swipe, phase: state.phase, delta: 0 };
     return true;
   }
@@ -624,8 +528,13 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     if (overlay) { gesture = null; focus = -1; focusOwner = undefined; }
     draw();
   }
-  /** Shows the launcher (home screen) — used when the opening hands the phone back. */
-  function goHome() { home = true; focus = -1; focusOwner = undefined; draw(); }
+  function goHome() {
+    retry = false;
+    gesture = null;
+    focus = -1;
+    focusOwner = undefined;
+    draw();
+  }
   function setWindowTime(value) {
     if (NIGHT_PHASES.includes(state.phase) || state.windowTime === value) return;
     state.windowTime = value;
@@ -636,6 +545,6 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
   for (const [id, name] of Object.entries(portrait)) load(id, `Characters/${name}-Portrait.png`);
   draw();
   return { screen, position, guide, clearGuide, pokeTarget, press, touch, drag, release, getState: () => state, windowTime, cycleWindow, toggleEffects, selectItem,
-    isHubOpen: () => !home && HUB_PHASES.includes(state.phase),
-    appearance, eatCandy, reset, cancelSpeech, draw, setOverlay, hasOverlay: () => Boolean(overlay), goHome, setWindowTime };
+    isHubOpen: () => state.phase === PHASES.PREP,
+    appearance, eatCandy, tickExploration, reset, draw, setOverlay, hasOverlay: () => Boolean(overlay), goHome, setWindowTime };
 }
