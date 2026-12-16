@@ -41,7 +41,10 @@ export function evaluateEventOpportunity({ catalog, venueId, personaId, complete
   if (phase !== 'dialogue' || completed.length >= config.maximumEvents ||
     time - lastEventAt < config.minimumGapSeconds) return null;
   const candidates = eligibleEvents({ catalog, venueId, personaId, completed, time, talkTurns, relationship, recentActions });
-  if (!candidates.length || rand() > config.opportunityChance) return null;
+  // An event may raise the odds that something happens while it is eligible
+  // (`opportunityChance` on the event; the park dog uses it to be likely).
+  const chance = Math.max(config.opportunityChance, ...candidates.map(event => event.opportunityChance ?? 0));
+  if (!candidates.length || rand() > chance) return null;
   const weighted = candidates.map(event => ({ event,
     weight: event.weight * (event.id === suggestedEventId ? 2.75 : 1) }));
   let sample = rand() * weighted.reduce((sum, item) => sum + item.weight, 0);

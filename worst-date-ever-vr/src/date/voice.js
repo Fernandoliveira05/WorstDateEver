@@ -624,7 +624,12 @@ export function createDateVoice({ handoff, director, observe, conversation = nul
     choose(id) {
       if (!paused && director.choose(id)) {
         endTurn();
+        return true;
       }
+      return false;
+    },
+    openBeat(id) {
+      return !paused && Boolean(director.openBeat?.(id));
     }
   };
 }

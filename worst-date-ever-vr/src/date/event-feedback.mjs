@@ -60,8 +60,13 @@ const feedback = {
     change_topic: ['Mudar de assunto assim ficou um pouco estranho, né?', 'look_away']
   },
   dog_poop: {
-    ignore: ['O cachorro resolveu a vida dele ali, e a gente segue a nossa.', 'shrug'],
-    comment: ['Que cachorro sem noção. Pelo menos a gente não pisou.', 'laugh']
+    // Passive event: no player choice, the date just reacts (Caio only).
+    react: { caio: ['Eca! Que nojo... bem do lado da nossa toalha.', 'disgust'] }
+  },
+  bird_heist: {
+    recover: { luiza: ['Uai, você foi atrás da nossa cerveja! Fiquei até comovida.', 'laugh'] },
+    punish: { luiza: ['Calma, era só uma cerveja! Não precisava ir pra cima do bichinho.', 'look_away'] },
+    escaped: { luiza: ['Uai... adeus, cerveja gelada. Haha, fica pra próxima.', 'laugh'] }
   }
 };
 

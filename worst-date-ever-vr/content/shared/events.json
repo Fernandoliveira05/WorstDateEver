@@ -244,30 +244,62 @@
       "id": "dog_poop",
       "category": "minor",
       "visual": "dog_poop",
+      "passive": true,
       "personaIds": ["caio"],
       "minElapsedSeconds": 60,
       "minConversationTurns": 4,
       "venueIds": ["cafe"],
-      "weight": 2,
+      "weight": 8,
+      "opportunityChance": 0.85,
       "cooldownSeconds": 110,
       "prerequisites": [
         "date_seated"
       ],
       "choices": [
         {
-          "id": "ignore",
-          "label": "Deixar pra lá",
-          "relationshipDelta": { "interest": -2, "awkwardness": 3 },
-          "contextSummary": "ignorou o cocô de cachorro perto do piquenique"
-        },
-        {
-          "id": "comment",
-          "label": "Comentar o flagra",
-          "relationshipDelta": { "interest": 3, "awkwardness": -2 },
-          "contextSummary": "comentou o cachorro fazendo cocô no parque"
+          "id": "react",
+          "label": "Reação do date",
+          "relationshipDelta": { "awkwardness": 2 },
+          "contextSummary": "o date fez cara de nojo, e o cocô ficou na grama"
         }
       ],
-      "summaryTemplate": "Um cachorro fez cocô perto do piquenique, e o jogador {choice}."
+      "summaryTemplate": "Um cachorro fez cocô perto do piquenique; {choice}."
+    },
+    {
+      "id": "bird_heist",
+      "category": "minor",
+      "visual": "bird_heist",
+      "physicalOnly": true,
+      "personaIds": ["luiza"],
+      "minElapsedSeconds": 80,
+      "minConversationTurns": 4,
+      "venueIds": ["bar"],
+      "weight": 3,
+      "cooldownSeconds": 150,
+      "prerequisites": [
+        "date_seated"
+      ],
+      "choices": [
+        {
+          "id": "recover",
+          "label": "Tentar salvar a cerveja",
+          "relationshipDelta": { "interest": 2 },
+          "contextSummary": "tentou salvar a cerveja do pássaro"
+        },
+        {
+          "id": "punish",
+          "label": "Ir pra cima do pássaro",
+          "relationshipDelta": { "interest": -4, "awkwardness": 5 },
+          "contextSummary": "avançou no pássaro para defender a cerveja"
+        },
+        {
+          "id": "escaped",
+          "label": "Deixar o pássaro levar",
+          "relationshipDelta": { "awkwardness": 4 },
+          "contextSummary": "deixou o pássaro fugir com a cerveja"
+        }
+      ],
+      "summaryTemplate": "Um pássaro safado roubou a cerveja do boteco; o jogador {choice}."
     }
   ]
 }

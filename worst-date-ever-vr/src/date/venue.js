@@ -82,6 +82,7 @@ import { advanceGripLoad } from '../interaction/body-drive.mjs';
 import { applyBackfaceCulling } from '../backface-culling.mjs';
 import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, objectiveDefinition } from './objectives.mjs';
 import { createVenueDoorAudioGate } from './venue-door-audio.mjs';
+import { createBirdHeist, loadBirdHeistTemplate } from './bird-heist.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
@@ -168,8 +169,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // Every room is authored now; the sourced set is only the restroom door
   // and the sushi table's ramen and onigiri.
   const venueIds = picnic ? [] : sushi ? ['wood-panel-door', 'sushi-ramen', 'sushi-onigiri'] : ['wood-panel-door'];
-  const [, spread, models, bistroScene, authoredFurnitureScene, parkDog] = await Promise.all([loadHudFont(), picnic ? loadPicnicSpread(THREE) : [], loadSourcedSet(venueIds),
-    venue.id === 'bistro' ? loadCantina(THREE) : null, usesAuthoredFurniture ? loadAuthoredVenue(THREE, venue.id) : null, picnic ? loadParkDog(THREE) : null]);
+  const [, spread, models, bistroScene, authoredFurnitureScene, parkDog, birdTemplate] = await Promise.all([loadHudFont(), picnic ? loadPicnicSpread(THREE) : [], loadSourcedSet(venueIds),
+    venue.id === 'bistro' ? loadCantina(THREE) : null, usesAuthoredFurniture ? loadAuthoredVenue(THREE, venue.id) : null, picnic ? loadParkDog(THREE) : null,
+    boteco ? loadBirdHeistTemplate(THREE).catch(() => null) : null]);
   await breathe();
   const authoredRoom = bistroScene ?? authoredFurnitureScene;
   const seats = Object.fromEntries((authoredRoom?.layout.seats ?? layout.seats)
@@ -844,6 +846,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   }
   const propsById = Object.fromEntries(props.map(prop => [prop.id, prop]));
+  const heistBottle = propsById['bar-bottle'];
+  const birdHeist = boteco && birdTemplate && heistBottle ? createBirdHeist(THREE, {
+    template: birdTemplate, parent: people, world, bottleProp: heistBottle, borrow,
+    choose: id => Boolean(voice?.choose?.(id)),
+    haptic: (side, amount) => haptic(side, amount),
+    audioCue: (...args) => audioCue(...args)
+  }) : null;
   const musicAnchor = musicProfile?.anchor && group.getObjectByName(musicProfile.anchor);
   if (musicAnchor) music.setEmitter(musicAnchor.getWorldPosition(new THREE.Vector3()));
   if (bistroScene) {
@@ -1503,10 +1512,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const eventFlash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({
     color: 0xec4899, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false
   }));
+  eventFlash.name = 'Venue event flash';
   eventFlash.position.set(0, 0, -1.35);
   applyUiLayer(eventFlash, UI_LAYER.screenFlash);
   camera?.add(eventFlash);
   const eventNotice = textPlane(THREE, .8, .12, '', 1024, 154, { kind: 'event-notice', hud: true });
+  eventNotice.name = 'Venue event notice';
   eventNotice.position.set(0, .12, -1.46);
   eventNotice.visible = false;
   camera?.add(eventNotice);
@@ -1517,6 +1528,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   applyUiLayer(qteShade, UI_LAYER.screenShade);
   camera?.add(qteShade);
   const qteTimer = textPlane(THREE, .46, .28, '', 640, 380, { kind: 'qte-timer', hud: true });
+  qteTimer.name = 'Venue qte timer';
   qteTimer.position.set(0, .12, -1.44);
   qteTimer.visible = false;
   camera?.add(qteTimer);
@@ -1611,7 +1623,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       holds.delete(prop.owner);
       prop.owner = null;
       physicalScene.removeTableware(prop.id);
-      if (prop.restock) prop.restockAt = world.time + 8;
+      if (prop === heistBottle) prop.restockAt = undefined;
+      else if (prop.restock) prop.restockAt = world.time + 8;
     }
   });
   for (const prop of props) impacts.watch(prop);
@@ -1620,10 +1633,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const lastChairScrape = new Map();
   let npcClock;
   for (const prop of props) prop.body.addEventListener('collide', ({ body, contact }) => {
+    const speed = Math.abs(contact.getImpactVelocityAlongNormal());
+    if (current && birdHeist?.windowOpen() && prop !== heistBottle &&
+      birdHeist.propCollision(prop, body, speed)) return;
     const character = byBody.get(body);
     if ((!character && body !== face && body !== torso) || !current || prop.owner ||
       current.time - (prop.releasedAt ?? -20) > 2) return;
-    const speed = Math.abs(contact.getImpactVelocityAlongNormal());
     if (npcPhysics.objectImpact(prop, speed,
         new THREE.Vector3(prop.body.position.x, prop.body.position.y, prop.body.position.z))) {
       prop.releasedAt = null;
@@ -1663,18 +1678,21 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // resume the dog and the walker and hide the prop again.
   function driveDogEvent({ eventVisual, eventAge, beat, walkProgress }) {
     const forced = dogEventForcedAge != null;
+    // The dog stays squatting through the date's reaction (resolve).
     const active = forced || (eventVisual === 'dog_poop' && beat &&
-      ['announce', 'animate', 'choice_window'].includes(beat.phase));
+      ['announce', 'animate', 'choice_window', 'resolve'].includes(beat.phase));
     const age = forced ? dogEventForcedAge : eventAge;
     if (!active) {
       if (dogEvent) {
-        dogEvent = null;
         dogWalkerFrozen = false;
         parkDog?.resume();
-        if (poopProp && !holds.has('poop') && !handleGrabs.has('poop')) {
+        // Once dropped, the poop stays on the grass for the rest of the date:
+        // the player can only pick it up (there is nothing to say about it).
+        if (poopProp && !dogEvent.poopShown && !holds.has('poop') && !handleGrabs.has('poop')) {
           poopProp.mesh.visible = false;
           poopProp.body.sleep();
         }
+        dogEvent = null;
       }
       return walkProgress;
     }
@@ -1862,6 +1880,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function restockProp(prop) {
+    if (prop === heistBottle) return;
     if (props.some(item => item !== prop && !item.broken &&
         item.body.position.distanceTo(new CANNON.Vec3(...prop.position)) < (item.size[0] + prop.size[0]) * .45)) return;
     prop.broken = false;
@@ -1994,6 +2013,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (parkWind) updateParkWind(parkWind, t);
     if (bistroScene) bistroScene.update(t);
     const beat = view.beat;
+    if (birdHeist && birdHeist.idle() && beat?.definition.id === 'bird_heist' &&
+      ['announce', 'animate', 'choice_window'].includes(beat.phase)) birdHeist.begin();
     const eventVisual = beat?.definition.visual ?? beat?.definition.id;
     const eventState = eventCueState(beat, t);
     const eventAge = beat ? Math.max(0, t - beat.at) : 0;
@@ -2056,7 +2077,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       qteCup.rotation.z = qteActive ? -.58 * THREE.MathUtils.smoothstep(progress, 0, 1) :
         THREE.MathUtils.lerp(qteCup.rotation.z, targetTip, Math.min(1, dt * 8));
     }
-    eventNotice.visible = Boolean(eventState && eventVisual !== 'loud_guest' && eventState.opacity > .01 && beat.phase !== 'resolve' && !qteActive);
+    eventNotice.visible = Boolean(eventState && !beat.definition.physicalOnly && eventVisual !== 'loud_guest' && eventState.opacity > .01 && beat.phase !== 'resolve' && !qteActive);
     if (eventNotice.visible) {
       eventNotice.material.opacity = eventState.opacity;
       eventNotice.position.y = .12 - eventState.lift * .28;
@@ -2065,7 +2086,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         eventNotice.userData.draw(eventState.title);
       }
     } else lastEventNotice = '';
-    eventCue.visible = Boolean(eventState && eventState.opacity > .01 && !qteActive);
+    eventCue.visible = Boolean(eventState && !beat.definition.physicalOnly && eventState.opacity > .01 && !qteActive);
     if (eventState) {
       if (eventVisual === 'bathroom_mishap')
         eventCue.position.set(restroomTarget.x, 2.48, restroomTarget.z);
@@ -2084,8 +2105,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         eventCue.userData.draw(eventState.title, eventState.remaining);
       }
     } else lastEventCue = '';
-    const flashProgress = beat?.phase === 'announce' ? (t - beat.at) / EVENT_VISUAL_STYLE.flashSeconds :
-      qteActive ? (qte.duration - qte.remaining) / EVENT_VISUAL_STYLE.flashSeconds : 1;
+    const flashProgress = beat?.definition?.physicalOnly ? 1 :
+      beat?.phase === 'announce' ? (t - beat.at) / EVENT_VISUAL_STYLE.flashSeconds :
+        qteActive ? (qte.duration - qte.remaining) / EVENT_VISUAL_STYLE.flashSeconds : 1;
     if (qteActive) eventFlash.material.color.setHex(qteSettings.color);
     else eventFlash.material.color.setHex(0xec4899);
     eventFlash.material.opacity = flashProgress >= 0 && flashProgress < 1 ?
@@ -2453,7 +2475,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           eventVisual === 'awkward_friend' ? (eventVisitor.bones.Head ?? eventVisitor.actor) :
             eventVisual === 'wrong_order' ? (server.bones.Head ?? server.actor) : server.actor;
       audioCue(eventVisual, emitter, { maxVoices: 1 });
-      if (beat.presentation.prop) {
+      if (beat.presentation?.prop) {
         const prop = propsById[beat.presentation.prop];
         if (prop) {
           resetProp(prop);
@@ -2532,11 +2554,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     world.step(1 / 72, worldDt, 3);
     mechanisms.sync();
     impacts.update(worldDt);
+    birdHeist?.tick(worldDt, view);
     for (const prop of props) {
       if (prop.broken) {
-        if (prop.restockAt <= world.time) restockProp(prop);
+        if (prop === heistBottle) prop.restockAt = undefined;
+        else if (prop.restockAt <= world.time) restockProp(prop);
         continue;
       }
+      // An escaped heist bottle is gone: hidden and with no body in the world.
+      if (prop === heistBottle && !prop.mesh.visible) continue;
       if (prop.cloth) {
         const target = prop.owner ? prop.pull : 0;
         prop.setPull(prop.edge, target, Math.min(1, dt * 12), prop.clothAnchor);
@@ -2787,7 +2813,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         if (skillGuideClock >= .033) { skillGuide.userData.draw(skill); skillGuideClock = 0; }
       }
     }
-    const eventChoice = beat && ['qte', 'animate', 'choice_window'].includes(beat.phase);
+    // A passive event (dog poop) or a physical-only event (bird heist) asks
+    // nothing of the player through the menu: the usual menu stays.
+    const eventChoice = beat && !beat.definition.passive && !beat.definition.physicalOnly &&
+      ['qte', 'animate', 'choice_window'].includes(beat.phase);
     if (eventChoice || view.session.phase !== 'dialogue') interactionMenu = 'root';
     const contextualChoices = eventChoice ? view.choices : view.choices.filter(choice => choice.id === 'finish');
     const actions = contextualChoices.map(choice => ({
@@ -2837,8 +2866,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     const showRecenter = !skill && !eventChoice && view.session.phase === 'dialogue' && interactionMenu === 'root';
     if (showRecenter) utilities.push({ key: 'recenter', label: 'Centralizar', action: recenter });
-    const remaining = beat?.phase === 'choice_window' && Number.isFinite(beat.closesAt) ?
-      Math.max(0, Math.ceil(beat.closesAt - t)) : null;
+    const remaining = beat?.phase === 'choice_window' && !beat.definition.physicalOnly &&
+      Number.isFinite(beat.closesAt) ? Math.max(0, Math.ceil(beat.closesAt - t)) : null;
     const statusLine = voiceState.error ? voiceState.message : [view.reflecting ? 'Ouça a resposta antes de continuar' : '',
       view.session.phase === 'dialogue' && t < objectiveNoticeUntil ? objectiveNotice : '',
       view.round === 'answer' && view.canSpeak ? 'Ela quer ouvir você' : '',
@@ -3289,10 +3318,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return state;
   }
 
+  const handSide = id => id === 'left' || id === 'right' ? id : null;
+
   function pickup(id, prop, point, rotation, distance, from = point, wrist = null, {
     adaptive = false, gripType = null, gripThickness = 0
   } = {}) {
     if (!prop || prop.broken || holds.has(id) || prop === menuProp && menuReturning) return false;
+    if (prop === heistBottle && birdHeist?.active()) {
+      if (birdHeist.windowOpen() && birdHeist.hit('recover', handSide(id))) return true;
+      if (!birdHeist.windowOpen()) return false;
+    }
     if (prop.rig?.occupied) return false;
     if (prop.owner) {
       // Heavy chairs stay draggable with one hand but need a second hand to
@@ -3363,7 +3398,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       beginTableService();
     }
     if (current?.beat && ['qte', 'animate', 'choice_window'].includes(current.beat.phase) &&
-      current.beat.presentation.prop === prop.id)
+      current.beat.presentation?.prop === prop.id)
       voice.choose(current.beat.presentation.action);
     if (prop.id === 'menu') {
       interactionMenu = 'root';
@@ -3422,6 +3457,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       directPoint?.distanceTo(qteCup.position) < .17)) {
       voice.choose('help');
       return true;
+    }
+    if (birdHeist?.windowOpen()) {
+      const intent = birdHeist.rayIntent(ray, 3.8) ?? (directPoint ? birdHeist.pointIntent(directPoint) : null);
+      if (intent && birdHeist.hit(intent, handSide(id))) return true;
     }
     const eligible = props.filter(prop => !prop.broken && !prop.owner);
     const hits = ray.intersectObjects(eligible.map(prop => prop.mesh), true);
@@ -3499,6 +3538,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (failureScreen.visible) {
       if (activate && failureScreen.ready) restart();
       return true;
+    }
+    if (birdHeist?.windowOpen() && activate) {
+      const intent = birdHeist.pointIntent(point);
+      if (intent && birdHeist.hit(intent)) return true;
     }
     if (current?.qte && qteCup.visible && point.distanceTo(qteCup.position) < .17) {
       if (activate) voice.choose('help');
@@ -3778,6 +3821,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function beginSwipe(id, ray) {
+    if (birdHeist?.windowOpen()) {
+      const intent = birdHeist.rayIntent(ray, 3.25);
+      if (intent && birdHeist.hit(intent, handSide(id))) return true;
+    }
     if (physicalScene.state() || current?.session.phase !== 'dialogue' ||
       ray.ray.distanceSqToPoint(facePoint) > .32 ** 2) return false;
     const depth = facePoint.clone().sub(ray.ray.origin).dot(ray.ray.direction);
@@ -3833,7 +3880,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const skill = physicalScene.state();
     if (skill) return [];
 
-    const eventChoice = ['announce', 'animate', 'choice_window'].includes(view.beat?.phase);
+    const eventChoice = !view.beat?.definition.passive && !view.beat?.definition.physicalOnly &&
+      ['announce', 'animate', 'choice_window'].includes(view.beat?.phase);
     const choices = eventChoice ? view.choices : view.choices.filter(choice => choice.id === 'finish');
     const actions = choices.map(choice => ({ label: choice.label, action: () => voice.choose(choice.id) }));
     if (eventChoice) return actions;
@@ -3884,6 +3932,21 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // hands the sequence back to the beat.
     dogEventQA: () => ({ poop: () => poopProp, dog: () => parkDog,
       force: age => { dogEventForcedAge = age == null ? null : Number(age); } }),
+    // Bird-heist QA hook (docs/bird-heist/SPEC.md): deterministic start,
+    // state and the same hit path a real hand or thrown prop uses.
+    birdHeistQA: () => ({
+      start() {
+        if (!birdHeist || !birdHeist.idle()) return false;
+        if (!voice?.openBeat?.('bird_heist')) return false;
+        return birdHeist.begin();
+      },
+      state() {
+        return birdHeist ? birdHeist.state() : {
+          phase: 'idle', birds: 0, thief: null, bottle: null, windowOpen: false, outcome: null
+        };
+      },
+      hit: intent => birdHeist ? birdHeist.hit(intent) : false
+    }),
     // T5 QA hook (tools/hit-qa/capture.mjs drives the real reaction machine).
     reactionQA: () => ({ hitReactions, hitVfx, dateActions, date, seatedRecovery, dateDeparture,
       endScreenVisible: () => failureScreen.visible }),
@@ -3942,6 +4005,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       hitVfx?.dispose();
       hitReactions?.stop();
       npcPhysics.dispose();
+      birdHeist?.dispose();
       parkDog?.dispose();
       if (typeof window !== 'undefined') window.removeEventListener('pointerdown', unlockMusic);
       music.dispose();
@@ -4063,6 +4127,8 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
     };
   }
   mesh.userData.draw = (text = '', eyebrow, tone = 'default') => {
+    mesh.userData.lastText = typeof text === 'string' ? text : '';
+    mesh.userData.lastEyebrow = eyebrow ?? null;
     context.clearRect(0, 0, w, h);
     const round = (x, y, width, height, radius, fill, stroke) => {
       context.beginPath();

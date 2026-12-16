@@ -316,11 +316,15 @@ export function createNpcSpeech(persona, {
     }
   }
 
+  function canSay(view) {
+    return typeof view?.caption === 'string' && view.caption.trim().length > 0;
+  }
+
   function say(view, repeat = false) {
     if (!view?.caption) return;
     const ref = /^\/v1\/date\/speech\/clip\/[a-z0-9-]+$/.test(view.speechRef ?? '') ? view.speechRef : null;
     const file = clips[persona]?.[view.caption];
-    if (!repeat && !ref && (view.gesture === 'none' || view.caption === view.beat?.presentation.line)) return;
+    if (!repeat && !ref && (view.gesture === 'none' || view.caption === view.beat?.presentation?.line)) return;
     if (!ref && !file) {
       const key = 'line:' + persona + ':' + view.caption;
       if (!repeat && source === key) return;
@@ -410,5 +414,5 @@ export function createNpcSpeech(persona, {
       isAudioPlaying()));
   }
 
-  return { say, prepare, stop, dispose, playing, current, level: levelOf };
+  return { say, canSay, prepare, stop, dispose, playing, current, level: levelOf };
 }
