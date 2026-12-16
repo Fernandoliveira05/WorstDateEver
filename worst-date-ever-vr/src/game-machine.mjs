@@ -29,9 +29,26 @@ export function initialState() {
   };
 }
 
-export function transition(state, action, { playableOnly = true } = {}) {
+export function transition(state, action) {
   const next = { ...state };
   switch (action.type) {
+    case 'ENTER_APP':
+      if (state.phase !== PHASES.INTRO) return state;
+      // Use the bedroom avatar default when the player has no saved avatar.
+      next.avatarGender ??= 'male';
+      next.phase = PHASES.PREFERENCE;
+      break;
+    case 'PHONE_BACK':
+      if (state.phase === PHASES.MATCH) {
+        next.matchId = null;
+        next.phase = PHASES.BROWSE;
+      } else if (state.phase === PHASES.BROWSE) {
+        next.preference = null;
+        next.profileIndex = 0;
+        next.phase = PHASES.PREFERENCE;
+      } else if (state.phase === PHASES.PREFERENCE) next.phase = PHASES.INTRO;
+      else return state;
+      break;
     case 'START':
       if (state.phase !== PHASES.INTRO) return state;
       next.phase = PHASES.IDENTITY;
@@ -49,22 +66,15 @@ export function transition(state, action, { playableOnly = true } = {}) {
       break;
     case 'SKIP_PROFILE': {
       if (state.phase !== PHASES.BROWSE) return state;
-      const count = eligibleProfiles(state.preference, { playableOnly }).length;
+      const count = eligibleProfiles(state.preference).length;
       if (count) next.profileIndex = (state.profileIndex + 1) % count;
       break;
     }
     case 'LIKE_PROFILE': {
       if (state.phase !== PHASES.BROWSE) return state;
-      const candidates = eligibleProfiles(state.preference, { playableOnly });
-      const selected = candidates[state.profileIndex];
+      const selected = eligibleProfiles(state.preference)[state.profileIndex];
       if (!selected) return state;
       next.matchId = selected.id;
-      // A preference with no playable profile shows the authored park date
-      // (Caio); keep the saved preference consistent with that fallback so
-      // the bedroom-to-date handoff validates.
-      if (!eligibleProfiles(state.preference, { playableOnly: false }).some(person => person.id === selected.id)) {
-        next.preference = 'all';
-      }
       next.phase = PHASES.MATCH;
       break;
     }
@@ -120,10 +130,8 @@ export function validateSave(value) {
   if (value.appearance != null && ![0, 1, 2].includes(value.appearance)) return false;
   if (value.windowTime != null && ![0, 1, 2].includes(value.windowTime)) return false;
   if (![null, ...ALLOWED_SUBSTANCES].includes(value.substance)) return false;
-  // Saves written before the park-only slice may still point at any authored
-  // date, so compatibility checks use the full deck rather than PLAYABLE.
-  if (value.matchId !== null && !eligibleProfiles('all', { playableOnly: false }).some(p => p.id === value.matchId)) return false;
-  if (value.phase === PHASES.BROWSE && value.profileIndex >= eligibleProfiles(value.preference, { playableOnly: false }).length) return false;
+  if (value.matchId !== null && !eligibleProfiles('all').some(p => p.id === value.matchId)) return false;
+  if (value.phase === PHASES.BROWSE && value.profileIndex >= eligibleProfiles(value.preference).length) return false;
   if (![PHASES.INTRO, PHASES.IDENTITY, PHASES.PREFERENCE, PHASES.BROWSE].includes(value.phase) && !value.matchId) return false;
   return true;
 }

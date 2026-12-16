@@ -97,11 +97,10 @@ test('nearest pinch target respects radius and returns the closest one', () => {
   assert.equal(nearestPinchTarget(point, candidates).id, 'near');
 });
 
-test('the phone arranges the night, then starts the date only from the hub with the candy', async t => {
+test('phone filters, loops, matches and powers off for exactly 40 seconds before the date', async t => {
   const { Group, Vector3, CanvasTexture, Mesh, PlaneGeometry, MeshBasicMaterial, SRGBColorSpace } = await import('three');
   const { createPhone } = await import('../src/bedroom-phone.js');
   const { PHASES, initialState } = await import('../src/game-machine.mjs');
-  const { candyById } = await import('../src/candies.mjs');
   const noop = () => {};
   const drawn = [];
   const context = new Proxy({
@@ -131,39 +130,36 @@ test('the phone arranges the night, then starts the date only from the hub with 
     const tap = y => phone.touch('test', { x: 210, y, inside: true });
     phone.cycleWindow();
     assert.equal(phone.getState().windowTime, 1, 'the look preset still changes before night');
-    tap(477);
-    assert.equal(phone.getState().phase, PHASES.MATCH, 'the launcher only opens the app');
+    assert.ok(drawn.includes('Entrar'));
+    tap(577);
+    assert.equal(phone.getState().phase, PHASES.PREFERENCE);
+    tap(461);
+    assert.ok(drawn.includes('Bia, 24'));
+    const button = x => phone.touch('test', { x, y: 659, inside: true });
+    button(130);
+    assert.ok(drawn.includes('Luiza, 26'));
+    button(130);
+    assert.equal(phone.getState().profileIndex, 0);
+    button(290);
+    assert.equal(phone.getState().phase, PHASES.MATCH);
+    assert.ok(drawn.includes('Bia!'));
     tap(420);
-    assert.equal(phone.getState().phase, PHASES.MATCH, 'the photo is not a button');
-    tap(549);
-    assert.equal(phone.getState().phase, PHASES.PREP, 'the match button goes straight to the hub');
-    phone.cycleWindow();
-    assert.equal(phone.getState().windowTime, 1, 'night cannot be overridden once the hub starts');
+    assert.equal(phone.tickExploration(50), 0);
+    assert.equal(phone.getState().phase, PHASES.MATCH);
+    drawn.length = 0;
+    tap(675);
+    assert.equal(phone.getState().phase, PHASES.PREP);
+    assert.equal(phone.tickExploration(0), 40);
+    if (candy) assert.equal(phone.eatCandy(candy), true);
+    tap(675);
+    assert.deepEqual(drawn, []);
+    assert.equal(phone.tickExploration(39.5), .5);
     assert.deepEqual(departures, []);
-    // The hub only offers the outfit and the candy errand; the desk tray stays
-    // silent and is not advertised anywhere.
-    assert.ok(drawn.includes('DOCE (OPCIONAL)'));
-    assert.ok(!drawn.includes('ALGO PRA CORAGEM (OPCIONAL)'));
-    const hubCopy = drawn.join(' ');
-    if (candy) {
-      assert.match(hubCopy, /Nenhum ainda/);
-    } else {
-      // The corridor is retired: the hub no longer sends the player there.
-      assert.match(hubCopy, /máquina de doces está fechada/);
-      assert.doesNotMatch(hubCopy, /corredor/);
-    }
-    if (candy) {
-      const before = drawn.length;
-      assert.equal(phone.eatCandy(candy), true);
-      const eaten = drawn.slice(before).join(' ');
-      assert.ok(eaten.includes(candyById(candy).name), 'the candy name appears as soon as it is eaten');
-      assert.doesNotMatch(eaten, /máquina de doces está fechada/, 'the closed-machine note disappears once eaten');
-    }
-    assert.deepEqual(departures, []);
-    tap(551);
+    phone.tickExploration(.5);
+    phone.tickExploration(1);
     assert.equal(departures.length, 1);
     assert.equal(phone.getState().phase, PHASES.EXIT);
-    assert.equal(departures[0].matchId, 'caio');
+    assert.equal(departures[0].matchId, 'bia');
     assert.equal(departures[0].candy, candy);
   }
 });
