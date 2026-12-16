@@ -69,8 +69,15 @@ const FLEE_POINTS = [
   [3.80, 3.20, -1.10],
   [5.60, 4.00, -2.00]
 ];
-// Bottle hangs horizontally behind the beak: neck in the beak, base trailing.
-const ATTACH_OFFSET = Object.freeze([0, -0.018, -0.13]);
+// The bottle hangs from the talons: upright, the tip of the neck in the feet
+// (which sit ~5 cm above the bird root), the rest dangling straight down in
+// world space so it never swings through the body whatever the bird's pitch.
+// CARRY_DROP is the distance from the root down to the bottle's centre (half
+// its 0.315 m length minus the ~5 cm up to the feet). While the bird stands on
+// the bucket rim the bottle stays put; once it takes off the bottle is drawn
+// out of the ice over LIFT_SECONDS instead of snapping to the feet.
+const CARRY_DROP = 0.10;
+const LIFT_SECONDS = 0.45;
 const ROUTE_SAMPLES = 97;
 
 let templatePromise;
@@ -158,11 +165,13 @@ export function createBirdHeist(THREE, {
 }) {
   const scratchPos = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
   const hopPos = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
-  const beakWorld = new THREE.Vector3();
-  const offsetWorld = new THREE.Vector3();
+  const gripWorld = new THREE.Vector3();
   const rootWorldQuat = new THREE.Quaternion();
   const bottleQuat = new THREE.Quaternion();
-  const bottleAlign = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  const yawEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const liftFrom = new THREE.Vector3();
+  const liftFromQuat = new THREE.Quaternion();
+  let attachAge = 0;
   const worldUp = new THREE.Vector3(0, 1, 0);
   const stateVec = new THREE.Vector3();
   const pickPoint = new THREE.Vector3();
@@ -367,22 +376,33 @@ export function createBirdHeist(THREE, {
     makeKinematic(bottleProp.body);
     bottleProp.body.wakeUp();
     bottleProp.mesh.visible = true;
+    const { position: p, quaternion: q } = bottleProp.body;
+    liftFrom.set(p.x, p.y, p.z);
+    liftFromQuat.set(q.x, q.y, q.z, q.w);
+    attachAge = 0;
     updateBottleAttachment();
   }
 
-  function updateBottleAttachment() {
+  function updateBottleAttachment(step = 0) {
     if (!attached || !thief || !bottleProp?.body) return;
+    attachAge += step;
     const root = thief.object3D;
     root.updateMatrixWorld(true);
-    if (thief.beak) thief.beak.getWorldPosition(beakWorld);
-    else beakWorld.set(root.position.x, root.position.y + 0.12, root.position.z);
+    root.getWorldPosition(gripWorld);
+    gripWorld.y -= CARRY_DROP;
+    // Upright, turned with the bird's heading only.
     root.getWorldQuaternion(rootWorldQuat);
-    offsetWorld.set(ATTACH_OFFSET[0], ATTACH_OFFSET[1], ATTACH_OFFSET[2])
-      .applyQuaternion(rootWorldQuat).add(beakWorld);
+    yawEuler.setFromQuaternion(rootWorldQuat, 'YXZ');
+    bottleQuat.setFromEuler(yawEuler.set(0, yawEuler.y, 0, 'YXZ'));
+    const u = clamp(attachAge / LIFT_SECONDS, 0, 1);
+    const e = u * u * (3 - 2 * u);
+    if (e < 1) {
+      gripWorld.lerpVectors(liftFrom, gripWorld, e);
+      bottleQuat.slerpQuaternions(liftFromQuat, bottleQuat, e);
+    }
     const body = bottleProp.body;
-    body.position.set(offsetWorld.x, offsetWorld.y, offsetWorld.z);
+    body.position.set(gripWorld.x, gripWorld.y, gripWorld.z);
     body.previousPosition.copy(body.position);
-    bottleQuat.copy(rootWorldQuat).multiply(bottleAlign);
     body.quaternion.set(bottleQuat.x, bottleQuat.y, bottleQuat.z, bottleQuat.w);
     body.aabbNeedsUpdate = true;
   }
@@ -560,7 +580,7 @@ export function createBirdHeist(THREE, {
       thief.object3D.position.set(hopPos.x, hopPos.y, hopPos.z);
       thief.object3D.rotation.set(0, hopPos.yaw, 0, 'YXZ');
       if (!attached && phaseTime >= ATTACH_AT) attachBottle();
-      if (attached) updateBottleAttachment();
+      if (attached) updateBottleAttachment(0);
       if (phaseTime >= STEAL_SECONDS) {
         phase = 'flee';
         phaseTime = 0;
@@ -592,7 +612,7 @@ export function createBirdHeist(THREE, {
         thiefVy = (thief.object3D.position.y - py) / step;
         thiefVz = (thief.object3D.position.z - pz) / step;
       }
-      if (attached) updateBottleAttachment();
+      if (attached) updateBottleAttachment(step);
       if (fleeTime >= WINDOW_SECONDS) {
         windowOpen = false;
         applyOutcome('escaped');
@@ -671,7 +691,7 @@ export function createBirdHeist(THREE, {
         sampleRoute(fleeRoute, fleeTime / FLEE_SECONDS, scratchPos);
         thief.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
         thief.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
-        if (attached) updateBottleAttachment();
+        if (attached) updateBottleAttachment(step);
         if (phaseTime >= LEAVE_SECONDS) finish();
       } else if (thiefLeaveRoute) {
         sampleRoute(thiefLeaveRoute, phaseTime / LEAVE_SECONDS, scratchPos);
