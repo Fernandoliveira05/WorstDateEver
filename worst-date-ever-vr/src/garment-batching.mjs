@@ -182,6 +182,26 @@ export function createGarmentBatching(THREE, root) {
     for (const { batch } of batches.values()) batch.visible = visibleBatches.has(batch);
   }
 
+  /**
+   * Refresh batched instance matrices for resting garments whose parent moved
+   * (drawer trays, carried containers, wardrobe doors). Baked statics are
+   * children of the prop, so their world matrix follows the physics object;
+   * the BatchedMesh twin needs the same world matrix copied into it.
+   */
+  function syncObjects(objects) {
+    if (!objects || !objects.size) return;
+    for (const [mesh, record] of records) {
+      let moved = false;
+      for (let object = mesh; object; object = object.parent) {
+        if (objects.has(object)) { moved = true; break; }
+      }
+      if (!moved) continue;
+      mesh.updateWorldMatrix(true, false);
+      matrix.multiplyMatrices(inverseRoot, mesh.matrixWorld);
+      record.entry.batch.setMatrixAt(record.instanceId, matrix);
+    }
+  }
+
   function dispose() {
     for (const { batch } of batches.values()) { batch.removeFromParent(); batch.dispose?.(); }
     for (const mesh of records.keys()) mesh.layers.enable(0);
@@ -193,6 +213,7 @@ export function createGarmentBatching(THREE, root) {
     add,
     remove,
     syncVisibility,
+    syncObjects,
     dispose,
     get batches() { return batches.size; },
     get instances() { return records.size; },

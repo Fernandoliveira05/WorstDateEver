@@ -148,16 +148,16 @@ test('the phone arranges the night, then starts the date only from the hub with 
     if (candy) {
       assert.match(hubCopy, /Nenhum ainda/);
     } else {
-      assert.match(hubCopy, /Solte o celular/);
-      assert.match(hubCopy, /máquina no fim do corredor/);
-      assert.match(hubCopy, /leve-o à boca/);
+      // The corridor is retired: the hub no longer sends the player there.
+      assert.match(hubCopy, /máquina de doces está fechada/);
+      assert.doesNotMatch(hubCopy, /corredor/);
     }
     if (candy) {
       const before = drawn.length;
       assert.equal(phone.eatCandy(candy), true);
       const eaten = drawn.slice(before).join(' ');
       assert.ok(eaten.includes(candyById(candy).name), 'the candy name appears as soon as it is eaten');
-      assert.doesNotMatch(eaten, /máquina no fim do corredor/, 'the errand disappears once eaten');
+      assert.doesNotMatch(eaten, /máquina de doces está fechada/, 'the closed-machine note disappears once eaten');
     }
     assert.deepEqual(departures, []);
     tap(551);

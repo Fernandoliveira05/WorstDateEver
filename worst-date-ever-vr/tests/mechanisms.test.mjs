@@ -140,7 +140,7 @@ test('jointOptions maps a resolved MechanicalJoint to integrator numbers', () =>
   const options = jointOptions(drawer);
   assert.equal(options.type, 'slider');
   near(options.min, 0);
-  near(options.max, .31);
+  near(options.max, .34);
   assert.equal(options.latch, 'friction');
   assert.ok(options.axis.length === 3);
 

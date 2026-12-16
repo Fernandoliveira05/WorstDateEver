@@ -4,13 +4,23 @@ import { computeMusicSchedule, MID_FILE_FADE_IN } from '../src/cinematic/opening
 import { createOpeningMusic } from '../src/cinematic/opening-music.js';
 import { OPENING_MUSIC } from '../src/opening-music-config.js';
 
-test('opening music config keeps the legacy track until the new song arrives', () => {
-  assert.equal(OPENING_MUSIC.dropTime, null);
+test('opening music config uses the replacement song with its 31 s drop synced to bird contact', () => {
+  assert.equal(OPENING_MUSIC.dropTime, 31.0);
   assert.equal(OPENING_MUSIC.syncMark, 'contact');
-  assert.equal(OPENING_MUSIC.src, 'assets/audio/opening/entrance-jazz.mp3');
+  assert.equal(OPENING_MUSIC.src, 'assets/audio/opening/opening-song.mp3');
   assert.equal(OPENING_MUSIC.volume, 0.5);
   assert.equal(OPENING_MUSIC.fadeIn, 4);
   assert.equal(OPENING_MUSIC.fadeOut, 6);
+  // Current Pietra-room bird contact mark (plan.marks().contact): 28.1515 s.
+  const contact = 28.15149150660986;
+  const schedule = computeMusicSchedule({
+    musicStartAt: 0, landingAt: contact, dropTime: OPENING_MUSIC.dropTime, fadeIn: OPENING_MUSIC.fadeIn
+  });
+  assert.equal(schedule.mode, 'synced');
+  assert.ok(Math.abs(schedule.fileOffset - (31 - contact)) < 1e-9);
+  assert.ok(Math.abs(schedule.fileOffset - 2.8485) < 1e-4);
+  assert.ok(Math.abs(schedule.dropAtSequenceTime - contact) < 1e-9);
+  assert.equal(schedule.aligned, true);
 });
 
 test('positive offset: delay the start then play from file 0', () => {
@@ -121,7 +131,7 @@ test('synced WebAudio scheduling uses AudioBufferSourceNode.start(when, offset) 
     });
     music.onState({ state: 'CITY_ESTABLISHING' });
     // Let fetch/decode settle.
-    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(sources.length, 1);
     assert.equal(sources[0].startedAt, 100, 'starts immediately (negative offset)');
     assert.ok(Math.abs(sources[0].offset - 2.868) < 1e-9, 'starts 2.868 s into the audio file');
@@ -180,13 +190,63 @@ test('late decode catches up to keep the drop on the contact mark', async () => 
     music.onState({ state: 'CITY_ESTABLISHING' });
     // Simulate 0.5 s of decode latency before the buffer resolves.
     ctx.currentTime = 0.5;
-    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(sources.length, 1);
     assert.equal(sources[0].startedAt, 0.5);
     assert.ok(Math.abs(sources[0].offset - (2.868 + 0.5)) < 1e-9, 'skips ahead to stay aligned');
     // Audio position at sequence 28.132 is still 31.0.
     ctx.currentTime = 28.132;
     assert.ok(Math.abs(music.audioPosition() - 31.0) < 1e-9);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('the synced track starts downloading when created, before the cutscene begins', async () => {
+  // Playtest: loaded on the first state change, the ~5 MB song began seconds late.
+  const originalFetch = globalThis.fetch;
+  const requested = [];
+  globalThis.fetch = async url => { requested.push(url); return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(16) }; };
+  try {
+    createOpeningMusic({ getContext: () => null, src: '/song.mp3', durations: {}, dropTime: 31, landingAt: 28, fadeIn: 4 });
+    assert.deepEqual(requested, ['/song.mp3'], 'fetched at construction, no AudioContext needed');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('the film holds at its start while the song loads, then both start together', async () => {
+  const makeParam = (value = 0) => ({ value, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {}, setTargetAtTime() {} });
+  const sources = [];
+  const ctx = {
+    state: 'running', currentTime: 10, destination: {},
+    createGain: () => ({ gain: makeParam(1), connect() { return this; }, disconnect() {} }),
+    createBiquadFilter: () => ({ frequency: makeParam(350), Q: makeParam(1), gain: makeParam(0), connect() { return this; }, disconnect() {} }),
+    createDelay: () => ({ delayTime: makeParam(0), connect() { return this; }, disconnect() {} }),
+    decodeAudioData: async () => ({ duration: 100, sampleRate: 48000, length: 4800000, numberOfChannels: 1, getChannelData: () => new Float32Array(8) }),
+    resume: async () => {},
+    createBufferSource: () => ({ connect(d) { return d; }, start(when, offset) { this.startedAt = when; this.offset = offset; sources.push(this); }, stop() {} })
+  };
+  const originalFetch = globalThis.fetch;
+  let release;
+  const arrived = new Promise(resolve => { release = resolve; });
+  globalThis.fetch = async () => { await arrived; return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(16) }; };
+  try {
+    const music = createOpeningMusic({
+      getContext: () => ctx, src: '/song.mp3', durations: { PHONE_FOCUS: 13 },
+      dropTime: 31.0, syncMark: 'contact', landingAt: 28.132, volume: .5, fadeIn: 4, fadeOut: 6
+    });
+    music.onState({ state: 'CITY_ESTABLISHING' });
+    // 3 s of download: the film clock does not advance.
+    let film = 0;
+    for (let i = 0; i < 180; i++) { ctx.currentTime += 1 / 60; film += music.clockDelta(1 / 60); }
+    assert.equal(film, 0, 'held at the start while loading');
+    release();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(sources.length, 1);
+    assert.ok(Math.abs(sources[0].offset - 2.868) < 1e-9, 'starts at its scheduled point, no catch-up skip');
+    ctx.currentTime += .5;
+    assert.ok(Math.abs(music.clockDelta(.5) - .5) < 1e-6, 'film runs once the song plays');
   } finally {
     globalThis.fetch = originalFetch;
   }

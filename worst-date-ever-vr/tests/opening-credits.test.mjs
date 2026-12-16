@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   planOpeningCredits, creditOpacity, creditArcAt, placementArc, pathFrame, planeBounds, firstHit
 } from '../src/cinematic/opening-credits-plan.mjs';
+import { OPENING_SHOTS } from '../src/cinematic/opening-shots.config.mjs';
 
 // A straight route along −Z: 100 m, tangent (0, 0, −1). `right` is +X.
 function straightPath(length = 100) {
@@ -71,6 +72,59 @@ test('title sits centred on the path, names alternate right and left by arc frac
   // "Um jogo de" is only above the first name.
   assert.equal(plan.names[0].subtitle, 'Um jogo de');
   assert.equal(plan.names[1].subtitle, null);
+});
+
+test('multiple names can carry subtitles independently', () => {
+  const config = creditsConfig();
+  config.names.subtitles = ['Um jogo de', null, 'Professores', null];
+  const plan = place(config);
+  assert.deepEqual(plan.names.map(item => item.subtitle), ['Um jogo de', null, 'Professores', null]);
+
+  // Object and function forms work too; old single-subtitle shape stays on index 0.
+  config.names.subtitles = { 1: 'Equipe', 3: 'Apoio' };
+  assert.deepEqual(place(config).names.map(item => item.subtitle), [null, 'Equipe', null, 'Apoio']);
+  config.names.subtitles = index => index === 2 ? 'Elenco' : null;
+  assert.deepEqual(place(config).names.map(item => item.subtitle), [null, null, 'Elenco', null]);
+
+  const legacy = creditsConfig();
+  delete legacy.names.subtitles;
+  delete legacy.subtitle;
+  const legacyPlan = place(legacy);
+  assert.equal(legacyPlan.names[0].subtitle, 'Um jogo de');
+  assert.ok(legacyPlan.names.slice(1).every(item => item.subtitle === null));
+});
+
+test('opening config credits five creators (Isadora Gatto first), then three spaced teachers', () => {
+  const config = OPENING_SHOTS.credits;
+  assert.deepEqual(config.names.order, [
+    'Isadora Gatto', 'Pietra Batista', 'Leonardo Ogata', 'Ian Simão', 'Fernando Oliveira',
+    'Murilo Zanini', 'Fabiana Iegawa', 'Bruno Rodilha'
+  ]);
+  assert.deepEqual(config.names.sides, [1, -1, 1, -1, 1, -1, 1, -1]);
+  assert.equal(config.names.fractions.length, 8);
+  const teacherFractions = config.names.fractions.slice(5);
+  for (const fraction of teacherFractions) {
+    assert.ok(fraction > .61 && fraction <= .81, 'teacher fraction ' + fraction + ' around the left turn');
+  }
+  for (let i = 1; i < teacherFractions.length; i++) {
+    assert.ok(teacherFractions[i] - teacherFractions[i - 1] >= .055, 'teachers are spaced apart');
+  }
+  assert.deepEqual(config.names.fades.slice(5).map(f => f?.inFar), [20, 20, 20]);
+
+  const sizes = config.names.order.map(() => ({ width: 3, height: 1 }));
+  const plan = planOpeningCredits({
+    config, boundaries: {}, path: straightPath(), arcAt: () => 0,
+    sizes, titleSize: { width: 5, height: 3.42 }
+  });
+  assert.equal(plan.warnings.length, 0);
+  assert.deepEqual(plan.names.map(item => item.text), config.names.order);
+  assert.deepEqual(plan.names.map(item => item.subtitle), [
+    'Um jogo de', null, null, null, null, 'Professores', null, null
+  ]);
+  assert.deepEqual(plan.names.map(item => Math.sign(item.position[0])), [1, -1, 1, -1, 1, -1, 1, -1]);
+  assert.equal(plan.names[5].fade.inFar, 20);
+  assert.equal(plan.names[5].fade.outFar, 5.2);
+  assert.equal(plan.names[0].fade.inFar, 28);
 });
 
 test('a placement that would cut into a building is nudged clear and reported', () => {

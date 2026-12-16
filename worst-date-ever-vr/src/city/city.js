@@ -20,9 +20,13 @@ import { createCityTraffic } from './city-traffic.js';
 import { TRAFFIC_DEFAULTS } from './city-traffic-core.mjs';
 import { createCityLod } from './city-lod.js';
 import { createCityHorizon } from './city-horizon.js';
+import { createCitySky } from './city-sky.js';
+import { createCityInstances } from './city-instances.js';
+import { createCityImpostors } from './city-impostors.js';
+import { impostorCorridors } from './city-impostors.mjs';
 
 const DEFAULT_BASE = `${import.meta.env?.BASE_URL ?? '/'}assets/city/`;
-const VERSION = '1';
+const VERSION = '2';
 
 const json = (url, signal) => fetch(url, { signal }).then(response => {
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
@@ -35,10 +39,13 @@ export function fetchCityAssets(loader, { base = DEFAULT_BASE, signal } = {}) {
   return Promise.all([
     loader.loadAsync(`${base}city.glb?v=${VERSION}`),
     loader.loadAsync(`${base}city-vehicles.glb?v=${VERSION}`),
+    optional(loader.loadAsync(`${base}city-instances.glb?v=${VERSION}`)),
     json(`${base}city-roads.json`, signal),
+    optional(json(`${base}city-instances.json`, signal)),
     optional(json(`${base}city-anchors.json`, signal)),
     optional(json(`${base}bedroom-window.json`, signal))
-  ]).then(([city, vehicles, roads, anchors, window]) => ({ city, vehicles, roads, anchors, window }));
+  ]).then(([city, vehicles, instances, roads, instanceData, anchors, window]) =>
+    ({ city, vehicles, instances, roads, instanceData, anchors, window }));
 }
 
 /** Index the anchors file by id: {id: {position, ...}} (route samples kept as arrays). */
@@ -88,34 +95,83 @@ export async function loadCity(THREE, { assets, loader, base, signal, traffic = 
     if (warm) cityTraffic.warm(warm);
     group.add(cityTraffic.group);
   }
+  // GPU-instanced small assets (trees, poles, lamps, bins, roof equipment,
+  // parked cars) and the low-poly distant neighbourhood ring beyond the blocks.
+  const instances = raw.instances && raw.instanceData
+    ? createCityInstances(THREE, { prototypes: raw.instances, data: raw.instanceData, materials })
+    : null;
+  if (instances) group.add(instances.group);
+  const impostors = createCityImpostors(THREE, {
+    materials, bounds: roads.bounds,
+    groundY: (roads.levels?.road ?? -.27) - .04,
+    corridors: impostorCorridors(roads)
+  });
+  group.add(impostors.mesh);
   group.updateMatrixWorld(true);
   const lod = createCityLod(THREE, statics);
   // Outer ground + hills under the city fog: the map never ends in view.
   const horizon = createCityHorizon(THREE, statics, materials);
   group.add(horizon.mesh);
+  const sky = createCitySky(THREE);
+  group.add(sky.mesh);
+  let legacySky = null;
 
   return {
     group, roads, graph, materials,
     statics,
     horizon,
+    sky: sky.mesh,
     traffic: cityTraffic,
     anchorsFile: raw.anchors,
     anchors: indexAnchors(raw.anchors),
     /** Sidewalk pedestrian lines ([[x,y,z], ...]) for ambient walkers. */
     walks: (raw.anchors?.anchors ?? []).filter(anchor => anchor.kind === 'walk').map(anchor => anchor.points),
     window: raw.window,
-    stats: { meshes, triangles, horizonTriangles: horizon.triangles },
+    instances,
+    impostors,
+    stats: {
+      meshes, triangles, horizonTriangles: horizon.triangles, skyTriangles: sky.triangles,
+      impostorTriangles: impostors.triangles,
+      instanceMeshes: instances?.stats.meshes ?? 0,
+      instances: instances?.stats.instances ?? 0,
+      instanceTriangles: instances?.stats.triangles ?? 0
+    },
     tick(dt) { cityTraffic?.update(dt); },
     /**
-     * 'window': far chunks simplified (the bedroom view); 'full': every chunk at
-     * full detail (the opening flight, exterior scenes). Default 'full'.
+     * 'window': far chunks simplified and distant small dressing pruned (the
+     * bedroom view); 'full': every chunk at full detail (the opening flight,
+     * exterior scenes). Default 'full'.
      */
-    setDetail(mode) { return lod.set(mode); },
+    async setDetail(mode) {
+      const stats = await lod.set(mode);
+      instances?.setWindow(mode === 'window');
+      if (stats && instances) {
+        stats.instances = {
+          full: instances.stats.instances, window: instances.stats.windowInstances,
+          trianglesFull: instances.stats.triangles, trianglesWindow: instances.stats.windowTriangles
+        };
+      }
+      return stats;
+    },
     get detail() { return lod.mode; },
     setTime(time) { materials.setTime(time); },
+    /** Remember the bedroom's own sky box so the opening globe can hide it. */
+    attachLegacySky(object) {
+      legacySky = object;
+      if (sky.mesh.visible) object.visible = false;
+    },
+    /** Show the park-style opening sky globe instead of the day/night sky box. */
+    setParkSky(on) {
+      sky.mesh.visible = Boolean(on);
+      if (legacySky) legacySky.visible = !on;
+      materials.setParkSky?.(on);
+    },
     dispose() {
       cityTraffic?.dispose();
+      instances?.dispose();
+      impostors.dispose();
       horizon.dispose();
+      sky.dispose();
       statics.traverse(object => object.geometry?.dispose());
       materials.dispose();
       group.removeFromParent();

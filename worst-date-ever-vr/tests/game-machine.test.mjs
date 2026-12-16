@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PHASES, SUBSTANCES, initialState, storyTime, transition, validateSave } from '../src/game-machine.mjs';
 import { eligibleProfiles } from '../src/profiles.mjs';
+import { validateSceneHandoff } from '../src/date/session-core.mjs';
 
 const step = (state, type, value) => transition(state, { type, value });
 const matched = () => [
@@ -25,6 +26,10 @@ test('gender is separate from preference; the park slice falls back to Caio', ()
   state = step(state, 'LIKE_PROFILE');
   assert.equal(state.matchId, 'caio');
   assert.equal(state.phase, PHASES.MATCH);
+  // The saved preference follows the playable fallback so the handoff validates.
+  const handoff = step(step(state, 'ADVANCE_TIME'), 'CHOOSE_SUBSTANCE', 'none');
+  assert.equal(handoff.phase, PHASES.EXIT);
+  assert.equal(validateSceneHandoff(handoff), true);
 });
 
 test('all preference exposes the authored park date and keeps the full catalog', () => {

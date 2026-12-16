@@ -38,6 +38,18 @@ export function listGlbs(path = '.') {
  * publisher's exact bytes (tests/sourced-art.test.mjs checks provenance), so
  * they are never re-encoded and are exempt from the manifest.
  */
+/**
+ * Canonical uncompressed build inputs under public/assets. The wardrobe prop
+ * GLBs are merged into scene.glb.gz by tools/bedroom-build/build-bedroom.mjs;
+ * they are source inputs (not runtime assets) and must never be re-encoded in
+ * place (the packed output lives in scene.glb.gz).
+ */
+export const BUILD_INPUT_PREFIXES = ['public/assets/bedroom/props/'];
+export const isBuildInput = file => {
+  const rel = key(file);
+  return BUILD_INPUT_PREFIXES.some(prefix => rel.startsWith(prefix));
+};
+
 export const PINNED = new Set((() => {
   try {
     return JSON.parse(readFileSync(join(ROOT, 'content/shared/sourced-assets.json'), 'utf8')).items
@@ -72,7 +84,7 @@ export function record(manifest, file, bytes) {
 /** Shipped, unpinned GLBs whose bytes are not the optimizer's output. */
 export function stale(files = listGlbs(), manifest = loadManifest()) {
   return files.map(file => resolve(file))
-    .filter(file => isShipped(file) && !PINNED.has(file) && existsSync(file))
+    .filter(file => isShipped(file) && !PINNED.has(file) && !isBuildInput(file) && existsSync(file))
     .filter(file => manifest.files[key(file)] !== sha256(readFileSync(file)));
 }
 

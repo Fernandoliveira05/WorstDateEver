@@ -53,7 +53,7 @@ test('catalog has complete materials and validates without problems', () => {
 });
 
 test('every bedroom scene prop and every code-built bedroom object resolves', () => {
-  assert.equal(SCENE_IDS.length, 67);
+  assert.equal(SCENE_IDS.length, 96);
   for (const id of SCENE_IDS) {
     assert.equal(hasInteractable(id), true, `scene prop ${id}`);
     assert.doesNotThrow(() => interactableProfile(id), id);
@@ -177,7 +177,7 @@ test('mechanisms, damage, containers and liquids are described by data', () => {
 
   const drawer = interactableProfile('wde_46');
   assert.equal(drawer.modules.MechanicalJoint.type, 'slider');
-  assert.equal(drawer.modules.MechanicalJoint.travelM, .31);
+  assert.equal(drawer.modules.MechanicalJoint.travelM, .34);
   assert.equal(drawer.modules.Container.kind, 'drawer');
   assert.equal(drawer.modules.GrabProfile.throwScale, 0);
 

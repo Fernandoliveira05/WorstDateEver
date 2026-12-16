@@ -59,7 +59,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import { lightTessellation } from './light-tessellation.mjs';
 import { spatialChunks } from './spatial-chunks.mjs';
-import { PINNED, PUBLIC, ROOT, listGlbs, loadManifest, record, saveManifest, stale } from './lossless-manifest.mjs';
+import { PINNED, PUBLIC, ROOT, isBuildInput, listGlbs, loadManifest, record, saveManifest, stale } from './lossless-manifest.mjs';
 
 const args = process.argv.slice(2);
 const positional = args.filter(arg => !arg.startsWith('--'));
@@ -237,6 +237,7 @@ async function readAsset(path) {
 }
 
 async function optimizeFile(input, output = input) {
+  if (isBuildInput(output)) throw new Error(`${relative(ROOT, output)} is a canonical uncompressed build input; merge it into scene.glb.gz instead of re-encoding it`);
   const { raw, glb, document } = await readAsset(input);
   const before = geometryStats(document);
   const lossy = lossyExtensions(document);
@@ -319,12 +320,12 @@ async function main() {
   }))];
   if (command === 'all' || command === 'audit') {
     // Catch any GLB that is not in a named group.
-    for (const file of listGlbs('.')) if (!files.includes(file)) files.push(file);
+    for (const file of listGlbs('.')) if (!files.includes(file) && !isBuildInput(file)) files.push(file);
   }
   if (command === 'audit') return audit(files);
   const pinned = files.filter(file => PINNED.has(file));
   if (pinned.length) console.log(`skipping ${pinned.length} provenance-pinned CC0 files (publisher bytes)`);
-  files = files.filter(file => !PINNED.has(file));
+  files = files.filter(file => !PINNED.has(file) && !isBuildInput(file));
   const results = [];
   for (const file of files) results.push(await optimizeFile(file));
   if (!dryRun) saveManifest(manifest);

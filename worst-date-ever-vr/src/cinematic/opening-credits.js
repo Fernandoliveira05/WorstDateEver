@@ -7,9 +7,9 @@
 //
 // The title is the real brand-art logo canvas (src/brand-art.js, the same one
 // the game menu uses) on a large plane ON the bird path: the bird and the
-// camera fly through its centre. Four creator names follow, alternating right
-// and left of the path, each facing the oncoming camera. Everything lives in
-// the 3D scene (no DOM overlay), so it renders in immersive VR too.
+// camera fly through its centre. Creator and teacher names follow, alternating
+// right and left of the path, each facing the oncoming camera. Everything lives
+// in the 3D scene (no DOM overlay), so it renders in immersive VR too.
 //
 // Placement (arc fraction → world position + lateral offset + collision nudge)
 // is pure and lives in opening-credits-plan.mjs. This module only owns the
@@ -194,7 +194,7 @@ export function installOpeningCredits(o) {
       entries.push({ item: placed.title, ...entry });
     }
 
-    // Names, in order, with the subtitle above the first.
+    // Names, in order, with a subtitle above any name that has one.
     placed.names.forEach((item, index) => {
       const { canvas } = nameCanvases[index];
       const { texture } = drawNameInto(canvas, item.text);

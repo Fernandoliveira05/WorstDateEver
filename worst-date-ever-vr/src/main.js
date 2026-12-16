@@ -66,6 +66,7 @@ import { openingMode, OPENING_STATES, S as OPENING } from './cinematic/opening-s
 import { createOpeningSequence } from './cinematic/opening-sequence-controller.js';
 import { createAnchorRegistry, registerSceneAnchorComponent } from './cinematic/scene-anchor.js';
 import { computeBedroomAnchors } from './cinematic/bedroom-anchors.mjs';
+import { findBedroomWindow, cityBoundsToBedroom, CITY_PLACEMENT } from './city/bedroom-window.mjs';
 import { createPhoneScreenMenu } from './cinematic/phone-screen-menu.js';
 import { createPhoneVibration } from './cinematic/phone-vibration.js';
 import { createOpeningAudio } from './cinematic/opening-audio.js';
@@ -78,7 +79,7 @@ import { planOpeningFlight } from './cinematic/opening-shots-plan.mjs';
 import { installOpeningShots, findInnerPerch } from './cinematic/opening-shots.js';
 import { OPENING_SHOTS } from './cinematic/opening-shots.config.mjs';
 import { createOpeningCityAudio } from './cinematic/opening-city-audio.js';
-import { createOpeningMusic } from './cinematic/opening-music.js';
+import { createOpeningMusic, prefetchOpeningMusic } from './cinematic/opening-music.js';
 import { OPENING_MUSIC } from './opening-music-config.js';
 import { OPENING_TIMELINE } from './cinematic/opening-timeline.mjs';
 import { colliderBoxes } from './cinematic/opening-clearance.mjs';
@@ -104,6 +105,8 @@ const THREE = AFRAME.THREE;
 // Before any lit material compiles: one real-time light, the rest per vertex.
 const vertexLightSlots = installVertexLights(THREE);
 const startupOptions = new URLSearchParams(location.search);
+// The opening song (~5 MB) downloads ahead of the scene so it is ready when the cutscene starts.
+if (OPENING_MUSIC.dropTime != null) prefetchOpeningMusic(`${import.meta.env.BASE_URL}${OPENING_MUSIC.src}`);
 const VR_WEDDING_SHORTCUT = import.meta.env.DEV || startupOptions.get('weddingDev') === '1';
 const DATE_SHADOWS = startupOptions.has('dateShadows');
 const compatibilityMode = startupOptions.get('vr') === 'compat';
@@ -149,6 +152,12 @@ loader.setMeshoptDecoder(MeshoptDecoder);
 // The opening's bird (Shots 01–07) downloads while the bedroom loads.
 const openingBird = OPENING_MODE.enabled
   ? loadBird(THREE, loader).catch(error => { console.error('[opening] bird unavailable', error); return null; })
+  : Promise.resolve(null);
+// The sleeper's blanket: a cloth simulation over an in-game character, baked
+// (tools/sleeper/build-sleeper.py).
+const sleeperBlanket = OPENING_MODE.enabled
+  ? loader.loadAsync(`${import.meta.env.BASE_URL}assets/bedroom/sleeper-blanket.glb`)
+    .catch(error => { console.warn('[opening] sleeper blanket unavailable', error); return null; })
   : Promise.resolve(null);
 const openingBounds = OPENING_MODE.enabled && (import.meta.env.DEV || startupOptions.has('openingQA'))
   ? fetch(`${import.meta.env.BASE_URL}assets/city/city-bounds.json`).then(r => r.ok ? r.json() : null).catch(() => null)
@@ -326,13 +335,31 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   room.object3D.add(root);
   const prepared = new Set();
   root.traverse(object => {
-    if (object.name.startsWith('wde_')) named.set(object.name, object);
+    if (object.name) {
+      if (!named.has(object.name) || object.name.startsWith('wde_')) named.set(object.name, object);
+    }
     if (!object.isMesh) return;
-    object.castShadow = !object.name.startsWith('street_') || !/Asphalt|Concrete/.test(object.name);
+    const objectMaterials = Array.isArray(object.material) ? object.material : [object.material];
+    // Transparent glass/screens/curtains never cast shadows; the window glass
+    // in particular must let the sun/moon spot into the room.
+    const glassy = objectMaterials.some(material => material && (material.transparent ||
+      material.transmission > 0 || /Vidro|Espelho|Cortina|Tela/.test(material.name ?? '')));
+    object.castShadow = !glassy && (!object.name.startsWith('street_') || !/Asphalt|Concrete/.test(object.name));
     object.receiveShadow = true;
-    for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+    for (const material of objectMaterials) {
       if (prepared.has(material)) continue;
       prepared.add(material);
+      // The new export marks the window pane with KHR_materials_transmission.
+      // Three's transmissive pass renders the whole opaque scene a second time
+      // (including the city) every frame; a cheap alpha-blended pane looks the
+      // same through the window and keeps the bedroom inside the draw budget.
+      if (material.transmission > 0) {
+        material.transmission = 0;
+        material.transparent = true;
+        material.opacity = Math.min(material.opacity ?? 1, .2);
+        material.depthWrite = false;
+        material.needsUpdate = true;
+      }
       const [kind, , tint, , , strength] = material.name.split('-');
       if (kind !== 'Surface' || !material.map) continue;
       material.color.set('#' + tint);
@@ -357,7 +384,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       };
     }
   });
-  function node(id) { return named.get(id); }
+  // GLTFLoader sanitizes authored node names (spaces become underscores), so
+  // fall back to the sanitized key for ids such as 'Luminária de lava'.
+  const sanitizedNodeId = id => typeof id === 'string' ? id.replace(/\s+/g, '_') : id;
+  function node(id) { return named.get(id) ?? named.get(sanitizedNodeId(id)); }
   root.updateMatrixWorld(true);
   // Freeze the authored bedroom geometry. The listed ids are the nodes whose
   // local transform is animated later (physics props, drawers, garments,
@@ -374,7 +404,16 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     ...data.curtains, data.mirror,
     ...data.window.clouds,
     ...data.window.birds.flatMap(bird => [bird.body, bird.left, bird.right]),
-    ...data.cars.flatMap(car => [car.id, ...(car.wheels ?? [])])
+    ...data.cars.flatMap(car => [car.id, ...(car.wheels ?? [])]),
+    // New-room nodes that are animated by physics/upgrades after setup.
+    'Cadeira_Escritorio', 'Monitor', 'Ventilador_Pas',
+    'picture-1', 'picture-2', 'picture-3', 'picture-4', 'picture-5',
+    'Guarda_Roupa_Porta_Esq', 'Guarda_Roupa_Porta_Dir', 'Guarda_Roupa_Gaveta',
+    'Guarda_Roupa_Porta_Esq_Handle', 'Guarda_Roupa_Porta_Dir_Handle',
+    'wardrobe-shirt-1', 'wardrobe-shirt-2', 'wardrobe-shirt-3',
+    'wardrobe-hanging-shirt-1', 'wardrobe-hanging-shirt-2', 'wardrobe-hanging-shirt-3',
+    'wardrobe-shoe-box', 'wardrobe-hat', 'wardrobe-scarf',
+    'wardrobe-storage-box-1', 'wardrobe-storage-box-2'
   ]);
   const dynamicBedroomObjects = [...dynamicBedroomIds].map(node).filter(Boolean);
   freezeStaticTransforms(root, { dynamic: dynamicBedroomObjects, skipSubtrees: false });
@@ -408,13 +447,13 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   // Style first: styleBedroom re-tints the door pull, so the hints must clone
   // the final material or their glow lands on a material nobody renders.
   styleBedroom(THREE, root, data, node);
-  const candyHints = createCandyHints(THREE, root, { handle: node(data.door.handle), shop: upgrade.shop });
+  const candyHints = createCandyHints(THREE, root, { handle: node(data.door.handle), shop: upgrade.shop, roomPoint: data.start });
   for (const prop of scenePhysics.props.values()) pickable.push(prop.object);
   pickable.push(...wardrobe.pickables);
   pickable.push(scenePhysics.doorObject, upgrade.bedside.switchMesh, ...upgrade.frames,
     ...upgrade.additions.switches, ...upgrade.shop.buttons, ...upgrade.lockedHandles);
 
-  const scenery = createScenery(THREE, root, data, node, loaderModels, streetLights, viewer);
+  const scenery = createScenery(THREE, root, data, node, loaderModels, streetLights, viewer, scene.renderer);
   // The story loop and saved-state restores both call `scenery.setTime`
   // directly, so the recorded night bed follows the scenery, not only the
   // frame loop's `applyRoomTime`.
@@ -464,7 +503,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const excludeFromBatching = mesh => {
     for (let object = mesh; object && object !== root; object = object.parent) {
       const userData = object.userData;
-      if (userData?.screen || userData?.monitor || userData?.mirror || userData?.curtain) return true;
+      if (userData?.screen || userData?.monitor || userData?.mirror || userData?.curtain || userData?.frame) return true;
       if (object.name === 'Dica do doce no corredor') return true;
       // The corridor monster animates each material's opacity per frame, so it
       // cannot share a canonical batched material.
@@ -665,7 +704,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       offset.applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()).invert());
       playDesignEvent('door_locked', offset, { objectId: 'door', position: world });
     }
-    if (kind === 'door-locked') show('A porta só abre à noite.');
+    if (kind === 'door-locked') show('Não quero sair antes de procurar um date', 3);
     if (kind === 'door') {
       upgrade.scare(elapsed, forceHaunt);
       show(['wait', 'prep', 'exit'].includes(phase) ?
@@ -700,8 +739,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     setBedroomNight(night);
     if (appliedNight !== night) {
       appliedNight = night;
-      scenePhysics.setDoorAvailable(night);
-      upgrade.setCorridorAvailable(night);
+      // The corridor is retired: the bedroom door stays latched day and night
+      // and the corridor (candy machine, creature) is never shown. Its code
+      // stays for now; it will be removed with the corridor assets.
+      scenePhysics.setDoorAvailable(false);
+      upgrade.setCorridorAvailable(false);
     }
     if (appliedReduced !== requestedReduced) {
       appliedReduced = requestedReduced;
@@ -728,7 +770,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         playDesignEvent('match');
       }
       if (state.phase === 'wait' || state.phase === 'prep') {
-        show('Já é noite. No celular: troque de roupa e, se quiser, pegue um doce. A máquina fica no fim do corredor — solte o celular e vá até ela.', 10);
+        show('Já é noite. No celular: troque de roupa e vá ao encontro.', 8);
       }
       if (state.phase === 'exit') show('Tudo pronto. Inicie o encontro pelo celular.', 6);
       if (state.phase === 'aftermath') show('A noite saiu do plano.');
@@ -844,9 +886,15 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     readButton.setAttribute('aria-pressed', 'true');
     const face = new THREE.Vector3(0, 0, 1);
     const at = phone.screen.getWorldPosition(new THREE.Vector3());
-    const normal = face.applyQuaternion(phone.screen.getWorldQuaternion(new THREE.Quaternion()));
+    const screenRotation = phone.screen.getWorldQuaternion(new THREE.Quaternion());
+    const normal = face.applyQuaternion(screenRotation);
     const near = at.clone().addScaledVector(normal, .40);
-    if (Math.abs(normal.y) > .8) near.z += .10;
+    // A phone lying flat is read from its bottom edge so the screen is upright,
+    // whichever way it lies on the nightstand (or wherever it was dropped).
+    if (Math.abs(normal.y) > .8) {
+      const screenUp = new THREE.Vector3(0, 1, 0).applyQuaternion(screenRotation).setY(0);
+      if (screenUp.lengthSq() > 1e-6) near.addScaledVector(screenUp.normalize(), -.10);
+    }
     locateDesktop(near, at.sub(near).normalize());
   }
 
@@ -961,6 +1009,14 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     return prop && !prop.held && (prop.def.id === data.phone.id || prop.def.candy);
   }
 
+  const HAND_MECHANISM_REACH = .3;
+  function handMechanism(hit) {
+    const info = hit.object.userData;
+    const prop = info.prop;
+    return Boolean(info.wardrobeDoor || info.lockedDoorSide || prop?.pull ||
+      hasParent(hit.object, scenePhysics.doorObject));
+  }
+
   function pressAt(id, isGrab, orientation, { allowPropGrab = true } = {}) {
     sound.unlock();
     const venue = date?.active();
@@ -972,6 +1028,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const { screen, curtain, monitor, mirror: mirrorHit, frame, lampSwitch, roomAction,
       lockedDoorSide, shopAction: action } = hit.object.userData;
     if (action) return shopAction(action);
+    // Knobs, levers, drawer pulls, wardrobe doors, the door leaf and pull
+    // cords are worked by hand: in VR they answer only to a hand that is at
+    // them (the grip-button physical grab), never to the pointer from across
+    // the room. The desktop mouse keeps its ray.
+    if (id !== 'mouse' && handMechanism(hit) && ray.ray.origin.distanceTo(hit.point) > HAND_MECHANISM_REACH) return false;
     if (hit.object.userData.wardrobeDoor) {
       const door = hit.object.userData.wardrobeDoor;
       door.begin(hit.point);
@@ -992,7 +1053,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       return true;
     }
     if (frame) {
-      const normal = new THREE.Vector3(0, 0, 1).transformDirection(hit.object.matrixWorld);
+      const normal = (frame.normal ?? new THREE.Vector3(0, 0, 1).transformDirection(hit.object.matrixWorld)).clone();
       const before = hit.point.clone().addScaledVector(normal, isGrab ? .12 : .044);
       const after = hit.point.clone().addScaledVector(normal, -.014);
       return upgrade.strike(before, after, .045, scenePhysics.dropFrame);
@@ -1393,7 +1454,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   function reachableFloor(landing) {
     const head = viewer().getWorldPosition(new THREE.Vector3());
-    const inRoom = Math.abs(landing.x) <= 2.2 && landing.z >= -1.71 && landing.z <= 3.40;
+    const inRoom = Math.abs(landing.x) <= 2.2 && landing.z >= -2.45 && landing.z <= 2.45;
     if ((!inRoom && !upgrade.corridorContains(landing)) ||
       Math.hypot(head.x - landing.x, head.z - landing.z) > HAND_ACTION_THRESHOLDS.teleport.maxDistance) return null;
     const goal = landing.clone().setY(head.y);
@@ -2484,8 +2545,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         const leftJoints = left.jointCount;
         const rightJoints = right.jointCount;
         const tracked = left.active || right.active || leftJoints || rightJoints;
-        show(tracked ? 'Mãos rastreadas: os dedos devem acompanhar sua mão.' :
-          `Mãos ${features.includes('hand-tracking') ? 'habilitadas' : 'desabilitadas'}; ` +
+        // The source/joint counts are a diagnostic: shown only with the VR
+        // trace on, never as a caption to players holding controllers.
+        if (tracked) show('Mãos rastreadas: os dedos devem acompanhar sua mão.', 10);
+        else if (vrTrace?.active) show(`Mãos ${features.includes('hand-tracking') ? 'habilitadas' : 'desabilitadas'}; ` +
           `fontes ${handSources.length}; juntas L${leftJoints} R${rightJoints}.`, 10);
       }
       const gaze = menu.gaze(viewer(), hasXRPointer(), delta);
@@ -2514,7 +2577,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     // Always reconcile: crossing the corridor boundary and the story reaching
     // night must both open the door immediately, wherever the player stands.
     applyRoomTime(position);
-    candyHints.setActive(phone.isHubOpen() && !phone.getState().candy && !date?.active() && !date?.starting?.());
+    // The candy errand led through the retired corridor: no hint toward it.
+    candyHints.setActive(false);
     candyHints.update(elapsed);
     if (upgrade.tick(delta, elapsed, phase === 'intro' && !scenePhysics.props.get(data.phone.id)?.held, position, scenePhysics.doorBlocks)) {
       playDesignEvent('monster_sting');
@@ -2532,6 +2596,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       scenePhysics.garmentBatches?.syncVisibility();
     }
     propBatches?.syncObjects(scenePhysics.movedObjects);
+    scenePhysics.garmentBatches?.syncObjects(scenePhysics.movedObjects);
     if (mirror) {
       mirrorTilt = THREE.MathUtils.damp(mirrorTilt, 0, 6, delta);
       mirror.rotation.z = mirrorBaseZ + mirrorTilt;
@@ -2549,7 +2614,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     candyCrumbs?.tick(delta);
     for (const prop of scenePhysics.props.values()) {
       const { position, velocity } = prop.body;
-      if (prop.active && position.z > 3.04 && velocity.lengthSquared() > .45) {
+      if (prop.active && position.z < -2.05 && position.y > .9 && position.y < 2.4 && velocity.lengthSquared() > .45) {
         const force = THREE.MathUtils.clamp(velocity.z * delta * 1.3, -.07, .07);
         disturb(new THREE.Vector3(position.x, position.y, position.z), force);
       }
@@ -3158,37 +3223,47 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       return { min: box.min.toArray(), max: box.max.toArray() };
     };
     const curtains = data.curtains.map(node).filter(Boolean).map(boxOf);
-    // The sill: the widest horizontal board just under the curtains.
+    // The new room's window/sill are measured from the authored colliders
+    // (the static batcher merges the Peitoril mesh before the opening starts).
+    let measuredWindow = null;
+    try { measuredWindow = findBedroomWindow(data); } catch (error) { console.warn('[opening] window measure', error?.message ?? error); }
     const curtainBox = new THREE.Box3();
     for (const box of curtains) curtainBox.union(new THREE.Box3(new THREE.Vector3(...box.min), new THREE.Vector3(...box.max)));
-    let windowSill = null, best = 0;
-    root.traverse(mesh => {
-      if (!mesh.isMesh || !mesh.geometry) return;
-      const box = new THREE.Box3().setFromObject(mesh);
-      const size = box.getSize(new THREE.Vector3());
-      const thin = Math.min(size.x, size.z), wide = Math.max(size.x, size.z);
-      if (size.y > .14 || wide < .8 || wide > 3.2 || thin < .12 || thin > .7) return;
-      if (box.max.y < curtainBox.min.y - .05 || box.min.y > curtainBox.min.y + .4) return;
-      const center = box.getCenter(new THREE.Vector3());
-      if (Math.abs(center.z - (curtainBox.min.z + curtainBox.max.z) / 2) > .45 &&
-        Math.abs(center.x - (curtainBox.min.x + curtainBox.max.x) / 2) > .45) return;
-      if (wide > best) { best = wide; windowSill = { min: box.min.toArray(), max: box.max.toArray() }; }
-    });
-    windowSill ??= { min: [curtainBox.min.x + .1, curtainBox.min.y + .06, curtainBox.min.z], max: [curtainBox.max.x - .1, curtainBox.min.y + .15, curtainBox.max.z + .25] };
-    // Bed: the authored frame plus the headboard (the long axis runs to it).
-    const frame = root.getObjectByName('Costuras e madeira da cama');
-    const bedBox = new THREE.Box3().setFromObject(frame ?? root.getObjectByName('Clothing and bedding'));
+    let windowSill = measuredWindow?.sill ?? null;
+    if (!windowSill) {
+      // Legacy fallback: the widest horizontal board just under the curtains.
+      let best = 0;
+      root.traverse(mesh => {
+        if (!mesh.isMesh || !mesh.geometry) return;
+        const box = new THREE.Box3().setFromObject(mesh);
+        const size = box.getSize(new THREE.Vector3());
+        const thin = Math.min(size.x, size.z), wide = Math.max(size.x, size.z);
+        if (size.y > .14 || wide < .8 || wide > 3.2 || thin < .12 || thin > .7) return;
+        if (box.max.y < curtainBox.min.y - .05 || box.min.y > curtainBox.min.y + .4) return;
+        const center = box.getCenter(new THREE.Vector3());
+        if (Math.abs(center.z - (curtainBox.min.z + curtainBox.max.z) / 2) > .45 &&
+          Math.abs(center.x - (curtainBox.min.x + curtainBox.max.x) / 2) > .45) return;
+        if (wide > best) { best = wide; windowSill = { min: box.min.toArray(), max: box.max.toArray() }; }
+      });
+      windowSill ??= { min: [curtainBox.min.x + .1, curtainBox.min.y + .06, curtainBox.min.z], max: [curtainBox.max.x - .1, curtainBox.min.y + .15, curtainBox.max.z + .25] };
+    }
+    // Bed: the new mattress/cover (the authored bed sits on the south wall).
+    const mattress = root.getObjectByName('Colchao') ?? root.getObjectByName('Cama');
+    const bedBox = new THREE.Box3().setFromObject(mattress);
     const cover = new THREE.Box3();
-    frame?.traverse(mesh => { if (mesh.isMesh && /Colcha|Manta/.test(mesh.name)) cover.union(new THREE.Box3().setFromObject(mesh)); });
+    for (const name of ['Edredom', 'Manta_Rosa']) {
+      const object = root.getObjectByName(name);
+      if (object) cover.union(new THREE.Box3().setFromObject(object));
+    }
     const bed = { min: bedBox.min.toArray(), max: bedBox.max.toArray() };
     if (!cover.isEmpty()) bed.max[1] = cover.max.y;
     const phoneScreen = phone.screen;
     phoneScreen.updateWorldMatrix(true, false);
     const rotation = phoneScreen.getWorldQuaternion(new THREE.Quaternion());
     return {
-      measured: { windowSill, curtains, bed, bedBox },
+      measured: { windowSill, windowOpening: measuredWindow?.opening ?? null, wall: measuredWindow?.wall ?? null, curtains, bed, bedBox },
       anchors: computeBedroomAnchors({
-        windowSill, curtains, bed,
+        windowSill, windowOpening: measuredWindow?.opening ?? null, wall: measuredWindow?.wall ?? null, curtains, bed,
         phone: {
           position: phoneScreen.getWorldPosition(new THREE.Vector3()).toArray(),
           normal: new THREE.Vector3(0, 0, 1).applyQuaternion(rotation).toArray(),
@@ -3252,7 +3327,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       return found;
     })();
     const relief = createSleepingBedRelief(THREE, {
-      parent: scene.object3D, bed: mattress, headAtMin: roomSide, material: coverMaterial,
+      parent: scene.object3D, bed: mattress, headAtMin: roomSide, material: coverMaterial, blanket: sleeperBlanket,
+      // The sleeper faces away from the room (the camera side of the bed).
+      faceAcross: longZ ? (data.start[0] < (mattress.min[0] + mattress.max[0]) / 2 ? 1 : -1) : 1,
       props: [...scenePhysics.props.values()].filter(prop => prop.def.id !== data.phone.id),
       onVisibilityChange() { propBatches?.syncVisibility(); scenePhysics.garmentBatches?.syncVisibility(); }
     });
@@ -3381,11 +3458,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const unlock = controller.on('state', () => { if (sound.context) void cityAudio.load(); });
       void unlock;
       const innerPerch = findInnerPerch(THREE, root, { opening: anchors.get('opening.window_opening'),
-        landing: plan.landing.contact, config: OPENING_SHOTS.perch.innerPerch,
-        exclude: curtainMeshes.map(item => item.mesh) });
+        landing: plan.landing.contact, config: OPENING_SHOTS.perch.innerPerch });
       if (!innerPerch.ok) console.warn('[opening] tight inner perch', JSON.stringify(innerPerch));
       const ambientBirds = scenery.birds.map(item => ({ item, y: item.origin.y }));
       const bounds = await openingBounds;
+      const worldBounds = bounds ? cityBoundsToBedroom(bounds, CITY_PLACEMENT) : null;
       openingShots = installOpeningShots({
         THREE, opening: controller, bird, plan, city, threeCamera: scene.camera, parent: scene.object3D, anchors,
         config: OPENING_SHOTS, audio: cityAudio, airflow, innerPerch,
@@ -3393,7 +3470,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           ambientBirds(visible) { for (const { item, y } of ambientBirds) item.origin.y = visible ? y : y - 400; },
           interior(visible) { setBedroomInteriorVisible(visible); }
         },
-        clearance: bounds ? { cityBounds: bounds, colliders: colliderBoxes(data), opening: city.window?.opening } : null
+        clearance: worldBounds ? { cityBounds: worldBounds, colliders: colliderBoxes(data), opening: city.window?.opening } : null
       });
     }
     ui = createOpeningUi(document, { onBegin: () => { warmMicrophonePermission(); controller.begin(); },

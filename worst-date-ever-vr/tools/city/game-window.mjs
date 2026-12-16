@@ -22,10 +22,12 @@ try {
   const B = `document.querySelector('a-scene')?.components['wde-bedroom']?.bedroom`;
   await page.waitFor(`document.getElementById('loading')?.hidden === true && !!(${B})`, 300000, 'the bedroom to load');
   await sleep(2500);
+  await page.evaluate(`window.__wde?.menu?.close?.();`);
+  // Pietra bedroom: the window is on the north wall (z = -2.55); look out -Z.
   const views = {
-    'game-window-view': { position: [1.0, 1.55, 1.1], target: [1.2, 1.45, 12] },
-    'game-window-wide': { position: [-.6, 1.6, -.4], target: [1.2, 1.6, 10] },
-    'game-window-down': { position: [1.25, 1.6, 3.0], target: [3, .2, 12] }
+    'game-window-view': { position: [-1.0, 1.55, -1.0], target: [-1.0, 1.35, -8] },
+    'game-window-wide': { position: [-.15, 1.55, .8], target: [-1.0, 1.3, -8] },
+    'game-window-down': { position: [-1.0, 1.65, -1.8], target: [-1.0, .5, -9] }
   };
   for (const time of [0, 2]) {
     await page.evaluate(`(() => {

@@ -1,0 +1,44 @@
+{
+  "file": "/home/archvarius/Desktop/projects/Faculdade/WorstDateEver/worst-date-ever-vr/assets/source/scenarios/bedroom.glb",
+  "glbBytes": 6649112,
+  "nodes": 93,
+  "meshes": 93,
+  "primitives": 197,
+  "materials": 69,
+  "textures": 49,
+  "uniqueImages": 49,
+  "uniqueImagesBySize": {
+    "512x512": 17,
+    "256x256": 30,
+    "1024x1024": 2
+  },
+  "extensionsUsed": [
+    "KHR_materials_emissive_strength",
+    "KHR_materials_sheen",
+    "KHR_materials_specular",
+    "KHR_materials_transmission"
+  ],
+  "triangles": 103240,
+  "vertices": 89069,
+  "textureMemoryBytesRGBA": 34078720,
+  "textureMemoryMiB": 32.5,
+  "embeddedImageBytes": 3031171,
+  "fanPivots": {
+    "Ventilador_Pas": [
+      0.25,
+      2.3686296939849854,
+      0.10000000149011612
+    ],
+    "Ventilador_Corpo": [
+      0.25,
+      2.5,
+      0.09999999403953552
+    ],
+    "Ventilador_Cordinha": [
+      0.36000001430511475,
+      2.299999952316284,
+      0.10000000149011612
+    ]
+  },
+  "errors": []
+}

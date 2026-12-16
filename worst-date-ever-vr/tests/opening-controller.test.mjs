@@ -6,11 +6,16 @@ import { createAnchorRegistry } from '../src/cinematic/scene-anchor.js';
 import { computeBedroomAnchors } from '../src/cinematic/bedroom-anchors.mjs';
 
 const bedroom = {
-  windowSill: { min: [.31, .94, 3.04], max: [2.17, 1.03, 3.4] },
-  curtains: [{ min: [.225, .876, 3.054], max: [.636, 2.268, 3.174] }, { min: [1.834, .876, 3.054], max: [2.245, 2.268, 3.174] }],
-  bed: { min: [-1.706, .48, -2.05], max: [-.174, .664, -.011] },
-  phone: { position: [.2, .955, -1.7], normal: [0, 1, 0], up: [-1, 0, 0] },
-  roomPoint: [-.04, 1.53, .66]
+  windowSill: { min: [-1.95, .95, -2.499], max: [-.05, 1, -2.249] },
+  windowOpening: { min: [-1.699, 1.002, -2.555], max: [-.301, 2.199, -2.545] },
+  wall: { inner: -2.5, outer: -2.62 },
+  curtains: [
+    { min: [-1.99, .97, -2.44], max: [-1.48, 2.34, -2.31] },
+    { min: [-.52, .97, -2.44], max: [-.01, 2.34, -2.31] }
+  ],
+  bed: { min: [.65, .35, .465], max: [1.65, .658, 2.37] },
+  phone: { position: [.3, .686, 2.21], normal: [0, 1, 0], up: [0, 0, -1] },
+  roomPoint: [-.15, 1.53, .8]
 };
 
 function rig({ vrSupported = false, startAt } = {}) {
@@ -58,7 +63,7 @@ test('the full opening plays to the menu and waits there forever', async () => {
   assert.ok(order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])), phone.join(' '));
   assert.ok(!log.includes('ring:second'));
   // The camera ends close above the real phone.
-  assert.ok(cameraObject.position.distanceTo(new THREE.Vector3(.2, .955, -1.7)) < .35);
+  assert.ok(cameraObject.position.distanceTo(new THREE.Vector3(.3, .686, 2.21)) < .35);
   run(120);
   assert.equal(controller.state, 'MAIN_MENU_IDLE', 'no timeout');
 });

@@ -27,7 +27,10 @@ const inside = (p, box, pad = 0) => p.every((v, k) => v >= box.min[k] - pad && v
 export function colliderBoxes(scene) {
   return (scene?.colliders ?? []).filter(collider => {
     const [x, y, z, w] = collider.rotation;
-    return Math.abs(x) < 1e-6 && Math.abs(y) < 1e-6 && Math.abs(z) < 1e-6 && Math.abs(Math.abs(w) - 1) < 1e-6 && !collider.shape.sphere;
+    // Glass panes (the window the camera enters through and the mirror on the
+    // wall) are transparent; walls/frames behind them carry the solid checks.
+    return Math.abs(x) < 1e-6 && Math.abs(y) < 1e-6 && Math.abs(z) < 1e-6 &&
+      Math.abs(Math.abs(w) - 1) < 1e-6 && !collider.shape.sphere && collider.profileId !== 'room-glass';
   }).map(collider => {
     const c = collider.position.map((v, k) => v + collider.shape.position[k]);
     const s = collider.shape.size;

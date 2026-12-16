@@ -305,30 +305,38 @@ export function isSleeping(body) {
 }
 
 export function buildBedroomColliders(world) {
+  // Pietra bedroom shell (MAPPING.md): interior x[-2.25, 2.25], y[0, 2.70],
+  // z[-2.50, 2.50], north wall at -z with the window/door gap.
   const room = {
-    minX: -2.4,
-    maxX: 2.4,
-    minY: -0.2,
-    maxY: 2.85,
-    minZ: -3.3,
-    maxZ: 2.1
+    minX: -2.25,
+    maxX: 2.25,
+    minY: 0,
+    maxY: 2.7,
+    minZ: -2.5,
+    maxZ: 2.5
   };
 
-  addStaticBox(world, [4.9, 0.12, 5.5], [0, -0.06, -0.6]);
-  addStaticBox(world, [0.1, 2.72, 5.4], [-2.45, 1.36, -0.6]);
-  addStaticBox(world, [0.1, 2.72, 5.4], [2.45, 1.36, -0.6]);
-  addStaticBox(world, [4.8, 2.72, 0.1], [0, 1.36, -3.35]);
-  addStaticBox(world, [4.8, 2.72, 0.1], [0, 1.36, 2.15]);
-  addStaticBox(world, [4.8, 0.08, 5.4], [0, 2.76, -0.6]);
+  addStaticBox(world, [4.74, 0.10, 5.24], [0, -0.05, 0]);        // floor slab
+  addStaticBox(world, [4.74, 0.10, 5.24], [0, 2.75, 0]);         // ceiling slab
+  addStaticBox(world, [0.12, 2.7, 5.0], [-2.31, 1.35, 0]);       // west wall
+  addStaticBox(world, [0.12, 2.7, 5.0], [2.31, 1.35, 0]);        // east wall
+  addStaticBox(world, [4.74, 2.7, 0.12], [0, 1.35, 2.56]);       // south wall
+  // North wall pieces around the window (x[-1.70,-0.30]) and door (x[1.15,2.05]).
+  addStaticBox(world, [0.55, 2.7, 0.12], [-1.975, 1.35, -2.56]);
+  addStaticBox(world, [1.45, 2.7, 0.12], [0.425, 1.35, -2.56]);
+  addStaticBox(world, [0.20, 2.7, 0.12], [2.15, 1.35, -2.56]);
+  addStaticBox(world, [1.40, 1.0, 0.12], [-1.0, 0.5, -2.56]);
+  addStaticBox(world, [1.40, 0.5, 0.12], [-1.0, 2.45, -2.56]);
+  addStaticBox(world, [0.90, 0.6, 0.12], [1.6, 2.4, -2.56]);
 
-  // Bed, desk top/legs, nightstand and dresser cabinet.
-  addStaticBox(world, [0.72, 1.0, 1.62], [-1.87, 0.5, -1.55]);
-  addStaticBox(world, [2.0, 0.07, 0.92], [0.65, 0.7525, -2.76]);
-  addStaticBox(world, [0.08, 0.74, 0.58], [-0.16, 0.37, -2.76]);
-  addStaticBox(world, [0.08, 0.74, 0.58], [1.46, 0.37, -2.76]);
-  addStaticBox(world, [0.54, 0.57, 0.48], [0.38, 0.285, -0.52]);
-  addStaticBox(world, [0.36, 1.36, 0.84], [2.2, 0.68, 0.42]);
-  addStaticBox(world, [0.6, 1.2, 0.6], [0.52, 0.6, -1.92]);
+  // Bed, desk top/legs, nightstand, dresser and wardrobe (new-room placement).
+  addStaticBox(world, [1.19, 0.6, 2.0], [1.15, 0.3, 1.42]);
+  addStaticBox(world, [1.5, 0.07, 0.65], [-1.0, 0.735, -2.155]);
+  addStaticBox(world, [0.42, 0.7, 0.60], [-1.51, 0.35, -2.16]);
+  addStaticBox(world, [0.30, 0.70, 0.60], [-0.30, 0.35, -2.16]);
+  addStaticBox(world, [0.5, 0.66, 0.42], [0.3, 0.33, 2.29]);
+  addStaticBox(world, [0.83, 0.855, 0.46], [0.55, 0.4275, -2.25]);
+  addStaticBox(world, [1.26, 2.09, 0.62], [-0.85, 1.045, 2.19]);
 
   return room;
 }

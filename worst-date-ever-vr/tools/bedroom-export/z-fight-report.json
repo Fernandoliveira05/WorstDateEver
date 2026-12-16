@@ -1,0 +1,17 @@
+{
+  "glb": "/home/archvarius/Desktop/projects/Faculdade/WorstDateEver/worst-date-ever-vr/assets/source/scenarios/bedroom.glb",
+  "tolerance_m": 0.0005,
+  "area_epsilon_m2": 1e-06,
+  "primitives_checked": 197,
+  "candidate_pairs_tested": 72048,
+  "same_facing_coplanar_overlaps": {
+    "pairs": 0,
+    "area_cm2": 0.0,
+    "groups": []
+  },
+  "opposite_facing_contacts": {
+    "pairs": 0,
+    "area_cm2": 0.0,
+    "groups": []
+  }
+}

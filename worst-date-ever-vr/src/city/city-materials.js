@@ -15,6 +15,7 @@
 // fade out under it).
 
 import skyPalette from '../../content/shared/sky.json' with { type: 'json' };
+import { PARK_SKY } from '../sky-globe.js';
 
 export const CITY_TIMES = {
   // 0: golden afternoon (the game's opening light), 1: clear day, 2: night.
@@ -111,11 +112,12 @@ export function createCityMaterials(THREE) {
             float haze = smoothstep(cityHazeRange.x, cityHazeRange.y, cityDepth) * .85;
             float fog = smoothstep(cityFogRange.x, cityFogRange.y, cityDepth);
             #ifdef CITY_HORIZON
-              // The outer ground matches the city ground; ridge feet melt into
-              // the horizon and the crests keep a hazy silhouette.
-              float crest = smoothstep(1., 28., vCityY);
-              haze *= 1. - crest;
-              fog = mix(fog, .2, crest);
+              // Height-based distance fog: the valley floor and ridge feet
+              // dissolve into the sky's horizon colour, while the crests stay
+              // as soft hazy silhouettes instead of high-contrast cutouts.
+              float crest = smoothstep(1., 58., vCityY);
+              haze *= (1. - crest) * .30;
+              fog = mix(fog, max(fog * .52, .26), crest);
             #endif
             diffuseColor.rgb = mix(diffuseColor.rgb, cityHaze, haze);
             diffuseColor.rgb = mix(diffuseColor.rgb, cityFog, fog);
@@ -139,18 +141,29 @@ export function createCityMaterials(THREE) {
     return material;
   }
 
-  function setTime(time) {
-    const preset = CITY_TIMES[time] ?? CITY_TIMES[0];
+  let currentTime = 0, parkSky = false;
+  function applyAtmosphere() {
+    const preset = CITY_TIMES[currentTime] ?? CITY_TIMES[0];
     uniforms.citySunDir.value.fromArray(preset.sun).normalize();
     uniforms.citySunColor.value.set(preset.sunColor).multiplyScalar(preset.sunStrength);
     uniforms.citySky.value.set(preset.sky).multiplyScalar(preset.ambient);
     uniforms.cityGround.value.set(preset.ground).multiplyScalar(preset.ambient);
-    uniforms.cityHaze.value.set(preset.haze);
-    uniforms.cityHazeRange.value.set(preset.hazeNear, preset.hazeFar);
-    uniforms.cityFog.value.set(preset.fog);
-    uniforms.cityFogRange.value.set(preset.fogNear, preset.fogFar);
+    // The opening's park sky globe has a warm peach/mauve horizon; match the
+    // city haze and fog to it so the distant wall and ground melt into the sky.
+    uniforms.cityHaze.value.set(parkSky ? PARK_SKY.horizon : preset.haze);
+    uniforms.cityHazeRange.value.set(parkSky ? 220 : preset.hazeNear, parkSky ? 400 : preset.hazeFar);
+    uniforms.cityFog.value.set(parkSky ? PARK_SKY.horizon : preset.fog);
+    uniforms.cityFogRange.value.set(parkSky ? 240 : preset.fogNear, parkSky ? 440 : preset.fogFar);
     uniforms.cityGlow.value = preset.glow;
   }
+  function setTime(time) {
+    currentTime = time;
+    applyAtmosphere();
+  }
+  function setParkSky(on) {
+    parkSky = Boolean(on);
+    applyAtmosphere();
+  }
   setTime(0);
-  return { uniforms, patch, adopt, setTime, dispose() { for (const m of cache.values()) m.dispose(); } };
+  return { uniforms, patch, adopt, setTime, setParkSky, dispose() { for (const m of cache.values()) m.dispose(); } };
 }

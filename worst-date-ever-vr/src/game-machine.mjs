@@ -59,6 +59,12 @@ export function transition(state, action, { playableOnly = true } = {}) {
       const selected = candidates[state.profileIndex];
       if (!selected) return state;
       next.matchId = selected.id;
+      // A preference with no playable profile shows the authored park date
+      // (Caio); keep the saved preference consistent with that fallback so
+      // the bedroom-to-date handoff validates.
+      if (!eligibleProfiles(state.preference, { playableOnly: false }).some(person => person.id === selected.id)) {
+        next.preference = 'all';
+      }
       next.phase = PHASES.MATCH;
       break;
     }

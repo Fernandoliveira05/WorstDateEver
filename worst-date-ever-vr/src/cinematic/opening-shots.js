@@ -29,8 +29,19 @@ const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1
  */
 export function findInnerPerch(THREE, root, { opening, landing, config, exclude = [] }) {
   const sillY = opening.sillY;
-  const zIn = Math.min(opening.faceIn, opening.faceOut), zOut = Math.max(opening.faceIn, opening.faceOut);
-  const z = zIn + (zOut - zIn) * .55;
+  // Prefer the live inner sill board bounds (the new north window has a deep
+  // interior sill; the wall faces alone would put the bird inside the frame).
+  const sill = opening.sill;
+  const alongX = !sill || (sill.max[0] - sill.min[0]) >= (sill.max[2] - sill.min[2]);
+  const zIn = sill ? Math.min(sill.min[2], sill.max[2]) : Math.min(opening.faceIn, opening.faceOut);
+  const zOut = sill ? Math.max(sill.min[2], sill.max[2]) : Math.max(opening.faceIn, opening.faceOut);
+  const xIn = sill ? Math.min(sill.min[0], sill.max[0]) : null;
+  const xOut = sill ? Math.max(sill.min[0], sill.max[0]) : null;
+  // Perch on the outer half of the interior sill, clear of the desk monitor
+  // that overhangs the sill's room-side edge.
+  const depth = alongX ? (zIn + (zOut - zIn) * .25) : (xIn + (xOut - xIn) * .25);
+  const z = alongX ? depth : (landing[2] ?? zIn);
+  const x = alongX ? (landing[0] ?? xIn) : depth;
   const boxes = [];
   const box = new THREE.Box3();
   root.traverse(mesh => {
@@ -42,20 +53,21 @@ export function findInnerPerch(THREE, root, { opening, landing, config, exclude 
     if (box.max.x - box.min.x > .6 || box.max.z - box.min.z > .9) return;
     boxes.push(box.clone());
   });
-  const half = [.05, .1];
+  const half = alongX ? [.05, .1] : [.1, .05];
   let best = null;
-  const from = landing[0] - .38, to = landing[0] + .38;
-  for (let x = from; x <= to; x += .01) {
+  const from = alongX ? (xIn ?? x - .38) + half[0] + .02 : x;
+  const to = alongX ? (xOut ?? x + .38) - half[0] - .02 : x;
+  for (let px = from; px <= to + 1e-6; px += .01) {
     let clearance = Infinity;
     for (const b of boxes) {
-      const dx = Math.max(b.min.x - (x + half[0]), 0, (x - half[0]) - b.max.x);
+      const dx = Math.max(b.min.x - (px + half[0]), 0, (px - half[0]) - b.max.x);
       const dz = Math.max(b.min.z - (z + half[1]), 0, (z - half[1]) - b.max.z);
       clearance = Math.min(clearance, Math.hypot(dx, dz));
     }
-    const score = Math.min(clearance, .25) - Math.abs(x - landing[0]) * .05;
-    if (!best || score > best.score) best = { x, clearance, score };
+    const score = Math.min(clearance, .25) - Math.abs(px - landing[0]) * .05;
+    if (!best || score > best.score) best = { x: px, clearance, score };
   }
-  const position = [best.x, sillY, z];
+  const position = alongX ? [best.x, sillY, z] : [x, sillY, best.x];
   return { position, forward: opening.inward ?? [0, 0, -1], clearance: best.clearance, ok: best.clearance >= config.clearance, obstacles: boxes.length };
 }
 
@@ -138,13 +150,13 @@ export function installOpeningShots(o) {
   }
 
   /** Shot 01: on-rail chase, behind and slightly above the bird. */
-  function followPose(frame, out, offset = cam.follow.offset) {
+  function followPose(frame, out, offset = cam.follow.offset, lookAhead = cam.follow.lookAhead, fov = cam.follow.fov) {
     const s = frame.distance ?? 0;
     const [rx, uy, back] = offset;
     const { right } = frameAxes(s - back);
     pathPoint(s - back, out.position).addScaledVector(up, uy).addScaledVector(right, rx);
-    pathPoint(s + cam.follow.lookAhead, out.target).addScaledVector(up, .1);
-    out.fov = cam.follow.fov;
+    pathPoint(s + lookAhead, out.target).addScaledVector(up, .1);
+    out.fov = fov;
     return out;
   }
 
@@ -152,6 +164,10 @@ export function installOpeningShots(o) {
   const povDir = v();
   let povTime = -1;
   function povPose(frame, out) {
+    if (cam.pov.mode === 'chase') {
+      const chase = cam.pov.chase;
+      return followPose(frame, out, chase.offset, chase.lookAhead, chase.fov);
+    }
     const ok = bird.getHeadPose(out.position, tmp.q, { ahead: cam.pov.ahead, above: cam.pov.above });
     if (!ok) return followPose(frame, out);
     const head = tmp.d.set(0, 0, -1).applyQuaternion(tmp.q);
@@ -204,7 +220,7 @@ export function installOpeningShots(o) {
     const [ex, uy, oz] = cam.approach.yard.offset;
     const rel = tmp.d.copy(birdAt()).sub(contact);
     const birdOut = rel.dot(outward), birdUp = rel.y;
-    local([ex, Math.max(uy, birdUp + .52), Math.max(oz, birdOut + 1.25)], out.position);
+    local([ex, Math.max(uy, birdUp + .45), Math.max(oz, birdOut + 1.0)], out.position);
     out.target.copy(birdAt()).lerp(tmp.c.copy(contact).addScaledVector(up, .12), cam.approach.windowWeight);
     out.fov = cam.approach.yard.fov;
     return out;
@@ -378,14 +394,19 @@ export function installOpeningShots(o) {
 
   // --- outdoor setup: far plane, city detail, ambient birds -----------------
   const bedroomFar = threeCamera.far;
+  const bedroomNear = threeCamera.near;
   let outdoor = null;
   function setOutdoor(on) {
     if (outdoor === on) return;
     outdoor = on;
     threeCamera.far = on ? Math.max(bedroomFar, config.outdoorFar) : bedroomFar;
+    threeCamera.near = bedroomNear;
     threeCamera.updateProjectionMatrix();
     hooks.ambientBirds?.(!on);
-    if (city) void city.setDetail(on ? 'full' : 'window');
+    if (city) {
+      void city.setDetail(on ? 'full' : 'window');
+      city.setParkSky?.(on);
+    }
   }
   const outdoorState = state => at(state) >= at(S.INITIALIZING) && at(state) < at(S.BED_REVEAL);
   setOutdoor(outdoorState(opening.state));
@@ -420,6 +441,22 @@ export function installOpeningShots(o) {
     threeCamera.updateMatrixWorld();
     clip.multiplyMatrices(threeCamera.projectionMatrix, threeCamera.matrixWorldInverse);
     setInterior(frustum.setFromProjectionMatrix(clip).intersectsBox(windowBox));
+  }
+
+  // Depth precision outdoors. With the bedroom's 2.5 cm near plane and a
+  // 420 m far plane, the road paint, kerbs and lot layers (a few mm apart)
+  // z-fight from the sky shots. Nothing is ever closer to the camera than the
+  // bird it frames, so the near plane follows a fraction of that distance.
+  const nearBird = new THREE.Vector3();
+  function updateNear(camera) {
+    let near = bedroomNear;
+    if (outdoor) {
+      const distance = camera.distanceTo(bird.object3D.getWorldPosition(nearBird));
+      near = THREE.MathUtils.clamp(distance * config.nearFraction, bedroomNear, config.outdoorNearMax);
+    }
+    if (Math.abs(near - threeCamera.near) < threeCamera.near * .05) return;
+    threeCamera.near = near;
+    threeCamera.updateProjectionMatrix();
   }
 
   // Dev guard: the camera must never clip into the city or the room.
@@ -461,6 +498,7 @@ export function installOpeningShots(o) {
       credits.tick({ frame: bird.frame, camera: threeCamera });
       fireEvents(before, birdTime);
       const camera = threeCamera.getWorldPosition(tmp.b);
+      updateNear(camera);
       if (index < at(S.WINDOW_LANDING)) {
         if (index >= at(S.BIRD_FOLLOW)) audio?.airspeed(bird.frame?.speed ?? 0);
         carPasses(camera, birdTime);

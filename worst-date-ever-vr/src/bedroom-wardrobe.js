@@ -35,6 +35,13 @@ export const WARDROBE_HANDLE = Object.freeze({
  * it stays free of cannon-es.
  */
 export function createWardrobe(THREE, root, data, gltf) {
+  const newLeft = root.getObjectByName('Guarda_Roupa_Porta_Esq');
+  const newRight = root.getObjectByName('Guarda_Roupa_Porta_Dir');
+  const newDrawer = root.getObjectByName('Guarda_Roupa_Gaveta');
+  const newModel = root.getObjectByName('Guarda_Roupa');
+  if (newLeft && newRight && newDrawer && newModel) {
+    return createNewWardrobe(THREE, root, data, { left: newLeft, right: newRight, drawerNode: newDrawer, model: newModel });
+  }
   for (const name of ['room_carcass', 'room_clay_2', 'room_mustard_1', 'room_sage_1']) {
     const old = root.getObjectByName(name);
     if (old) old.visible = false;
@@ -435,6 +442,188 @@ export function createWardrobe(THREE, root, data, gltf) {
       // desktop drag/toggle writes their targets through the scene physics
       // (see main.js), so there is no separate visual animation here.
     }
+  };
+}
+
+function createNewWardrobe(THREE, root, data, { left, right, drawerNode, model }) {
+  const pickables = [];
+  const contents = [];
+  const inner = new THREE.Group();
+  inner.name = 'Interior do armário';
+  root.add(inner);
+
+  const placements = {
+    'wardrobe-shirt-1': [-1.298, 1.5945, 2.102],
+    'wardrobe-shirt-2': [-0.996, 1.5945, 2.102],
+    'wardrobe-shirt-3': [-1.298, 1.5945, 2.376],
+    'wardrobe-hanging-shirt-1': [-1.140, 1.430, 2.200],
+    'wardrobe-hanging-shirt-2': [-0.700, 1.700, 2.200],
+    'wardrobe-hanging-shirt-3': [-0.420, 1.700, 2.200],
+    'wardrobe-shoe-box': [-0.560, 0.280, 2.310],
+    'wardrobe-hat': [-1.004, 1.6145, 2.3325],
+    'wardrobe-scarf': [-1.273, 1.590, 1.9685],
+    'wardrobe-storage-box-1': [-1.140, 0.310, 2.320],
+    'wardrobe-storage-box-2': [-1.140, 0.510, 2.320]
+  };
+  const fallbackSizes = {
+    'wardrobe-shirt-1': [.24, .07, .18], 'wardrobe-shirt-2': [.24, .07, .18],
+    'wardrobe-shirt-3': [.24, .07, .18],
+    'wardrobe-hanging-shirt-1': null, 'wardrobe-hanging-shirt-2': null, 'wardrobe-hanging-shirt-3': null,
+    'wardrobe-shoe-box': [.34, .14, .24], 'wardrobe-hat': [.28, .11, .28],
+    'wardrobe-scarf': [.28, .06, .10], 'wardrobe-storage-box-1': [.30, .20, .30],
+    'wardrobe-storage-box-2': [.30, .20, .30]
+  };
+  const boxShape = (size, position) => ({ size, position, rotation: [0, 0, 0, 1], friction: .62, bounce: .02 });
+  const idOrder = ['wardrobe-shirt-1', 'wardrobe-shirt-2', 'wardrobe-shirt-3',
+    'wardrobe-hanging-shirt-1', 'wardrobe-hanging-shirt-2', 'wardrobe-hanging-shirt-3',
+    'wardrobe-shoe-box', 'wardrobe-hat', 'wardrobe-scarf',
+    'wardrobe-storage-box-1', 'wardrobe-storage-box-2'];
+  for (const id of idOrder) {
+    let object = root.getObjectByName(id);
+    if (object) {
+      // Keep the world placement authored by the build pipeline (props GLBs)
+      // and move the node under the hiding group without changing its pose.
+      inner.attach(object);
+      object.updateMatrixWorld(true);
+    } else {
+      const size = fallbackSizes[id];
+      if (id.startsWith('wardrobe-hanging-shirt')) {
+        const shirt = new THREE.Group();
+        shirt.name = id;
+        const cloth = new THREE.Mesh(new RoundedBoxGeometry(.28, .62, .05, 2, .02),
+          new THREE.MeshStandardMaterial({ color: 0x8a6a7a, roughness: .92 }));
+        cloth.position.set(0, -.25, 0);
+        shirt.add(cloth);
+        shirt.position.fromArray(placements[id]);
+        inner.add(shirt);
+        object = shirt;
+      } else {
+        const box = new THREE.Mesh(new RoundedBoxGeometry(...size, 2, .012),
+          new THREE.MeshStandardMaterial({ color: 0x7a6070, roughness: .9 }));
+        box.name = id;
+        box.position.fromArray(placements[id]);
+        inner.add(box);
+        object = box;
+      }
+    }
+    object.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.layers.enable(27);
+    });
+    const shapes = object.userData?.colliderShapes?.length
+      ? object.userData.colliderShapes
+      : (fallbackSizes[id]
+        ? [boxShape(fallbackSizes[id], [0, 0, 0])]
+        : [boxShape([.28, .62, .05], [0, -0.25, 0]), boxShape([.012, .009, .054], [0, .1, 0]),
+          ...[-1, 1].map(side => boxShape([.012, .026, .008], [0, .09, side * .03]))]);
+    object.userData.profileId = id;
+    pickables.push(object);
+    contents.push({ id, profileId: id, object, shapes });
+  }
+
+  const doors = new Map();
+  const doorLimit = THREE.MathUtils.degToRad(95);
+  const doorPhysics = [];
+  const handleMaterial = new THREE.MeshStandardMaterial({ color: PALETTE.brass, roughness: .4, metalness: .45 });
+  for (const [sideNode, id, direction, limitsDeg, handleName] of [
+    [left, 'wardrobe-door-right', 1, [0, 95], 'Guarda_Roupa_Porta_Esq_Handle'],
+    [right, 'wardrobe-door-left', -1, [-95, 0], 'Guarda_Roupa_Porta_Dir_Handle']
+  ]) {
+    const door = sideNode;
+    const handle = door.getObjectByName(handleName) ?? door.children.find(child => child.isMesh && child.material?.name === 'QT_Latao') ?? null;
+    const state = { side: id, progress: 0, target: 0, dragging: false, startProgress: 0,
+      startX: 0, velocity: 0, lastX: 0, lastAt: 0 };
+    const doorHandle = {
+      side: id,
+      get progress() { return state.progress; },
+      get velocity() { return state.velocity; },
+      get dragging() { return state.dragging; },
+      get angle() { return doorLimit * state.progress * direction; },
+      begin(point, angle = 0) {
+        state.dragging = true;
+        state.startProgress = state.progress = Math.abs(angle) / doorLimit;
+        state.startX = state.lastX = point.x;
+        state.lastAt = performance.now();
+        state.velocity = 0;
+      },
+      drag(point) {
+        if (!state.dragging) return;
+        const dx = point.x - state.startX;
+        const progress = THREE.MathUtils.clamp(state.startProgress + dx * direction * 1.35, 0, 1);
+        const now = performance.now();
+        const dt = Math.max(.008, (now - state.lastAt) / 1000);
+        state.velocity = (progress - state.progress) / dt;
+        state.progress = progress;
+        state.lastAt = now;
+      },
+      end() {
+        if (!state.dragging) return;
+        state.dragging = false;
+        if (Math.abs(state.velocity) > .75) state.target = state.velocity > 0 ? 1 : 0;
+        else if (state.progress < .10) state.target = 0;
+        else if (state.progress > .90) state.target = 1;
+        else state.target = state.progress;
+      }
+    };
+    door.traverse(object => {
+      if (!object.isMesh) return;
+      object.userData.wardrobeDoor = doorHandle;
+      object.castShadow = object.receiveShadow = true;
+      object.layers.enable(27);
+      pickables.push(object);
+    });
+    door.updateWorldMatrix(true, false);
+    const pivot = door.getWorldPosition(new THREE.Vector3()).toArray();
+    const quat = door.getWorldQuaternion(new THREE.Quaternion()).toArray();
+    doors.set(id, { id, door, handle, bar: handle, state, doorHandle });
+    doorPhysics.push({ id, hardware: handle, handle, object: door, axis: [0, 1, 0],
+      pivot, baseQuaternion: quat, closedValue: 0, limitsDeg, direction, outward: -1 });
+  }
+
+  // Bottom plinth drawer (new model node, opens toward -Z, travel .52 m).
+  const drawerObject = drawerNode;
+  const shapes = [
+    boxShape([1.14, .13, .02], [0, 0, .01]),
+    boxShape([1.088, .016, .484], [0, -.047, .262]),
+    boxShape([.016, .074, .484], [.552, -.002, .262]),
+    boxShape([.016, .074, .484], [-.552, -.002, .262]),
+    boxShape([1.088, .074, .016], [0, -.002, .512])
+  ];
+  drawerObject.updateWorldMatrix(true, false);
+  const drawerPose = drawerObject.getWorldPosition(new THREE.Vector3());
+  const drawerQuat = drawerObject.getWorldQuaternion(new THREE.Quaternion());
+  let drawerOpen = false;
+  function toggleDrawer() { drawerOpen = !drawerOpen; }
+  drawerObject.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.layers.enable(27);
+    mesh.userData.profileId = 'wardrobe-drawer';
+    mesh.userData.roomAction = toggleDrawer;
+    pickables.push(mesh);
+  });
+
+  root.updateMatrixWorld(true);
+  const doorEntries = doors.values();
+  return {
+    model, pickables, toggleDrawer, doors,
+    get open() { return [...doors.values()].every(({ state }) => state.progress > .9); },
+    get drawerOpen() { return drawerOpen; },
+    physics: {
+      doors: doorPhysics,
+      drawer: {
+        id: 'wardrobe-drawer',
+        object: drawerObject,
+        axis: [0, 0, -1],
+        basePosition: drawerPose.toArray(),
+        baseQuaternion: drawerQuat.toArray(),
+        travel: .52,
+        shapes
+      },
+      contents
+    },
+    tick() {}
   };
 }
 

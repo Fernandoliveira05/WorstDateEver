@@ -9,8 +9,8 @@ const geometry = buildHorizonGeometry(ground, [.16, .2, .07]);
 const anchors = JSON.parse(readFileSync(new URL('../public/assets/city/city-anchors.json', import.meta.url)));
 const route = anchors.anchors.find(anchor => anchor.id === 'opening.flight_route');
 
-test('horizon skirt stays a few hundred triangles (one draw call)', () => {
-  assert.ok(geometry.triangles > 200 && geometry.triangles < 800, `${geometry.triangles} triangles`);
+test('horizon skirt stays lightweight: a few thousand triangles, one draw call', () => {
+  assert.ok(geometry.triangles > 1500 && geometry.triangles < 3600, `${geometry.triangles} triangles`);
   assert.equal(geometry.positions.length, geometry.triangles * 9);
   assert.equal(geometry.colors.length, geometry.positions.length);
 });

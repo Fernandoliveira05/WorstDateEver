@@ -15,12 +15,40 @@ import { OPENING_STATES, S } from './opening-states.mjs';
 import { computeMusicSchedule } from './opening-music-sync.mjs';
 
 const RING_INDEX = OPENING_STATES.indexOf(S.FIRST_PHONE_RING);
+/** Longest the film waits (s) at its start for the song to finish loading. */
+export const LOAD_HOLD_MAX = 8;
 
 /**
  * @param {{ getContext: () => AudioContext|null, src: string, durations: Record<string, number>,
  *   volume?: number, fadeIn?: number, fadeOut?: number,
  *   dropTime?: number|null, syncMark?: string, landingAt?: number|null }} options
  */
+const prefetches = new Map();
+/**
+ * Starts downloading and decoding the opening song. main.js calls it first
+ * thing at startup so the track does not queue behind the scene's assets;
+ * createOpeningMusic reuses the same promise. Resolves to { buffer } or
+ * { data } (raw bytes when no offline decoder exists), or null on failure.
+ */
+export function prefetchOpeningMusic(src) {
+  if (typeof fetch !== 'function') return null;
+  if (prefetches.has(src)) return prefetches.get(src);
+  const loading = (async () => {
+    const response = await fetch(src, { priority: 'high' });
+    if (!response.ok) throw new Error('opening music ' + response.status);
+    const data = await response.arrayBuffer();
+    const Offline = globalThis.OfflineAudioContext ?? globalThis.webkitOfflineAudioContext;
+    if (!Offline) return { data };
+    try {
+      return { buffer: await new Offline(2, 1, 44100).decodeAudioData(data.slice(0)) };
+    } catch {
+      return { data };
+    }
+  })().catch(() => null);
+  prefetches.set(src, loading);
+  return loading;
+}
+
 export function createOpeningMusic({
   getContext, src, durations, volume = .5, fadeIn = 4, fadeOut = 6,
   dropTime = null, syncMark = 'contact', landingAt = null
@@ -36,6 +64,7 @@ export function createOpeningMusic({
   let anchorCtx = null, anchorSequence = 0;
   let sourceStartCtx = null, sourceFileOffset = null;
   let lastMaster = 0, prevAudioPos = null, measuredAtMark = null;
+  let holdFrom = null;
 
   function ensure() {
     if (gain) return true;
@@ -67,12 +96,27 @@ export function createOpeningMusic({
     param.linearRampToValueAtTime(to, now + delay + Math.max(.05, seconds));
   }
 
+  // The track (~5 MB) is fetched and decoded while the page loads and waits at
+  // the begin gate. Loaded on the first state change it arrived seconds after
+  // the cutscene had started over a slow link (playtest: the song began late).
+  // An AudioBuffer is not tied to the context that decoded it, so an offline
+  // context decodes it before the real one exists (that needs a user gesture).
+  const preloaded = synced ? prefetchOpeningMusic(src) : null;
+
   function loadBuffer() {
     bufferLoading ??= (async () => {
       try {
-        const response = await fetch(src);
-        if (!response.ok) throw new Error('opening music ' + response.status);
-        buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+        const early = await preloaded;
+        if (early?.buffer) buffer = early.buffer;
+        else {
+          let data = early?.data;
+          if (!data) {
+            const response = await fetch(src);
+            if (!response.ok) throw new Error('opening music ' + response.status);
+            data = await response.arrayBuffer();
+          }
+          buffer = await ctx.decodeAudioData(data);
+        }
         // Guard against a file shorter than the computed start offset.
         if (!started && !ended && schedule?.mode === 'synced') {
           const checked = computeMusicSchedule({
@@ -141,6 +185,15 @@ export function createOpeningMusic({
     if (!synced) return fallbackDelta;
     const frame = Number.isFinite(fallbackDelta) ? Math.max(0, fallbackDelta) : 0;
     if (ended || !ctx || anchorCtx == null) return frame;
+    // Song still downloading/decoding: hold the film at its start (under the
+    // black fade-in) and slide the anchor along, so the music begins with the
+    // cutscene instead of joining seconds in. Capped so a slow or failed load
+    // cannot stall the opening.
+    if (startPending && !started && !buffer && !bufferError && holdFrom != null &&
+        ctx.currentTime - holdFrom < LOAD_HOLD_MAX) {
+      anchorCtx = ctx.currentTime - (lastMaster - anchorSequence);
+      return 0;
+    }
     const previous = lastMaster;
     let candidate;
     if (ctx.state === 'running') {
@@ -201,6 +254,7 @@ export function createOpeningMusic({
       if (anchorCtx == null) {
         // Sequence time 0 = CITY_ESTABLISHING start (the music start moment).
         anchorCtx = ctx.currentTime;
+        holdFrom = ctx.currentTime;
         anchorSequence = 0;
         lastMaster = 0;
         prevAudioPos = null;

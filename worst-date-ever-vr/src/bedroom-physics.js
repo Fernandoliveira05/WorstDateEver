@@ -254,7 +254,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       piece.castShadow = piece.receiveShadow = true;
       piece.layers.enable(27);
       piece.position.copy(object.localToWorld(new THREE.Vector3(
-        ((index % 3) - 1) * (plate ? .047 : .075), plate ? .025 : .067,
+        ((index % 3) - 1) * (plate ? .047 : .075), plate ? .0162 : .067,
         plate ? (index % 2 - .5) * .048 : (Math.floor(index / 3) - .5) * .080
       )));
       worldRoot.worldToLocal(piece.position);
@@ -359,6 +359,11 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (mesh) mesh.visible = false;
     }
     const damage = profile?.modules.DamageProfile;
+    // Only crockery (ceramic/glass with a `body` component: mug, plate, the
+    // alcohol bottle) breaks through the generic damage path, exactly as in the
+    // previous bedroom. The keyboard splits through splitKeyboard, the laptop
+    // through bedroom-laptop.js and pictures through dropFrame; the phone,
+    // clock, lamps and plant pots must not shatter into generic shards.
     if (damage && ['ceramic', 'glass'].includes(prop.body.material?.name) &&
         damage.components.some(component => component.id === 'body')) {
       breakables.register(prop.body, { profile: damage, isActive: () => prop.active,
@@ -561,19 +566,27 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   const leverRest = lever?.object.position.clone();
   const leverPivot = leverRest?.clone().add(new THREE.Vector3(.05, 0, 0));
   if (lever && lever.object.parent === doorObject) {
+    // The new door's dual-sided handle collider passes through the leaf slab;
+    // keep it solid for hands/props but out of the leaf's own narrow phase.
+    lever.body.collisionFilterGroup = 1 << 4;
+    lever.body.collisionFilterMask = ~(1 << 5);
+    doorBody.collisionFilterGroup = 1 << 5;
+    doorBody.collisionFilterMask = ~(1 << 4);
     const rearOffset = .18;
-    const front = lever.object.children.find(mesh => mesh.isMesh);
-    if (front) {
-      const rear = new THREE.Mesh(front.geometry, front.material);
-      rear.position.copy(front.position).add(new THREE.Vector3(0, 0, rearOffset));
-      rear.quaternion.copy(front.quaternion);
-      rear.scale.copy(front.scale);
-      rear.castShadow = rear.receiveShadow = true;
-      rear.userData.prop = lever;
-      lever.object.add(rear);
-      const box = lever.body.shapes[0];
-      lever.body.addShape(new CANNON.Box(box.halfExtents.clone()), new CANNON.Vec3(0, 0, rearOffset));
-      lever.def.gripZones = [...lever.def.gripZones, leverGripZone(rearOffset, 1)];
+    if (!lever.def.dualSided) {
+      const front = lever.object.children.find(mesh => mesh.isMesh);
+      if (front) {
+        const rear = new THREE.Mesh(front.geometry, front.material);
+        rear.position.copy(front.position).add(new THREE.Vector3(0, 0, rearOffset));
+        rear.quaternion.copy(front.quaternion);
+        rear.scale.copy(front.scale);
+        rear.castShadow = rear.receiveShadow = true;
+        rear.userData.prop = lever;
+        lever.object.add(rear);
+        const box = lever.body.shapes[0];
+        lever.body.addShape(new CANNON.Box(box.halfExtents.clone()), new CANNON.Vec3(0, 0, rearOffset));
+        lever.def.gripZones = [...lever.def.gripZones, leverGripZone(rearOffset, 1)];
+      }
     }
     const originalPlate = doorObject.children.find(mesh => mesh.isMesh && /^Espelho[ _]de[ _]metal/.test(mesh.name));
     if (originalPlate) {
@@ -667,7 +680,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const profile = runtime.resolve(spec.id);
       const def = {
         id: spec.id, shapes: [{ size: gripSize, position: gripCenter, rotation: [0, 0, 0, 1] }],
-        gripZones: [wardrobeHandleZone(gripBounds, gripCenter)]
+        gripZones: [wardrobeHandleZone(gripBounds, gripCenter, { outward: spec.outward ?? 1 })]
       };
       const handleBody = bodyAt(def, handlePose, types.STATIC);
       // The door body owns contacts and torque. This body is only the grip
@@ -817,6 +830,15 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     hold.seat = null;
     hold.anchorOffset = hold.grip.anchor.clone().applyQuaternion(quaternion).add(position)
       .sub(hold.point).applyQuaternion(inverse);
+  }
+
+  /** True when the body touches anything but a hand (floor, furniture, props). */
+  function touchingSurface(body) {
+    for (const contact of world.contacts) {
+      const other = contact.bi === body ? contact.bj : contact.bj === body ? contact.bi : null;
+      if (other && !physicalHands.handBodies.has(other)) return true;
+    }
+    return false;
   }
 
   function emitGrip(type, held, details = {}) {
@@ -1421,59 +1443,112 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   }
 
   function dropFrame(item, velocity) {
-    const { frame, w, h } = item;
-    const normal = frame.getWorldDirection(new THREE.Vector3());
+    const object = item.frame ?? item.object;
+    const normal = (item.normal ?? new THREE.Vector3(0, 0, -1)).clone().normalize();
+    object.updateWorldMatrix(true, true);
+    // Measure the picture in its own frame (the art is the node's thin local
+    // z), so walls on any side and every picture size break the same way.
+    const inverse = object.matrixWorld.clone().invert();
+    const local = new THREE.Box3();
+    const meshes = [];
+    object.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      meshes.push(mesh);
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      local.union(mesh.geometry.boundingBox.clone()
+        .applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld)));
+    });
+    if (local.isEmpty()) local.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(item.w ?? .4, item.h ?? .5, .03));
+    const center = local.getCenter(new THREE.Vector3());
+    const extent = local.getSize(new THREE.Vector3());
+    const w = extent.x, h = extent.y, depth = Math.max(.02, extent.z);
     const rebound = Math.max(.33, Math.abs(velocity.dot(normal)) * .32);
     const tangent = velocity.clone().addScaledVector(normal, -velocity.dot(normal)).multiplyScalar(.24);
-    const fall = v(normal.multiplyScalar(rebound).add(tangent).setY(-.44).toArray());
-    const body = loose(frame, [w + .035, h + .055, .045], frame.userData.profileId ?? 'picture-1', fall, impact => {
-      setPose(frame, body.position, body.quaternion);
-      const position = frame.getWorldPosition(new THREE.Vector3());
-      for (const [index, { mesh, size }] of item.parts.entries()) {
-        const shard = loose(mesh, size, 'frame-fragment', new CANNON.Vec3((index - 1.5) * .39, .46, .27));
-        shard.angularVelocity.set(2 + index, 1, 3 - index);
+    const fall = v(normal.clone().multiplyScalar(rebound).add(tangent).setY(-.44).toArray());
+    const profileId = item.profileId ?? object.userData.profileId ?? 'picture-1';
+    const materialName = mesh => (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material)?.name ?? '';
+    const body = loose(object, [w, h, Math.max(depth, .03)], profileId, fall, impact => {
+      setPose(object, body.position, body.quaternion);
+      object.updateWorldMatrix(true, true);
+      const position = object.localToWorld(center.clone());
+      // The moulding comes apart into its four bars, in the frame's own
+      // material, and fly off like the previous bedroom's walnut frames.
+      const moulding = meshes.find(mesh => /moldura|frame/i.test(materialName(mesh)));
+      if (moulding) {
+        moulding.visible = false;
+        const bar = Math.min(.034, w * .14, h * .14);
+        const bars = [
+          [[bar, h, depth], [local.min.x + bar / 2, center.y, center.z]],
+          [[bar, h, depth], [local.max.x - bar / 2, center.y, center.z]],
+          [[w, bar, depth], [center.x, local.max.y - bar / 2, center.z]],
+          [[w, bar, depth], [center.x, local.min.y + bar / 2, center.z]]
+        ];
+        for (const [index, [size, at]] of bars.entries()) {
+          const piece = new THREE.Mesh(new THREE.BoxGeometry(...size), moulding.material);
+          piece.position.set(...at);
+          piece.castShadow = piece.receiveShadow = true;
+          piece.layers.enable(27);
+          object.add(piece);
+          const shard = loose(piece, size, 'frame-fragment', new CANNON.Vec3((index - 1.5) * .39, .46, .27));
+          shard.angularVelocity.set(2 + index, 1, 3 - index);
+        }
       }
-      item.pane.visible = false;
+      // The real glass pane shatters into triangles of its own material; the
+      // print and its mat stay on the fallen backing.
+      const pane = meshes.find(mesh => /vidro|glass/i.test(materialName(mesh)));
+      if (pane) {
+        pane.visible = false;
+        const source = Array.isArray(pane.material) ? pane.material[0] : pane.material;
+        for (let i = 0; i < 9; i++) {
+          const geometry = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-.018, -.011, 0), new THREE.Vector3(.026, -.008, 0),
+            new THREE.Vector3(-.009, .032, 0)
+          ]);
+          geometry.computeVertexNormals();
+          const material = source.clone();
+          material.side = THREE.DoubleSide;
+          material.transparent = true;
+          material.opacity = Math.max(.45, Math.min(.75, source.opacity ?? .65));
+          const glass = new THREE.Mesh(geometry, material);
+          const theta = i * 2.4;
+          glass.position.set(center.x + Math.sin(theta) * w * .32, center.y + Math.cos(theta) * h * .34, local.max.z);
+          glass.rotation.z = theta;
+          object.add(glass);
+          const shard = loose(glass, [.047, .046, .008], 'glass-shard',
+            new CANNON.Vec3(Math.cos(theta) * impact * .34, .45 + i * .055, Math.sin(theta) * impact * .34));
+          shard.angularVelocity.set(4, i - 4, 6);
+        }
+      }
       visibilityChanged = true;
-      for (let i = 0; i < 9; i++) {
-        const geometry = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(-.018, -.011, 0), new THREE.Vector3(.026, -.008, 0),
-          new THREE.Vector3(-.009, .032, 0)
-        ]);
-        geometry.computeVertexNormals();
-        const material = item.pane.material.clone();
-        material.side = THREE.DoubleSide;
-        material.opacity = .65;
-        const glass = new THREE.Mesh(geometry, material);
-        const theta = i * 2.4;
-        glass.position.set(Math.sin(theta) * w * .32, -.025 - h / 2 + Math.cos(theta) * h * .34, .016);
-        glass.rotation.z = theta;
-        frame.add(glass);
-        const shard = loose(glass, [.047, .046, .008], 'glass-shard',
-          new CANNON.Vec3(Math.cos(theta) * impact * .34, .45 + i * .055, Math.sin(theta) * impact * .34));
-        shard.angularVelocity.set(4, i - 4, 6);
-      }
-      frame.removeFromParent();
-      // The picture pane is not a registered breakable, so route its break
-      // sound through the material resolver (glass) here.
-      events.emit('break', { objectId: item.frame.userData.profileId ?? 'picture-1',
-        material: 'glass', point: position, normalSpeed: impact });
+      // The picture is not a registered breakable, so route its break sound
+      // through the material resolver (glass) here.
+      events.emit('break', { objectId: profileId, material: 'glass', point: position, normalSpeed: impact });
       event('break', { impact, position });
-    }, [0, -.025 - h / 2, 0]);
-    body.angularVelocity.set(-2.1, .65, item.swing + 1.2);
+    }, center.toArray());
+    body.angularVelocity.set(-2.1, .65, (item.swingAngle ?? 0) + 1.2);
   }
 
   function splitKeyboard(prop) {
     const { object, body, keyboard, keyboardImpact: { speed, point } } = prop;
     setPose(object, body.position, body.quaternion);
     const contact = new THREE.Vector3().copy(body.vectorToLocalFrame(point));
+    // Each half is half of the actual deck (the new room's keyboard is wider
+    // than the old one) in the visible case material, never a keycap colour.
+    const [deckW, deckH, deckD] = prop.def.shapes[0].size;
+    const halfW = deckW / 2 - .004, halfH = Math.max(.012, deckH * .76), halfD = deckD * .9;
+    const halfSize = [halfW, halfH + .005, halfD];
+    const isKey = child => Boolean(child.userData.key);
+    const model = object.children.find(child => child.isMesh && /^Modelo/.test(child.name)) ??
+      object.children.find(child => child.isMesh && !isKey(child) && child.visible) ??
+      (object.isMesh ? object : null);
+    const caseMaterial = model ? (Array.isArray(model.material) ? model.material[0] : model.material) : keyboard[0]?.mesh.material;
+    if (model && model !== object) model.visible = false;
     const halves = [-1, 1].map(sign => {
       const half = new THREE.Group();
       object.add(half);
-      half.position.set(sign * .091, -.002, 0);
-      const model = object.children.find(child => child.isMesh && /^Modelo/.test(child.name));
-      const material = model?.material ?? keyboard[0]?.mesh.material;
-      const shell = new THREE.Mesh(new THREE.BoxGeometry(.174, .022, .122), material);
+      half.position.set(sign * deckW / 4, -.002, 0);
+      const material = caseMaterial;
+      const shell = new THREE.Mesh(new THREE.BoxGeometry(halfW, halfH, halfD), material);
       shell.castShadow = shell.receiveShadow = true;
       half.add(shell);
       return half;
@@ -1484,7 +1559,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
     const keys = keyboard.map(key => ({
       ...key, load: speed / (1 + key.mesh.position.distanceTo(contact) * 22)
     }));
-    const cutoff = Math.max(1.30, speed * .27);
+    const cutoff = Math.max(1.15, speed * .24);
     for (const { mesh, load, size } of keys) {
       const side = mesh.position.x < 0 ? 0 : 1;
       if (load < cutoff) { halves[side].attach(mesh); continue; }
@@ -1496,7 +1571,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       const velocity = body.velocity.clone();
       velocity.x += index ? .62 : -.62;
       velocity.y = Math.max(.24, velocity.y);
-      loose(half, [.174, .027, .122], 'keyboard-case-fragment', velocity).angularVelocity.set(2.1, 0, index ? 4 : -4);
+      loose(half, halfSize, 'keyboard-case-fragment', velocity).angularVelocity.set(2.1, 0, index ? 4 : -4);
     }
     prop.active = false;
     object.visible = false;
@@ -1665,6 +1740,8 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   // not from dedicated microphones. Emission runs at ~12 Hz and each category
   // is capped to three voices so a pile of balls cannot flood the mixer.
   let contactAudioClock = 0;
+  const CASTER_RADIUS = .025;
+  const onCasters = prop => Boolean(prop.profile?.tags?.includes('casters'));
   const rollingActive = new Set();
   const clothActive = new Set();
   const CONTACT_AUDIO_INTERVAL = .08;
@@ -1728,6 +1805,13 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (rollingShape && angular > .8 && angular * radius > .16 && velocity.length() > .06)
         rollings.push({ id: prop.def.id, angularSpeed: angular, radiusM: radius,
           material, surface: contact.surface });
+      // Furniture on casters (the office chair) rolls on its wheels when it
+      // slides along the floor; it never scrapes.
+      if (onCasters(prop)) {
+        if (tangential > .09) rollings.push({ id: prop.def.id, angularSpeed: tangential / CASTER_RADIUS,
+          radiusM: CASTER_RADIUS, material: 'plastic', surface: contact.surface });
+        continue;
+      }
       if (tangential > .09)
         scrapes.push({ id: prop.def.id, speed: tangential, material,
           surface: contact.surface, force: Math.max(body.mass * 3.4, body.force.length()) });
@@ -1831,7 +1915,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       held.load = load.seconds;
       if (load.drop) { release(held.id, false, 'overload'); continue; }
       if (load.strain && held.age >= held.nextStrain) {
-        emitGrip('strain', held, { seconds: load.seconds, amount: load.strain });
+        // The strain cue is a heavy scrape: right while the held thing is
+        // forced along a surface, wrong while it is lifted clear (playtest:
+        // the chair "dragged" in mid-air). Report the contact state.
+        emitGrip('strain', held, { seconds: load.seconds, amount: load.strain, touching: !onCasters(prop) && touchingSurface(prop.body) });
         held.nextStrain = held.age + .24;
       }
       const blend = physical ? 1 - Math.exp(-fixedStep * 14) : .19;

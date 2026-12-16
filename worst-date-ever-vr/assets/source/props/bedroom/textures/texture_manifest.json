@@ -1,0 +1,228 @@
+{
+ "room": {
+  "linen": {
+   "asset": "rough_linen",
+   "normal": "linen_normal.png",
+   "rough": "linen_rough.png",
+   "normal_res": 512,
+   "rough_res": 256,
+   "rough_mean": 0.871
+  },
+  "jersey": {
+   "asset": "cotton_jersey",
+   "normal": "jersey_normal.png",
+   "rough": "jersey_rough.png",
+   "normal_res": 512,
+   "rough_res": 256,
+   "rough_mean": 0.834
+  },
+  "knit": {
+   "asset": "knitted_fleece",
+   "normal": "knit_normal.png",
+   "rough": "knit_rough.png",
+   "normal_res": 512,
+   "rough_res": 256,
+   "rough_mean": 0.893
+  },
+  "hessian": {
+   "asset": "hessian_230",
+   "normal": "hessian_normal.png",
+   "rough": "hessian_rough.png",
+   "normal_res": 512,
+   "rough_res": 256,
+   "rough_mean": 0.895
+  },
+  "velvet": {
+   "asset": "velour_velvet",
+   "normal": "velvet_normal.png",
+   "rough": "velvet_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.702
+  }
+ },
+ "props": {
+  "cotton": {
+   "normal": "cotton_normal.png",
+   "rough": "cotton_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.859
+  },
+  "cloth_plum": {
+   "basecolor": "cloth_plum_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.349,
+    0.259,
+    0.333
+   ],
+   "normal": "cotton_normal.png",
+   "rough": "cotton_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.859
+  },
+  "cloth_cream": {
+   "basecolor": "cloth_cream_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.914,
+    0.843,
+    0.725
+   ],
+   "normal": "cotton_normal.png",
+   "rough": "cotton_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.859
+  },
+  "cloth_rose": {
+   "basecolor": "cloth_rose_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.737,
+    0.459,
+    0.518
+   ],
+   "normal": "cotton_normal.png",
+   "rough": "cotton_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.859
+  },
+  "cloth_teal": {
+   "basecolor": "cloth_teal_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.298,
+    0.451,
+    0.439
+   ],
+   "normal": "cotton_normal.png",
+   "rough": "cotton_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.859
+  },
+  "cloth_honey": {
+   "basecolor": "cloth_honey_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.71,
+    0.486,
+    0.271
+   ],
+   "normal": "cotton_normal.png",
+   "rough": "cotton_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.859
+  },
+  "wool": {
+   "normal": "wool_normal.png",
+   "rough": "wool_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.886
+  },
+  "hat_plum": {
+   "basecolor": "hat_plum_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.223,
+    0.159,
+    0.235
+   ],
+   "normal": "wool_normal.png",
+   "rough": "wool_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.886
+  },
+  "knit": {
+   "normal": "knit_normal.png",
+   "rough": "knit_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.899
+  },
+  "scarf_clay": {
+   "basecolor": "scarf_clay_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.478,
+    0.361,
+    0.29
+   ],
+   "normal": "knit_normal.png",
+   "rough": "knit_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.899
+  },
+  "oak": {
+   "normal": "oak_normal.png",
+   "rough": "oak_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.574
+  },
+  "wood_plum": {
+   "basecolor": "wood_plum_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.415,
+    0.341,
+    0.486
+   ],
+   "normal": "oak_normal.png",
+   "rough": "oak_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.574
+  },
+  "wood_pink": {
+   "basecolor": "wood_pink_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.831,
+    0.541,
+    0.639
+   ],
+   "normal": "oak_normal.png",
+   "rough": "oak_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.574
+  },
+  "wood_natural": {
+   "basecolor": "wood_natural_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.78,
+    0.615,
+    0.435
+   ],
+   "normal": "oak_normal.png",
+   "rough": "oak_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.574
+  },
+  "cardboard": {
+   "basecolor": "cardboard_basecolor.jpg",
+   "basecolor_res": 256,
+   "mean_srgb": [
+    0.631,
+    0.494,
+    0.345
+   ],
+   "normal": "cardboard_normal.png",
+   "rough": "cardboard_rough.png",
+   "normal_res": 256,
+   "rough_res": 256,
+   "rough_mean": 0.839
+  }
+ }
+}

@@ -1,0 +1,137 @@
+{
+  "Gato": {
+    "file": "Gato.jpg",
+    "src": "cat.jpg",
+    "res": 512,
+    "source_aspect": 0.8225,
+    "art_u": [
+      0.087891,
+      0.910156
+    ],
+    "art_v": [
+      0.0,
+      1.0
+    ],
+    "art_size": [
+      0.16,
+      0.1945
+    ],
+    "mat_size": [
+      0.022,
+      0.0347
+    ],
+    "outer": [
+      0.26,
+      0.32
+    ],
+    "frame_w": 0.028
+  },
+  "Lua": {
+    "file": "Lua.jpg",
+    "src": "moon.jpg",
+    "res": 512,
+    "source_aspect": 0.78479,
+    "art_u": [
+      0.107422,
+      0.892578
+    ],
+    "art_v": [
+      0.0,
+      1.0
+    ],
+    "art_size": [
+      0.302,
+      0.3848
+    ],
+    "mat_size": [
+      0.032,
+      0.0506
+    ],
+    "outer": [
+      0.43,
+      0.55
+    ],
+    "frame_w": 0.032
+  },
+  "Paisagem": {
+    "file": "Paisagem.jpg",
+    "src": "wanderer.jpg",
+    "res": 512,
+    "source_aspect": 0.78096,
+    "art_u": [
+      0.109375,
+      0.890625
+    ],
+    "art_v": [
+      0.0,
+      1.0
+    ],
+    "art_size": [
+      0.296,
+      0.379
+    ],
+    "mat_size": [
+      0.028,
+      0.0365
+    ],
+    "outer": [
+      0.4,
+      0.5
+    ],
+    "frame_w": 0.024
+  },
+  "Paisagem_Grande": {
+    "file": "Paisagem_Grande.jpg",
+    "src": "landscape_large.jpg",
+    "res": 1024,
+    "source_aspect": 1.67247,
+    "art_u": [
+      0.0,
+      1.0
+    ],
+    "art_v": [
+      0.201172,
+      0.798828
+    ],
+    "art_size": [
+      0.53,
+      0.3169
+    ],
+    "mat_size": [
+      0.045,
+      0.0616
+    ],
+    "outer": [
+      0.68,
+      0.5
+    ],
+    "frame_w": 0.03
+  },
+  "Por_do_Sol": {
+    "file": "Por_do_Sol.jpg",
+    "src": "sunset.jpg",
+    "res": 512,
+    "source_aspect": 1.28514,
+    "art_u": [
+      0.0,
+      1.0
+    ],
+    "art_v": [
+      0.111328,
+      0.888672
+    ],
+    "art_size": [
+      0.246,
+      0.1914
+    ],
+    "mat_size": [
+      0.035,
+      0.0123
+    ],
+    "outer": [
+      0.36,
+      0.26
+    ],
+    "frame_w": 0.022
+  }
+}

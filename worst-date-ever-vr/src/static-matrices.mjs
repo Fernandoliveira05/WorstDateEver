@@ -164,6 +164,11 @@ export function batchStaticMeshes(THREE, root, { min = 4, exclude = null, merge 
     batched.name = `Batched ${material.name || 'material'} (${list.length})`;
     batched.receiveShadow = receiveShadow;
     batched.castShadow = false;
+    // Preserve render layers of the merged sources (the bedroom mirror and the
+    // stereo cubemap rely on layer 27; losing it leaves reflected walls black).
+    let layerMask = 0;
+    for (const mesh of list) layerMask |= mesh.layers.mask;
+    batched.layers.mask = layerMask;
     batched.matrixAutoUpdate = false;
     batched.updateMatrix();
     root.add(batched);

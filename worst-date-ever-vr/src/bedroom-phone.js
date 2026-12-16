@@ -445,14 +445,14 @@ export function createPhone(THREE, model, data, asset, notify, artwork, onStartD
     text(outfits[state.appearance || 0] ?? outfits[0], 41, 204, 25, pearl, 700);
     button('TROCAR ROUPA', appearance, 231, 164, 148, 76, rose, dark, 17);
 
-    // The candy is the only optional choice. Make the errand explicit: the
-    // machine lives at the far end of the corridor, not on the desk.
+    // The candy machine lived at the end of the corridor, which is retired:
+    // the slot stays (state, saves) but the errand is closed.
     box(23, 272, 374, 212, '#39243e', 16);
     text('DOCE (OPCIONAL)', 41, 298, 16, '#e9bfae', 760);
     text(candy ? candy.name : 'Nenhum ainda', 41, 331, 28, pearl, 720);
     copy(candy
       ? 'Já comido. A coragem está garantida.'
-      : 'Quer um doce? Solte o celular, saia pela porta do quarto e vá até a máquina no fim do corredor. Escolha o doce na máquina e leve-o à boca.',
+      : 'A máquina de doces está fechada hoje. Vai ter que ser na coragem mesmo.',
       41, 364, 330, 17, pearl, 1.2);
 
     button('IR AO ENCONTRO', startDate, 23, 510, 374, 82, teal, pearl, 25);
