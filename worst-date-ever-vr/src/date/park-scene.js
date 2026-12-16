@@ -15,18 +15,7 @@ let dogPromise;
 export const PARK_SCENERY_URL = base + 'park-scenery.glb?v=2';
 export const PARK_PROPS_URL = base + 'park-props.glb?v=2';
 
-/**
- * Palette sampled from the authored dusk world in parque.blend. Kept local to
- * the park so the shared bedroom/window palette stays untouched.
- */
-export const PARK_SKY = Object.freeze({
-  zenith: '#9a86b8',
-  horizon: '#f0cfbd',
-  ground: '#7e9559',
-  sun: '#ffe0b0',
-  cloud: '#efcfca',
-  star: '#fff5e6'
-});
+export { PARK_SKY } from './park-sky.js';
 
 /** Load the merged static + foliage scenery exactly once. */
 export function loadParkScenery() {

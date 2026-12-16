@@ -1,6 +1,18 @@
 import { applySurfaceTexture } from './bedroom-style.js';
 
-export function buildNightstandAccessories(THREE, parent, { shape, box, cylinder, standard, brass, woodTexture, fabricTexture }) {
+const mkCollider = (THREE, size, position) => ({ size, position, rotation: [0, 0, 0, 1],
+  friction: .58, bounce: .07 });
+
+/**
+ * Bedside accessories. The new room model already includes the Abajur lamp
+ * and the Despertador alarm clock nodes; when present the helper binds the
+ * existing nodes (adds the lamp switch, light and emissive shade), otherwise
+ * it builds the legacy procedural versions (kept for old fixtures/tests).
+ */
+export function buildNightstandAccessories(THREE, parent, helpers, existing = {}) {
+  if (existing.lamp && existing.clock) return bindExisting(THREE, parent, helpers, existing);
+
+  const { shape, box, cylinder, standard, brass, woodTexture, fabricTexture } = helpers;
   const green = standard(0x496e69, .53, .08);
   const rose = standard(0xbb7789, .58, .04);
   const enamel = standard(0xf5e1b9, .53);
@@ -112,8 +124,7 @@ export function buildNightstandAccessories(THREE, parent, { shape, box, cylinder
     return Math.abs(aim.x) < .027 && Math.abs(aim.y) < .018;
   }
 
-  const collider = (size, position) => ({ size, position, rotation: [0, 0, 0, 1],
-    friction: .58, bounce: .07 });
+  const collider = (size, position) => mkCollider(THREE, size, position);
   const lampShapes = [
     collider([.139, .031, .139], [0, .015, 0]),
     collider([.04, .132, .04], [0, .093, 0]),
@@ -126,5 +137,60 @@ export function buildNightstandAccessories(THREE, parent, { shape, box, cylinder
       collider([.12, .017, .043], [0, .0085, 0])
     ],
     tick(elapsed) { second.rotation.z = -elapsed % 60 * Math.PI / 30; }
+  };
+}
+
+function bindExisting(THREE, parent, { shape, standard, brass }, { lamp, clock }) {
+  // The new lamp sits on the south-wall nightstand, so its front faces the
+  // room toward -Z (the old north-sill lamp faced +Z).
+  const switchMesh = shape(lamp, new THREE.SphereGeometry(1, 12, 8).scale(.015, .010, .009),
+    brass, [0, -0.112, -0.052]);
+  switchMesh.name = 'Interruptor do abajur';
+  switchMesh.userData.lampSwitch = true;
+
+  const lampLight = new THREE.PointLight(0xffbc84, .56, .95, 2);
+  lampLight.position.set(0, 0.07, 0);
+  lampLight.layers.enable(27);
+  lampLight.visible = false;
+  lamp.add(lampLight);
+
+  const shadeMaterials = [];
+  lamp.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    const name = mesh.material?.name ?? '';
+    if (name.includes('Abajur_Cupula')) {
+      mesh.material = mesh.material.clone();
+      shadeMaterials.push(mesh.material);
+    }
+  });
+
+  let enabled = false;
+  function toggleLamp() {
+    enabled = !enabled;
+    lampLight.visible = enabled;
+    for (const material of shadeMaterials) {
+      material.emissive.setHex(enabled ? 0xeabf91 : 0);
+      material.emissiveIntensity = enabled ? .42 : 0;
+    }
+    return enabled;
+  }
+  function touchesSwitch(from, to) {
+    const begin = switchMesh.worldToLocal(from.clone());
+    const end = switchMesh.worldToLocal(to.clone());
+    const delta = end.clone().sub(begin);
+    const length = delta.lengthSq();
+    if (length < 1e-8) return false;
+    const t = THREE.MathUtils.clamp(-begin.dot(delta) / length, 0, 1);
+    const closest = begin.clone().addScaledVector(delta, t);
+    return closest.length() < .045 && t > .02;
+  }
+  const times = [0, 0, 0];
+  function setClockTime(preset) { times[0] = (preset * 7) % 24; }
+  const lampPos = lamp.getWorldPosition(new THREE.Vector3());
+  const clockPos = clock.getWorldPosition(new THREE.Vector3());
+  return {
+    clock, switchMesh, touchesSwitch, toggleLamp, setClockTime,
+    lampShapes: [], lampPosition: [lampPos.x, lampPos.y, lampPos.z],
+    clockShapes: [], tick() {}
   };
 }

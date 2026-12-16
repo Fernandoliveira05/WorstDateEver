@@ -15,7 +15,7 @@ import sharp from 'sharp';
 
 const ROOT = new URL('../..', import.meta.url).pathname;
 const files = process.argv.slice(2).length ? process.argv.slice(2)
-  : ['public/assets/city/city.glb', 'public/assets/city/city-vehicles.glb'];
+  : ['public/assets/city/city.glb', 'public/assets/city/city-vehicles.glb', 'public/assets/city/city-instances.glb'];
 
 await MeshoptDecoder.ready;
 await MeshoptEncoder.ready;
@@ -39,7 +39,7 @@ function bytesToColor(doc) {
 for (const file of files) {
   const path = ROOT + file;
   const before = statSync(path).size;
-  const vehicles = file.includes('vehicles');
+  const rawInstanced = file.includes('vehicles') || file.includes('instances');
   const doc = await io.read(path);
   for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) {
     prim.setAttribute('TEXCOORD_1', null);
@@ -51,9 +51,10 @@ for (const file of files) {
     prune(),
     weld(),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 82 }),
-    // Vehicle meshes are instanced by geometry alone, so they stay unquantized
-    // (quantization, also done by meshopt(), moves a scale/offset into the node).
-    ...(vehicles ? [] : [
+    // Vehicle and instanced-asset prototype meshes are instanced by geometry
+    // alone, so they stay unquantized (quantization, also done by meshopt(),
+    // moves a scale/offset into the node).
+    ...(rawInstanced ? [] : [
       quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12 }),
       meshopt({ encoder: MeshoptEncoder, level: 'high' })
     ])

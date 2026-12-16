@@ -32,9 +32,15 @@ test('facing is positive only when the mirror is in front of the view', () => {
   assert.equal(mirrorFacing(null, null, null), -1);
 });
 
-test('the reflection target is smaller than the old 288x448 texture', () => {
-  assert.ok(MIRROR_TEXTURE_SIZE.width < 288 && MIRROR_TEXTURE_SIZE.height < 448);
-  assert.ok(MIRROR_TEXTURE_SIZE.width > 128 && MIRROR_TEXTURE_SIZE.height > 200);
+test('the reflection target resolves the mirror at 1-2 m without matching the full frame', () => {
+  // Justification: the Reflector renders the full camera frustum into the
+  // target, so the 0.59 x 1.65 m mirror pane only gets a small fraction of
+  // the texels. 256x400 left ~30 horizontal texels on the pane at 1280x720
+  // (visibly blocky); 640x640 gives ~75 x ~330 texels, still ~0.4x of the
+  // full frame, while the 128 px stereo cubemap handles Quest XR.
+  assert.ok(MIRROR_TEXTURE_SIZE.width >= 512 && MIRROR_TEXTURE_SIZE.width <= 768);
+  assert.ok(MIRROR_TEXTURE_SIZE.height >= 512 && MIRROR_TEXTURE_SIZE.height <= 768);
+  assert.ok(MIRROR_TEXTURE_SIZE.width * MIRROR_TEXTURE_SIZE.height < 1280 * 720 * .6);
 });
 
 test('the bedroom mirror uses the budget and a reduced layer set', () => {
@@ -42,6 +48,17 @@ test('the bedroom mirror uses the budget and a reduced layer set', () => {
   assert.match(scenery, /MIRROR_TEXTURE_SIZE/);
   assert.match(scenery, /mirrorFrameDue\(frame, lastFrame, interval\)/);
   assert.match(scenery, /mirrorRenderInterval\(\{ distance, facing \}\)/);
-  assert.match(scenery, /radius >= \.06/);
+  assert.match(scenery, /if \(facing <= 0\) return;/);
+  assert.match(scenery, /radius >= \.50/);
   assert.match(scenery, /renderer\.xr\.isPresenting/);
+  assert.match(scenery, /intersectsBox\(mirrorBounds\)/);
+});
+
+test('the Quest stereo mirror uses a live low-res cubemap instead of a flat grey pane', () => {
+  const scenery = source('src/bedroom-scenery.js');
+  assert.match(scenery, /WebGLCubeRenderTarget/);
+  assert.match(scenery, /new THREE\.CubeCamera/);
+  assert.match(scenery, /Mirror cube reflection/);
+  assert.match(scenery, /envMap: mirrorCubeTarget\.texture/);
+  assert.match(scenery, /captureMirrorCube/);
 });

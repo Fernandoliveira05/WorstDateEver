@@ -15,6 +15,9 @@
 export const OPENING_SHOTS = Object.freeze({
   /** Far plane while the camera is outdoors (the bedroom camera uses 170 m). */
   outdoorFar: 420,
+  // Outdoor near plane: this fraction of the camera-to-bird distance, capped.
+  nearFraction: .3,
+  outdoorNearMax: .6,
 
   route: {
     /** Drop route control points closer than this to the sill: the landing
@@ -63,26 +66,32 @@ export const OPENING_SHOTS = Object.freeze({
 
   camera: {
     /** Shot 01: behind and slightly above the gliding bird. */
-    follow: { offset: [.06, .15, .55], lookAhead: 4, fov: 58, smoothing: .35 },
+    // Comfort vs presence (playtests: 0.55 m was dizzying, 2 m and 1.1 m too
+    // far): the chase sits ~0.8 m behind and above the bird and aims well ahead on
+    // the route, so heading changes along the curvy route turn the view slowly.
+    follow: { offset: [.1, .24, .8], lookAhead: 7, fov: 58, smoothing: .35 },
     /** Shot 02: the chase camera slides onto the bird's head (POV). */
-    pov: { blendStart: .5, blendEnd: 6.2, fov: 64, ahead: .06, above: .03, smoothing: .12, arc: .16 },
+    // `mode: 'chase'` replaces the head-locked bird POV (wing beats, banking and
+    // head turns made it nauseating, in VR above all) with a calm high chase.
+    pov: { mode: 'chase', chase: { offset: [.14, .3, .95], lookAhead: 8, fov: 60 },
+      blendStart: .5, blendEnd: 6.2, fov: 64, ahead: .06, above: .03, smoothing: .12, arc: .16 },
     /** Shot 04: POV → three-quarter tracking (camera right of the bird, ahead). */
     approach: {
       blend: 1.0,
       /** Chase offset the camera pulls back to when it leaves the bird's eyes. */
-      pullBack: [.25, .4, 1.1],
+      pullBack: [.14, .3, .95],
       /** Seconds into HOUSE_APPROACH when the swing to three-quarter completes. */
       swing: 1.9,
       /** How far the aim leans from the bird toward the window (both in frame). */
       windowWeight: .45,
-      track: { offset: [1.0, .4, 1.1], fov: 52 },
+      track: { offset: [1.05, .45, 1.2], fov: 52 },
       /** Final yard position relative to the landing contact: [east, up, out]. */
-      yard: { offset: [.95, .42, .95], fov: 50 }
+      yard: { offset: [.98, .45, 1.0], fov: 50 }
     },
     /** Shot 05: three-quarter close-up of the feet on the sill. */
-    landing: { offset: [.48, .16, .5], look: [0, .07, 0], fov: 38, push: .12 },
+    landing: { offset: [.54, .2, .6], look: [0, .07, 0], fov: 42, push: .1 },
     /** Shot 06: just behind/above the bird's head, looking through the pane. */
-    looking: { offset: [.36, .25, .42], lookInto: 2.6, fov: 54, blend: 1.4 },
+    looking: { offset: [-.14, .42, .75], lookInto: 3.2, fov: 54, blend: 1.4 },
     /** Shot 07: through the opening (centre of the clear pane) into the room. */
     entry: { passHeight: .46, outside: .55, blend: 1.0 }
   },
@@ -124,16 +133,23 @@ export const OPENING_SHOTS = Object.freeze({
     },
 
     /**
-     * Four names, one after another, alternating sides of the path:
-     * right → left → right → left. Lateral metres are horizontal, measured
-     * perpendicular to the tangent (the bird's right = forward × up).
+     * Eight names, one after another, alternating sides of the path:
+     * right → left → right → left → right → left → right → left. The first five
+     * are the creators (Isadora Gatto is the game's creator, credited first
+     * under "Um jogo de"); the last three are the teachers, spread across the
+     * left turn (roughly 0.66–0.80 of the route) with their own tighter fade
+     * so each stays readable on its own. Lateral metres are horizontal,
+     * measured perpendicular to the tangent (the bird's right = forward × up).
      */
     names: {
-      order: ['Pietra Batista', 'Leonardo Ogata', 'Ian Simão', 'Fernando Oliveira', 'Isadora Gatto'],
-      sides: [1, -1, 1, -1, 1],
-      /** Arc fractions of the bird path, before the turn into Rua das Acácias. */
-      fractions: [.25, .37, .49, .61, .73],
-      lateral: [2.5, 2.5, 2.5, 2.5, 2.5],
+      order: [
+        'Isadora Gatto', 'Pietra Batista', 'Leonardo Ogata', 'Ian Simão', 'Fernando Oliveira',
+        'Murilo Zanini', 'Fabiana Iegawa', 'Bruno Rodilha'
+      ],
+      sides: [1, -1, 1, -1, 1, -1, 1, -1],
+      /** Arc fractions of the bird path; creators first, then the left-turn teachers. */
+      fractions: [.24, .33, .42, .51, .60, .66, .725, .78],
+      lateral: [2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5],
       lift: .15,
       /** Plane height (m); the width follows the rendered text aspect. */
       height: 1.05,
@@ -141,9 +157,15 @@ export const OPENING_SHOTS = Object.freeze({
       maxWidth: 3.8,
       /** Canvas resolution: font size in px and line box height in px. */
       pixels: { font: 150, height: 300, pad: 70 },
-      fade: { inNear: 10, inFar: 32, outNear: .7, outFar: 1.6, behindNear: .5, behindFar: -3.2 },
-      /** Small rose line above the first name. */
-      subtitle: 'Um jogo de'
+      fade: { inNear: 10, inFar: 28, outNear: .7, outFar: 1.6, behindNear: .5, behindFar: -3.2 },
+      /** Tighter fade for the teachers so the three left-turn names read one at a time. */
+      fades: [null, null, null, null, null,
+        { inNear: 7, inFar: 20, outNear: 3.2, outFar: 5.2, behindNear: .5, behindFar: -3.2 },
+        { inNear: 7, inFar: 20, outNear: 3.2, outFar: 5.2, behindNear: .5, behindFar: -3.2 },
+        { inNear: 7, inFar: 20, outNear: 3.2, outFar: 5.2, behindNear: .5, behindFar: -3.2 }
+      ],
+      /** Small rose line above selected names, indexed like `order`. */
+      subtitles: ['Um jogo de', null, null, null, null, 'Professores', null, null]
     }
   }
 });

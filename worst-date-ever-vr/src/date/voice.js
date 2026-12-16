@@ -2,6 +2,9 @@ import { localSpokenReply } from '../candies.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
 import { orderFromSpeech } from './menu-order.mjs';
 import { VOICE_ACTIVITY_DEFAULTS, createVoiceActivity } from './voice-activity.mjs';
+// WebSocket readyState values (spec constants; also safe where no global WebSocket exists, e.g. Node 20 tests).
+const WS_OPEN = 1;
+const WS_CLOSING = 2;
 
 const workletURL = new URL('./pcm-worklet.js?no-inline', import.meta.url);
 
@@ -83,9 +86,9 @@ export function createDateVoice({ handoff, director, observe, conversation = nul
       clearTimeout(turn.recordTimer);
       turn.recognition?.abort();
       turn.abort.abort();
-      if (turn.ws?.readyState === WebSocket.OPEN && turn.started && !turn.sentEnd)
+      if (turn.ws?.readyState === WS_OPEN && turn.started && !turn.sentEnd)
         turn.ws.send(JSON.stringify({ type: 'audio.cancel', sessionId: turn.sessionId, turnId: turn.wire }));
-      if (turn.ws && turn.ws.readyState < WebSocket.CLOSING) turn.ws.close();
+      if (turn.ws && turn.ws.readyState < WS_CLOSING) turn.ws.close();
     }
     if (turn?.mode !== 'initiative') vad.reset();
     message = status;
@@ -103,7 +106,7 @@ export function createDateVoice({ handoff, director, observe, conversation = nul
 
   function flush(turn) {
     if (!turn.started || active !== turn || !turn.ws) return;
-    if (turn.ws.readyState !== WebSocket.OPEN || turn.ws.bufferedAmount > 384 * 1024) {
+    if (turn.ws.readyState !== WS_OPEN || turn.ws.bufferedAmount > 384 * 1024) {
       endTurn(messages.network);
       return;
     }

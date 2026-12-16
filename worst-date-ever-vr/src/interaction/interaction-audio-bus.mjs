@@ -272,9 +272,12 @@ export function createInteractionAudioSubscriber({
     const amount = clamp(finite(payload.amount, .5), 0, 1);
     // `strain` has no tangential speed; map the 0..1 effort to a slow, heavy
     // scrape so the object sounds like it is being forced rather than dragged.
+    // Lifted clear of every surface there is nothing to scrape against: the
+    // effort stays in the haptics and the voice fades out.
+    const airborne = payload.touching === false;
     const params = {
-      tangentialSpeed: Math.abs(finite(payload.t ?? payload.speed, amount * .55)),
-      contactForce: finite(payload.force, clamp(mass * 9.8 * (.5 + amount), 1, 120)),
+      tangentialSpeed: airborne ? 0 : Math.abs(finite(payload.t ?? payload.speed, amount * .55)),
+      contactForce: airborne ? 0 : finite(payload.force, clamp(mass * 9.8 * (.5 + amount), 1, 120)),
       material: materialOf(payload),
       surface: payload.surface ?? 'wood'
     };

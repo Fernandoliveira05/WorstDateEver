@@ -5,7 +5,8 @@
 // asks for a candy; nothing is allocated per frame.
 const AMBER = 0xffb15a;
 const LABEL = 'Doces → corredor';
-const LABEL_OFFSET = [-0.22, 0.56];
+const LABEL_HEIGHT = 0.56;
+const LABEL_INWARD = 0.22;
 
 function labelTexture(THREE) {
   const canvas = document.createElement('canvas');
@@ -29,7 +30,7 @@ function labelTexture(THREE) {
   return texture;
 }
 
-export function createCandyHints(THREE, parent, { handle, shop } = {}) {
+export function createCandyHints(THREE, parent, { handle, shop, roomPoint } = {}) {
   const group = new THREE.Group();
   group.name = 'Dica do doce no corredor';
   group.visible = false;
@@ -44,10 +45,14 @@ export function createCandyHints(THREE, parent, { handle, shop } = {}) {
   if (handle) {
     handle.updateWorldMatrix(true, false);
     const at = handle.getWorldPosition(new THREE.Vector3());
-    // In front of the door on the bedroom side, so it reads from inside.
-    at.x += LABEL_OFFSET[0];
-    at.y += LABEL_OFFSET[1];
-    at.z -= .22;
+    // In front of the door on the bedroom side (toward the room point), so it
+    // reads from inside whichever wall the entrance door sits on.
+    const inward = roomPoint
+      ? new THREE.Vector3(roomPoint[0] - at.x, 0, roomPoint[2] - at.z)
+      : new THREE.Vector3(0, 0, 1);
+    if (inward.lengthSq() > 1e-6) inward.normalize(); else inward.set(0, 0, 1);
+    at.addScaledVector(inward, LABEL_INWARD);
+    at.y += LABEL_HEIGHT;
     parent.updateWorldMatrix(true, false);
     parent.worldToLocal(at);
     labelBase.copy(at);

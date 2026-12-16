@@ -18,6 +18,7 @@ import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { launchChromium, openPage, sleep } from '../perf/cdp-session.mjs';
 import { checkCameraClearance, colliderBoxes } from '../../src/cinematic/opening-clearance.mjs';
+import { cityBoundsToBedroom, cityWindowToBedroom, CITY_PLACEMENT } from '../../src/city/bedroom-window.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const OUT = resolve(process.argv[2] ?? join(ROOT, 'docs/opening-cinematic/evidence/full'));
@@ -130,9 +131,14 @@ try {
     while (Date.now() < end && !found) {
       found = await ev(`(() => { const w = window.__wde; const o = w.opening; if (o.state !== 'CITY_DESCENT' || o.clock < 4) return false;
         const sim = w.openingShots?.city?.traffic?.sim; if (!sim) return false;
-        const c = w.scene.camera.getWorldPosition(new AFRAME.THREE.Vector3());
-        for (let i = 0; i < sim.vehicles.length; i++) { const dx = sim.poses[i * 4] - c.x, dz = sim.poses[i * 4 + 1] - c.z;
-          if (Math.hypot(dx, dz) < 7) return true; } return false; })()`);
+        const T = AFRAME.THREE; const city = w.scene.object3D.getObjectByName('City');
+        const c = w.scene.camera.getWorldPosition(new T.Vector3());
+        const p = new T.Vector3();
+        for (let i = 0; i < sim.vehicles.length; i++) {
+          // City traffic poses are in the city's rotated local frame.
+          city.localToWorld(p.set(sim.poses[i * 4], 0, sim.poses[i * 4 + 1]));
+          if (Math.hypot(p.x - c.x, p.z - c.z) < 7) return true;
+        } return false; })()`);
       if (!found) await sleep(30);
     }
     report.checks.carUnderLowPass = found;
@@ -173,6 +179,11 @@ try {
   await sleep(1400); await shot('21b-phone-picked-up');
   report.checks.openingFinished = await ev(`${O}.active === false`);
   report.checks.storyPhase = await ev(`window.__wde.phone.getState().phase`);
+  report.music = JSON.parse(await ev(`JSON.stringify(window.__openingMusicDebug ? {
+    config: window.__openingMusicDebug.config,
+    schedule: window.__openingMusicDebug.schedule,
+    measuredAtContact: window.__openingMusicDebug.measuredAtContact
+  } : null)`));
 } catch (error) {
   report.errors.push(error.message);
   console.error(error);
@@ -210,16 +221,23 @@ try {
       if (state !== prev[0] && !['CITY_ESTABLISHING', 'BIRD_FOLLOW', 'BIRD_POV_TRANSITION', 'CITY_DESCENT', 'HOUSE_APPROACH', 'BRAKING', 'WINDOW_LANDING', 'LOOKING_INSIDE', 'WINDOW_ENTRY', 'BED_REVEAL', 'PHONE_FOCUS'].includes(state)) continue;
       if (['INITIALIZING', 'WAKE_UP', 'FIRST_PERSON_GAMEPLAY', 'done'].includes(state)) continue;
       if (state === 'CITY_ESTABLISHING' && clock < .15) continue;   // the cut from the begin gate happens under full black
+      // Audio-clock sync advances the whole opening by wall time; CDP
+      // screenshots/screencast pauses show up as a single large clock step.
+      // Do not report those capture stalls as camera cuts.
+      if (state === prev[0] && clock - prev[1] > .2) continue;
       const d = Math.hypot(frames[i][5] - prev[5], frames[i][6] - prev[6], frames[i][7] - prev[7]);
-      const speed = d / Math.max(dt, 1) * 1000;
-      if (speed > 14 || d > .6) jumps.push({ state, clock, metres: +d.toFixed(3), speed: +speed.toFixed(1) });
+      const dtSec = state === prev[0] ? Math.max(clock - prev[1], 1e-4) : Math.max(dt, 1) / 1000;
+      const speed = d / dtSec;
+      if ((speed > 20 && d > .12) || (state !== prev[0] && d > .6 && speed > 20)) {
+        jumps.push({ state, clock, metres: +d.toFixed(3), speed: +speed.toFixed(1) });
+      }
     }
     report.checks.cameraJumps = jumps;
     const samples = frames.filter(f => !['INITIALIZING', 'done', 'FIRST_PERSON_GAMEPLAY', 'WAKE_UP', 'MAIN_MENU_IDLE', 'START_PRESSED', 'SECOND_PHONE_RING', 'FIRST_PHONE_RING'].includes(f[0]))
       .map(f => ({ state: f[0], t: f[1], position: [f[5], f[6], f[7]] }));
     const scene = JSON.parse(readFileSync(join(ROOT, 'public/assets/bedroom/scene.json'), 'utf8'));
-    const cityBounds = JSON.parse(readFileSync(join(ROOT, 'public/assets/city/city-bounds.json'), 'utf8'));
-    const windowInfo = JSON.parse(readFileSync(join(ROOT, 'public/assets/city/bedroom-window.json'), 'utf8'));
+    const cityBounds = cityBoundsToBedroom(JSON.parse(readFileSync(join(ROOT, 'public/assets/city/city-bounds.json'), 'utf8')), CITY_PLACEMENT);
+    const windowInfo = cityWindowToBedroom(JSON.parse(readFileSync(join(ROOT, 'public/assets/city/bedroom-window.json'), 'utf8')), CITY_PLACEMENT);
     const clearance = checkCameraClearance(samples, { cityBounds, colliders: colliderBoxes(scene), opening: windowInfo.opening });
     report.clearance = { ok: clearance.ok, samples: clearance.samples, worst: clearance.worst, violations: clearance.violations.slice(0, 20), violationCount: clearance.violations.length };
     if (!clearance.ok) { console.error('CAMERA CLEARANCE FAILED', JSON.stringify(clearance.violations.slice(0, 5))); process.exitCode = 1; }

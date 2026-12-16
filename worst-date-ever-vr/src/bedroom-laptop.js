@@ -10,7 +10,7 @@ export const LAPTOP_ID = 'Notebook dobrável';
 export const LAPTOP_LID_ID = 'laptop-lid';
 export const LAPTOP_BASE_SIZE = [.308, .026, .194];
 export const LAPTOP_LID_SIZE = [.308, .017, .188];
-export const LAPTOP_BASE_POSITION = [1.41, .941, 2.75];
+export const LAPTOP_BASE_POSITION = [0.55, .867, -2.21];
 export const LAPTOP_BASE_PIVOT = [0, .032, .091];
 export const LAPTOP_LID_PIVOT = [0, 0, .091];
 export const LAPTOP_LID_EDGE = [0, 0, -.094];
@@ -38,12 +38,18 @@ const LAPTOP_CATCH_IMPULSE = .15;
 const screenSize = [.262, .155];
 const keySize = [.018, .0035, .014];
 
-export function addBedroomLaptop(THREE, parent, data) {
+export function addBedroomLaptop(THREE, parent, data, options = {}) {
   const base = new THREE.Group(), lid = new THREE.Group();
   base.name = LAPTOP_ID;
   lid.name = LAPTOP_LID_ID;
-  base.position.fromArray(LAPTOP_BASE_POSITION);
-  lid.position.copy(base.position).add(new THREE.Vector3(...LAPTOP_BASE_PIVOT)).sub(new THREE.Vector3(...LAPTOP_LID_PIVOT));
+  const basePosition = options.position ?? LAPTOP_BASE_POSITION;
+  const yaw = options.yaw ?? Math.PI;
+  base.position.fromArray(basePosition);
+  base.rotation.y = yaw;
+  const lidOffset = new THREE.Vector3(...LAPTOP_BASE_PIVOT).sub(new THREE.Vector3(...LAPTOP_LID_PIVOT))
+    .applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+  lid.position.copy(base.position).add(lidOffset);
+  lid.rotation.y = yaw;
   parent.add(base, lid);
 
   const standard = (color, roughness = .59) => new THREE.MeshStandardMaterial({ color, roughness });

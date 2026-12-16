@@ -1,0 +1,145 @@
+{
+  "generated_by": "tools/bedroom-export/gen_style_textures.py",
+  "license": "Original procedurally generated artwork and textures (CC0 / public domain). Gato.jpg retains the original public-domain Louis Wain painting (see raw/artwork/commons-meta.json).",
+  "palette": {
+    "wall_ivory": "#DECAAC",
+    "wall_terracotta": "#B26C5A",
+    "ceiling_warm_white": "#F6E9CF",
+    "trim_white": "#EFE4CF",
+    "door_panel": "#DFD0B4",
+    "floor_oak": "#96633A",
+    "floor_oak_dark": "#7E4E2C",
+    "floor_seam": "#4E2F1B",
+    "window_wood": "#6E4128",
+    "brass": "#C5964F",
+    "teal": "#2F6B61",
+    "terracotta": "#BC6C52",
+    "cream": "#F0E2C8",
+    "sun_yellow": "#F2C14E",
+    "rust": "#A9573D",
+    "sky_coral": "#F0906B",
+    "sky_peach": "#F7C08A",
+    "sky_blue": "#7FB4B8",
+    "sea_teal": "#2F7F80"
+  },
+  "room_textures": {
+    "QT_Parede_Lilas": "parede_marfim.jpg",
+    "QT_Parede_Acento": "parede_terracota.jpg",
+    "QT_Teto": "teto.jpg",
+    "QT_Piso": "piso_madeira.jpg",
+    "QT_Rodape": "pintura_branca.jpg",
+    "QT_Creme": "pintura_branca.jpg",
+    "QT_Porta_Painel": "porta_painel.jpg",
+    "QT_Janela_Madeira": "janela_madeira.jpg",
+    "QT_Mural_Fotos": "mural_fotos.jpg",
+    "QT_Polaroides": "polaroid_strip.jpg",
+    "QT_Relogio_Face": "relogio_face.jpg"
+  },
+  "artworks": {
+    "Lua": "Christ the Redeemer at sunset (generated)",
+    "Paisagem": "Sugarloaf Bay poster (generated)",
+    "Paisagem_Grande": "Rio wide panorama (generated)",
+    "Por_do_Sol": "Little beach picture (generated)",
+    "Gato": "Louis Wain cat painting (public domain, unchanged)"
+  },
+  "mural_cards": {
+    "polaroid_sugarloaf": [
+      0.02344,
+      0.30859,
+      0.25391,
+      0.02344
+    ],
+    "polaroid_beach": [
+      0.27734,
+      0.30859,
+      0.50781,
+      0.02344
+    ],
+    "polaroid_christ": [
+      0.53125,
+      0.30859,
+      0.76172,
+      0.02344
+    ],
+    "sticky_yellow": [
+      0.78516,
+      0.23047,
+      0.97656,
+      0.03906
+    ],
+    "polaroid_city": [
+      0.02344,
+      0.62891,
+      0.25391,
+      0.34375
+    ],
+    "sticky_mint": [
+      0.78516,
+      0.46094,
+      0.97656,
+      0.26953
+    ],
+    "postcard_rio": [
+      0.27734,
+      0.61328,
+      0.72656,
+      0.36328
+    ],
+    "sticky_coral": [
+      0.78516,
+      0.69141,
+      0.97656,
+      0.5
+    ],
+    "tape_0": [
+      0.03906,
+      0.96094,
+      0.23438,
+      0.91797
+    ],
+    "tape_1": [
+      0.26953,
+      0.96094,
+      0.46484,
+      0.91797
+    ],
+    "tape_2": [
+      0.5,
+      0.96094,
+      0.69531,
+      0.91797
+    ],
+    "tape_3": [
+      0.73047,
+      0.96094,
+      0.92578,
+      0.91797
+    ]
+  },
+  "polaroid_cards": {
+    "strip_0": [
+      0.01562,
+      0.31641,
+      0.24219,
+      0.03906
+    ],
+    "strip_1": [
+      0.25781,
+      0.31641,
+      0.48438,
+      0.03906
+    ],
+    "strip_2": [
+      0.5,
+      0.31641,
+      0.72656,
+      0.03906
+    ],
+    "strip_3": [
+      0.74219,
+      0.31641,
+      0.96875,
+      0.03906
+    ]
+  }
+}

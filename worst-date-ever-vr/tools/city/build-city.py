@@ -16,22 +16,39 @@ Inputs
   public/assets/city/bedroom-window.json     window gap from the bedroom colliders
 
 Outputs (public/assets/city/)
-  city.glb           static city, merged per 48 m chunk and material
-  city-vehicles.glb  car bodies + one wheel, metadata in node extras
-  city-bounds.json   footprints of everything placed (clearance checks, gameplay)
+  city.glb            static city, merged per 48 m chunk and material (walls,
+                      paving, sheds, rooftop clutter, new small houses)
+  city-instances.glb  prototypes for GPU-instanced small assets (trees, poles,
+                      lamps, bins, water tanks, AC units, antennas, parked car)
+  city-instances.json transforms [x,y,z,yaw,scale,r,g,b] per prototype
+  city-vehicles.glb   car bodies + one wheel, metadata in node extras
+  city-bounds.json    footprints of everything placed (clearance checks, gameplay)
 
 Every flat-coloured material is converted to a vertex colour so a chunk draws
 with one `city_paint` material; lit windows/lamps go to `city_glow`, tiled
 facades keep `city_azulejo`, and the road surfaces use the original asphalt and
 Portuguese-pavement textures from the boteco scene.
 
+Density pass: block frontages are closed with seam gaps/infill houses and
+walls, interior back lots face paved alleys with courtyards, gates, driveways,
+trees, sheds and parked cars, and a continuous inward-facing edge row closes
+the city boundary. Repeated small assets are exported as instanced prototypes
+instead of being merged into chunks. All footprints come from each prototype's
+exact local geometry bounds (`fb`) and placement rejects overlapping bounds, so
+trees/objects keep clear of buildings, walls, cars and each other. Source GLBs
+that are meshopt-compressed are unpacked to a temp copy for Blender through
+tools/city/unpack-glb.mjs when Blender lacks its meshopt bridge.
+
 Coordinates: everything below is written in game metres (x east, y up, z toward
 the street in front of the bedroom). `B()` converts to Blender (x, -z, y).
 """
 
+import hashlib
 import json
 import math
 import random
+import subprocess
+import tempfile
 from pathlib import Path
 
 import bmesh
@@ -381,9 +398,26 @@ def decimate(proto, ratio):
     return proto
 
 
+def importable_glb(path):
+    """Blender builds without the meshopt bridge cannot read meshopt GLBs;
+    unpack those to a temp copy via tools/city/unpack-glb.mjs."""
+    path = Path(path)
+    raw = path.read_bytes()
+    if b'EXT_meshopt_compression' not in raw:
+        return path
+    stamp = hashlib.sha1(f'{path.resolve()}:{path.stat().st_mtime_ns}:{len(raw)}'.encode()).hexdigest()[:16]
+    cache = Path(tempfile.gettempdir()) / 'wde-city-unpacked'
+    cache.mkdir(parents=True, exist_ok=True)
+    out = cache / f'{path.stem}-{stamp}.glb'
+    if not out.exists():
+        subprocess.run(['node', str(Path(__file__).with_name('unpack-glb.mjs')), str(path), str(out)],
+                       check=True, cwd=str(ROOT))
+    return out
+
+
 def import_glb(path):
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(path))
+    bpy.ops.import_scene.gltf(filepath=str(importable_glb(path)))
     objs = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
@@ -443,8 +477,304 @@ def classify_kenney(facade, accent):
     return recolor
 
 
+def tri_count(obj):
+    return sum(len(poly.vertices) - 2 for poly in obj.data.polygons)
+
+
+def compute_roof_y(proto):
+    """Highest main roof-surface height (game metres) of a flat-roof proto.
+
+    Looks at upward-facing polygons inside the roof (away from the parapet
+    edge) and takes the area-weighted median height so rooftop vents/trim do not
+    pull the equipment onto thin air.
+    """
+    w, h, d = proto['size']
+    mesh = proto.data
+    samples = []
+    for poly in mesh.polygons:
+        if poly.normal.z <= .72:
+            continue
+        gx = poly.center.x
+        gz = -poly.center.y                       # Blender y = -game z
+        gy = poly.center.z
+        if abs(gx) > w * .34 or gz > -d * .16 or gz < -d * .86 or gy < h * .45:
+            continue
+        samples.append((gy, max(poly.area, 1e-6)))
+    if not samples:
+        return h
+    samples.sort()
+    total = sum(a for _, a in samples)
+    acc = 0.0
+    for gy, a in samples:
+        acc += a
+        if acc >= total * .55:
+            return min(h, max(0.0, float(gy)))
+    return h
+
+
+def roof_hip(b, x0, x1, z0, z1, eave, rise, trim, roof_col):
+    zc, xc = (z0 + z1) / 2, (x0 + x1) / 2
+    dx, dz = x1 - x0, z1 - z0
+    ridge = eave + rise
+    b.face([(x0, eave, z0), (x1, eave, z0), (x1, eave, z1), (x0, eave, z1)], trim)   # soffit (down)
+    if dx >= dz:
+        half = dz / 2
+        ra, rb = x0 + half, x1 - half
+        if ra > rb:
+            ra = rb = xc
+        b.face([(x0, eave, z1), (x1, eave, z1), (rb, ridge, zc), (ra, ridge, zc)], roof_col)
+        b.face([(x1, eave, z0), (x0, eave, z0), (ra, ridge, zc), (rb, ridge, zc)], roof_col)
+        b.face([(x1, eave, z1), (x1, eave, z0), (rb, ridge, zc)], roof_col)
+        b.face([(x0, eave, z0), (x0, eave, z1), (ra, ridge, zc)], roof_col)
+    else:
+        half = dx / 2
+        za, zb = z0 + half, z1 - half
+        if za > zb:
+            za = zb = zc
+        b.face([(x1, eave, z1), (x1, eave, z0), (xc, ridge, za), (xc, ridge, zb)], roof_col)
+        b.face([(x0, eave, z0), (x0, eave, z1), (xc, ridge, zb), (xc, ridge, za)], roof_col)
+        b.face([(x0, eave, z1), (x1, eave, z1), (xc, ridge, zb)], roof_col)
+        b.face([(x1, eave, z0), (x0, eave, z0), (xc, ridge, za)], roof_col)
+
+
+def roof_gable(b, x0, x1, z0, z1, eave, rise, trim, roof_col, wall_col):
+    zc = (z0 + z1) / 2
+    ridge = eave + rise
+    b.face([(x0, eave, z0), (x1, eave, z0), (x1, eave, z1), (x0, eave, z1)], trim)   # soffit
+    b.face([(x0, eave, z1), (x1, eave, z1), (x1, ridge, zc), (x0, ridge, zc)], roof_col)
+    b.face([(x1, eave, z0), (x0, eave, z0), (x0, ridge, zc), (x1, ridge, zc)], roof_col)
+    b.face([(x1, eave, z1), (x1, eave, z0), (x1, ridge, zc)], wall_col)
+    b.face([(x0, eave, z0), (x0, eave, z1), (x0, ridge, zc)], wall_col)
+
+
+def roof_parapet(b, x0, x1, z0, z1, y0, height, thick, col):
+    """Raised laje parapet ring inside the roof edge (no coplanar overlaps)."""
+    ox0, ox1, oz0, oz1 = x0, x1, z0, z1
+    ix0, ix1, iz0, iz1 = x0 + thick, x1 - thick, z0 + thick, z1 - thick
+    y1 = y0 + height
+    # Outer walls
+    b.face([(ox0, y0, oz1), (ox1, y0, oz1), (ox1, y1, oz1), (ox0, y1, oz1)], col)
+    b.face([(ox1, y0, oz0), (ox0, y0, oz0), (ox0, y1, oz0), (ox1, y1, oz0)], col)
+    b.face([(ox1, y0, oz1), (ox1, y0, oz0), (ox1, y1, oz0), (ox1, y1, oz1)], col)
+    b.face([(ox0, y0, oz0), (ox0, y0, oz1), (ox0, y1, oz1), (ox0, y1, oz0)], col)
+    # Inner walls (facing the roof)
+    b.face([(ix1, y0, iz1), (ix0, y0, iz1), (ix0, y1, iz1), (ix1, y1, iz1)], col)
+    b.face([(ix0, y0, iz0), (ix1, y0, iz0), (ix1, y1, iz0), (ix0, y1, iz0)], col)
+    b.face([(ix0, y0, iz1), (ix0, y0, iz0), (ix0, y1, iz0), (ix0, y1, iz1)], col)
+    b.face([(ix1, y0, iz0), (ix1, y0, iz1), (ix1, y1, iz1), (ix1, y1, iz0)], col)
+    # Top ring (+y), same winding as Builder.ground
+    b.face([(ox0, y1, oz1), (ox1, y1, oz1), (ix1, y1, iz1), (ix0, y1, iz1)], col)
+    b.face([(ox1, y1, oz0), (ox0, y1, oz0), (ix0, y1, iz0), (ix1, y1, iz0)], col)
+    b.face([(ox1, y1, oz1), (ox1, y1, oz0), (ix1, y1, iz0), (ix1, y1, iz1)], col)
+    b.face([(ox0, y1, oz0), (ox0, y1, oz1), (ix0, y1, iz1), (ix0, y1, iz0)], col)
+
+
+ROOF_TONES = [hexlin(h) for h in ('#a4583b', '#8f4a34', '#b56746', '#96503c', '#7c4634', '#a97152')]
+TRIMS = [hexlin(h) for h in ('#efe3cd', '#e8dcc6', '#d9cbb0', '#f0e9dc')]
+DOORS = [hexlin(h) for h in ('#6a4b36', '#5d6b3f', '#7a4a3d', '#3f5f60', '#8a6a45', '#4c5560')]
+WALL_TONES = [hexlin(h) for h in ('#e6d6b8', '#d9a98c', '#b98b9e', '#a7a07a', '#c7b28a', '#9fb3a8',
+                                  '#c99a73', '#d8c3a0', '#a98fa8', '#b7c2c4', '#d2b07a', '#c48f86',
+                                  '#e8dcc8', '#cbb6a0', '#a9b7a0', '#d6b89c', '#bfa38f', '#9faeaa')]
+WALL_CAPS = [hexlin(h) for h in ('#e9e0cf', '#d8ccb8', '#f0e8d8', '#c9bca8')]
+PAVE_TONES = [hexlin(h) for h in ('#a9a297', '#9e978b', '#b0a798', '#8f897e')]
+ALLEY_PAVE = hexlin('#a39b8e')
+CONCRETE = hexlin('#b4ada0')
+GLASS_DARK = (0.085, 0.105, 0.115)
+GLASS_LIT = hexlin('#f0cf95')
+
+
+def make_small_house(name, w, h, d, style, facade, roof_col, trim, door_col, accent, proto_rng, lit_chance=.22):
+    """Cheap Brazilian casa/sobrado: walls, protruding windows/doors, varied roof."""
+    b = Builder(name)
+    x0, x1, z0, z1 = -w / 2, w / 2, -d, 0.0
+    b.box((x0, 0, z0), (x1, h, z1), facade, top=hexlin('#b7b0a3') if style == 'flat' else facade)
+    # Plinth band (slightly proud of the front wall, kept inside the side gap).
+    if w > 2.5:
+        b.box((x0 + .025, 0, -.06), (x1 - .025, .36, .035), tuple(c * .72 for c in facade))
+    # Door (centre-ish) and threshold step.
+    door_w = min(.92, max(.62, w * .2))
+    door_h = min(2.08, max(1.95, h - 1.35)) if h > 4.8 else min(2.06, h - .75)
+    narrow = w <= 2.35
+    if narrow:
+        door_w = max(.8, w - .7)
+        door_h = min(2.1, h - .55)
+    dx = 0.0 if narrow else (w * .24 if proto_rng.random() < .5 else -w * .24)
+    b.box((dx - door_w / 2, .05, -.06), (dx + door_w / 2, .05 + door_h, .042), door_col)
+    b.box((dx - door_w / 2 - .09, .04 + door_h, -.05), (dx + door_w / 2 + .09, .14 + door_h, .06), trim)
+    b.box((dx - door_w / 2 - .14, 0, 0.0), (dx + door_w / 2 + .14, .13, .34), CONCRETE)
+    # Front windows: glass + sill, dark or softly lit (glow corners).
+    def front_window(cx, cy, ww, wh):
+        lit = proto_rng.random() < lit_chance
+        glass_col = GLASS_LIT if lit else GLASS_DARK
+        b.box((cx - ww / 2, cy - wh / 2, -.06), (cx + ww / 2, cy + wh / 2, .032), glass_col, mat=1 if lit else 0)
+        b.box((cx - ww / 2 - .07, cy - wh / 2 - .075, -.04), (cx + ww / 2 + .07, cy - wh / 2 - .005, .075), trim)
+        # A pair of slim wooden shutters reads as veneziana from the street.
+        if ww >= .7 and w >= 3.0:
+            for sgn in (-1, 1):
+                sx = cx + sgn * (ww / 2 + .11)
+                b.box((sx - .08, cy - wh / 2, -.03), (sx + .08, cy + wh / 2, .045), accent)
+    side = -1 if dx > .15 else (1 if dx < -.15 else 0)
+    if w >= 2.6:
+        wx = side * min(w * .25, (w - door_w) / 2 - .55) if side else w * .28
+        wx = max(-w / 2 + .62, min(w / 2 - .62, wx))
+        if abs(wx - dx) < door_w / 2 + .55:
+            wx = -dx * .85 if abs(-dx * .85 - dx) > door_w / 2 + .55 else w * .29 * (-1 if dx > 0 else 1)
+            wx = max(-w / 2 + .62, min(w / 2 - .62, wx))
+        front_window(wx, 1.42, .82, 1.05)
+    if h > 5.0:
+        n_upper = 2 if w >= 4.7 else 1
+        if n_upper == 2:
+            front_window(-w * .22, h - 1.45, .82, 1.02)
+            front_window(w * .22, h - 1.45, .82, 1.02)
+        else:
+            front_window(0.0, h - 1.45, .86, 1.02)
+    # Back windows (seen from backyards / from the air).
+    for i in range(1 if w < 5.2 else 2):
+        cx = (-w * .23 if w >= 5.2 and i == 0 else (w * .23 if w >= 5.2 else 0.0))
+        cy = 1.45 if h < 5.0 else (1.45 if i == 0 else h - 1.35)
+        lit = proto_rng.random() < lit_chance
+        b.box((cx - .41, cy - .52, z0 - .028), (cx + .41, cy + .52, z0 + .06), GLASS_LIT if lit else GLASS_DARK, mat=1 if lit else 0)
+    # Side windows on the upper floor (or ground floor of a terrea).
+    for sx0 in (x0, x1):
+        if d < 3.6:
+            continue
+        cy = 1.45 if h < 5.0 else h - 1.45
+        lit = proto_rng.random() < lit_chance
+        if sx0 == x0:
+            b.box((x0 - .022, cy - .48, -d * .55 - .36), (x0 + .05, cy + .48, -d * .55 + .36), GLASS_LIT if lit else GLASS_DARK, mat=1 if lit else 0)
+        else:
+            b.box((x1 - .05, cy - .48, -d * .55 - .36), (x1 + .022, cy + .48, -d * .55 + .36), GLASS_LIT if lit else GLASS_DARK, mat=1 if lit else 0)
+    if style == 'hip':
+        rise = max(.55, min(1.35, min(w, d) * .2))
+        roof_hip(b, x0, x1, z0 - .02, z1 + .12, h - .04, rise, trim, roof_col)
+    elif style == 'gable':
+        rise = max(.6, min(1.5, d * .17))
+        roof_gable(b, x0, x1, z0 - .02, z1 + .12, h - .04, rise, trim, roof_col, facade)
+    else:
+        roof_parapet(b, x0 + .07, x1 - .07, z0 + .07, z1 - .07, h, .42, .12, trim)
+    obj = b.finish(KIT)
+    shade_height(obj, floor=.74, span=2.2)
+    obj.name = name
+    obj['size'] = [float(w), float(h), float(d)]
+    obj['tris'] = tri_count(obj)
+    if style == 'flat':
+        obj['flat_roof'] = 1
+        obj['roof_y'] = float(h)
+    else:
+        obj['roof_y'] = float(h)
+    return obj
+
+
+def make_prism_sides(b, cx, cz, radius, y0, y1, sides, color, cap_top=None, cap_bottom=None, phase=0.0):
+    pts0, pts1 = [], []
+    for i in range(sides):
+        a = phase + i / sides * math.tau
+        pts0.append((cx + math.cos(a) * radius, y0, cz + math.sin(a) * radius))
+        pts1.append((cx + math.cos(a) * radius, y1, cz + math.sin(a) * radius))
+    for i in range(sides):
+        j = (i + 1) % sides
+        b.face([pts0[i], pts1[i], pts1[j], pts0[j]], color)
+    center = (cx, y1, cz) if cap_top else None
+    if cap_top:
+        for i in range(sides):
+            j = (i + 1) % sides
+            b.face([center, pts1[j], pts1[i]], cap_top)
+    if cap_bottom:
+        center0 = (cx, y0, cz)
+        for i in range(sides):
+            j = (i + 1) % sides
+            b.face([center0, pts0[i], pts0[j]], cap_bottom)
+
+
+def make_instance_props(kit):
+    props = kit['props']
+    rng = random.Random(55121)
+    # --- caixa d'água (blue fibreglass tank on a concrete pedestal) -----------
+    b = Builder('water_tank')
+    d = 1.3
+    tx, tz = 0.0, -d / 2
+    b.box((-.64, 0, -1.28), (.64, .13, -.02), CONCRETE)
+    b.box((-.36, .12, -.96), (.36, .48, -.34), tuple(c * .92 for c in CONCRETE))
+    tank_col = hexlin('#4d7e96')
+    make_prism_sides(b, tx, tz, .56, .45, 1.56, 8, tank_col, cap_top=hexlin('#3f6e85'),
+                     cap_bottom=hexlin('#2f4c59'), phase=math.pi / 8)
+    b.box((-.2, 1.55, tz - .2), (.2, 1.66, tz + .2), hexlin('#3f6e85'))
+    obj = b.finish(KIT)
+    shade_height(obj, floor=.78, span=1.8)
+    obj.name = 'water_tank'
+    obj['size'] = [1.3, 1.66, 1.3]
+    obj['tris'] = tri_count(obj)
+    props['water_tank'] = obj
+    # --- ar-condicionado wall/roof unit --------------------------------------
+    b = Builder('ac_unit')
+    w, h, d = .95, .58, .36
+    b.box((-.46, 0, -d), (.46, h, 0.0), hexlin('#d5d3cc'))
+    b.face([(-.38, .08, .012), (.38, .08, .012), (.38, .51, .012), (-.38, .51, .012)], hexlin('#5a5f62'))
+    for y in (.2, .39):
+        b.box((-.34, y, .005), (.34, y + .032, .03), hexlin('#c2c0b9'))
+    obj = b.finish(KIT)
+    shade_height(obj, floor=.8, span=1.2)
+    obj.name = 'ac_unit'
+    obj['size'] = [w, h, d]
+    obj['tris'] = tri_count(obj)
+    props['ac_unit'] = obj
+    # --- antenna (mast + crossbars, low-poly) -------------------------------
+    b = Builder('antenna')
+    grey, dark = hexlin('#6e6f70'), hexlin('#3f4143')
+    b.box((-.16, 0, -.29), (.16, .09, .02), dark)
+    b.segment((0, .06, -.14), (0, 2.72, -.14), .028, grey)
+    for yy, half in ((2.35, .48), (2.05, .38), (1.78, .28)):
+        b.segment((-half, yy, -.14), (half, yy, -.14), .018, grey)
+    b.segment((0, 2.72, -.14), (0, 2.72, -.58), .016, grey)
+    obj = b.finish(KIT)
+    obj.name = 'antenna'
+    obj['size'] = [1.0, 2.74, .32]
+    obj['tris'] = tri_count(obj)
+    props['antenna'] = obj
+    # --- parked car (tintable via instanceColor; front at z = 0) -------------
+    b = Builder('car_parked')
+    L, W = 4.05, 1.72
+    white, glass_dark, tyre = (1.0, 1.0, 1.0), (.085, .105, .12), (.028, .028, .032)
+    b.box((-W / 2, .30, -L), (W / 2, .92, 0.0), white, top=(.94, .94, .94))
+    b.box((-.78, .91, -3.18), (.78, 1.52, -1.33), white, top=(.93, .93, .93))
+    # Windows as thin boxes proud of the cabin faces (12 mm, no coplanar faces).
+    b.box((-.68, 1.02, -1.35), (.68, 1.46, -1.315), glass_dark)            # windshield
+    b.box((-.68, 1.02, -3.195), (.68, 1.46, -3.16), glass_dark)            # rear window
+    b.box((-.795, 1.00, -2.98), (-.762, 1.44, -1.52), glass_dark)          # left windows
+    b.box((.762, 1.00, -2.98), (.795, 1.44, -1.52), glass_dark)            # right windows
+    b.box((-W / 2 - .015, .30, -.16), (W / 2 + .015, .55, .045), hexlin('#d8d5cd'))   # front bumper
+    b.box((-W / 2 - .015, .30, -L - .045), (W / 2 + .015, .55, -L + .16), hexlin('#d8d5cd'))
+    for wx in (-.79, .79):
+        for wz in (-.78, -3.28):
+            # Hexagonal prism wheel, axle along x.
+            r, half = .31, .105
+            ring = []
+            for i in range(6):
+                a = i / 6 * math.tau + math.pi / 6
+                ring.append((math.cos(a) * r, math.sin(a) * r))
+            xa, xb = wx - half, wx + half
+            for i in range(6):
+                j = (i + 1) % 6
+                ay0, az0 = ring[i]
+                ay1, az1 = ring[j]
+                p0 = (xa, .31 + ay0, wz + az0)
+                p1 = (xa, .31 + ay1, wz + az1)
+                q0 = (xb, .31 + ay0, wz + az0)
+                q1 = (xb, .31 + ay1, wz + az1)
+                b.face([p0, p1, q1, q0], tyre)
+                b.face([(xb, .31, wz), q1, q0], tyre)
+                b.face([(xa, .31, wz), p0, p1], tyre)
+    obj = b.finish(KIT)
+    obj.name = 'car_parked'
+    obj['size'] = [W, 1.52, L]
+    obj['tris'] = tri_count(obj)
+    props['car_parked'] = obj
+    return kit
+
+
 def build_kit(blend_objects):
-    kit = {'houses': [], 'kenney': [], 'skyline': [], 'props': {}, 'trees': []}
+    kit = {'houses': [], 'kenney': [], 'skyline': [], 'props': {}, 'trees': [], 'small_houses': []}
+    proto_rng = random.Random(20261212)
     # Team sobrados: each faces its street; rotate fronts to game +Z.
     for obj in blend_objects:
         name = obj.name
@@ -462,6 +792,8 @@ def build_kit(blend_objects):
         proto = freeze(obj, rot)
         shade_height(proto)
         proto.name = 'kit_' + name
+        proto['tris'] = tri_count(proto)
+        proto['roof_y'] = proto['size'][1]
         kit['houses'].append(proto)
     # Bar (corner boteco) without the interior and the heavy neon sign.
     bar_parts = ['Bar_Terreo_Turquesa', 'Bar_Sobrado_Reboco', 'Bar_Telhado', 'Bar_Janelas_e_Flores', 'Porta_Bar',
@@ -493,6 +825,8 @@ def build_kit(blend_objects):
     bpy.data.objects.remove(bar)
     decimate(proto, .22)
     proto.name = 'kit_boteco'
+    proto['tris'] = tri_count(proto)
+    proto['roof_y'] = proto['size'][1]
     kit['boteco'] = proto
     # Street furniture from the team kit (already modelled at the origin).
     for name in ['Poste_Rua', 'Semaforo', 'Poste_Fiacao', 'Lixeira_Rua', 'Bicicleta', 'Floreira_Concreto',
@@ -526,8 +860,15 @@ def build_kit(blend_objects):
         if name == 'Floreira_Concreto':
             decimate(proto, .25)
         proto.name = 'kit_' + name
+        if name == 'Poste_Fiacao':
+            proto['instance_key'] = 'pole_wire'
+        elif name == 'Poste_Rua':
+            proto['instance_key'] = 'pole_lamp'
+        elif name == 'Lixeira_Rua':
+            proto['instance_key'] = 'bin'
+        proto['tris'] = tri_count(proto)
         kit['props'][name] = proto
-    # Kenney apartment blocks, three palette variants each.
+    # Kenney apartment blocks, two palette variants each.
     kenney = SRC / 'kenney-commercial'
     apartments = ['building-a', 'building-b', 'building-c', 'building-d', 'building-e', 'building-f', 'building-g',
                   'building-h', 'building-i', 'building-j', 'building-k', 'building-l', 'building-m', 'building-n']
@@ -539,7 +880,11 @@ def build_kit(blend_objects):
                                    recolor=classify_kenney(facade, accents[(i + v) % len(accents)]))
             shade_height(proto, floor=.72, span=4)
             proto.name = f'kit_{name}_{v}'
+            proto['tris'] = tri_count(proto)
+            proto['flat_roof'] = 1
+            proto['roof_y'] = compute_roof_y(proto)
             kit['kenney'].append(proto)
+            print(f"  roof {proto.name}: size {proto['size'][1]:.2f} roof_y {proto['roof_y']:.2f}")
     for name in ['building-skyscraper-a', 'building-skyscraper-b', 'building-skyscraper-c', 'building-skyscraper-d',
                  'building-skyscraper-e', 'low-detail-building-a', 'low-detail-building-b', 'low-detail-building-c',
                  'low-detail-building-d', 'low-detail-building-e', 'low-detail-building-f', 'low-detail-building-g',
@@ -547,17 +892,37 @@ def build_kit(blend_objects):
         facade = FACADES[len(kit['skyline']) * 5 % len(FACADES)]
         proto = proto_from_glb(kenney / f'{name}.glb', scale=8.0, recolor=classify_kenney(facade, accents[0]))
         proto.name = 'kit_' + name
+        proto['tris'] = tri_count(proto)
+        ry = compute_roof_y(proto)
+        proto['roof_y'] = ry
+        if name.startswith('low-detail') and ry >= proto['size'][1] - .8:
+            proto['flat_roof'] = 1
         kit['skyline'].append(proto)
+    kit['low_detail'] = [p for p in kit['skyline'] if p.name.startswith('kit_low-detail')]
+    kit['towers'] = [p for p in kit['skyline'] if not p.name.startswith('kit_low-detail')]
     kit['awning'] = proto_from_glb(kenney / 'detail-awning-wide.glb', scale=7.0,
                                    recolor=classify_kenney(FACADES[0], hexlin('#8a5a6e')))
-    # Trees and planting (CC0, 3dassets.dev / Quaternius).
+    # Trees and planting (CC0, 3dassets.dev / Quaternius). Decimated before
+    # instancing: repeated hundreds of times, so keep each copy light.
     oak = proto_from_glb(SOURCED / 'green-canopy-tree.glb', target=('z', 6.2))
     ipe = proto_from_glb(SOURCED / 'pink-flowering-tree.glb', target=('z', 5.6))
     palm = proto_from_glb(SRC / 'poly/DsrrAYmucG.glb', target=('z', 7.5))
     decimate(palm, .3)
     for p in (oak, ipe, palm):
+        # Centre the canopy on the origin (trunk pivot) so instancing bounds and
+        # collision footprints match the visible geometry in every rotation.
+        dd = p['size'][2]
+        p.data.transform(Matrix.Translation(Vector((0, -dd / 2, 0))))
         shade_height(p, floor=.7, span=2)
+    oak.name, oak['instance_key'] = 'tree_oak', 'tree_oak'
+    ipe.name, ipe['instance_key'] = 'tree_ipe', 'tree_ipe'
+    palm.name, palm['instance_key'] = 'tree_palm', 'tree_palm'
+    for p in (oak, ipe, palm):
+        p['tris'] = tri_count(p)
+        p['roof_y'] = p['size'][1]
+        p['centered'] = 1
     kit['trees'] = [oak, oak, ipe, palm]
+    kit['tree_protos'] = {'tree_oak': oak, 'tree_ipe': ipe, 'tree_palm': palm}
     kit['props']['bush'] = proto_from_glb(SOURCED / 'bush.glb', scale=1.0)
     kit['props']['hedge'] = proto_from_glb(SOURCED / 'hedge.glb', scale=1.0)
     kit['props']['flowers'] = proto_from_glb(SOURCED / 'flower-patch.glb', scale=.8)
@@ -568,6 +933,62 @@ def build_kit(blend_objects):
     kit['props']['bus_sign'] = proto_from_glb(SRC / 'poly/ECdbKwxoLa.glb', target=('z', 2.6),
                                               overrides={'Orang': hexlin('#b0623e')})
     kit['props']['bench'] = proto_from_glb(SRC / 'poly/dOSjmdmKaxi.glb', target=('y', 1.8))
+    for k in ('bush', 'hedge', 'flowers', 'kiosk', 'bus_stop', 'bus_sign', 'bench'):
+        kit['props'][k]['tris'] = tri_count(kit['props'][k])
+    # Procedural low-rise houses that infill frontage gaps, back lots and
+    # alleys. Heavy detail (sills, shutters, parapets) stays cheap per house.
+    styles = ['hip', 'gable', 'flat']
+    widths = [1.8, 2.0, 2.2, 2.4, 2.6, 2.8, 3.1, 3.4, 3.8, 4.2, 4.6, 5.0, 5.5, 6.0, 6.5, 7.0]
+    for wi, w in enumerate(widths):
+        for v in range(2):
+            if w <= 2.4:
+                style = 'flat' if v == 0 else 'hip'
+                h = 2.95 + proto_rng.random() * .45 if v == 0 else 3.5 + proto_rng.random() * .4
+                depth = 4.6 + proto_rng.random() * .8 if v == 0 else 5.1 + proto_rng.random() * .7
+            elif v == 0:
+                style = styles[(wi + 1) % 3]
+                h = 3.55 + proto_rng.random() * .55
+                depth = 5.0 + proto_rng.random() * 1.1
+            else:
+                style = styles[(wi + 2) % 3]
+                h = 5.7 + proto_rng.random() * 1.35
+                depth = 6.25 + proto_rng.random() * 1.1
+            facade = WALL_TONES[proto_rng.randrange(len(WALL_TONES))]
+            roof_col = ROOF_TONES[proto_rng.randrange(len(ROOF_TONES))]
+            trim = TRIMS[proto_rng.randrange(len(TRIMS))]
+            door_col = DOORS[proto_rng.randrange(len(DOORS))]
+            accent = DOORS[(proto_rng.randrange(len(DOORS)) + 2) % len(DOORS)]
+            name = f'small_{wi}_{v}'
+            p = make_small_house(name, w, h, depth, style, facade, roof_col, trim, door_col, accent, proto_rng)
+            p['style'] = style
+            kit['small_houses'].append(p)
+    for p in kit['houses']:
+        p['family'] = 'team'
+    for p in kit['kenney']:
+        p['family'] = 'kenney'
+    for p in kit['small_houses']:
+        p['family'] = 'small'
+    for p in kit['skyline']:
+        p['family'] = 'sky'
+    make_instance_props(kit)
+    kit['instance_protos'] = {
+        'tree_oak': kit['tree_protos']['tree_oak'],
+        'tree_ipe': kit['tree_protos']['tree_ipe'],
+        'tree_palm': kit['tree_protos']['tree_palm'],
+        'pole_wire': kit['props']['Poste_Fiacao'],
+        'pole_lamp': kit['props']['Poste_Rua'],
+        'bin': kit['props']['Lixeira_Rua'],
+        'water_tank': kit['props']['water_tank'],
+        'ac_unit': kit['props']['ac_unit'],
+        'antenna': kit['props']['antenna'],
+        'car': kit['props']['car_parked'],
+    }
+    # Exact local geometry footprint (game x,z) for collision bounds/checks.
+    for key, obj in kit['instance_protos'].items():
+        co = np.array([v.co for v in obj.data.vertices], dtype=np.float32)
+        if len(co):
+            mn, mx = co.min(axis=0), co.max(axis=0)
+            obj['fb'] = [float(mn[0]), float(-mx[1]), float(mx[0]), float(-mn[1])]
     return kit
 
 
@@ -586,9 +1007,16 @@ def yaw_for(fx, fz):
 def footprint(proto, x, z, face, scale=1.0):
     w, h, d = proto['size']
     fx, fz = face
+    if 'fb' in proto:
+        bx0, bz0, bx1, bz1 = proto['fb']
+        lxs, lzs = (bx0, bx1), (bz0, bz1)
+    elif proto.get('centered'):
+        lxs, lzs = (-w / 2, w / 2), (-d / 2, d / 2)
+    else:
+        lxs, lzs = (-w / 2, w / 2), (0, -d)
     xs, zs = [], []
-    for lx in (-w / 2, w / 2):
-        for lz in (0, -d):
+    for lx in lxs:
+        for lz in lzs:
             xs.append(x + (lx * fz + lz * fx) * scale)
             zs.append(z + (-lx * fx + lz * fz) * scale)
     return min(xs), min(zs), max(xs), max(zs)
@@ -615,6 +1043,328 @@ def overlaps(x0, z0, x1, z1, kinds=('building', 'tree', 'reserved')):
         if x0 < b['max'][0] and x1 > b['min'][0] and z0 < b['max'][2] and z1 > b['min'][2]:
             return True
     return False
+
+
+# ---------------------------------------------------------------- density helpers
+
+INSTANCES = {}          # prototype key -> [[x, y, z, yaw, scale, r, g, b], ...]
+CHUNK_BUILDERS = {}     # (chunk_x, chunk_z) -> Builder for merged extras (walls, paving)
+ROUTE_SAMPLES = []
+_anchor_file = OUT / 'city-anchors.json'
+if _anchor_file.exists():
+    try:
+        for _a in json.loads(_anchor_file.read_text()).get('anchors', []):
+            if _a.get('id') == 'opening.flight_route':
+                ROUTE_SAMPLES = [tuple(p) for p in _a.get('samples', [])]
+    except Exception:
+        ROUTE_SAMPLES = []
+
+CAR_TINTS = [hexlin(h) for h in ('#4f7a7a', '#d9ccb0', '#6b4a5e', '#a3a7a8', '#6f7448',
+                                 '#a85245', '#c99a45', '#3f5f60', '#8a5a6e', '#7b7f86')]
+TRUNKS = []             # (x, z) of placed trees, so yard trees can stand closer than canopies
+
+
+def chunk_builder(x, z):
+    key = (math.floor(x / CHUNK), math.floor(z / CHUNK))
+    b = CHUNK_BUILDERS.get(key)
+    if b is None:
+        b = Builder(f'extras_{key[0]}_{key[1]}')
+        CHUNK_BUILDERS[key] = b
+    return b
+
+
+def local_to_world(x, z, yaw, lx, lz):
+    c, s = math.cos(yaw), math.sin(yaw)
+    return x + lx * c + lz * s, z - lx * s + lz * c
+
+
+def route_box_distance(x0, z0, x1, z1, y0, y1):
+    if not ROUTE_SAMPLES:
+        return 1e9
+    best = 1e9
+    for p in ROUTE_SAMPLES:
+        dx = x0 - p[0] if p[0] < x0 else (p[0] - x1 if p[0] > x1 else 0.0)
+        dy = y0 - p[1] if p[1] < y0 else (p[1] - y1 if p[1] > y1 else 0.0)
+        dz = z0 - p[2] if p[2] < z0 else (p[2] - z1 if p[2] > z1 else 0.0)
+        d = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if d < best:
+            best = d
+    return best
+
+
+def route_clear(x0, z0, x1, z1, y0, y1, margin=1.15):
+    return route_box_distance(x0, z0, x1, z1, y0, y1) >= margin
+
+
+def place_instance(key, x, y, z, face=(0, 1), scale=1.0, kind='prop', tag=None,
+                   tint=(1.0, 1.0, 1.0), bounds=True, route_margin=1.15):
+    proto = KIT_REF['instance_protos'][key]
+    n = math.hypot(*face) or 1
+    face = (face[0] / n, face[1] / n)
+    yaw = yaw_for(*face)
+    h = proto['size'][1]
+    x0, z0, x1, z1 = footprint(proto, x, z, face, scale)
+    if route_margin is not None and not route_clear(x0, z0, x1, z1, y, y + h * scale, route_margin):
+        return None
+    if key == 'car':
+        # Ground-level cars never sit inside a building, wall, tree or lot reservation.
+        if overlaps(x0 + .04, z0 + .04, x1 - .04, z1 - .04,
+                    ('building', 'reserved', 'street', 'wall', 'car', 'tree', 'prop', 'skyline')):
+            return None
+    INSTANCES.setdefault(key, []).append([
+        round(x, 3), round(y, 3), round(z, 3), round(yaw, 4), round(scale, 3),
+        round(tint[0], 3), round(tint[1], 3), round(tint[2], 3)])
+    if bounds:
+        BOUNDS.append({'kind': kind, 'tag': tag or proto.name, 'min': [round(x0, 2), round(y, 2), round(z0, 2)],
+                       'max': [round(x1, 2), round(y + h * scale, 2), round(z1, 2)]})
+    return {'x': x, 'y': y, 'z': z, 'yaw': yaw, 'face': face, 'scale': scale}
+
+
+def add_wall(x0, z0, x1, z1, height=1.9, thickness=.14, color=None, cap=None, tag='muro', check=True, base_y=None):
+    """Low wall (muro) between two points in game x,z, merged into its 48 m chunk."""
+    if abs(x1 - x0) >= abs(z1 - z0):
+        bx0, bx1 = sorted((x0, x1))
+        zc = (z0 + z1) / 2
+        bz0, bz1 = zc - thickness / 2, zc + thickness / 2
+    else:
+        bz0, bz1 = sorted((z0, z1))
+        xc = (x0 + x1) / 2
+        bx0, bx1 = xc - thickness / 2, xc + thickness / 2
+    if bx1 - bx0 < .06 or bz1 - bz0 < .06:
+        return False
+    g = LV['ground'] if base_y is None else base_y
+    if check:
+        if overlaps(bx0 + .015, bz0 + .015, bx1 - .015, bz1 - .015,
+                    ('building', 'wall', 'reserved', 'street', 'tree', 'car', 'skyline', 'prop', 'roof', 'plant')):
+            return False
+        if not route_clear(bx0, bz0, bx1, bz1, g, g + height + .05, 1.12):
+            return False
+    color = color or WALL_CAPS[RNG.randrange(len(WALL_CAPS))]
+    cap = cap or TRIMS[RNG.randrange(len(TRIMS))]
+    b = chunk_builder((bx0 + bx1) / 2, (bz0 + bz1) / 2)
+    b.box((bx0, g - .025, bz0), (bx1, g + height, bz1), color)
+    # Cap volume overlaps the wall top (no coplanar stacked faces).
+    b.box((bx0 - .02, g + height - .14, bz0 - .02), (bx1 + .02, g + height + .045, bz1 + .02), cap)
+    BOUNDS.append({'kind': 'wall', 'tag': tag,
+                   'min': [round(bx0 - .02, 2), round(g, 2), round(bz0 - .02, 2)],
+                   'max': [round(bx1 + .02, 2), round(g + height + .045, 2), round(bz1 + .02, 2)]})
+    return True
+
+
+def add_paving(x0, z0, x1, z1, color=None, check=True):
+    """Concrete/paver slab 18 mm above the lot surface (no coplanar ground)."""
+    if x1 - x0 < .5 or z1 - z0 < .5:
+        return False
+    if check and overlaps(x0 + .02, z0 + .02, x1 - .02, z1 - .02,
+                          ('building', 'reserved', 'street', 'wall')):
+        return False
+    g = LV['ground']
+    b = chunk_builder((x0 + x1) / 2, (z0 + z1) / 2)
+    b.box((x0, g - .02, z0), (x1, g + .018, z1), color or ALLEY_PAVE)
+    return True
+
+
+def add_shed(x, z, w=2.7, d=2.9, h=2.45, face=(0, 1)):
+    """Small backyard outbuilding/edícula, axis-aligned, merged into a chunk."""
+    n = math.hypot(*face) or 1
+    fx, fz = face[0] / n, face[1] / n
+    x0, z0, x1, z1 = footprint({'size': [w, h, d]}, x, z, face)
+    if overlaps(x0 - .14, z0 - .14, x1 + .14, z1 + .14,
+                ('building', 'wall', 'reserved', 'street', 'tree', 'car', 'prop', 'plant', 'skyline')):
+        return False
+    if not route_clear(x0 - .14, z0 - .14, x1 + .14, z1 + .14, LV['ground'], LV['ground'] + h + .25, 1.12):
+        return False
+    g = LV['ground']
+    wall = WALL_TONES[RNG.randrange(len(WALL_TONES))]
+    trim = TRIMS[RNG.randrange(len(TRIMS))]
+    roof = ROOF_TONES[RNG.randrange(len(ROOF_TONES))]
+    b = chunk_builder(x, z)
+    b.box((x0, g - .02, z0), (x1, g + h, z1), wall)
+    # Slightly wider roof slab, overlapping the wall top (no coplanar faces).
+    b.box((x0 - .12, g + h - .1, z0 - .12), (x1 + .12, g + h + .16, z1 + .12), roof)
+    # Front door panel on whichever face points along `face`.
+    door = DOORS[RNG.randrange(len(DOORS))]
+    if abs(fx) >= abs(fz):
+        if fx > 0:
+            b.box((x1 - .01, g + .02, z - .45), (x1 + .04, g + 2.0, z + .45), door)
+        else:
+            b.box((x0 - .04, g + .02, z - .45), (x0 + .01, g + 2.0, z + .45), door)
+    else:
+        if fz > 0:
+            b.box((x - .45, g + .02, z1 - .01), (x + .45, g + 2.0, z1 + .04), door)
+        else:
+            b.box((x - .45, g + .02, z0 - .04), (x + .45, g + 2.0, z0 + .01), door)
+    BOUNDS.append({'kind': 'building', 'tag': 'shed', 'min': [round(x0 - .12, 2), round(g, 2), round(z0 - .12, 2)],
+                   'max': [round(x1 + .12, 2), round(g + h + .16, 2), round(z1 + .12, 2)]})
+    return True
+
+
+def add_roof_equipment(proto, x, y, z, face, scale=1.0):
+    if not proto.get('flat_roof'):
+        return
+    rw = proto['size'][0] * scale
+    rd = proto['size'][2] * scale
+    if min(rw, rd) < 2.15 or proto['size'][1] * scale > 46:
+        return
+    n = math.hypot(*face) or 1
+    fx, fz = face[0] / n, face[1] / n
+    yaw = yaw_for(fx, fz)
+    top = y + proto.get('roof_y', proto['size'][1]) * scale
+    margin = min(1.05, min(rw, rd) * .29)
+    used = []
+
+    def put(key, lx, lz, eq_scale, sink=.055):
+        eq = KIT_REF['instance_protos'][key]
+        ew, eh, ed = eq['size']
+        rad = max(ew, ed) * eq_scale * .5
+        for ux, uz, ur in used:
+            if math.hypot(lx - ux, lz - uz) < ur + rad + .05:
+                return False
+        cz_local = (eq['fb'][1] + eq['fb'][3]) / 2 if 'fb' in eq else -ed / 2
+        dx_local = (eq['fb'][0] + eq['fb'][2]) / 2 if 'fb' in eq else 0.0
+        ox, oz = lx - dx_local * eq_scale, lz - cz_local * eq_scale
+        wx, wz = local_to_world(x, z, yaw, ox, oz)
+        ff = (math.sin(yaw), math.cos(yaw))
+        res = place_instance(key, wx, top - sink, wz, ff, eq_scale, kind='roof', tag=key)
+        if res is None:
+            return False
+        used.append((lx, lz, rad))
+        return True
+
+    corners = [(-rw / 2 + margin, -rd + margin), (rw / 2 - margin, -rd + margin),
+               (-rw / 2 + margin, -margin), (rw / 2 - margin, -margin)]
+    RNG.shuffle(corners)
+    # Caixas d'água: almost every flat roof has one or two.
+    tank_chance = .82 if rw * rd >= 18 else .48
+    if RNG.random() < tank_chance:
+        for lx, lz in corners:
+            if put('water_tank', lx, lz, RNG.uniform(.82, 1.0)):
+                break
+        if rw * rd > 42 and RNG.random() < .28:
+            for lx, lz in corners:
+                if put('water_tank', lx, lz, RNG.uniform(.78, .95)):
+                    break
+    # Ar-condicionado units near the roof edges.
+    if min(rw, rd) >= 2.7:
+        ac_n = 1 + (1 if rw * rd > 34 and RNG.random() < .5 else 0)
+        am = min(.62, min(rw, rd) * .22)
+        ac_spots = [(-rw / 2 + am, -rd + am), (rw / 2 - am, -rd + am),
+                    (-rw / 2 + am, -am), (rw / 2 - am, -am),
+                    (0.0, -rd + am), (0.0, -am)]
+        RNG.shuffle(ac_spots)
+        for lx, lz in ac_spots:
+            if ac_n <= 0:
+                break
+            if put('ac_unit', lx, lz, RNG.uniform(.85, 1.08), sink=.05):
+                ac_n -= 1
+    # Antennas: a slim skyline accent on many roofs.
+    if proto['size'][1] * scale > 6.5 and RNG.random() < .34:
+        for lx, lz in corners:
+            if put('antenna', lx, lz, RNG.uniform(.8, 1.05), sink=.05):
+                break
+
+
+def place_building(proto, x, y, z, face=(0, 1), scale=1.0, kind='building', tag=None,
+                   equip=True, equip_chance=1.0, route_margin=1.15):
+    n = math.hypot(*face) or 1
+    face = (face[0] / n, face[1] / n)
+    h = proto['size'][1] * scale + (1.9 if equip and proto.get('flat_roof') else 0.0)
+    x0, z0, x1, z1 = footprint(proto, x, z, face, scale)
+    if route_margin is not None and not route_clear(x0, z0, x1, z1, y, y + h, route_margin):
+        return None
+    obj = place(proto, x, y, z, face, scale, kind=kind, tag=tag)
+    if equip and proto.get('flat_roof') and RNG.random() < equip_chance:
+        add_roof_equipment(proto, x, y, z, face, scale)
+    return obj
+
+
+TREE_BLOCKERS = ('building', 'wall', 'reserved', 'street', 'tree', 'pole', 'lamp', 'car', 'prop', 'roof', 'plant', 'skyline')
+
+
+def tree_fits(proto, x, z, face, scale, margin=.2, blockers=TREE_BLOCKERS, y=None):
+    x0, z0, x1, z1 = footprint(proto, x, z, face, scale)
+    if overlaps(x0 - margin, z0 - margin, x1 + margin, z1 + margin, blockers):
+        return False
+    gy = LV['ground'] if y is None else y
+    h = proto['size'][1] * scale
+    return route_clear(x0, z0, x1, z1, gy, gy + h, 1.15)
+
+
+def place_tree_fit(x, z, faces, scales, proto=None, y=None, margin=.2,
+                   blockers=TREE_BLOCKERS, kind='tree', tag=None):
+    """Place a tree only where its full rotated canopy footprint is clear."""
+    proto = proto or RNG.choice(KIT_REF['trees'])
+    key = proto['instance_key']
+    for face in faces:
+        n = math.hypot(*face) or 1
+        face = (face[0] / n, face[1] / n)
+        for sc in scales:
+            if not tree_fits(proto, x, z, face, sc, margin, blockers, y):
+                continue
+            bright = RNG.uniform(.88, 1.0)
+            gy = LV['ground'] if y is None else y
+            res = place_instance(key, x, gy, z, face, sc, kind=kind, tag=tag or key,
+                                 tint=(bright, bright, bright))
+            if res is not None:
+                TRUNKS.append((x, z))
+                return res
+    return None
+
+
+def place_tree_at(x, z, scale=1.0, y=None, kind='tree', proto=None, check_trunks=False):
+    """Back-compat wrapper with a collision-checked footprint."""
+    return place_tree_fit(x, z, ((0, 1), (1, 0)), (scale, scale * .82, scale * .68),
+                          proto=proto, y=y, kind=kind)
+
+
+def place_centered_prop(key, cx, cz, face=(0, 1), scale=1.0, y=None, kind='prop', tag=None,
+                        blockers=None, margin=.06, tint=(1.0, 1.0, 1.0), route_margin=1.15):
+    """Place a front-anchored instanced prop so its footprint centre sits on cx,cz."""
+    proto = KIT_REF['instance_protos'][key]
+    w, h, d = proto['size']
+    n = math.hypot(*face) or 1
+    fx, fz = face[0] / n, face[1] / n
+    if 'fb' in proto:
+        cz_local = (proto['fb'][1] + proto['fb'][3]) / 2
+    else:
+        cz_local = -d / 2
+    off = -cz_local * scale
+    ox, oz = cx + fx * off, cz + fz * off
+    x0, z0, x1, z1 = footprint(proto, ox, oz, (fx, fz), scale)
+    gy = LV['ground'] if y is None else y
+    if blockers and overlaps(x0 - margin, z0 - margin, x1 + margin, z1 + margin, blockers):
+        return None
+    if route_margin is not None and not route_clear(x0, z0, x1, z1, gy, gy + h * scale, route_margin):
+        return None
+    return place_instance(key, ox, gy, oz, (fx, fz), scale, kind=kind, tag=tag or key,
+                          tint=tint, route_margin=route_margin)
+
+
+def place_prop_fit(proto, cx, cz, face=(0, 1), scale=1.0, y=None, kind='street', tag=None,
+                   blockers=('building', 'wall', 'reserved', 'street', 'pole', 'lamp', 'tree', 'car',
+                             'prop', 'plant', 'skyline'), margin=.05, route_margin=1.1):
+    """Place a merged prop with its footprint centred on cx,cz, only if clear."""
+    n = math.hypot(*face) or 1
+    fx, fz = face[0] / n, face[1] / n
+    if 'fb' in proto:
+        cz_local = (proto['fb'][1] + proto['fb'][3]) / 2
+    else:
+        cz_local = -proto['size'][2] / 2
+    off = -cz_local * scale
+    ox, oz = cx + fx * off, cz + fz * off
+    x0, z0, x1, z1 = footprint(proto, ox, oz, (fx, fz), scale)
+    gy = LV['ground'] if y is None else y
+    if overlaps(x0 - margin, z0 - margin, x1 + margin, z1 + margin, blockers):
+        return None
+    if route_margin is not None and not route_clear(x0, z0, x1, z1, gy, gy + proto['size'][1] * scale, route_margin):
+        return None
+    return place(proto, ox, gy, oz, (fx, fz), scale, kind=kind, tag=tag)
+
+
+def place_car_at(x, z, face, y=None):
+    tint = CAR_TINTS[RNG.randrange(len(CAR_TINTS))]
+    return place_instance('car', x, LV['ground'] if y is None else y, z, face, 1.0,
+                          kind='car', tag='parked_car', tint=tint)
 
 
 # ---------------------------------------------------------------- streets
@@ -893,127 +1643,577 @@ def build_player_house():
 KIT_REF = None
 
 
-def fill_frontage(a, b, face, depth, pool_houses, avenue=False):
-    """Line a block side from a to b (game x,z) with attached buildings facing `face`."""
+def gap_span(a, b, axis, lo, hi):
     ax, az = a
     bx, bz = b
     length = math.hypot(bx - ax, bz - az)
     ux, uz = (bx - ax) / length, (bz - az) / length
+    if axis == 'x':
+        if abs(ux) < 1e-6:
+            return None
+        s0, s1 = (lo - ax) / ux, (hi - ax) / ux
+    else:
+        if abs(uz) < 1e-6:
+            return None
+        s0, s1 = (lo - az) / uz, (hi - az) / uz
+    s0, s1 = sorted((s0, s1))
+    s0, s1 = max(0.0, s0), min(length, s1)
+    if s1 - s0 < 1.5:
+        return None
+    return (s0, s1)
+
+
+def frontage_wall(a, b, face, s, w):
+    ax, az = a
+    bx, bz = b
+    length = math.hypot(bx - ax, bz - az)
+    ux, uz = (bx - ax) / length, (bz - az) / length
+    fx, fz = face
+    th = .16
+    p0x, p0z = ax + ux * s - fx * th / 2, az + uz * s - fz * th / 2
+    p1x, p1z = ax + ux * (s + w) - fx * th / 2, az + uz * (s + w) - fz * th / 2
+    return add_wall(p0x, p0z, p1x, p1z, RNG.uniform(1.9, 2.15), th,
+                    WALL_CAPS[RNG.randrange(len(WALL_CAPS))], TRIMS[RNG.randrange(len(TRIMS))], tag='frontage_wall')
+
+
+def fill_frontage(a, b, face, depth, pool_houses, avenue=False, gaps=(), window_calm=False):
+    """Line a block side from a to b (game x,z) with attached buildings facing `face`.
+
+    Leaves a 4 cm seam between neighbours (no coplanar faces) and closes
+    leftovers with garages/walls so there is no open gap along the street wall.
+    """
+    ax, az = a
+    bx, bz = b
+    length = math.hypot(bx - ax, bz - az)
+    if length < .8:
+        return
+    ux, uz = (bx - ax) / length, (bz - az) / length
+    n = math.hypot(*face) or 1
+    face = (face[0] / n, face[1] / n)
+    gaps = sorted([g for g in gaps if g and g[1] > 0 and g[0] < length])
     s = 0.0
-    while s < length - 3.5:
+    while s < length - .08:
+        # Snap past any alley gap.
+        moved = True
+        while moved:
+            moved = False
+            for g0, g1 in gaps:
+                if g0 - .04 <= s < g1:
+                    s = g1 + .04
+                    moved = True
+                    break
+        if s >= length - .08:
+            break
         remaining = length - s
-        if avenue and RNG.random() < .7:
-            proto = RNG.choice(KIT_REF['kenney'])
-        elif RNG.random() < .16:
-            proto = RNG.choice(KIT_REF['kenney'])
-        else:
-            proto = RNG.choice(pool_houses)
-        w, hgt, d = proto['size']
-        if w > remaining:
-            fits = [p for p in pool_houses + KIT_REF['kenney'] if p['size'][0] <= remaining]
-            if not fits:
+        next_gap = None
+        for g0, g1 in gaps:
+            if g0 > s:
+                next_gap = (g0, g1)
+                remaining = min(remaining, g0 - s)
                 break
-            proto = RNG.choice(fits)
-            w, hgt, d = proto['size']
-        if d > depth:
-            fits = [p for p in pool_houses if p['size'][2] <= depth and p['size'][0] <= remaining]
-            if not fits:
-                s += 2
+        if remaining < .42:
+            if next_gap:
+                s = next_gap[1] + .04
                 continue
-            proto = RNG.choice(fits)
-            w, hgt, d = proto['size']
-        cx, cz = ax + ux * (s + w / 2), az + uz * (s + w / 2)
-        x0, z0, x1, z1 = footprint(proto, cx, cz, face)
-        if overlaps(x0 + .2, z0 + .2, x1 - .2, z1 - .2, ('building', 'reserved', 'street')):
-            s += 1.0
+            break
+        # Collect fitting, free candidate placements at this cursor.
+        feasible = []
+        for p in KIT_REF['small_houses'] + pool_houses + KIT_REF['kenney']:
+            w, h, d = p['size']
+            if w > remaining + 1e-4 or d > depth + 1e-4:
+                continue
+            cx, cz = ax + ux * (s + w / 2), az + uz * (s + w / 2)
+            calm = window_calm and abs(face[0]) < .1 and abs(az - 18) < .25 and -14.5 <= cx <= 6.5
+            if calm and (p.get('family') == 'kenney' or h > 10.6):
+                continue
+            x0, z0, x1, z1 = footprint(p, cx, cz, face)
+            if overlaps(x0 + .025, z0 + .025, x1 - .025, z1 - .025,
+                        ('building', 'reserved', 'street', 'wall', 'tree', 'car')):
+                continue
+            hh = h + (1.9 if p.get('flat_roof') else 0.0)
+            if not route_clear(x0, z0, x1, z1, LV['ground'], LV['ground'] + hh, 1.15):
+                continue
+            feasible.append((p, cx, cz, w, h, d))
+        placed = False
+        if feasible:
+            # Weighted family choice gives a mixed, believable street wall.
+            r = RNG.random()
+            if avenue and r < .42:
+                pref = 'kenney'
+            elif (not avenue) and r < .07:
+                pref = 'kenney'
+            elif r < .58:
+                pref = 'team'
+            else:
+                pref = 'small'
+            pool = [c for c in feasible if c[0].get('family') == pref]
+            if not pool:
+                pool = feasible
+            RNG.shuffle(pool)
+            for p, cx, cz, w, h, d in pool:
+                obj = place_building(p, cx, LV['ground'], cz, face, kind='building')
+                if obj is not None:
+                    s += w + .04
+                    placed = True
+                    break
+        if placed:
             continue
-        place(proto, cx, LV['ground'], cz, face, kind='building')
-        s += w + RNG.choice((0, 0, 0, .15))
+        # No building fits: close the sliver with a frontage wall/gate, or
+        # creep forward past an obstacle (e.g. the boteco placed by hand).
+        w = min(remaining, RNG.choice((1.1, 1.5, 1.9)))
+        if w >= .55 and frontage_wall(a, b, face, s, w):
+            s += w + .03
+        else:
+            s += min(.28, max(.08, remaining))
+            if remaining <= .08:
+                break
+
+
+def pave_strip(x0, z0, x1, z1, color=None, step=4.5):
+    """Paving slab split into small cells so obstacles/reserved lots skip holes."""
+    if x1 - x0 <= .25 or z1 - z0 <= .25:
+        return
+    if x1 - x0 >= z1 - z0:
+        n = max(1, int(math.ceil((x1 - x0) / step)))
+        for i in range(n):
+            a = x0 + (x1 - x0) * i / n
+            b = x0 + (x1 - x0) * (i + 1) / n
+            add_paving(a, z0, b, z1, color)
+    else:
+        n = max(1, int(math.ceil((z1 - z0) / step)))
+        for i in range(n):
+            a = z0 + (z1 - z0) * i / n
+            b = z0 + (z1 - z0) * (i + 1) / n
+            add_paving(x0, a, x1, b, color)
+
+
+def spot_free(x, z, r=.5, kinds=('building', 'wall', 'reserved', 'street', 'tree', 'car', 'prop', 'roof')):
+    return not overlaps(x - r, z - r, x + r, z + r, kinds)
+
+
+def place_interior_row(x_start, x_end, z_front, face_sign, depth_limit):
+    """Fill an interior row of back houses/courtyards facing an alley."""
+    face = (0, 1) if face_sign > 0 else (0, -1)
+    team = [p for p in KIT_REF['houses']
+            if p.get('tris', 9999) <= 950 and p['size'][2] <= depth_limit + 1e-3]
+    small = [p for p in KIT_REF['small_houses'] if p['size'][2] <= depth_limit + 1e-3]
+    placed_houses = []
+    cursor = x_start
+    while cursor < x_end - 1.72:
+        remaining = x_end - cursor
+        want_court = remaining >= 3.0 and RNG.random() < .25
+        if want_court:
+            lot_w = min(remaining, RNG.choice((3.2, 3.8, 4.4, 5.0, 5.6)))
+            if lot_w < 2.8:
+                want_court = False
+        if want_court:
+            is_drive = RNG.random() < .44
+            if is_drive and depth_limit >= 4.6:
+                depth = RNG.uniform(4.65, min(5.6, depth_limit))
+            else:
+                is_drive = False
+                depth = RNG.uniform(3.4, min(5.2, max(3.5, depth_limit)))
+            x0, x1 = cursor + .03, cursor + lot_w - .03
+            if face_sign > 0:
+                lz0, lz1 = z_front - depth, z_front
+            else:
+                lz0, lz1 = z_front, z_front + depth
+            if (x1 - x0 > 2.1 and lz1 - lz0 > 2.4 and
+                    not overlaps(x0 + .02, lz0 + .02, x1 - .02, lz1 - .02,
+                                 ('building', 'reserved', 'street', 'wall', 'tree', 'car'))):
+                if is_drive:
+                    pave_color = PAVE_TONES[RNG.randrange(len(PAVE_TONES))]
+                    add_paving(x0 + .12, lz0 + .16, x1 - .12, lz1 - .16, pave_color)
+                    cx = (x0 + x1) / 2
+                    oz = z_front - .28 if face_sign > 0 else z_front + .28
+                    place_car_at(cx, oz, face)
+                    if x1 - x0 >= 2.9:
+                        for wx in (x0 + .08, x1 - .08):
+                            add_wall(wx, min(lz0, lz1) + .18, wx, max(lz0, lz1) - .18,
+                                     RNG.uniform(1.3, 1.7), .11,
+                                     WALL_CAPS[RNG.randrange(len(WALL_CAPS))], tag='driveway_wall')
+                else:
+                    col = WALL_CAPS[RNG.randrange(len(WALL_CAPS))]
+                    gate_col = DOORS[RNG.randrange(len(DOORS))]
+                    side_h = RNG.uniform(1.65, 1.95)
+                    xa, xb = x0 + .09, x1 - .09
+                    za, zb = min(lz0, lz1) + .09, max(lz0, lz1) - .09
+                    if zb - za > .9 and xb - xa > .8:
+                        add_wall(xa, za, xa, zb, side_h, .13, col, tag='courtyard_wall')
+                        add_wall(xb, za, xb, zb, side_h, .13, col, tag='courtyard_wall')
+                        back_z = za if face_sign > 0 else zb
+                        front_z = zb if face_sign > 0 else za
+                        add_wall(xa, back_z, xb, back_z, side_h, .13, col, tag='courtyard_wall')
+                        add_wall(xa, front_z, xb, front_z, 1.34, .14, col, gate_col, tag='courtyard_gate')
+                    add_paving(x0 + .36, lz0 + .36, x1 - .36, lz1 - .36,
+                               PAVE_TONES[RNG.randrange(len(PAVE_TONES))])
+                    if RNG.random() < .72 and lz1 - lz0 >= 3.1 and lot_w >= 3.2:
+                        tx = (x0 + x1) / 2
+                        tz = (lz0 + lz1) / 2
+                        place_tree_fit(tx, tz, ((1, 0), (0, 1)), (.52, .46, .40, .34),
+                                       margin=.12, blockers=('building', 'wall', 'reserved', 'street', 'tree', 'car', 'prop', 'plant'))
+                    elif RNG.random() < .5:
+                        tx = x0 + .68
+                        tz = (lz0 + lz1) / 2
+                        place_centered_prop('water_tank', tx, tz, (0, 1), .84,
+                                            blockers=('building', 'wall', 'reserved', 'street', 'tree', 'car', 'prop', 'plant'),
+                                            margin=.06, tag='ground_tank')
+                    if RNG.random() < .45 and x1 - x0 > 3.2:
+                        hx = (x0 + x1) / 2
+                        hz = (lz0 + lz1) / 2 + (lz1 - lz0) * .25 * (1 if face_sign > 0 else -1)
+                        hedge = KIT_REF['props']['hedge']
+                        hw, hh, hd = hedge['size']
+                        hox, hoz = hx, hz + hd / 2
+                        hx0, hz0, hx1, hz1 = footprint(hedge, hox, hoz, (0, 1))
+                        if not overlaps(hx0 - .05, hz0 - .05, hx1 + .05, hz1 + .05,
+                                        ('building', 'wall', 'reserved', 'street', 'tree', 'car', 'prop', 'plant')):
+                            place(hedge, hox, LV['ground'], hoz, (0, 1), 1.0, kind='plant', tag='hedge')
+                cursor += lot_w + .04
+                continue
+            else:
+                cursor += min(lot_w, 1.1)
+                continue
+        # House lot: evaluate all fitting protos, pick a weighted free one.
+        feasible = []
+        for p in small + team:
+            w, h, d = p['size']
+            if w > remaining + 1e-4:
+                continue
+            cx = cursor + w / 2
+            x0, z0, x1, z1 = footprint(p, cx, z_front, face)
+            if overlaps(x0 + .02, z0 + .02, x1 - .02, z1 - .02,
+                        ('building', 'reserved', 'street', 'wall', 'tree', 'car')):
+                continue
+            hh = h + (1.9 if p.get('flat_roof') else 0.0)
+            if not route_clear(x0, z0, x1, z1, LV['ground'], LV['ground'] + hh, 1.15):
+                continue
+            feasible.append((p, cx, w, d))
+        if feasible:
+            r = RNG.random()
+            if remaining < 5.0:
+                pref = [c for c in feasible if c[0].get('family') == 'small']
+            elif r < .48:
+                pref = [c for c in feasible if c[0].get('family') == 'team']
+            else:
+                pref = [c for c in feasible if c[0].get('family') == 'small']
+            pool = pref or feasible
+            RNG.shuffle(pool)
+            done = False
+            for p, cx, w, d in pool:
+                obj = place_building(p, cx, LV['ground'], z_front, face, kind='building')
+                if obj is not None:
+                    x0, z0, x1, z1 = footprint(p, cx, z_front, face)
+                    placed_houses.append((x0, x1, z0, z1, face_sign))
+                    cursor += w + .04
+                    done = True
+                    break
+            if done:
+                continue
+        # Blocked/too narrow: creep or close with a small yard wall.
+        if remaining < 1.8:
+            break
+        cursor += min(.9, max(.25, remaining))
+    return placed_houses
+
+
+def scatter_yard(blk, houses):
+    """Backyard trees, sheds, walls, paving in the free pockets of a block."""
+    ix0, iz0, ix1, iz1 = blk['inner']
+    counts = {'tree': 12, 'shed': 3, 'tank': 2, 'pave': 6, 'car': 2}
+    step = 3.7
+    nx = max(1, int((ix1 - ix0) / step))
+    nz = max(1, int((iz1 - iz0) / step))
+    pts = []
+    for i in range(nx):
+        for j in range(nz):
+            x = ix0 + (i + .5) * (ix1 - ix0) / nx + RNG.uniform(-.85, .85)
+            z = iz0 + (j + .5) * (iz1 - iz0) / nz + RNG.uniform(-.85, .85)
+            if not (ix0 + .9 < x < ix1 - .9 and iz0 + .9 < z < iz1 - .9):
+                continue
+            if excluded(x, z, 1.8):
+                continue
+            pts.append((x, z))
+    RNG.shuffle(pts)
+    for x, z in pts:
+        if spot_free(x, z, .45, ('building', 'wall', 'reserved', 'street', 'car', 'prop', 'roof', 'plant')):
+            r = RNG.random()
+            if counts['tree'] > 0 and r < .34:
+                if place_tree_fit(x, z, ((0, 1), (1, 0), (.7, .7), (-.7, .7)),
+                                  (.72, .62, .54, .46, .40), margin=.18) is not None:
+                    counts['tree'] -= 1
+                continue
+            if counts['shed'] > 0 and r < .43:
+                face = RNG.choice(((0, 1), (0, -1), (1, 0), (-1, 0)))
+                w, d = RNG.uniform(2.0, 2.9), RNG.uniform(2.0, 2.8)
+                if add_shed(x, z, w, d, RNG.uniform(2.2, 2.55), face):
+                    counts['shed'] -= 1
+                continue
+            if counts['tank'] > 0 and r < .49:
+                if place_centered_prop('water_tank', x, z, (0, 1), RNG.uniform(.8, .95),
+                                       blockers=('building', 'wall', 'reserved', 'street', 'tree', 'car', 'prop', 'plant'),
+                                       margin=.06, tag='ground_tank') is not None:
+                    counts['tank'] -= 1
+                continue
+            if counts['pave'] > 0 and r < .57:
+                if add_paving(x - 1.25, z - 1.05, x + 1.25, z + 1.05,
+                              PAVE_TONES[RNG.randrange(len(PAVE_TONES))]):
+                    counts['pave'] -= 1
+                continue
+        if counts['car'] > 0 and spot_free(x, z, .45, ('building', 'wall', 'reserved', 'street', 'car', 'prop', 'roof', 'plant')):
+            r = RNG.random()
+            # A parked car needs ~4.4 x 2.1 m clear; try both axis directions.
+            for face in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                fx, fz = face
+                x0 = x - 2.1 * abs(fx) - 1.0 * abs(fz)
+                x1 = x + 2.1 * abs(fx) + 1.0 * abs(fz)
+                z0 = z - 2.1 * abs(fz) - 1.0 * abs(fx)
+                z1 = z + 2.1 * abs(fz) + 1.0 * abs(fx)
+                if overlaps(x0, z0, x1, z1, ('building', 'reserved', 'street', 'wall', 'tree', 'car', 'prop')):
+                    continue
+                ox = x + (2.0 * fx)
+                oz = z + (2.0 * fz)
+                if place_car_at(ox, oz, face) is not None:
+                    counts['car'] -= 1
+                    break
 
 
 def build_blocks(blocks):
     houses = KIT_REF['houses']
-    tall = [p for p in houses if p['size'][1] > 8.5]
     vertical, horizontal = street_lines()
     player = ROADS['player']['lot']
+    avenue_x = [x for x, s in vertical.items() if s['id'] == 'avenida-brasil']
+
+    def faces_avenue(ix, side):
+        if side == '+x':
+            return any(abs(ix - (x - vertical[x]['width'] / 2 - SIDEWALK)) < 1.0 for x in avenue_x)
+        if side == '-x':
+            return any(abs(ix - (x + vertical[x]['width'] / 2 + SIDEWALK)) < 1.0 for x in avenue_x)
+        return False
+
     for blk in blocks:
         ix0, iz0, ix1, iz1 = blk['inner']
         sides = blk['sides']
-        depth = min(12.0, (iz1 - iz0) / 2 - .5, (ix1 - ix0) / 2 - .5)
-        if depth < 5:
+        bw, bd = ix1 - ix0, iz1 - iz0
+        if bw < 5 or bd < 5:
             continue
-        # Corner apartment blocks where two streets meet.
-        corners = []
+        # Corner apartments flush with both street lines.
+        cs = 7.0
+        ext = {}
         for cx, fxs in ((ix0, '-x'), (ix1, '+x')):
             for cz, fzs in ((iz0, '-z'), (iz1, '+z')):
-                if sides[fxs] and sides[fzs]:
-                    corners.append((cx, cz, fxs, fzs))
-        cs = 7.0
-        reserved = []
-        for cx, cz, fxs, fzs in corners:
-            face = (0, -1) if fzs == '-z' else (0, 1)
-            proto = RNG.choice([p for p in KIT_REF['kenney'] if p['size'][0] < cs and p['size'][2] < cs] or KIT_REF['kenney'])
-            px = cx + (cs / 2 if fxs == '-x' else -cs / 2)
-            x0, z0, x1, z1 = footprint(proto, px, cz, face)
-            if not overlaps(x0 + .2, z0 + .2, x1 - .2, z1 - .2, ('building', 'reserved', 'street')):
-                place(proto, px, LV['ground'], cz, face, kind='building')
-            reserved.append((cx, cz, fxs, fzs))
-        trim = lambda side_min, side_max, lo_side, hi_side: (
-            side_min + (cs + .2 if lo_side else 0), side_max - (cs + .2 if hi_side else 0))
-        avenue_x = [x for x, s in vertical.items() if s['id'] == 'avenida-brasil']
+                if not (sides[fxs] and sides[fzs]):
+                    continue
+                face = (0, -1) if fzs == '-z' else (0, 1)
+                fits = [p for p in KIT_REF['kenney']
+                        if p['size'][0] <= cs - .05 and p['size'][2] <= cs - .05]
+                RNG.shuffle(fits)
+                got = None
+                for p in fits:
+                    w, h, d = p['size']
+                    px = cx + (w / 2 if fxs == '-x' else -w / 2)
+                    if place_building(p, px, LV['ground'], cz, face, kind='building', tag='corner') is not None:
+                        got = (w, d)
+                        break
+                ext[(fxs, fzs)] = got or (0, 0)
+        # Interior core after frontage depth budget.
+        both_x = sides['-x'] and sides['+x']
+        both_z = sides['-z'] and sides['+z']
+        fl_x = min(9.9, bw / 2 - 1.5) if both_x else min(9.9, bw - 1.5)
+        fl_z = min(9.9, bd / 2 - 1.5) if both_z else min(9.9, bd - 1.5)
+        fl_x = max(3.6, fl_x)
+        fl_z = max(3.6, fl_z)
+        core = (ix0 + (fl_x if sides['-x'] else .15), iz0 + (fl_z if sides['-z'] else .15),
+                ix1 - (fl_x if sides['+x'] else .15), iz1 - (fl_z if sides['+z'] else .15))
+        core_d = core[3] - core[1]
+        zc = (core[1] + core[3]) / 2
+        two_row = core_d >= 14.0
+        gap_side = None
+        if two_row:
+            opts = [sd for sd in ('-x', '+x') if sides[sd]]
+            if opts:
+                gap_side = RNG.choice(opts)
+
+        def zside_range(sig):
+            wlo = ext.get(('-x', sig + 'z'), (0, 0))[0] if sides['-x'] else 0
+            whi = ext.get(('+x', sig + 'z'), (0, 0))[0] if sides['+x'] else 0
+            return ix0 + wlo + .04, ix1 - whi - .04
+
+        def xside_range(sig):
+            dlo = ext.get((sig + 'x', '-z'), (0, 0))[1] if sides['-z'] else 0
+            dhi = ext.get((sig + 'x', '+z'), (0, 0))[1] if sides['+z'] else 0
+            return iz0 + dlo + .04, iz1 - dhi - .04
+
         if sides['+z']:
-            x_a, x_b = trim(ix0, ix1, sides['-x'], sides['+x'])
-            segments = [(x_a, x_b)]
-            if abs(iz1 - player['max'][1]) < .6 and ix0 < 0 < ix1:
-                segments = [(x_a, player['min'][0] - .1), (player['max'][0] + .1, x_b)]
-            for sa, sb in segments:
-                if sb - sa > 3:
-                    fill_frontage((sa, iz1), (sb, iz1), (0, 1), depth, houses)
+            xa, xb = zside_range('+')
+            if xb - xa > 1.0:
+                segments = [(xa, xb)]
+                if abs(iz1 - player['max'][1]) < .6 and ix0 < 0 < ix1:
+                    segments = [(xa, player['min'][0] - .1), (player['max'][0] + .1, xb)]
+                for sa, sb in segments:
+                    if sb - sa > .8:
+                        fill_frontage((sa, iz1), (sb, iz1), (0, 1), fl_z, houses)
         if sides['-z']:
-            x_a, x_b = trim(ix0, ix1, sides['-x'], sides['+x'])
-            fill_frontage((x_b, iz0), (x_a, iz0), (0, -1), depth, houses)
+            xa, xb = zside_range('-')
+            if xb - xa > 1.0:
+                fill_frontage((xb, iz0), (xa, iz0), (0, -1), fl_z, houses,
+                              window_calm=abs(iz0 - 18) < .35)
         if sides['+x']:
-            z_a, z_b = trim(iz0, iz1, sides['-z'], sides['+z'])
-            fill_frontage((ix1, z_b), (ix1, z_a), (1, 0), depth, houses, avenue=any(abs(ix1 + SIDEWALK - (x - vertical[x]['width'] / 2)) < 1 for x in avenue_x))
+            za, zb = xside_range('+')
+            if zb - za > 1.0:
+                gaps = []
+                if gap_side == '+x':
+                    g = gap_span((ix1, zb), (ix1, za), 'z', zc - 1.5, zc + 1.5)
+                    if g:
+                        gaps.append(g)
+                fill_frontage((ix1, zb), (ix1, za), (1, 0), fl_x, houses,
+                              avenue=faces_avenue(ix1, '+x'), gaps=gaps)
         if sides['-x']:
-            z_a, z_b = trim(iz0, iz1, sides['-z'], sides['+z'])
-            fill_frontage((ix0, z_a), (ix0, z_b), (-1, 0), depth, houses, avenue=any(abs(ix0 - SIDEWALK - (x + vertical[x]['width'] / 2)) < 1 for x in avenue_x))
-        # Outer blocks: skyline at the city edge, facing inward.
+            za, zb = xside_range('-')
+            if zb - za > 1.0:
+                gaps = []
+                if gap_side == '-x':
+                    g = gap_span((ix0, za), (ix0, zb), 'z', zc - 1.5, zc + 1.5)
+                    if g:
+                        gaps.append(g)
+                fill_frontage((ix0, za), (ix0, zb), (-1, 0), fl_x, houses,
+                              avenue=faces_avenue(ix0, '-x'), gaps=gaps)
+        # Outer (city-boundary) sides get a continuous inward-facing row.
         for side, active in sides.items():
             if active:
                 continue
             build_edge(blk, side)
-        # Back yards: trees between the rows.
-        for _ in range(int((ix1 - ix0) * (iz1 - iz0) / 140)):
-            x = RNG.uniform(ix0 + 3, ix1 - 3)
-            z = RNG.uniform(iz0 + 3, iz1 - 3)
-            if overlaps(x - 2.2, z - 2.2, x + 2.2, z + 2.2):
-                continue
-            tree = RNG.choice(KIT_REF['trees'])
-            place(tree, x, LV['ground'], z, (RNG.uniform(-1, 1), RNG.uniform(-1, 1)), RNG.uniform(.85, 1.15), kind='tree')
+        # Interior: back lots around a central alley (two rows) or one row.
+        cx0, cz0, cx1, cz1 = core
+        if cx1 - cx0 > 3.6 and cz1 - cz0 > 3.2:
+            row_houses = []
+            if two_row:
+                half = 1.5
+                depth_limit = core_d / 2 - half - .35
+                row_houses += place_interior_row(cx0 + .45, cx1 - .45, zc - half, +1, depth_limit)
+                row_houses += place_interior_row(cx0 + .45, cx1 - .45, zc + half, -1, depth_limit)
+                pave_strip(cx0 + .35, zc - 1.42, cx1 - .35, zc + 1.42, ALLEY_PAVE)
+                if gap_side == '+x':
+                    pave_strip(cx1 - .02, zc - 1.42, ix1 - .1, zc + 1.42, ALLEY_PAVE)
+                elif gap_side == '-x':
+                    pave_strip(ix0 + .1, zc - 1.42, cx0 + .02, zc + 1.42, ALLEY_PAVE)
+            else:
+                depth_limit = max(3.8, (cz1 - cz0) - .85)
+                row_houses += place_interior_row(cx0 + .45, cx1 - .45, cz0 + .45, -1, depth_limit)
+                pave_strip(cx0 + .2, cz0 - .55, cx1 - .2, cz0 + .3, ALLEY_PAVE)
+            # Side yard walls extending behind interior houses (quintais).
+            for hx0, hx1, hz0, hz1, fs in row_houses:
+                r = RNG.random()
+                if r < .62:
+                    back_z = hz0 - .09 if fs > 0 else hz1 + .09
+                    dirz = -1 if fs > 0 else 1
+                    length_w = RNG.uniform(1.2, 2.5)
+                    xs = [hx0 + .08, hx1 - .08] if r < .28 else [RNG.choice((hx0 + .08, hx1 - .08))]
+                    for xw in xs:
+                        add_wall(xw, back_z, xw, back_z + dirz * length_w,
+                                 RNG.uniform(1.5, 1.85), .11,
+                                 WALL_CAPS[RNG.randrange(len(WALL_CAPS))], tag='yard_wall')
+            scatter_yard(blk, row_houses)
+        else:
+            scatter_yard(blk, [])
 
 
 def build_edge(blk, side):
+    """Continuous inward-facing street wall along a city-boundary block side."""
     ix0, iz0, ix1, iz1 = blk['inner']
-    sky = KIT_REF['skyline']
-    if side in ('-x', '+x'):
-        x = ix0 + 4 if side == '-x' else ix1 - 4
-        face = (1, 0) if side == '-x' else (-1, 0)
-        z = iz0 + 6
-        while z < iz1 - 6:
-            proto = RNG.choice(sky)
-            if not overlaps(x - 5, z - 5, x + 5, z + 5, ('building',)):
-                place(proto, x, LV['ground'], z, face, RNG.uniform(.9, 1.25), kind='skyline')
-            z += RNG.uniform(9, 14)
+    if side == '-x':
+        a, b, face = (ix0, iz0), (ix0, iz1), (1, 0)
+    elif side == '+x':
+        a, b, face = (ix1, iz1), (ix1, iz0), (-1, 0)
+    elif side == '-z':
+        a, b, face = (ix0, iz0), (ix1, iz0), (0, 1)
     else:
-        z = iz0 + 4 if side == '-z' else iz1 - 4
-        face = (0, 1) if side == '-z' else (0, -1)
-        x = ix0 + 6
-        while x < ix1 - 6:
-            proto = RNG.choice(sky)
-            if not overlaps(x - 5, z - 5, x + 5, z + 5, ('building',)):
-                place(proto, x, LV['ground'], z, face, RNG.uniform(.9, 1.25), kind='skyline')
-            x += RNG.uniform(9, 14)
+        a, b, face = (ix1, iz1), (ix0, iz1), (0, -1)
+    ax, az = a
+    bx, bz = b
+    ground_y = LV['road'] - .04
+    length = math.hypot(bx - ax, bz - az)
+    if length < 2:
+        return
+    ux, uz = (bx - ax) / length, (bz - az) / length
+    s = 0.0
+    low = KIT_REF['low_detail']
+    towers = KIT_REF['towers']
+    kenney = KIT_REF['kenney']
+    team = [p for p in KIT_REF['houses'] if p.get('tris', 9999) <= 950]
+    small = KIT_REF['small_houses']
+    while s < length - .6:
+        remaining = length - s
+        variants = []
+        for p in low:
+            for sc in (.95, 1.25, 1.55):
+                variants.append(('low', p, sc, p['size'][0] * sc, p['size'][1] * sc, p['size'][2] * sc))
+        for p in team:
+            variants.append(('team', p, 1.0, *p['size']))
+        for p in small:
+            variants.append(('small', p, 1.0, *p['size']))
+        for p in kenney:
+            for sc in (.95, 1.1):
+                variants.append(('kenney', p, sc, p['size'][0] * sc, p['size'][1] * sc, p['size'][2] * sc))
+        for p in towers:
+            for sc in (.9, 1.05):
+                variants.append(('tower', p, sc, p['size'][0] * sc, p['size'][1] * sc, p['size'][2] * sc))
+        feasible = []
+        for fam, p, sc, w, h, d in variants:
+            if w > remaining + 1e-4:
+                continue
+            cx, cz = ax + ux * (s + w / 2), az + uz * (s + w / 2)
+            # Route clearance check against the scaled footprint/height.
+            yaw = yaw_for(*face)
+            xs, zs = [], []
+            for lx in (-w / 2, w / 2):
+                for lz in (0, -d):
+                    xs.append(cx + lx * face[1] + lz * face[0])
+                    zs.append(cz - lx * face[0] + lz * face[1])
+            x0, z0, x1, z1 = min(xs), min(zs), max(xs), max(zs)
+            if overlaps(x0 + .025, z0 + .025, x1 - .025, z1 - .025,
+                        ('building', 'reserved', 'street', 'wall', 'tree', 'car', 'skyline')):
+                continue
+            hh = h + (1.9 if p.get('flat_roof') else 0.0)
+            if not route_clear(x0, z0, x1, z1, ground_y, ground_y + hh, 1.2):
+                continue
+            feasible.append((fam, p, sc, w, h, d, cx, cz))
+        placed = False
+        if feasible:
+            r = RNG.random()
+            if r < .44:
+                pref = 'low'
+            elif r < .66:
+                pref = 'team'
+            elif r < .84:
+                pref = 'small'
+            elif r < .94:
+                pref = 'kenney'
+            else:
+                pref = 'tower'
+            pool = [c for c in feasible if c[0] == pref]
+            if not pool:
+                pool = feasible
+            RNG.shuffle(pool)
+            for fam, p, sc, w, h, d, cx, cz in pool:
+                obj = place_building(p, cx, ground_y, cz, face, scale=sc, kind='skyline',
+                                     tag='edge_row', equip=True, equip_chance=.55)
+                if obj is not None:
+                    s += w + .04
+                    placed = True
+                    break
+        if not placed:
+            w = min(remaining, .9)
+            if w > .5:
+                fx, fz = face
+                th = .2
+                p0x, p0z = ax + ux * s - fx * th / 2, az + uz * s - fz * th / 2
+                p1x, p1z = ax + ux * (s + w) - fx * th / 2, az + uz * (s + w) - fz * th / 2
+                if add_wall(p0x, p0z, p1x, p1z, 2.3, th,
+                            WALL_CAPS[RNG.randrange(len(WALL_CAPS))],
+                            TRIMS[RNG.randrange(len(TRIMS))], tag='edge_wall', base_y=ground_y):
+                    s += w + .03
+                    continue
+            s += .3
 
 
 # ---------------------------------------------------------------- furniture
@@ -1021,6 +2221,9 @@ def build_edge(blk, side):
 EXCLUDE = [
     # The bird's descent from Rua das Acácias to the bedroom window.
     (-4.0, 3.0, 17.0, 13.0),
+    # The clear view straight out of the bedroom window across Rua das Acácias
+    # to the opposite frontage: keep tall street furniture/trees out of it.
+    (-9.0, 13.0, 11.0, 19.0),
 ]
 
 
@@ -1036,7 +2239,7 @@ def build_furniture(vertical, horizontal):
 
     def along(street_axis, fixed, lo, hi, side_sign, width, kind):
         """Yield positions on a sidewalk band along a street."""
-        offset = width / 2 + (.55 if kind == 'pole' else SIDEWALK - .55 if kind == 'lamp' else 1.25)
+        offset = width / 2 + (.55 if kind == 'pole' else .62 if kind == 'lamp' else .72)
         pos = fixed + side_sign * offset
         step = {'pole': 17.0, 'lamp': 23.0, 'tree': 13.0}[kind]
         t = lo + RNG.uniform(2, step)
@@ -1067,7 +2270,21 @@ def build_furniture(vertical, horizontal):
                 continue
             # Kit cross-arm runs along local x; turn it across the street.
             arm_face = (1, 0) if axis == 'x' else (0, 1)
-            place(props['Poste_Fiacao'], x, walk_y, z, arm_face, kind='pole')
+            pole_proto = KIT_REF['instance_protos']['pole_wire']
+            px0, pz0, px1, pz1 = footprint(pole_proto, x, z, arm_face, 1.0)
+            if overlaps(px0 - .06, pz0 - .06, px1 + .06, pz1 + .06,
+                        ('building', 'wall', 'reserved', 'street', 'pole', 'lamp', 'tree', 'car',
+                         'prop', 'plant', 'skyline')):
+                if run:
+                    pole_tops.append(run)
+                run = []
+                continue
+            res = place_instance('pole_wire', x, walk_y, z, arm_face, 1.0, kind='pole')
+            if res is None:
+                if run:
+                    pole_tops.append(run)
+                run = []
+                continue
             run.append((x, z, axis, side))
         if run:
             pole_tops.append(run)
@@ -1076,16 +2293,23 @@ def build_furniture(vertical, horizontal):
             if on_road(t) or excluded(x, z, 1):
                 continue
             face = (0, side) if axis == 'x' else (side, 0)
-            place(props['Poste_Rua'], x, walk_y, z, face, kind='lamp')
+            lamp_proto = KIT_REF['instance_protos']['pole_lamp']
+            lx0, lz0, lx1, lz1 = footprint(lamp_proto, x, z, face, 1.0)
+            if overlaps(lx0 - .06, lz0 - .06, lx1 + .06, lz1 + .06,
+                        ('building', 'wall', 'reserved', 'street', 'pole', 'lamp', 'tree', 'car',
+                         'prop', 'plant', 'skyline')):
+                continue
+            place_instance('pole_lamp', x, walk_y, z, face, 1.0, kind='lamp')
         for s_ in (-1, 1):
             for x, z in along(axis, fixed, lo + 3, hi - 3, s_, width, 'tree'):
                 t = x if axis == 'x' else z
-                if on_road(t) or excluded(x, z, 2.5) or RNG.random() < .25:
-                    continue
-                if overlaps(x - .6, z - .6, x + .6, z + .6, ('pole', 'lamp', 'tree')):
+                if on_road(t) or excluded(x, z, 2.5) or RNG.random() < .1:
                     continue
                 tree = RNG.choice(KIT_REF['trees'][:3])
-                place(tree, x, walk_y, z, (RNG.uniform(-1, 1), 1), RNG.uniform(.8, 1.0), kind='tree')
+                face = (0, s_) if axis == 'x' else (s_, 0)
+                scales = (.64, .56, .48, .42) if tree['instance_key'] == 'tree_palm' else (.74, .66, .58, .50, .44)
+                place_tree_fit(x, z, (face,), scales, proto=tree, y=walk_y, margin=.22)
+
     for x, s in vertical.items():
         furnish('z', x, s)
     for z, s in horizontal.items():
@@ -1110,6 +2334,46 @@ def build_furniture(vertical, horizontal):
     PLACED.append(wires.finish(SCENE_COL))
 
 
+def build_street_life(vertical, horizontal):
+    """Bins and extra benches along the sidewalks (instanced where repeated)."""
+    props = KIT_REF['props']
+    walk_y = LV['sidewalk']
+    crossings_x = sorted(vertical)
+    crossings_z = sorted(horizontal)
+
+    def on_junction(axis, t):
+        cross = crossings_x if axis == 'x' else crossings_z
+        table = vertical if axis == 'x' else horizontal
+        return any(abs(t - c) < table[c]['width'] / 2 + SIDEWALK + .8 for c in cross)
+
+    for axis, table, lo, hi in (('z', vertical, BMIN[1], BMAX[1]), ('x', horizontal, BMIN[0], BMAX[0])):
+        for fixed, street in table.items():
+            width = street['width']
+            for side_sign in (-1, 1):
+                offset = width / 2 + .62
+                pos = fixed + side_sign * offset
+                t = lo + 8.0 + RNG.uniform(0, 12)
+                while t < hi - 6:
+                    x, z = (pos, t) if axis == 'z' else (t, pos)
+                    if not on_junction(axis, t) and not excluded(x, z, 1.2):
+                        if not overlaps(x - .65, z - .65, x + .65, z + .65,
+                                        ('pole', 'lamp', 'tree', 'street', 'building', 'wall')):
+                            face = (0, -side_sign) if axis == 'z' else (-side_sign, 0)
+                            place_instance('bin', x, walk_y, z, face, 1.0, kind='street',
+                                           tag='bin', route_margin=.85)
+                    t += RNG.uniform(19, 29)
+    # Extra benches at a few quieter corners.
+    bench_spots = [
+        (-24.0, 66 + 3.5 + 1.2, (0, -1)), (30.0, -42 - 3.5 - 1.2, (0, 1)),
+        (-38 + 3.5 + 1.2, 58.0, (1, 0)), (40 - 4.2 - 1.2, 28.0, (-1, 0)),
+        (-38 - 3.5 - 1.2, -6.0, (-1, 0)), (36.0, 66 + 3.5 + 1.2, (0, -1)),
+    ]
+    for x, z, face in bench_spots:
+        if excluded(x, z, 1.0):
+            continue
+        place_prop_fit(props['bench'], x, z, face, 1.0, y=walk_y, kind='street', tag='bench')
+
+
 def build_details(vertical, horizontal):
     """Hand-placed life on the streets the cinematic actually sees."""
     props = KIT_REF['props']
@@ -1118,15 +2382,16 @@ def build_details(vertical, horizontal):
     avenue = [x for x, s in vertical.items() if s['id'] == 'avenida-brasil'][0]
     far_walk = acacias + 3.5 + 1.2
     # Bus stop and sign across the street from the house.
-    place(props['bus_stop'], -21.0, w, acacias + 3.5 + .25, (0, -1), kind='street')
-    place(props['bus_sign'], -17.6, w, acacias + 3.5 + .35, (0, -1), kind='street')
-    place(props['bench'], -25.5, w, far_walk + .6, (0, -1), kind='street')
-    place(props['Lixeira_Rua'], -15.8, w, acacias + 3.5 + .3, (0, -1), kind='street')
+    place_prop_fit(props['bus_stop'], -21.0, acacias + 4.75, (0, -1), 1.0, y=w, kind='street')
+    place_prop_fit(props['bus_sign'], -17.6, acacias + 3.95, (0, -1), 1.0, y=w, kind='street')
+    place_prop_fit(props['bench'], -25.5, acacias + 4.95, (0, 1), 1.0, y=w, kind='street', tag='bench')
+    place_prop_fit(props['Lixeira_Rua'], -15.8, acacias + 4.2, (0, -1), 1.0, y=w, kind='street', tag='bin')
     # Corner boteco on Avenida Brasil, facing Rua das Acácias.
     bar = KIT_REF['boteco']
     place(bar, avenue - 4.2 - 2.5 - bar['size'][0] / 2 - 7.2, g, acacias + 3.5 + 2.5 + .02, (0, -1), kind='building', tag='boteco')
-    # Banca de jornal at the avenue corner.
-    place(props['kiosk'], avenue + 4.2 + 1.3, w, acacias - 3.5 - 3.0, (-1, 0), .8, kind='street')
+    # Banca de jornal at the avenue corner (scaled to fit the 2.5 m sidewalk).
+    place_prop_fit(props['kiosk'], avenue + 4.2 + 1.25, acacias - 3.5 - 1.7, (0, 1), .7,
+                   y=w, kind='street', tag='kiosk')
     for i in range(3):
         place(props['Bicicleta'], -30 + i * .7, w, acacias - 3.5 - .6, (1, 0), kind='street')
     for i in range(4):
@@ -1329,6 +2594,35 @@ def export(path, selection=True):
         export_animations=False, export_lights=False, export_cameras=False)
 
 
+def export_instances():
+    """Export the instanced-asset prototypes (GLB) and their transforms (JSON)."""
+    protos = KIT_REF['instance_protos']
+    meta = {}
+    objs = []
+    for key, obj in protos.items():
+        glow_to_alpha(obj)
+        obj.name = 'proto_' + key
+        w, h, d = obj['size']
+        meta[key] = {'node': obj.name, 'diagonal': round(math.sqrt(w * w + h * h + d * d), 3),
+                     'triangles': tri_count(obj)}
+        objs.append(obj)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    export(OUT / 'city-instances.glb', selection=True)
+    data = {
+        'version': 1,
+        'about': 'Instanced small city assets. Prototypes are nodes proto_* in city-instances.glb; '
+                 'each transform is [x, y, z, yaw, scale, r, g, b] in city game metres.',
+        'prototypes': meta,
+        'instances': {key: INSTANCES.get(key, []) for key in protos},
+    }
+    (OUT / 'city-instances.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
+    counts = {k: len(v) for k, v in data['instances'].items()}
+    print('instances', counts, 'total', sum(counts.values()))
+
+
 def main():
     global KIT, SCENE_COL, KIT_REF, MATERIALS
     blend_objects = list(bpy.data.objects)
@@ -1355,6 +2649,11 @@ def main():
     build_details(vertical, horizontal)
     build_blocks(blocks)
     build_furniture(vertical, horizontal)
+    build_street_life(vertical, horizontal)
+    for key, b in CHUNK_BUILDERS.items():
+        obj = b.finish(SCENE_COL)
+        obj.name = f'extras_{key[0]}_{key[1]}'
+        PLACED.append(obj)
     print('placed objects', len(PLACED))
     usage = {}
     for obj in PLACED:
@@ -1365,6 +2664,7 @@ def main():
         u[1] += t
     for name, (n, t) in sorted(usage.items(), key=lambda kv: -kv[1][1])[:25]:
         print(f'  usage {name:40s} x{n:3d} {t:8d} tris')
+    export_instances()
     for obj in list(KIT.objects):
         KIT.objects.unlink(obj)
     for obj in list(bpy.data.collections['VEHICLES'].objects):
@@ -1380,7 +2680,10 @@ def main():
     (OUT / 'city-bounds.json').write_text(json.dumps({
         'about': 'Footprints (game metres) of every placed city element, from tools/city/build-city.py.',
         'levels': LV, 'items': BOUNDS}, indent=0))
-    print(f'city: {len(parts)} meshes, {tris} triangles, {len(BOUNDS)} footprints')
+    kinds = {}
+    for item in BOUNDS:
+        kinds[item['kind']] = kinds.get(item['kind'], 0) + 1
+    print(f'city: {len(parts)} meshes, {tris} triangles, {len(BOUNDS)} footprints {kinds}')
 
 
 main()

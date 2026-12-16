@@ -21,3 +21,8 @@ assets/hand-qa/*
 
 *.log
 .DS_Store
+
+# Local QA build outputs and Blender sources (not runtime).
+dist-*
+*.blend
+*.blend1

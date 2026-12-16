@@ -1,0 +1,379 @@
+[
+ {
+  "newDrawer": "Criado_Mudo_Gaveta",
+  "vertical": "only",
+  "oldDrawer": "wde_181",
+  "oldPull": "wde_46",
+  "contents": [
+   "wde_47",
+   "wde_48",
+   "wde_49"
+  ],
+  "placements": [
+   {
+    "id": "wde_47",
+    "pos": [
+     0,
+     -0.0386,
+     0.16
+    ]
+   },
+   {
+    "id": "wde_48",
+    "pos": [
+     0.0394,
+     -0.0386,
+     0.16
+    ]
+   },
+   {
+    "id": "wde_49",
+    "pos": [
+     -0.0394,
+     -0.0386,
+     0.16
+    ]
+   }
+  ]
+ },
+ {
+  "newDrawer": "Escrivaninha_Gaveta_1",
+  "vertical": "top",
+  "oldDrawer": "wde_184 (old desk drawer 3, top)",
+  "oldPull": "wde_56",
+  "contents": [
+   "wde_57",
+   "wde_58",
+   "wde_59",
+   "wde_60",
+   "wde_61",
+   "wde_62",
+   "wde_63",
+   "wde_64",
+   "wde_65",
+   "wde_66",
+   "wde_67",
+   "wde_68",
+   "wde_69",
+   "wde_70",
+   "wde_71",
+   "wde_72",
+   "wde_73",
+   "wde_74",
+   "wde_75",
+   "wde_76"
+  ],
+  "placements": [
+   {
+    "id": "wde_57",
+    "pos": [
+     0.12,
+     -0.0432,
+     -0.377
+    ]
+   },
+   {
+    "id": "wde_58",
+    "pos": [
+     0.12,
+     -0.0432,
+     -0.317
+    ]
+   },
+   {
+    "id": "wde_59",
+    "pos": [
+     0.12,
+     -0.0432,
+     -0.257
+    ]
+   },
+   {
+    "id": "wde_60",
+    "pos": [
+     0.12,
+     -0.0432,
+     -0.197
+    ]
+   },
+   {
+    "id": "wde_61",
+    "pos": [
+     0.06,
+     -0.0432,
+     -0.377
+    ]
+   },
+   {
+    "id": "wde_62",
+    "pos": [
+     0.06,
+     -0.0432,
+     -0.317
+    ]
+   },
+   {
+    "id": "wde_63",
+    "pos": [
+     0.06,
+     -0.0432,
+     -0.257
+    ]
+   },
+   {
+    "id": "wde_64",
+    "pos": [
+     0.06,
+     -0.0432,
+     -0.197
+    ]
+   },
+   {
+    "id": "wde_65",
+    "pos": [
+     0,
+     -0.0432,
+     -0.377
+    ]
+   },
+   {
+    "id": "wde_66",
+    "pos": [
+     0,
+     -0.0432,
+     -0.317
+    ]
+   },
+   {
+    "id": "wde_67",
+    "pos": [
+     0,
+     -0.0432,
+     -0.257
+    ]
+   },
+   {
+    "id": "wde_68",
+    "pos": [
+     0,
+     -0.0432,
+     -0.197
+    ]
+   },
+   {
+    "id": "wde_69",
+    "pos": [
+     -0.06,
+     -0.0432,
+     -0.377
+    ]
+   },
+   {
+    "id": "wde_70",
+    "pos": [
+     -0.06,
+     -0.0432,
+     -0.317
+    ]
+   },
+   {
+    "id": "wde_71",
+    "pos": [
+     -0.06,
+     -0.0432,
+     -0.257
+    ]
+   },
+   {
+    "id": "wde_72",
+    "pos": [
+     -0.06,
+     -0.0432,
+     -0.197
+    ]
+   },
+   {
+    "id": "wde_73",
+    "pos": [
+     -0.12,
+     -0.0432,
+     -0.377
+    ]
+   },
+   {
+    "id": "wde_74",
+    "pos": [
+     -0.12,
+     -0.0432,
+     -0.317
+    ]
+   },
+   {
+    "id": "wde_75",
+    "pos": [
+     -0.12,
+     -0.0432,
+     -0.257
+    ]
+   },
+   {
+    "id": "wde_76",
+    "pos": [
+     -0.12,
+     -0.0432,
+     -0.197
+    ]
+   }
+  ]
+ },
+ {
+  "newDrawer": "Escrivaninha_Gaveta_2",
+  "vertical": "middle",
+  "oldDrawer": "wde_183 (old desk drawer 2)",
+  "oldPull": "wde_54",
+  "contents": [
+   "wde_55"
+  ],
+  "placements": [
+   {
+    "id": "wde_55",
+    "pos": [
+     0,
+     -0.0505,
+     -0.287
+    ]
+   }
+  ]
+ },
+ {
+  "newDrawer": "Escrivaninha_Gaveta_3",
+  "vertical": "bottom",
+  "oldDrawer": "wde_182 (old desk drawer 1, lower)",
+  "oldPull": "wde_52",
+  "contents": [
+   "wde_53"
+  ],
+  "placements": [
+   {
+    "id": "wde_53",
+    "pos": [
+     0,
+     -0.0505,
+     -0.287
+    ]
+   }
+  ]
+ },
+ {
+  "newDrawer": "Comoda_Gaveta_1",
+  "vertical": "top",
+  "oldDrawer": "wde_186 (old low cabinet drawer 2, upper)",
+  "oldPull": "wde_149",
+  "contents": [
+   "wde_150"
+  ],
+  "placements": [
+   {
+    "id": "wde_150",
+    "pos": [
+     0,
+     -0.051,
+     -0.227
+    ]
+   }
+  ]
+ },
+ {
+  "newDrawer": "Comoda_Gaveta_2",
+  "vertical": "bottom",
+  "oldDrawer": "wde_185 (old low cabinet drawer 1, lower)",
+  "oldPull": "wde_139",
+  "contents": [
+   "wde_140",
+   "wde_143",
+   "wde_146"
+  ],
+  "placements": [
+   {
+    "id": "wde_140",
+    "pos": [
+     0.21,
+     -0.0974,
+     -0.227
+    ]
+   },
+   {
+    "id": "wde_141",
+    "pos": [
+     0.2756,
+     -0.0974,
+     -0.227
+    ]
+   },
+   {
+    "id": "wde_142",
+    "pos": [
+     0.14439999999999997,
+     -0.0974,
+     -0.227
+    ]
+   },
+   {
+    "id": "wde_143",
+    "pos": [
+     0,
+     -0.0974,
+     -0.227
+    ]
+   },
+   {
+    "id": "wde_144",
+    "pos": [
+     0.0656,
+     -0.0974,
+     -0.227
+    ]
+   },
+   {
+    "id": "wde_145",
+    "pos": [
+     -0.0656,
+     -0.0974,
+     -0.227
+    ]
+   },
+   {
+    "id": "wde_146",
+    "pos": [
+     -0.21,
+     -0.0974,
+     -0.227
+    ]
+   },
+   {
+    "id": "wde_147",
+    "pos": [
+     -0.14439999999999997,
+     -0.0974,
+     -0.227
+    ]
+   },
+   {
+    "id": "wde_148",
+    "pos": [
+     -0.2756,
+     -0.0974,
+     -0.227
+    ]
+   }
+  ]
+ },
+ {
+  "newDrawer": "Guarda_Roupa_Gaveta",
+  "vertical": "plinth",
+  "oldDrawer": "wardrobe-drawer (empty)",
+  "oldPull": null,
+  "contents": [],
+  "placements": []
+ }
+]

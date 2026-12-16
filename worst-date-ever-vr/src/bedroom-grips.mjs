@@ -101,14 +101,24 @@ function acrossEdge(entry, palmNormal = [0, -1, 0]) {
   return { ...entry, local_wrist_direction: entry.local_normal, local_palm_normal: palmNormal };
 }
 
-export function wardrobeHandleZone(bounds, center) {
+export function wardrobeHandleZone(bounds, center, { outward = 1 } = {}) {
   // The visible rail is as deep as it is wide. The rest of the handle
   // bounds belong to its two mounts, leaving a gap to the door.
   const half = (bounds.max[0] - bounds.min[0]) / 2;
+  const yHalf = (bounds.max[1] - bounds.min[1]) / 2;
+  if (outward < 0) {
+    const front = bounds.min[2];
+    const rail = [center[0], center[1], front + half];
+    return zone('handle', [center[0], center[1], front], [0, 0, -1], [0, 1, 0],
+      'handle_hook', { reach_m: .135, clearance_m: .022, thumb_up: true, lateral_m: -.009,
+        contact_grip: { center_m: rail, bar_half_extents_m: [half, yHalf, half],
+          finger_direction: [0, 0, 1], finger_radius_m: .007,
+          thumb_station_m: .030, thumb_search: true } });
+  }
   const rail = [center[0], center[1], bounds.max[2] - half];
   return zone('handle', [center[0], center[1], bounds.max[2]], [0, 0, 1], [0, 1, 0],
     'handle_hook', { reach_m: .135, clearance_m: .022, thumb_up: true, lateral_m: -.009,
-      contact_grip: { center_m: rail, bar_half_extents_m: [half, (bounds.max[1] - bounds.min[1]) / 2, half],
+      contact_grip: { center_m: rail, bar_half_extents_m: [half, yHalf, half],
         finger_direction: [0, 0, -1], finger_radius_m: .007,
         thumb_station_m: .030, thumb_search: true } });
 }
@@ -139,7 +149,8 @@ function sphereZones(def, { finger_pose = 'power', reach_m = .06, clearance_m = 
 // the radial body zones let either hand hold the cup from every other side.
 function mugZones(def) {
   const half = boxHalf(def);
-  const handle = zone('handle', [-half[0] - .022, -.006, 0], [-1, 0, 0], [0, 1, 0], 'handle_hook',
+  const handleOuter = -half[0] - .022;
+  const handle = zone('handle', [handleOuter, -.006, 0], [-1, 0, 0], [0, 1, 0], 'handle_hook',
     { reach_m: .150, clearance_m: .026, approach_half_angle_deg: 85, approach_weight: .004,
       thumb_up: true, lateral_m: -.010, contact_grip: { center_m: [-half[0] - .023, .005, 0],
         finger_direction: [1, 0, 0], finger_radius_m: .007, thumb_direction: [-1, 0, 0],
@@ -316,9 +327,22 @@ function topEdgeZones(def, { finger_pose = 'pinch', reach_m = .075, clearance_m 
 }
 
 function hangingShirtZones(def) {
-  const hanger = zone('hanger', [0, .0715, 0], [0, 1, 0], [0, 0, 1], 'handle_hook',
+  // Find the hook/hanger top from the collider shapes so this works both for
+  // the legacy fixture (body centred at origin + hook near y .067) and the
+  // new-room props GLB (COM origin, hook near y .36).
+  let hookShape = null, top = -Infinity;
+  for (const shape of def.shapes.slice(1)) {
+    const shapeTop = shape.position[1] + shape.size[1] / 2;
+    if (shapeTop > top) { top = shapeTop; hookShape = shape; }
+  }
+  let anchor = [0, .0715, 0], center = [0, .067, 0];
+  if (hookShape && (top > .12 || top < .02)) {
+    anchor = [hookShape.position[0], top + .003, hookShape.position[2]];
+    center = [hookShape.position[0], hookShape.position[1], hookShape.position[2]];
+  }
+  const hanger = zone('hanger', anchor, [0, 1, 0], [0, 0, 1], 'handle_hook',
     { reach_m: .075, clearance_m: .05, approach_half_angle_deg: 110,
-      contact_grip: surfaceGrip([0, .067, 0], { axis: [0, 0, 1], thumb_radius_m: .007, finger_radius_m: .007 }) });
+      contact_grip: surfaceGrip(center, { axis: [0, 0, 1], thumb_radius_m: .007, finger_radius_m: .007 }) });
   return [hanger, ...blockZones(def)];
 }
 
@@ -396,7 +420,19 @@ export function leverGripZone(z = 0, sign = -1) {
 }
 
 const grips = {
-  wde_36: () => [leverGripZone()],
+  wde_36: def => {
+    const sh = def.shapes?.[0];
+    if (sh && sh.size[2] > .08) {
+      const half = sh.size.map(v => v / 2);
+      return [1, -1].map(sign => zone(sign > 0 ? 'lever-front' : 'lever-back',
+        [-.02, -.02, sign * (half[2] + .002)], [0, 0, sign], [1, 0, 0], 'handle',
+        { approach_half_angle_deg: 115, reach_m: .146, clearance_m: .019,
+          local_wrist_direction: [0, 1, 0], lateral_m: -.022,
+          contact_grip: { center_m: [-.02, -.02, sign * (half[2] - .006)],
+            thumb_direction: [0, 1, sign * .35], thumb_search: true } }));
+    }
+    return [leverGripZone()];
+  },
   wde_46: () => [zone('handle', [0, 0, -.0215], [0, 0, -1], [1, 0, 0], 'pinch',
     { reach_m: .118, clearance_m: .033, local_wrist_direction: [0, -1, 0],
       contact_grip: { center_m: [0, 0, 0], thumb_direction: [0, -1, -.20], thumb_search: true, thumb_radius_m: .006 } })],

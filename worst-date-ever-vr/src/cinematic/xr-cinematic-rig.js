@@ -25,13 +25,16 @@
 // eyes, the radial skip indicator and a text prompt.
 
 export const XR_COMFORT = Object.freeze({
-  /** Rig turn rate cap (rad/s) and smoothing time constant (s). */
-  maxYawRate: .5,
-  yawSmoothing: .55,
+  /** Rig turn rate cap (rad/s) and smoothing time constant (s). At .3 rad/s
+   *  the rig could not follow the city descent's turns (~.67 rad/s) and the
+   *  bird slid out of the left edge of the view; 40°/s is still a gentle
+   *  smooth turn. */
+  maxYawRate: .7,
+  yawSmoothing: .5,
   /** Head yaw rate (rad/s) above which the user counts as turning: the rig holds still. */
   headTurnHold: .35,
   /** Low-pass time constant (s) of the rig position; keeps speed changes gentle. */
-  positionSmoothing: .12,
+  positionSmoothing: .3,
   /** Time constant (s) for blending a newly captured head offset in, while visible. */
   offsetBlend: .6,
   /** A single-frame shot jump larger than this is a cut: blink to black. */
@@ -148,6 +151,8 @@ export function createXrCinematicRig(THREE, { rig, cameraEntity, viewCamera, hea
   const shot = { px: 0, py: 0, pz: 0, tx: 0, tz: 0 };
   const place = { x: 0, y: 0, z: 0 };
   const smooth = { x: 0, y: 0, z: 0 };
+  const flow = { x: 0, y: 0, z: 0 };       // low-passed shot velocity (feed-forward)
+  const prevPlace = { x: 0, y: 0, z: 0 };
 
   // --- head-locked helpers -------------------------------------------------
   const helpers = new THREE.Group();
@@ -360,14 +365,26 @@ export function createXrCinematicRig(THREE, { rig, cameraEntity, viewCamera, hea
       offset.y += (offsetGoal.y - offset.y) * k;
       offset.z += (offsetGoal.z - offset.z) * k;
       rigPositionFor(shot, offset, yaw, place);
-      // Gentle linear motion: a light low-pass; cuts and black frames snap.
-      if (!hasPlace || cut || dark) { smooth.x = place.x; smooth.y = place.y; smooth.z = place.z; hasPlace = true; }
-      else {
+      // Gentle linear motion: the shot's velocity is itself low-passed (so
+      // speed changes ease in) and fed forward, and the remaining error decays
+      // with the same time constant. A plain low-pass trailed a moving shot by
+      // speed × τ: at the bird's ~5 m/s the follow camera hung 1.6 m further
+      // back in the headset than on screen. Cuts and black frames snap.
+      if (!hasPlace || cut || dark || !(dt > 0)) {
+        smooth.x = place.x; smooth.y = place.y; smooth.z = place.z;
+        if (!hasPlace || cut) { flow.x = flow.y = flow.z = 0; }
+        hasPlace = true;
+      } else {
         const a = 1 - Math.exp(-dt / comfort.positionSmoothing);
+        flow.x += ((place.x - prevPlace.x) / dt - flow.x) * a;
+        flow.y += ((place.y - prevPlace.y) / dt - flow.y) * a;
+        flow.z += ((place.z - prevPlace.z) / dt - flow.z) * a;
+        smooth.x += flow.x * dt; smooth.y += flow.y * dt; smooth.z += flow.z * dt;
         smooth.x += (place.x - smooth.x) * a;
         smooth.y += (place.y - smooth.y) * a;
         smooth.z += (place.z - smooth.z) * a;
       }
+      prevPlace.x = place.x; prevPlace.y = place.y; prevPlace.z = place.z;
       rig.position.set(smooth.x, smooth.y, smooth.z);
       rig.rotation.set(0, yaw, 0, 'YXZ');
       rig.updateMatrixWorld(true);

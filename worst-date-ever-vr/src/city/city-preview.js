@@ -145,6 +145,6 @@ renderer.setAnimationLoop(() => {
   if (!paused) city.tick(dt);
   controls.update();
   renderer.render(scene, camera);
-  hud.textContent = `draw ${renderer.info.render.calls} · tri ${renderer.info.render.triangles} · city ${city.stats.meshes} meshes / ${city.stats.triangles} tri · old street objects removed ${removed}`;
+  hud.textContent = `draw ${renderer.info.render.calls} · tri ${renderer.info.render.triangles} · city ${city.stats.meshes} meshes / ${city.stats.triangles} tri + ${city.stats.instanceMeshes} instanced (${city.stats.instanceTriangles} tri) + ${city.stats.impostorTriangles} impostor tri · old street objects removed ${removed}`;
 });
 window.preview.ready = true;

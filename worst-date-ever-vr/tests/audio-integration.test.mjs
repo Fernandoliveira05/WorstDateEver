@@ -21,7 +21,7 @@ test('bedroom physics events reach the audio subscriber with the documented payl
   const rotation = [0, 0, 0, 1];
   const shape = { position: [0, 0, 0], rotation, size: [.35, .022, .24], friction: .56, bounce: 0 };
   const data = {
-    colliders: [{ position: [1.41, .917, 2.75], rotation, shape }],
+    colliders: [{ position: [0.55, .843, -2.21], rotation, shape }],
     props: [], pulls: [], drawers: [], soft: [],
     phone: { id: 'phone' }, door: { id: 'door', shapes: [shape] },
     station: { position: [9, 9, 9], shape }
@@ -29,13 +29,13 @@ test('bedroom physics events reach the audio subscriber with the documented payl
   // A loose cube to drop and cause a real `impact` event.
   const cube = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, .12),
     new THREE.MeshStandardMaterial({ color: 0xffffff }));
-  cube.position.set(1.2, 1.3, 2.75);
+  cube.position.set(.34, 1.3, -2.21);
   root.add(cube);
   data.props.push({ id: 'test-cube', name: 'Cube', shapes: [{
     position: [0, 0, 0], rotation, size: [.12, .12, .12], friction: .6, bounce: .2
   }] });
 
-  const objects = new Map(addBedroomLaptop(THREE, root, data));
+  const objects = new Map(addBedroomLaptop(THREE, root, data, { yaw: 0 }));
   objects.set('door', door);
   objects.set('test-cube', cube);
   const physics = createBedroomPhysics(THREE, root, data, id => objects.get(id), () => {});
@@ -81,7 +81,7 @@ test('bedroom physics events reach the audio subscriber with the documented payl
   // --- A real impact: drop the loose cube onto the desk ---------------------
   const cubeProp = physics.props.get('test-cube');
   physics.setPropActive(cubeProp, true);
-  cubeProp.body.position.set(1.2, 1.6, 2.75);
+  cubeProp.body.position.set(.34, 1.6, -2.21);
   cubeProp.body.velocity.set(0, -2.4, 0);
   cubeProp.body.wakeUp();
   for (let i = 0; i < 40; i++) physics.tick(1 / 120);
@@ -318,4 +318,16 @@ test('the impact graph applies portal gain and low-pass to the dry path and reve
   assert.ok(20 * Math.log10(open.gain / closed.gain) >= 6);
   assert.ok(closed.cutoff < open.cutoff);
   runtime.dispose();
+});
+
+test('a heavy object strained in mid-air does not scrape; against a surface it does', async () => {
+  const { createInteractionAudioSubscriber } = await import('../src/interaction/interaction-audio-bus.mjs');
+  const subscriber = createInteractionAudioSubscriber({ now: 0 });
+  // Playtest: holding the 8 kg chair up played a floor-drag scrape.
+  const lifted = subscriber.handle('strain', { objectId: 'desk-chair', material: 'wood', mass: 8, amount: 1, touching: false }, 1);
+  assert.equal(lifted.kind, 'scrape');
+  assert.equal(lifted.active, false);
+  assert.equal(lifted.gain, 0);
+  const dragged = subscriber.handle('strain', { objectId: 'desk-chair', material: 'wood', mass: 8, amount: 1, touching: true }, 1.3);
+  assert.ok(dragged.active && dragged.gain > 0, 'forced along the floor it scrapes');
 });

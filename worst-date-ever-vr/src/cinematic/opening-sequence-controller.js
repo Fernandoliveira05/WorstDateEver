@@ -103,7 +103,7 @@ export function createOpeningSequence(o) {
   function phoneView() {
     return cached('xr-phone-view', () => {
       const focus = anchors.get('opening.phone_focus');
-      const view = phoneViewpoint(focus.target, focus.position, XR_COMFORT.phone);
+      const view = phoneViewpoint(focus.target, focus.xrToward ?? focus.position, XR_COMFORT.phone);
       return { position: new THREE.Vector3().fromArray(view.position), target: new THREE.Vector3().fromArray(view.target), fov: null };
     });
   }
@@ -247,12 +247,26 @@ export function createOpeningSequence(o) {
           { position: bedAt, target: bed.target, fov: 50 },
           { position: drift, target: glance, fov: 48 },
           { position: focusAt, target: phoneAt, fov: 44 },
-          { position: new THREE.Vector3().fromArray(focus.position).lerp(new THREE.Vector3().fromArray(close.position), .45), target: phoneAt, fov: 42 }
+          { position: new THREE.Vector3().fromArray(focus.position).lerp(new THREE.Vector3().fromArray(close.position), .45), target: phoneAt, fov: 38 }
         ], { ease: 'inOutSine' });
       });
-      return rail.sample(ctx.progress, scratch);
+      return phoneUp(rail.sample(ctx.progress, scratch));
     }
   };
+
+  // Looking straight down at the phone, world-up gives lookAt no roll to keep:
+  // blend the camera's up onto the screen's top edge as the view turns
+  // vertical, so the screen reads upright and never spins.
+  const phoneUpVector = new THREE.Vector3();
+  const phoneForward = new THREE.Vector3();
+  function phoneUp(pose) {
+    const screenUp = anchors.get('opening.phone_focus')?.up;
+    if (!screenUp) return pose;
+    phoneForward.subVectors(pose.target, pose.position).normalize();
+    const w = THREE.MathUtils.clamp((-phoneForward.y - .55) / .4, 0, 1);
+    pose.up = phoneUpVector.set(0, 1, 0).lerp(new THREE.Vector3().fromArray(screenUp), w).normalize();
+    return pose;
+  }
 
   /** Close on the phone with a very slow push and micro-drift. */
   function phoneHold(push = 0, shake = 0) {
@@ -266,11 +280,11 @@ export function createOpeningSequence(o) {
         const settle = push ? ease('outCubic', ctx.progress) : 1;
         scratch.position.copy(start).lerp(end, settle);
         scratch.target.copy(target);
-        scratch.fov = 42;
+        scratch.fov = 36;
         const t = performance.now() / 1000;
         scratch.position.x += Math.sin(t * .7) * .0015 + Math.sin(t * 23) * shake;
         scratch.position.z += Math.cos(t * .55) * .0015 + Math.cos(t * 19) * shake;
-        return scratch;
+        return phoneUp(scratch);
       }
     };
   }
@@ -593,6 +607,7 @@ export function createOpeningSequence(o) {
       // Camera.
       if (api.ownsCamera && state !== S.INITIALIZING) {
         const handler = shotFor(snapshot.state);
+        scratch.up = undefined;   // only the phone shots set their own up
         const next = handler?.update?.(context(delta));
         if (next) { pose = next; remember(next); applyCameraPose(THREE, cameraObject, next, threeCamera); }
       } else if (api.ownsRig) {

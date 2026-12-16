@@ -9,7 +9,17 @@ const rows = [
 
 export function buildKeyboard(THREE, keyboard) {
   const originals = keyboard.children.filter(key => /^Tecla(?:_|$)|^Barra[ _]de[ _]espaço/i.test(key.name));
-  if (!originals.length) return [];
+  // The new room model bakes the keyboard keys into one primitive. Replace its
+  // keycaps with the same labelled, individually pressable rows the old room
+  // had, fitted to the new keyboard deck (0.42 × 0.14 m, top y = .014).
+  const fitted = !originals.length;
+  if (fitted) {
+    keyboard.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      if (materials.some(m => m?.name?.includes('Plastico_Claro'))) mesh.visible = false;
+    });
+  }
   const light = new THREE.MeshStandardMaterial({ color: 0xc5b5a3, roughness: .66 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x42434d, roughness: .67 });
   const tops = [light, dark];
@@ -22,13 +32,18 @@ export function buildKeyboard(THREE, keyboard) {
     tops.fill(letters);
   }
   const ctx = canvas?.getContext('2d');
-  for (const key of originals) key.removeFromParent();
+  if (!fitted) for (const key of originals) key.removeFromParent();
   let index = 0;
+  const keyScale = fitted ? 1.0 : 1;
+  const originX = fitted ? .1665 : .1665;
+  const originZ = fitted ? .048 : .043;
+  const rowStep = fitted ? .021 : .021;
+  const keyY = fitted ? .017 : .017;
   return rows.flatMap((row, y) => {
-    let x = .1665;
+    let x = originX;
     return row.map(entry => {
       const [label, units] = typeof entry === 'string' ? [entry, 1] : entry;
-      const width = units * .0222;
+      const width = units * .0222 * keyScale;
       const size = [width - .0024, .009, .0186];
       const modifier = Number(label.length > 1);
       const sides = modifier ? dark : light;
@@ -52,7 +67,7 @@ export function buildKeyboard(THREE, keyboard) {
       index++;
       const mesh = new THREE.Mesh(geometry, materials);
       mesh.name = label === 'Space' ? 'Barra_de_espaço' : 'Tecla_' + label;
-      mesh.position.set(x - width / 2, .017, .043 - y * .021);
+      mesh.position.set(x - width / 2, keyY, originZ - y * rowStep);
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.layers.enable(27);
       keyboard.add(mesh);

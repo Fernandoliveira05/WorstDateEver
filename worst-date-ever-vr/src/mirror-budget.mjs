@@ -1,13 +1,18 @@
 /**
  * Bedroom mirror budget. The Reflector renders the whole bedroom a second time
- * into its own target every frame; at 288x448 it cost 20-40 ms of CPU per
- * second in the night bedroom. The mirror is a small wall object, so it can
- * update less often, at a smaller resolution and only while the player is near
- * and facing it. On the headset the reflection pass is already disabled
- * (bedroom-scenery uses the static stereo plane), so this is desktop/desktop-XR
- * headroom that also keeps the pre-entry frames cheap.
+ * into its own target; at 288x448 it cost 20-40 ms of CPU per second in the
+ * night bedroom. The mirror is a small wall object, so it updates less often
+ * and only while the player is near and facing it. The Reflector renders the
+ * full camera frustum into its target, so only the pixels landing on the
+ * tall mirror pane are visible: a 640x640 target gives ~75 horizontal and
+ * ~330 vertical texels across the pane at a 1280x720 desktop view (enough to
+ * read as a mirror at 1-2 m) with linear filtering, mipmaps and 2x MSAA,
+ * while staying at ~0.4x the pixels of the full frame and skipping every
+ * other frame near/facing. On the headset the reflection pass is disabled
+ * (bedroom-scenery uses the 128 px stereo cubemap), so this is desktop /
+ * desktop-XR headroom that also keeps the pre-entry frames cheap.
  */
-export const MIRROR_TEXTURE_SIZE = Object.freeze({ width: 192, height: 300 });
+export const MIRROR_TEXTURE_SIZE = Object.freeze({ width: 640, height: 640 });
 
 /** Frames between reflection updates: near/facing, mid-distance, far. */
 export function mirrorRenderInterval({ distance = 0, facing = 1 } = {}) {

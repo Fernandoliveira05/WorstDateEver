@@ -174,6 +174,13 @@ export function planOpeningCredits({ config, boundaries, path, arcAt, boxes = []
   const group = config.names;
   const start = group.start ? timeOf(group.start) : 0;
   const step = group.spacing ?? (group.fractions?.length > 1 ? 0 : 3);
+  const subtitleFor = index => {
+    const subtitles = group.subtitles;
+    if (Array.isArray(subtitles)) return subtitles[index] ?? null;
+    if (typeof subtitles === 'function') return subtitles(index) ?? null;
+    if (subtitles && typeof subtitles === 'object') return subtitles[index] ?? null;
+    return index === 0 ? config.subtitle ?? group.subtitle ?? null : null;
+  };
   const names = group.order.map((text, index) => {
     const fraction = group.fractions?.[index];
     const time = group.start ? start + index * step : null;
@@ -181,13 +188,20 @@ export function planOpeningCredits({ config, boundaries, path, arcAt, boxes = []
       ? clamp(fraction, 0, 1) * path.length
       : creditArcAt(time ?? 0, arcAt, path.length);
     const dimensions = sizes[index] ?? { width: group.width, height: group.height };
+    const fadeFor = () => {
+      const fades = group.fades;
+      if (Array.isArray(fades)) return fades[index] ?? group.fade;
+      if (typeof fades === 'function') return fades(index) ?? group.fade;
+      if (fades && typeof fades === 'object') return fades[index] ?? group.fade;
+      return group.fade;
+    };
     const spec = {
       kind: 'name', text, time, arc, fraction,
       side: group.sides[index] ?? (index % 2 ? -1 : 1),
       lateral: group.lateral?.[index] ?? group.lateralDefault ?? 2.5,
       lift: group.lift ?? 0,
-      width: dimensions.width, height: dimensions.height, fade: group.fade,
-      subtitle: index === 0 ? config.subtitle ?? group.subtitle ?? null : null
+      width: dimensions.width, height: dimensions.height, fade: fadeFor(),
+      subtitle: subtitleFor(index)
     };
     return { ...spec, ...placeItem(path, spec, boxes, message => note('[credits] ' + message)) };
   });

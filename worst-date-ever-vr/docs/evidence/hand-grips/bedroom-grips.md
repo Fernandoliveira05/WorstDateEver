@@ -213,25 +213,25 @@ fall back to the nearest side face and never to the mug handle.
 | Mouse | wde_77 | top | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
 | Mouse | wde_77 | top | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 13.3 mm | 0.42 |
 | Mouse | wde_77 | +x+z | right | controller | side-1 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x+z | right | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 26.4 mm | 0.41 |
+| Mouse | wde_77 | +x+z | right | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 14.9 mm | 0.41 |
 | Mouse | wde_77 | -x-z | right | controller | side-5 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x-z | right | tracked | side-5 | support | 0.0 mm | 1.7 mm | 0.0° | 49.7 mm | 0.41 |
+| Mouse | wde_77 | -x-z | right | tracked | side-5 | support | 0.0 mm | 1.7 mm | 0.0° | 38.5 mm | 0.41 |
 | Mouse | wde_77 | +x-z | right | controller | side-7 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x-z | right | tracked | side-7 | support | 0.0 mm | 1.7 mm | 0.0° | 26.4 mm | 0.41 |
+| Mouse | wde_77 | +x-z | right | tracked | side-7 | support | 0.0 mm | 1.7 mm | 0.0° | 14.9 mm | 0.41 |
 | Mouse | wde_77 | -x+z | right | controller | side-3 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x+z | right | tracked | side-3 | support | 0.0 mm | 1.7 mm | 0.0° | 49.7 mm | 0.41 |
+| Mouse | wde_77 | -x+z | right | tracked | side-3 | support | 0.0 mm | 1.7 mm | 0.0° | 38.5 mm | 0.41 |
 | Mouse | wde_77 | +x+y | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | +x+y | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 8.9 mm | 0.42 |
+| Mouse | wde_77 | +x+y | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 9.0 mm | 0.42 |
 | Mouse | wde_77 | -z+y | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | -z+y | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 10.1 mm | 0.42 |
+| Mouse | wde_77 | -z+y | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 10.2 mm | 0.42 |
 | Mouse | wde_77 | -y | right | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -y | right | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 23.1 mm | 0.41 |
+| Mouse | wde_77 | -y | right | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 19.8 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:+x | right | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:+x | right | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:top | right | controller | side-6 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:top | right | tracked | side-6 | support | 0.0 mm | 1.7 mm | 0.0° | 14.8 mm | 0.41 |
 | Mouse | wde_77 | rotateY37:+x | right | controller | side-1 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | rotateY37:+x | right | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 49.1 mm | 0.41 |
+| Mouse | wde_77 | rotateY37:+x | right | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 38.3 mm | 0.41 |
 | Mouse | wde_77 | rotateY37:top | right | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
 | Mouse | wde_77 | rotateY37:top | right | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 13.3 mm | 0.42 |
 | Mouse | wde_77 | +x | left | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
@@ -245,25 +245,25 @@ fall back to the nearest side face and never to the mug handle.
 | Mouse | wde_77 | top | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
 | Mouse | wde_77 | top | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 13.3 mm | 0.42 |
 | Mouse | wde_77 | +x+z | left | controller | side-1 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x+z | left | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 26.4 mm | 0.41 |
+| Mouse | wde_77 | +x+z | left | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 14.9 mm | 0.41 |
 | Mouse | wde_77 | -x-z | left | controller | side-5 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x-z | left | tracked | side-5 | support | 0.0 mm | 1.7 mm | 0.0° | 49.7 mm | 0.41 |
+| Mouse | wde_77 | -x-z | left | tracked | side-5 | support | 0.0 mm | 1.7 mm | 0.0° | 38.5 mm | 0.41 |
 | Mouse | wde_77 | +x-z | left | controller | side-7 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | +x-z | left | tracked | side-7 | support | 0.0 mm | 1.7 mm | 0.0° | 26.4 mm | 0.41 |
+| Mouse | wde_77 | +x-z | left | tracked | side-7 | support | 0.0 mm | 1.7 mm | 0.0° | 14.9 mm | 0.41 |
 | Mouse | wde_77 | -x+z | left | controller | side-3 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -x+z | left | tracked | side-3 | support | 0.0 mm | 1.7 mm | 0.0° | 49.7 mm | 0.41 |
+| Mouse | wde_77 | -x+z | left | tracked | side-3 | support | 0.0 mm | 1.7 mm | 0.0° | 38.5 mm | 0.41 |
 | Mouse | wde_77 | +x+y | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | +x+y | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 8.9 mm | 0.42 |
+| Mouse | wde_77 | +x+y | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 9.0 mm | 0.42 |
 | Mouse | wde_77 | -z+y | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Mouse | wde_77 | -z+y | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 10.1 mm | 0.42 |
+| Mouse | wde_77 | -z+y | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 10.2 mm | 0.42 |
 | Mouse | wde_77 | -y | left | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | -y | left | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 23.1 mm | 0.41 |
+| Mouse | wde_77 | -y | left | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 19.8 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:+x | left | controller | side-0 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:+x | left | tracked | side-0 | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:top | left | controller | side-6 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
 | Mouse | wde_77 | rotateX90:top | left | tracked | side-6 | support | 0.0 mm | 1.7 mm | 0.0° | 14.8 mm | 0.41 |
 | Mouse | wde_77 | rotateY37:+x | left | controller | side-1 | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.41 |
-| Mouse | wde_77 | rotateY37:+x | left | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 49.1 mm | 0.41 |
+| Mouse | wde_77 | rotateY37:+x | left | tracked | side-1 | support | 0.0 mm | 1.7 mm | 0.0° | 38.3 mm | 0.41 |
 | Mouse | wde_77 | rotateY37:top | left | controller | top | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
 | Mouse | wde_77 | rotateY37:top | left | tracked | top | support | 0.0 mm | 1.7 mm | 0.0° | 13.3 mm | 0.42 |
 | Caneca de cerâmica | wde_78 | +x | right | controller | side-0 | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.16 |
@@ -330,134 +330,134 @@ fall back to the nearest side face and never to the mug handle.
 | Caneca de cerâmica | wde_78 | rotateY37:+x | left | tracked | side-1 | wrap | 0.0 mm | 1.7 mm | 0.0° | 85.9 mm | 0.16 |
 | Caneca de cerâmica | wde_78 | rotateY37:top | left | controller | top | wrap | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.35 |
 | Caneca de cerâmica | wde_78 | rotateY37:top | left | tracked | top | wrap | 0.0 mm | 1.7 mm | 0.0° | 36.9 mm | 0.35 |
-| Prato de sobremesa | wde_106 | +x | right | controller | side-0 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x | right | tracked | side-0 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x | right | controller | side-4 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x | right | tracked | side-4 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +z | right | controller | side-2 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +z | right | tracked | side-2 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -z | right | controller | side-6 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -z | right | tracked | side-6 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | top | right | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | top | right | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 20.5 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x+z | right | controller | side-1 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x+z | right | tracked | side-1 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x-z | right | controller | side-5 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x-z | right | tracked | side-5 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x-z | right | controller | side-7 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x-z | right | tracked | side-7 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x+z | right | controller | side-3 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x+z | right | tracked | side-3 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x+y | right | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x+y | right | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 16.7 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -z+y | right | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -z+y | right | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 17.5 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x | right | controller | side-0 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x | right | tracked | side-0 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x | right | controller | side-4 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x | right | tracked | side-4 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +z | right | controller | side-2 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +z | right | tracked | side-2 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -z | right | controller | side-6 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -z | right | tracked | side-6 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | top | right | controller | top | support | 3.2 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | top | right | tracked | top | support | 3.1 mm | 1.7 mm | 0.0° | 18.3 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x+z | right | controller | side-1 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x+z | right | tracked | side-1 | rim | 4.4 mm | 1.7 mm | 0.0° | 218.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x-z | right | controller | side-5 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x-z | right | tracked | side-5 | rim | 4.3 mm | 1.7 mm | 0.0° | 218.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x-z | right | controller | side-7 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x-z | right | tracked | side-7 | rim | 4.3 mm | 1.7 mm | 0.0° | 218.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x+z | right | controller | side-3 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x+z | right | tracked | side-3 | rim | 4.4 mm | 1.7 mm | 0.0° | 218.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x+y | right | controller | top | support | 3.2 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x+y | right | tracked | top | support | 3.1 mm | 1.7 mm | 0.0° | 15.8 mm | 0.43 |
+| Prato de sobremesa | wde_106 | -z+y | right | controller | top | support | 3.2 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | -z+y | right | tracked | top | support | 3.2 mm | 1.7 mm | 0.0° | 16.7 mm | 0.43 |
 | Prato de sobremesa | wde_106 | -y | right | controller | bottom | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
 | Prato de sobremesa | wde_106 | -y | right | tracked | bottom | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | rotateX90:+x | right | controller | side-0 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateX90:+x | right | tracked | side-0 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateX90:top | right | controller | side-6 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateX90:top | right | tracked | side-6 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.1 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateY37:+x | right | controller | side-1 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateY37:+x | right | tracked | side-1 | rim | 8.1 mm | 1.7 mm | 0.0° | 201.3 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateY37:top | right | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | rotateY37:top | right | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 20.5 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x | left | controller | side-0 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x | left | tracked | side-0 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x | left | controller | side-4 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x | left | tracked | side-4 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +z | left | controller | side-2 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +z | left | tracked | side-2 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -z | left | controller | side-6 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -z | left | tracked | side-6 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | top | left | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | top | left | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 20.5 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x+z | left | controller | side-1 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x+z | left | tracked | side-1 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x-z | left | controller | side-5 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x-z | left | tracked | side-5 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x-z | left | controller | side-7 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x-z | left | tracked | side-7 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x+z | left | controller | side-3 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | -x+z | left | tracked | side-3 | rim | 8.1 mm | 1.7 mm | 0.0° | 208.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | +x+y | left | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | +x+y | left | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 16.7 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -z+y | left | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | -z+y | left | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 17.5 mm | 0.43 |
+| Prato de sobremesa | wde_106 | rotateX90:+x | right | controller | side-0 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:+x | right | tracked | side-0 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:top | right | controller | side-6 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:top | right | tracked | side-6 | rim | 1.1 mm | 1.7 mm | 0.0° | 206.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:+x | right | controller | side-1 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:+x | right | tracked | side-1 | rim | 4.4 mm | 1.7 mm | 0.0° | 211.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:top | right | controller | top | support | 3.2 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | rotateY37:top | right | tracked | top | support | 3.1 mm | 1.7 mm | 0.0° | 18.3 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x | left | controller | side-0 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x | left | tracked | side-0 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x | left | controller | side-4 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x | left | tracked | side-4 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +z | left | controller | side-2 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +z | left | tracked | side-2 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -z | left | controller | side-6 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -z | left | tracked | side-6 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | top | left | controller | top | support | 3.2 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | top | left | tracked | top | support | 3.1 mm | 1.7 mm | 0.0° | 18.3 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x+z | left | controller | side-1 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x+z | left | tracked | side-1 | rim | 4.3 mm | 1.7 mm | 0.0° | 218.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x-z | left | controller | side-5 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x-z | left | tracked | side-5 | rim | 4.3 mm | 1.7 mm | 0.0° | 218.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x-z | left | controller | side-7 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x-z | left | tracked | side-7 | rim | 4.3 mm | 1.7 mm | 0.0° | 218.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x+z | left | controller | side-3 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | -x+z | left | tracked | side-3 | rim | 4.3 mm | 1.7 mm | 0.0° | 218.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | +x+y | left | controller | top | support | 3.2 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | +x+y | left | tracked | top | support | 3.1 mm | 1.7 mm | 0.0° | 15.8 mm | 0.43 |
+| Prato de sobremesa | wde_106 | -z+y | left | controller | top | support | 3.2 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | -z+y | left | tracked | top | support | 3.2 mm | 1.7 mm | 0.0° | 16.7 mm | 0.43 |
 | Prato de sobremesa | wde_106 | -y | left | controller | bottom | support | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
 | Prato de sobremesa | wde_106 | -y | left | tracked | bottom | support | 0.0 mm | 1.7 mm | 0.0° | 14.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | rotateX90:+x | left | controller | side-0 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateX90:+x | left | tracked | side-0 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.8 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateX90:top | left | controller | side-6 | rim | 1.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateX90:top | left | tracked | side-6 | rim | 1.0 mm | 1.7 mm | 0.0° | 197.1 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateY37:+x | left | controller | side-1 | rim | 8.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateY37:+x | left | tracked | side-1 | rim | 8.1 mm | 1.7 mm | 0.0° | 201.3 mm | 0.31 |
-| Prato de sobremesa | wde_106 | rotateY37:top | left | controller | top | support | 5.9 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Prato de sobremesa | wde_106 | rotateY37:top | left | tracked | top | support | 5.9 mm | 1.7 mm | 0.0° | 20.5 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x | right | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x | right | tracked | edge-1 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +z | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +z | right | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.8 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -z | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -z | right | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.8 mm | 0.37 |
-| Caderno de capa dura | wde_131 | top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x+z | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x+z | right | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x-z | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x-z | right | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x-z | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x-z | right | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x+z | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x+z | right | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 24.6 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -z+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -z+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 25.8 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -y | right | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -y | right | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 171.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateX90:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateX90:+x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateX90:top | right | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateX90:top | right | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.2 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateY37:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateY37:+x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 223.4 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateY37:top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | rotateY37:top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x | left | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x | left | tracked | edge-1 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +z | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +z | left | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.8 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -z | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -z | left | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.8 mm | 0.37 |
-| Caderno de capa dura | wde_131 | top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x+z | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x+z | left | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x-z | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x-z | left | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x-z | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x-z | left | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x+z | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -x+z | left | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 198.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | +x+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | +x+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 24.6 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -z+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -z+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 25.8 mm | 0.43 |
-| Caderno de capa dura | wde_131 | -y | left | controller | edge-2 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | -y | left | tracked | edge-2 | rim | 15.5 mm | 1.7 mm | 0.0° | 171.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateX90:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateX90:+x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 208.9 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateX90:top | left | controller | edge-3 | rim | 15.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateX90:top | left | tracked | edge-3 | rim | 15.5 mm | 1.7 mm | 0.0° | 182.2 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateY37:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateY37:+x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 223.4 mm | 0.37 |
-| Caderno de capa dura | wde_131 | rotateY37:top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
-| Caderno de capa dura | wde_131 | rotateY37:top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 30.1 mm | 0.43 |
+| Prato de sobremesa | wde_106 | rotateX90:+x | left | controller | side-0 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:+x | left | tracked | side-0 | rim | 1.1 mm | 1.7 mm | 0.0° | 207.1 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:top | left | controller | side-6 | rim | 1.1 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateX90:top | left | tracked | side-6 | rim | 1.1 mm | 1.7 mm | 0.0° | 206.4 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:+x | left | controller | side-1 | rim | 4.4 mm | 0.0 mm | 0.0° | 0.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:+x | left | tracked | side-1 | rim | 4.3 mm | 1.7 mm | 0.0° | 211.0 mm | 0.31 |
+| Prato de sobremesa | wde_106 | rotateY37:top | left | controller | top | support | 3.2 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Prato de sobremesa | wde_106 | rotateY37:top | left | tracked | top | support | 3.1 mm | 1.7 mm | 0.0° | 18.3 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x | right | controller | edge-0 | rim | 10.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x | right | tracked | edge-0 | rim | 10.0 mm | 1.7 mm | 0.0° | 204.5 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x | right | controller | edge-1 | rim | 10.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x | right | tracked | edge-1 | rim | 10.0 mm | 1.7 mm | 0.0° | 204.5 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +z | right | controller | edge-2 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +z | right | tracked | edge-2 | rim | 12.5 mm | 1.7 mm | 0.0° | 211.8 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -z | right | controller | edge-3 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -z | right | tracked | edge-3 | rim | 12.5 mm | 1.7 mm | 0.0° | 211.8 mm | 0.37 |
+| Caderno de capa dura | wde_131 | top | right | controller | top | rim | 11.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Caderno de capa dura | wde_131 | top | right | tracked | top | rim | 11.5 mm | 1.7 mm | 0.0° | 37.7 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x+z | right | controller | edge-2 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x+z | right | tracked | edge-2 | rim | 12.5 mm | 1.7 mm | 0.0° | 215.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x-z | right | controller | edge-3 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x-z | right | tracked | edge-3 | rim | 12.5 mm | 1.7 mm | 0.0° | 215.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x-z | right | controller | edge-3 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x-z | right | tracked | edge-3 | rim | 12.5 mm | 1.7 mm | 0.0° | 215.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x+z | right | controller | edge-2 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x+z | right | tracked | edge-2 | rim | 12.5 mm | 1.7 mm | 0.0° | 215.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x+y | right | controller | top | rim | 11.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x+y | right | tracked | top | rim | 11.5 mm | 1.7 mm | 0.0° | 32.8 mm | 0.43 |
+| Caderno de capa dura | wde_131 | -z+y | right | controller | top | rim | 11.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Caderno de capa dura | wde_131 | -z+y | right | tracked | top | rim | 11.5 mm | 1.7 mm | 0.0° | 33.7 mm | 0.43 |
+| Caderno de capa dura | wde_131 | -y | right | controller | edge-2 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -y | right | tracked | edge-2 | rim | 12.5 mm | 1.7 mm | 0.0° | 171.3 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:+x | right | controller | edge-0 | rim | 10.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:+x | right | tracked | edge-0 | rim | 10.0 mm | 1.7 mm | 0.0° | 204.5 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:top | right | controller | edge-3 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:top | right | tracked | edge-3 | rim | 12.5 mm | 1.7 mm | 0.0° | 210.8 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:+x | right | controller | edge-0 | rim | 10.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:+x | right | tracked | edge-0 | rim | 10.0 mm | 1.7 mm | 0.0° | 217.5 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:top | right | controller | top | rim | 11.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Caderno de capa dura | wde_131 | rotateY37:top | right | tracked | top | rim | 11.5 mm | 1.7 mm | 0.0° | 37.7 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x | left | controller | edge-0 | rim | 10.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x | left | tracked | edge-0 | rim | 10.0 mm | 1.7 mm | 0.0° | 204.5 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x | left | controller | edge-1 | rim | 10.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x | left | tracked | edge-1 | rim | 10.0 mm | 1.7 mm | 0.0° | 204.5 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +z | left | controller | edge-2 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +z | left | tracked | edge-2 | rim | 12.5 mm | 1.7 mm | 0.0° | 211.8 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -z | left | controller | edge-3 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -z | left | tracked | edge-3 | rim | 12.5 mm | 1.7 mm | 0.0° | 211.8 mm | 0.37 |
+| Caderno de capa dura | wde_131 | top | left | controller | top | rim | 11.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Caderno de capa dura | wde_131 | top | left | tracked | top | rim | 11.5 mm | 1.7 mm | 0.0° | 37.7 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x+z | left | controller | edge-2 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x+z | left | tracked | edge-2 | rim | 12.5 mm | 1.7 mm | 0.0° | 215.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x-z | left | controller | edge-3 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x-z | left | tracked | edge-3 | rim | 12.5 mm | 1.7 mm | 0.0° | 215.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x-z | left | controller | edge-3 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x-z | left | tracked | edge-3 | rim | 12.5 mm | 1.7 mm | 0.0° | 215.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x+z | left | controller | edge-2 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -x+z | left | tracked | edge-2 | rim | 12.5 mm | 1.7 mm | 0.0° | 215.2 mm | 0.37 |
+| Caderno de capa dura | wde_131 | +x+y | left | controller | top | rim | 11.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Caderno de capa dura | wde_131 | +x+y | left | tracked | top | rim | 11.5 mm | 1.7 mm | 0.0° | 32.8 mm | 0.43 |
+| Caderno de capa dura | wde_131 | -z+y | left | controller | top | rim | 11.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Caderno de capa dura | wde_131 | -z+y | left | tracked | top | rim | 11.5 mm | 1.7 mm | 0.0° | 33.7 mm | 0.43 |
+| Caderno de capa dura | wde_131 | -y | left | controller | edge-2 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | -y | left | tracked | edge-2 | rim | 12.5 mm | 1.7 mm | 0.0° | 171.3 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:+x | left | controller | edge-0 | rim | 10.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:+x | left | tracked | edge-0 | rim | 10.0 mm | 1.7 mm | 0.0° | 204.5 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:top | left | controller | edge-3 | rim | 12.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateX90:top | left | tracked | edge-3 | rim | 12.5 mm | 1.7 mm | 0.0° | 210.8 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:+x | left | controller | edge-0 | rim | 10.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:+x | left | tracked | edge-0 | rim | 10.0 mm | 1.7 mm | 0.0° | 217.5 mm | 0.37 |
+| Caderno de capa dura | wde_131 | rotateY37:top | left | controller | top | rim | 11.5 mm | 0.0 mm | 0.0° | 0.0 mm | 0.43 |
+| Caderno de capa dura | wde_131 | rotateY37:top | left | tracked | top | rim | 11.5 mm | 1.7 mm | 0.0° | 37.7 mm | 0.43 |
 | Teclado | wde_132 | +x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
 | Teclado | wde_132 | +x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | -x | right | controller | edge-1 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
@@ -469,25 +469,25 @@ fall back to the nearest side face and never to the mug handle.
 | Teclado | wde_132 | top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
 | Teclado | wde_132 | top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 35.4 mm | 0.42 |
 | Teclado | wde_132 | +x+z | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x+z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
+| Teclado | wde_132 | +x+z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.7 mm | 0.39 |
 | Teclado | wde_132 | -x-z | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x-z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
+| Teclado | wde_132 | -x-z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.7 mm | 0.39 |
 | Teclado | wde_132 | +x-z | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x-z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
+| Teclado | wde_132 | +x-z | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.7 mm | 0.39 |
 | Teclado | wde_132 | -x+z | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x+z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
+| Teclado | wde_132 | -x+z | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.7 mm | 0.39 |
 | Teclado | wde_132 | +x+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | +x+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 31.2 mm | 0.42 |
+| Teclado | wde_132 | +x+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 31.3 mm | 0.42 |
 | Teclado | wde_132 | -z+y | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | -z+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 32.3 mm | 0.42 |
+| Teclado | wde_132 | -z+y | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 32.4 mm | 0.42 |
 | Teclado | wde_132 | -y | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -y | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 83.4 mm | 0.39 |
+| Teclado | wde_132 | -y | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 90.0 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:+x | right | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:+x | right | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:top | right | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:top | right | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.9 mm | 0.39 |
 | Teclado | wde_132 | rotateY37:+x | right | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | rotateY37:+x | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.0 mm | 0.39 |
+| Teclado | wde_132 | rotateY37:+x | right | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 56.1 mm | 0.39 |
 | Teclado | wde_132 | rotateY37:top | right | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
 | Teclado | wde_132 | rotateY37:top | right | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 35.4 mm | 0.42 |
 | Teclado | wde_132 | +x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
@@ -501,25 +501,25 @@ fall back to the nearest side face and never to the mug handle.
 | Teclado | wde_132 | top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
 | Teclado | wde_132 | top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 35.4 mm | 0.42 |
 | Teclado | wde_132 | +x+z | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x+z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
+| Teclado | wde_132 | +x+z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.7 mm | 0.39 |
 | Teclado | wde_132 | -x-z | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x-z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
+| Teclado | wde_132 | -x-z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.7 mm | 0.39 |
 | Teclado | wde_132 | +x-z | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | +x-z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
+| Teclado | wde_132 | +x-z | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.7 mm | 0.39 |
 | Teclado | wde_132 | -x+z | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -x+z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.3 mm | 0.39 |
+| Teclado | wde_132 | -x+z | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 50.7 mm | 0.39 |
 | Teclado | wde_132 | +x+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | +x+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 31.2 mm | 0.42 |
+| Teclado | wde_132 | +x+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 31.3 mm | 0.42 |
 | Teclado | wde_132 | -z+y | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
-| Teclado | wde_132 | -z+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 32.3 mm | 0.42 |
+| Teclado | wde_132 | -z+y | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 32.4 mm | 0.42 |
 | Teclado | wde_132 | -y | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | -y | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 83.4 mm | 0.39 |
+| Teclado | wde_132 | -y | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 90.0 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:+x | left | controller | edge-0 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:+x | left | tracked | edge-0 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.3 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:top | left | controller | edge-3 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
 | Teclado | wde_132 | rotateX90:top | left | tracked | edge-3 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.9 mm | 0.39 |
 | Teclado | wde_132 | rotateY37:+x | left | controller | edge-2 | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.39 |
-| Teclado | wde_132 | rotateY37:+x | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 54.0 mm | 0.39 |
+| Teclado | wde_132 | rotateY37:+x | left | tracked | edge-2 | rim | 0.0 mm | 1.7 mm | 0.0° | 56.1 mm | 0.39 |
 | Teclado | wde_132 | rotateY37:top | left | controller | top | rim | 0.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.42 |
 | Teclado | wde_132 | rotateY37:top | left | tracked | top | rim | 0.0 mm | 1.7 mm | 0.0° | 35.4 mm | 0.42 |
 | Chaves e chaveiro | wde_133 | +x | right | controller | side-0 | precision | 12.0 mm | 0.0 mm | 0.0° | 0.0 mm | 0.36 |

@@ -68,11 +68,14 @@ immersive VR as well):
   menu uses) on a ~5 m plane centred on the bird path at 10 % of the route. The
   plane faces back along the route; the bird and the camera fly through its
   centre. It fades in on approach and dissolves as the camera reaches it.
-- **Credits:** Pietra Batista, Leonardo Ogata, Ian Simão and Fernando Oliveira,
-  in order, alternating **right → left → right → left** of the path (2.5 m
-  lateral, at bird height, facing the oncoming camera). Each fades in on
-  approach and out after it is passed. "Um jogo de" sits in rose above the
-  first name.
+- **Credits:** Isadora Gatto (credited first as the game's creator under
+  "Um jogo de"), then Pietra Batista, Leonardo Ogata, Ian Simão and Fernando
+  Oliveira, alternating **right → left** of the path (2.5 m lateral, at bird
+  height, facing the oncoming camera). Around the left turn the three teachers
+  follow in the same style — Murilo Zanini, Fabiana Iegawa and Bruno Rodilha —
+  with "Professores" in rose above Murilo. Teacher planes use tighter,
+  separated spacing and fade out before the camera gets too close, so each
+  name reads cleanly without overlapping or clipping off-screen.
 
 Placement is pure and tested: `src/cinematic/opening-credits-plan.mjs` maps an
 arc fraction to `path.positionAt(arc)` plus a horizontal `forward × up` offset,

@@ -1,0 +1,389 @@
+{
+  "wardrobe-hanging-shirt-1": {
+    "cloth_bbox_size_m": [
+      0.2779,
+      0.0334,
+      0.392
+    ],
+    "cloth_width_m": 0.2779,
+    "cloth_length_incl_collar_m": 0.392,
+    "height_width_ratio": 1.41,
+    "cloth_tris": 2310,
+    "total_tris": 2998,
+    "bbox_size_all_m": [
+      0.2779,
+      0.0503,
+      0.4552
+    ],
+    "cloth_components": [
+      1664,
+      288,
+      288,
+      52,
+      14,
+      4
+    ],
+    "torso_tris": 1664,
+    "torso_z_min_m": -0.209,
+    "torso_z_max_m": 0.183,
+    "shoulder_point_m": [
+      0.1186,
+      0.1175
+    ],
+    "shoulder_slope_deg": 19.8,
+    "neck_side_point_m": [
+      0.0266,
+      0.151
+    ],
+    "torso_shoulder_span_m": 0.236,
+    "hem_width_m": 0.1656,
+    "torso_body_height_m": 0.36,
+    "hem_tail_rise_mm": 23.02,
+    "panel_depth_min_mm": 29.36,
+    "panel_depth_max_mm": 31.21,
+    "panel_depth_mean_mm": 30.94,
+    "fabric_thickness_mm": 3.0,
+    "fabric_thickness_samples": 27,
+    "sleeve_outward_deg_avg": 4.51,
+    "sleeve_depth_max_mm": 29.6,
+    "sleeve_cuff_depth_mm": [
+      28.6,
+      28.6
+    ],
+    "cuff_to_body_gap_mm": [
+      15.64,
+      16.89
+    ],
+    "cuff_to_body_gap_min_mm": 15.64,
+    "sleeves": [
+      {
+        "tris": 288,
+        "bbox_min": [
+          -0.1384,
+          -0.0155,
+          -0.1682
+        ],
+        "bbox_max": [
+          -0.0793,
+          0.0141,
+          0.1129
+        ],
+        "outward_deg": 4.51,
+        "depth_max_mm": 29.6,
+        "cuff_depth_mm": 28.6,
+        "cuff_bottom_z": -0.1682,
+        "side": -1
+      },
+      {
+        "tris": 288,
+        "bbox_min": [
+          0.0805,
+          -0.0155,
+          -0.1682
+        ],
+        "bbox_max": [
+          0.1396,
+          0.0141,
+          0.1129
+        ],
+        "outward_deg": 4.51,
+        "depth_max_mm": 29.6,
+        "cuff_depth_mm": 28.6,
+        "cuff_bottom_z": -0.1682,
+        "side": 1
+      }
+    ],
+    "hanger_bar_size_m": [
+      0.155,
+      0.008,
+      0.0267
+    ],
+    "hanger_bar_tip_x_m": 0.0781,
+    "hanger_shoulder_inset_mm": 40.49,
+    "wood_cloth_overlap_pairs": 0,
+    "hanger_bar_min_cloth_clearance_mm": 5.55,
+    "brass_hook_top_z_m": 0.2461,
+    "hook_center_local_z_m": 0.2209,
+    "legacy_anchor_local_offset": [
+      0.0006,
+      0.171,
+      0.0007
+    ],
+    "legacy_anchor_rail_axis_local_z_m": 0.221,
+    "legacy_anchor_rail_axis_error_mm": 0.06,
+    "mass_kg": 0.22,
+    "collider_shapes": 5
+  },
+  "wardrobe-hanging-shirt-2": {
+    "cloth_bbox_size_m": [
+      0.2779,
+      0.0334,
+      0.392
+    ],
+    "cloth_width_m": 0.2779,
+    "cloth_length_incl_collar_m": 0.392,
+    "height_width_ratio": 1.41,
+    "cloth_tris": 2310,
+    "total_tris": 2998,
+    "bbox_size_all_m": [
+      0.2779,
+      0.0503,
+      0.4552
+    ],
+    "cloth_components": [
+      1664,
+      288,
+      288,
+      52,
+      14,
+      4
+    ],
+    "torso_tris": 1664,
+    "torso_z_min_m": -0.209,
+    "torso_z_max_m": 0.183,
+    "shoulder_point_m": [
+      0.1186,
+      0.1175
+    ],
+    "shoulder_slope_deg": 19.8,
+    "neck_side_point_m": [
+      0.0266,
+      0.151
+    ],
+    "torso_shoulder_span_m": 0.236,
+    "hem_width_m": 0.1656,
+    "torso_body_height_m": 0.36,
+    "hem_tail_rise_mm": 23.02,
+    "panel_depth_min_mm": 29.36,
+    "panel_depth_max_mm": 31.21,
+    "panel_depth_mean_mm": 30.94,
+    "fabric_thickness_mm": 3.0,
+    "fabric_thickness_samples": 27,
+    "sleeve_outward_deg_avg": 4.51,
+    "sleeve_depth_max_mm": 29.6,
+    "sleeve_cuff_depth_mm": [
+      28.6,
+      28.6
+    ],
+    "cuff_to_body_gap_mm": [
+      15.64,
+      16.89
+    ],
+    "cuff_to_body_gap_min_mm": 15.64,
+    "sleeves": [
+      {
+        "tris": 288,
+        "bbox_min": [
+          -0.1384,
+          -0.0155,
+          -0.1682
+        ],
+        "bbox_max": [
+          -0.0793,
+          0.0141,
+          0.1129
+        ],
+        "outward_deg": 4.51,
+        "depth_max_mm": 29.6,
+        "cuff_depth_mm": 28.6,
+        "cuff_bottom_z": -0.1682,
+        "side": -1
+      },
+      {
+        "tris": 288,
+        "bbox_min": [
+          0.0805,
+          -0.0155,
+          -0.1682
+        ],
+        "bbox_max": [
+          0.1396,
+          0.0141,
+          0.1129
+        ],
+        "outward_deg": 4.51,
+        "depth_max_mm": 29.6,
+        "cuff_depth_mm": 28.6,
+        "cuff_bottom_z": -0.1682,
+        "side": 1
+      }
+    ],
+    "hanger_bar_size_m": [
+      0.155,
+      0.008,
+      0.0267
+    ],
+    "hanger_bar_tip_x_m": 0.0781,
+    "hanger_shoulder_inset_mm": 40.49,
+    "wood_cloth_overlap_pairs": 0,
+    "hanger_bar_min_cloth_clearance_mm": 5.55,
+    "brass_hook_top_z_m": 0.2461,
+    "hook_center_local_z_m": 0.2209,
+    "legacy_anchor_local_offset": [
+      0.0006,
+      0.171,
+      0.0007
+    ],
+    "legacy_anchor_rail_axis_local_z_m": 0.221,
+    "legacy_anchor_rail_axis_error_mm": 0.06,
+    "mass_kg": 0.22,
+    "collider_shapes": 5
+  },
+  "wardrobe-hanging-shirt-3": {
+    "cloth_bbox_size_m": [
+      0.2779,
+      0.0334,
+      0.392
+    ],
+    "cloth_width_m": 0.2779,
+    "cloth_length_incl_collar_m": 0.392,
+    "height_width_ratio": 1.41,
+    "cloth_tris": 2310,
+    "total_tris": 2998,
+    "bbox_size_all_m": [
+      0.2779,
+      0.0503,
+      0.4552
+    ],
+    "cloth_components": [
+      1664,
+      288,
+      288,
+      52,
+      14,
+      4
+    ],
+    "torso_tris": 1664,
+    "torso_z_min_m": -0.209,
+    "torso_z_max_m": 0.183,
+    "shoulder_point_m": [
+      0.1186,
+      0.1175
+    ],
+    "shoulder_slope_deg": 19.8,
+    "neck_side_point_m": [
+      0.0266,
+      0.151
+    ],
+    "torso_shoulder_span_m": 0.236,
+    "hem_width_m": 0.1656,
+    "torso_body_height_m": 0.36,
+    "hem_tail_rise_mm": 23.02,
+    "panel_depth_min_mm": 29.36,
+    "panel_depth_max_mm": 31.21,
+    "panel_depth_mean_mm": 30.94,
+    "fabric_thickness_mm": 3.0,
+    "fabric_thickness_samples": 27,
+    "sleeve_outward_deg_avg": 4.51,
+    "sleeve_depth_max_mm": 29.6,
+    "sleeve_cuff_depth_mm": [
+      28.6,
+      28.6
+    ],
+    "cuff_to_body_gap_mm": [
+      15.64,
+      16.89
+    ],
+    "cuff_to_body_gap_min_mm": 15.64,
+    "sleeves": [
+      {
+        "tris": 288,
+        "bbox_min": [
+          -0.1384,
+          -0.0155,
+          -0.1682
+        ],
+        "bbox_max": [
+          -0.0793,
+          0.0141,
+          0.1129
+        ],
+        "outward_deg": 4.51,
+        "depth_max_mm": 29.6,
+        "cuff_depth_mm": 28.6,
+        "cuff_bottom_z": -0.1682,
+        "side": -1
+      },
+      {
+        "tris": 288,
+        "bbox_min": [
+          0.0805,
+          -0.0155,
+          -0.1682
+        ],
+        "bbox_max": [
+          0.1396,
+          0.0141,
+          0.1129
+        ],
+        "outward_deg": 4.51,
+        "depth_max_mm": 29.6,
+        "cuff_depth_mm": 28.6,
+        "cuff_bottom_z": -0.1682,
+        "side": 1
+      }
+    ],
+    "hanger_bar_size_m": [
+      0.155,
+      0.008,
+      0.0267
+    ],
+    "hanger_bar_tip_x_m": 0.0781,
+    "hanger_shoulder_inset_mm": 40.49,
+    "wood_cloth_overlap_pairs": 0,
+    "hanger_bar_min_cloth_clearance_mm": 5.55,
+    "brass_hook_top_z_m": 0.2461,
+    "hook_center_local_z_m": 0.2209,
+    "legacy_anchor_local_offset": [
+      0.0006,
+      0.171,
+      0.0007
+    ],
+    "legacy_anchor_rail_axis_local_z_m": 0.221,
+    "legacy_anchor_rail_axis_error_mm": 0.06,
+    "mass_kg": 0.22,
+    "collider_shapes": 5
+  },
+  "wardrobe-storage-box-1": {
+    "strap_components": 2,
+    "wood_strap_overlap_pairs": 0,
+    "wood_z_range_m": [
+      -0.1289,
+      0.0661
+    ],
+    "strap_penetration_vertices": 0,
+    "wood_surface_samples": 1601,
+    "strap_max_local_gap_mm": 0.921,
+    "strap_mean_gap_mm": 0.725,
+    "strap_min_local_gap_mm": 0.505,
+    "strap_p95_gap_mm": 0.757,
+    "strap_max_gap_body_mm": 0.759,
+    "strap_max_gap_lid_mm": 0.921,
+    "strap_max_gap_at_m": [
+      0.078,
+      0.1313,
+      0.0556
+    ]
+  },
+  "wardrobe-storage-box-2": {
+    "strap_components": 2,
+    "wood_strap_overlap_pairs": 0,
+    "wood_z_range_m": [
+      -0.1289,
+      0.0661
+    ],
+    "strap_penetration_vertices": 0,
+    "wood_surface_samples": 1601,
+    "strap_max_local_gap_mm": 0.921,
+    "strap_mean_gap_mm": 0.725,
+    "strap_min_local_gap_mm": 0.505,
+    "strap_p95_gap_mm": 0.757,
+    "strap_max_gap_body_mm": 0.759,
+    "strap_max_gap_lid_mm": 0.921,
+    "strap_max_gap_at_m": [
+      0.078,
+      0.1313,
+      0.0556
+    ]
+  }
+}

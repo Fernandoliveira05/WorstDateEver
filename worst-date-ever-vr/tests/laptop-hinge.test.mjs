@@ -16,7 +16,7 @@ function fixture({ gravity = [0, -9.81, 0] } = {}) {
   const world = createPhysicsWorld();
   world.gravity = V(...gravity);
   world.solver.iterations = 14;
-  addStaticBox(world, [.348, .022, .24], [1.41, .917, 2.75]);
+  addStaticBox(world, [.348, .022, .24], [0.55, .843, -2.21]);
   const profile = interactableProfile('Notebook dobrável');
   const lidProfile = interactableProfile('laptop-lid');
   const base = addDynamicBox(world, { size: LAPTOP_BASE_SIZE, mass: profile.modules.PhysicsBody.mass,
@@ -45,7 +45,7 @@ function fixture({ gravity = [0, -9.81, 0] } = {}) {
 test('laptop starts closed on the mat, opens by a target angle and holds it against gravity', () => {
   const { base, hinge, step } = fixture();
   assert.ok(Math.abs(hinge.value) < .02, hinge.value);
-  assert.ok(Math.abs(base.position.y - LAPTOP_BASE_SIZE[1] / 2 - .928) < .004, base.position.y);
+  assert.ok(Math.abs(base.position.y - LAPTOP_BASE_SIZE[1] / 2 - .854) < .004, base.position.y);
 
   // Open by driving a target angle (the hand grabbing the front edge).
   for (let i = 0; i < 120; i++) step(1, (i / 119) * 1.1);
@@ -89,12 +89,12 @@ async function bedroomLaptop() {
   const rotation = [0, 0, 0, 1];
   const shape = { position: [0, 0, 0], rotation, size: [.35, .022, .24], friction: .56, bounce: 0 };
   const data = {
-    colliders: [{ position: [1.41, .917, 2.75], rotation, shape }],
+    colliders: [{ position: [0.55, .843, -2.21], rotation, shape }],
     props: [], pulls: [], drawers: [], soft: [],
     phone: { id: 'phone' }, door: { id: 'door', shapes: [shape] },
     station: { position: [9, 9, 9], shape }
   };
-  const objects = new Map(addBedroomLaptop(THREE, root, data));
+  const objects = new Map(addBedroomLaptop(THREE, root, data, { yaw: 0 }));
   objects.set('door', door);
   const physics = createBedroomPhysics(THREE, root, data, id => objects.get(id), () => {});
   const lid = physics.props.get(LAPTOP_LID_ID);

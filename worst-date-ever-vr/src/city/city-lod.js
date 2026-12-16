@@ -16,6 +16,46 @@ export function minimumPieceSize(distance) {
 }
 
 /**
+ * Keep/drop decision for one GPU-instanced small asset, matching the static
+ * piece-size rule above (so trees/poles stay, while distant small bins and roof
+ * clutter are dropped in the bedroom `window` detail).
+ * @param {number[]} instance [x, y, z, yaw, scale, r, g, b]
+ * @param {number} diagonal prototype bounding-box diagonal (metres)
+ * @param {number[]} eye viewpoint
+ */
+export function keepInstance(instance, diagonal, eye, minimum = minimumPieceSize, view = null) {
+  const scale = instance[4] ?? 1;
+  const dx = instance[0] - eye[0], dy = instance[1] - eye[1], dz = instance[2] - eye[2];
+  if (diagonal * scale < minimum(Math.hypot(dx, dy, dz))) return false;
+  if (!view) return true;
+  const fx = view.dirX ?? 0, fz = view.dirZ ?? 1;
+  const forward = dx * fx + dz * fz;
+  if (forward < (view.minForward ?? 0)) return false;
+  const dist = Math.hypot(dx, dz);
+  if (dist > (view.maxDistance ?? Infinity)) return false;
+  const side = Math.abs(dx * fz - dz * fx);
+  return side <= (view.halfWidth ?? 12) + Math.max(0, forward) * (view.spread ?? .9);
+}
+
+/**
+ * Order the instances of one prototype so the ones kept at `eye` come first;
+ * the caller draws only the first `count` instances in `window` detail.
+ * @returns {{order: Uint32Array, count: number}}
+ */
+export function pruneInstances(instances, diagonal, eye, minimum = minimumPieceSize, view = null) {
+  const keep = [], drop = [];
+  for (let i = 0; i < instances.length; i++) {
+    (keepInstance(instances[i], diagonal, eye, minimum, view) ? keep : drop).push(i);
+  }
+  return { order: Uint32Array.from([...keep, ...drop]), count: keep.length };
+}
+
+/** Generous cone of the bedroom window view (city local +z from the sill). */
+export const WINDOW_INSTANCE_VIEW = Object.freeze({
+  dirX: 0, dirZ: 1, minForward: -1.0, maxDistance: 88, halfWidth: 8, spread: .9
+});
+
+/**
  * Indices of the triangles to keep (pure: testable without THREE).
  * @param {ArrayLike<number>} index triangle indices
  * @param {Float32Array} world world-space positions (xyz per vertex)

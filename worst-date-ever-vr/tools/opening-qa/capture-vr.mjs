@@ -80,6 +80,21 @@ const AIM = world => `(() => { const T = AFRAME.THREE, w = window.__wde, d = win
   const c = d.controllers.right; c.position.set(from.x, from.y, from.z); c.quaternion.set(q.x, q.y, q.z, q.w);
   return from.distanceTo(target); })()`;
 
+// The game's laser leaves the avatar's index fingertip, not the grip axis:
+// turn the controller until the drawn pointer ('XR pointer right') aims at
+// the world point. Returns the remaining angle (rad).
+const CALIBRATE_AIM = world => `(() => { const T = AFRAME.THREE, w = window.__wde, d = window.__xrDevice;
+  const line = w.scene.object3D.getObjectByName('XR pointer right'); if (!line?.visible) return null;
+  line.updateWorldMatrix(true, false);
+  const o = new T.Vector3().setFromMatrixPosition(line.matrixWorld);
+  const dir = new T.Vector3(0, 0, -1).transformDirection(line.matrixWorld);
+  const want = new T.Vector3(${world.join(',')}).sub(o).normalize();
+  const fix = new T.Quaternion().setFromUnitVectors(dir, want);
+  const rigQ = w.rig.object3D.getWorldQuaternion(new T.Quaternion());
+  const local = rigQ.clone().invert().multiply(fix).multiply(rigQ);
+  const c = d.controllers.right; const q = new T.Quaternion(c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w);
+  q.premultiply(local); c.quaternion.set(q.x, q.y, q.z, q.w); return dir.angleTo(want); })()`;
+
 // Points the head (device) at a world point, keeping the head where it is.
 const LOOK = world => `(() => { const T = AFRAME.THREE, w = window.__wde, d = window.__xrDevice, rig = w.rig.object3D;
   rig.updateMatrixWorld(true);
@@ -241,7 +256,9 @@ async function runA() {
     await sleep(500);
     const start = await ev(BUTTON_WORLD('start'));
     await ev(AIM(start));
-    await sleep(700);
+    await sleep(400);
+    for (let i = 0; i < 6; i++) { await ev(CALIBRATE_AIM(start)); await sleep(150); }
+    await sleep(300);
     run.checks.hoverId = await ev(`window.__wde.opening.screen.hovered ?? null`);
     await shot('13-controller-ray-hover-comecar');
     await ev(`window.__xrDevice.controllers.right.updateButtonValue('trigger', 1); true`);

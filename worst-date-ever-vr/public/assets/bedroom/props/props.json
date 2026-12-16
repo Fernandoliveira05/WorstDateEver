@@ -1,0 +1,2469 @@
+{
+  "schema": "wde-bedroom-props/1",
+  "generated_by": "tools/bedroom-export/build_props.py",
+  "conventions": {
+    "units": "metres, kilograms, glTF Y-up local coordinates relative to each GLB node origin",
+    "origin": "centre of mass (surface-area weighted with material density proxies)",
+    "forward": "props authored with front toward Blender +Y = local glTF -Z (toward the room with identity rotation)",
+    "collider_shapes": "axis-aligned boxes {size:[x,y,z], position:[x,y,z] (box centre), rotation:[0,0,0,1]}; place each shape in the prop body at node translation + position",
+    "placement": "for non-hanging props: node_position = legacy_world_centre - bbox_center_local (MAPPING.md world glTF centres). For hanging shirts: node_position = legacy_group_anchor - legacy_anchor.local_offset."
+  },
+  "material_classes": {
+    "cloth": {
+      "friction": 0.65,
+      "restitution": 0.02
+    },
+    "paper": {
+      "friction": 0.5,
+      "restitution": 0.04
+    },
+    "wood": {
+      "friction": 0.5,
+      "restitution": 0.06
+    },
+    "leather": {
+      "friction": 0.6,
+      "restitution": 0.04
+    },
+    "metal": {
+      "friction": 0.35,
+      "restitution": 0.1
+    },
+    "plastic": {
+      "friction": 0.45,
+      "restitution": 0.08
+    }
+  },
+  "props": {
+    "wardrobe-shirt-1": {
+      "file": "wardrobe-shirt-1.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1780,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1175,
+          -0.036,
+          -0.0852
+        ],
+        "max": [
+          0.1205,
+          0.0325,
+          0.0908
+        ]
+      },
+      "size": [
+        0.238,
+        0.0685,
+        0.176
+      ],
+      "bbox_center_local": [
+        0.0015,
+        -0.0017,
+        0.0028
+      ],
+      "anchor_local_gltf": [
+        0.0005,
+        -0.0351,
+        0.0008
+      ],
+      "rest_local_gltf_y": -0.0351,
+      "mass_kg": 0.25,
+      "friction": 0.65,
+      "restitution": 0.02,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.24,
+              0.07,
+              0.18
+            ],
+            "position": [
+              0.0005,
+              -0.0001,
+              0.0008
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.65,
+        "restitution": 0.02
+      },
+      "material_classes": {
+        "cloth": {
+          "friction": 0.65,
+          "restitution": 0.02
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-shirt-1_Cloth",
+          "maps": [
+            "wardrobe-shirt-1_Cloth_base",
+            "wardrobe-shirt-1_Cloth_nrm",
+            "wardrobe-shirt-1_Cloth_rgh"
+          ]
+        }
+      ],
+      "notes": "Stacked folded cloth: body + middle fold + folded sleeve panel, seated collar band + welded leaves, placket, 3 round buttons, patch pocket."
+    },
+    "wardrobe-shirt-2": {
+      "file": "wardrobe-shirt-2.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1780,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1175,
+          -0.036,
+          -0.0852
+        ],
+        "max": [
+          0.1205,
+          0.0325,
+          0.0908
+        ]
+      },
+      "size": [
+        0.238,
+        0.0685,
+        0.176
+      ],
+      "bbox_center_local": [
+        0.0015,
+        -0.0017,
+        0.0028
+      ],
+      "anchor_local_gltf": [
+        0.0005,
+        -0.0351,
+        0.0008
+      ],
+      "rest_local_gltf_y": -0.0351,
+      "mass_kg": 0.25,
+      "friction": 0.65,
+      "restitution": 0.02,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.24,
+              0.07,
+              0.18
+            ],
+            "position": [
+              0.0005,
+              -0.0001,
+              0.0008
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.65,
+        "restitution": 0.02
+      },
+      "material_classes": {
+        "cloth": {
+          "friction": 0.65,
+          "restitution": 0.02
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-shirt-2_Cloth",
+          "maps": [
+            "wardrobe-shirt-2_Cloth_base",
+            "wardrobe-shirt-2_Cloth_nrm",
+            "wardrobe-shirt-2_Cloth_rgh"
+          ]
+        }
+      ],
+      "notes": "Stacked folded cloth: body + middle fold + folded sleeve panel, seated collar band + welded leaves, placket, 3 round buttons, patch pocket."
+    },
+    "wardrobe-shirt-3": {
+      "file": "wardrobe-shirt-3.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1780,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1175,
+          -0.036,
+          -0.0852
+        ],
+        "max": [
+          0.1205,
+          0.0325,
+          0.0908
+        ]
+      },
+      "size": [
+        0.238,
+        0.0685,
+        0.176
+      ],
+      "bbox_center_local": [
+        0.0015,
+        -0.0017,
+        0.0028
+      ],
+      "anchor_local_gltf": [
+        0.0005,
+        -0.0351,
+        0.0008
+      ],
+      "rest_local_gltf_y": -0.0351,
+      "mass_kg": 0.25,
+      "friction": 0.65,
+      "restitution": 0.02,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.24,
+              0.07,
+              0.18
+            ],
+            "position": [
+              0.0005,
+              -0.0001,
+              0.0008
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.65,
+        "restitution": 0.02
+      },
+      "material_classes": {
+        "cloth": {
+          "friction": 0.65,
+          "restitution": 0.02
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-shirt-3_Cloth",
+          "maps": [
+            "wardrobe-shirt-3_Cloth_base",
+            "wardrobe-shirt-3_Cloth_nrm",
+            "wardrobe-shirt-3_Cloth_rgh"
+          ]
+        }
+      ],
+      "notes": "Stacked folded cloth: body + middle fold + folded sleeve panel, seated collar band + welded leaves, placket, 3 round buttons, patch pocket."
+    },
+    "wardrobe-hanging-shirt-1": {
+      "file": "wardrobe-hanging-shirt-1.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 2998,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1384,
+          -0.209,
+          -0.0245
+        ],
+        "max": [
+          0.1396,
+          0.2461,
+          0.0258
+        ]
+      },
+      "size": [
+        0.2779,
+        0.4552,
+        0.0503
+      ],
+      "bbox_center_local": [
+        0.0006,
+        0.0186,
+        0.0006
+      ],
+      "anchor_local_gltf": [
+        0.0006,
+        0.171,
+        0.0007
+      ],
+      "rest_local_gltf_y": 0.171,
+      "mass_kg": 0.22,
+      "friction": 0.65,
+      "restitution": 0.02,
+      "collider": {
+        "type": "compound",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.278,
+              0.392,
+              0.042
+            ],
+            "position": [
+              0.0006,
+              -0.013,
+              -0.0003
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.072,
+              0.044,
+              0.04
+            ],
+            "position": [
+              0.0006,
+              0.169,
+              0.0007
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.01,
+              0.07,
+              0.01
+            ],
+            "position": [
+              0.0006,
+              0.171,
+              0.0007
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.012,
+              0.036,
+              0.008
+            ],
+            "position": [
+              0.0006,
+              0.221,
+              0.0227
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.012,
+              0.036,
+              0.008
+            ],
+            "position": [
+              0.0006,
+              0.221,
+              -0.0213
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.65,
+        "restitution": 0.02
+      },
+      "material_classes": {
+        "cloth": {
+          "friction": 0.65,
+          "restitution": 0.02
+        },
+        "wood": {
+          "friction": 0.5,
+          "restitution": 0.08
+        },
+        "brass": {
+          "friction": 0.35,
+          "restitution": 0.1
+        },
+        "button": {
+          "friction": 0.4,
+          "restitution": 0.16
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-hanging-shirt-1_Cloth",
+          "maps": [
+            "wardrobe-hanging-shirt-1_Cloth_base",
+            "wardrobe-hanging-shirt-1_Cloth_nrm",
+            "wardrobe-hanging-shirt-1_Cloth_rgh"
+          ]
+        },
+        {
+          "name": "wardrobe-hanging-shirt-1_Wood",
+          "maps": [
+            "wardrobe-hanging-shirt-1_Wood_base",
+            "wardrobe-hanging-shirt-1_Wood_nrm",
+            "wardrobe-hanging-shirt-1_Wood_rgh"
+          ]
+        }
+      ],
+      "notes": "Long-sleeve button-up shirt on a wooden hanger: 0.392 m cloth length incl. folded collar (0.278 m overall shoulder/sleeve span, 1.41:1), 0.236 m shoulder/chest panel tapering to 0.166 m shirt-tail hem (25 mm hem rise at side seams), 30 mm flat front/back panels with subtle vertical drape folds, 20.0 deg tailored shoulder slope, 3 mm double-walled hollow shell, separate sleeves angled 4.5 deg outward (16-18 mm cuff-to-body air gap) with 29 mm depth, cuff bands and cuff buttons, welded folded collar, placket with 5 domed buttons, chest pocket, 152 mm wooden hanger bar seated 16 mm below the shoulder line inside the hollow body (zero cloth penetration, BVH verified), brass hook wrapping a 24 mm rail at the natural anchor (rail axis = anchor + (0,0,0.05) Blender = +0.05 local glTF Y).",
+      "legacy_anchor": {
+        "name": "hook_rail_mount",
+        "local_offset": [
+          0.0006,
+          0.171,
+          0.0007
+        ],
+        "offset_from_old_anchor_to_origin": [
+          -0.0006,
+          -0.171,
+          -0.0007
+        ],
+        "note": "place node origin = world_anchor - local_offset (identity rotation)"
+      }
+    },
+    "wardrobe-hanging-shirt-2": {
+      "file": "wardrobe-hanging-shirt-2.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 2998,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1384,
+          -0.209,
+          -0.0245
+        ],
+        "max": [
+          0.1396,
+          0.2461,
+          0.0258
+        ]
+      },
+      "size": [
+        0.2779,
+        0.4552,
+        0.0503
+      ],
+      "bbox_center_local": [
+        0.0006,
+        0.0186,
+        0.0006
+      ],
+      "anchor_local_gltf": [
+        0.0006,
+        0.171,
+        0.0007
+      ],
+      "rest_local_gltf_y": 0.171,
+      "mass_kg": 0.22,
+      "friction": 0.65,
+      "restitution": 0.02,
+      "collider": {
+        "type": "compound",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.278,
+              0.392,
+              0.042
+            ],
+            "position": [
+              0.0006,
+              -0.013,
+              -0.0003
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.072,
+              0.044,
+              0.04
+            ],
+            "position": [
+              0.0006,
+              0.169,
+              0.0007
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.01,
+              0.07,
+              0.01
+            ],
+            "position": [
+              0.0006,
+              0.171,
+              0.0007
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.012,
+              0.036,
+              0.008
+            ],
+            "position": [
+              0.0006,
+              0.221,
+              0.0227
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.012,
+              0.036,
+              0.008
+            ],
+            "position": [
+              0.0006,
+              0.221,
+              -0.0213
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.65,
+        "restitution": 0.02
+      },
+      "material_classes": {
+        "cloth": {
+          "friction": 0.65,
+          "restitution": 0.02
+        },
+        "wood": {
+          "friction": 0.5,
+          "restitution": 0.08
+        },
+        "brass": {
+          "friction": 0.35,
+          "restitution": 0.1
+        },
+        "button": {
+          "friction": 0.4,
+          "restitution": 0.16
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-hanging-shirt-2_Cloth",
+          "maps": [
+            "wardrobe-hanging-shirt-2_Cloth_base",
+            "wardrobe-hanging-shirt-2_Cloth_nrm",
+            "wardrobe-hanging-shirt-2_Cloth_rgh"
+          ]
+        },
+        {
+          "name": "wardrobe-hanging-shirt-2_Wood",
+          "maps": [
+            "wardrobe-hanging-shirt-2_Wood_base",
+            "wardrobe-hanging-shirt-2_Wood_nrm",
+            "wardrobe-hanging-shirt-2_Wood_rgh"
+          ]
+        }
+      ],
+      "notes": "Long-sleeve button-up shirt on a wooden hanger: 0.392 m cloth length incl. folded collar (0.278 m overall shoulder/sleeve span, 1.41:1), 0.236 m shoulder/chest panel tapering to 0.166 m shirt-tail hem (25 mm hem rise at side seams), 30 mm flat front/back panels with subtle vertical drape folds, 20.0 deg tailored shoulder slope, 3 mm double-walled hollow shell, separate sleeves angled 4.5 deg outward (16-18 mm cuff-to-body air gap) with 29 mm depth, cuff bands and cuff buttons, welded folded collar, placket with 5 domed buttons, chest pocket, 152 mm wooden hanger bar seated 16 mm below the shoulder line inside the hollow body (zero cloth penetration, BVH verified), brass hook wrapping a 24 mm rail at the natural anchor (rail axis = anchor + (0,0,0.05) Blender = +0.05 local glTF Y).",
+      "legacy_anchor": {
+        "name": "hook_rail_mount",
+        "local_offset": [
+          0.0006,
+          0.171,
+          0.0007
+        ],
+        "offset_from_old_anchor_to_origin": [
+          -0.0006,
+          -0.171,
+          -0.0007
+        ],
+        "note": "place node origin = world_anchor - local_offset (identity rotation)"
+      }
+    },
+    "wardrobe-hanging-shirt-3": {
+      "file": "wardrobe-hanging-shirt-3.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 2998,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1384,
+          -0.209,
+          -0.0245
+        ],
+        "max": [
+          0.1396,
+          0.2461,
+          0.0258
+        ]
+      },
+      "size": [
+        0.2779,
+        0.4552,
+        0.0503
+      ],
+      "bbox_center_local": [
+        0.0006,
+        0.0186,
+        0.0006
+      ],
+      "anchor_local_gltf": [
+        0.0006,
+        0.171,
+        0.0007
+      ],
+      "rest_local_gltf_y": 0.171,
+      "mass_kg": 0.22,
+      "friction": 0.65,
+      "restitution": 0.02,
+      "collider": {
+        "type": "compound",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.278,
+              0.392,
+              0.042
+            ],
+            "position": [
+              0.0006,
+              -0.013,
+              -0.0003
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.072,
+              0.044,
+              0.04
+            ],
+            "position": [
+              0.0006,
+              0.169,
+              0.0007
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.01,
+              0.07,
+              0.01
+            ],
+            "position": [
+              0.0006,
+              0.171,
+              0.0007
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.012,
+              0.036,
+              0.008
+            ],
+            "position": [
+              0.0006,
+              0.221,
+              0.0227
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.012,
+              0.036,
+              0.008
+            ],
+            "position": [
+              0.0006,
+              0.221,
+              -0.0213
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.65,
+        "restitution": 0.02
+      },
+      "material_classes": {
+        "cloth": {
+          "friction": 0.65,
+          "restitution": 0.02
+        },
+        "wood": {
+          "friction": 0.5,
+          "restitution": 0.08
+        },
+        "brass": {
+          "friction": 0.35,
+          "restitution": 0.1
+        },
+        "button": {
+          "friction": 0.4,
+          "restitution": 0.16
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-hanging-shirt-3_Cloth",
+          "maps": [
+            "wardrobe-hanging-shirt-3_Cloth_base",
+            "wardrobe-hanging-shirt-3_Cloth_nrm",
+            "wardrobe-hanging-shirt-3_Cloth_rgh"
+          ]
+        },
+        {
+          "name": "wardrobe-hanging-shirt-3_Wood",
+          "maps": [
+            "wardrobe-hanging-shirt-3_Wood_base",
+            "wardrobe-hanging-shirt-3_Wood_nrm",
+            "wardrobe-hanging-shirt-3_Wood_rgh"
+          ]
+        }
+      ],
+      "notes": "Long-sleeve button-up shirt on a wooden hanger: 0.392 m cloth length incl. folded collar (0.278 m overall shoulder/sleeve span, 1.41:1), 0.236 m shoulder/chest panel tapering to 0.166 m shirt-tail hem (25 mm hem rise at side seams), 30 mm flat front/back panels with subtle vertical drape folds, 20.0 deg tailored shoulder slope, 3 mm double-walled hollow shell, separate sleeves angled 4.5 deg outward (16-18 mm cuff-to-body air gap) with 29 mm depth, cuff bands and cuff buttons, welded folded collar, placket with 5 domed buttons, chest pocket, 152 mm wooden hanger bar seated 16 mm below the shoulder line inside the hollow body (zero cloth penetration, BVH verified), brass hook wrapping a 24 mm rail at the natural anchor (rail axis = anchor + (0,0,0.05) Blender = +0.05 local glTF Y).",
+      "legacy_anchor": {
+        "name": "hook_rail_mount",
+        "local_offset": [
+          0.0006,
+          0.171,
+          0.0007
+        ],
+        "offset_from_old_anchor_to_origin": [
+          -0.0006,
+          -0.171,
+          -0.0007
+        ],
+        "note": "place node origin = world_anchor - local_offset (identity rotation)"
+      }
+    },
+    "wardrobe-hat": {
+      "file": "wardrobe-hat.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 2144,
+      "bbox_local_gltf": {
+        "min": [
+          -0.138,
+          -0.0311,
+          -0.1403
+        ],
+        "max": [
+          0.1436,
+          0.0782,
+          0.1413
+        ]
+      },
+      "size": [
+        0.2816,
+        0.1094,
+        0.2816
+      ],
+      "bbox_center_local": [
+        0.0028,
+        0.0236,
+        0.0005
+      ],
+      "anchor_local_gltf": [
+        0.0028,
+        -0.0388,
+        0.0005
+      ],
+      "rest_local_gltf_y": -0.0388,
+      "mass_kg": 0.18,
+      "friction": 0.7,
+      "restitution": 0.02,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.28,
+              0.116,
+              0.28
+            ],
+            "position": [
+              0.0028,
+              0.0192,
+              0.0005
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.7,
+        "restitution": 0.02
+      },
+      "material_classes": {
+        "cloth": {
+          "friction": 0.7,
+          "restitution": 0.02
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-hat_Wool",
+          "maps": [
+            "wardrobe-hat_Wool_base",
+            "wardrobe-hat_Wool_nrm",
+            "wardrobe-hat_Wool_rgh"
+          ]
+        }
+      ],
+      "notes": "Wide-brim felt hat: smooth 48-segment wavy brim (top/bottom/rounded rim), tapered pinched/dented fedora crown, smooth wrapped ribbon band + bow."
+    },
+    "wardrobe-scarf": {
+      "file": "wardrobe-scarf.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1656,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1438,
+          -0.0313,
+          -0.0445
+        ],
+        "max": [
+          0.1438,
+          0.0289,
+          0.0445
+        ]
+      },
+      "size": [
+        0.2875,
+        0.0602,
+        0.089
+      ],
+      "bbox_center_local": [
+        0.0,
+        -0.0012,
+        0.0
+      ],
+      "anchor_local_gltf": [
+        -0.0,
+        -0.0324,
+        0.0
+      ],
+      "rest_local_gltf_y": -0.0324,
+      "mass_kg": 0.25,
+      "friction": 0.7,
+      "restitution": 0.02,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.278,
+              0.061,
+              0.089
+            ],
+            "position": [
+              -0.0,
+              -0.0014,
+              0.0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.7,
+        "restitution": 0.02
+      },
+      "material_classes": {
+        "cloth": {
+          "friction": 0.7,
+          "restitution": 0.02
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-scarf_Knit",
+          "maps": [
+            "wardrobe-scarf_Knit_base",
+            "wardrobe-scarf_Knit_nrm",
+            "wardrobe-scarf_Knit_rgh"
+          ]
+        }
+      ],
+      "notes": "Continuous accordion-folded knit scarf ribbon (3 soft folds joined by rounded U-bends, closed solid rounded section) with 6 soft rounded yarn fringe cords at each free end."
+    },
+    "wardrobe-shoe-box": {
+      "file": "wardrobe-shoe-box.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 868,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1746,
+          -0.09,
+          -0.1209
+        ],
+        "max": [
+          0.1674,
+          0.0489,
+          0.125
+        ]
+      },
+      "size": [
+        0.342,
+        0.139,
+        0.2459
+      ],
+      "bbox_center_local": [
+        -0.0036,
+        -0.0206,
+        0.0021
+      ],
+      "anchor_local_gltf": [
+        -0.0036,
+        -0.09,
+        0.0021
+      ],
+      "rest_local_gltf_y": -0.09,
+      "mass_kg": 0.4,
+      "friction": 0.5,
+      "restitution": 0.04,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.34,
+              0.14,
+              0.24
+            ],
+            "position": [
+              -0.0036,
+              -0.02,
+              0.0021
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.5,
+        "restitution": 0.04
+      },
+      "material_classes": {
+        "paper": {
+          "friction": 0.5,
+          "restitution": 0.04
+        },
+        "plastic": {
+          "friction": 0.45,
+          "restitution": 0.08
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-shoe-box_Cardboard",
+          "maps": [
+            "wardrobe-shoe-box_Cardboard_base",
+            "wardrobe-shoe-box_Cardboard_nrm",
+            "wardrobe-shoe-box_Cardboard_rgh"
+          ]
+        }
+      ],
+      "notes": "Kraft cardboard shoe box: base + hollow overhanging lid with a real semicircular finger-notch cutout, thin continuous packing tape wrapping over the lid and down both ends, flush thin printed label + side sticker."
+    },
+    "wardrobe-storage-box-1": {
+      "file": "wardrobe-storage-box-1.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1940,
+      "bbox_local_gltf": {
+        "min": [
+          -0.15,
+          -0.1319,
+          -0.1485
+        ],
+        "max": [
+          0.15,
+          0.0691,
+          0.1574
+        ]
+      },
+      "size": [
+        0.3,
+        0.2009,
+        0.3059
+      ],
+      "bbox_center_local": [
+        0.0,
+        -0.0314,
+        0.0044
+      ],
+      "anchor_local_gltf": [
+        0.0,
+        -0.1319,
+        0.0044
+      ],
+      "rest_local_gltf_y": -0.1319,
+      "mass_kg": 1.0,
+      "friction": 0.5,
+      "restitution": 0.06,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.3,
+              0.2,
+              0.3
+            ],
+            "position": [
+              0.0,
+              -0.0319,
+              0.0044
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.5,
+        "restitution": 0.06
+      },
+      "material_classes": {
+        "wood": {
+          "friction": 0.5,
+          "restitution": 0.06
+        },
+        "leather": {
+          "friction": 0.6,
+          "restitution": 0.04
+        },
+        "metal": {
+          "friction": 0.35,
+          "restitution": 0.1
+        },
+        "paper": {
+          "friction": 0.55,
+          "restitution": 0.03
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-storage-box-1_Wood",
+          "maps": [
+            "wardrobe-storage-box-1_Wood_base",
+            "wardrobe-storage-box-1_Wood_nrm",
+            "wardrobe-storage-box-1_Wood_rgh"
+          ]
+        }
+      ],
+      "notes": "Painted wooden storage box with crisp flat-shaded tapered walls and stepped lid, continuous leather straps conforming to body/lid/top with brass buckles, brass label holder + printed paper label, brass feet."
+    },
+    "wardrobe-storage-box-2": {
+      "file": "wardrobe-storage-box-2.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1940,
+      "bbox_local_gltf": {
+        "min": [
+          -0.15,
+          -0.1319,
+          -0.1485
+        ],
+        "max": [
+          0.15,
+          0.0691,
+          0.1574
+        ]
+      },
+      "size": [
+        0.3,
+        0.2009,
+        0.3059
+      ],
+      "bbox_center_local": [
+        0.0,
+        -0.0314,
+        0.0044
+      ],
+      "anchor_local_gltf": [
+        0.0,
+        -0.1319,
+        0.0044
+      ],
+      "rest_local_gltf_y": -0.1319,
+      "mass_kg": 1.0,
+      "friction": 0.5,
+      "restitution": 0.06,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.3,
+              0.2,
+              0.3
+            ],
+            "position": [
+              0.0,
+              -0.0319,
+              0.0044
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.5,
+        "restitution": 0.06
+      },
+      "material_classes": {
+        "wood": {
+          "friction": 0.5,
+          "restitution": 0.06
+        },
+        "leather": {
+          "friction": 0.6,
+          "restitution": 0.04
+        },
+        "metal": {
+          "friction": 0.35,
+          "restitution": 0.1
+        },
+        "paper": {
+          "friction": 0.55,
+          "restitution": 0.03
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-storage-box-2_Wood",
+          "maps": [
+            "wardrobe-storage-box-2_Wood_base",
+            "wardrobe-storage-box-2_Wood_nrm",
+            "wardrobe-storage-box-2_Wood_rgh"
+          ]
+        }
+      ],
+      "notes": "Painted wooden storage box with crisp flat-shaded tapered walls and stepped lid, continuous leather straps conforming to body/lid/top with brass buckles, brass label holder + printed paper label, brass feet."
+    },
+    "desk-pen-cup": {
+      "file": "desk-pen-cup.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1748,
+      "bbox_local_gltf": {
+        "min": [
+          -0.0441,
+          -0.0717,
+          -0.0432
+        ],
+        "max": [
+          0.0435,
+          0.093,
+          0.0444
+        ]
+      },
+      "size": [
+        0.0876,
+        0.1646,
+        0.0876
+      ],
+      "bbox_center_local": [
+        -0.0003,
+        0.0107,
+        0.0006
+      ],
+      "anchor_local_gltf": [
+        -0.0003,
+        -0.0777,
+        0.0006
+      ],
+      "rest_local_gltf_y": -0.0777,
+      "mass_kg": 0.18,
+      "friction": 0.55,
+      "restitution": 0.03,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.09,
+              0.172,
+              0.09
+            ],
+            "position": [
+              -0.0003,
+              0.0083,
+              0.0006
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.55,
+        "restitution": 0.03
+      },
+      "material_classes": {
+        "ceramic": {
+          "friction": 0.6,
+          "restitution": 0.04
+        },
+        "plastic": {
+          "friction": 0.45,
+          "restitution": 0.08
+        }
+      },
+      "textures": [
+        {
+          "name": "desk-pen-cup_Ceramic",
+          "maps": [
+            "desk-pen-cup_Ceramic_base",
+            "desk-pen-cup_Ceramic_nrm",
+            "desk-pen-cup_Ceramic_rgh"
+          ]
+        },
+        {
+          "name": "desk-pen-cup_Shadow",
+          "maps": [
+            "desk-pen-cup_Shadow_base",
+            "desk-pen-cup_Shadow_nrm",
+            "desk-pen-cup_Shadow_rgh"
+          ]
+        },
+        {
+          "name": "desk-pen-cup_Band",
+          "maps": [
+            "desk-pen-cup_Band_base",
+            "desk-pen-cup_Band_nrm",
+            "desk-pen-cup_Band_rgh"
+          ]
+        },
+        {
+          "name": "desk-pen-cup_Body",
+          "maps": [
+            "desk-pen-cup_Body_base",
+            "desk-pen-cup_Body_nrm",
+            "desk-pen-cup_Body_rgh"
+          ]
+        },
+        {
+          "name": "desk-pen-cup_InkRed",
+          "maps": [
+            "desk-pen-cup_InkRed_base",
+            "desk-pen-cup_InkRed_nrm",
+            "desk-pen-cup_InkRed_rgh"
+          ]
+        },
+        {
+          "name": "desk-pen-cup_InkTeal",
+          "maps": [
+            "desk-pen-cup_InkTeal_base",
+            "desk-pen-cup_InkTeal_nrm",
+            "desk-pen-cup_InkTeal_rgh"
+          ]
+        },
+        {
+          "name": "desk-pen-cup_InkNavy",
+          "maps": [
+            "desk-pen-cup_InkNavy_base",
+            "desk-pen-cup_InkNavy_nrm",
+            "desk-pen-cup_InkNavy_rgh"
+          ]
+        },
+        {
+          "name": "desk-pen-cup_InkMustard",
+          "maps": [
+            "desk-pen-cup_InkMustard_base",
+            "desk-pen-cup_InkMustard_nrm",
+            "desk-pen-cup_InkMustard_rgh"
+          ]
+        }
+      ],
+      "notes": "Ceramic pen cup with teal band and five coloured markers."
+    },
+    "desk-sticky-notes": {
+      "file": "desk-sticky-notes.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 132,
+      "bbox_local_gltf": {
+        "min": [
+          -0.0375,
+          -0.0114,
+          -0.037
+        ],
+        "max": [
+          0.0375,
+          0.0076,
+          0.038
+        ]
+      },
+      "size": [
+        0.075,
+        0.019,
+        0.075
+      ],
+      "bbox_center_local": [
+        0.0,
+        -0.0019,
+        0.0005
+      ],
+      "anchor_local_gltf": [
+        0.0,
+        -0.0114,
+        0.0005
+      ],
+      "rest_local_gltf_y": -0.0114,
+      "mass_kg": 0.03,
+      "friction": 0.5,
+      "restitution": 0.04,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.078,
+              0.0176,
+              0.078
+            ],
+            "position": [
+              0.0,
+              -0.0026,
+              0.0005
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.5,
+        "restitution": 0.04
+      },
+      "material_classes": {
+        "paper": {
+          "friction": 0.5,
+          "restitution": 0.04
+        }
+      },
+      "textures": [
+        {
+          "name": "desk-sticky-notes_Paper",
+          "maps": [
+            "desk-sticky-notes_Paper_base",
+            "desk-sticky-notes_Paper_nrm",
+            "desk-sticky-notes_Paper_rgh"
+          ]
+        },
+        {
+          "name": "desk-sticky-notes_PaperTop",
+          "maps": [
+            "desk-sticky-notes_PaperTop_base",
+            "desk-sticky-notes_PaperTop_nrm",
+            "desk-sticky-notes_PaperTop_rgh"
+          ]
+        },
+        {
+          "name": "desk-sticky-notes_Ink",
+          "maps": [
+            "desk-sticky-notes_Ink_base",
+            "desk-sticky-notes_Ink_nrm",
+            "desk-sticky-notes_Ink_rgh"
+          ]
+        }
+      ],
+      "notes": "Yellow sticky-note pad with a slightly lifted top sheet and handwritten ink lines."
+    },
+    "desk-spiral-notebook": {
+      "file": "desk-spiral-notebook.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 612,
+      "bbox_local_gltf": {
+        "min": [
+          -0.0812,
+          -0.0069,
+          -0.106
+        ],
+        "max": [
+          0.075,
+          0.0065,
+          0.106
+        ]
+      },
+      "size": [
+        0.1562,
+        0.0133,
+        0.212
+      ],
+      "bbox_center_local": [
+        -0.0031,
+        -0.0002,
+        0.0
+      ],
+      "anchor_local_gltf": [
+        0.001,
+        -0.0052,
+        0.0
+      ],
+      "rest_local_gltf_y": -0.0052,
+      "mass_kg": 0.22,
+      "friction": 0.5,
+      "restitution": 0.04,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.158,
+              0.0125,
+              0.212
+            ],
+            "position": [
+              0.001,
+              0.001,
+              0.0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.5,
+        "restitution": 0.04
+      },
+      "material_classes": {
+        "paper": {
+          "friction": 0.5,
+          "restitution": 0.04
+        }
+      },
+      "textures": [
+        {
+          "name": "desk-spiral-notebook_Cover",
+          "maps": [
+            "desk-spiral-notebook_Cover_base",
+            "desk-spiral-notebook_Cover_nrm",
+            "desk-spiral-notebook_Cover_rgh"
+          ]
+        },
+        {
+          "name": "desk-spiral-notebook_Pages",
+          "maps": [
+            "desk-spiral-notebook_Pages_base",
+            "desk-spiral-notebook_Pages_nrm",
+            "desk-spiral-notebook_Pages_rgh"
+          ]
+        },
+        {
+          "name": "desk-spiral-notebook_Strap",
+          "maps": [
+            "desk-spiral-notebook_Strap_base",
+            "desk-spiral-notebook_Strap_nrm",
+            "desk-spiral-notebook_Strap_rgh"
+          ]
+        },
+        {
+          "name": "desk-spiral-notebook_Wire",
+          "maps": [
+            "desk-spiral-notebook_Wire_base",
+            "desk-spiral-notebook_Wire_nrm",
+            "desk-spiral-notebook_Wire_rgh"
+          ]
+        }
+      ],
+      "notes": "A5 spiral notebook with teal canvas cover, cream pages, mustard strap and gold wire binding."
+    },
+    "shelf-book-stack": {
+      "file": "shelf-book-stack.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 144,
+      "bbox_local_gltf": {
+        "min": [
+          -0.0955,
+          -0.0372,
+          -0.0763
+        ],
+        "max": [
+          0.0995,
+          0.0388,
+          0.087
+        ]
+      },
+      "size": [
+        0.195,
+        0.076,
+        0.1633
+      ],
+      "bbox_center_local": [
+        0.002,
+        0.0008,
+        0.0054
+      ],
+      "anchor_local_gltf": [
+        -0.0005,
+        -0.0372,
+        0.0018
+      ],
+      "rest_local_gltf_y": -0.0372,
+      "mass_kg": 0.72,
+      "friction": 0.5,
+      "restitution": 0.04,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.196,
+              0.08,
+              0.16
+            ],
+            "position": [
+              -0.0005,
+              0.0018,
+              0.0018
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.5,
+        "restitution": 0.04
+      },
+      "material_classes": {
+        "paper": {
+          "friction": 0.5,
+          "restitution": 0.04
+        }
+      },
+      "textures": [
+        {
+          "name": "shelf-book-stack_CoverTeal",
+          "maps": [
+            "shelf-book-stack_CoverTeal_base",
+            "shelf-book-stack_CoverTeal_nrm",
+            "shelf-book-stack_CoverTeal_rgh"
+          ]
+        },
+        {
+          "name": "shelf-book-stack_CoverRust",
+          "maps": [
+            "shelf-book-stack_CoverRust_base",
+            "shelf-book-stack_CoverRust_nrm",
+            "shelf-book-stack_CoverRust_rgh"
+          ]
+        },
+        {
+          "name": "shelf-book-stack_CoverKraft",
+          "maps": [
+            "shelf-book-stack_CoverKraft_base",
+            "shelf-book-stack_CoverKraft_nrm",
+            "shelf-book-stack_CoverKraft_rgh"
+          ]
+        },
+        {
+          "name": "shelf-book-stack_Pages",
+          "maps": [
+            "shelf-book-stack_Pages_base",
+            "shelf-book-stack_Pages_nrm",
+            "shelf-book-stack_Pages_rgh"
+          ]
+        },
+        {
+          "name": "shelf-book-stack_Label1",
+          "maps": [
+            "shelf-book-stack_Label1_base",
+            "shelf-book-stack_Label1_nrm",
+            "shelf-book-stack_Label1_rgh"
+          ]
+        },
+        {
+          "name": "shelf-book-stack_Label2",
+          "maps": [
+            "shelf-book-stack_Label2_base",
+            "shelf-book-stack_Label2_nrm",
+            "shelf-book-stack_Label2_rgh"
+          ]
+        },
+        {
+          "name": "shelf-book-stack_Label3",
+          "maps": [
+            "shelf-book-stack_Label3_base",
+            "shelf-book-stack_Label3_nrm",
+            "shelf-book-stack_Label3_rgh"
+          ]
+        }
+      ],
+      "notes": "Stack of three hardcover books with spine labels, slightly rotated."
+    },
+    "desk-storage-basket": {
+      "file": "desk-storage-basket.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1012,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1111,
+          -0.0563,
+          -0.078
+        ],
+        "max": [
+          0.1103,
+          0.0689,
+          0.0784
+        ]
+      },
+      "size": [
+        0.2214,
+        0.1252,
+        0.1564
+      ],
+      "bbox_center_local": [
+        -0.0004,
+        0.0063,
+        0.0002
+      ],
+      "anchor_local_gltf": [
+        -0.0004,
+        -0.0583,
+        0.0002
+      ],
+      "rest_local_gltf_y": -0.0583,
+      "mass_kg": 0.34,
+      "friction": 0.55,
+      "restitution": 0.04,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.222,
+              0.132,
+              0.157
+            ],
+            "position": [
+              -0.0004,
+              0.0077,
+              0.0002
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.55,
+        "restitution": 0.04
+      },
+      "material_classes": {
+        "cloth": {
+          "friction": 0.62,
+          "restitution": 0.03
+        },
+        "wood": {
+          "friction": 0.5,
+          "restitution": 0.06
+        }
+      },
+      "textures": [
+        {
+          "name": "desk-storage-basket_Basket",
+          "maps": [
+            "desk-storage-basket_Basket_base",
+            "desk-storage-basket_Basket_nrm",
+            "desk-storage-basket_Basket_rgh"
+          ]
+        },
+        {
+          "name": "desk-storage-basket_Cloth",
+          "maps": [
+            "desk-storage-basket_Cloth_base",
+            "desk-storage-basket_Cloth_nrm",
+            "desk-storage-basket_Cloth_rgh"
+          ]
+        },
+        {
+          "name": "desk-storage-basket_ClothLight",
+          "maps": [
+            "desk-storage-basket_ClothLight_base",
+            "desk-storage-basket_ClothLight_nrm",
+            "desk-storage-basket_ClothLight_rgh"
+          ]
+        },
+        {
+          "name": "desk-storage-basket_Rim",
+          "maps": [
+            "desk-storage-basket_Rim_base",
+            "desk-storage-basket_Rim_nrm",
+            "desk-storage-basket_Rim_rgh"
+          ]
+        }
+      ],
+      "notes": "Small cream fabric storage basket with terracotta rim/bands and folded teal cloth inside."
+    },
+    "floor-wastepaper-bin": {
+      "file": "floor-wastepaper-bin.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1114,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1069,
+          -0.1369,
+          -0.1053
+        ],
+        "max": [
+          0.1067,
+          0.1549,
+          0.1061
+        ]
+      },
+      "size": [
+        0.2136,
+        0.2918,
+        0.2114
+      ],
+      "bbox_center_local": [
+        -0.0001,
+        0.009,
+        0.0004
+      ],
+      "anchor_local_gltf": [
+        -0.0001,
+        -0.1369,
+        0.0004
+      ],
+      "rest_local_gltf_y": -0.1369,
+      "mass_kg": 0.65,
+      "friction": 0.5,
+      "restitution": 0.06,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.212,
+              0.285,
+              0.212
+            ],
+            "position": [
+              -0.0001,
+              0.0056,
+              0.0004
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.5,
+        "restitution": 0.06
+      },
+      "material_classes": {
+        "wood": {
+          "friction": 0.5,
+          "restitution": 0.06
+        },
+        "paper": {
+          "friction": 0.5,
+          "restitution": 0.04
+        }
+      },
+      "textures": [
+        {
+          "name": "floor-wastepaper-bin_Bin",
+          "maps": [
+            "floor-wastepaper-bin_Bin_base",
+            "floor-wastepaper-bin_Bin_nrm",
+            "floor-wastepaper-bin_Bin_rgh"
+          ]
+        },
+        {
+          "name": "floor-wastepaper-bin_BinInner",
+          "maps": [
+            "floor-wastepaper-bin_BinInner_base",
+            "floor-wastepaper-bin_BinInner_nrm",
+            "floor-wastepaper-bin_BinInner_rgh"
+          ]
+        },
+        {
+          "name": "floor-wastepaper-bin_Band",
+          "maps": [
+            "floor-wastepaper-bin_Band_base",
+            "floor-wastepaper-bin_Band_nrm",
+            "floor-wastepaper-bin_Band_rgh"
+          ]
+        },
+        {
+          "name": "floor-wastepaper-bin_PaperBall",
+          "maps": [
+            "floor-wastepaper-bin_PaperBall_base",
+            "floor-wastepaper-bin_PaperBall_nrm",
+            "floor-wastepaper-bin_PaperBall_rgh"
+          ]
+        }
+      ],
+      "notes": "Cream tapered wastepaper bin with terracotta band and three crumpled paper balls inside."
+    },
+    "shelf-lucky-cat": {
+      "file": "shelf-lucky-cat.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 2024,
+      "bbox_local_gltf": {
+        "min": [
+          -0.0545,
+          -0.0791,
+          -0.0382
+        ],
+        "max": [
+          0.0437,
+          0.083,
+          0.0521
+        ]
+      },
+      "size": [
+        0.0981,
+        0.1621,
+        0.0903
+      ],
+      "bbox_center_local": [
+        -0.0054,
+        0.002,
+        0.0069
+      ],
+      "anchor_local_gltf": [
+        0.0017,
+        -0.079,
+        0.0126
+      ],
+      "rest_local_gltf_y": -0.079,
+      "mass_kg": 0.22,
+      "friction": 0.62,
+      "restitution": 0.08,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.09,
+              0.142,
+              0.074
+            ],
+            "position": [
+              0.0017,
+              -0.008,
+              0.0086
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.62,
+        "restitution": 0.08
+      },
+      "material_classes": {
+        "ceramic": {
+          "friction": 0.62,
+          "restitution": 0.08
+        },
+        "metal": {
+          "friction": 0.42,
+          "restitution": 0.18
+        }
+      },
+      "textures": [
+        {
+          "name": "shelf-lucky-cat_Cat",
+          "maps": [
+            "shelf-lucky-cat_Cat_base",
+            "shelf-lucky-cat_Cat_nrm",
+            "shelf-lucky-cat_Cat_rgh"
+          ]
+        },
+        {
+          "name": "shelf-lucky-cat_Pink",
+          "maps": [
+            "shelf-lucky-cat_Pink_base",
+            "shelf-lucky-cat_Pink_nrm",
+            "shelf-lucky-cat_Pink_rgh"
+          ]
+        },
+        {
+          "name": "shelf-lucky-cat_Gold",
+          "maps": [
+            "shelf-lucky-cat_Gold_base",
+            "shelf-lucky-cat_Gold_nrm",
+            "shelf-lucky-cat_Gold_rgh"
+          ]
+        },
+        {
+          "name": "shelf-lucky-cat_Collar",
+          "maps": [
+            "shelf-lucky-cat_Collar_base",
+            "shelf-lucky-cat_Collar_nrm",
+            "shelf-lucky-cat_Collar_rgh"
+          ]
+        },
+        {
+          "name": "shelf-lucky-cat_Dark",
+          "maps": [
+            "shelf-lucky-cat_Dark_base",
+            "shelf-lucky-cat_Dark_nrm",
+            "shelf-lucky-cat_Dark_rgh"
+          ]
+        }
+      ],
+      "notes": "White ceramic maneki-neko lucky cat with raised paw, red collar, gold bell and koban coin."
+    },
+    "shelf-pothos": {
+      "file": "shelf-pothos.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1492,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1365,
+          -0.3544,
+          -0.1171
+        ],
+        "max": [
+          0.1357,
+          0.1516,
+          0.1088
+        ]
+      },
+      "size": [
+        0.2722,
+        0.506,
+        0.2259
+      ],
+      "bbox_center_local": [
+        -0.0004,
+        -0.1014,
+        -0.0041
+      ],
+      "anchor_local_gltf": [
+        0.0012,
+        -0.0208,
+        0.0416
+      ],
+      "rest_local_gltf_y": -0.0208,
+      "mass_kg": 0.42,
+      "friction": 0.62,
+      "restitution": 0.08,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.128,
+              0.156,
+              0.128
+            ],
+            "position": [
+              0.0012,
+              0.0572,
+              0.0416
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.62,
+        "restitution": 0.08
+      },
+      "material_classes": {
+        "ceramic": {
+          "friction": 0.62,
+          "restitution": 0.08
+        },
+        "fabric": {
+          "friction": 0.6,
+          "restitution": 0.03
+        }
+      },
+      "textures": [
+        {
+          "name": "shelf-pothos_Pot",
+          "maps": [
+            "shelf-pothos_Pot_base",
+            "shelf-pothos_Pot_nrm",
+            "shelf-pothos_Pot_rgh"
+          ]
+        },
+        {
+          "name": "shelf-pothos_Soil",
+          "maps": [
+            "shelf-pothos_Soil_base",
+            "shelf-pothos_Soil_nrm",
+            "shelf-pothos_Soil_rgh"
+          ]
+        },
+        {
+          "name": "shelf-pothos_Stem",
+          "maps": [
+            "shelf-pothos_Stem_base",
+            "shelf-pothos_Stem_nrm",
+            "shelf-pothos_Stem_rgh"
+          ]
+        },
+        {
+          "name": "shelf-pothos_Leaf",
+          "maps": [
+            "shelf-pothos_Leaf_base",
+            "shelf-pothos_Leaf_nrm",
+            "shelf-pothos_Leaf_rgh"
+          ]
+        },
+        {
+          "name": "shelf-pothos_LeafDark",
+          "maps": [
+            "shelf-pothos_LeafDark_base",
+            "shelf-pothos_LeafDark_nrm",
+            "shelf-pothos_LeafDark_rgh"
+          ]
+        }
+      ],
+      "notes": "Terracotta pot with a trailing pothos: five cascading vines and diamond leaves."
+    },
+    "desk-lamp": {
+      "file": "desk-lamp.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1616,
+      "bbox_local_gltf": {
+        "min": [
+          -0.0902,
+          -0.1834,
+          -0.1371
+        ],
+        "max": [
+          0.0902,
+          0.2006,
+          0.1094
+        ]
+      },
+      "size": [
+        0.1804,
+        0.384,
+        0.2465
+      ],
+      "bbox_center_local": [
+        0.0,
+        0.0086,
+        -0.0139
+      ],
+      "anchor_local_gltf": [
+        -0.0,
+        -0.1834,
+        0.0351
+      ],
+      "rest_local_gltf_y": -0.1834,
+      "mass_kg": 0.55,
+      "friction": 0.55,
+      "restitution": 0.04,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.15,
+              0.16,
+              0.152
+            ],
+            "position": [
+              -0.0,
+              -0.1034,
+              0.0351
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.55,
+        "restitution": 0.04
+      },
+      "material_classes": {
+        "metal": {
+          "friction": 0.5,
+          "restitution": 0.06
+        },
+        "ceramic": {
+          "friction": 0.58,
+          "restitution": 0.04
+        }
+      },
+      "textures": [
+        {
+          "name": "desk-lamp_Enamel",
+          "maps": [
+            "desk-lamp_Enamel_base",
+            "desk-lamp_Enamel_nrm",
+            "desk-lamp_Enamel_rgh"
+          ]
+        },
+        {
+          "name": "desk-lamp_Linen",
+          "maps": [
+            "desk-lamp_Linen_base",
+            "desk-lamp_Linen_nrm",
+            "desk-lamp_Linen_rgh"
+          ]
+        }
+      ],
+      "notes": "Mid-century desk lamp: deep-teal enamel base, brass stem and arched arm, cream linen shade and warm glowing bulb."
+    },
+    "wardrobe-pothos": {
+      "file": "wardrobe-pothos.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 2090,
+      "bbox_local_gltf": {
+        "min": [
+          -0.1018,
+          -0.3648,
+          -0.1842
+        ],
+        "max": [
+          0.1192,
+          0.1942,
+          0.1625
+        ]
+      },
+      "size": [
+        0.221,
+        0.559,
+        0.3467
+      ],
+      "bbox_center_local": [
+        0.0087,
+        -0.0853,
+        -0.0108
+      ],
+      "anchor_local_gltf": [
+        0.0002,
+        -0.0399,
+        0.0759
+      ],
+      "rest_local_gltf_y": -0.0399,
+      "mass_kg": 0.55,
+      "friction": 0.62,
+      "restitution": 0.08,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.144,
+              0.138,
+              0.144
+            ],
+            "position": [
+              0.0002,
+              0.0291,
+              0.0759
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.62,
+        "restitution": 0.08
+      },
+      "material_classes": {
+        "ceramic": {
+          "friction": 0.62,
+          "restitution": 0.08
+        },
+        "cloth": {
+          "friction": 0.6,
+          "restitution": 0.03
+        }
+      },
+      "textures": [
+        {
+          "name": "wardrobe-pothos_Pot",
+          "maps": [
+            "wardrobe-pothos_Pot_base",
+            "wardrobe-pothos_Pot_nrm",
+            "wardrobe-pothos_Pot_rgh"
+          ]
+        },
+        {
+          "name": "wardrobe-pothos_Leaf",
+          "maps": [
+            "wardrobe-pothos_Leaf_base",
+            "wardrobe-pothos_Leaf_nrm",
+            "wardrobe-pothos_Leaf_rgh"
+          ]
+        }
+      ],
+      "notes": "Large trailing pothos in a terracotta pot for the wardrobe top; five cascading vines with 60+ leaves."
+    },
+    "shelf-trailing-plant": {
+      "file": "shelf-trailing-plant.glb",
+      "origin": "center_of_mass",
+      "origin_note": "origin at surface-area/density weighted centre of mass; authored forward (+Y Blender) = glTF -Z",
+      "triangles": 1796,
+      "bbox_local_gltf": {
+        "min": [
+          -0.0833,
+          -0.3016,
+          -0.1434
+        ],
+        "max": [
+          0.0922,
+          0.173,
+          0.1258
+        ]
+      },
+      "size": [
+        0.1755,
+        0.4746,
+        0.2692
+      ],
+      "bbox_center_local": [
+        0.0045,
+        -0.0643,
+        -0.0088
+      ],
+      "anchor_local_gltf": [
+        0.0003,
+        -0.0311,
+        0.052
+      ],
+      "rest_local_gltf_y": -0.0311,
+      "mass_kg": 0.36,
+      "friction": 0.62,
+      "restitution": 0.08,
+      "collider": {
+        "type": "box",
+        "shapes": [
+          {
+            "type": "box",
+            "size": [
+              0.122,
+              0.118,
+              0.122
+            ],
+            "position": [
+              0.0003,
+              0.0279,
+              0.052
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "friction": 0.62,
+        "restitution": 0.08
+      },
+      "material_classes": {
+        "ceramic": {
+          "friction": 0.62,
+          "restitution": 0.08
+        },
+        "cloth": {
+          "friction": 0.6,
+          "restitution": 0.03
+        }
+      },
+      "textures": [
+        {
+          "name": "shelf-trailing-plant_Pot",
+          "maps": [
+            "shelf-trailing-plant_Pot_base",
+            "shelf-trailing-plant_Pot_nrm",
+            "shelf-trailing-plant_Pot_rgh"
+          ]
+        },
+        {
+          "name": "shelf-trailing-plant_Leaf",
+          "maps": [
+            "shelf-trailing-plant_Leaf_base",
+            "shelf-trailing-plant_Leaf_nrm",
+            "shelf-trailing-plant_Leaf_rgh"
+          ]
+        }
+      ],
+      "notes": "Cream ceramic pot with a compact trailing pothos for the over-bed shelf; four cascading vines."
+    }
+  }
+}

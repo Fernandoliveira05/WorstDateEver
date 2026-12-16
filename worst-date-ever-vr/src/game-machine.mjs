@@ -29,7 +29,7 @@ export function initialState() {
   };
 }
 
-export function transition(state, action, { playableOnly = true } = {}) {
+export function transition(state, action) {
   const next = { ...state };
   switch (action.type) {
     case 'ENTER_APP':
@@ -66,14 +66,13 @@ export function transition(state, action, { playableOnly = true } = {}) {
       break;
     case 'SKIP_PROFILE': {
       if (state.phase !== PHASES.BROWSE) return state;
-      const count = eligibleProfiles(state.preference, { playableOnly }).length;
+      const count = eligibleProfiles(state.preference).length;
       if (count) next.profileIndex = (state.profileIndex + 1) % count;
       break;
     }
     case 'LIKE_PROFILE': {
       if (state.phase !== PHASES.BROWSE) return state;
-      const candidates = eligibleProfiles(state.preference, { playableOnly });
-      const selected = candidates[state.profileIndex];
+      const selected = eligibleProfiles(state.preference)[state.profileIndex];
       if (!selected) return state;
       next.matchId = selected.id;
       next.phase = PHASES.MATCH;
@@ -131,10 +130,8 @@ export function validateSave(value) {
   if (value.appearance != null && ![0, 1, 2].includes(value.appearance)) return false;
   if (value.windowTime != null && ![0, 1, 2].includes(value.windowTime)) return false;
   if (![null, ...ALLOWED_SUBSTANCES].includes(value.substance)) return false;
-  // Saves written before the park-only slice may still point at any authored
-  // date, so compatibility checks use the full deck rather than PLAYABLE.
-  if (value.matchId !== null && !eligibleProfiles('all', { playableOnly: false }).some(p => p.id === value.matchId)) return false;
-  if (value.phase === PHASES.BROWSE && value.profileIndex >= eligibleProfiles(value.preference, { playableOnly: false }).length) return false;
+  if (value.matchId !== null && !eligibleProfiles('all').some(p => p.id === value.matchId)) return false;
+  if (value.phase === PHASES.BROWSE && value.profileIndex >= eligibleProfiles(value.preference).length) return false;
   if (![PHASES.INTRO, PHASES.IDENTITY, PHASES.PREFERENCE, PHASES.BROWSE].includes(value.phase) && !value.matchId) return false;
   return true;
 }

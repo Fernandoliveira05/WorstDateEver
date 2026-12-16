@@ -97,7 +97,10 @@ export function createDateCoordinator(THREE, io) {
         seed: checkpoint?.session.eventSeed ?? Math.floor(Math.random() * 0x7fffffff),
         catalog: events.events, persona, dialogue, reactions, checkpoint,
         // The park slice has no quick-time events; they also froze VR.
-        qteEnabled: !park });
+        qteEnabled: !park,
+        // The picnic date sits on a floor cushion and stands up on authored
+        // clips (departure-timeline.mjs): a longer departure before `completed`.
+        floorSeat: venue.sceneVariant === 'picnic' });
       // One conversation floor, shared by voice (events) and venue (state +
       // spontaneous scheduling). The clock follows the director's date time so
       // spontaneous beats and the thinking timeout track the date, not the wall.

@@ -106,7 +106,8 @@ export function applyCameraPose(THREE, object, pose, camera = null, roll = 0) {
   if (!matrix) { matrix = { m: new THREE.Matrix4(), up: new THREE.Vector3(0, 1, 0), q: new THREE.Quaternion(), z: new THREE.Vector3(0, 0, 1) }; lookMatrix.set(THREE, matrix); }
   object.position.copy(pose.position);
   // Matrix4.lookAt(eye, target, up) builds the camera convention (-Z forward).
-  matrix.m.lookAt(pose.position, pose.target, matrix.up);
+  // A pose may carry its own `up` (shots looking straight down).
+  matrix.m.lookAt(pose.position, pose.target, pose.up ?? matrix.up);
   object.quaternion.setFromRotationMatrix(matrix.m);
   if (roll) object.quaternion.multiply(matrix.q.setFromAxisAngle(matrix.z, roll));
   if (camera && pose.fov && Math.abs(camera.fov - pose.fov) > 1e-3) {
