@@ -22,13 +22,17 @@ function browser({ state = 'prompt', allow = true } = {}) {
 
 test('the page asks for the microphone before VR and releases it right away', async () => {
   const button = element(), status = element(), fake = browser();
-  const mic = wireMicPermission(button, status, fake);
+  const opening = { button: element(), status: element() };
+  const mic = wireMicPermission(button, status, fake, opening);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(button.hidden, false);
-  await button.click();
+  assert.equal(opening.button.hidden, false);
+  await opening.button.click();
   assert.deepEqual(fake.calls, [{ audio: true }, 'stopped']);
   assert.equal(mic.granted(), true);
   assert.equal(button.hidden, true);
+  assert.equal(opening.button.hidden, true);
+  assert.match(opening.status.textContent, /Microfone liberado/);
 });
 
 test('an already granted microphone hides the button', async () => {

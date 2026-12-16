@@ -113,7 +113,7 @@ export function openingMode(search) {
   const lowered = value.toLowerCase();
   if (['off', '0', 'false', 'no', 'skip'].includes(lowered)) return { enabled: false, startAt: null };
   const harness = ['perf', 'benchmark', 'assetQA', 'venue', 'simple', 'qa'].some(key => params.has(key));
-  if (!value && harness) return { enabled: false, startAt: null };
+  if (!value && (harness || params.get('weddingDev') === '1')) return { enabled: false, startAt: null };
   if (lowered === 'city' || lowered === 'flight') return { enabled: true, startAt: S.CITY_ESTABLISHING };
   if (lowered === 'phone' || lowered === 'bed') return { enabled: true, startAt: S.BED_REVEAL };
   if (lowered === 'menu') return { enabled: true, startAt: S.MAIN_MENU_IDLE };

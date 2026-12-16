@@ -85,7 +85,9 @@ test('?opening= modes, and QA harness URLs default to off', () => {
   assert.deepEqual(openingMode('?opening=phone'), { enabled: true, startAt: S.BED_REVEAL });
   assert.deepEqual(openingMode('?opening=menu'), { enabled: true, startAt: S.MAIN_MENU_IDLE });
   assert.deepEqual(openingMode('?opening=phone_focus'), { enabled: true, startAt: S.PHONE_FOCUS });
-  for (const query of ['?perf', '?benchmark', '?venue=bar', '?assetQA=x', '?simple', '?perf&venue=sushi'])
+  for (const query of ['?perf', '?benchmark', '?venue=bar', '?assetQA=x', '?simple', '?perf&venue=sushi', '?weddingDev=1'])
     assert.equal(openingMode(query).enabled, false, query);
   assert.equal(openingMode('?perf&opening=on').enabled, true);
+  assert.equal(openingMode('?weddingDev=0').enabled, true);
+  assert.equal(openingMode('?weddingDev=1&opening=on').enabled, true);
 });

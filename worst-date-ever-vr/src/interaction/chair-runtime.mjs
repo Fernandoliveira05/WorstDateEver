@@ -1,9 +1,8 @@
 /**
  * Pushable/draggable chair rig for the date scenes.
  *
- * The authored venue furniture used to be static so the dated NPC, ragdoll and
- * QTE could rely on a stable seat pad. This module keeps a chair a real dynamic
- * compound body (seat, back, legs) but exposes an occupancy gate: while the
+ * Chairs use a dynamic compound body for the seat, back and legs.
+ * An occupancy gate keeps the seat stable: while the
  * player, the date or an NPC owns the seat the body is kinematic (a solid,
  * immovable chair); when the seat is free it becomes dynamic again, slides on
  * the floor with friction and can be pushed/grabbed.

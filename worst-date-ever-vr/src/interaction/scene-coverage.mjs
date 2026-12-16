@@ -72,13 +72,13 @@ export const SCENE_OBJECT_IDS = Object.freeze({
     'cantina-olive-oil', 'cantina-vinegar'
   ]),
   park: Object.freeze([
-    'picnic_basket', 'picnic_blanket', 'picnic_kombucha', 'park-cup-0',
+    'picnic_basket', 'picnic_kombucha', 'park-cup-0',
     'park-cup-1', 'park-cheese-plate', 'park-cheese-bread', 'park-board',
     'picnic_sandwich', 'park-crate', 'park-napkins', 'park-bowl',
     'park-banana-0', 'park-banana-1', 'park-banana-2', 'park-banana-3',
     'park-grapes', 'park-orange', 'park-mango', 'park-papaya',
     ...Array.from({ length: 23 }, (_, i) => 'park-strawberry-' + String(i).padStart(2, '0')),
-    'park-book-open', 'park-book-manual', 'park-book-poems', 'poop'
+    'park-book-open', 'park-book-manual', 'park-book-poems'
   ]),
   corridor: Object.freeze([
     'corridor-machine', 'corridor-structure', 'corridor-door',

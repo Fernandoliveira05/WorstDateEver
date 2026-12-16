@@ -21,7 +21,7 @@ test('the judge prompt cites turns with ids and teaches paraphrases from the rub
   const prompt = judgePrompt({ transcript, objectives: [{ id: 'fear' }] });
   assert.match(prompt, /\[turno 1\] jogador: "O que você faz da vida\?"/);
   assert.match(prompt, /\[turno 2\] jogador: "Qual o seu maior medo\?" \| date: "Tenho medo do escuro\."/);
-  assert.match(prompt, /tenho medo do escuro/);
+  assert.match(prompt, /Aceite sinônimos e respostas curtas, como “Altura\.”/);
   assert.match(prompt, /DO DATE \(evidência na fala do date\)/);
   assert.match(prompt, /O que NÃO conta/);
   // The opening line (no id) is never cited as evidence.

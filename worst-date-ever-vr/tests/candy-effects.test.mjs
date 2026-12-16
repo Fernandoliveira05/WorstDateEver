@@ -53,7 +53,7 @@ test('the glimpse scheduler fires briefly and pauses while a minigame runs', () 
   assert.equal(scheduler.tick(.4).visible, false);
   assert.equal(scheduler.shown, 1);
 
-  // Blocked by a QTE: a running glimpse is cut and the gap does not advance.
+  // Blocked by a minigame: a running glimpse is cut and the gap does not advance.
   const blocked = createGlimpseScheduler({ random: () => 0 });
   assert.equal(blocked.tick(10).visible, true);
   assert.equal(blocked.tick(.05, { allowed: false }).visible, false);

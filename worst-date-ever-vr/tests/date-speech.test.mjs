@@ -28,6 +28,7 @@ test('ElevenLabs is configured from the environment per persona', () => {
   assert.equal(elevenLabsFromEnv({ ELEVENLABS_API_KEY: 'k' }), null, 'needs at least one voice');
   const config = elevenLabsFromEnv({ ELEVENLABS_API_KEY: 'k', ELEVENLABS_VOICE_ID_BIA: 'v-bia' });
   assert.deepEqual(config.voices, { bia: 'v-bia' });
+  assert.equal(config.model, 'eleven_v4_turbo');
   assert.equal(createDateSpeech({ ...content, elevenLabs: null }), null, 'no voice configured');
 });
 
@@ -204,4 +205,45 @@ test('the configured local synthesizer serves a clip when the primary voice is u
   await speech.serve({}, alignment, new URL(ref + '/alignment', 'http://localhost'));
   assert.equal(JSON.parse(alignment.body).provider, 'local');
   assert.deepEqual(requests, ['api.elevenlabs.io', 'tts.local']);
+});
+
+test('expressive clips use approved audio tags and keep alignment on the spoken text', async () => {
+  const text = 'Olha só. Eu tinha percebido.';
+  const tagged = '[mischievously] Olha só. [softly] Eu tinha percebido.';
+  const characters = [...tagged];
+  const starts = characters.map((_, index) => index / 10);
+  const ends = characters.map((_, index) => (index + 1) / 10);
+  const speech = createDateSpeech({ ...content, elevenLabs: { ...elevenLabs, model: 'eleven_v4_turbo' },
+    fetchImpl: async (url, options) => {
+      assert.equal(JSON.parse(options.body).text, tagged);
+      return new Response(synthesis('mp3', {
+        characters, character_start_times_seconds: starts, character_end_times_seconds: ends
+      }));
+    }
+  });
+  const ref = speech.register('bia', text, 'warm', { audioTags: ['unknown', 'mischievously', 'softly', 'sighs'] });
+  const clip = response();
+  await speech.serve({}, clip, new URL(ref, 'http://localhost'));
+  assert.equal(clip.status, 200);
+  const alignment = response();
+  await speech.serve({}, alignment, new URL(ref + '/alignment', 'http://localhost'));
+  const payload = JSON.parse(alignment.body);
+  assert.equal(payload.text, text);
+  assert.equal(payload.alignment.characters.join('').trim().replace(/ +/g, ' '), text);
+  assert.equal(payload.alignment.starts[payload.alignment.characters.indexOf('E')], starts[tagged.indexOf('E')]);
+});
+
+test('a legacy model and the local synthesizer receive plain speech', async () => {
+  const calls = [];
+  const speech = createDateSpeech({ ...content, elevenLabs, base: 'http://tts.local',
+    fetchImpl: async (url, options) => {
+      calls.push(JSON.parse(options.body).text);
+      return calls.length === 1 ? new Response(null, { status: 503 }) : new Response(Buffer.from('wav'));
+    }
+  });
+  const ref = speech.register('bia', '[sighs] Olha só.', 'warm', { audioTags: ['whispers'] });
+  const clip = response();
+  await speech.serve({}, clip, new URL(ref, 'http://localhost'));
+  assert.equal(clip.status, 200);
+  assert.deepEqual(calls, ['Olha só.', 'Olha só.']);
 });

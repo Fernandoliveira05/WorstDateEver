@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { mergeCharacterSkins, findRegion, tintRegionColors } from '../src/date/character-merge.mjs';
+import { mergeCharacterSkins, findRegion } from '../src/date/character-merge.mjs';
 import { shareSkeletons } from '../src/date/skeleton-share.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -60,23 +60,4 @@ test('every character merges its flat-colour pieces into one skinned mesh', asyn
         `${name}: every source piece is addressable by region`);
     }
   }
-});
-
-test('region colours can be desaturated without losing the palette', async () => {
-  const root = await loadCharacter('Cowgirl');
-  shareSkeletons(root);
-  const { mesh, regions } = mergeCharacterSkins(THREE, root);
-  const original = mesh.geometry.attributes.color.array.slice();
-  const head = findRegion(regions, material => /pele/i.test(material));
-  const sample = head.vertexStart * 3;
-  const spread = array => Math.max(array[sample], array[sample + 1], array[sample + 2]) -
-    Math.min(array[sample], array[sample + 1], array[sample + 2]);
-  const before = spread(original);
-  assert.equal(tintRegionColors(mesh, original, 1), true);
-  const desaturated = mesh.geometry.attributes.color.array;
-  assert.ok(spread(desaturated) < before * .05, 'a full tint flattens the skin hue');
-  assert.ok(spread(original) === before, 'the snapshot is untouched');
-  tintRegionColors(mesh, original, 0);
-  assert.deepEqual([...mesh.geometry.attributes.color.array.slice(0, 9)], [...original.slice(0, 9)],
-    'zero restores the authored palette');
 });

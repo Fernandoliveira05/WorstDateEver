@@ -16,11 +16,11 @@ export const VOICE_ACTIVITY_DEFAULTS = Object.freeze({
   // Frames above the threshold for this long open a turn.
   attackMs: 160,
   // Frames below the threshold for this long close it.
-  hangoverMs: 800,
+  hangoverMs: 1400,
   // Audio kept before the attack and sent with the turn.
   preRollMs: 320,
-  // Hard cap for one turn, matching the previous recording limit.
-  maxTurnMs: 10000,
+  // Leave room for pre-roll under the server's 16 s audio limit.
+  maxTurnMs: 15000,
   // A frame counts as speech above max(minThreshold, floor * ratio + margin).
   minThreshold: .008,
   floorRatio: 2.2,

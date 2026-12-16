@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const STUBS = {
   'venue.js': ['createVenue'],
+  'wedding.js': ['createWedding'],
+  'wedding-head.mjs': ['loadWeddingHead'],
   'voice.js': ['createDateVoice'],
   'director.mjs': ['createDateDirector'],
   'conversation-machine.mjs': ['createConversationMachine'],
@@ -26,7 +28,8 @@ export async function load(url, context, next) {
     const name = url.slice('coordinator-stub:'.length);
     const source = STUBS[name].map(fn =>
       `export const ${fn} = (...args) => globalThis.__coordinatorStubs.${fn}(...args);`).join('\n') +
-      (name === 'park-entry.mjs' ? "\nexport const DATE_DRAFT_KEY = 'worst-date-ever-first-date-progress-v1';" : '');
+      (name === 'park-entry.mjs' ? "\nexport const DATE_DRAFT_KEY = 'worst-date-ever-first-date-progress-v1';" : '') +
+      (name === 'wedding.js' ? "\nexport const WEDDING_ENVIRONMENT = 'wedding.glb';" : '');
     return { format: 'module', source, shortCircuit: true };
   }
   if (url.endsWith('.json') && !context.importAttributes?.type) {

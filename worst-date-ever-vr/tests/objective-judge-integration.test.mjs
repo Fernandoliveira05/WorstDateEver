@@ -113,25 +113,41 @@ function futureOf(reply) {
   return reply?.objectiveState?.find(item => item.id === 'future') ?? { progress: 0, complete: false };
 }
 
-test('a fear paraphrase completes server-side and is pushed to the client on the next reply', async t => {
+test('the first reply includes the objective completed by the character’s own line', async t => {
   const judge = semanticJudgeProvider();
   const server = createFirstDateServer({ speech: null, judge: judge.provider, providers: dialogueProvider(
-    ['Qual o seu maior medo?', 'Entendi.'],
+    ['Tem algo que te deixa nervosa?', 'Entendi.'],
     ['Tenho medo do escuro. Não gosto de lugar escuro.', 'Que bom.']) });
   const base = await listen(server, t);
   const ticket = await openDate(base);
 
-  const first = await speak(base, ticket, 1, { text: 'Qual o seu maior medo?' });
+  const first = await speak(base, ticket, 1, { text: 'Tem algo que te deixa nervosa?' });
   await flush(10);
   const second = await speak(base, ticket, 2, { text: 'Entendi.' });
 
-  // The spoken reply is not delayed: turn 1's own reply carries pre-judge state.
   assert.equal(first.filter(packet => packet.type === 'npc.reply').length, 1);
-  assert.equal(fearOf(first.find(packet => packet.type === 'npc.reply').reply).progress, 0);
-  // The judge saw turn 1's transcript and pushed completion on turn 2.
-  assert.ok(judge.calls.some(call => call.transcript.some(turn => /medo do escuro/.test(turn.npc))));
-  assert.equal(fearOf(second.find(packet => packet.type === 'npc.reply').reply).progress, 2);
+  assert.ok(judge.calls[0].transcript.some(turn => turn.id === 1 && /medo do escuro/.test(turn.npc)));
+  assert.deepEqual(fearOf(first.find(packet => packet.type === 'npc.reply').reply),
+    { id: 'fear', progress: 2, complete: true });
   assert.equal(fearOf(second.find(packet => packet.type === 'npc.reply').reply).complete, true);
+});
+
+test('direct discovery questions answer and complete the objective on the same reply', async t => {
+  const questions = ['Qual o seu prato favorito?', 'Qual é a sua música favorita?', 'Quem é seu parente favorito?'];
+  const objectives = ['food', 'music', 'family'].map(id => ({ id, progress: 0, complete: false }));
+  const server = createFirstDateServer({ speech: null, judge: fixedJudgeProvider([]).provider, providers: {
+    transcribe: async () => questions.shift(),
+    reply: async () => assert.fail('Direct questions use the character’s authored answer')
+  } });
+  const base = await listen(server, t);
+  const ticket = await openDate(base);
+  for (const [index, objective] of objectives.entries()) {
+    const packets = await speak(base, ticket, index + 1, { objectives });
+    const { reply } = packets.find(packet => packet.type === 'npc.reply');
+    assert.equal(reply.text, personas[0].personalAnswers[objective.id]);
+    assert.deepEqual(reply.objectiveState.filter(item => item.complete).map(item => item.id),
+      objectives.slice(0, index + 1).map(item => item.id));
+  }
 });
 
 test('"Vou te matar com uma faca" scores no future/plan and suppresses the regex fallback', async t => {
@@ -180,9 +196,12 @@ test('without judge config the fallback evidence path is unchanged and sends no 
 
 test('the client director applies authoritative state and ignores the fallback objectiveIds', () => {
   const persona = personas.find(item => item.id === 'caio');
-  const director = createDateDirector({ ...entry, matchId: 'caio' }, {
-    sessionId: 'judge', seed: 130, persona, catalog, dialogue, eventConfig: fastEvents });
-  director.tick(7.5);
+  const options = { sessionId: 'judge', seed: 130, persona, catalog, dialogue, eventConfig: fastEvents };
+  const initial = createDateDirector(entry, options);
+  initial.tick(7.5);
+  const checkpoint = initial.snapshot();
+  checkpoint.session.objectives = drawn;
+  const director = createDateDirector(entry, { ...options, checkpoint });
   assert.equal(director.view().session.phase, 'dialogue');
   assert.ok(director.view().objectives.some(item => item.id === 'fear'));
   assert.ok(director.view().objectives.some(item => item.id === 'future'));
@@ -198,4 +217,46 @@ test('the client director applies authoritative state and ignores the fallback o
   assert.equal(view.objectives.find(item => item.id === 'fear').complete, true);
   assert.equal(view.objectives.find(item => item.id === 'future').complete, false);
   assert.equal(view.objectiveProgress, 1);
+});
+
+test('partial progress can advance to completion on the very next reply', async t => {
+  const server = createFirstDateServer({ speech: null, judge: {
+    async judge({ transcript }) {
+      const { id } = transcript.at(-1);
+      return { results: [{ id: 'fear', progress: id, evidenceTurnIds: [id], confidence: 0.9 }] };
+    }
+  }, providers: dialogueProvider(
+    ['Que situação te deixa nervoso?', 'De quê, por exemplo?'], ['Alguns lugares me assustam.', 'Tenho medo do escuro.']) });
+  const base = await listen(server, t);
+  const ticket = await openDate(base);
+
+  const first = await speak(base, ticket, 1, {});
+  assert.equal(fearOf(first.find(packet => packet.type === 'npc.reply').reply).progress, 1);
+  const second = await speak(base, ticket, 2, {});
+  assert.equal(fearOf(second.find(packet => packet.type === 'npc.reply').reply).complete, true);
+});
+
+test('the reply that reaches the goal is visible before the ending', () => {
+  const persona = personas.find(item => item.id === 'caio');
+  const options = { sessionId: 'judge', seed: 130, persona, catalog, dialogue, eventConfig: fastEvents };
+  const initial = createDateDirector(entry, options);
+  initial.tick(7.5);
+  const checkpoint = initial.snapshot();
+  checkpoint.session.relationship.interest = 70;
+  checkpoint.session.objectives = ['fear', 'future', 'work', 'self'].map(id =>
+    ({ id, progress: id === 'fear' ? 0 : 2, complete: id !== 'fear' }));
+  const director = createDateDirector(entry, { ...options, checkpoint });
+  const reply = { sessionId: 'srv', turnId: 1, personaId: 'caio', text: 'Tenho medo do escuro.',
+    emotion: 'warm', gesture: 'nod', intent: 'smalltalk', ttsRef: 'fear-audio',
+    relationshipDelta: { interest: 0, awkwardness: 0, patience: 0, safety: 0 },
+    objectiveState: [{ id: 'fear', progress: 2, complete: true }]
+  };
+  assert.ok(director.remote(0, reply, 'Qual o seu maior medo?'));
+  director.tick(1 / 60);
+  assert.equal(director.view().objectiveProgress, 4);
+  assert.equal(director.view().caption, reply.text);
+  assert.equal(director.view().speechRef, reply.ttsRef);
+  assert.equal(director.view().canSpeak, false);
+  director.tick(6);
+  assert.equal(director.view().result, 'good');
 });

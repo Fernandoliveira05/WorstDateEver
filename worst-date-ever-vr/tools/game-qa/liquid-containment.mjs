@@ -128,7 +128,7 @@ async function captureObject({ evaluate, page }, objectName, label, side = [.28,
     });
     const centre = object.getWorldPosition(new THREE.Vector3());
     const stagePoint = centre.clone().add(new THREE.Vector3(0, .18, 0));
-    const view = { ...wde.date.getView(), worldDelta: 1 / 72, time: 2 };
+    const view = { ...wde.date.getView(), time: 2 };
     const ray = new THREE.Raycaster(centre.clone().add(new THREE.Vector3(0, 0, .4)),
       new THREE.Vector3(0, 0, -1));
     const camera = wde.scene.camera;

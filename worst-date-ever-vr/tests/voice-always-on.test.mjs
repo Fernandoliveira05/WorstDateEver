@@ -33,15 +33,16 @@ test('steady room noise never opens a turn and raises the adaptive floor', () =>
 });
 
 test('a turn ends after the quiet hangover, not during short pauses', () => {
-  const detector = createVoiceActivity({ hangoverMs: 800 });
+  const detector = createVoiceActivity();
   feed(detector, QUIET, .4);
   const speech = feed(detector, LOUD, .6);
   assert.ok(speech.some(step => step.start));
-  const quiet = feed(detector, QUIET, .6);
-  assert.ok(quiet.every(step => !step.end), '600 ms of quiet is below the 800 ms hangover');
-  const rest = feed(detector, QUIET, .4);
+  const pause = feed(detector, QUIET, 1);
+  assert.ok(pause.every(step => step.speaking && !step.end));
+  assert.ok(feed(detector, LOUD, .4).every(step => step.speaking && !step.start));
+  const rest = feed(detector, QUIET, 1.6);
   const ended = rest.findIndex(step => step.end === 'silence');
-  assert.ok(ended >= 0 && ended <= 5, `hangover ended ${(15 + ended) * FRAME * 1000} ms after speech`);
+  assert.ok(Math.abs((ended + 1) * FRAME * 1000 - VOICE_ACTIVITY_DEFAULTS.hangoverMs) <= FRAME * 1000);
   assert.equal(rest[ended].speaking, false);
 });
 
@@ -57,7 +58,7 @@ test('the pre-roll window is kept and reported at the detected start', () => {
     `pre-roll ${start.preRollMs} does not grow without bound`);
 });
 
-test('a turn is capped at ten seconds', () => {
+test('a turn is capped at fifteen seconds, within the server limit including pre-roll', () => {
   const detector = createVoiceActivity();
   let elapsed = 0;
   let startAt = null;
@@ -69,7 +70,7 @@ test('a turn is capped at ten seconds', () => {
     if (step.end === 'max') { maxAt = elapsed; break; }
   }
   assert.ok(startAt > 0 && maxAt !== null, 'speech started and was capped');
-  assert.ok(maxAt - startAt >= 9.9 && maxAt - startAt <= 10.1,
+  assert.ok(maxAt - startAt >= 14.9 && maxAt - startAt <= 15.1,
     `turn lasted ${(maxAt - startAt).toFixed(2)} s`);
 });
 

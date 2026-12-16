@@ -1,7 +1,9 @@
 import { normalizePlayerSpeech } from './session-core.mjs';
 
 export const DATE_DURATION_SECONDS = 7 * 60;
-export const REQUIRED_OBJECTIVES = 3;
+export const REQUIRED_OBJECTIVES = 4;
+const personalDiscoveries = ['fear', 'food', 'music', 'family'];
+const bonusObjectives = new Set(['work', 'desire', 'self', 'compliment', 'kindness', 'childhood', 'laugh']);
 
 export const DATE_STAGES = Object.freeze([
   { id: 'opening', label: 'Começo', until: 90 },
@@ -11,16 +13,16 @@ export const DATE_STAGES = Object.freeze([
 
 export const OBJECTIVE_POOL = Object.freeze([
   { id: 'work', label: 'Descobrir com o que trabalha', criterion: 'A pessoa identifica o próprio trabalho ou ocupação, mesmo usando termos diferentes dos da lista.' },
-  { id: 'fear', label: 'Descobrir um medo ou insegurança', criterion: 'A pessoa revela um medo ou uma insegurança próprios. Mencionar medo em geral não basta.' },
-  { id: 'family', label: 'Conhecer alguém importante' },
+  { id: 'fear', label: 'Descobrir o maior medo', criterion: 'A pessoa diz o que mais teme. Um medo específico em resposta a uma pergunta direta já vale.' },
+  { id: 'family', label: 'Descobrir o parente favorito', criterion: 'A pessoa identifica seu parente favorito ou de quem é mais próxima na família. O nome ou parentesco basta.' },
   { id: 'desire', label: 'Descobrir um sonho ou vontade' },
   { id: 'past', label: 'Entender uma história do passado' },
   { id: 'self', label: 'Compartilhar algo verdadeiro sobre você', playerOnly: true, criterion: 'O jogador conta um fato, uma experiência ou um sentimento concreto sobre si.' },
   { id: 'chemistry', label: 'Construir uma pequena intimidade', criterion: 'Há cumplicidade recíproca e específica. Um elogio unilateral ou um pedido de comida não basta.' },
   { id: 'embarrassment', label: 'Arrancar uma história vergonhosa', criterion: 'A pessoa conta o que aconteceu em um episódio em que passou vergonha.' },
-  { id: 'food', label: 'Descobrir o pedido impossível', criterion: 'A pessoa revela um prato ou pedido específico que seria difícil ou impossível de conseguir.' },
+  { id: 'food', label: 'Descobrir a comida favorita', criterion: 'A pessoa diz sua comida ou prato preferido. O nome do prato basta.' },
   { id: 'place', label: 'Descobrir um lugar que marcou' },
-  { id: 'music', label: 'Encontrar uma música em comum', criterion: 'Os dois demonstram gostar da mesma música, artista ou estilo identificado.' },
+  { id: 'music', label: 'Descobrir a música favorita', criterion: 'A pessoa diz sua música preferida. O título basta.' },
   { id: 'habit', label: 'Descobrir um hábito estranho' },
   { id: 'laugh', label: 'Fazer a pessoa rir de verdade', criterion: 'Uma contribuição do jogador provoca riso espontâneo da pessoa, indicado pelo gesto laugh.' },
   { id: 'future', label: 'Propor um plano concreto para vocês', playerOnly: true,
@@ -76,17 +78,13 @@ function seededRandom(seed = 1) {
 
 export function selectObjectives(seed = 1) {
   const random = seededRandom(seed);
-  const openingTopics = new Set(['work', 'family', 'desire', 'self', 'compliment', 'kindness', 'greenflag', 'laugh']);
-  const sample = (pool, count) => {
-    for (let index = 0; index < count; index++) {
-      const selected = index + Math.floor(random() * (pool.length - index));
-      [pool[index], pool[selected]] = [pool[selected], pool[index]];
-    }
-    return pool.slice(0, count);
-  };
-  const opening = sample(OBJECTIVE_POOL.filter(item => openingTopics.has(item.id)), REQUIRED_OBJECTIVES);
-  const others = sample(OBJECTIVE_POOL.filter(item => !opening.includes(item)), 7 - opening.length);
-  return [...opening, ...others];
+  const bonus = OBJECTIVE_POOL.filter(item => bonusObjectives.has(item.id));
+  const count = 7 - personalDiscoveries.length;
+  for (let index = 0; index < count; index++) {
+    const selected = index + Math.floor(random() * (bonus.length - index));
+    [bonus[index], bonus[selected]] = [bonus[selected], bonus[index]];
+  }
+  return [...personalDiscoveries.map(objectiveDefinition), ...bonus.slice(0, count)];
 }
 
 export function objectiveDefinition(id) {
@@ -111,14 +109,39 @@ export function objectiveBriefs(objectives = []) {
 }
 
 export function restoreObjectives(seed, saved) {
-  if (!Array.isArray(saved)) return createObjectiveState(seed);
+  const defaults = createObjectiveState(seed);
+  if (!Array.isArray(saved)) return defaults;
   const unique = new Map();
   for (const item of saved) {
     if (!objectiveDefinition(item?.id) || unique.has(item.id)) continue;
     const progress = Number.isInteger(item.progress) ? Math.max(0, Math.min(2, item.progress)) : 0;
     unique.set(item.id, { id: item.id, progress, complete: progress === 2 });
   }
-  return [...unique.values(), ...createObjectiveState(seed).filter(item => !unique.has(item.id))].slice(0, 7);
+  if (personalDiscoveries.every(id => unique.has(id)))
+    return [...unique.values(), ...defaults.filter(item => !unique.has(item.id))].slice(0, 7);
+  const restored = new Map([...unique].filter(([, item]) => item.complete));
+  for (const item of defaults.slice(0, personalDiscoveries.length)) restored.set(item.id, unique.get(item.id) ?? item);
+  for (const item of [...unique.values(), ...defaults]) {
+    if (restored.size >= 7) break;
+    if (!restored.has(item.id)) restored.set(item.id, item);
+  }
+  return [...restored.values()].slice(0, 7);
+}
+
+const discoveryQuestions = {
+  fear: /^(?:qual (?:e )?(?:o )?(?:(?:seu|teu) )?(?:maior medo|medo maior)|(?:do |de )?que (?:voce|tu|ce) (?:tem|tens|sente) (?:mais |muito )?medo|(?:voce|tu|ce) (?:tem|tens|sente) medo de que)$/,
+  food: /^(?:qual (?:e )?(?:a |o )?(?:(?:sua|tua|seu|teu) )?(?:comida|prato) (?:favorit[ao]|preferid[ao])|(?:o )?que (?:voce|tu|ce) (?:mais gosta|gosta mais) de comer|(?:que|qual) (?:comida|prato) (?:voce|tu|ce) mais gosta(?: de comer)?)$/,
+  music: /^(?:qual (?:e )?(?:a )?(?:(?:sua|tua) )?(?:musica|cancao) (?:favorita|preferida)|(?:de )?qual (?:e )?(?:a )?musica (?:que )?(?:voce|tu|ce) mais (?:gosta|ouve|escuta))$/,
+  family: /^(?:qu(?:al|em) (?:e )?(?:(?:o )?(?:seu|teu) |o )?(?:parente|familiar) (?:favorito|preferido)|(?:de )?quem (?:da sua familia )?(?:voce|tu|ce) (?:e mais proxim[oa]|mais gosta)(?: na sua familia| da sua familia)?|quem (?:e )?a pessoa da (?:sua )?familia que (?:voce|tu|ce) mais gosta)$/
+};
+
+export function personalDiscovery(persona, playerText) {
+  const question = normalizePlayerSpeech(playerText)
+    .replace(/^(?:(?:e ai|ei|entao|me conta|me diz|me fala) )+/, '')
+    .replace(/ por favor$/, '');
+  const id = personalDiscoveries.find(topic => discoveryQuestions[topic].test(question));
+  const text = persona.personalAnswers?.[id];
+  return text ? { id, text } : null;
 }
 
 export function completeObjectives(objectives, ids) {

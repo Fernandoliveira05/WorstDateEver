@@ -18,7 +18,7 @@ function squaredDistance(position, anchor) {
  * decoration around the room; the cheap win is keeping the few nearest the
  * table and letting the emissive bulbs carry the rest of the look.
  *
- * Lights with zero intensity (a QTE accent waiting to be switched on) or
+ * Lights with zero intensity or
  * `visible === false` are not candidates.
  */
 export function selectNearestLights(lights, anchor, limit) {

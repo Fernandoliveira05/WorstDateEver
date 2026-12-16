@@ -43,7 +43,7 @@ test('seeded event selection is replayable and inactive before date arrives',()=
 test('event resolution only accepts authored choices',()=>{
   let s=createDateSession(exit,'s');
   for (const a of ['DATE_ENTERS','DATE_REACHES_TABLE','DATE_STARTS_SITTING','DATE_SEATED']) s=advanceDatePhase(s,a);
-  const e={id:'water_spill',venueIds:['sushi'],choices:[{id:'help',contextSummary:'ajudou',relationshipDelta:{interest:2}}],summaryTemplate:'The player {choice}'};
+  const e={id:'wrong_order',venueIds:['sushi'],choices:[{id:'help',contextSummary:'ajudou',relationshipDelta:{interest:2}}],summaryTemplate:'The player {choice}'};
   assert.throws(()=>resolveEvent(s,e,'attack'));
   const result=resolveEvent(s,e,'help');
   assert.equal(result.session.relationship.interest,44);

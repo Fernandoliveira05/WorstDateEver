@@ -98,13 +98,13 @@ test('venue bathroom door stays latched until the handle turns, then a push open
   assert.ok(joints.some(event => event.kind === 'hinge' && Math.abs(event.value) > 0));
 });
 
-test('bathroom QTE drives the same hinge and leaves it physical afterwards', () => {
+test('bathroom NPC drives the same hinge and leaves it physical afterwards', () => {
   const { door, mechanisms, step } = venueDoor();
 
   // The scripted event is a motor target, not a direct rotation.
   assert.equal(door.drive(-.95, { force: true }), true);
   step(90);
-  assert.ok(door.value < -.55, `QTE drove the door to ${door.value}`);
+  assert.ok(door.value < -.55, `NPC drove the door to ${door.value}`);
   assert.equal(door.latched, false);
 
   // The event ends; the door is still a physical mechanism.

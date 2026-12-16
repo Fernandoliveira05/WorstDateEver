@@ -32,14 +32,14 @@ export function glimpseDuration(random = Math.random) {
     random() * (GLIMPSE_TIMING.maxDuration - GLIMPSE_TIMING.minDuration);
 }
 
-/** A glimpse may never interrupt a QTE/minigame and is suppressed in reduced mode. */
+/** A glimpse may never interrupt a minigame and is suppressed in reduced mode. */
 export function glimpseAllowed({ active = true, reduced = false, minigame = false } = {}) {
   return Boolean(active) && !reduced && !minigame;
 }
 
 /**
  * Pure glimpse scheduler used by the date effect.  The countdown pauses while
- * `allowed` is false, so leaving a QTE never fires a pent-up scare instantly.
+ * `allowed` is false, so leaving a minigame never fires a pent-up scare instantly.
  */
 export function createGlimpseScheduler({ random = Math.random } = {}) {
   let gap = glimpseGap(random);

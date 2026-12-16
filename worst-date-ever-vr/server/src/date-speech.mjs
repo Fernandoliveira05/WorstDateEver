@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { elevenLabsRequest, EXPRESSIVE_SPEECH_MODEL, spokenText } from './elevenlabs.mjs';
 
 const PERSONAS = ['caio', 'rafa', 'bia', 'luiza'];
 
@@ -27,7 +28,7 @@ export function elevenLabsFromEnv(env = process.env) {
     .map(id => [id, env['ELEVENLABS_VOICE_ID_' + id.toUpperCase()]?.trim()])
     .filter(([, voice]) => voice));
   if (!Object.keys(voices).length) return null;
-  return { key, voices, model: env.ELEVENLABS_MODEL?.trim() || 'eleven_flash_v2_5' };
+  return { key, voices, model: env.ELEVENLABS_MODEL?.trim() || EXPRESSIVE_SPEECH_MODEL };
 }
 
 /**
@@ -42,8 +43,20 @@ function alignmentFrom(value) {
   if (!Array.isArray(characters) || !characters.length ||
     !Array.isArray(starts) || !Array.isArray(ends) ||
     starts.length !== characters.length || ends.length !== characters.length) return null;
-  return { characters: characters.map(char => String(char)),
-    starts: starts.map(Number), ends: ends.map(Number) };
+  // Some models include the audio directions in the returned character list.
+  // Keep the original times for spoken characters so pauses still line up.
+  const alignment = { characters: [], starts: [], ends: [] };
+  let insideTag = false;
+  characters.forEach((char, index) => {
+    if (char === '[') insideTag = true;
+    if (!insideTag) {
+      alignment.characters.push(String(char));
+      alignment.starts.push(Number(starts[index]));
+      alignment.ends.push(Number(ends[index]));
+    }
+    if (char === ']') insideTag = false;
+  });
+  return alignment.characters.length ? alignment : null;
 }
 
 /**
@@ -52,23 +65,21 @@ function alignmentFrom(value) {
  */
 function synthesizer({ base, elevenLabs, fetchImpl = fetch }) {
   if (elevenLabs) {
-    return async ({ persona, text, emotion }) => {
+    return async ({ persona, text, emotion, gesture, audioTags }) => {
       const voice = elevenLabs.voices[persona];
       if (!voice) throw new Error('Voice not configured for ' + persona);
       const response = await fetchImpl('https://api.elevenlabs.io/v1/text-to-speech/' +
         encodeURIComponent(voice) + '/with-timestamps?output_format=mp3_44100_64', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'xi-api-key': elevenLabs.key },
-        body: JSON.stringify({
-          text,
-          model_id: elevenLabs.model,
-          language_code: 'pt',
-          voice_settings: {
+        body: JSON.stringify(elevenLabsRequest(text, emotion, {
+          model: elevenLabs.model, persona, gesture, audioTags,
+          voiceSettings: {
             ...(emotionVoiceSettings[emotion] ?? emotionVoiceSettings.neutral),
             similarity_boost: 0.78,
             use_speaker_boost: true
           }
-        }),
+        })),
         signal: AbortSignal.timeout(15000)
       });
       if (!response.ok) throw new Error('Voice unavailable (' + response.status + ')');
@@ -110,13 +121,13 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
   const cache = new Map();
   const budget = new Map();
 
-  function register(persona, text, emotion) {
+  function register(persona, text, emotion, { gesture, audioTags } = {}) {
     if (!base && !elevenLabs?.voices?.[persona]) return undefined;
     const now = Date.now();
     for (const [id, value] of replies) if (value.expires < now) replies.delete(id);
     if (replies.size >= 64) replies.delete(replies.keys().next().value);
     const id = randomUUID();
-    replies.set(id, { persona, text, emotion, expires: now + 90000 });
+    replies.set(id, { persona, text: spokenText(text), emotion, gesture, audioTags, expires: now + 90000 });
     return '/v1/date/speech/clip/' + id;
   }
 
@@ -177,7 +188,7 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
     const id = /^\/v1\/date\/speech\/clip\/([a-z0-9-]+)$/.exec(url.pathname)?.[1];
     const persona = /^\/v1\/date\/speech\/(caio|rafa|bia|luiza)$/.exec(url.pathname)?.[1];
     const text = url.searchParams.get('line');
-    const line = id ? replies.get(id) : authored.get(persona)?.has(text) ? { persona, text } : null;
+    const line = id ? replies.get(id) : authored.get(persona)?.has(text) ? { persona, text, emotion: 'neutral' } : null;
     if (!line || line.expires && line.expires < Date.now()) { res.writeHead(404).end(); return; }
     await send(res, id ?? persona + ':' + text, line, !id);
   }
@@ -196,7 +207,7 @@ export function createDateSpeech({ base, elevenLabs = elevenLabsFromEnv(), perso
     }
     let persona, text, emotion;
     try { ({ persona, text, emotion } = JSON.parse(body)); } catch { res.writeHead(400).end(); return; }
-    text = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '';
+    text = typeof text === 'string' ? spokenText(text.replace(/\s+/g, ' ')) : '';
     if (!PERSONAS.includes(persona) || !text || text.length > 400) { res.writeHead(400).end(); return; }
     if (!base && !elevenLabs?.voices[persona]) { res.writeHead(404).end(); return; }
     if (!Object.hasOwn(emotionVoiceSettings, emotion)) emotion = 'neutral';

@@ -203,10 +203,9 @@ namespace WorstDateEver
             if (BeatPhase == "cooldown" && Time >= nextBeat) { Beat = null; BeatPhase = null; }
             if (Beat != null || Time < nextBeat || TalkTurns < 1 || Time < conversationReadyAt || !allowBeat ||
                 State.completedEventIds.Length >= 4) return;
-            var available = events.Where(item => item.venueIds.Contains(Venue.id) && !State.completedEventIds.Contains(item.id) &&
-                (item.personaIds == null || item.personaIds.Length == 0 || item.personaIds.Contains(Person.id)) &&
+            var available = events.Where(item => MatchesVenueAndPersona(item) && !State.completedEventIds.Contains(item.id) &&
                 Time >= item.minElapsedSeconds && TalkTurns >= item.minConversationTurns).ToArray();
-            if (available.Length == 0) { nextBeat = float.PositiveInfinity; return; }
+            if (available.Length == 0) { nextBeat = Time + 12f; return; }
             random = unchecked(1664525 * random + 1013904223);
             if (random / 4294967296d > .34d)
             {
@@ -226,13 +225,19 @@ namespace WorstDateEver
             Gesture = "look_away";
         }
 
+        private bool MatchesVenueAndPersona(Event item) => item.venueIds.Contains(Venue.id) &&
+            (item.personaIds == null || item.personaIds.Length == 0 || item.personaIds.Contains(Person.id));
+
+        private bool CanRequestBill() => TalkTurns >= 3 &&
+            (State.completedEventIds.Length > 0 || !events.Any(MatchesVenueAndPersona));
+
         public Choice[] Options()
         {
             if (State.phase != "dialogue") return Array.Empty<Choice>();
             if (BeatPhase == "choice_window") return Beat.choices;
             if (Beat != null && BeatPhase != "cooldown" || Time < conversationReadyAt) return Array.Empty<Choice>();
             var turn = conversation.turns[Mathf.Min(TalkTurns, conversation.turns.Length - 1)];
-            return TalkTurns >= 3 && State.completedEventIds.Length > 0 ?
+            return CanRequestBill() ?
                 turn.options.Cast<Choice>().Append(new Choice { id = "finish", label = "Pedir a conta" }).ToArray() :
                 turn.options;
         }
@@ -258,7 +263,7 @@ namespace WorstDateEver
                 return true;
             }
             if (Beat != null && BeatPhase != "cooldown") return false;
-            if (id == "finish" && Time >= conversationReadyAt && TalkTurns >= 3 && State.completedEventIds.Length > 0)
+            if (id == "finish" && Time >= conversationReadyAt && CanRequestBill())
             {
                 var relation = State.relationship;
                 Outcome = relation.interest <= 32 || relation.awkwardness >= 66 || relation.patience < 30 || relation.safety < 35 ? "disaster" :

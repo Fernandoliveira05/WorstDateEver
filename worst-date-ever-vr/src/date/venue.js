@@ -1,3 +1,4 @@
+import { DATE_CHARACTER_MODELS } from './character-models.mjs';
 import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
 import { createVenueMusic } from './venue-music.js';
@@ -9,7 +10,7 @@ import { createNpcClocks } from './npc-clock.js';
 import { animateNpc } from './npc-cadence.mjs';
 import {
   approachPoint, closedRoutePose, joggerPose, navigateNpc, parkChatPair, parkDogWalkRoute,
-  parkDogWalkSpeed, parkDogWalkStart, parkJoggerCircuit, parkJoggerLanes, parkVendor,
+  parkDogWalkSpeed, parkDogWalkStart, parkJoggerCircuit, parkJoggerLanes, parkNavigationObstacles, parkVendor,
   routeLength, routePointAt, venueNpcRoutes
 } from './npc-traffic.mjs';
 import { createNpcAnimation } from './npc-animation.js';
@@ -109,7 +110,7 @@ const themes = {
   bar: { wall: 0x3a281e, seat: 0x64557c, sky: 0x3d4270, ceiling: 0x3a263d }
 };
 
-export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, audioContext = null, duckAudio = () => {}, recenter, restart, voice, conversation = null, react, onGesture, getViewer = () => camera, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
+export async function createVenue(THREE, { venue, persona, candy, reducedEffects = () => false, load, camera, crockery, bedroomMaterial, announce, audioContext = null, duckAudio = () => {}, recenter, restart, voice, conversation = null, react, onGesture, onObjectiveComplete = () => {}, getViewer = () => camera, viewerPosition, viewerDirection, isVr = () => false, haptic = () => {} }) {
   // The venue is built while the bedroom (or headset) keeps rendering. Yield
   // to the event loop between the heavy phases so no single task holds the
   // main thread for more than a few frames (a Quest 2 drops frames past
@@ -196,7 +197,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       files: musicProfile?.files ?? (musicProfile?.source?.startsWith('file:') ? [musicProfile.source] : []),
       label: musicProfile?.label ?? musicProfile?.source ?? null });
   let musicStarted = false;
-  const unlockMusic = () => { if (musicStarted) music.start(); };
+  let paused = false;
+  const unlockMusic = () => { if (musicStarted && !paused) music.start(); };
   if (typeof window !== 'undefined') window.addEventListener('pointerdown', unlockMusic, { passive: true });
   const group = new THREE.Group();
   group.name = 'date-' + venue.id;
@@ -1032,7 +1034,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // (index 0) is the best-quality team model for the persona; the extras and
   // the event visitor are re-cast from the remaining team models, never
   // showing the same model twice in one scene.
-  const DATE_MODEL = { rafa: 'topete', bia: 'bia', luiza: 'cowgirl', caio: 'roxo' };
   const cast = {
     sushi:  { 1: 'parkredhead', 2: 'barguest', 3: 'barblond', 4: 'kenji', 5: 'yuki', visitor: 'parkcap' },
     bistro: { 1: 'roxo', 2: 'topete', 3: 'cowgirl', 4: 'tiago', 5: 'biawaitress', visitor: 'kenji' },
@@ -1040,7 +1041,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     picnic: { 1: 'parkredhead', 2: 'barguest', 3: 'parkcap', 4: 'biawaitress', 5: 'yuki', visitor: 'kenji' }
   };
   const venueCast = cast[venue.sceneVariant ?? venue.id] ?? {};
-  const characterNames = [DATE_MODEL[persona.id] ?? persona.id,
+  const characterNames = [DATE_CHARACTER_MODELS[persona.id]?.toLowerCase() ?? persona.id,
     'parkredhead', 'barguest', 'barblond', 'kenji', 'yuki'];
   for (const [index, key] of Object.entries(venueCast)) {
     if (index === 'visitor') continue;
@@ -1164,13 +1165,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   } else {
     // The authored trunks, benches, bins, lamps and rocks are the real
     // obstacles; feed their fitted colliders to the pedestrian stepper.
-    for (const collider of picnicPark?.colliders ?? []) {
-      const [x, , z] = collider.position;
-      if (Math.hypot(x, z) > 14) continue;
-      const width = collider.shape === 'cylinder' ? collider.radius * 2 : collider.size[0];
-      const depth = collider.shape === 'cylinder' ? collider.radius * 2 : collider.size[2];
-      npcSolids.push({ position: [x, .5, z], size: [width, 1, depth] });
-    }
+    npcSolids.push(...parkNavigationObstacles(picnicPark?.colliders ?? []));
   }
   const date = actors[0];
   const dateHead = date.bones.Head;
@@ -1491,7 +1486,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const timerHud = createDateTimerHud(THREE);
   timerHud.scale.setScalar(DATE_HUD.timerScale);
   const notebookHint = createNotebookHint(THREE);
-  camera?.add(timerHud, notebookHint);
+  const objectiveToast = createObjectiveToast(THREE);
+  objectiveToast.visible = false;
+  const requirementHud = createRequirementHud(THREE);
+  requirementHud.visible = false;
+  camera?.add(timerHud, notebookHint, objectiveToast, requirementHud);
   const relationshipToast = createRelationshipToast(THREE);
   camera?.add(relationshipToast);
   relationshipToast.position.set(.83, .14, -1.47);
@@ -1961,6 +1960,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const playerChair = chairRigs.get('player_seat');
     if (playerChair) playerPoint.set(playerChair.body.position.x, 0, playerChair.body.position.z);
   }
+
+  function speechKey(view) {
+    return [view.caption, view.speechRef, view.successStep, view.successStep && view.session.turnSequence].join('|');
+  }
+
+
+  function speechSettled(view) {
+    return lastSpoken === speechKey(view) && !speech.playing();
+  }
+
 
   function tick(dt, view) {
     if (!musicStarted) {
@@ -2620,6 +2629,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         'Objetivo cumprido · ' + objectiveDefinition(newlyCompleted[0]).label :
         newlyCompleted.length + ' objetivos cumpridos';
       objectiveNoticeUntil = t + 4;
+      objectiveToast.userData.draw(newlyCompleted, view.objectiveProgress);
+      onObjectiveComplete();
     }
     knownObjectives = new Set(completedObjectives);
     const vrHud = isVr();
@@ -2639,6 +2650,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }, 'top-left');
     timerHud.position.set(timerPlacement.x, timerPlacement.y, -hudDepth);
     const hintScale = Math.min(vrHud ? 1.8 : 1.45, halfWidth / .22);
+    requirementHud.scale.setScalar(Math.min(1.3, halfWidth * 1.84 / requirementHud.geometry.parameters.width));
+    objectiveToast.visible = view.session.phase === 'dialogue' && t < objectiveNoticeUntil;
+    objectiveToast.scale.setScalar(Math.min(1.15, halfWidth * 1.84 / objectiveToast.geometry.parameters.width));
+    objectiveToast.position.set(0, halfHeight - .29, -hudDepth);
+    requirementHud.position.set(0, halfHeight - (objectiveToast.visible ? .447 : .29), -hudDepth);
+    requirementHud.visible = Boolean(view.requirementNotice) && !objectivesOpen;
+    if (requirementHud.visible) requirementHud.userData.draw(view.requirementNotice);
     notebookHint.scale.setScalar(hintScale);
     notebookHint.position.set(Math.min(0, .19 * hintScale + .04 - halfWidth), -halfHeight + .13, -hudDepth);
     timerHud.userData.draw(view.timeRemaining);
@@ -2702,11 +2720,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     timerHud.visible = view.session.phase !== 'completed';
     notebookHint.visible = dateHudVisible;
     relationshipToast.visible = dateHudVisible && relationshipToast.userData.visible;
-    const spoken = view.caption + '|' + (view.speechRef ?? '');
-    if (voiceState.busy) speech.stop();
+    const spoken = speechKey(view);
+    if (voiceState.busy && !view.successStep) speech.stop();
     else if (spoken !== lastSpoken) {
       lastSpoken = spoken;
-      speech.say(view);
+      speech.say(view, view.successStep === 'reply');
+      if (view.successStep === 'reply') speech.prepare(view.farewellCaption, 'warm');
     }
     const duck = voiceState.busy || voiceState.recording || speech.playing();
     music.tick(dt, { duck });
@@ -2949,7 +2968,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
       feelingBars.translateY(Math.min(lift * feelingBars.scale.y, .10));
     }
-    failureScreen.update(view, dt);
+    if (view.result !== 'good' || view.showSuccessSummary) failureScreen.update(view, dt);
   }
 
   // Reused between actors inside a tick: the pedestrian stepper only reads it.
@@ -3808,6 +3827,43 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     };
   }
 
+  function pauseActions() {
+    const view = current;
+    if (view?.session.phase !== 'dialogue') return [];
+    const skill = physicalScene.state();
+    if (skill) return [];
+
+    const eventChoice = ['announce', 'animate', 'choice_window'].includes(view.beat?.phase);
+    const choices = eventChoice ? view.choices : view.choices.filter(choice => choice.id === 'finish');
+    const actions = choices.map(choice => ({ label: choice.label, action: () => voice.choose(choice.id) }));
+    if (eventChoice) return actions;
+    const microphone = voice.state();
+    if (microphone.ready && (microphone.unavailable || microphone.inputSuspended || microphone.needsActivation))
+      actions.unshift({ label: 'Reativar microfone', action: voice.toggle });
+    else if (microphone.ready && microphone.manual && view.canSpeak)
+      actions.unshift({ label: 'Falar', action: voice.toggle });
+
+    for (const action of availablePhysicalActions({ phase: view.session.phase, event: view.beat,
+      busy: !view.canSpeak || holds.size > 0, time: view.time,
+      lastUsed: physicalScene.lastUsed(), objects: physicalScene.objects() })) {
+      actions.push({ label: action.label, action: () => {
+        if (physicalScene.begin(action.id, view)) speech.stop();
+      } });
+    }
+    return actions;
+  }
+
+  function setPaused(value) {
+    paused = value;
+    if (!paused) return;
+    objectiveHolds.clear();
+    objectiveHud.visible = false;
+    if (speech.playing()) {
+      speech.stop();
+      lastSpoken = null;
+    }
+  }
+
   function menuHands() {
     if (isVr() || (!menuState.held && !menuReturning)) return null;
     return Object.fromEntries(['left', 'right'].map(side => {
@@ -3819,7 +3875,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
-  return { group, tick, press, focus, music, events, npcPhysics, candyEffects, faces,
+  return { group, tick, press, focus, pauseActions, setPaused, speechSettled, music, events, npcPhysics, candyEffects, faces,
     // Public hook for the later dog-poop event: goTo/play/resume/mode.
     dog: () => parkDog,
     // T14 QA hook (tools/hit-qa/dog-event-live.mjs): force the dog-poop
@@ -3905,6 +3961,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       camera?.remove(objectiveHud);
       timerHud.removeFromParent();
       notebookHint.removeFromParent();
+      objectiveToast.removeFromParent();
+      requirementHud.removeFromParent();
       camera?.remove(relationshipToast);
       camera?.remove(eventFlash);
       camera?.remove(eventNotice);
@@ -3930,6 +3988,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       objectiveHud.userData.dispose();
       timerHud.userData.dispose();
       notebookHint.userData.dispose();
+      objectiveToast.userData.dispose();
+      requirementHud.userData.dispose();
       relationshipToast.userData.dispose();
       group.removeFromParent();
       const geometry = new Set();
@@ -4794,6 +4854,68 @@ function canvasHud(THREE, width, height, position = [0, 0, 0], pixelRatio = 1) {
   mesh.userData.paint = paint;
   mesh.userData.texture = texture;
   mesh.userData.dispose = () => { mesh.geometry.dispose(); texture.dispose(); mesh.material.dispose(); };
+  return mesh;
+}
+
+function createObjectiveToast(THREE) {
+  const mesh = canvasHud(THREE, 940, 160);
+  mesh.name = 'Objective completion HUD';
+  const { paint, texture } = mesh.userData;
+  mesh.userData.draw = (ids, progress) => {
+    paint.clearRect(0, 0, 940, 160);
+    paint.fillStyle = '#112f27';
+    paint.beginPath(); paint.roundRect(4, 4, 932, 152, 28); paint.fill();
+    paint.strokeStyle = '#73f0b2';
+    paint.lineWidth = 6;
+    paint.stroke();
+    paint.fillStyle = '#73f0b2';
+    paint.beginPath(); paint.arc(81, 80, 48, 0, Math.PI * 2); paint.fill();
+    paint.font = `800 61px ${hudFont}`;
+    paint.textAlign = 'center';
+    paint.fillStyle = '#112f27';
+    paint.fillText('✓', 81, 102);
+    paint.textAlign = 'left';
+    paint.fillStyle = '#73f0b2';
+    paint.font = `800 34px ${hudFont}`;
+    paint.fillText(ids.length === 1 ? 'OBJETIVO CUMPRIDO' : `${ids.length} OBJETIVOS CUMPRIDOS`, 151, 61, 590);
+    paint.fillStyle = '#f3fff8';
+    paint.font = `700 41px ${hudFont}`;
+    const label = objectiveDefinition(ids[0])?.label ?? ids[0];
+    paint.fillText(ids.length === 1 ? label : `${label} + ${ids.length - 1}`, 151, 119, 598);
+    paint.textAlign = 'right';
+    paint.fillStyle = '#73f0b2';
+    paint.fillText(`${progress}/${REQUIRED_OBJECTIVES}`, 899, 84);
+    paint.font = `750 23px ${hudFont}`;
+    paint.fillText('META', 899, 115);
+    texture.needsUpdate = true;
+  };
+  return mesh;
+}
+
+function createRequirementHud(THREE) {
+  const mesh = canvasHud(THREE, 1000, 148);
+  mesh.name = 'Date requirement HUD';
+  const { paint, texture } = mesh.userData;
+  let rendered = '';
+  mesh.userData.draw = ({ title, text }) => {
+    const key = title + text;
+    if (key === rendered) return;
+    rendered = key;
+    paint.clearRect(0, 0, 1000, 148);
+    paint.fillStyle = '#341f20';
+    paint.beginPath(); paint.roundRect(4, 4, 992, 140, 27); paint.fill();
+    paint.strokeStyle = '#ffc874';
+    paint.lineWidth = 5;
+    paint.stroke();
+    paint.textAlign = 'center';
+    paint.fillStyle = '#ffc874';
+    paint.font = `800 35px ${hudFont}`;
+    paint.fillText(title, 500, 59, 930);
+    paint.fillStyle = '#fff5e5';
+    paint.font = `700 32px ${hudFont}`;
+    paint.fillText(text, 500, 111, 930);
+    texture.needsUpdate = true;
+  };
   return mesh;
 }
 
