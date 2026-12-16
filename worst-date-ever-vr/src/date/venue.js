@@ -82,6 +82,7 @@ import { advanceGripLoad } from '../interaction/body-drive.mjs';
 import { applyBackfaceCulling } from '../backface-culling.mjs';
 import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, objectiveDefinition } from './objectives.mjs';
 import { createVenueDoorAudioGate } from './venue-door-audio.mjs';
+import { propFromHit } from './prop-from-hit.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
 
@@ -399,36 +400,49 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   }
 
-  const door = (x, z, color, rotation = 0) => {
+  const door = (x, z, color, rotation = 0, {
+    width = .94, height = 2.15, bottom = 0, leafOffsetZ = 0, handleSide = 1
+  } = {}) => {
     const pivot = new THREE.Group();
     pivot.position.set(x, 0, z);
     pivot.rotation.y = rotation;
     group.add(pivot);
     if (!placeRoomModel(THREE, models, 'wood-panel-door', pivot,
-      [.94, 2.15, .10], [.47, 1.075, 0], Math.PI / 2, true)) {
-      box([.94, 2.15, .08], [.47, 1.075, 0], mat(color), pivot);
-      box([.78, .49, .093], [.47, 1.7, 0], wood, pivot);
+      [width, height, .10], [width / 2, height / 2 + bottom, leafOffsetZ], Math.PI / 2, true)) {
+      box([width, height, .08], [width / 2, height / 2 + bottom, leafOffsetZ], mat(color), pivot);
+      box([.78 * width / .94, .49 * height / 2.15, .093],
+        [width / 2, bottom + 1.7 * height / 2.15, leafOffsetZ], wood, pivot);
     }
     // A separate grab/knob pivot at the real handle height. The authored GLB
     // already models the panel; the brass knob is the physical handle point the
     // player turns before the hinge latch releases.
     const handle = new THREE.Group();
     handle.name = 'venue-door-handle';
-    handle.position.set(.83, 1.04, .062);
+    handle.position.set(width * (.83 / .94), bottom + height * (1.04 / 2.15),
+      leafOffsetZ + .062 * handleSide);
     pivot.add(handle);
     sphere([.038, .038, .038], [0, 0, 0], brass, handle);
     pivot.userData.handle = handle;
+    pivot.userData.leaf = {
+      size: [width, height, .10],
+      centre: [width / 2, height / 2 + bottom, leafOffsetZ]
+    };
     return pivot;
   };
   const restroomYaw = bistroScene ? -Math.PI / 2 : Math.PI / 2;
+  const botecoDoor = boteco ? authoredFurnitureScene?.layout.doors?.restroom : null;
   // The cantina's east wall has no opening. Mount the scripted door on its
   // room-facing side with the leaf centred at the end of the guest route.
   const restroom = picnic ? null :
     bistroScene ? door(4.89, routes.restroom.at(-1)[2] - .47, 0x5e3947, restroomYaw) :
-      authoredFurnitureScene ? door(authoredFurnitureScene.layout.restroom[0], authoredFurnitureScene.layout.restroom[2], 0x695263, restroomYaw) :
+      authoredFurnitureScene ? (botecoDoor
+        ? door(botecoDoor.hinge[0], botecoDoor.hinge[2], 0x695263,
+          botecoDoor.yaw ?? restroomYaw, botecoDoor)
+        : door(authoredFurnitureScene.layout.restroom[0], authoredFurnitureScene.layout.restroom[2], 0x695263, restroomYaw)) :
         door(-5.35, -6.03, 0x695263, restroomYaw);
   const restroomTarget = restroom
-    ? new THREE.Vector3(.47, 0, 0).applyQuaternion(restroom.quaternion).add(restroom.position)
+    ? new THREE.Vector3(restroom.userData.leaf?.centre?.[0] ?? .47, 0, 0)
+      .applyQuaternion(restroom.quaternion).add(restroom.position)
     : new THREE.Vector3(...routes.restroom.at(-1));
   // The cantina's entrance is part of the static shell; the empty pivot keeps
   // the arrival animation and proximity hooks without a second door mesh.
@@ -446,11 +460,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   function physicalDoor(pivot, objectId, { latch = 'knob', locked = false } = {}) {
     if (!pivot || !pivot.children.length) return null;
     const scale = pivot.scale.x || 1;
+    const leaf = pivot.userData.leaf;
+    const size = (leaf?.size ?? [.94, 2.15, .10]).map(value => value * scale);
+    const centre = (leaf?.centre ?? [.47, 1.075, 0]).map(value => value * scale);
     const door = mechanisms.addHinge(doorDescriptor({
       object: pivot, objectId,
       joint: { ...baseDoorJoint, limitsDeg: [-108, 5], latch },
-      size: [.94 * scale, 2.15 * scale, .10 * scale],
-      centre: [.47 * scale, 1.075 * scale, 0],
+      size, centre,
       mass: 14, locked,
       handle: pivot.userData.handle ? {
         object: pivot.userData.handle,
@@ -492,10 +508,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return true;
   }
   await breathe();
-  if (restroom) {
+  // The bar's back door is not a restroom: no WC sign there.
+  if (restroom && !boteco) {
     const switchSign = textPlane(THREE, .40, .15, 'WC', 208, 72);
     switchSign.position.set(...(bistroScene ? [restroom.position.x, 2.34, routes.restroom.at(-1)[2]] :
-      sushi ? [-4.95, 2.34, -7.51] : boteco ? [-2.59, 2.34, -4.55] : [-5.18, 2.34, -6.51]));
+      sushi ? [-4.95, 2.34, -7.51] : [-5.18, 2.34, -6.51]));
     switchSign.rotation.y = restroomYaw;
     group.add(switchSign);
   }
@@ -3464,11 +3481,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // rider is resolved against the prop under it by where the ray lands,
     // and a refused pickup falls through to the next prop behind it.
     const along = [];
+    const eligibleByMesh = new Map(eligible.map(prop => [prop.mesh, prop]));
     for (const each of hits) {
       if (each.distance > 3.8) break;
-      let object = each.object;
-      while (object.parent !== tableProps) object = object.parent;
-      const prop = eligible.find(item => item.mesh === object);
+      const prop = propFromHit(each.object, eligibleByMesh);
       if (prop && !along.includes(prop)) along.push(prop);
     }
     return rankGrabCandidates(along, hit.point, stackMeasure)

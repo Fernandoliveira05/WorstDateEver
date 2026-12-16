@@ -316,6 +316,10 @@ export function createNpcSpeech(persona, {
     }
   }
 
+  function canSay(view) {
+    return typeof view?.caption === 'string' && view.caption.trim().length > 0;
+  }
+
   function say(view, repeat = false) {
     if (!view?.caption) return;
     const ref = /^\/v1\/date\/speech\/clip\/[a-z0-9-]+$/.test(view.speechRef ?? '') ? view.speechRef : null;
@@ -410,5 +414,5 @@ export function createNpcSpeech(persona, {
       isAudioPlaying()));
   }
 
-  return { say, prepare, stop, dispose, playing, current, level: levelOf };
+  return { say, canSay, prepare, stop, dispose, playing, current, level: levelOf };
 }

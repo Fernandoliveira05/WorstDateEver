@@ -67,6 +67,30 @@ test('saved clips match authored text and the scene plays greetings, event and p
   }
 });
 
+test('canSay reports whether a view has a line to replay', t => {
+  const base = 'https://example.test/game/';
+  class Audio {
+    play() { return Promise.resolve(); }
+    pause() {}
+    load() {}
+    removeAttribute() {}
+  }
+  for (const [name, value] of Object.entries({ Audio, document: { baseURI: base }, location: { href: base } })) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => previous ? Object.defineProperty(globalThis, name, previous) : delete globalThis[name]);
+  }
+  const speech = createNpcSpeech('bia', { audio: new Audio(), fetchImpl: async () => new Response(null, { status: 503 }) });
+  t.after(() => speech.dispose());
+  assert.equal(speech.canSay({ caption: 'Oi!' }), true);
+  assert.equal(speech.canSay({ caption: '' }), false);
+  assert.equal(speech.canSay({ caption: '   ' }), false);
+  assert.equal(speech.canSay({ caption: 42 }), false);
+  assert.equal(speech.canSay({}), false);
+  assert.equal(speech.canSay(null), false);
+  assert.equal(speech.canSay(undefined), false);
+});
+
 test('preparing the farewell synthesizes once and waits for the cue to play it', async t => {
   const previousLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
   Object.defineProperty(globalThis, 'location', { configurable: true, value: { href: 'https://example.test/' } });
