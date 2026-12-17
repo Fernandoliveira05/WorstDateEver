@@ -907,9 +907,9 @@
       "node": "park-cup-0",
       "name": "Copo de kombucha com lim\u00e3o",
       "position": [
-        0.30088,
+        0.02,
         0.068,
-        0.02
+        0.2
       ],
       "size": [
         0.08175,
@@ -1135,9 +1135,9 @@
       "node": "park-crate",
       "name": "Caixa de morangos",
       "position": [
-        0.52,
+        0.25,
         0.067,
-        -0.3
+        -0.52
       ],
       "size": [
         0.28165,
@@ -1561,9 +1561,9 @@
       "node": "park-strawberry-00",
       "name": "Morango",
       "position": [
-        0.52061,
+        0.25061,
         0.04972,
-        -0.34172
+        -0.56172
       ],
       "size": [
         0.04489,
@@ -1600,9 +1600,9 @@
       "node": "park-strawberry-01",
       "name": "Morango",
       "position": [
-        0.58045,
+        0.31045,
         0.05017,
-        -0.32095
+        -0.54095
       ],
       "size": [
         0.04104,
@@ -1639,9 +1639,9 @@
       "node": "park-strawberry-02",
       "name": "Morango",
       "position": [
-        0.49003,
+        0.22003,
         0.05118,
-        -0.27131
+        -0.49131
       ],
       "size": [
         0.0478,
@@ -1678,9 +1678,9 @@
       "node": "park-strawberry-03",
       "name": "Morango",
       "position": [
-        0.47701,
+        0.20701,
         0.04796,
-        -0.34966
+        -0.56966
       ],
       "size": [
         0.04967,
@@ -1717,9 +1717,9 @@
       "node": "park-strawberry-04",
       "name": "Morango",
       "position": [
-        0.4426,
+        0.1726,
         0.04955,
-        -0.29774
+        -0.51774
       ],
       "size": [
         0.04761,
@@ -1756,9 +1756,9 @@
       "node": "park-strawberry-05",
       "name": "Morango",
       "position": [
-        0.47626,
+        0.20626,
         0.0475,
-        -0.23199
+        -0.45199
       ],
       "size": [
         0.0464,
@@ -1795,9 +1795,9 @@
       "node": "park-strawberry-06",
       "name": "Morango",
       "position": [
-        0.54485,
+        0.27485,
         0.05155,
-        -0.37641
+        -0.59641
       ],
       "size": [
         0.04259,
@@ -1834,9 +1834,9 @@
       "node": "park-strawberry-07",
       "name": "Morango",
       "position": [
-        0.53676,
+        0.26676,
         0.05071,
-        -0.2499
+        -0.4699
       ],
       "size": [
         0.049,
@@ -1873,9 +1873,9 @@
       "node": "park-strawberry-08",
       "name": "Morango",
       "position": [
-        0.4458,
+        0.1758,
         0.04928,
-        -0.34944
+        -0.56944
       ],
       "size": [
         0.04283,
@@ -1912,9 +1912,9 @@
       "node": "park-strawberry-09",
       "name": "Morango",
       "position": [
-        0.55062,
+        0.28062,
         0.07942,
-        -0.2585
+        -0.4785
       ],
       "size": [
         0.0459,
@@ -1951,9 +1951,9 @@
       "node": "park-strawberry-10",
       "name": "Morango",
       "position": [
-        0.51985,
+        0.24985,
         0.07917,
-        -0.28066
+        -0.50066
       ],
       "size": [
         0.04164,
@@ -1990,9 +1990,9 @@
       "node": "park-strawberry-11",
       "name": "Morango",
       "position": [
-        0.48444,
+        0.21444,
         0.0786,
-        -0.30656
+        -0.52656
       ],
       "size": [
         0.04584,
@@ -2029,9 +2029,9 @@
       "node": "park-strawberry-12",
       "name": "Morango",
       "position": [
-        0.56153,
+        0.29153,
         0.07855,
-        -0.32884
+        -0.54884
       ],
       "size": [
         0.05024,
@@ -2068,9 +2068,9 @@
       "node": "park-strawberry-13",
       "name": "Morango",
       "position": [
-        0.48776,
+        0.21776,
         0.08019,
-        -0.33536
+        -0.55536
       ],
       "size": [
         0.04868,
@@ -2107,9 +2107,9 @@
       "node": "park-strawberry-14",
       "name": "Morango",
       "position": [
-        0.55532,
+        0.28532,
         0.0767,
-        -0.29108
+        -0.51108
       ],
       "size": [
         0.05143,
@@ -2146,9 +2146,9 @@
       "node": "park-strawberry-15",
       "name": "Morango",
       "position": [
-        0.48673,
+        0.21673,
         0.07996,
-        -0.24049
+        -0.46049
       ],
       "size": [
         0.04062,
@@ -2185,9 +2185,9 @@
       "node": "park-strawberry-16",
       "name": "Morango",
       "position": [
-        0.49701,
+        0.22701,
         0.1051,
-        -0.28308
+        -0.50308
       ],
       "size": [
         0.05123,
@@ -2224,9 +2224,9 @@
       "node": "park-strawberry-17",
       "name": "Morango",
       "position": [
-        0.5105,
+        0.2405,
         0.10592,
-        -0.30516
+        -0.52516
       ],
       "size": [
         0.04785,
@@ -2263,9 +2263,9 @@
       "node": "park-strawberry-18",
       "name": "Morango",
       "position": [
-        0.52507,
+        0.25507,
         0.10975,
-        -0.26411
+        -0.48411
       ],
       "size": [
         0.04933,
@@ -2302,9 +2302,9 @@
       "node": "park-strawberry-19",
       "name": "Morango",
       "position": [
-        0.53703,
+        0.26703,
         0.11011,
-        -0.34953
+        -0.56953
       ],
       "size": [
         0.04198,
@@ -2341,9 +2341,9 @@
       "node": "park-strawberry-20",
       "name": "Morango",
       "position": [
-        0.47571,
+        0.20571,
         0.10826,
-        -0.32963
+        -0.54963
       ],
       "size": [
         0.04173,
@@ -2380,9 +2380,9 @@
       "node": "park-strawberry-21",
       "name": "Morango",
       "position": [
-        0.69653,
+        0.42653,
         0.04889,
-        -0.28369
+        -0.50369
       ],
       "size": [
         0.04746,
@@ -2418,9 +2418,9 @@
       "node": "park-strawberry-22",
       "name": "Morango",
       "position": [
-        0.68468,
+        0.41468,
         0.0482,
-        -0.22981
+        -0.44981
       ],
       "size": [
         0.04834,
@@ -2456,9 +2456,9 @@
       "node": "park-book-open",
       "name": "Livro aberto",
       "position": [
-        0.85645,
+        -0.85,
         0.03162,
-        0.41134
+        0.83
       ],
       "size": [
         0.33715,
@@ -2494,9 +2494,9 @@
       "node": "park-book-manual",
       "name": "Manual do Primeiro Encontro",
       "position": [
-        0.52929,
+        -0.98,
         0.04071,
-        0.42243
+        0.58
       ],
       "size": [
         0.27363,
@@ -2532,9 +2532,9 @@
       "node": "park-book-poems",
       "name": "Poemas para Dias de Sol",
       "position": [
-        0.53311,
+        -0.98,
         0.0982,
-        0.41535
+        0.58
       ],
       "size": [
         0.23189,

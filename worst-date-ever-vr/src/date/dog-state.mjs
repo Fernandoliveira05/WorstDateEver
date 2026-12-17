@@ -47,6 +47,7 @@ export function createDogState({
     clip: 'Idle',
     forcedClip: null,
     target: null,
+    scriptSpeed: null,
     ownerAttached: false,
     distanceToOwner: 0,
     justArrived: false
@@ -102,13 +103,15 @@ export function createDogState({
         moving = false;
       }
     } else if (state.mode === DOG_MODES.scripted && state.target) {
-      const result = step(state.target, delta);
+      const result = step(state.target, delta,
+        state.scriptSpeed ? state.scriptSpeed / speed : 1);
       moving = result.moved > 1e-4;
       state.distanceToOwner = ownerPose ?
         Math.hypot(ownerPose.x - state.x, ownerPose.z - state.z) : state.distanceToOwner;
       if (result.distance <= .06) {
         state.mode = DOG_MODES.idle;
         state.target = null;
+        state.scriptSpeed = null;
         state.justArrived = true;
         moving = false;
       }
@@ -130,6 +133,7 @@ export function createDogState({
       state.ownerAttached = Boolean(pose);
       state.forcedClip = null;
       state.target = null;
+      state.scriptSpeed = null;
       if (pose) {
         const target = behindOwner(ownerPose);
         state.x = target.x;
@@ -144,9 +148,10 @@ export function createDogState({
       return state;
     },
     /** Leave the walker and go to a world point (dog-poop event hook). */
-    goTo(point) {
+    goTo(point, { speed: scriptedSpeed } = {}) {
       const target = pointOf(point);
       state.target = target;
+      state.scriptSpeed = Number(scriptedSpeed) > 0 ? Number(scriptedSpeed) : null;
       state.mode = DOG_MODES.scripted;
       state.forcedClip = null;
       return state;
@@ -162,6 +167,7 @@ export function createDogState({
     resume() {
       state.forcedClip = null;
       state.target = null;
+      state.scriptSpeed = null;
       state.mode = ownerPose ? DOG_MODES.walkWithOwner : DOG_MODES.idle;
       state.clip = 'Idle';
       return state;

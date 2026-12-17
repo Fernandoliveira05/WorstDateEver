@@ -594,7 +594,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   // The toast cup and serving plate use the blanket's clear corners; the
   // cardápio sits beside the player's cushion, out of the fruit bowl's footprint.
-  const picnicStations = { cup: [-.95,-.15], plate: [.95,-.75], menu: [-.50,.75] };
+  const picnicStations = { cup: [-.95,-.15], plate: [.50,.87], menu: [-.50,.75] };
   const onSurface = (position, size, top = surfaceHeight) => [
     position[0], top + size[1] / 2, position[2]
   ];
@@ -1688,14 +1688,36 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let dogEvent = null;
   let dogWalkerFrozen = false;
   let dogEventForcedAge = null; // QA-only: forces the sequence (see dogEventQA)
-  const dogSquatPoint = new THREE.Vector3();
-  // While the dog_poop beat is live, freeze the walker, walk the dog to a squat
-  // point beside it, hold the Sit clip and drop the pre-built poop prop at the
-  // dog. When the beat ends (resolved, abandoned on departure, or teardown),
-  // resume the dog and the walker and hide the prop again.
+  // The dog walks in from the front-right to the free patch on the picnic
+  // sheet beside the player's right shoulder, pivots there (clear of the food
+  // and the date) and drops the poop at its tail: on the sheet, at the
+  // player's side, slightly ahead of the head plane and within seated reach.
+  const blanketMinZ = PARK_LAYOUT.blanket.position[2] - PARK_LAYOUT.blanket.size[2] / 2;
+  const DOG_POOP_RUN_X = .80;
+  const DOG_POOP_FRONT_Z = blanketMinZ - .35;
+  const DOG_POOP_SQUAT_Z = .25;
+  const DOG_POOP_REAR_OFFSET = .44;
+  const DOG_SQUAT_YAW = Math.PI * .53;
+  const DOG_EVENT_SPRINT = 4.5;
+  const DOG_EVENT_TURN_RATE = 8;
+  // Walk in from the front lane onto the clear strip of sheet beside the
+  // blanket's right edge, then up to the squat point. The path stays clear of
+  // the food props and the date; stepping onto the sheet is intended.
+  function dogPoopPath() {
+    return [
+      [DOG_POOP_RUN_X, DOG_POOP_FRONT_Z],
+      [DOG_POOP_RUN_X, DOG_POOP_SQUAT_Z]
+    ];
+  }
+  const dogPoopDropX = DOG_POOP_RUN_X - Math.sin(DOG_SQUAT_YAW) * DOG_POOP_REAR_OFFSET;
+  const dogPoopDropZ = DOG_POOP_SQUAT_Z - Math.cos(DOG_SQUAT_YAW) * DOG_POOP_REAR_OFFSET;
+  // While the dog_poop beat is live, freeze the walker, run the dog to the
+  // clear sheet patch at the player's right side, turn it sideways, hold the
+  // Squat clip and drop the pre-built poop prop at its tail. When the beat
+  // ends (resolved, abandoned on departure, or teardown), resume the dog and
+  // the walker and hide the prop again if it was never dropped.
   function driveDogEvent({ eventVisual, eventAge, beat, walkProgress }) {
     const forced = dogEventForcedAge != null;
-    // The dog stays squatting through the date's reaction (resolve).
     const active = forced || (eventVisual === 'dog_poop' && beat &&
       ['announce', 'animate', 'choice_window', 'resolve'].includes(beat.phase));
     const age = forced ? dogEventForcedAge : eventAge;
@@ -1714,22 +1736,50 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       return walkProgress;
     }
     if (!dogEvent) {
-      const owner = actors[3].actor.position;
-      dogSquatPoint.set(owner.x + .4, .012, owner.z + 1.15);
-      dogEvent = { frozenProgress: walkProgress, squatting: false, poopShown: false };
+      const path = dogPoopPath();
+      dogEvent = { frozenProgress: walkProgress, squatting: false, poopShown: false,
+        path, waypoint: 0, squatAt: null, turning: null, turnKind: null, facingDone: false,
+        drop: { x: dogPoopDropX, z: dogPoopDropZ } };
       dogWalkerFrozen = true;
-      parkDog?.goTo([dogSquatPoint.x, 0, dogSquatPoint.z]);
+      parkDog?.goTo([path[0][0], 0, path[0][1]], { speed: DOG_EVENT_SPRINT });
     }
-    // Squat once the dog reaches the point, or at latest after 2.2 s.
-    if (!dogEvent.squatting && (parkDog?.state?.mode === 'idle' || age >= 2.2)) {
-      dogEvent.squatting = true;
-      parkDog?.play('Squat');
+    if (!dogEvent.squatting && parkDog) {
+      if (dogEvent.turning != null) {
+        const dog = parkDog.state;
+        const diff = Math.atan2(Math.sin(dogEvent.turning - dog.yaw),
+          Math.cos(dogEvent.turning - dog.yaw));
+        const step = DOG_EVENT_TURN_RATE * Math.max(0, tickSeconds);
+        if (Math.abs(diff) <= step) {
+          dog.yaw = dogEvent.turning;
+          dogEvent.turning = null;
+          if (dogEvent.turnKind === 'travel') {
+            const [x, z] = dogEvent.path[dogEvent.waypoint];
+            parkDog.goTo([x, 0, z], { speed: DOG_EVENT_SPRINT });
+          } else dogEvent.facingDone = true;
+          dogEvent.turnKind = null;
+        } else dog.yaw += Math.sign(diff) * step;
+      } else if (parkDog.state.mode === 'idle') {
+        if (dogEvent.waypoint < dogEvent.path.length - 1) {
+          dogEvent.waypoint++;
+          const at = parkDog.actor.position;
+          const [x, z] = dogEvent.path[dogEvent.waypoint];
+          dogEvent.turning = Math.atan2(x - at.x, z - at.z);
+          dogEvent.turnKind = 'travel';
+        } else if (!dogEvent.facingDone) {
+          dogEvent.turning = DOG_SQUAT_YAW;
+          dogEvent.turnKind = 'squat';
+        } else {
+          dogEvent.squatting = true;
+          dogEvent.squatAt = age;
+          parkDog.play('Squat');
+        }
+      }
     }
-    // Drop the poop at the dog a beat after the squat begins.
-    if (!dogEvent.poopShown && dogEvent.squatting && age >= 2.9 && poopProp && parkDog) {
+    // Drop the poop at the dog's tail a beat after the squat begins.
+    if (!dogEvent.poopShown && dogEvent.squatting &&
+      age >= Math.max(2.9, dogEvent.squatAt + .4) && poopProp) {
       dogEvent.poopShown = true;
-      const at = parkDog.actor.position;
-      poopProp.body.position.set(at.x, poopProp.position[1], at.z + .25);
+      poopProp.body.position.set(dogEvent.drop.x, poopProp.position[1], dogEvent.drop.z);
       poopProp.body.previousPosition.copy(poopProp.body.position);
       poopProp.body.velocity.setZero();
       poopProp.body.angularVelocity.setZero();
