@@ -88,7 +88,59 @@ export function createNpcSpeech(persona, {
   let elementSource = null;
   let context = null;
   let speechVoice = null;
+  let warp = null;
+  let warpAmount = 0;
   const duckToken = Symbol(persona);
+
+  function buildWarp(ctx) {
+    try {
+      const gain = value => { const g = ctx.createGain(); g.gain.value = value; return g; };
+      const input = gain(1), output = gain(1), dry = gain(1), wet = gain(0);
+      const delay = ctx.createDelay(.05);
+      delay.delayTime.value = .007;
+      const lfo = ctx.createOscillator(), lfoDepth = gain(.004);
+      lfo.frequency.value = .45;
+      lfo.connect(lfoDepth).connect(delay.delayTime);
+      // Ring modulation: the wet branch's gain swings around zero at ~24 Hz.
+      const ring = gain(0), ringOsc = ctx.createOscillator(), ringDepth = gain(1);
+      ringOsc.frequency.value = 24;
+      ringOsc.connect(ringDepth).connect(ring.gain);
+      const tone = ctx.createBiquadFilter();
+      tone.type = 'lowpass';
+      tone.frequency.value = 5200;
+      input.connect(dry).connect(output);
+      input.connect(delay).connect(ring).connect(tone).connect(wet).connect(output);
+      const flange = gain(0);
+      delay.connect(flange).connect(output);
+      lfo.start(); ringOsc.start();
+      return { input, output, dry, wet, flange };
+    } catch { return null; }
+  }
+
+  function applyWarp() {
+    const a = Math.max(0, Math.min(1.5, warpAmount));
+    // Slower and a little lower, like the voice is coming through syrup.
+    try {
+      const rate = 1 - .06 * Math.min(1, a) - .04 * Math.max(0, a - 1);
+      audio.preservesPitch = a <= 0;
+      // load() between lines resets playbackRate to the default, so set both.
+      audio.defaultPlaybackRate = rate;
+      audio.playbackRate = rate;
+    } catch { /* element without pitch control */ }
+    if (!warp || !context) return;
+    const now = context.currentTime;
+    warp.dry.gain.setTargetAtTime(1 - .3 * Math.min(1, a), now, .2);
+    warp.flange.gain.setTargetAtTime(.55 * Math.min(1, a), now, .2);
+    warp.wet.gain.setTargetAtTime(.22 * a, now, .2);
+  }
+
+  /** 0 = clean (default), 1 = drugged, up to 1.5 for the nightmare. */
+  function setDistortion(amount) {
+    const next = Number.isFinite(amount) ? amount : 0;
+    if (Math.abs(next - warpAmount) < .02) return;
+    warpAmount = next;
+    applyWarp();
+  }
 
   // Dialogue drives the ducking bus: ambience and music drop while the date
   // speaks and return as soon as the clip ends, pauses or is replaced. The
@@ -132,7 +184,15 @@ export function createNpcSpeech(persona, {
       node.fftSize = 512;
       node.smoothingTimeConstant = .5;
       elementSource = context.createMediaElementSource(audio);
-      elementSource.connect(node);
+      // Optional warp stage (Pitizinha): dry by default, so normal dates sound
+      // exactly as before. The wet branch is a slow flanger plus a light ring
+      // modulation; setDistortion() blends it in.
+      warp = buildWarp(context);
+      if (warp) {
+        elementSource.connect(warp.input);
+        warp.output.connect(node);
+        applyWarp();
+      } else elementSource.connect(node);
       const routed = connectSpeechGraph(context, node, {
         spatial: spatial ? { ...spatial, enabled: true } : null,
         bus: categoryBus(context, 'dialogue', 'diegetic') ?? layerBus(context, 'diegetic')
@@ -414,5 +474,5 @@ export function createNpcSpeech(persona, {
       isAudioPlaying()));
   }
 
-  return { say, canSay, prepare, stop, dispose, playing, current, level: levelOf };
+  return { say, canSay, prepare, stop, dispose, playing, current, level: levelOf, setDistortion };
 }

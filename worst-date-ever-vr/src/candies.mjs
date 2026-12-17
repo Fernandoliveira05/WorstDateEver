@@ -9,8 +9,26 @@ export const candies = Object.freeze({
     choice: 'Vamos por partes. O que você quis dizer?', direction: 'Abre espaço para esclarecer, pedir desculpas e retomar o assunto. Responda à tentativa real do jogador e ao mal-entendido anterior, se houver. Não invente um atrito para usar o efeito.' }
 });
 
+// Easter egg: never sold in the corridor machine and never listed by the
+// phone. Pitizinha is hidden at the back of the nightstand drawer
+// (src/bedroom-secret-stash.js). Eating it leaves the date sober at first and
+// then starts the mushroom trip (src/date/pitizinha-trip.js).
+export const secretCandies = Object.freeze({
+  pitizinha: { name: 'Pitizinha', hint: 'Dizem que relaxa', color: 0x8b5cc8, secret: true,
+    choice: 'Você também tá vendo isso?',
+    direction: 'O jogador usou uma droga (Pitizinha) escondido antes do encontro e está ficando doido de verdade. ' +
+      'Siga trip.phase e tripHint a cada fala. Em "sober" ele ainda parece normal. A partir de "onset" você percebe ' +
+      'que ele está chapado: olhar perdido, pausas estranhas, frases sem sentido, falando de cogumelos, paredes derretendo, ' +
+      'bichos voando. Reaja como uma pessoa real num date com alguém viajando: confusa, assustada, com humor nervoso e ' +
+      'cada vez mais preocupada ou irritada. Pergunte o que ele tomou, se está passando mal, ofereça água, ameace chamar o ' +
+      'garçom ou ir embora. Nunca confirme as alucinações e nunca diga que você virou um cogumelo. O encontro piora. ' +
+      'Em "back" ele voltou ao normal: cobre explicações sobre o que foi aquilo.' }
+});
+
 export function candyById(id) {
-  return typeof id === 'string' && Object.hasOwn(candies, id) ? candies[id] : null;
+  if (typeof id !== 'string') return null;
+  if (Object.hasOwn(candies, id)) return candies[id];
+  return Object.hasOwn(secretCandies, id) ? secretCandies[id] : null;
 }
 
 export const candyChoiceId = 'candy-reply';
@@ -33,6 +51,10 @@ export function candyReply(id, persona, relationship) {
     case 'hortela':
       return { line: comfortable ? 'Boa. Eu queria saber como você se sentiu com isso.' : 'Valeu por perguntar. Acho que eu entendi de outro jeito.',
         delta: { patience: 4, awkwardness: -4 }, gesture: 'nod' };
+    case 'pitizinha':
+      return comfortable
+        ? { line: 'Vendo o quê? Você tá meio estranho... tá tudo bem mesmo?', delta: { awkwardness: 4, patience: -1 }, gesture: 'shrug' }
+        : { line: 'Isso o quê? Você tá me assustando um pouco.', delta: { awkwardness: 6, patience: -3 }, gesture: 'shrug' };
     default: return null;
   }
 }
@@ -41,12 +63,16 @@ export const candyMemories = {
   pacoca: 'aquele elogio direto',
   tamarindo: 'aquela piada que a gente inventou',
   morango: 'aquele momento de carinho',
-  hortela: 'quando a gente parou para se entender'
+  hortela: 'quando a gente parou para se entender',
+  pitizinha: 'aquela noite em que você começou a ver coisas'
 };
+
+const TRIP_TALK = /(cogumel|derret|respir(a|ando)|ta vendo|to vendo|vendo coisas|parede|gato voando|olho no ceu|montanha|ta tudo mexendo|brilhando|alucin)/;
 
 export function candyMoment(id, playerSaid, npcSaid) {
   const fold = text => (text ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const line = fold(playerSaid);
+  if (id === 'pitizinha') return TRIP_TALK.test(line) ? candyMemories.pitizinha : null;
   if (/\b(nao|nem)\s+(gostei|adorei|amei|quero|acho)\b/.test(line)) return null;
   if (id === 'pacoca' && /(gostei de voce|voce e (lind|bonit|incrivel)|quero te (beijar|ver de novo)|me atrai)/.test(line))
     return candyMemories.pacoca;
@@ -99,6 +125,8 @@ export function localSpokenReply(id, persona, relationship, said, previous) {
     return { text: 'Tudo bem. Vamos no seu ritmo.', gesture: 'nod' };
   if (previous && /\b(antes|daquela|daquele|lembra|retomar)\b/.test(tone))
     return { text: localReplies.remember, gesture: 'nod' };
+  if (id === 'pitizinha' && TRIP_TALK.test(tone))
+    return { text: 'Como assim? Você tá bem mesmo? Quer uma água?', gesture: 'shrug' };
   if (id === 'tamarindo' && /\b(e se|imagina)\b/.test(tone))
     return { text: 'Essa piada daria uma boa história. Como ela acaba?', gesture: 'laugh' };
   if (candyMoment(id, line, '')) {
