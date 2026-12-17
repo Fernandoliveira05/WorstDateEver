@@ -1,0 +1,210 @@
+{
+ "total": {
+  "attempts": 581,
+  "oneEvent": 115,
+  "noEvent": 147,
+  "several": 319,
+  "noRig": 117,
+  "rigNoContact": 5,
+  "contactNoEvent": 25
+ },
+ "misses": 139,
+ "falseHits": 0,
+ "byProp": {
+  "park-strawberry-00": {
+   "attempts": 86,
+   "oneEvent": 20,
+   "noEvent": 32,
+   "several": 34,
+   "noRig": 25,
+   "rigNoContact": 3,
+   "contactNoEvent": 4
+  },
+  "park-orange": {
+   "attempts": 100,
+   "oneEvent": 26,
+   "noEvent": 26,
+   "several": 48,
+   "noRig": 21,
+   "rigNoContact": 1,
+   "contactNoEvent": 4
+  },
+  "park-banana-0": {
+   "attempts": 97,
+   "oneEvent": 17,
+   "noEvent": 24,
+   "several": 56,
+   "noRig": 19,
+   "rigNoContact": 1,
+   "contactNoEvent": 4
+  },
+  "park-napkins": {
+   "attempts": 98,
+   "oneEvent": 14,
+   "noEvent": 21,
+   "several": 63,
+   "noRig": 17,
+   "rigNoContact": 0,
+   "contactNoEvent": 4
+  },
+  "park-book-poems": {
+   "attempts": 100,
+   "oneEvent": 17,
+   "noEvent": 19,
+   "several": 64,
+   "noRig": 16,
+   "rigNoContact": 0,
+   "contactNoEvent": 3
+  },
+  "park-cup-0": {
+   "attempts": 100,
+   "oneEvent": 21,
+   "noEvent": 25,
+   "several": 54,
+   "noRig": 19,
+   "rigNoContact": 0,
+   "contactNoEvent": 6
+  }
+ },
+ "byTarget": {
+  "head": {
+   "attempts": 53,
+   "oneEvent": 15,
+   "noEvent": 17,
+   "several": 21,
+   "noRig": 10,
+   "rigNoContact": 0,
+   "contactNoEvent": 7
+  },
+  "chest": {
+   "attempts": 60,
+   "oneEvent": 10,
+   "noEvent": 12,
+   "several": 38,
+   "noRig": 12,
+   "rigNoContact": 0,
+   "contactNoEvent": 0
+  },
+  "pelvis": {
+   "attempts": 60,
+   "oneEvent": 4,
+   "noEvent": 0,
+   "several": 56,
+   "noRig": 0,
+   "rigNoContact": 0,
+   "contactNoEvent": 0
+  },
+  "upperArmL": {
+   "attempts": 59,
+   "oneEvent": 22,
+   "noEvent": 15,
+   "several": 22,
+   "noRig": 12,
+   "rigNoContact": 0,
+   "contactNoEvent": 3
+  },
+  "upperArmR": {
+   "attempts": 60,
+   "oneEvent": 10,
+   "noEvent": 12,
+   "several": 38,
+   "noRig": 12,
+   "rigNoContact": 0,
+   "contactNoEvent": 0
+  },
+  "lowerArmL": {
+   "attempts": 57,
+   "oneEvent": 9,
+   "noEvent": 13,
+   "several": 35,
+   "noRig": 11,
+   "rigNoContact": 0,
+   "contactNoEvent": 2
+  },
+  "handR": {
+   "attempts": 60,
+   "oneEvent": 0,
+   "noEvent": 12,
+   "several": 48,
+   "noRig": 12,
+   "rigNoContact": 0,
+   "contactNoEvent": 0
+  },
+  "thighL": {
+   "attempts": 57,
+   "oneEvent": 24,
+   "noEvent": 3,
+   "several": 30,
+   "noRig": 0,
+   "rigNoContact": 3,
+   "contactNoEvent": 0
+  },
+  "shinR": {
+   "attempts": 60,
+   "oneEvent": 14,
+   "noEvent": 21,
+   "several": 25,
+   "noRig": 12,
+   "rigNoContact": 2,
+   "contactNoEvent": 7
+  },
+  "footL": {
+   "attempts": 55,
+   "oneEvent": 7,
+   "noEvent": 42,
+   "several": 6,
+   "noRig": 36,
+   "rigNoContact": 0,
+   "contactNoEvent": 6
+  }
+ },
+ "bySpeed": {
+  "3": {
+   "attempts": 233,
+   "oneEvent": 31,
+   "noEvent": 104,
+   "several": 98,
+   "noRig": 96,
+   "rigNoContact": 3,
+   "contactNoEvent": 5
+  },
+  "6": {
+   "attempts": 348,
+   "oneEvent": 84,
+   "noEvent": 43,
+   "several": 221,
+   "noRig": 21,
+   "rigNoContact": 2,
+   "contactNoEvent": 20
+  }
+ },
+ "byDistance": {
+  "2": {
+   "attempts": 117,
+   "oneEvent": 29,
+   "noEvent": 14,
+   "several": 74,
+   "noRig": 5,
+   "rigNoContact": 2,
+   "contactNoEvent": 7
+  },
+  "1.2": {
+   "attempts": 231,
+   "oneEvent": 32,
+   "noEvent": 99,
+   "several": 100,
+   "noRig": 89,
+   "rigNoContact": 2,
+   "contactNoEvent": 8
+  },
+  "0.6": {
+   "attempts": 233,
+   "oneEvent": 54,
+   "noEvent": 34,
+   "several": 145,
+   "noRig": 23,
+   "rigNoContact": 1,
+   "contactNoEvent": 10
+  }
+ }
+}
