@@ -26,6 +26,7 @@ import { bindWardrobeControls, createWardrobe } from './bedroom-wardrobe.js';
 import { upgradeBedroom } from './bedroom-upgrade.js';
 import { createBedroomPhysics } from './bedroom-physics.js';
 import { createCandyHints } from './bedroom-candy-hints.js';
+import { SECRET_STASH, hideSecretStash } from './bedroom-secret-stash.js';
 import { storyTime, PHASES } from './game-machine.mjs';
 import { createPhone, stylePhoneCase, EXPLORATION_SECONDS } from './bedroom-phone.js';
 import { installInteractionAudio } from './interaction/audio-wiring.mjs';
@@ -472,6 +473,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   for (const [id, object] of upgrade.objects) named.set(id, object);
   for (const [id, object] of addBedAndShelf(THREE, root, data, imported['bedroom-shelf-plant'])) named.set(id, object);
   const wardrobe = createWardrobe(THREE, root, data, wardrobeGltf);
+  for (const [id, object] of hideSecretStash(THREE, root, data, node)) named.set(id, object);
 
   stylePhoneCase(THREE, node(data.phone.id), data.phone);
   const crockery = snapshotCrockery(THREE, data.props, node);
@@ -823,7 +825,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     avatar.activate(state.avatarGender, state.appearance || 0);
     if (reply) show(reply);
     if (state.phase !== previousPhase) {
-      if (previousPhase && state.phase === 'intro') clearCandy();
+      if (previousPhase && state.phase === 'intro') {
+        clearCandy();
+        scenePhysics.setPropActive(scenePhysics.props.get(SECRET_STASH.id), true);
+      }
       if (state.phase === 'match') {
         playDesignEvent('match');
       }
@@ -838,6 +843,12 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   function clearCandy() {
     if (!dispensed) return;
+    // The drawer stash is only consumed once eaten; otherwise it stays where it is.
+    if (dispensed.def.id === SECRET_STASH.id && phone.getState().candy !== SECRET_STASH.candy) {
+      dispensed = lastCandyOwner = undefined;
+      mouthTime = 0;
+      return;
+    }
     if (dispensed.held) finish(dispensed.held, false, false);
     scenePhysics.setPropActive(dispensed, false);
     dispensed = lastCandyOwner = undefined;
@@ -874,11 +885,16 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     clearCandy();
     sound.eat(requestedReduced);
     if (id === 'hortela') playDesignEvent('candy_kicks_in');
-    show(candy.name + ' escolhida. O encontro ainda não começou.', 4);
+    show(candy.secret ? candy.name + '. Por enquanto você não sente nada.' : candy.name + ' escolhida. O encontro ainda não começou.', 4);
     return true;
   }
 
   function tickCandy(delta, head) {
+    // Easter egg: the Pitizinha from the nightstand drawer is eaten through the
+    // same mouth check as a machine candy while it is in a hand.
+    const stash = scenePhysics.props.get(SECRET_STASH.id);
+    if (stash?.active && stash.held && !dispensed && !phone.getState().candy) dispensed = stash;
+    else if (dispensed === stash && !stash?.held) dispensed = lastCandyOwner = undefined;
     const owner = dispensed?.held;
     if (owner !== lastCandyOwner) {
       mouthTime = 0;

@@ -13,7 +13,7 @@
   ],
   "properties": {
     "candy": {
-      "enum": [null, "pacoca", "tamarindo", "morango", "hortela"]
+      "enum": [null, "pacoca", "tamarindo", "morango", "hortela", "pitizinha"]
     },
     "schemaVersion": {
       "const": 1
