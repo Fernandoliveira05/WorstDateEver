@@ -28,6 +28,7 @@ test('bird_heist is a bar-only Luiza event with recover/punish/escaped choices',
   const event = catalog.find(item => item.id === 'bird_heist');
   assert.ok(event);
   assert.equal(event.physicalOnly, true);
+  assert.equal(event.scripted, true, 'opened by the venue at a fixed time, not rolled by the scheduler');
   assert.notEqual(event.passive, true);
   assert.deepEqual(event.venueIds, ['bar']);
   assert.deepEqual(event.personaIds, ['luiza']);
@@ -70,7 +71,12 @@ test('the physical-only choice window timeout resolves to escaped', () => {
   director.tick(3.3);
   assert.equal(director.view().beat.phase, 'choice_window');
   assert.deepEqual(director.view().choices, []);
+  // The slow heist needs room: the beat stays open for its own 30 s window.
+  const event = catalog.find(item => item.id === 'bird_heist');
+  assert.equal(event.choiceWindowSeconds, 30);
   director.tick(20);
+  assert.equal(director.view().beat.choiceId, undefined, 'still waiting 25 s in');
+  director.tick(15);
   assert.equal(director.view().beat.choiceId, 'escaped');
   assert.ok(director.view().session.completedEventIds.includes('bird_heist'));
 });

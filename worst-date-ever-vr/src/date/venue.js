@@ -868,6 +868,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const birdHeist = boteco && birdTemplate && heistBottle ? createBirdHeist(THREE, {
     template: birdTemplate, parent: people, world, bottleProp: heistBottle, borrow,
     choose: id => Boolean(voice?.choose?.(id)),
+    openBeat: id => Boolean(voice?.openBeat?.(id)),
     haptic: (side, amount) => haptic(side, amount),
     audioCue: (...args) => audioCue(...args)
   }) : null;
@@ -2565,8 +2566,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (parkWind) updateParkWind(parkWind, t);
     if (bistroScene) bistroScene.update(t);
     const beat = view.beat;
-    if (birdHeist && birdHeist.idle() && beat?.definition.id === 'bird_heist' &&
-      ['announce', 'animate', 'choice_window'].includes(beat.phase)) birdHeist.begin();
     const eventVisual = beat?.definition.visual ?? beat?.definition.id;
     const eventGesture = EVENT_PRESENTATION[eventVisual]?.gesture;
     const eventAge = beat ? Math.max(0, t - beat.at) : 0;
@@ -4544,13 +4543,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // state and the same hit path a real hand or thrown prop uses.
     birdHeistQA: () => ({
       start() {
-        if (!birdHeist || !birdHeist.idle()) return false;
+        // The birds are already resting by the table; this runs the heist now
+        // instead of waiting for BIRD_HEIST_AT_SECONDS.
+        if (!birdHeist || !birdHeist.canStart()) return false;
         if (!voice?.openBeat?.('bird_heist')) return false;
         return birdHeist.begin();
       },
       state() {
         return birdHeist ? birdHeist.state() : {
-          phase: 'idle', birds: 0, thief: null, bottle: null, windowOpen: false, outcome: null
+          phase: 'idle', birds: 0, flock: [], thief: null, bottle: null, windowOpen: false, outcome: null
         };
       },
       hit: intent => birdHeist ? birdHeist.hit(intent) : false

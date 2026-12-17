@@ -362,7 +362,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       beat.phase = 'choice_window';
       // Brief reaction window: the date continues, but the player must choose
       // how to react (including the authored ignore/no-action consequence).
-      beat.closesAt = time + (beat.definition.category === 'major' ? 18 : 15);
+      beat.closesAt = time + (beat.definition.choiceWindowSeconds ?? (beat.definition.category === 'major' ? 18 : 15));
     }
     if (beat?.phase === 'choice_window') {
       if (!allowBeat) beat.closesAt += seconds;

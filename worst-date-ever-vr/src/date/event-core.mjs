@@ -40,7 +40,10 @@ export function evaluateEventOpportunity({ catalog, venueId, personaId, complete
   suggestedEventId, rand, config = DEFAULT_EVENT_CONFIG }) {
   if (phase !== 'dialogue' || completed.length >= config.maximumEvents ||
     time - lastEventAt < config.minimumGapSeconds) return null;
-  const candidates = eligibleEvents({ catalog, venueId, personaId, completed, time, talkTurns, relationship, recentActions });
+  // Scripted events (the bar's bird heist) are opened by the venue at a fixed
+  // point of the date through the director's openBeat(); the scheduler never rolls them.
+  const candidates = eligibleEvents({ catalog, venueId, personaId, completed, time, talkTurns, relationship, recentActions })
+    .filter(event => !event.scripted);
   // An event may raise the odds that something happens while it is eligible
   // (`opportunityChance` on the event; the park dog uses it to be likely).
   const chance = Math.max(config.opportunityChance, ...candidates.map(event => event.opportunityChance ?? 0));
@@ -63,7 +66,7 @@ export function nextEventCheck(rand, config = DEFAULT_EVENT_CONFIG, first = fals
 
 export function chooseEligibleEvent({catalog, venueId, completed = [], phase = 'dialogue', majorActive = false, rand}) {
   if (phase !== 'dialogue' || majorActive) return null;
-  const candidates = catalog.filter(e => e.venueIds.includes(venueId) && !completed.includes(e.id));
+  const candidates = catalog.filter(e => e.venueIds.includes(venueId) && !completed.includes(e.id) && !e.scripted);
   if (!candidates.length) return null;
   const total = candidates.reduce((sum,e) => sum + e.weight,0);
   let sample = rand() * total;

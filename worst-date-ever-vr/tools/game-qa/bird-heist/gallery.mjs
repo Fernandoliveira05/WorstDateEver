@@ -2,7 +2,7 @@
 // Image gallery for the bird-heist event: every phase of each outcome
 // (recover, punish, escape), from a close chase camera and from the player's
 // eye. HUD hidden. Writes docs/bird-heist/evidence/gallery/<outcome>-NN-<phase>-<view>.png
-//   npm run build && node tools/game-qa/bird-heist/gallery.mjs --dist dist [--outcomes recover,punish,escape]
+//   npm run build && node tools/game-qa/bird-heist/gallery.mjs --dist dist [--outcomes recover,punish,escape] [--only ambient]
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { launchChromium, openPage, openDate, serveDist } from './browser.mjs';
@@ -10,8 +10,9 @@ import { launchChromium, openPage, openDate, serveDist } from './browser.mjs';
 const args = process.argv.slice(2);
 const option = (name, fallback) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : fallback; };
 const dist = resolve(option('dist', 'dist'));
-const out = resolve(option('evidence', 'docs/bird-heist/evidence/gallery'));
+const out = resolve(option('evidence', 'docs/fixes/bird-heist-ambient/gallery'));
 const outcomes = option('outcomes', 'recover,punish,escape').split(',');
+const ambientOnly = option('only') === 'ambient';
 const DT = 1 / 30;
 const ignore = ['favicon\\.ico', '\\[vite\\]', 'AudioContext was not allowed to start', 'WebXR', 'THREE.WebGLRenderer: .*extension'];
 await mkdir(out, { recursive: true });
@@ -56,12 +57,23 @@ async function run(outcome) {
       const d = window.__wde.date;
       for (let i = 0; i < 540; i++) d.tick(${DT});
       for (let i = 0; d.getView().session.phase !== 'dialogue' && i < 900; i++) d.tick(${DT});
-      if (!d.active().birdHeistQA().start()) throw new Error('start() refused');
       return true;
     })()`);
     const home = (await page.evaluate('window.__wde.date.active().birdHeistQA().state()')).bottle.position;
     const thief = s => s.thief?.position ?? home;
 
+    // The birds are already resting beside the table before anything starts.
+    const ambient = await page.evaluate('window.__wde.date.active().birdHeistQA().state()');
+    // Several angles per bird (from the table side and from the street side) to check clipping.
+    for (const bird of ambient.flock) {
+      const id = bird.name.replace(/\W+/g, '_');
+      await shoot('ambient-' + id + '-table-side', bird.position, { offset: [-0.5, 0.3, 0.8], fov: 40, views: ['close'] });
+      await shoot('ambient-' + id + '-front', bird.position, { offset: [-0.9, 0.25, -0.2], fov: 40, views: ['close'] });
+      await shoot('ambient-' + id + '-street-side', bird.position, { offset: [0.7, 0.3, 0.2], fov: 40, views: ['close'] });
+    }
+    await shoot('ambient-table', [0.4, 0.8, -0.4], { offset: [0.2, 0.5, 1.0], fov: 85, views: ['player'] });
+    if (ambientOnly) return;
+    if (!(await page.evaluate('window.__wde.date.active().birdHeistQA().start()'))) throw new Error('start() refused');
     let s = await tick(0.6);
     await shoot('arrive', thief(s), { offset: [0.6, 0.2, 0.8], fov: 60 });
     s = await until('s => s.phase === "steal"', 12);
@@ -70,7 +82,7 @@ async function run(outcome) {
     await shoot('grab', thief(s), { offset: [0.7, 0.3, 0.6], fov: 40, views: ['close'] });
     s = await until('s => s.phase === "flee"', 4);
     await shoot('liftoff', thief(s), { offset: [0.8, 0.2, 0.5], fov: 45 });
-    s = await until(`s => s.bottle.position[1] > ${home[1] + .4}`, 2);
+    s = await until(`s => s.bottle.position[1] > ${home[1] + .4}`, 6);
     await shoot('carrying', thief(s), { offset: [0.85, 0.35, 0.2], fov: 45 });
     if (outcome === 'escape') {
       s = await tick(1.5);
@@ -79,7 +91,7 @@ async function run(outcome) {
       await shoot('after-table', home, { offset: [0.25, 0.85, 0.52], fov: 60 });
       return;
     }
-    s = await until('s => s.thief.position[0] > 0.55', 3);
+    s = await until('s => s.thief.position[0] > 0.55', 8);
     await page.evaluate(`window.__wde.date.active().birdHeistQA().hit(${JSON.stringify(outcome)})`);
     s = await tick(0.1);
     await shoot('hit', thief(s), { offset: [0.7, 0.3, 0.6], fov: 50 });

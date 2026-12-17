@@ -4,6 +4,7 @@
 // Contract (see docs/bird-heist/SPEC.md):
 //   const qa = window.__wde.date.active().birdHeistQA();
 //   qa.start()          -> opens the director beat `bird_heist` now and starts the event
+//                          (the three birds are already resting by the table: phase 'ambient')
 //   qa.state()          -> { phase, birds, thief: { position, ragdoll, holding },
 //                            bottle: { id, position, attached, broken, present },
 //                            windowOpen, outcome }
@@ -100,7 +101,8 @@ async function scenario(context, name, intent) {
     })()`);
     check('the date is Luiza at the bar', before.venueId === 'bar' && before.matchId === 'luiza',
       { venueId: before.venueId, matchId: before.matchId });
-    check('start() returns true from an idle state', before.started === true && before.state.phase === 'idle', before.state);
+    check('start() returns true from the ambient state (birds already resting by the table)',
+      before.started === true && before.state.phase === 'ambient' && before.state.birds === 3, before.state);
     const bottleStart = before.state.bottle?.position;
     check('the bar bottle exists before the heist and is not attached',
       before.state.bottle?.id === BOTTLE_ID && Array.isArray(bottleStart) &&
@@ -111,7 +113,7 @@ async function scenario(context, name, intent) {
     check('the director beat is bird_heist', beat === 'bird_heist', beat);
 
     const spawned = await page.evaluate(until('s => s.birds >= 2', 3));
-    check('at least two birds spawn within 3 s', spawned.ok, { birds: spawned.state.birds, phase: spawned.state.phase });
+    check('at least two birds are in the scene', spawned.ok, { birds: spawned.state.birds, phase: spawned.state.phase });
 
     const reached = await page.evaluate(until(`s => s.thief && s.phase === 'steal'`, 12));
     check('the thief reaches the bar table and starts stealing within 12 s', reached.ok, { phase: reached.state.phase });
@@ -125,7 +127,7 @@ async function scenario(context, name, intent) {
     const fleeing = await page.evaluate(until(`s => s.phase === 'flee' && s.windowOpen`, 4));
     check('the thief flees with an open reaction window', fleeing.ok, { phase: fleeing.state.phase, windowOpen: fleeing.state.windowOpen });
     if (fleeing.ok) {
-      const lift = await page.evaluate(until(`s => s.bottle.position[1] > ${(bottleStart?.[1] ?? 0) + .4}`, 2));
+      const lift = await page.evaluate(until(`s => s.bottle.position[1] > ${(bottleStart?.[1] ?? 0) + .4}`, 6));
       check('the carried bottle leaves the table (rises > 0.4 m)', lift.ok, { bottle: round(lift.state.bottle.position) });
 
       const ui = await page.evaluate(inspectUi);

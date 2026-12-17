@@ -40,6 +40,15 @@
       "type": "boolean",
       "description": "The outcome comes only from the player's physical actions; menus hide the event choices."
     },
+    "scripted": {
+      "type": "boolean",
+      "description": "Opened by the venue at a fixed point of the date (openBeat), never picked by the random event scheduler."
+    },
+    "choiceWindowSeconds": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "How long the choice window stays open before the no-action outcome applies (default 15 s for minor events, 18 s for major)."
+    },
     "minElapsedSeconds": { "type": "number", "minimum": 0 },
     "minConversationTurns": { "type": "integer", "minimum": 0 },
     "relationshipCondition": { "type": "object" },

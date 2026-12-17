@@ -1,0 +1,656 @@
+{
+  "generatedAt": "2026-12-17T10:37:53.161Z",
+  "heistAt": 90,
+  "timing": {
+    "ARRIVE_SECONDS": 4.2,
+    "PERCH_PAUSE_SECONDS": 1.4,
+    "HOP_LIFTOFF": 0.25,
+    "HOP_TOUCHDOWN": 1.42,
+    "ATTACH_AT": 2.2,
+    "STEAL_SECONDS": 2.8,
+    "LIFT_SECONDS": 0.9,
+    "WINDOW_SECONDS": 8,
+    "FLEE_SECONDS": 14,
+    "RAGDOLL_SECONDS": 3,
+    "RECOVER_SECONDS": 2.2,
+    "LEAVE_SECONDS": 5,
+    "DEPART_SECONDS": 5
+  },
+  "checks": [
+    {
+      "name": "natural: the three birds are already there when the dialogue starts (phase ambient, 3 birds)",
+      "pass": true,
+      "detail": {
+        "phase": "ambient",
+        "birds": 3
+      }
+    },
+    {
+      "name": "natural: the birds were there before the dialogue (during the arrival of the date)",
+      "pass": true,
+      "detail": {
+        "phase": "ambient",
+        "session": "waiting"
+      }
+    },
+    {
+      "name": "natural: the thief does not sit on the table (it rests on the planter ledge at 1.12,0.65,-0.95)",
+      "pass": true,
+      "detail": {
+        "name": "Bird thief",
+        "position": [
+          1.12,
+          0.65,
+          -0.95
+        ],
+        "clip": "Perch_Idle"
+      }
+    },
+    {
+      "name": "natural: at least the thief is in the player's view from the seat pose",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Bird thief",
+          "p": {
+            "x": 0.8929529135035809,
+            "y": -0.038953124592185945,
+            "depth": 1.3338696140651687
+          }
+        },
+        {
+          "name": "Bird companion 1",
+          "p": {
+            "x": 2.033253235008617,
+            "y": -0.676740058759306,
+            "depth": 0.5756269012217279
+          }
+        },
+        {
+          "name": "Bird companion 2",
+          "p": {
+            "x": 0.5487972719592943,
+            "y": -0.6494526764683246,
+            "depth": 1.2279494020612258
+          }
+        }
+      ]
+    },
+    {
+      "name": "natural: every bird is in the player's view after a glance toward the street",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Bird thief",
+          "p": {
+            "x": 0.0716140810217688,
+            "y": 0.10832141704065891,
+            "depth": 1.7301418212092745
+          }
+        },
+        {
+          "name": "Bird companion 1",
+          "p": {
+            "x": 0.5752745299259631,
+            "y": -0.08451433000768492,
+            "depth": 1.1471186752853708
+          }
+        },
+        {
+          "name": "Bird companion 2",
+          "p": {
+            "x": -0.004380853939817305,
+            "y": -0.4574272660605271,
+            "depth": 1.445549302640576
+          }
+        }
+      ]
+    },
+    {
+      "name": "natural: the ambient birds stay at their spots, all three still present after 6 s",
+      "pass": true,
+      "detail": {
+        "start": [
+          [
+            1.12,
+            0.65,
+            -0.95
+          ],
+          [
+            1.1,
+            0.65,
+            -0.12
+          ],
+          [
+            0.62,
+            0.012,
+            -0.55
+          ]
+        ],
+        "end": [
+          [
+            1.12,
+            0.65,
+            -0.95
+          ],
+          [
+            1.1,
+            0.65,
+            -0.12
+          ],
+          [
+            0.62,
+            0.012,
+            -0.55
+          ]
+        ]
+      }
+    },
+    {
+      "name": "natural: they animate (idle / head turn / perch) while resting",
+      "pass": true,
+      "detail": [
+        "Perch_Idle",
+        "Head_Turn",
+        "Idle"
+      ]
+    },
+    {
+      "name": "natural: before 90 s (now 89.8 s) the heist has not started",
+      "pass": true,
+      "detail": {
+        "phase": "ambient"
+      }
+    },
+    {
+      "name": "natural: the heist starts by itself at the scheduled time (phase arrive at 90.03 s, due 90)",
+      "pass": true,
+      "detail": {
+        "phase": "arrive",
+        "time": 90.03333333333079
+      }
+    },
+    {
+      "name": "natural: the director beat is bird_heist",
+      "pass": true,
+      "detail": "bird_heist"
+    },
+    {
+      "name": "natural: the thief reaches the table in ~5.6 s (steal phase at +5.6 s)",
+      "pass": true,
+      "detail": {
+        "ambient": 18.77,
+        "arrive": 90.03,
+        "steal": 95.63,
+        "flee": 98.43,
+        "leave": 106.47,
+        "done": 112.5
+      }
+    },
+    {
+      "name": "natural: hop + grab take 2.8 s, then it flies (flee at +8.4 s)",
+      "pass": true,
+      "detail": {
+        "ambient": 18.77,
+        "arrive": 90.03,
+        "steal": 95.63,
+        "flee": 98.43,
+        "leave": 106.47,
+        "done": 112.5
+      }
+    },
+    {
+      "name": "natural: the reaction window lasts 8 s (leave at +16.44 s)",
+      "pass": true,
+      "detail": {
+        "ambient": 18.77,
+        "arrive": 90.03,
+        "steal": 95.63,
+        "flee": 98.43,
+        "leave": 106.47,
+        "done": 112.5
+      }
+    },
+    {
+      "name": "natural: the flight over the street lasts 14 s (done at +22.47 s)",
+      "pass": true,
+      "detail": {
+        "ambient": 18.77,
+        "arrive": 90.03,
+        "steal": 95.63,
+        "flee": 98.43,
+        "leave": 106.47,
+        "done": 112.5
+      }
+    },
+    {
+      "name": "natural: the untouched beer escapes with the thief (outcome escaped)",
+      "pass": true,
+      "detail": {
+        "outcome": "escaped",
+        "bottle": {
+          "id": "bar-bottle",
+          "position": [
+            5.6,
+            3.9,
+            -2
+          ],
+          "attached": false,
+          "broken": false,
+          "present": false
+        }
+      }
+    },
+    {
+      "name": "natural: the heist happened exactly once per date (no new start 40 s later, completed [\"bird_heist\"])",
+      "pass": true,
+      "detail": {
+        "done": [
+          "bird_heist"
+        ],
+        "actions": [
+          {
+            "eventId": "bird_heist",
+            "choiceId": "escaped"
+          }
+        ]
+      }
+    },
+    {
+      "name": "natural: the director resolved bird_heist as 'escaped'",
+      "pass": true,
+      "detail": [
+        {
+          "eventId": "bird_heist",
+          "choiceId": "escaped"
+        }
+      ]
+    },
+    {
+      "name": "natural: birds stay >= 28 cm from the date's head and torso (min 39 cm at t=96.53s)",
+      "pass": true,
+      "detail": {
+        "date": 0.39144570019758324,
+        "player": 0.5757239616347548,
+        "solid": -0.017000000000000015,
+        "samples": 11186,
+        "where": {
+          "date": 96.53,
+          "player": 92.83,
+          "solid": 94.2
+        }
+      }
+    },
+    {
+      "name": "natural: birds stay >= 35 cm from the player's head (min 58 cm)",
+      "pass": true,
+      "detail": {
+        "date": 0.39144570019758324,
+        "player": 0.5757239616347548,
+        "solid": -0.017000000000000015,
+        "samples": 11186,
+        "where": {
+          "date": 96.53,
+          "player": 92.83,
+          "solid": 94.2
+        }
+      }
+    },
+    {
+      "name": "natural: no bird root sinks into the table or any furniture (max depth 0 cm)",
+      "pass": true,
+      "detail": {
+        "date": 0.39144570019758324,
+        "player": 0.5757239616347548,
+        "solid": -0.017000000000000015,
+        "samples": 11186,
+        "where": {
+          "date": 96.53,
+          "player": 92.83,
+          "solid": 94.2
+        }
+      }
+    },
+    {
+      "name": "natural: no event title, notice or countdown on screen (0 found)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "natural: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "hit: the three birds are already there when the dialogue starts (phase ambient, 3 birds)",
+      "pass": true,
+      "detail": {
+        "phase": "ambient",
+        "birds": 3
+      }
+    },
+    {
+      "name": "hit: the birds were there before the dialogue (during the arrival of the date)",
+      "pass": true,
+      "detail": {
+        "phase": "ambient",
+        "session": "waiting"
+      }
+    },
+    {
+      "name": "hit: the thief does not sit on the table (it rests on the planter ledge at 1.12,0.65,-0.95)",
+      "pass": true,
+      "detail": {
+        "name": "Bird thief",
+        "position": [
+          1.12,
+          0.65,
+          -0.95
+        ],
+        "clip": "Perch_Idle"
+      }
+    },
+    {
+      "name": "hit: at least the thief is in the player's view from the seat pose",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Bird thief",
+          "p": {
+            "x": 0.8929529135035809,
+            "y": -0.038953124592185945,
+            "depth": 1.3338696140651687
+          }
+        },
+        {
+          "name": "Bird companion 1",
+          "p": {
+            "x": 2.033253235008617,
+            "y": -0.676740058759306,
+            "depth": 0.5756269012217279
+          }
+        },
+        {
+          "name": "Bird companion 2",
+          "p": {
+            "x": 0.5487972719592943,
+            "y": -0.6494526764683246,
+            "depth": 1.2279494020612258
+          }
+        }
+      ]
+    },
+    {
+      "name": "hit: every bird is in the player's view after a glance toward the street",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Bird thief",
+          "p": {
+            "x": 0.0716140810217688,
+            "y": 0.10832141704065891,
+            "depth": 1.7301418212092745
+          }
+        },
+        {
+          "name": "Bird companion 1",
+          "p": {
+            "x": 0.5752745299259631,
+            "y": -0.08451433000768492,
+            "depth": 1.1471186752853708
+          }
+        },
+        {
+          "name": "Bird companion 2",
+          "p": {
+            "x": -0.004380853939817305,
+            "y": -0.4574272660605271,
+            "depth": 1.445549302640576
+          }
+        }
+      ]
+    },
+    {
+      "name": "hit: the QA hook start() runs the heist from the ambient state immediately",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "hit: the heist is under way right away (phase arrive)",
+      "pass": true,
+      "detail": "arrive"
+    },
+    {
+      "name": "hit: the reaction window opens when the thief takes off",
+      "pass": true,
+      "detail": "flee"
+    },
+    {
+      "name": "hit: hit('recover') is accepted inside the slow window",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "hit: the bottle falls and shatters",
+      "pass": true,
+      "detail": {
+        "id": "bar-bottle",
+        "position": [
+          0.7699,
+          0.084,
+          -0.3351
+        ],
+        "attached": false,
+        "broken": true,
+        "present": false
+      }
+    },
+    {
+      "name": "hit: all birds are gone at the end (0), outcome recover",
+      "pass": true,
+      "detail": {
+        "time": 39.96666666666696,
+        "beat": null,
+        "beatPhase": null,
+        "phase": "done",
+        "birds": 0,
+        "flock": [],
+        "thief": null,
+        "bottle": {
+          "id": "bar-bottle",
+          "position": [
+            0.7699,
+            0.084,
+            -0.3351
+          ],
+          "attached": false,
+          "broken": true,
+          "present": false
+        },
+        "windowOpen": false,
+        "outcome": "recover",
+        "player": [
+          -0.015619967402651173,
+          1.265099869706979,
+          0.26111582933227573
+        ],
+        "date": {
+          "joints": {
+            "Head": [
+              -0.0043925579844510945,
+              0.985873800894653,
+              -0.8171238730708087
+            ],
+            "Neck": [
+              -0.0024909340168184253,
+              0.8871023905395619,
+              -0.8180459269509929
+            ],
+            "Chest": [
+              -0.0010994087691691698,
+              0.8149272243391494,
+              -0.8190566278505333
+            ],
+            "Torso": [
+              0.0002945726374593339,
+              0.7427461614376302,
+              -0.8194609162694665
+            ],
+            "Abdomen": [
+              0.0026489516283066594,
+              0.6211763959336174,
+              -0.8195744191217004
+            ],
+            "Hips": [
+              0.0044147131884076695,
+              0.5300000006370487,
+              -0.8199999999486819
+            ],
+            "UpperLegL": [
+              0.11078832021476819,
+              0.5320600771505638,
+              -0.8199999892941888
+            ],
+            "UpperLegR": [
+              -0.10195889381327801,
+              0.5279399228494362,
+              -0.8200000118285642
+            ],
+            "LowerLegL": [
+              0.11078831989082276,
+              0.36829817952475885,
+              -0.5819882565731752
+            ],
+            "LowerLegR": [
+              -0.10195889387451794,
+              0.3638107829615457,
+              -0.5822413748318724
+            ],
+            "FootL": [
+              0.11078832136540945,
+              0.09464978847770822,
+              -0.5880425066967666
+            ],
+            "FootR": [
+              -0.10195889419376432,
+              0.09017206439424347,
+              -0.5887180702926768
+            ],
+            "UpperArmL": [
+              0.18031322406936617,
+              0.8629916863416848,
+              -0.8173736857723527
+            ],
+            "UpperArmR": [
+              -0.18423045793809767,
+              0.8559930006273129,
+              -0.8194914221271888
+            ],
+            "LowerArmL": [
+              0.20708501250419797,
+              0.6060213846480812,
+              -0.82085131722308
+            ],
+            "LowerArmR": [
+              -0.20107741152517666,
+              0.5981852852412386,
+              -0.8232224463324422
+            ],
+            "WristL": [
+              0.2195483447949329,
+              0.41914632359945536,
+              -0.7889454148056776
+            ],
+            "WristR": [
+              -0.20876703908950933,
+              0.4120989847706211,
+              -0.8607506950388384
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "hit: birds stay >= 35 cm from the player's head (min 58 cm)",
+      "pass": true,
+      "detail": {
+        "date": 0.39850194140486206,
+        "player": 0.5757239616347548,
+        "solid": -0.017000000000000015,
+        "samples": 2228,
+        "where": {
+          "date": 25.2,
+          "player": 21.57,
+          "solid": 22.93
+        }
+      }
+    },
+    {
+      "name": "hit: birds stay >= 28 cm from the date's head and torso (min 40 cm)",
+      "pass": true,
+      "detail": {
+        "date": 0.39850194140486206,
+        "player": 0.5757239616347548,
+        "solid": -0.017000000000000015,
+        "samples": 2228,
+        "where": {
+          "date": 25.2,
+          "player": 21.57,
+          "solid": 22.93
+        }
+      }
+    },
+    {
+      "name": "hit: no bird root sinks into the table or any furniture (max depth 0 cm)",
+      "pass": true,
+      "detail": {
+        "date": 0.39850194140486206,
+        "player": 0.5757239616347548,
+        "solid": -0.017000000000000015,
+        "samples": 2228,
+        "where": {
+          "date": 25.2,
+          "player": 21.57,
+          "solid": 22.93
+        }
+      }
+    },
+    {
+      "name": "hit: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "files": [
+    "/tmp/claude-1000/probe3/natural-ambient-1-seat.png",
+    "/tmp/claude-1000/probe3/natural-ambient-2-glance.png",
+    "/tmp/claude-1000/probe3/natural-ambient-3-right.png",
+    "/tmp/claude-1000/probe3/natural-ambient-5-thief.png",
+    "/tmp/claude-1000/probe3/natural-ambient-6-flock.png",
+    "/tmp/claude-1000/probe3/natural-ambient-4-later.png",
+    "/tmp/claude-1000/probe3/natural-heist-0-start.png",
+    "/tmp/claude-1000/probe3/natural-heist-1-takeoff.png",
+    "/tmp/claude-1000/probe3/natural-heist-2-over-table.png",
+    "/tmp/claude-1000/probe3/natural-heist-3-landing.png",
+    "/tmp/claude-1000/probe3/natural-heist-4-perch.png",
+    "/tmp/claude-1000/probe3/natural-heist-5-hop.png",
+    "/tmp/claude-1000/probe3/natural-heist-6-rim.png",
+    "/tmp/claude-1000/probe3/natural-heist-7-grab.png",
+    "/tmp/claude-1000/probe3/natural-heist-8-liftoff.png",
+    "/tmp/claude-1000/probe3/natural-heist-9-flee-low.png",
+    "/tmp/claude-1000/probe3/natural-heist-10-flee-high.png",
+    "/tmp/claude-1000/probe3/natural-heist-11-after.png",
+    "/tmp/claude-1000/probe3/hit-ambient-1-seat.png",
+    "/tmp/claude-1000/probe3/hit-ambient-2-glance.png",
+    "/tmp/claude-1000/probe3/hit-ambient-3-right.png",
+    "/tmp/claude-1000/probe3/hit-ambient-5-thief.png",
+    "/tmp/claude-1000/probe3/hit-ambient-6-flock.png",
+    "/tmp/claude-1000/probe3/hit-hit-0-before.png",
+    "/tmp/claude-1000/probe3/hit-hit-1-drop.png",
+    "/tmp/claude-1000/probe3/hit-hit-2-ragdoll.png",
+    "/tmp/claude-1000/probe3/hit-hit-3-recovered.png",
+    "/tmp/claude-1000/probe3/hit-hit-4-after.png",
+    "/tmp/claude-1000/probe3/natural-vr-sequence.png",
+    "/tmp/claude-1000/probe3/hit-vr-sequence.png"
+  ]
+}

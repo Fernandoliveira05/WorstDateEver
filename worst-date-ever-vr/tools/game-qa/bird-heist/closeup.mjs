@@ -117,9 +117,9 @@ try {
   // 2. The thief carries the bottle away in flight.
   const fleeing = await until('s => s.phase === "flee" && s.windowOpen', 4);
   if (!fleeing.ok) throw new Error('the thief never started fleeing: ' + JSON.stringify(fleeing.state));
-  const lifted = await until(`s => s.bottle.position[1] > ${bottleHome[1] + .4}`, 2);
+  const lifted = await until(`s => s.bottle.position[1] > ${bottleHome[1] + .4}`, 6);
   if (!lifted.ok) throw new Error('the carried bottle never rose: ' + JSON.stringify(lifted.state));
-  const clearSky = await until('s => s.thief.position[0] > 0.62', 3);
+  const clearSky = await until('s => s.thief.position[0] > 0.62', 8);
   if (!clearSky.ok) throw new Error('the thief never left the table: ' + JSON.stringify(clearSky.state));
   const flyingThief = clearSky.state.thief.position;
   await capture('closeup-thief-flying.png',
@@ -127,7 +127,7 @@ try {
     midpoint(flyingThief, clearSky.state.bottle.position), 45);
 
   // 3. Hit it over the open sidewalk so the thief ragdolls next to the shards.
-  const overSidewalk = await until('s => s.thief.position[0] > 0.55', 3);
+  const overSidewalk = await until('s => s.thief.position[0] > 0.55', 8);
   if (!overSidewalk.ok) throw new Error('the thief never reached the sidewalk: ' + JSON.stringify(overSidewalk.state));
   const hit = await page.evaluate('window.__wde.date.active().birdHeistQA().hit("recover")');
   if (hit === false) throw new Error('birdHeistQA().hit("recover") was refused');

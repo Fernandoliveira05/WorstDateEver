@@ -4,9 +4,15 @@
 // Venue wiring creates the module (with the preloaded bird template), calls
 // tick() each frame, and exposes birdHeistQA()/disposable cleanup.
 //
-// Phases: idle -> arrive -> steal -> flee -> (hit -> ragdoll -> recover -> leave)
-//                                   \-> leave (escaped)
-//                                                 \-> done
+// The three birds are part of the bar from the moment the date loads: they sit
+// beside the table (ambient), pecking and looking around. At one fixed point of
+// the date (BIRD_HEIST_AT_SECONDS) the module asks the director to open the
+// bird_heist beat and the thief goes for the beer.
+//
+// Phases: idle -> ambient -> arrive -> steal -> flee -> (hit -> ragdoll -> recover -> leave)
+//                                                  \-> leave (escaped)
+//                                                                \-> done
+//         ambient -> depart -> done   (the date ended before the heist)
 
 import * as CANNON from 'cannon-es';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -16,53 +22,85 @@ import { createBirdController, BIRD_URL, BIRD_META_URL } from '../cinematic/bird
 import { createFlightPath, clamp, yawOf } from '../cinematic/bird-flight-path.mjs';
 import { makeKinematic, releaseDynamic } from '../physics-world.mjs';
 
-const ARRIVE_SECONDS = 2.6;
-const STEAL_SECONDS = 1.15;
-const ATTACH_AT = 0.55;
-const WINDOW_SECONDS = 5;
-const FLEE_SECONDS = 8.2;
-const RAGDOLL_SECONDS = 3.0;
-const RECOVER_SECONDS = 1.7;
-const LEAVE_SECONDS = 3.2;
+/** Date-clock second (director time) at which the thief goes for the beer. One per bar date. */
+export const BIRD_HEIST_AT_SECONDS = 90;
+
+// Every duration is in game seconds (the date tick); the whole heist is slow on
+// purpose so the player can see it coming and react.
+export const HEIST_TIMING = Object.freeze({
+  ARRIVE_SECONDS: 4.2,       // thief: ambient spot -> table perch (flight)
+  PERCH_PAUSE_SECONDS: 1.4,  // looks at the bottle from the table perch
+  HOP_LIFTOFF: 0.25,         // Hop_In clip: feet leave the perch (1x speed)
+  HOP_TOUCHDOWN: 1.42,       // Hop_In clip: feet land on the bucket rim
+  ATTACH_AT: 2.2,            // steal phase: the bottle neck is in the talons
+  STEAL_SECONDS: 2.8,        // steal phase length (hop + grab), then it takes off
+  LIFT_SECONDS: 0.9,         // bottle drawn out of the ice
+  WINDOW_SECONDS: 8,         // reaction window, counted from take-off
+  FLEE_SECONDS: 14,          // whole flight over the street
+  RAGDOLL_SECONDS: 3.0,
+  RECOVER_SECONDS: 2.2,
+  LEAVE_SECONDS: 5.0,        // companions and the recovered thief flying off
+  DEPART_SECONDS: 5.0        // ambient birds leaving when the date ends first
+});
+const {
+  ARRIVE_SECONDS, PERCH_PAUSE_SECONDS, HOP_LIFTOFF, HOP_TOUCHDOWN, ATTACH_AT, STEAL_SECONDS,
+  LIFT_SECONDS, WINDOW_SECONDS, FLEE_SECONDS, RAGDOLL_SECONDS, RECOVER_SECONDS, LEAVE_SECONDS,
+  DEPART_SECONDS
+} = HEIST_TIMING;
+// An escape finishes the same flight path the thief was already on.
+const ESCAPE_LEAVE_SECONDS = FLEE_SECONDS - WINDOW_SECONDS;
 const HIT_HOLD_SECONDS = 0.02;
 const BOTTLE_ID = 'bar-bottle';
 const HOLDING_ID = 'bar-bottle';
+const FLAP_SPEED = 0.9;
+const FLEE_FLAP_SPEED = 1.0;
+const GROUND_Y = 0.012;
+const LAUNCH_TURN_SECONDS = 0.7;
+const SESSION_BEFORE_DIALOGUE = new Set(['waiting', 'arriving', 'greeting', 'seating']);
 
-// Three birds: [0] is the thief, [1..2] are the harmless companions.
-// Routes arrive from the open street side (+X), clear of the facade, umbrellas
-// and planters, and land on/next to the boteco table.
+// Three birds: [0] is the thief, [1..2] are the harmless companions. They rest
+// on the street side (+X) of the boteco table, clear of the table props, the
+// date, the player's seat, the waiter/visitor routes (all on the -X side) and
+// the facade: two on the planter ledges (top y = 0.65) and one on the sidewalk.
+// `plan` is the idle cycle: [clip, seconds, heading offset in radians].
 const BIRDS = [
   {
     name: 'Bird thief',
-    start: [5.0, 3.2, 0.8],
-    approach: [[3.4, 2.4, 0.5], [2.0, 1.7, 0.2], [0.9, 1.35, 0.0], [-0.35, 1.15, -0.30]],
-    perch: [-0.30, 0.752, -0.47],
-    fadeOut: [[-0.30, 1.6, -0.3], [0.9, 2.3, -0.2], [2.8, 3.0, -0.8], [5.4, 3.9, -1.8]]
+    spot: [1.12, 0.65, -0.95], yaw: -1.6,
+    clip: 'Perch_Idle',
+    plan: [['Perch_Idle', 3.6, 0], ['Head_Turn', 5.0, 0.55], ['Perch_Idle', 3.4, -0.35], ['Head_Turn', 5.0, -0.6], ['Perch_Idle', 4.6, 0.2]],
+    // Far planter ledge -> over the table -> perch on the table edge, beside the water glass.
+    approach: [[0.98, 1.08, -0.82], [0.66, 1.22, -0.52], [0.26, 1.27, -0.34], [-0.12, 1.20, -0.30],
+      [-0.30, 1.02, -0.40]],
+    perch: [-0.28, 0.752, -0.47],
+    leave: [[1.24, 0.95, -1.0], [1.4, 1.5, -1.1], [2.0, 2.2, -1.3], [3.2, 2.9, -1.7], [4.6, 3.5, -2.3], [6.2, 4.2, -3.0]]
   },
   {
     name: 'Bird companion 1',
-    start: [5.6, 2.8, -3.0],
-    approach: [[4.0, 2.1, -2.2], [2.6, 1.4, -1.2], [1.6, 0.95, -0.6], [0.78, 0.75, -0.22]],
-    perch: [0.78, 0.012, -0.22],
-    fadeOut: [[0.78, 0.85, -0.22], [0.80, 1.55, -0.20], [1.55, 2.35, -0.30],
-      [2.8, 2.9, -0.8], [4.4, 3.5, -1.7], [6.0, 4.2, -2.6]]
+    spot: [1.10, 0.65, -0.12], yaw: -1.75,
+    clip: 'Perch_Idle',
+    plan: [['Head_Turn', 5.0, -0.5], ['Perch_Idle', 5.2, 0.15], ['Perch_Idle', 2.4, 0.6], ['Head_Turn', 5.0, 0.2], ['Perch_Idle', 3.8, -0.4]],
+    leave: [[1.22, 0.95, -0.14], [1.4, 1.5, -0.24], [1.9, 2.2, -0.4], [3.1, 2.9, -0.7], [4.6, 3.5, -1.3], [6.2, 4.2, -2.1]]
   },
   {
     name: 'Bird companion 2',
-    start: [5.2, 3.2, 2.2],
-    approach: [[3.4, 2.4, 1.8], [1.8, 1.7, 1.1], [0.4, 1.3, 0.65], [-0.55, 1.05, 0.35], [-0.82, 0.9, -0.1]],
-    perch: [-0.82, 0.012, -0.35],
-    fadeOut: [[-0.82, 0.85, -0.30], [-0.55, 1.6, 0.0], [0.5, 2.1, 0.3],
-      [2.2, 2.65, -0.15], [4.2, 3.4, -0.8], [6.0, 4.2, -1.6]]
+    spot: [0.62, GROUND_Y, -0.55], yaw: -2.4,
+    clip: 'Idle',
+    plan: [['Idle', 3.6, 0], ['Head_Turn', 5.0, 0.6], ['Idle', 4.4, -0.3], ['Idle', 2.2, 0.45], ['Head_Turn', 5.0, -0.5]],
+    leave: [[0.72, 0.5, -0.58], [0.9, 1.3, -0.8], [1.6, 2.2, -1.1], [3.0, 2.9, -1.6], [4.6, 3.6, -2.2], [6.2, 4.3, -3.0]]
   }
 ];
+// Where each idle cycle starts so the three birds never move in step.
+const PLAN_START = [[0, 0.0], [2, 1.7], [1, 3.1]];
 
 // Perch at the table edge, then hop onto the ice bucket rim beside the bottle.
-const STEAL_TARGET = [0.10, 0.962, -0.52];
+const STEAL_TARGET = [0.09, 0.962, -0.40];
 const STEAL_YAW = Math.atan2(0.16 - STEAL_TARGET[0], -0.465 - STEAL_TARGET[2]);
+// Heading on the table perch: toward where the hop lands.
+const STEAL_FACING_YAW = yawOf([STEAL_TARGET[0] - BIRDS[0].perch[0], 0, STEAL_TARGET[2] - BIRDS[0].perch[2]]);
 const FLEE_POINTS = [
-  [0.10, 0.962, -0.52],
-  [0.16, 1.18, -0.50],
+  [0.09, 0.962, -0.40],
+  [0.15, 1.20, -0.38],
   [0.55, 1.55, -0.42],
   [1.25, 1.95, -0.35],
   [2.30, 2.50, -0.55],
@@ -77,7 +115,6 @@ const FLEE_POINTS = [
 // the bucket rim the bottle stays put; once it takes off the bottle is drawn
 // out of the ice over LIFT_SECONDS instead of snapping to the feet.
 const CARRY_DROP = 0.10;
-const LIFT_SECONDS = 0.45;
 const ROUTE_SAMPLES = 97;
 
 let templatePromise;
@@ -147,6 +184,17 @@ const shortestAngle = (from, to) => {
   return d;
 };
 
+// Flights start and end gently (take-off and landing) but keep moving in the middle.
+const easeFlight = u => {
+  const t = clamp(u, 0, 1);
+  return 0.55 * t * t * (3 - 2 * t) + 0.45 * t;
+};
+// Escape flight: lifts off the rim slowly, then keeps a steady pace.
+const easeFlee = u => {
+  const t = clamp(u, 0, 1);
+  return 0.78 * t + 0.22 * t * t;
+};
+
 /**
  * @param {typeof import('three')} THREE
  * @param {object} deps
@@ -155,13 +203,15 @@ const shortestAngle = (from, to) => {
  * @param {import('cannon-es').World} deps.world
  * @param {object} deps.bottleProp     bar-bottle prop record
  * @param {(id: string) => boolean} [deps.choose]
+ * @param {(id: string) => boolean} [deps.openBeat]  opens the director beat at the scheduled time
  * @param {(side: string, amount: number) => void} [deps.haptic]
  * @param {(mesh: import('three').Mesh) => void} [deps.borrow]
  * @param {(kind: string, source: any, details?: any) => void} [deps.audioCue]
+ * @param {number} [deps.heistAt]      date-clock second of the heist (default BIRD_HEIST_AT_SECONDS)
  */
 export function createBirdHeist(THREE, {
-  template, parent, world, bottleProp, choose = () => false, haptic = () => {},
-  borrow = () => {}, audioCue = () => {}
+  template, parent, world, bottleProp, choose = () => false, openBeat = () => false,
+  haptic = () => {}, borrow = () => {}, audioCue = () => {}, heistAt = BIRD_HEIST_AT_SECONDS
 }) {
   const scratchPos = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
   const hopPos = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
@@ -172,18 +222,13 @@ export function createBirdHeist(THREE, {
   const liftFrom = new THREE.Vector3();
   const liftFromQuat = new THREE.Quaternion();
   let attachAge = 0;
-  const worldUp = new THREE.Vector3(0, 1, 0);
   const stateVec = new THREE.Vector3();
   const pickPoint = new THREE.Vector3();
 
-  const arrivalRoutes = BIRDS.map((bird, index) => makeRoute(
-    [bird.start, ...bird.approach, bird.perch],
-    ARRIVE_SECONDS
-  ));
-  const companionLeaveRoutes = BIRDS.slice(1).map(bird => makeRoute(
-    [bird.perch, ...bird.fadeOut],
-    LEAVE_SECONDS
-  ));
+  // The thief's flight to the table perch, and every bird's way out.
+  const arrivalRoute = makeRoute([BIRDS[0].spot, ...BIRDS[0].approach, BIRDS[0].perch], ARRIVE_SECONDS);
+  const leaveRoutes = BIRDS.map(bird => makeRoute([bird.spot, ...bird.leave], LEAVE_SECONDS));
+  const departRoutes = BIRDS.map(bird => makeRoute([bird.spot, ...bird.leave], DEPART_SECONDS));
   const fleeRoute = makeRoute(FLEE_POINTS, FLEE_SECONDS);
 
   let phase = 'idle';
@@ -222,6 +267,7 @@ export function createBirdHeist(THREE, {
       borrow(node);
     });
     const beak = controller.model.getObjectByName('Beak') ?? controller.model.getObjectByName('Head');
+    const [planIndex, planTime] = PLAN_START[index] ?? [0, 0];
     return {
       index,
       bird,
@@ -232,7 +278,9 @@ export function createBirdHeist(THREE, {
       mounted: false,
       leaving: false,
       leaveTime: 0,
-      leaveRoute: index > 0 ? companionLeaveRoutes[index - 1] : null,
+      leaveRoute: null,
+      leaveSeconds: LEAVE_SECONDS,
+      idle: { planIndex, planTime, yaw: bird.yaw, yawTarget: bird.yaw + (bird.plan[planIndex][2] ?? 0) },
       perchYaw: 0
     };
   }
@@ -295,12 +343,18 @@ export function createBirdHeist(THREE, {
     thiefSensor = null;
   }
 
+  function startLeaving(actor, route, seconds) {
+    actor.leaving = true;
+    actor.leaveTime = 0;
+    actor.leaveRoute = route;
+    actor.leaveSeconds = seconds;
+    actor.animator.play('Fly_Flap', option('Fly_Flap', { fade: .2, timeScale: FLAP_SPEED, loop: true }));
+  }
+
   function startCompanionLeaves() {
     for (const actor of actors) {
       if (!actor || actor === thief) continue;
-      actor.leaving = true;
-      actor.leaveTime = 0;
-      actor.animator.play('Fly_Flap', option('Fly_Flap', { timeScale: 1.15, loop: true }));
+      startLeaving(actor, leaveRoutes[actor.index], LEAVE_SECONDS);
     }
   }
 
@@ -311,9 +365,60 @@ export function createBirdHeist(THREE, {
     actor.object3D.removeFromParent();
   }
 
+  // The birds are in the scene from the start of the date, resting beside the table.
+  function spawnAmbient() {
+    if (disposed || phase !== 'idle' || !template) return false;
+    cleanupActors();
+    actors = BIRDS.map((bird, index) => makeActor(bird, index));
+    if (actors.some(actor => !actor)) { cleanupActors(); return false; }
+    thief = actors[0];
+    for (const actor of actors) {
+      const [x, y, z] = actor.bird.spot;
+      actor.object3D.position.set(x, y, z);
+      actor.object3D.rotation.set(0, actor.idle.yaw, 0, 'YXZ');
+      actor.object3D.visible = true;
+      parent.add(actor.object3D);
+      actor.mounted = true;
+      const [clip] = actor.bird.plan[actor.idle.planIndex];
+      actor.animator.play(clip, option(clip, { fade: 0, loop: clip !== 'Head_Turn' }));
+      // Start part-way through the cycle so the birds are already mid-motion.
+      actor.animator.update(actor.idle.planTime);
+    }
+    phase = 'ambient';
+    phaseTime = 0;
+    return true;
+  }
+
+  // Looks around, pecks (Idle) and turns its head (Head_Turn) on a fixed cycle.
+  function updateAmbient(actor, step) {
+    const idle = actor.idle;
+    const plan = actor.bird.plan;
+    idle.planTime += step;
+    while (idle.planTime >= plan[idle.planIndex][1]) {
+      idle.planTime -= plan[idle.planIndex][1];
+      idle.planIndex = (idle.planIndex + 1) % plan.length;
+      const [clip, , offset] = plan[idle.planIndex];
+      actor.animator.play(clip, option(clip, { fade: .3, loop: clip !== 'Head_Turn' }));
+      idle.yawTarget = actor.bird.yaw + (offset ?? 0);
+    }
+    idle.yaw += shortestAngle(idle.yaw, idle.yawTarget) * (1 - Math.exp(-step * 2.2));
+    actor.object3D.rotation.set(0, idle.yaw, 0, 'YXZ');
+  }
+
+  // Everything the heist needs is in place: the bottle sits on the table and
+  // nobody is holding it.
+  function bottleReady() {
+    const prop = bottleProp;
+    if (!prop?.body || prop.broken || prop.owner || !prop.mesh?.visible) return false;
+    if (!world.bodies.includes(prop.body)) return false;
+    const [x, y, z] = prop.position;
+    const p = prop.body.position;
+    return Math.hypot(p.x - x, p.y - y, p.z - z) < 0.3;
+  }
+
   function begin() {
-    if (disposed || phase !== 'idle') return false;
-    if (!template || !bottleProp) return false;
+    if (disposed || phase !== 'ambient' || !thief) return false;
+    if (!template || !bottleReady()) return false;
     phase = 'arrive';
     phaseTime = 0;
     fleeTime = 0;
@@ -325,22 +430,9 @@ export function createBirdHeist(THREE, {
     ragdollActive = false;
     thiefLeaveRoute = null;
     thiefVx = thiefVy = thiefVz = 0;
-    cleanupActors();
-    actors = BIRDS.map((bird, index) => makeActor(bird, index));
-    if (actors.some(actor => !actor)) { cleanupActors(); phase = 'idle'; return false; }
-    thief = actors[0];
-    for (let i = 0; i < actors.length; i++) {
-      const actor = actors[i];
-      const route = arrivalRoutes[i];
-      sampleRoute(route, 0, scratchPos);
-      actor.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
-      actor.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
-      actor.object3D.visible = true;
-      parent.add(actor.object3D);
-      actor.mounted = true;
-      actor.animator.play('Fly_Flap', option('Fly_Flap', { fade: 0, timeScale: 1.15, loop: true }));
-      actor.animator.update(0);
-    }
+    thief.animator.play('Fly_Flap', option('Fly_Flap', { fade: .15, timeScale: FLAP_SPEED, loop: true }));
+    sampleRoute(arrivalRoute, 0, scratchPos);
+    thief.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
     // A kinematic sensor lets thrown props report a hit on the bird body.
     thiefSensor = new CANNON.Body({
       mass: 0, type: CANNON.Body.KINEMATIC,
@@ -464,8 +556,8 @@ export function createBirdHeist(THREE, {
       phase = 'leave';
       phaseTime = 0;
       // If the escape was chosen early, finish the same flight path.
-      if (fleeTime < WINDOW_SECONDS) fleeTime = Math.max(fleeTime, FLEE_SECONDS - LEAVE_SECONDS);
-      if (thief) thief.animator.play('Fly_Flap', option('Fly_Flap', { timeScale: 1.15, loop: true }));
+      if (fleeTime < WINDOW_SECONDS) fleeTime = Math.max(fleeTime, FLEE_SECONDS - ESCAPE_LEAVE_SECONDS);
+      if (thief) thief.animator.play('Fly_Flap', option('Fly_Flap', { timeScale: FLEE_FLAP_SPEED, loop: true }));
       startCompanionLeaves();
       return true;
     }
@@ -509,59 +601,78 @@ export function createBirdHeist(THREE, {
     if (outcome === 'escaped') removeBottle();
   }
 
+  // The date ended (or left the dialogue) before the heist finished: the birds
+  // are removed and a bottle that was never stolen goes back on the table.
   function cancel() {
-    if (phase === 'idle') return;
+    if (phase === 'idle' || phase === 'done') return;
     clearRagdoll();
     clearSensor();
     cleanupActors();
-    if (!stealCompleted) restoreBottle();
-    else removeBottle();
+    if (phase !== 'ambient' && phase !== 'depart') {
+      if (!stealCompleted) restoreBottle();
+      else removeBottle();
+    }
     outcome = null;
     windowOpen = false;
-    phase = 'idle';
+    phase = 'done';
     phaseTime = 0;
     fleeTime = 0;
     stealCompleted = false;
   }
 
-  function updateCompanions(step) {
+  // The date finished before the heist: the ambient birds fly off.
+  function startDeparture() {
+    phase = 'depart';
+    phaseTime = 0;
     for (const actor of actors) {
-      if (!actor || actor === thief) continue;
-      if (actor.leaving) {
-        actor.leaveTime += step;
-        const u = clamp(actor.leaveTime / LEAVE_SECONDS, 0, 1);
-        sampleRoute(actor.leaveRoute, u, scratchPos);
-        actor.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
-        actor.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
-        if (actor.leaveTime >= LEAVE_SECONDS) removeMounted(actor);
-      }
+      if (actor) startLeaving(actor, departRoutes[actor.index], DEPART_SECONDS);
+    }
+  }
+
+  // Turn from the resting heading into the flight heading instead of snapping.
+  function blendLaunch(actor, time) {
+    const k = clamp(time / LAUNCH_TURN_SECONDS, 0, 1);
+    const e = k * k * (3 - 2 * k);
+    scratchPos.yaw = actor.idle.yaw + shortestAngle(actor.idle.yaw, scratchPos.yaw) * e;
+    scratchPos.pitch *= e;
+  }
+
+  function updateLeavers(step) {
+    for (const actor of actors) {
+      if (!actor?.leaving || !actor.mounted) continue;
+      actor.leaveTime += step;
+      const u = easeFlight(actor.leaveTime / actor.leaveSeconds);
+      sampleRoute(actor.leaveRoute, u, scratchPos);
+      blendLaunch(actor, actor.leaveTime);
+      actor.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
+      actor.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
+      if (actor.leaveTime >= actor.leaveSeconds) removeMounted(actor);
     }
   }
 
   function updateBirds(step) {
     if (phase === 'arrive') {
       phaseTime += step;
-      const u = clamp(phaseTime / ARRIVE_SECONDS, 0, 1);
-      for (let i = 0; i < actors.length; i++) {
-        const actor = actors[i];
-        sampleRoute(arrivalRoutes[i], u, scratchPos);
-        actor.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
-        actor.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
+      if (phaseTime < ARRIVE_SECONDS) {
+        sampleRoute(arrivalRoute, easeFlight(phaseTime / ARRIVE_SECONDS), scratchPos);
+        blendLaunch(thief, phaseTime);
+        thief.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
+        thief.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
+        // Wings brake just before touching down.
+        if (phaseTime > ARRIVE_SECONDS * 0.8 && thief.animator.current() !== 'Brake_Flare')
+          thief.animator.play('Brake_Flare', option('Brake_Flare', { fade: .2, timeScale: 1, loop: true }));
+        return;
       }
-      if (phaseTime >= ARRIVE_SECONDS) {
+      const perch = BIRDS[0].perch;
+      if (thief.animator.current() !== 'Perch_Idle') {
+        thief.object3D.position.set(perch[0], perch[1], perch[2]);
+        thief.object3D.rotation.set(0, STEAL_FACING_YAW, 0, 'YXZ');
+        thief.animator.play('Perch_Idle', option('Perch_Idle', { fade: .25, loop: true }));
+      }
+      if (phaseTime >= ARRIVE_SECONDS + PERCH_PAUSE_SECONDS) {
         phase = 'steal';
         phaseTime = 0;
-        for (let i = 0; i < actors.length; i++) {
-          const actor = actors[i];
-          sampleRoute(arrivalRoutes[i], 1, scratchPos);
-          actor.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
-          actor.object3D.rotation.set(0, scratchPos.yaw, 0, 'YXZ');
-          if (actor === thief) {
-            actor.animator.play('Hop_In', option('Fly_Flap', { fade: .1, timeScale: 1.75, loop: false }));
-          } else {
-            actor.animator.play('Perch_Idle', option('Perch_Idle', { fade: .2, loop: true }));
-          }
-        }
+        thief.animator.play('Hop_In', option('Hop_In', { fade: .12, timeScale: 1, loop: false }));
       }
       return;
     }
@@ -570,13 +681,12 @@ export function createBirdHeist(THREE, {
       phaseTime += step;
       const from = BIRDS[0].perch;
       const to = STEAL_TARGET;
-      const hopU = clamp(phaseTime / 0.8, 0, 1);
+      const hopU = clamp((phaseTime - HOP_LIFTOFF) / (HOP_TOUCHDOWN - HOP_LIFTOFF), 0, 1);
       const e = hopU * hopU * (3 - 2 * hopU);
       hopPos.x = from[0] + (to[0] - from[0]) * e;
-      hopPos.y = from[1] + (to[1] - from[1]) * e + 4 * 0.10 * hopU * (1 - hopU);
+      hopPos.y = from[1] + (to[1] - from[1]) * e + 4 * 0.12 * hopU * (1 - hopU);
       hopPos.z = from[2] + (to[2] - from[2]) * e;
-      const startYaw = yawOf([to[0] - from[0], 0, to[2] - from[2]]);
-      hopPos.yaw = startYaw + shortestAngle(startYaw, STEAL_YAW) * e;
+      hopPos.yaw = STEAL_FACING_YAW + shortestAngle(STEAL_FACING_YAW, STEAL_YAW) * e;
       thief.object3D.position.set(hopPos.x, hopPos.y, hopPos.z);
       thief.object3D.rotation.set(0, hopPos.yaw, 0, 'YXZ');
       if (!attached && phaseTime >= ATTACH_AT) attachBottle();
@@ -589,7 +699,7 @@ export function createBirdHeist(THREE, {
         windowOpen = true;
         thief.object3D.position.set(STEAL_TARGET[0], STEAL_TARGET[1], STEAL_TARGET[2]);
         thief.object3D.rotation.set(0, STEAL_YAW, 0, 'YXZ');
-        thief.animator.play('Fly_Flap', option('Fly_Flap', { fade: .1, timeScale: 1.15, loop: true }));
+        thief.animator.play('Fly_Flap', option('Fly_Flap', { fade: .15, timeScale: FLEE_FLAP_SPEED, loop: true }));
         prevThiefX = thief.object3D.position.x;
         prevThiefY = thief.object3D.position.y;
         prevThiefZ = thief.object3D.position.z;
@@ -604,7 +714,7 @@ export function createBirdHeist(THREE, {
       const px = thief.object3D.position.x;
       const py = thief.object3D.position.y;
       const pz = thief.object3D.position.z;
-      sampleRoute(fleeRoute, fleeTime / FLEE_SECONDS, scratchPos);
+      sampleRoute(fleeRoute, easeFlee(fleeTime / FLEE_SECONDS), scratchPos);
       thief.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
       thief.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
       if (step > 0) {
@@ -654,7 +764,7 @@ export function createBirdHeist(THREE, {
         }
         clearRagdoll();
         // Land on the floor/table/sidewalk where the ragdoll actually settled.
-        const groundY = Math.max(0.012, py - .035);
+        const groundY = Math.max(GROUND_Y, py - .035);
         thief.object3D.position.set(px, groundY, pz);
         thief.object3D.rotation.set(0, yaw, 0, 'YXZ');
         thief.animator.play('Takeoff', option('Takeoff', { fade: .1, loop: false }));
@@ -677,7 +787,7 @@ export function createBirdHeist(THREE, {
           [Math.max(3.2, p.x + 2.0), 2.9, p.z + 0.4],
           [Math.max(5.2, p.x + 3.2), 3.8, p.z - 0.3]
         ], LEAVE_SECONDS);
-        thief.animator.play('Fly_Flap', option('Fly_Flap', { fade: .14, timeScale: 1.15, loop: true }));
+        thief.animator.play('Fly_Flap', option('Fly_Flap', { fade: .14, timeScale: FLAP_SPEED, loop: true }));
         phase = 'leave';
         phaseTime = 0;
       }
@@ -688,13 +798,13 @@ export function createBirdHeist(THREE, {
       phaseTime += step;
       if (outcome === 'escaped') {
         fleeTime += step;
-        sampleRoute(fleeRoute, fleeTime / FLEE_SECONDS, scratchPos);
+        sampleRoute(fleeRoute, easeFlee(fleeTime / FLEE_SECONDS), scratchPos);
         thief.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
         thief.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
         if (attached) updateBottleAttachment(step);
-        if (phaseTime >= LEAVE_SECONDS) finish();
+        if (phaseTime >= ESCAPE_LEAVE_SECONDS) finish();
       } else if (thiefLeaveRoute) {
-        sampleRoute(thiefLeaveRoute, phaseTime / LEAVE_SECONDS, scratchPos);
+        sampleRoute(thiefLeaveRoute, easeFlight(phaseTime / LEAVE_SECONDS), scratchPos);
         thief.object3D.position.set(scratchPos.x, scratchPos.y, scratchPos.z);
         thief.object3D.rotation.set(scratchPos.pitch, scratchPos.yaw, 0, 'YXZ');
         if (phaseTime >= LEAVE_SECONDS) finish();
@@ -703,33 +813,62 @@ export function createBirdHeist(THREE, {
     }
   }
 
+  const HEIST_PHASES = new Set(['arrive', 'steal', 'flee', 'hit', 'ragdoll', 'recover', 'leave']);
+
   function tick(dt, view) {
-    if (phase === 'idle' || phase === 'done') return;
+    if (disposed || phase === 'done') return;
     const step = clamp(Number(dt) || 0, 0, 0.1);
-    if (!outcome && view && view.session?.phase !== 'dialogue') {
+    const sessionPhase = view?.session?.phase;
+    if (phase === 'idle') {
+      if (sessionPhase === undefined || sessionPhase === 'dialogue' || SESSION_BEFORE_DIALOGUE.has(sessionPhase))
+        spawnAmbient();
+      return;
+    }
+    if (!outcome && view && sessionPhase !== 'dialogue' && HEIST_PHASES.has(phase)) {
       cancel();
       return;
     }
+    if (phase === 'ambient') {
+      if (view && sessionPhase !== undefined && sessionPhase !== 'dialogue' && !SESSION_BEFORE_DIALOGUE.has(sessionPhase)) {
+        startDeparture();
+      } else if (view) {
+        const beat = view.beat;
+        const scheduled = sessionPhase === 'dialogue' && !beat && Number.isFinite(view.time) &&
+          view.time >= heistAt && bottleReady() && openBeat('bird_heist');
+        const external = beat?.definition?.id === 'bird_heist' &&
+          ['announce', 'animate', 'choice_window'].includes(beat.phase);
+        if (scheduled || external) begin();
+      }
+    }
     if (!outcome && view?.beat?.definition?.id === 'bird_heist' &&
       view.beat.phase === 'resolve' &&
-      ['recover', 'punish', 'escaped'].includes(view.beat.choiceId)) {
+      ['recover', 'punish', 'escaped'].includes(view.beat.choiceId) && HEIST_PHASES.has(phase)) {
       applyOutcome(view.beat.choiceId, { resolvedExternally: true });
       if (!outcome) return;
     }
     if (!thief) return;
-    updateBirds(step);
+    if (phase === 'depart') phaseTime += step;
+    else updateBirds(step);
     if (phase !== 'done' && phase !== 'idle') {
-      updateSensor();
-      updateCompanions(step);
+      if (thiefSensor) updateSensor();
+      updateLeavers(step);
       for (const actor of actors) {
-        if (actor?.mounted) actor.animator.update(step);
+        if (!actor?.mounted) continue;
+        if (!actor.leaving && actor.object3D.visible && (phase === 'ambient' || (actor !== thief && HEIST_PHASES.has(phase))))
+          updateAmbient(actor, step);
+        actor.animator.update(step);
+      }
+      if (phase === 'depart' && actors.every(actor => !actor.mounted)) {
+        cleanupActors();
+        phase = 'done';
       }
     }
   }
 
   function state() {
     const prop = bottleProp;
-    const thiefRecord = thief && phase !== 'done' && phase !== 'idle' ? {
+    const live = thief && phase !== 'done' && phase !== 'idle';
+    const thiefRecord = live ? {
       position: [
         +thief.object3D.position.x.toFixed(4),
         +thief.object3D.position.y.toFixed(4),
@@ -752,6 +891,16 @@ export function createBirdHeist(THREE, {
     return {
       phase,
       birds: actors.filter(actor => actor?.mounted).length,
+      flock: actors.filter(actor => actor?.mounted).map(actor => ({
+        name: actor.bird.name,
+        position: [
+          +actor.object3D.position.x.toFixed(4),
+          +actor.object3D.position.y.toFixed(4),
+          +actor.object3D.position.z.toFixed(4)
+        ],
+        clip: actor.animator.current()
+      })),
+      heistAt,
       thief: thiefRecord,
       bottle: bottleRecord,
       windowOpen: Boolean(windowOpen && !outcome),
@@ -808,8 +957,14 @@ export function createBirdHeist(THREE, {
     state,
     hit,
     dispose,
+    /** Nothing spawned yet (or the module is disposed). */
     idle: () => phase === 'idle',
-    active: () => phase !== 'idle' && phase !== 'done',
+    /** The birds are resting beside the table and the heist has not started. */
+    ambient: () => phase === 'ambient',
+    /** The heist can start right now (ambient, bottle on the table, nobody holding it). */
+    canStart: () => phase === 'ambient' && Boolean(thief) && Boolean(template) && bottleReady(),
+    /** The heist is under way (the bottle belongs to the thief until the outcome). */
+    active: () => HEIST_PHASES.has(phase),
     windowOpen: () => Boolean(windowOpen && !outcome),
     rayIntent,
     pointIntent,

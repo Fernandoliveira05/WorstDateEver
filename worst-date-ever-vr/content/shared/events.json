@@ -270,6 +270,8 @@
       "category": "minor",
       "visual": "bird_heist",
       "physicalOnly": true,
+      "scripted": true,
+      "choiceWindowSeconds": 30,
       "personaIds": ["luiza"],
       "minElapsedSeconds": 80,
       "minConversationTurns": 4,

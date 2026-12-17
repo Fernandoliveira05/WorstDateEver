@@ -6,6 +6,14 @@ The heist happens only at the bar, never at the park picnic. The bird arrives fr
 
 There is no on-screen event UI: no event title, notice, countdown or choice buttons. The event simply plays out in the world; the outcome comes only from physical actions and the date's spoken reaction line (with her normal speech subtitle) is the only UI.
 
+## Update: ambient birds, fixed time, slow heist
+
+- The three birds are in the bar from the first tick of the date (phase `ambient`): the thief on the far planter ledge, one companion on the near ledge, one on the sidewalk, all on the street side, looking around (Idle / Perch_Idle / Head_Turn cycle).
+- The heist starts once per date at `BIRD_HEIST_AT_SECONDS` (90 s of date time, `src/date/bird-heist.mjs`). The module asks the director for the `bird_heist` beat (`openBeat`) only when no other beat is active and the beer is on the table. `bird_heist` is `scripted` in `events.json`: the random scheduler never rolls it.
+- Slow pace (`HEIST_TIMING`): flight to the table 4.2 s, 1.4 s on the perch, hop 1.17 s, grab at 2.2 s, take-off at 2.8 s, lift 0.9 s, reaction window 8 s, flight 14 s. The beat's choice window is 30 s.
+- If the date ends first the ambient birds fly off; mid-heist cancel restores a never-stolen bottle.
+- Probe: `node tools/game-qa/fixes/bird-heist-ambient.mjs --dist dist` (evidence in `docs/fixes/bird-heist-ambient/`).
+
 ## Behaviour
 
 1. **Arrive.** Two or three birds fly in from the street side (reuse the opening's bird model, clips and flight-path code) and land on or beside the bar table. Ambient, harmless.
