@@ -632,6 +632,33 @@
     0,
     1.6
   ],
+  "doors": {
+    "restroom": {
+      "hinge": [
+        -3.01,
+        0,
+        -5.24
+      ],
+      "yaw": -1.5707963267948966,
+      "width": 1.14,
+      "height": 2.36,
+      "bottom": 0.03,
+      "leafOffsetZ": -0.05,
+      "handleSide": -1,
+      "clearModelGeometry": {
+        "min": [
+          -2.885,
+          -0.02,
+          -5.25
+        ],
+        "max": [
+          -2.75,
+          2.42,
+          -4.09
+        ]
+      }
+    }
+  },
   "restroom": [
     -2.64,
     0,
