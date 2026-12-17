@@ -126,7 +126,7 @@ export async function loadParkDog(THREE) {
       return dog.state;
     },
     collarPoint,
-    goTo(point) { return dog.goTo(point); },
+    goTo(point, options) { return dog.goTo(point, options); },
     play(clip) { return dog.play(clip); },
     resume() { return dog.resume(); },
     update(dt) {
@@ -134,6 +134,10 @@ export async function loadParkDog(THREE) {
       actor.position.set(state.x, .012, state.z);
       actor.rotation.set(0, state.yaw, 0);
       setClip(state.clip);
+      // A scripted sprint crosses the park faster than the authored walk
+      // cycle, so quicken the clip instead of letting the paws slide.
+      if (active?.getClip()?.name === 'Walk')
+        active.timeScale = state.scriptSpeed ? Math.min(2.2, state.scriptSpeed / 1.7) : 1;
       mixer.update(dt);
       updateLeash();
     },
