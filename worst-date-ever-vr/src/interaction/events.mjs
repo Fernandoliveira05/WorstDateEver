@@ -15,7 +15,7 @@ export function createInteractionEvents() {
 }
 
 /** Capture approach speed before the solve and the normal impulse after it. */
-export function observeImpacts(world, events, { minimumSpeed = .3 } = {}) {
+export function observeImpacts(world, events, { minimumSpeed = .3, accept = null } = {}) {
   const candidates = new Map();
   const keyFor = (a, b) => `${Math.min(a.id, b.id)}:${Math.max(a.id, b.id)}`;
   function capture({ contact }) {
@@ -36,7 +36,7 @@ export function observeImpacts(world, events, { minimumSpeed = .3 } = {}) {
       const hit = candidates.get(keyFor(contact.bi, contact.bj));
       if (hit && contact.enabled) hit.impulse += Math.max(0, contact.multiplier) * world.dt;
     }
-    for (const event of candidates.values()) events.emit('impact', event);
+    for (const event of candidates.values()) if (!accept || accept(event, world.time)) events.emit('impact', event);
     candidates.clear();
   });
   return body => body.addEventListener('collide', capture);

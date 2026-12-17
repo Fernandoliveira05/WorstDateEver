@@ -36,6 +36,8 @@ import { seatVenueGripZones, tabletopGripZones } from './venue-grips.js';
 import { venueGripSurface } from './venue-grip-surface.js';
 import { fitCrockery } from './crockery.js';
 import { createVenueImpacts } from './venue-impacts.js';
+import { calmTableProps, createImpactGate } from './prop-calm.mjs';
+import { createIceBed, splitBucketIce } from './ice-bucket.mjs';
 import { drawVenueMark, venueBrands } from './venue-brand.js';
 import { blanketPull } from '../asset-registry.mjs';
 import { PARK_LAYOUT, PARK_RESET_BOUNDS, buildPicnicPark, loadPicnicSpread, updateParkWind } from './picnic.js';
@@ -248,7 +250,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // set for the whole world and one event bus for impact/break/liquid audio.
   const events = createInteractionEvents();
   const profileRuntime = createSceneProfileRuntime(CANNON, world, { strength: 1 });
-  createSceneEvents(world, events);
+  // Resting contacts are not impacts: only real strikes reach audio/haptics/reactions.
+  createSceneEvents(world, events, { accept: createImpactGate() });
   // Scripted door swings (guests passing the entrance, the bathroom trip)
   // stay silent; only doors the player touches make hinge/latch sounds.
   const doorAudio = createVenueDoorAudioGate(events, { now: () => world.time });
@@ -811,8 +814,53 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     applyScenePropProfile(prop, profile, profileRuntime, { CANNON_NS: CANNON });
   }
   applyStaticSceneProfiles(world, profileRuntime);
+  // Props at rest must be still and silent (prop-calm.mjs): trim colliders that
+  // start inside a neighbour, keep food off the plate rims, sleep calm groups.
+  const calmProps = props.filter(prop => prop.body && !prop.seatId && !prop.cloth &&
+    prop.body.mass > 0 && prop.body.type === CANNON.Body.DYNAMIC);
+  const heldOwner = new Map(calmProps.map(prop => [prop.body, prop]));
+  const bucketProp = props.find(prop => prop.id === 'beer-bucket');
+  const bottleProp = props.find(prop => prop.id === 'bar-bottle');
+  const tableCalm = calmTableProps(world, calmProps.map(prop => ({
+    body: prop.body,
+    food: Boolean(prop.edible) || prop.profile?.category === 'food',
+    plate: ['plate', 'support'].includes(prop.container?.kind)
+  })), {
+    isFree: body => !heldOwner.get(body)?.owner,
+    // The bottle stands in the bucket: they must never fight over that overlap.
+    ghostPairs: bucketProp && bottleProp ? [[bucketProp.body, bottleProp.body]] : []
+  });
   if (missingProfiles.length)
     console.warn('Venue objects without an interaction profile:', missingProfiles);
+  // The ice in the bar's bucket is dressing, not physics: its cubes are split off
+  // the bucket mesh, ride in the bucket's group and are shoved aside by the bottle
+  // (ice-bucket.mjs). The bottle's pose is read from its body, in bucket space.
+  let iceBed = null;
+  if (bucketProp && bottleProp) {
+    const bucketNode = bucketProp.mesh.getObjectByName('Boteco_Balde_Gelo_01');
+    const ice = bucketNode?.isMesh ? splitBucketIce(THREE, bucketNode) : null;
+    if (ice) {
+      const bucketBody = bucketProp.body, bottleBody = bottleProp.body;
+      const inverse = new CANNON.Quaternion(), local = new CANNON.Quaternion(), relative = new CANNON.Vec3(), bottleUp = new CANNON.Vec3();
+      const bottlePose = { bottom: { x: 0, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 }, length: .302 };
+      const up = new CANNON.Vec3(0, 1, 0);
+      iceBed = createIceBed(THREE, ice, () => {
+        if (!bottleBody.world || bottleProp.broken || !bottleProp.mesh.visible) return null;
+        bucketBody.quaternion.conjugate(inverse);
+        bottleBody.position.vsub(bucketBody.position, relative);
+        inverse.vmult(relative, relative);
+        inverse.mult(bottleBody.quaternion, local);
+        local.vmult(up, bottleUp);
+        bottlePose.up.x = bottleUp.x; bottlePose.up.y = bottleUp.y; bottlePose.up.z = bottleUp.z;
+        // The mesh is centred on the body: the bottom is half the length down the axis.
+        bottlePose.bottom.x = relative.x - bottleUp.x * .151;
+        bottlePose.bottom.y = relative.y - bottleUp.y * .151;
+        bottlePose.bottom.z = relative.z - bottleUp.z * .151;
+        return bottlePose;
+      });
+      iceBed.settle();
+    }
+  }
   const liquids = createSceneLiquids(THREE, tableProps, props, events);
   // Only tableware and the meal cast a shadow inside a date. The props are a
   // few dozen small meshes; the room itself merely receives.
@@ -864,6 +912,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
   }
   const propsById = Object.fromEntries(props.map(prop => [prop.id, prop]));
+  const byBodyId = body => props.find(prop => prop.body === body)?.id ?? body?.userData?.staticProp ?? body?.userData?.sceneProfileId ?? (body?.mass ? 'dyn' : 'static');
   const heistBottle = propsById['bar-bottle'];
   const birdHeist = boteco && birdTemplate && heistBottle ? createBirdHeist(THREE, {
     template: birdTemplate, parent: people, world, bottleProp: heistBottle, borrow,
@@ -3051,6 +3100,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     mechanisms.sync();
     impacts.update(worldDt);
     birdHeist?.tick(worldDt, view);
+    iceBed?.update(worldDt);
     for (const prop of props) {
       if (prop.broken) {
         if (prop === heistBottle) prop.restockAt = undefined;
@@ -4539,6 +4589,35 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         };
       }
     }),
+    // Prop-calm QA hook (tools/game-qa/fixes/prop-calm.mjs): the table props'
+    // sleep state / speed and a body -> prop id label for impact events.
+    propQA: () => ({
+      bodies: () => props.filter(item => item.body).map(item => {
+        const b = item.body;
+        return { id: item.id, mass: b.mass, type: b.type, sleepState: b.sleepState,
+          speed: b.velocity.length(), angularSpeed: b.angularVelocity.length(),
+          position: [b.position.x, b.position.y, b.position.z], owner: item.owner ?? null };
+      }),
+      worldBodies: () => world.bodies.map(b => ({ type: b.type, sleepState: b.sleepState, mass: b.mass,
+        speed: b.velocity.length(), id: byBodyId(b) })).filter(b => b.type === CANNON.Body.DYNAMIC),
+      labelOf: body => byBodyId(body),
+      // A bump to the table: every free prop wakes (a hand brushing it, a chair knock).
+      wakeAll: () => { for (const item of props) if (item.body?.mass > 0 && item.body.type === CANNON.Body.DYNAMIC) item.body.wakeUp(); },
+      contacts: () => world.contacts.length,
+      // QA: put a prop somewhere (bottle out of the bucket) as a hand or the bird would.
+      placeProp: (id, at, hold = false) => { const b = propsById[id]?.body; if (!b) return false;
+        if (hold) makeKinematic(b); else releaseDynamic(b);
+        b.position.set(at[0], at[1], at[2]); b.quaternion.set(0, 0, 0, 1);
+        b.velocity.setZero(); b.angularVelocity.setZero(); b.aabbNeedsUpdate = true; b.wakeUp(); return true; },
+      ice: () => iceBed && { count: iceBed.count, asleep: iceBed.isAsleep(), offsets: iceBed.offsets().map(o => [o.x, o.y, o.z]) },
+      equations: () => world.solver.equations.length,
+      pairs: () => world.contacts.map(c => [byBodyId(c.bi), byBodyId(c.bj), c.bi.sleepState, c.bj.sleepState,
+        +(c.bi.position.vadd(c.ri).vsub(c.bj.position.vadd(c.rj)).dot(c.ni)).toFixed(4)]),
+      radius: id => propsById[id]?.body.boundingRadius,
+      iterations: () => world.solver.iterations,
+      trims: () => tableCalm.trims.length,
+      restState: () => [...tableCalm.rest.state()].map(([body, e]) => [byBodyId(body), +e.ema.toFixed(3), +e.time.toFixed(2), e.blocked, body.sleepState]),
+    }),
     // Bird-heist QA hook (docs/bird-heist/SPEC.md): deterministic start,
     // state and the same hit path a real hand or thrown prop uses.
     birdHeistQA: () => ({
@@ -4620,6 +4699,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       music.dispose();
       if (lastDuck === 1) duckAudio(0);
       impacts.dispose();
+    tableCalm.dispose();
       physicalScene.dispose();
       failureScreen.dispose();
       captionRig.removeFromParent();
