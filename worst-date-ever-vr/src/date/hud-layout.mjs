@@ -20,13 +20,32 @@ export const DATE_HUD = Object.freeze({
   captionLift: .524,
   hintHeight: .153,
   hintGap: .045,
-  barsScale: 1.2,
+  barsScale: 1.1,
   barsGap: .035,
   objectivesScale: 1.3,
   objectivesDepth: 1.25,
   toastYFraction: .41 / .95,
   menuRowYFractions: [.10 / .95, .27 / .95],
   menuGap: .04,
+  // Peripheral HUD layout: every element stays outside the central cone
+  // (|azimuth| <= 22 deg, elevation -15..+18 deg) while playing. Objectives
+  // are the on-demand exception and open centred in front.
+  centralCone: Object.freeze({
+    halfAzimuthDeg: 22,
+    bottomElevationDeg: -15,
+    topElevationDeg: 18
+  }),
+  peripheral: Object.freeze({
+    timer: Object.freeze({ az: -32, el: 24 }),
+    bars: Object.freeze({ az: 34, el: 24 }),
+    hint: Object.freeze({ az: -30, el: 33, scale: .85, opacity: .8 }),
+    captionEl: -27,
+    cards: Object.freeze({ az: 34, rowEls: Object.freeze([-6, -17]) }),
+    toastEl: 22.5,
+    requirementEl: 28.5,
+    notebook: Object.freeze({ az: -33, el: -26 }),
+    relationshipToast: Object.freeze({ az: 34, el: 13 })
+  }),
   // Feeling bars float above the head; their top edge never rises past this
   // elevation from the eye. 22 deg is well inside a 90-degree VR FOV and keeps
   // the bars off the top edge even with the seated desktop camera's ~10 deg
@@ -89,6 +108,21 @@ export function placeHudCorner(bounds, size, corner = 'top-left', inset = {
     z: -bounds.depth,
     width: size.width,
     height: size.height
+  };
+}
+
+/**
+ * Camera-space centre for a HUD element whose centre ray sits at `az`/`el`
+ * degrees from forward gaze, at a constant z depth. Keeps the exact angular
+ * centre independent of the panel's offset along x.
+ */
+export function peripheralPlacement({ az = 0, el = 0, depth = DATE_HUD.depth } = {}) {
+  const azRad = az * DEG;
+  const elRad = el * DEG;
+  return {
+    x: depth * Math.tan(azRad),
+    y: depth * Math.tan(elRad) / Math.cos(azRad),
+    z: -depth
   };
 }
 
