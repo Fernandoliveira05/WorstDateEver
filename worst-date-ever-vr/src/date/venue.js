@@ -3077,11 +3077,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // Bodies resting on or touching a held prop (the cheese on the board, the
     // bread on the plate), as in the bedroom: kept awake every step, since a
     // sleeping rider is solved as infinite mass and pins the held prop.
-    const heldBodies = new Set();
-    for (const held of holds.values())
-      if (held.target && !held.support && held.prop.body.type === CANNON.Body.DYNAMIC) heldBodies.add(held.prop.body);
-    const riders = collectRiders(heldBodies, world.contacts);
-    for (const { bodies } of riders.values()) for (const body of bodies) body.wakeUp();
+    let riders = null;
+    if (holds.size) {
+      const heldBodies = new Set();
+      for (const held of holds.values())
+        if (held.target && !held.support && held.prop.body.type === CANNON.Body.DYNAMIC) heldBodies.add(held.prop.body);
+      riders = collectRiders(heldBodies, world.contacts);
+      for (const { bodies } of riders.values()) for (const body of bodies) body.wakeUp();
+    }
     for (const [id, held] of holds) {
       if (!held.target) continue;
       // Heavy props (venue chairs) reuse the bedroom's overload timer: one hand
@@ -3091,7 +3094,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       held.load = load.seconds;
       if (load.drop) { release(id, false); continue; }
       driveHeldBody(held.prop.body, held.target, held.rotation, world.contacts, 8,
-        riders.get(held.prop.body)?.carried);
+        riders?.get(held.prop.body)?.carried);
       held.speed = new THREE.Vector3().copy(held.prop.body.velocity);
     }
     updateChairSeating(view);
@@ -4609,6 +4612,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         if (hold) makeKinematic(b); else releaseDynamic(b);
         b.position.set(at[0], at[1], at[2]); b.quaternion.set(0, 0, 0, 1);
         b.velocity.setZero(); b.angularVelocity.setZero(); b.aabbNeedsUpdate = true; b.wakeUp(); return true; },
+      // QA: bring a broken / restocking prop back (perf probes break glassware on purpose).
+      revive: id => { const prop = propsById[id];
+        if (!prop?.broken || prop.eaten || prop === heistBottle) return false;
+        prop.broken = false; prop.mesh.visible = true; prop.restockAt = undefined;
+        resetProp(prop); world.addBody(prop.body); return true; },
       ice: () => iceBed && { count: iceBed.count, asleep: iceBed.isAsleep(), offsets: iceBed.offsets().map(o => [o.x, o.y, o.z]) },
       equations: () => world.solver.equations.length,
       pairs: () => world.contacts.map(c => [byBodyId(c.bi), byBodyId(c.bj), c.bi.sleepState, c.bj.sleepState,
