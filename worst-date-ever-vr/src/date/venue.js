@@ -73,7 +73,7 @@ import { profileIdForSceneObject, sceneProfile } from '../interaction/scene-cove
 import { CAPTION_UI, END_SCREEN, UI_LAYER, UI_VIEW, applyUiLayer, clampViewDistance, createPanelFollow } from '../ui-layout.mjs';
 import {
   DATE_HUD, END_SCREEN_PALETTE, SIDE_MENU_STYLE, clampPanelTopToElevation,
-  hudViewBounds, objectiveHeaderLayout, placeHudCorner
+  hudViewBounds, objectiveHeaderLayout, peripheralPlacement, placeHudCorner
 } from './hud-layout.mjs';
 import { createInteractionEvents } from '../interaction/events.mjs';
 import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene-mechanisms.mjs';
@@ -1359,9 +1359,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const panel = new THREE.Group();
   panel.name = 'venue-event-choices';
   interfaces.add(panel);
+  // HUD anchor: children keep the peripheral layout in anchor-local space.
+  // In VR the anchor lazily eases after the head (deadzone + damping) instead
+  // of rigidly head-locking, so peripheral elements can be glanced at.
+  const hudRoot = new THREE.Group();
+  hudRoot.name = 'Date HUD anchor';
+  (camera ?? interfaces).add(hudRoot);
+  const vrPauseHint = camera?.getObjectByName?.('VR pause hint');
+  if (vrPauseHint && vrPauseHint.parent !== hudRoot) hudRoot.add(vrPauseHint);
   const captionRig = new THREE.Group();
   captionRig.name = 'venue-cinematic-caption';
-  camera?.add(captionRig);
+  hudRoot.add(captionRig);
   captionRig.position.set(0, CAPTION_UI.offsetY, -CAPTION_UI.distance);
   const panelSurface = textPlane(THREE, 1.30, .27, '', 1300, 270, { kind: 'surface', hud: true });
   applyUiLayer(panelSurface, UI_LAYER.hudPanel);
@@ -1453,9 +1461,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   status.position.set(0, -.235, .02);
   captionRig.add(status);
   const orderHud = textPlane(THREE, 1.03, .072, '', 1545, 108, { kind: 'order-status', hud: true });
-  orderHud.position.set(0, .37, .035);
+  const orderPlacement = peripheralPlacement({ az: 0, el: DATE_HUD.peripheral.toastEl });
+  orderHud.position.set(orderPlacement.x, orderPlacement.y, orderPlacement.z);
   orderHud.visible = false;
-  captionRig.add(orderHud);
+  hudRoot.add(orderHud);
   const micMeter = textPlane(THREE, .62, .11, '', 620, 110, { kind: 'mic-meter', hud: true });
   micMeter.position.set(.38, .238, .028);
   micMeter.userData.action = () => voice.toggleMute();
@@ -1467,6 +1476,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let micClock = 0;
   let lastOrderHint;
   const optionCenter = new THREE.Vector3();
+  const hudAnchorPosition = new THREE.Vector3();
+  const hudAnchorQuaternion = new THREE.Quaternion();
+  const hudViewerPosition = new THREE.Vector3();
+  const hudViewerQuaternion = new THREE.Quaternion();
+  const hudParentPosition = new THREE.Vector3();
+  const hudParentQuaternion = new THREE.Quaternion();
+  const hudParentInverseQuaternion = new THREE.Quaternion();
+  const HUD_DEADZONE_DEG = 3;
+  const HUD_POSITION_DEADZONE = .035;
+  let hudAnchorReady = false;
   const cameraWorldPosition = new THREE.Vector3();
   const cameraWorldQuaternion = new THREE.Quaternion();
   const panelWorldQuaternion = new THREE.Quaternion();
@@ -1501,12 +1520,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const objectiveHolds = new Set();
   let knownObjectives = null, objectiveNotice = '', objectiveNoticeUntil = 0;
   const feelingBars = createFeelingBars(THREE);
-  camera?.add(feelingBars);
+  hudRoot.add(feelingBars);
   feelingBars.visible = false;
   const currentHeadBounds = new THREE.Box3();
   const objectiveHud = createObjectiveHud(THREE);
   objectiveHud.name = 'Objectives HUD';
-  camera?.add(objectiveHud);
+  hudRoot.add(objectiveHud);
   objectiveHud.position.set(0, 0, -DATE_HUD.objectivesDepth);
   objectiveHud.visible = false;
   objectiveHud.renderOrder = 10100;
@@ -1521,11 +1540,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const requirementHud = createRequirementHud(THREE);
   requirementHud.name = 'Requirement notice';
   requirementHud.visible = false;
-  camera?.add(timerHud, notebookHint, objectiveToast, requirementHud);
+  hudRoot.add(timerHud, notebookHint, objectiveToast, requirementHud);
   const relationshipToast = createRelationshipToast(THREE);
   relationshipToast.name = 'Relationship toast';
-  camera?.add(relationshipToast);
-  relationshipToast.position.set(.83, .14, -1.47);
+  hudRoot.add(relationshipToast);
+  const relToastPlacement = peripheralPlacement({
+    az: DATE_HUD.peripheral.relationshipToast.az, el: DATE_HUD.peripheral.relationshipToast.el
+  });
+  relationshipToast.position.set(relToastPlacement.x, relToastPlacement.y, relToastPlacement.z);
   const qteShade = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.7), new THREE.MeshBasicMaterial({
     color: 0x42404b, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false
   }));
@@ -1985,6 +2007,51 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return lastSpoken === speechKey(view) && !speech.playing();
   }
 
+  // In VR the HUD anchor eases after the head with a small deadzone, so the
+  // peripheral panels stay glanceable instead of rigidly glued to the gaze.
+  // On desktop it stays identity under the camera as before.
+  function updateHudAnchor(dt) {
+    const viewer = getViewer?.();
+    if (!isVr() || !viewer) {
+      hudRoot.position.set(0, 0, 0);
+      hudRoot.quaternion.identity();
+      hudAnchorReady = false;
+      hudRoot.updateMatrixWorld(true);
+      return;
+    }
+    viewer.getWorldPosition(hudViewerPosition);
+    viewer.getWorldQuaternion(hudViewerQuaternion);
+    const step = Math.max(0, dt);
+    if (!hudAnchorReady) {
+      hudAnchorPosition.copy(hudViewerPosition);
+      hudAnchorQuaternion.copy(hudViewerQuaternion);
+      hudAnchorReady = true;
+    } else {
+      if (hudAnchorPosition.distanceTo(hudViewerPosition) > HUD_POSITION_DEADZONE) {
+        const alpha = 1 - Math.exp(-3.5 * step);
+        hudAnchorPosition.lerp(hudViewerPosition, alpha);
+      }
+      if (hudAnchorQuaternion.angleTo(hudViewerQuaternion) > HUD_DEADZONE_DEG * Math.PI / 180) {
+        const alpha = 1 - Math.exp(-3.5 * step);
+        hudAnchorQuaternion.slerp(hudViewerQuaternion, alpha);
+      }
+    }
+    const parent = hudRoot.parent;
+    if (parent) {
+      parent.updateWorldMatrix(true, false);
+      parent.getWorldPosition(hudParentPosition);
+      parent.getWorldQuaternion(hudParentQuaternion);
+    } else {
+      hudParentPosition.set(0, 0, 0);
+      hudParentQuaternion.identity();
+    }
+    hudParentInverseQuaternion.copy(hudParentQuaternion).invert();
+    hudRoot.position.copy(hudAnchorPosition).sub(hudParentPosition)
+      .applyQuaternion(hudParentInverseQuaternion);
+    hudRoot.quaternion.copy(hudParentInverseQuaternion).multiply(hudAnchorQuaternion);
+    hudRoot.updateMatrixWorld(true);
+  }
+
 
   function tick(dt, view) {
     if (!musicStarted) {
@@ -2006,6 +2073,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const t = view.time;
     if (viewerPosition) playerPosition.copy(viewerPosition());
     else getViewer()?.getWorldPosition(playerPosition);
+    updateHudAnchor(dt);
     if (parkWind) updateParkWind(parkWind, t);
     if (bistroScene) bistroScene.update(t);
     const beat = view.beat;
@@ -2576,79 +2644,54 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     knownObjectives = new Set(completedObjectives);
     const vrHud = isVr();
     const hudDepth = DATE_HUD.depth;
-    const hudBounds = hudViewBounds({
-      fovDeg: perspectiveCamera?.fov ?? 80,
-      aspect: perspectiveCamera?.aspect ?? 16 / 9,
-      isVr: vrHud
-    });
-    const halfHeight = hudBounds.halfHeight;
-    const halfWidth = hudBounds.halfWidth;
-    const hudInsetX = DATE_HUD.edgeInsetX * 2 * halfWidth;
-    const hudInsetY = DATE_HUD.edgeInsetY * 2 * halfHeight;
-    // Top-left with a 24 px (1280x720) inset on both axes: fully inside the
-    // 16:9 frustum, inside the VR comfort cone, and clear of the date's face.
-    const timerSize = {
-      width: timerHud.geometry.parameters.width * timerHud.scale.x,
-      height: timerHud.geometry.parameters.height * timerHud.scale.y
-    };
-    const timerPlacement = placeHudCorner(hudBounds, timerSize, 'top-left');
-    timerHud.position.set(timerPlacement.x, timerPlacement.y, -hudDepth);
-    const timerBottom = timerPlacement.y - timerSize.height / 2;
+    const periphery = DATE_HUD.peripheral;
+    const atPeriphery = (az, el, depth = hudDepth) =>
+      peripheralPlacement({ az, el, depth });
 
-    // Caption block: bottom-centre, header strip (speaker / mic) and status
-    // all stay inside the safe height; the top leaves room for the menu band.
-    captionRig.position.set(0, -halfHeight + DATE_HUD.captionLift, -CAPTION_UI.distance);
+    // Timer: small, upper-left periphery.
+    const timerAt = atPeriphery(periphery.timer.az, periphery.timer.el);
+    timerHud.position.set(timerAt.x, timerAt.y, timerAt.z);
 
-    // Relationship bars: camera-attached top-right, below the VR pause hint
-    // slot, clear of the timer, objectives and the action card band.
+    // Subtitle/speech block: low, below the date's chin line (~-27 deg), with
+    // the speaker/mic header strip still fully below the central cone.
+    const captionAt = atPeriphery(0, periphery.captionEl, CAPTION_UI.distance);
+    captionRig.position.set(captionAt.x, captionAt.y, captionAt.z);
+
+    // Relationship bars: small upper-right periphery.
     feelingBars.scale.setScalar(DATE_HUD.barsScale);
-    const barsWidth = feelingBars.geometry.parameters.width * feelingBars.scale.x;
-    const barsHeight = feelingBars.geometry.parameters.height * feelingBars.scale.y;
-    // VR reserves the top-right for the pause hint; desktop has the DOM
-    // VR/mic panel in that corner, so the bars sit top-centre there.
-    const barsTop = vrHud ? halfHeight - hudInsetY - DATE_HUD.hintHeight - DATE_HUD.hintGap :
-      halfHeight - hudInsetY;
-    const barsX = vrHud ? halfWidth - hudInsetX - barsWidth / 2 : 0;
-    feelingBars.position.set(barsX, barsTop - barsHeight / 2, -hudDepth);
+    const barsAt = atPeriphery(periphery.bars.az, periphery.bars.el);
+    feelingBars.position.set(barsAt.x, barsAt.y, barsAt.z);
     feelingBars.rotation.set(0, 0, 0);
 
-    // Objectives: left column below the timer, above the action card band.
-    const objDepth = DATE_HUD.objectivesDepth;
-    const objWorldWidth = objectiveHud.geometry.parameters.width * objectiveHud.scale.x;
-    const objWorldHeight = objectiveHud.geometry.parameters.height * objectiveHud.scale.y;
-    const objToRef = hudDepth / objDepth;
-    const objWidthRef = objWorldWidth * objToRef;
-    const objHeightRef = objWorldHeight * objToRef;
-    const objTopRef = timerBottom - DATE_HUD.hintGap;
-    const objXRef = -halfWidth + hudInsetX + objWidthRef / 2;
-    const objYRef = objTopRef - objHeightRef / 2;
-    const objToDepth = objDepth / hudDepth;
-    objectiveHud.position.set(objXRef * objToDepth, objYRef * objToDepth, -objDepth);
+    // Objectives: on-demand exception; opens centred in front.
+    objectiveHud.position.set(0, 0, -DATE_HUD.objectivesDepth);
+    objectiveHud.rotation.set(0, 0, 0);
 
-    // Completion toast / requirement notice: top-centre band below the bars.
-    const noticeY = halfHeight * DATE_HUD.toastYFraction;
-    requirementHud.scale.setScalar(Math.min(1.3, halfWidth * 1.84 / requirementHud.geometry.parameters.width));
-    objectiveToast.visible = view.session.phase === 'dialogue' && t < objectiveNoticeUntil && !objectivesOpen;
-    objectiveToast.scale.setScalar(Math.min(1.15, halfWidth * 1.84 / objectiveToast.geometry.parameters.width));
-    objectiveToast.position.set(0, noticeY, -hudDepth);
-    requirementHud.position.set(0, noticeY, -hudDepth);
-    requirementHud.visible = Boolean(view.requirementNotice) && !objectivesOpen;
+    // Completion toast / requirement notice: top-centre peripheral band,
+    // entirely above the +18 deg central-cone ceiling.
+    const toastAt = atPeriphery(0, periphery.toastEl);
+    const requirementAt = atPeriphery(0, periphery.requirementEl);
+    requirementHud.scale.setScalar(1.3);
+    objectiveToast.visible = view.session.phase === 'dialogue' && t < objectiveNoticeUntil &&
+      !objectivesOpen && !orderHud.visible;
+    objectiveToast.scale.setScalar(1.15);
+    objectiveToast.position.set(toastAt.x, toastAt.y, toastAt.z);
+    requirementHud.position.set(requirementAt.x, requirementAt.y, requirementAt.z);
+    requirementHud.visible = Boolean(view.requirementNotice) && !objectivesOpen && !orderHud.visible;
     if (requirementHud.visible) requirementHud.userData.draw(view.requirementNotice);
 
-    // Notebook hint: top-left slot below the timer; hidden while the action
-    // menu or the objectives panel is open (secondary panel).
-    const hintScale = Math.min(1.45, halfWidth / .22);
-    notebookHint.scale.setScalar(hintScale);
-    const notebookWidth = notebookHint.geometry.parameters.width * hintScale;
-    const notebookHeight = notebookHint.geometry.parameters.height * hintScale;
-    notebookHint.position.set(-halfWidth + hudInsetX + notebookWidth / 2,
-      timerBottom - DATE_HUD.hintGap - notebookHeight / 2, -hudDepth);
+    // Notebook hint: lower-left periphery; hidden while the action menu or
+    // the objectives panel is open (secondary panel).
+    notebookHint.scale.setScalar(1.45);
+    const notebookAt = atPeriphery(periphery.notebook.az, periphery.notebook.el);
+    notebookHint.position.set(notebookAt.x, notebookAt.y, notebookAt.z);
     notebookHint.visible = !objectivesOpen && menuPresence <= .04;
     notebookHint.userData.draw(objectivesOpen, vrHud, view.objectiveProgress);
-    const relationshipToastWidth = relationshipToast.geometry.parameters.width * relationshipToast.scale.x;
-    const relationshipToastHeight = relationshipToast.geometry.parameters.height * relationshipToast.scale.y;
-    relationshipToast.position.set(vrHud ? halfWidth - hudInsetX - relationshipToastWidth / 2 : 0,
-      barsTop - barsHeight - .03 - relationshipToastHeight / 2, -hudDepth);
+
+    // Relationship delta toast: right periphery below the bars.
+    relationshipToast.scale.setScalar(1);
+    const relToastAt = atPeriphery(periphery.relationshipToast.az, periphery.relationshipToast.el);
+    relationshipToast.position.set(relToastAt.x, relToastAt.y, relToastAt.z);
     timerHud.userData.draw(view.timeRemaining);
     const relationshipChange = view.relationshipDelta;
     relationshipToast.userData.update(relationshipChange, dt);
@@ -2849,37 +2892,31 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const eventNeedsChoice = eventChoice;
     menuPresence = THREE.MathUtils.clamp(menuPresence + dt /
       (gazeVisible || eventNeedsChoice ? INTERACTION_STYLE.gazeEnterSeconds : -INTERACTION_STYLE.gazeExitSeconds), 0, 1);
-    // Action cards sit in a dedicated band between the caption header and the
-    // top HUD, in camera-space so desktop and VR share one non-overlapping
-    // layout with the objectives panel in the left column.
+    // Action cards and event choices sit in left/right peripheral columns
+    // (~34 deg off-centre), low over the table edge, so the centre stays
+    // clear for the date while the cards remain readable and raycastable.
     panel.visible = true;
     const menuCount = available.length;
     const menuCardScale = SIDE_MENU_STYLE.scale;
     const width = cardWidth(Math.max(1, menuCount));
-    const cardGap = DATE_HUD.menuGap;
-    const cardSlotWidth = width * menuCardScale;
-    const rows = [];
-    if (menuCount > 0 && menuCount <= 4) rows.push(Array.from({ length: menuCount }, (_, i) => i));
-    else if (menuCount > 4) {
-      const first = Math.ceil(menuCount / 2);
-      rows.push(Array.from({ length: first }, (_, i) => i));
-      rows.push(Array.from({ length: menuCount - first }, (_, i) => first + i));
-    }
+    const leftCount = Math.ceil(menuCount / 2);
+    const cardRows = periphery.cards.rowEls;
+    const rowStep = cardRows.length > 1 ? cardRows[1] - cardRows[0] : -11;
     const slots = new Array(menuCount);
-    for (let r = 0; r < rows.length; r++) {
-      const row = rows[r];
-      const rowWidth = row.length * cardSlotWidth + Math.max(0, row.length - 1) * cardGap;
-      const y = halfHeight * DATE_HUD.menuRowYFractions[Math.min(r, DATE_HUD.menuRowYFractions.length - 1)];
-      row.forEach((index, i) => {
-        slots[index] = { x: -rowWidth / 2 + cardSlotWidth / 2 + i * (cardSlotWidth + cardGap), y, tilt: 0 };
+    for (let i = 0; i < menuCount; i++) {
+      const left = i < leftCount;
+      const row = left ? i : i - leftCount;
+      const el = cardRows[0] + row * rowStep;
+      const pos = peripheralPlacement({
+        az: (left ? -1 : 1) * periphery.cards.az,
+        el,
+        depth: hudDepth
       });
+      slots[i] = { x: pos.x, y: pos.y, z: pos.z, tilt: 0 };
     }
-    const cameraReady = Boolean(camera);
-    if (cameraReady) {
-      camera.updateWorldMatrix(true, false);
-      camera.getWorldPosition(cameraWorldPosition);
-      camera.getWorldQuaternion(cameraWorldQuaternion);
-    }
+    hudRoot.updateWorldMatrix(true, false);
+    hudRoot.getWorldPosition(cameraWorldPosition);
+    hudRoot.getWorldQuaternion(cameraWorldQuaternion);
     panel.updateWorldMatrix(true, false);
     panel.getWorldQuaternion(panelWorldQuaternion);
     panelInverseQuaternion.copy(panelWorldQuaternion).invert();
@@ -2897,16 +2934,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         data.text = option.label;
         drawCard(card, width);
       }
-      const slot = slots[index] ?? { x: 0, y: 0, tilt: 0 };
-      if (cameraReady) {
-        cardTargetWorld.set(slot.x, slot.y, -hudDepth)
-          .applyQuaternion(cameraWorldQuaternion).add(cameraWorldPosition);
-      } else {
-        cardTargetWorld.copy(optionCenter)
-          .addScaledVector(dateRight, slot.x)
-          .addScaledVector(worldUp, slot.y)
-          .addScaledVector(dateForward, -hudDepth);
-      }
+      const slot = slots[index] ?? { x: 0, y: -hudDepth, z: -hudDepth, tilt: 0 };
+      cardTargetWorld.set(slot.x, slot.y, slot.z)
+        .applyQuaternion(cameraWorldQuaternion).add(cameraWorldPosition);
       data.target.copy(cardTargetWorld);
       panel.worldToLocal(data.target);
       if (data.entering) {
@@ -2925,11 +2955,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       data.label.material.opacity = data.opacity * menuPresence;
       const scale = (data.focused ? INTERACTION_STYLE.focusScale : 1) * menuCardScale;
       card.scale.setScalar(THREE.MathUtils.lerp(card.scale.x, scale, Math.min(1, dt * 14)));
-      if (cameraReady) {
-        cardTiltQuaternion.setFromAxisAngle(cardZAxis, slot.tilt);
-        card.quaternion.copy(panelInverseQuaternion)
-          .multiply(cameraWorldQuaternion).multiply(cardTiltQuaternion);
-      } else card.lookAt(playerPosition);
+      cardTiltQuaternion.setFromAxisAngle(cardZAxis, slot.tilt);
+      card.quaternion.copy(panelInverseQuaternion)
+        .multiply(cameraWorldQuaternion).multiply(cardTiltQuaternion);
     });
     for (const [key, card] of cards) {
       if (activeKeys.has(key)) continue;
@@ -3969,7 +3997,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       impacts.dispose();
       physicalScene.dispose();
       failureScreen.dispose();
-      camera?.remove(captionRig);
+      captionRig.removeFromParent();
       for (const mesh of captionRig.children) {
         if (!mesh.isMesh) continue;
         mesh.geometry.dispose();
@@ -3978,7 +4006,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
       micIcon.userData.dispose();
       feelingBars.removeFromParent();
-      camera?.remove(objectiveHud);
+      objectiveHud.removeFromParent();
       timerHud.removeFromParent();
       notebookHint.removeFromParent();
       objectiveToast.removeFromParent();

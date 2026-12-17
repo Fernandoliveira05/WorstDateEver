@@ -21,10 +21,11 @@
 // flash is visible during events. `--report-only` reports failures without a
 // non-zero exit (used to capture the "before" evidence).
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { freePort } from '../lib/harness.mjs';
 import { launchChromium, openPage, serveDist, sleep } from '../../perf/cdp-session.mjs';
+import { DATE_HUD } from '../../../src/date/hud-layout.mjs';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -79,10 +80,34 @@ const INSPECT = `(() => {
         }
     return { l, r, t, b };
   }
+  function anglesOf(mesh, cam) {
+    mesh.updateWorldMatrix(true, false);
+    mesh.geometry.computeBoundingBox();
+    const bb = mesh.geometry.boundingBox;
+    const inv = new THREE.Matrix4().copy(cam.matrixWorld).invert();
+    let azMin = Infinity, azMax = -Infinity, elMin = Infinity, elMax = -Infinity;
+    for (const x of [bb.min.x, bb.max.x])
+      for (const y of [bb.min.y, bb.max.y])
+        for (const z of [bb.min.z, bb.max.z]) {
+          const p = new THREE.Vector3(x, y, z).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv);
+          if (-p.z <= .01) continue;
+          const az = Math.atan2(p.x, -p.z) * 180 / Math.PI;
+          const el = Math.atan2(p.y, Math.hypot(p.x, p.z)) * 180 / Math.PI;
+          azMin = Math.min(azMin, az); azMax = Math.max(azMax, az);
+          elMin = Math.min(elMin, el); elMax = Math.max(elMax, el);
+        }
+    return Number.isFinite(azMin) ? { azMin, azMax, elMin, elMax } : null;
+  }
   const union = (a, b) => !a ? b : !b ? a : {
     l: Math.min(a.l, b.l), r: Math.max(a.r, b.r),
     t: Math.max(a.t, b.t), b: Math.min(a.b, b.b)
   };
+  const unionAngles = (a, b) => !a ? b : !b ? a : {
+    azMin: Math.min(a.azMin, b.azMin), azMax: Math.max(a.azMax, b.azMax),
+    elMin: Math.min(a.elMin, b.elMin), elMax: Math.max(a.elMax, b.elMax)
+  };
+  const roundAngles = a => a && Object.fromEntries(Object.entries(a)
+    .map(([k, v]) => [k, +v.toFixed(2)]));
   const round = rect => Object.fromEntries(Object.entries(rect)
     .map(([k, v]) => [k, +v.toFixed(3)]));
   function isShown(node) {
@@ -116,28 +141,36 @@ const INSPECT = `(() => {
   const menu = [];
   const eventUi = [];
   const hudByLabel = new Map();
-  const pushHud = (label, rects, node) => {
+  const pushHud = (label, rects, angles, node) => {
     if (!rects?.length) return;
     const prior = hudByLabel.get(label);
     if (prior) {
       prior.rects = prior.rects.map((rect, eye) => round(union(rect, rects[eye])));
+      prior.angles = prior.angles.map((angle, eye) => roundAngles(unionAngles(angle, angles?.[eye])));
       Object.assign(prior, prior.rects[0]);
       return;
     }
     const entry = { label, ...round(rects[0]), rects: rects.map(round),
+      angles: (angles ?? []).map(roundAngles),
       pos: worldPos(node), size: worldSize(node) };
     hudByLabel.set(label, entry);
     hud.push(entry);
   };
   const addHud = (label, root) => {
     if (!isShown(root)) return;
-    const rects = meshes(root).length ? cams.map(cam => {
+    const rootMeshes = meshes(root);
+    const rects = rootMeshes.length ? cams.map(cam => {
       let rect = null;
-      for (const mesh of meshes(root)) rect = union(rect, rectOf(mesh, cam));
+      for (const mesh of rootMeshes) rect = union(rect, rectOf(mesh, cam));
       return rect;
     }) : [];
-    const node = meshes(root)[0] ?? root;
-    pushHud(label, rects, node);
+    const angles = rootMeshes.length ? cams.map(cam => {
+      let angle = null;
+      for (const mesh of rootMeshes) angle = unionAngles(angle, anglesOf(mesh, cam));
+      return angle;
+    }) : [];
+    const node = rootMeshes[0] ?? root;
+    pushHud(label, rects, angles, node);
   };
 
   const classifyPlane = node => {
@@ -163,14 +196,20 @@ const INSPECT = `(() => {
 
   // Camera-attached date HUD and VR hints.
   const cameraEntity = w.camera.object3D;
+  const cameraHudChildren = [];
   for (const child of cameraEntity.children) {
+    if (child.name === 'Date HUD anchor') cameraHudChildren.push(...child.children);
+    else cameraHudChildren.push(child);
+  }
+  for (const child of cameraHudChildren) {
     if (!isShown(child)) continue;
     if (child.name === 'venue-cinematic-caption') {
       for (const node of child.children) {
         if (!isShown(node) || !node.isMesh) continue;
         let label = classifyPlane(node);
         if (['Captions panel', 'Caption'].includes(label)) label = 'Captions panel';
-        pushHud(label, cams.map(cam => rectOf(node, cam)), node);
+        pushHud(label, cams.map(cam => rectOf(node, cam)),
+          cams.map(cam => anglesOf(node, cam)), node);
       }
       continue;
     }
@@ -187,7 +226,8 @@ const INSPECT = `(() => {
       eventUi.push({ name: child.name, visible: true, opacity: child.material?.opacity ?? null,
         text: child.userData?.lastText ?? null, eyebrow: child.userData?.lastEyebrow ?? null });
     }
-    pushHud(label, cams.map(cam => rectOf(child, cam)), child);
+    pushHud(label, cams.map(cam => rectOf(child, cam)),
+      cams.map(cam => anglesOf(child, cam)), child);
   }
 
   // World-anchored extras on the stage (skill tutorial if open, or the old
@@ -210,10 +250,16 @@ const INSPECT = `(() => {
       for (const mesh of cardMeshes) rect = union(rect, rectOf(mesh, cam));
       return rect;
     });
+    const angles = cams.map(cam => {
+      let angle = null;
+      for (const mesh of cardMeshes) angle = unionAngles(angle, anglesOf(mesh, cam));
+      return angle;
+    });
     const text = card.userData.label?.userData?.lastText ?? card.userData.text ?? card.userData.key;
     const scale = card.getWorldScale(new THREE.Vector3());
     menu.push({ kind: 'action-card', label: String(text || card.userData.key), key: card.userData.key,
-      ...round(rects[0]), rects: rects.map(round), pos: worldPos(card),
+      ...round(rects[0]), rects: rects.map(round), angles: angles.map(roundAngles),
+      pos: worldPos(card),
       size: { w: +((card.userData.width ?? 0) * scale.x).toFixed(3),
         h: +(.18 * scale.y).toFixed(3) } });
   }
@@ -228,11 +274,16 @@ const INSPECT = `(() => {
         for (const mesh of menuMeshes) rect = union(rect, rectOf(mesh, cam));
         return rect;
       });
+      const angles = cams.map(cam => {
+        let angle = null;
+        for (const mesh of menuMeshes) angle = unionAngles(angle, anglesOf(mesh, cam));
+        return angle;
+      });
       const box = new THREE.Box3().setFromObject(menu3d);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       menu.push({ kind: 'pause-menu', label: 'Menu 3D', ...round(rects[0]), rects: rects.map(round),
-        pos: center.toArray().map(v => +v.toFixed(3)),
+        angles: angles.map(roundAngles), pos: center.toArray().map(v => +v.toFixed(3)),
         size: { w: +size.x.toFixed(3), h: +size.y.toFixed(3) } });
     }
   }
@@ -406,10 +457,42 @@ async function runScenario(page, context, mode, venue, name) {
   const data = await inspect(page);
   const shot = await capture(page, `${prefix}-${mode}-${venue}-${name}`, context.out);
   artefactFiles.push(shot);
+  const peripheralState = { 'hud-menu': 'hud', objectives: 'objectives', 'event-choice': 'event-choice' }[name];
+  if (prefix === 'after' && peripheralState) {
+    const peripheralFile = join(context.out, `peripheral-${mode}-${venue}-${peripheralState}.png`);
+    await copyFile(shot, peripheralFile);
+    artefactFiles.push(peripheralFile);
+  }
   const badText = forbiddenVisible(data);
+  const cone = DATE_HUD.centralCone;
+  const isObjectives = item => ['Objectives HUD', 'Objectives'].includes(item.label);
+  const centralIntrusions = [];
+  const intrusionsSeen = new Set();
+  for (const item of [
+    ...data.hud.map(h => ({ ...h, kind: 'hud' })),
+    ...data.menu
+  ]) {
+    if (isObjectives(item) || item.kind === 'pause-menu') continue;
+    (item.angles ?? []).forEach((angles, eye) => {
+      if (!angles) return;
+      if (angles.azMax > -cone.halfAzimuthDeg && angles.azMin < cone.halfAzimuthDeg &&
+          angles.elMax > cone.bottomElevationDeg && angles.elMin < cone.topElevationDeg) {
+        const key = item.label + '|' + eye;
+        if (intrusionsSeen.has(key)) return;
+        intrusionsSeen.add(key);
+        centralIntrusions.push({ label: item.label, kind: item.kind, eye, angles });
+      }
+    });
+  }
+  const objectivesItem = data.hud.find(isObjectives);
+  const objectivesCenter = objectivesItem?.angles?.map((angles, eye) => angles ? {
+    eye, az: +((angles.azMin + angles.azMax) / 2).toFixed(2),
+    el: +((angles.elMin + angles.elMax) / 2).toFixed(2)
+  } : null).filter(Boolean) ?? null;
   observations[mode][venue][name] = {
     shot, hud: data.hud, menu: data.menu, overlaps: data.overlaps,
-    outOfView: data.outOfView, eventAnnouncements: badText, beat: data.beat,
+    outOfView: data.outOfView, centralIntrusions, objectivesCenter,
+    eventAnnouncements: badText, beat: data.beat,
     visibleHud: data.hud.map(item => item.label),
     visibleMenu: data.menu.map(item => item.label),
     visibleTexts: data.visibleTexts.filter(item =>
@@ -419,6 +502,14 @@ async function runScenario(page, context, mode, venue, name) {
     data.overlaps.length === 0, data.overlaps);
   check(`${mode}/${venue}/${name}: visible HUD panels and menu stay inside the view`,
     data.outOfView.length === 0, data.outOfView);
+  check(`${mode}/${venue}/${name}: peripheral HUD stays out of the central gaze cone`,
+    centralIntrusions.length === 0, { cone, centralIntrusions });
+  if (name === 'objectives') {
+    check(`${mode}/${venue}/objectives: objectives panel is present and centred in front`,
+      Boolean(objectivesCenter) && objectivesCenter.length > 0 &&
+      objectivesCenter.every(center => Math.abs(center.az) <= 4 && Math.abs(center.el) <= 4),
+      objectivesCenter);
+  }
   if (name.startsWith('event-')) {
     check(`${mode}/${venue}/${name}: no event title, notice, countdown or flash is visible`,
       badText.length === 0, badText);
@@ -476,8 +567,22 @@ async function runVenue(page, context, mode, venue) {
     })()`);
 
     if (venue === 'picnic') {
+      // Park dates have QTE disabled, so water_spill resolves to the normal
+      // choice window with event choices in the peripheral menu.
       await page.evaluate(`(() => {
         const { date } = window.__wde;
+        if (!date.voice().openBeat('water_spill')) throw new Error('could not open water_spill');
+        for (let i = 0; i < 172; i++) date.tick(${DT});
+        if (date.getView().beat?.phase !== 'choice_window')
+          throw new Error('water_spill never reached the choice window');
+        return true;
+      })()`);
+      await runScenario(page, context, mode, venue, 'event-choice');
+
+      await page.evaluate(`(() => {
+        const { date } = window.__wde;
+        date.voice().choose('help');
+        for (let i = 0; i < 210; i++) date.tick(${DT});
         if (!date.voice().openBeat('dog_poop')) throw new Error('could not open dog_poop');
         date.active().dogEventQA().force(3);
         for (let i = 0; i < 82; i++) date.tick(${DT});

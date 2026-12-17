@@ -1,5 +1,5 @@
 import { createDateTimerHud } from './date/venue.js';
-import { DATE_HUD, hudViewBounds, placeHudCorner } from './date/hud-layout.mjs';
+import { DATE_HUD, hudViewBounds, peripheralPlacement, placeHudCorner } from './date/hud-layout.mjs';
 import { profiles } from './profiles.mjs';
 import './xr-emulation.js';
 import { bufferedGrip } from './interaction/grab-motion.mjs';
@@ -3637,13 +3637,15 @@ function makeCaption(THREE, camera) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const caption = new THREE.Mesh(new THREE.PlaneGeometry(1.02, .153), new THREE.MeshBasicMaterial({
-    map: texture, transparent: true, depthTest: false, depthWrite: false, fog: false
+    map: texture, transparent: true, depthTest: false, depthWrite: false, fog: false,
+    opacity: DATE_HUD.peripheral.hint.opacity
   }));
-  // VR pause/status hint: top-right slot, clear of the timer (top-left),
-  // relationship bars (below it) and the objectives panel (left column).
-  const hintBounds = hudViewBounds({ isVr: true });
-  const hintPlacement = placeHudCorner(hintBounds, { width: 1.02, height: .153 }, 'top-right');
-  caption.position.set(hintPlacement.x, hintPlacement.y, -DATE_HUD.depth);
+  caption.name = 'VR pause hint';
+  // VR pause hint: small, low-opacity tag in the upper-left periphery.
+  const hint = DATE_HUD.peripheral.hint;
+  const hintPlacement = peripheralPlacement({ az: hint.az, el: hint.el, depth: DATE_HUD.depth });
+  caption.position.set(hintPlacement.x, hintPlacement.y, hintPlacement.z);
+  caption.scale.setScalar(hint.scale);
   caption.renderOrder = UI_LAYER.hudText;
   caption.visible = false;
   camera.add(caption);

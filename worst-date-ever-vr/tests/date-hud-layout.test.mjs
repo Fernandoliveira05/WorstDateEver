@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { END_SCREEN, fontDegrees } from '../src/ui-layout.mjs';
 import {
   DATE_HUD, END_SCREEN_PALETTE, SIDE_MENU_STYLE, clampPanelTopToElevation,
-  contrastRatio, hudAngles, hudViewBounds, objectiveHeaderLayout, placeHudCorner, projectHudRect
+  contrastRatio, hudAngles, hudViewBounds, objectiveHeaderLayout, peripheralPlacement,
+  placeHudCorner, projectHudRect
 } from '../src/date/hud-layout.mjs';
 
 const venueSource = readFileSync(new URL('../src/date/venue.js', import.meta.url), 'utf8');
@@ -145,9 +146,35 @@ test('end-of-date text lines subtend at least 1.2 degrees and the card fits desk
   assert.ok(END_SCREEN.height * END_SCREEN.vrScale / 2 < vrHalfHeight);
 });
 
-test('action cards use the camera-space menu band and stay smaller than full size', () => {
+test('peripheral placement keeps exact azimuth/elevation and central cone is declared', () => {
+  const placement = peripheralPlacement({ az: 34, el: -17, depth: 1.55 });
+  const az = Math.atan2(placement.x, -placement.z) * 180 / Math.PI;
+  const el = Math.atan2(placement.y, Math.hypot(placement.x, placement.z)) * 180 / Math.PI;
+  assert.ok(Math.abs(az - 34) < 1e-6, `azimuth ${az}`);
+  assert.ok(Math.abs(el + 17) < 1e-6, `elevation ${el}`);
+  assert.equal(DATE_HUD.centralCone.halfAzimuthDeg, 22);
+  assert.equal(DATE_HUD.centralCone.bottomElevationDeg, -15);
+  assert.equal(DATE_HUD.centralCone.topElevationDeg, 18);
+  assert.ok(DATE_HUD.peripheral.captionEl <= -20);
+  for (const [name, item] of Object.entries({
+    timer: DATE_HUD.peripheral.timer,
+    bars: DATE_HUD.peripheral.bars,
+    hint: DATE_HUD.peripheral.hint,
+    notebook: DATE_HUD.peripheral.notebook,
+    relationshipToast: DATE_HUD.peripheral.relationshipToast
+  })) {
+    const p = peripheralPlacement({ ...item, depth: 1.55 });
+    const az = Math.atan2(p.x, -p.z) * 180 / Math.PI;
+    const el = Math.atan2(p.y, Math.hypot(p.x, p.z)) * 180 / Math.PI;
+    assert.ok(Math.abs(az) >= 28 || el >= 24 || el <= -20, `${name} peripheral (${az}, ${el})`);
+  }
+});
+
+test('action cards use the peripheral side columns and stay smaller than full size', () => {
   assert.ok(SIDE_MENU_STYLE.y < 0, 'below the date face line');
   assert.ok(SIDE_MENU_STYLE.scale < 1);
-  assert.match(venueSource, /DATE_HUD\.menuRowYFractions/);
+  assert.match(venueSource, /DATE_HUD\.peripheral/);
+  assert.match(venueSource, /peripheralPlacement\(\{/);
+  assert.match(venueSource, /periphery\.cards/);
   assert.match(venueSource, /SIDE_MENU_STYLE\.scale/);
 });
