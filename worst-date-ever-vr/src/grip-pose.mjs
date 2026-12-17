@@ -341,7 +341,7 @@ export function wrapBarFinger(THREE, knuckle, segments, flexion, center, axis, b
     for (const angle of options[index]) {
       const total = curl + angle;
       const vector = vectors[index].copy(segments[index]).applyQuaternion(bend.setFromAxisAngle(flexion, total));
-      if (clearance(origin, vector) < radius) continue;
+      if (clearance(origin, vector, radius) < radius) continue;
       const end = joints[index].copy(origin).add(vector);
       if (index < 2) {
         search(index + 1, end, total);

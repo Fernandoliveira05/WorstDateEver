@@ -205,8 +205,13 @@ export function relieveSpawnOverlaps(world, bodies, { clearance = SPAWN_CLEARANC
 export function installRestClamp(world, bodies, { isFree = () => true, seconds = REST_SECONDS,
   speed = REST_SURFACE_SPEED, tau = 0.2 } = {}) {
   const calm = new Map(bodies.map(body => [body, { ema: 1, time: 0, slow: 0 }]));
-  let lastBlocked = new Set();
+  const lastBlocked = new Set();
+  // Scratch containers reused every substep: the clamp runs up to three times
+  // per frame, and allocating maps/sets for every island was measurable on Quest.
   const parent = new Map();
+  const blocked = lastBlocked;
+  const islands = new Map();
+  const groupPool = [];
   const find = body => {
     let root = body;
     while (parent.get(root) !== root) root = parent.get(root);
@@ -240,7 +245,7 @@ export function installRestClamp(world, bodies, { isFree = () => true, seconds =
     // A candidate touching something that is not itself a free prop (a hand, a
     // held plate, a ragdoll) is not at rest: sleeping it would make it infinite
     // mass against that body.
-    const blocked = new Set();
+    blocked.clear();
     for (const contact of world.contacts) {
       if (!contact.enabled) continue;
       const a = parent.has(contact.bi), b = parent.has(contact.bj);
@@ -252,12 +257,16 @@ export function installRestClamp(world, bodies, { isFree = () => true, seconds =
         blocked.add(a ? contact.bi : contact.bj);
       }
     }
-    lastBlocked = blocked;
-    const islands = new Map();
+    for (const group of islands.values()) { group.length = 0; groupPool.push(group); }
+    islands.clear();
     for (const body of parent.keys()) {
       const root = find(body);
-      const island = islands.get(root);
-      if (island) island.push(body); else islands.set(root, [body]);
+      let island = islands.get(root);
+      if (!island) {
+        island = groupPool.pop() ?? [];
+        islands.set(root, island);
+      }
+      island.push(body);
     }
     for (const island of islands.values()) {
       const rested = body => { const e = calm.get(body);
@@ -332,7 +341,7 @@ export function installGhostPairs(world, pairs) {
  * ~24 Gauss-Seidel iterations to stop ticking; with the table at rest that costs
  * a few dozen equations, far less than the 12 iterations over a busy scene.
  */
-export function installAdaptiveIterations(world, { busy = 12, calm = 28, equations = 420 } = {}) {
+export function installAdaptiveIterations(world, { busy = 12, calm = 28, equations = 140 } = {}) {
   const onStep = () => {
     const load = world.contacts.length * 3 + world.constraints.reduce((sum, c) => sum + c.equations.length, 0);
     world.solver.iterations = load <= equations ? calm : busy;

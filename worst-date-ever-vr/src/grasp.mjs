@@ -229,7 +229,9 @@ function signedDistanceOnPart(part, point) {
   const dy = Math.abs(_local.y) - part.half.y;
   const dz = Math.abs(_local.z) - part.half.z;
   const ox = Math.max(0, dx), oy = Math.max(0, dy), oz = Math.max(0, dz);
-  const outside = Math.hypot(ox, oy, oz);
+  // sqrt of the squares: Math.hypot is several times slower and this runs
+  // thousands of times per finger fit.
+  const outside = Math.sqrt(ox * ox + oy * oy + oz * oz);
   if (outside > 0) return outside;
   return Math.max(dx, dy, dz);
 }

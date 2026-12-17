@@ -56,12 +56,17 @@ function trimeshQuery(THREE, shape) {
 }
 
 function shapeQuery(THREE, shape) {
-  if (shape instanceof Sphere) return point => point.length() - shape.radius;
+  if (shape instanceof Sphere) {
+    const radius = shape.radius;
+    return point => point.length() - radius;
+  }
   if (shape instanceof Box) {
     const half = shape.halfExtents;
+    const hx = half.x, hy = half.y, hz = half.z;
     return point => {
-      const x = Math.abs(point.x) - half.x, y = Math.abs(point.y) - half.y, z = Math.abs(point.z) - half.z;
-      return Math.hypot(Math.max(0, x), Math.max(0, y), Math.max(0, z)) + Math.min(0, Math.max(x, y, z));
+      const x = Math.abs(point.x) - hx, y = Math.abs(point.y) - hy, z = Math.abs(point.z) - hz;
+      const ox = Math.max(0, x), oy = Math.max(0, y), oz = Math.max(0, z);
+      return Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(0, Math.max(x, y, z));
     };
   }
   if (shape instanceof ConvexPolyhedron || shape instanceof Trimesh) {
@@ -79,30 +84,68 @@ function shapeQuery(THREE, shape) {
 // Freeze transforms for a solve. Linked moving panels are passed alongside
 // the held body, using their actual positions at the moment of capture.
 export function contactSurface(THREE, bodies, feature = null) {
-  const shapes = bodies.flatMap(body => {
+  // Group shapes by body: one body transform per probe point instead of one
+  // quaternion rotation per collider part (a plate has nine boxes). This runs
+  // thousands of times per finger/thumb fit.
+  const groups = [];
+  for (const body of bodies) {
     const rotation = new THREE.Quaternion().copy(body.quaternion);
-    return body.shapes.flatMap((shape, i) => {
-      const distance = shapeQuery(THREE, shape);
-      if (!distance) return [];
-      return [{
+    const identityBody = rotation.x === 0 && rotation.y === 0 && rotation.z === 0;
+    const inverse = identityBody ? null : rotation.clone().invert();
+    const shapes = [];
+    for (let i = 0; i < body.shapes.length; i++) {
+      const distance = shapeQuery(THREE, body.shapes[i]);
+      if (!distance) continue;
+      const orientation = body.shapeOrientations[i];
+      const identity = !orientation || (orientation.x === 0 && orientation.y === 0 && orientation.z === 0);
+      shapes.push({
         distance,
-        center: new THREE.Vector3().copy(body.shapeOffsets[i]).applyQuaternion(rotation).add(body.position),
-        inverse: rotation.clone().multiply(new THREE.Quaternion().copy(body.shapeOrientations[i])).invert()
-      }];
-    });
-  });
-  const local = new THREE.Vector3();
-  function distanceTo(shape, point) {
-    local.copy(point).sub(shape.center).applyQuaternion(shape.inverse);
-    return shape.distance(local);
+        offset: body.shapeOffsets[i],
+        identity,
+        inverseOrientation: identity ? null : new THREE.Quaternion().copy(orientation).invert()
+      });
+    }
+    if (shapes.length) groups.push({ position: body.position, inverse, shapes });
   }
-  if (feature && shapes.length) {
-    const nearest = shapes.reduce((a, b) => distanceTo(a, feature) < distanceTo(b, feature) ? a : b);
-    return point => distanceTo(nearest, point);
+  const local = new THREE.Vector3();
+  const shapeLocal = new THREE.Vector3();
+  function toBodyLocal(group, point) {
+    local.copy(point).sub(group.position);
+    if (group.inverse) local.applyQuaternion(group.inverse);
+    return local;
+  }
+  function shapeDistance(shape, bodyLocal) {
+    shapeLocal.copy(bodyLocal).sub(shape.offset);
+    if (!shape.identity) shapeLocal.applyQuaternion(shape.inverseOrientation);
+    return shape.distance(shapeLocal);
+  }
+  if (feature && groups.length) {
+    let nearest = null, nearestDistance = Infinity;
+    for (const group of groups) {
+      const bodyLocal = toBodyLocal(group, feature);
+      for (const shape of group.shapes) {
+        const distance = shapeDistance(shape, bodyLocal);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearest = { group, shape };
+        }
+      }
+    }
+    return point => shapeDistance(nearest.shape, toBodyLocal(nearest.group, point));
+  }
+  if (groups.length === 1 && groups[0].shapes.length === 1) {
+    const group = groups[0], shape = group.shapes[0];
+    return point => shapeDistance(shape, toBodyLocal(group, point));
   }
   return point => {
     let distance = Infinity;
-    for (const shape of shapes) distance = Math.min(distance, distanceTo(shape, point));
+    for (const group of groups) {
+      const bodyLocal = toBodyLocal(group, point);
+      for (const shape of group.shapes) {
+        const value = shapeDistance(shape, bodyLocal);
+        if (value < distance) distance = value;
+      }
+    }
     return distance;
   };
 }
@@ -111,13 +154,18 @@ export function contactSurface(THREE, bodies, feature = null) {
 // clearance so even a thin collider between two samples stops the sweep.
 export function segmentClearance(THREE, surface, spacing = .004) {
   const sample = new THREE.Vector3();
-  return (origin, vector) => {
+  return (origin, vector, limit = -Infinity) => {
     const length = vector.length();
     const steps = Math.max(1, Math.ceil(length / spacing));
+    const margin = length / (steps * 2);
     let gap = Infinity;
-    for (let i = 0; i <= steps; i++)
+    for (let i = 0; i <= steps; i++) {
       gap = Math.min(gap, surface(sample.copy(origin).addScaledVector(vector, i / steps)));
-    return gap - length / (steps * 2);
+      // Callers that only test `result < limit` do not need the remaining
+      // samples once the clearance is already known to be below it.
+      if (gap - margin < limit) return gap - margin;
+    }
+    return gap - margin;
   };
 }
 
@@ -126,7 +174,7 @@ export function segmentClearance(THREE, surface, spacing = .004) {
 export function closePhalanx(THREE, origin, open, axis, limit, clearance, radius, result) {
   const rotation = new THREE.Quaternion(), trial = new THREE.Vector3();
   const set = (angle, vector) => vector.copy(open).applyQuaternion(rotation.setFromAxisAngle(axis, angle));
-  const gap = angle => clearance(origin, set(angle, trial)) - radius;
+  const gap = angle => clearance(origin, set(angle, trial), radius) - radius;
   let safe = 0;
   if (gap(0) < 0) {
     // A curled parent can leave the next segment tangent to the surface.
@@ -166,7 +214,7 @@ export function clearPhalanx(THREE, origin, open, outward, clearance, radius, re
   const trial = new THREE.Vector3();
   for (const bend of [.20, .35, .50, .65, .80, 1]) {
     trial.copy(open).lerp(away, bend).setLength(open.length());
-    if (clearance(origin, trial) < radius) continue;
+    if (clearance(origin, trial, radius) < radius) continue;
     result.copy(trial);
     return true;
   }
@@ -223,17 +271,23 @@ export function fitThumb(THREE, root, segments, target, clearance, radius) {
   for (const miss of [0, .006, .013, .023]) {
     const d = THREE.MathUtils.clamp(length - miss, .015, a + b + c - .0005);
     finish.copy(root).addScaledVector(aim, d);
+    const finishError = finish.distanceTo(target);
     const max = Math.acos(THREE.MathUtils.clamp((a * a + d * d - (b + c) ** 2) / (2 * a * d), -1, 1));
     for (const bend of [.22, .50, .73, .90, .98]) {
       const angle = max * bend;
       for (const swing of [0, -.48, .48, -.95, .95, -1.48, 1.48]) {
         wristSide.copy(wing).applyAxisAngle(aim, swing);
         upper.copy(aim).multiplyScalar(a * Math.cos(angle)).addScaledVector(wristSide, a * Math.sin(angle));
-        if (clearance(root, upper) < radius) continue;
+        // Every elbow roll scores at least this much (the roll term only adds),
+        // so a swing that cannot beat the best fit so far is skipped before the
+        // costly segment clearance probes.
+        const upperAngle = neutralFirst.angleTo(upper);
+        if (finishError + .004 * upperAngle >= score) continue;
         joint.copy(root).add(upper);
         reach.copy(finish).sub(joint);
         const span = reach.length();
         if (span < Math.abs(b - c) + 1e-5 || span > b + c) continue;
+        if (clearance(root, upper, radius) < radius) continue;
         reach.divideScalar(span);
         rotation.setFromUnitVectors(neutralFirst, wristSide.copy(upper).normalize());
         lean.copy(second).applyQuaternion(rotation).projectOnPlane(reach).normalize();
@@ -245,11 +299,12 @@ export function fitThumb(THREE, root, segments, target, clearance, radius) {
           lower.copy(reach).multiplyScalar(advance).addScaledVector(elbow, spread);
           pad.copy(joint).add(lower);
           tip.copy(finish).sub(pad);
-          if (upper.angleTo(lower) > 1.48 || lower.angleTo(tip) > 1.44 ||
-              clearance(joint, lower) < radius || clearance(pad, tip) < radius) continue;
-          const error = finish.distanceTo(target) +
-            .004 * (neutralFirst.angleTo(upper) + Math.abs(roll) * .3);
+          if (upper.angleTo(lower) > 1.48 || lower.angleTo(tip) > 1.44) continue;
+          // The error is cheap and the segment clearance probes are not: a
+          // candidate that cannot beat the best so far never needs them.
+          const error = finishError + .004 * (upperAngle + Math.abs(roll) * .3);
           if (error >= score) continue;
+          if (clearance(joint, lower, radius) < radius || clearance(pad, tip, radius) < radius) continue;
           score = error;
           best = [upper.clone(), lower.clone(), tip.clone()];
         }
