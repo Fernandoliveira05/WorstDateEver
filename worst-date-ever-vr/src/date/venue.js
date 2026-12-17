@@ -594,7 +594,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   // The toast cup and serving plate use the blanket's clear corners; the
   // cardápio sits beside the player's cushion, out of the fruit bowl's footprint.
-  const picnicStations = { cup: [-.95,-.15], plate: [.95,-.75], menu: [-.50,.75] };
+  const picnicStations = { cup: [-.95,-.15], plate: [.50,.87], menu: [-.50,.75] };
   const onSurface = (position, size, top = surfaceHeight) => [
     position[0], top + size[1] / 2, position[2]
   ];
@@ -1688,44 +1688,36 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let dogEvent = null;
   let dogWalkerFrozen = false;
   let dogEventForcedAge = null; // QA-only: forces the sequence (see dogEventQA)
-  // The blanket fills x ±1.15 / z ±1.0 around the seat. Only the grass just
-  // behind its rear edge is within a seated reach (~0.55 m from the head at
-  // z .72), so the dog walks around the blanket edge and squats along the
-  // rear grass, placing the poop at its tail side—not on the blanket or props.
-  const blanketEdgeX = Math.abs(PARK_LAYOUT.blanket.position[0]) + PARK_LAYOUT.blanket.size[0] / 2;
-  const blanketEdgeZ = Math.abs(PARK_LAYOUT.blanket.position[2]) + PARK_LAYOUT.blanket.size[2] / 2;
-  const DOG_POOP_SIDE_X = blanketEdgeX + .48;
-  const DOG_POOP_FRONT_Z = -blanketEdgeZ - .30;
-  const DOG_POOP_BEHIND_Z = blanketEdgeZ + .265;
-  const DOG_POOP_SIDE_OFFSET = .12;
-  const DOG_POOP_REAR_OFFSET = .22;
-  const DOG_POOP_SQUAT_X = DOG_POOP_REAR_OFFSET - DOG_POOP_SIDE_OFFSET;
+  // The dog walks in from the front-right to the free patch on the picnic
+  // sheet beside the player's right shoulder, pivots there (clear of the food
+  // and the date) and drops the poop at its tail: on the sheet, at the
+  // player's side, slightly ahead of the head plane and within seated reach.
+  const blanketMinZ = PARK_LAYOUT.blanket.position[2] - PARK_LAYOUT.blanket.size[2] / 2;
+  const DOG_POOP_RUN_X = .80;
+  const DOG_POOP_FRONT_Z = blanketMinZ - .35;
+  const DOG_POOP_SQUAT_Z = .25;
+  const DOG_POOP_REAR_OFFSET = .44;
+  const DOG_SQUAT_YAW = Math.PI * .53;
   const DOG_EVENT_SPRINT = 4.5;
   const DOG_EVENT_TURN_RATE = 8;
-  // Path from either lane around the blanket's front/side corner, along its
-  // side and across the grass behind the rear edge, ending in a sideways squat
-  // with the tail toward the seated player. The rear edge clearance keeps the
-  // dog's body (0.49 m wide across the grass strip) outside the blanket.
-  function dogPoopPath(fromX, fromZ) {
-    const side = fromX >= 0 ? 1 : -1;
-    const path = [];
-    if (Math.abs(fromX) >= DOG_POOP_SIDE_X) {
-      path.push([side * DOG_POOP_SIDE_X, DOG_POOP_BEHIND_Z]);
-    } else {
-      path.push([side * DOG_POOP_SIDE_X, DOG_POOP_FRONT_Z]);
-      path.push([side * DOG_POOP_SIDE_X, DOG_POOP_BEHIND_Z]);
-    }
-    path.push([-side * DOG_POOP_SQUAT_X, DOG_POOP_BEHIND_Z]);
-    return path;
+  // Walk in from the front lane onto the clear strip of sheet beside the
+  // blanket's right edge, then up to the squat point. The path stays clear of
+  // the food props and the date; stepping onto the sheet is intended.
+  function dogPoopPath() {
+    return [
+      [DOG_POOP_RUN_X, DOG_POOP_FRONT_Z],
+      [DOG_POOP_RUN_X, DOG_POOP_SQUAT_Z]
+    ];
   }
-  // While the dog_poop beat is live, freeze the walker, run the dog around the
-  // blanket to a squat on the grass behind the player, hold the Sit clip and
-  // drop the pre-built poop prop at its tail. When the beat ends (resolved,
-  // abandoned on departure, or teardown), resume the dog and the walker and
-  // hide the prop again if it was never dropped.
+  const dogPoopDropX = DOG_POOP_RUN_X - Math.sin(DOG_SQUAT_YAW) * DOG_POOP_REAR_OFFSET;
+  const dogPoopDropZ = DOG_POOP_SQUAT_Z - Math.cos(DOG_SQUAT_YAW) * DOG_POOP_REAR_OFFSET;
+  // While the dog_poop beat is live, freeze the walker, run the dog to the
+  // clear sheet patch at the player's right side, turn it sideways, hold the
+  // Squat clip and drop the pre-built poop prop at its tail. When the beat
+  // ends (resolved, abandoned on departure, or teardown), resume the dog and
+  // the walker and hide the prop again if it was never dropped.
   function driveDogEvent({ eventVisual, eventAge, beat, walkProgress }) {
     const forced = dogEventForcedAge != null;
-    // The dog stays squatting through the date's reaction (resolve).
     const active = forced || (eventVisual === 'dog_poop' && beat &&
       ['announce', 'animate', 'choice_window', 'resolve'].includes(beat.phase));
     const age = forced ? dogEventForcedAge : eventAge;
@@ -1744,20 +1736,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       return walkProgress;
     }
     if (!dogEvent) {
-      const from = parkDog?.actor.position ?? actors[3].actor.position;
-      const path = dogPoopPath(from.x, from.z);
-      const side = from.x >= 0 ? 1 : -1;
-      const squatX = -side * DOG_POOP_SQUAT_X;
+      const path = dogPoopPath();
       dogEvent = { frozenProgress: walkProgress, squatting: false, poopShown: false,
-        path, waypoint: 0, squatAt: null, turning: null,
-        drop: { x: squatX + side * DOG_POOP_REAR_OFFSET, z: DOG_POOP_BEHIND_Z - .025 } };
+        path, waypoint: 0, squatAt: null, turning: null, turnKind: null, facingDone: false,
+        drop: { x: dogPoopDropX, z: dogPoopDropZ } };
       dogWalkerFrozen = true;
       parkDog?.goTo([path[0][0], 0, path[0][1]], { speed: DOG_EVENT_SPRINT });
     }
-    // Walk the waypoints; squat only once the dog has actually arrived at the
-    // last one (a timer fallback used to squat mid-route if the walker froze
-    // far down the lane). Pause and pivot at each corner so the long body
-    // never swings over the blanket edge while changing direction.
     if (!dogEvent.squatting && parkDog) {
       if (dogEvent.turning != null) {
         const dog = parkDog.state;
@@ -1767,8 +1752,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         if (Math.abs(diff) <= step) {
           dog.yaw = dogEvent.turning;
           dogEvent.turning = null;
-          const [x, z] = dogEvent.path[dogEvent.waypoint];
-          parkDog.goTo([x, 0, z], { speed: DOG_EVENT_SPRINT });
+          if (dogEvent.turnKind === 'travel') {
+            const [x, z] = dogEvent.path[dogEvent.waypoint];
+            parkDog.goTo([x, 0, z], { speed: DOG_EVENT_SPRINT });
+          } else dogEvent.facingDone = true;
+          dogEvent.turnKind = null;
         } else dog.yaw += Math.sign(diff) * step;
       } else if (parkDog.state.mode === 'idle') {
         if (dogEvent.waypoint < dogEvent.path.length - 1) {
@@ -1776,6 +1764,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           const at = parkDog.actor.position;
           const [x, z] = dogEvent.path[dogEvent.waypoint];
           dogEvent.turning = Math.atan2(x - at.x, z - at.z);
+          dogEvent.turnKind = 'travel';
+        } else if (!dogEvent.facingDone) {
+          dogEvent.turning = DOG_SQUAT_YAW;
+          dogEvent.turnKind = 'squat';
         } else {
           dogEvent.squatting = true;
           dogEvent.squatAt = age;
