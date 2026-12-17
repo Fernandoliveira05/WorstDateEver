@@ -42,7 +42,7 @@ import { PARK_LAYOUT, PARK_RESET_BOUNDS, buildPicnicPark, loadPicnicSpread, upda
 import { authoredWalkSpeed, walkTimeScale } from '../walk-speed.mjs';
 import { fitSourced, loadSourcedSet } from './sourced.js';
 import { placeRoomModel } from './venue-architecture.js';
-import { EVENT_VISUAL_STYLE, eventArcPlacement, eventCueState } from './event-presentation.mjs';
+import { EVENT_PRESENTATION } from './event-presentation.mjs';
 import { qteConfig, qteMenuAnchor, qteMenuSlots } from './qte.mjs';
 import { FRIEND_VISIT, friendVisitMotion } from './event-visitor.mjs';
 import { SKILL_UI, actionCategories, availablePhysicalActions, fixedSkillAnchor } from './physical-interactions.mjs';
@@ -1374,7 +1374,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   captionRig.add(heading);
   const speakerTab = textPlane(THREE, .40, .082, persona.id.toUpperCase(), 720, 166,
     { kind: 'speaker-tab', hud: true });
-  speakerTab.position.set(-.43, .181, .025);
+  speakerTab.position.set(-.43, .20, .025);
   captionRig.add(speakerTab);
   const cards = new Map();
   function makeCard(key) {
@@ -1467,6 +1467,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let micClock = 0;
   let lastOrderHint;
   const optionCenter = new THREE.Vector3();
+  const cameraWorldPosition = new THREE.Vector3();
+  const cameraWorldQuaternion = new THREE.Quaternion();
+  const panelWorldQuaternion = new THREE.Quaternion();
+  const panelInverseQuaternion = new THREE.Quaternion();
+  const cardTiltQuaternion = new THREE.Quaternion();
+  const cardTargetWorld = new THREE.Vector3();
+  const cardZAxis = new THREE.Vector3(0, 0, 1);
   const qteFocusPoint = new THREE.Vector3();
   const qteSourcePoint = new THREE.Vector3();
   const qteMenuCenter = new THREE.Vector3();
@@ -1494,61 +1501,37 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const objectiveHolds = new Set();
   let knownObjectives = null, objectiveNotice = '', objectiveNoticeUntil = 0;
   const feelingBars = createFeelingBars(THREE);
-  const feelingAnchor = new THREE.Vector3();
-  const currentHeadBounds = new THREE.Box3();
-  let sideButtonClearance = .25;
-  const buttonCorner = new THREE.Vector3();
-  const viewerInPanel = new THREE.Vector3();
-  const panelOffset = new THREE.Vector3();
-  let feelingAnchorReady = false;
-  interfaces.add(feelingBars);
+  camera?.add(feelingBars);
   feelingBars.visible = false;
+  const currentHeadBounds = new THREE.Box3();
   const objectiveHud = createObjectiveHud(THREE);
+  objectiveHud.name = 'Objectives HUD';
   camera?.add(objectiveHud);
-  objectiveHud.position.set(0, 0, -1.25);
+  objectiveHud.position.set(0, 0, -DATE_HUD.objectivesDepth);
   objectiveHud.visible = false;
   objectiveHud.renderOrder = 10100;
-  objectiveHud.scale.setScalar(1.18);
+  objectiveHud.scale.setScalar(DATE_HUD.objectivesScale);
   const timerHud = createDateTimerHud(THREE);
+  timerHud.name = 'Date timer';
   timerHud.scale.setScalar(DATE_HUD.timerScale);
   const notebookHint = createNotebookHint(THREE);
+  notebookHint.name = 'Notebook hint';
   const objectiveToast = createObjectiveToast(THREE);
   objectiveToast.visible = false;
   const requirementHud = createRequirementHud(THREE);
+  requirementHud.name = 'Requirement notice';
   requirementHud.visible = false;
   camera?.add(timerHud, notebookHint, objectiveToast, requirementHud);
   const relationshipToast = createRelationshipToast(THREE);
+  relationshipToast.name = 'Relationship toast';
   camera?.add(relationshipToast);
   relationshipToast.position.set(.83, .14, -1.47);
-  const eventCue = textPlane(THREE, EVENT_VISUAL_STYLE.cueWidth, EVENT_VISUAL_STYLE.cueHeight,
-    '', 1152, 368, { kind: 'event-cue' });
-  eventCue.name = 'Venue event marker';
-  applyUiLayer(eventCue, UI_LAYER.worldCue, { depthTest: true });
-  eventCue.visible = false;
-  interfaces.add(eventCue);
-  const eventFlash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({
-    color: 0xec4899, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false
-  }));
-  eventFlash.name = 'Venue event flash';
-  eventFlash.position.set(0, 0, -1.35);
-  applyUiLayer(eventFlash, UI_LAYER.screenFlash);
-  camera?.add(eventFlash);
-  const eventNotice = textPlane(THREE, .8, .12, '', 1024, 154, { kind: 'event-notice', hud: true });
-  eventNotice.name = 'Venue event notice';
-  eventNotice.position.set(0, .12, -1.46);
-  eventNotice.visible = false;
-  camera?.add(eventNotice);
   const qteShade = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.7), new THREE.MeshBasicMaterial({
     color: 0x42404b, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false
   }));
   qteShade.position.set(0, 0, -1.39);
   applyUiLayer(qteShade, UI_LAYER.screenShade);
   camera?.add(qteShade);
-  const qteTimer = textPlane(THREE, .46, .28, '', 640, 380, { kind: 'qte-timer', hud: true });
-  qteTimer.name = 'Venue qte timer';
-  qteTimer.position.set(0, .12, -1.44);
-  qteTimer.visible = false;
-  camera?.add(qteTimer);
   const skillGuide = textPlane(THREE, .72, .18, '', 1024, 250, { kind: 'skill-feedback', hud: true });
   skillGuide.visible = false;
   interfaces.add(skillGuide);
@@ -1681,8 +1664,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let departureCueAt = null;
   let lastBeat;
   let lastResolvedMenu;
-  let lastEventCue = '';
-  let lastEventNotice = '';
   let visitorDeparting = false;
   // Dog-poop event (T14): a small per-frame driver for the dog squat sequence.
   let dogEvent = null;
@@ -1751,8 +1732,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let lastTutorialFrame = -1;
   let tutorialPresence = 0;
   let qteShadeAmount = 0;
-  let lastQteTimerDrawn = -1;
-  let lastQteSecond = 5;
   let qteMaterials;
   let qteRegionColors;
   let lastWorldTint = -1;
@@ -2033,7 +2012,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (birdHeist && birdHeist.idle() && beat?.definition.id === 'bird_heist' &&
       ['announce', 'animate', 'choice_window'].includes(beat.phase)) birdHeist.begin();
     const eventVisual = beat?.definition.visual ?? beat?.definition.id;
-    const eventState = eventCueState(beat, t);
+    const eventGesture = EVENT_PRESENTATION[eventVisual]?.gesture;
     const eventAge = beat ? Math.max(0, t - beat.at) : 0;
     const qte = view.qte;
     const qteSettings = qteConfig(beat?.definition.id);
@@ -2053,25 +2032,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     qteShade.visible = qteShadeAmount > .01;
     if (qteActive || qteShadeAmount > .001) tintWorld(qteShadeAmount, qteSettings);
     else if (qteMaterials) tintWorld(0);
-    qteTimer.visible = qteActive;
     if (qteActive) {
-      const rounded = Math.ceil(qte.remaining * 20) / 20;
-      const second = Math.ceil(qte.remaining);
-      if (second < lastQteSecond && second > 0)
-        audioCue('qte_tick', qteFocusPoint);
-      lastQteSecond = second;
-      if (rounded !== lastQteTimerDrawn) {
-        lastQteTimerDrawn = rounded;
-        qteTimer.userData.color = '#' + qteSettings.color.toString(16).padStart(6, '0');
-        qteTimer.userData.draw(rounded, qte.duration, eventState?.title);
-      }
       qteSourcePoint.copy(qteFocusPoint);
       if (beat.definition.id === 'water_spill') qteSourcePoint.copy(qteCup.position).addScaledVector(worldUp, .07);
       if (beat.definition.id === 'dropped_menu')
         qteSourcePoint.copy(propsById.menu.mesh.position).addScaledVector(worldUp, .12);
-    } else {
-      lastQteTimerDrawn = -1;
-      lastQteSecond = 5;
     }
     qteHalo.visible = qteActive;
     qteFocusLight.intensity = qteShadeAmount * 2.2;
@@ -2094,41 +2059,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       qteCup.rotation.z = qteActive ? -.58 * THREE.MathUtils.smoothstep(progress, 0, 1) :
         THREE.MathUtils.lerp(qteCup.rotation.z, targetTip, Math.min(1, dt * 8));
     }
-    eventNotice.visible = Boolean(eventState && !beat.definition.physicalOnly && eventVisual !== 'loud_guest' && eventState.opacity > .01 && beat.phase !== 'resolve' && !qteActive);
-    if (eventNotice.visible) {
-      eventNotice.material.opacity = eventState.opacity;
-      eventNotice.position.y = .12 - eventState.lift * .28;
-      if (lastEventNotice !== eventState.title) {
-        lastEventNotice = eventState.title;
-        eventNotice.userData.draw(eventState.title);
-      }
-    } else lastEventNotice = '';
-    eventCue.visible = Boolean(eventState && !beat.definition.physicalOnly && eventState.opacity > .01 && !qteActive);
-    if (eventState) {
-      if (eventVisual === 'bathroom_mishap')
-        eventCue.position.set(restroomTarget.x, 2.48, restroomTarget.z);
-      else if (eventVisual === 'dog_poop' && parkDog)
-        eventCue.position.set(parkDog.actor.position.x, 1.05, parkDog.actor.position.z);
-      else eventCue.position.fromArray(eventState.anchor);
-      eventCue.position.y += eventState.lift;
-      const distance = playerPosition.distanceTo(eventCue.position);
-      eventCue.scale.setScalar(THREE.MathUtils.clamp(distance / 2.3, .8, 1.8));
-      clampViewDistance(eventCue.position, playerPosition, UI_VIEW.minDistance + .38 * eventCue.scale.x);
-      eventCue.lookAt(playerPosition);
-      eventCue.material.opacity = eventState.opacity;
-      const cueLabel = eventState.title + '|' + (eventState.remaining ?? '');
-      if (cueLabel !== lastEventCue) {
-        lastEventCue = cueLabel;
-        eventCue.userData.draw(eventState.title, eventState.remaining);
-      }
-    } else lastEventCue = '';
-    const flashProgress = beat?.definition?.physicalOnly ? 1 :
-      beat?.phase === 'announce' ? (t - beat.at) / EVENT_VISUAL_STYLE.flashSeconds :
-        qteActive ? (qte.duration - qte.remaining) / EVENT_VISUAL_STYLE.flashSeconds : 1;
-    if (qteActive) eventFlash.material.color.setHex(qteSettings.color);
-    else eventFlash.material.color.setHex(0xec4899);
-    eventFlash.material.opacity = flashProgress >= 0 && flashProgress < 1 ?
-      Math.sin(Math.PI * flashProgress) ** 2 * EVENT_VISUAL_STYLE.flashOpacity : 0;
     if (view.caption !== lastCaption || view.gesture !== lastGesture) {
       lastCaption = view.caption; lastGesture = view.gesture; gestureStart = t;
       dateActions.play(view.gesture, { source: 'llm', at: t });
@@ -2224,8 +2154,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (visitorState.visible && !visitorState.leaving &&
       eventAge >= FRIEND_VISIT.arrivalSeconds - .25 && eventAge < FRIEND_VISIT.arrivalSeconds + 1.15)
       dateActions.hold('look_away', { source: 'event', age: eventAge - FRIEND_VISIT.arrivalSeconds + .25 });
-    else if (eventState && ['animate', 'choice_window'].includes(beat.phase) && t - beat.at < 2.65)
-      dateActions.hold(eventState.gesture, { source: 'event', age: (t - beat.at - 1.1) % 1.7 });
+    else if (eventGesture && ['animate', 'choice_window'].includes(beat.phase) && t - beat.at < 2.65)
+      dateActions.hold(eventGesture, { source: 'event', age: (t - beat.at - 1.1) % 1.7 });
     if (physicalScene.diningState().eating)
       dateActions.hold('eat', { source: 'director', age: physicalScene.diningState().elapsed % 1.5 });
     // Authored reaction sequence (dog poop, caio): the director's clock owns
@@ -2423,10 +2353,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         eventVisitor.animation.gesture('wave', eventAge - FRIEND_VISIT.arrivalSeconds + .45);
       if (visitorState.leaving && beat?.choiceId === 'introduce')
         eventVisitor.animation.gesture('nod', t - beat.resolvedAt);
-      if (eventCue.visible && eventVisual === 'awkward_friend') {
-        eventCue.position.copy(eventVisitor.actor.position).addScaledVector(worldUp, 1.84);
-        eventCue.lookAt(playerPosition);
-      }
       if (!visitorState.leaving && renderedTime < beat.at + FRIEND_VISIT.arrivalSeconds &&
         t >= beat.at + FRIEND_VISIT.arrivalSeconds)
         audioCue('friend_arrival', eventVisitor.actor.position);
@@ -2620,35 +2546,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     hitReactions?.update();
     seatedRecovery.apply(worldDt);
     hitVfx?.update(worldDt, camera);
-    if (head && !headModelBounds.isEmpty()) {
-      head.updateWorldMatrix(true, false);
-      currentHeadBounds.copy(headModelBounds).applyMatrix4(head.matrixWorld);
-      const headWidth = Math.abs(dateRight.x) * (currentHeadBounds.max.x - currentHeadBounds.min.x) +
-        Math.abs(dateRight.z) * (currentHeadBounds.max.z - currentHeadBounds.min.z);
-      sideButtonClearance = THREE.MathUtils.clamp(headWidth * .5 + .10, .25, .43);
-    }
-    if (feelingBars.visible) {
-      // Read the final head pose after physics so the hair cannot move into the panel.
-      head.getWorldPosition(feelingAnchor);
-      const scale = THREE.MathUtils.clamp(playerPosition.distanceTo(feelingAnchor) * .82, .72, 1.85);
-      feelingBars.scale.setScalar(scale);
-      const panelHalfHeight = feelingBars.geometry.parameters.height * scale / 2;
-      const crown = headModelBounds.isEmpty() ? feelingAnchor.y + .28 :
-        Math.max(feelingAnchor.y + .18, currentHeadBounds.max.y);
-      feelingAnchor.y = crown + panelHalfHeight + .10;
-      interfaces.worldToLocal(feelingAnchor);
-      if (feelingAnchorReady) panelOffset.lerp(feelingAnchor, 1 - Math.exp(-12 * dt));
-      else panelOffset.copy(feelingAnchor);
-      panelOffset.y = Math.max(panelOffset.y, feelingAnchor.y);
-      // Keep the bars off the top edge of both the 16:9 camera and a VR view
-      // while still staying above the date's hair (never over the face).
-      panelOffset.y = clampPanelTopToElevation({ anchor: panelOffset, halfHeight: panelHalfHeight,
-        eye: playerPosition, maxElevationDeg: DATE_HUD.barsMaxTopElevationDeg }).y;
-      feelingBars.position.copy(panelOffset);
-      feelingAnchorReady = true;
-      feelingBars.lookAt(playerPosition);
-      feelingBars.userData.draw(view.session.relationship, t);
-    } else feelingAnchorReady = false;
+    if (feelingBars.visible) feelingBars.userData.draw(view.session.relationship, t);
     updateFaces(worldDt);
     candyGlimpseAllowed = !qteActive && !physicalScene.state() &&
       !(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
@@ -2685,25 +2583,73 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     });
     const halfHeight = hudBounds.halfHeight;
     const halfWidth = hudBounds.halfWidth;
+    const hudInsetX = DATE_HUD.edgeInsetX * 2 * halfWidth;
+    const hudInsetY = DATE_HUD.edgeInsetY * 2 * halfHeight;
     // Top-left with a 24 px (1280x720) inset on both axes: fully inside the
     // 16:9 frustum, inside the VR comfort cone, and clear of the date's face.
-    const timerPlacement = placeHudCorner(hudBounds, {
+    const timerSize = {
       width: timerHud.geometry.parameters.width * timerHud.scale.x,
       height: timerHud.geometry.parameters.height * timerHud.scale.y
-    }, 'top-left');
+    };
+    const timerPlacement = placeHudCorner(hudBounds, timerSize, 'top-left');
     timerHud.position.set(timerPlacement.x, timerPlacement.y, -hudDepth);
-    const hintScale = Math.min(vrHud ? 1.8 : 1.45, halfWidth / .22);
+    const timerBottom = timerPlacement.y - timerSize.height / 2;
+
+    // Caption block: bottom-centre, header strip (speaker / mic) and status
+    // all stay inside the safe height; the top leaves room for the menu band.
+    captionRig.position.set(0, -halfHeight + DATE_HUD.captionLift, -CAPTION_UI.distance);
+
+    // Relationship bars: camera-attached top-right, below the VR pause hint
+    // slot, clear of the timer, objectives and the action card band.
+    feelingBars.scale.setScalar(DATE_HUD.barsScale);
+    const barsWidth = feelingBars.geometry.parameters.width * feelingBars.scale.x;
+    const barsHeight = feelingBars.geometry.parameters.height * feelingBars.scale.y;
+    // VR reserves the top-right for the pause hint; desktop has the DOM
+    // VR/mic panel in that corner, so the bars sit top-centre there.
+    const barsTop = vrHud ? halfHeight - hudInsetY - DATE_HUD.hintHeight - DATE_HUD.hintGap :
+      halfHeight - hudInsetY;
+    const barsX = vrHud ? halfWidth - hudInsetX - barsWidth / 2 : 0;
+    feelingBars.position.set(barsX, barsTop - barsHeight / 2, -hudDepth);
+    feelingBars.rotation.set(0, 0, 0);
+
+    // Objectives: left column below the timer, above the action card band.
+    const objDepth = DATE_HUD.objectivesDepth;
+    const objWorldWidth = objectiveHud.geometry.parameters.width * objectiveHud.scale.x;
+    const objWorldHeight = objectiveHud.geometry.parameters.height * objectiveHud.scale.y;
+    const objToRef = hudDepth / objDepth;
+    const objWidthRef = objWorldWidth * objToRef;
+    const objHeightRef = objWorldHeight * objToRef;
+    const objTopRef = timerBottom - DATE_HUD.hintGap;
+    const objXRef = -halfWidth + hudInsetX + objWidthRef / 2;
+    const objYRef = objTopRef - objHeightRef / 2;
+    const objToDepth = objDepth / hudDepth;
+    objectiveHud.position.set(objXRef * objToDepth, objYRef * objToDepth, -objDepth);
+
+    // Completion toast / requirement notice: top-centre band below the bars.
+    const noticeY = halfHeight * DATE_HUD.toastYFraction;
     requirementHud.scale.setScalar(Math.min(1.3, halfWidth * 1.84 / requirementHud.geometry.parameters.width));
-    objectiveToast.visible = view.session.phase === 'dialogue' && t < objectiveNoticeUntil;
+    objectiveToast.visible = view.session.phase === 'dialogue' && t < objectiveNoticeUntil && !objectivesOpen;
     objectiveToast.scale.setScalar(Math.min(1.15, halfWidth * 1.84 / objectiveToast.geometry.parameters.width));
-    objectiveToast.position.set(0, halfHeight - .29, -hudDepth);
-    requirementHud.position.set(0, halfHeight - (objectiveToast.visible ? .447 : .29), -hudDepth);
+    objectiveToast.position.set(0, noticeY, -hudDepth);
+    requirementHud.position.set(0, noticeY, -hudDepth);
     requirementHud.visible = Boolean(view.requirementNotice) && !objectivesOpen;
     if (requirementHud.visible) requirementHud.userData.draw(view.requirementNotice);
+
+    // Notebook hint: top-left slot below the timer; hidden while the action
+    // menu or the objectives panel is open (secondary panel).
+    const hintScale = Math.min(1.45, halfWidth / .22);
     notebookHint.scale.setScalar(hintScale);
-    notebookHint.position.set(Math.min(0, .19 * hintScale + .04 - halfWidth), -halfHeight + .13, -hudDepth);
-    timerHud.userData.draw(view.timeRemaining);
+    const notebookWidth = notebookHint.geometry.parameters.width * hintScale;
+    const notebookHeight = notebookHint.geometry.parameters.height * hintScale;
+    notebookHint.position.set(-halfWidth + hudInsetX + notebookWidth / 2,
+      timerBottom - DATE_HUD.hintGap - notebookHeight / 2, -hudDepth);
+    notebookHint.visible = !objectivesOpen && menuPresence <= .04;
     notebookHint.userData.draw(objectivesOpen, vrHud, view.objectiveProgress);
+    const relationshipToastWidth = relationshipToast.geometry.parameters.width * relationshipToast.scale.x;
+    const relationshipToastHeight = relationshipToast.geometry.parameters.height * relationshipToast.scale.y;
+    relationshipToast.position.set(vrHud ? halfWidth - hudInsetX - relationshipToastWidth / 2 : 0,
+      barsTop - barsHeight - .03 - relationshipToastHeight / 2, -hudDepth);
+    timerHud.userData.draw(view.timeRemaining);
     const relationshipChange = view.relationshipDelta;
     relationshipToast.userData.update(relationshipChange, dt);
     if (relationshipChange && Object.values(relationshipChange).some(value => value !== 0)) {
@@ -2761,7 +2707,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const dateHudVisible = !['waiting', 'completed'].includes(view.session.phase);
     objectiveHud.visible = dateHudVisible && objectivesOpen;
     timerHud.visible = view.session.phase !== 'completed';
-    notebookHint.visible = dateHudVisible;
+    notebookHint.visible = dateHudVisible && !objectivesOpen && menuPresence <= .04;
     relationshipToast.visible = dateHudVisible && relationshipToast.userData.visible;
     const spoken = speechKey(view);
     if (voiceState.busy && !view.successStep) speech.stop();
@@ -2883,15 +2829,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     const showRecenter = !skill && !eventChoice && view.session.phase === 'dialogue' && interactionMenu === 'root';
     if (showRecenter) utilities.push({ key: 'recenter', label: 'Centralizar', action: recenter });
-    const remaining = beat?.phase === 'choice_window' && !beat.definition.physicalOnly &&
-      Number.isFinite(beat.closesAt) ? Math.max(0, Math.ceil(beat.closesAt - t)) : null;
     const statusLine = voiceState.error ? voiceState.message : [view.reflecting ? 'Ouça a resposta antes de continuar' : '',
       view.session.phase === 'dialogue' && t < objectiveNoticeUntil ? objectiveNotice : '',
       view.round === 'answer' && view.canSpeak ? 'Ela quer ouvir você' : '',
       view.session.phase !== 'dialogue' ? '' : view.timeRemaining === 0 ? 'Avaliando a última resposta…' :
         view.timeRemaining <= 30 ? 'Últimos segundos · faça uma última pergunta ou peça a conta' : '',
-      !menuState.held && voiceState.message ? voiceState.message : '',
-      remaining == null ? '' : remaining + ' s para decidir'
+      !menuState.held && voiceState.message ? voiceState.message : ''
     ].filter(Boolean).join('  ·  ');
     const label = [view.caption, view.result, statusLine, ...actions.map(action => action.label),
       ...utilities.map(action => action.label)].join('|');
@@ -2906,19 +2849,40 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const eventNeedsChoice = eventChoice;
     menuPresence = THREE.MathUtils.clamp(menuPresence + dt /
       (gazeVisible || eventNeedsChoice ? INTERACTION_STYLE.gazeEnterSeconds : -INTERACTION_STYLE.gazeExitSeconds), 0, 1);
-    // Keep the right-hand slot reserved while speech changes the other actions.
-    const slotCount = showRecenter ? Math.max(3, available.length) : available.length;
-    const slots = qteActive || skill ? qteMenuSlots(slotCount) : arcSlots(slotCount);
-    const eventPlacement = eventArcPlacement(beat);
-    if (qteActive && !qteMenuLocked) {
-      qteMenuCenter.fromArray(qteMenuAnchor(qteFocusPoint.toArray(), playerPosition.toArray(),
-        viewerDirection?.().toArray() ?? [0,0,-1]));
-      qteMenuFacing.copy(playerPosition).sub(qteMenuCenter).setY(0).normalize();
-      qteMenuRight.crossVectors(worldUp, qteMenuFacing).normalize();
-      qteMenuLocked = true;
+    // Action cards sit in a dedicated band between the caption header and the
+    // top HUD, in camera-space so desktop and VR share one non-overlapping
+    // layout with the objectives panel in the left column.
+    panel.visible = true;
+    const menuCount = available.length;
+    const menuCardScale = SIDE_MENU_STYLE.scale;
+    const width = cardWidth(Math.max(1, menuCount));
+    const cardGap = DATE_HUD.menuGap;
+    const cardSlotWidth = width * menuCardScale;
+    const rows = [];
+    if (menuCount > 0 && menuCount <= 4) rows.push(Array.from({ length: menuCount }, (_, i) => i));
+    else if (menuCount > 4) {
+      const first = Math.ceil(menuCount / 2);
+      rows.push(Array.from({ length: first }, (_, i) => i));
+      rows.push(Array.from({ length: menuCount - first }, (_, i) => first + i));
     }
-    const width = cardWidth(slotCount);
-    const sideCards = !eventChoice && !qteActive && !skill;
+    const slots = new Array(menuCount);
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      const rowWidth = row.length * cardSlotWidth + Math.max(0, row.length - 1) * cardGap;
+      const y = halfHeight * DATE_HUD.menuRowYFractions[Math.min(r, DATE_HUD.menuRowYFractions.length - 1)];
+      row.forEach((index, i) => {
+        slots[index] = { x: -rowWidth / 2 + cardSlotWidth / 2 + i * (cardSlotWidth + cardGap), y, tilt: 0 };
+      });
+    }
+    const cameraReady = Boolean(camera);
+    if (cameraReady) {
+      camera.updateWorldMatrix(true, false);
+      camera.getWorldPosition(cameraWorldPosition);
+      camera.getWorldQuaternion(cameraWorldQuaternion);
+    }
+    panel.updateWorldMatrix(true, false);
+    panel.getWorldQuaternion(panelWorldQuaternion);
+    panelInverseQuaternion.copy(panelWorldQuaternion).invert();
     const activeKeys = new Set();
     available.forEach((option, index) => {
       activeKeys.add(option.key);
@@ -2933,28 +2897,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         data.text = option.label;
         drawCard(card, width);
       }
-      let slot = slots[index];
-      if (sideCards) {
-        // Reserve the space in front of the face for the character. Fan the
-        // buttons around both sides, below eye level, with Centralizar on the
-        // right so background NPCs beside the head stay visible.
-        const position = option.key === 'recenter' ? 1 : index + (showRecenter && index >= 1 ? 1 : 0);
-        const side = position % 2 ? 1 : -1;
-        const row = Math.floor(position / 2);
-        slot = { x: side * (sideButtonClearance + width * .55 + .085 * Math.min(row, 2)),
-          y: SIDE_MENU_STYLE.y - row * SIDE_MENU_STYLE.rowGap,
-          depth: INTERACTION_STYLE.depth, tilt: -side * INTERACTION_STYLE.tilt };
+      const slot = slots[index] ?? { x: 0, y: 0, tilt: 0 };
+      if (cameraReady) {
+        cardTargetWorld.set(slot.x, slot.y, -hudDepth)
+          .applyQuaternion(cameraWorldQuaternion).add(cameraWorldPosition);
+      } else {
+        cardTargetWorld.copy(optionCenter)
+          .addScaledVector(dateRight, slot.x)
+          .addScaledVector(worldUp, slot.y)
+          .addScaledVector(dateForward, -hudDepth);
       }
-      const slotY = slot.y - (eventChoice && !qteActive && !skill ? eventPlacement.drop : 0);
-      data.target.copy(qteActive ? qteMenuCenter : skill ? skillMenuCenter : optionCenter)
-        .addScaledVector(qteActive ? qteMenuRight : skill ? skillMenuRight : dateRight, slot.x)
-        .addScaledVector(worldUp, slotY)
-        .addScaledVector(qteActive ? qteMenuFacing : skill ? skillMenuFacing : dateForward,
-          qteActive || skill ? 0 : slot.depth + eventPlacement.forward)
-        .addScaledVector(worldUp, -INTERACTION_STYLE.gazeRise * (1 - menuPresence));
+      data.target.copy(cardTargetWorld);
       panel.worldToLocal(data.target);
       if (data.entering) {
-        card.position.copy(data.target).addScaledVector(worldUp, -.075);
+        card.position.copy(data.target);
         data.entering = false;
       }
       card.visible = menuPresence > .04;
@@ -2967,15 +2923,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
       data.background.material.opacity = data.opacity * menuPresence * (selected ? 1 : INTERACTION_STYLE.opacity);
       data.label.material.opacity = data.opacity * menuPresence;
-      const cueAge = beat?.phase === 'choice_window' ? Math.max(0, t - beat.at - 3.2) : Infinity;
-      const cuePulse = data.event && cueAge < EVENT_VISUAL_STYLE.focusPulseSeconds ?
-        Math.sin(Math.PI * cueAge / EVENT_VISUAL_STYLE.focusPulseSeconds) * (EVENT_VISUAL_STYLE.pulseScale - 1) : 0;
-      const scale = (data.focused ? INTERACTION_STYLE.focusScale : 1 + cuePulse) *
-        (sideCards ? SIDE_MENU_STYLE.scale : 1);
+      const scale = (data.focused ? INTERACTION_STYLE.focusScale : 1) * menuCardScale;
       card.scale.setScalar(THREE.MathUtils.lerp(card.scale.x, scale, Math.min(1, dt * 14)));
-      keepCardClear(card);
-      card.lookAt(playerPosition);
-      card.rotateZ(slot.tilt);
+      if (cameraReady) {
+        cardTiltQuaternion.setFromAxisAngle(cardZAxis, slot.tilt);
+        card.quaternion.copy(panelInverseQuaternion)
+          .multiply(cameraWorldQuaternion).multiply(cardTiltQuaternion);
+      } else card.lookAt(playerPosition);
     });
     for (const [key, card] of cards) {
       if (activeKeys.has(key)) continue;
@@ -2985,34 +2939,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       data.background.material.opacity = data.opacity * menuPresence * INTERACTION_STYLE.opacity;
       data.label.material.opacity = data.opacity * menuPresence;
       card.visible = data.opacity > 0 && menuPresence > .04;
-      if (card.visible) keepCardClear(card);
-    }
-    if (feelingBars.visible) {
-      // Project the visible cards onto the panel plane from the player's eye.
-      // Include their animated tilt and focus scale, even during fade-out.
-      viewerInPanel.copy(playerPosition);
-      feelingBars.worldToLocal(viewerInPanel);
-      let lift = 0;
-      for (const card of cards.values()) {
-        if (!card.visible) continue;
-        let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
-        for (const x of [-1, 1]) for (const y of [-1, 1]) {
-          buttonCorner.set(x * (card.userData.width / 2 + .035), y * (INTERACTION_STYLE.cardHeight / 2 + .025), 0);
-          card.localToWorld(buttonCorner);
-          feelingBars.worldToLocal(buttonCorner);
-          const depth = viewerInPanel.z - buttonCorner.z;
-          if (depth <= 0) continue;
-          const ratio = viewerInPanel.z / depth;
-          const px = viewerInPanel.x + (buttonCorner.x - viewerInPanel.x) * ratio;
-          const py = viewerInPanel.y + (buttonCorner.y - viewerInPanel.y) * ratio;
-          left = Math.min(left, px); right = Math.max(right, px);
-          bottom = Math.min(bottom, py); top = Math.max(top, py);
-        }
-        if (right >= -.30 && left <= .30 && top >= -.10 && bottom <= .10) {
-          lift = Math.max(lift, top + .11);
-        }
-      }
-      feelingBars.translateY(Math.min(lift * feelingBars.scale.y, .10));
     }
     if (view.result !== 'good' || view.showSuccessSummary) failureScreen.update(view, dt);
   }
@@ -3919,9 +3845,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   function setPaused(value) {
     paused = value;
-    if (!paused) return;
+    if (!paused) {
+      captionRig.visible = true;
+      panel.visible = true;
+      return;
+    }
+    // The pause menu is modal: hide the date HUD and action cards so nothing
+    // stacks under the menu in desktop or VR. The next tick restores them.
     objectiveHolds.clear();
+    captionRig.visible = false;
     objectiveHud.visible = false;
+    objectiveToast.visible = false;
+    requirementHud.visible = false;
+    timerHud.visible = false;
+    notebookHint.visible = false;
+    relationshipToast.visible = false;
+    feelingBars.visible = false;
+    panel.visible = false;
     if (speech.playing()) {
       speech.stop();
       lastSpoken = null;
@@ -4044,15 +3984,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       objectiveToast.removeFromParent();
       requirementHud.removeFromParent();
       camera?.remove(relationshipToast);
-      camera?.remove(eventFlash);
-      camera?.remove(eventNotice);
-      eventNotice.geometry.dispose();
-      eventNotice.material.map?.dispose();
-      eventNotice.material.dispose();
-      camera?.remove(qteTimer);
-      qteTimer.geometry.dispose();
-      qteTimer.material.map?.dispose();
-      qteTimer.material.dispose();
       skillGuide.removeFromParent();
       skillGuide.geometry.dispose();
       skillGuide.material.map?.dispose();
@@ -4060,8 +3991,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       camera?.remove(qteShade);
       qteShade.geometry.dispose();
       qteShade.material.dispose();
-      eventFlash.geometry.dispose();
-      eventFlash.material.dispose();
       feelingBars.geometry.dispose();
       feelingBars.material.map?.dispose();
       feelingBars.material.dispose();
@@ -4334,80 +4263,6 @@ function textPlane(THREE, width, height, initial, w, h, options = {}) {
           context.fillRect(x, 252, 43, 8);
         }
       }
-      map.needsUpdate = true;
-      return;
-    }
-    if (kind === 'qte-timer') {
-      const cx = w / 2, cy = h * .57, radius = 102;
-      context.textAlign = 'center';
-      context.fillStyle = mesh.userData.color ?? '#F9A8D4';
-      context.font = `700 52px ${font}`;
-      context.fillText('MOMENTO CRÍTICO', cx, 48, w - 60);
-      context.font = `600 38px ${font}`;
-      context.fillText(tone || '', cx, 94, w - 80);
-      context.lineCap = 'round';
-      context.lineWidth = 17;
-      context.strokeStyle = '#7F697D99';
-      context.beginPath();
-      context.arc(cx, cy, radius, -Math.PI / 2, Math.PI * 1.5);
-      context.stroke();
-      context.strokeStyle = mesh.userData.color ?? '#F472B6';
-      context.beginPath();
-      context.arc(cx, cy, radius, -Math.PI / 2,
-        -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, Number(text) / Number(eyebrow))));
-      context.stroke();
-      context.fillStyle = '#FFF5FA';
-      context.font = `700 91px ${font}`;
-      context.fillText(Number(text).toFixed(1) + 's', cx, cy + 8);
-      map.needsUpdate = true;
-      return;
-    }
-    if (kind === 'event-notice') {
-      context.beginPath();
-      context.moveTo(30, 17);
-      context.lineTo(w - 45, 9);
-      context.lineTo(w - 14, h - 25);
-      context.lineTo(15, h - 11);
-      context.closePath();
-      context.fillStyle = '#38162DEB';
-      context.fill();
-      context.lineWidth = 5;
-      context.strokeStyle = '#F9A8D4';
-      context.stroke();
-      context.fillStyle = '#F472B6';
-      context.fillRect(39, 38, 11, h - 76);
-      context.fillStyle = '#FFF5FA';
-      context.textAlign = 'center';
-      context.font = `700 50px ${font}`;
-      context.fillText('EVENTO  ·  ' + text, w / 2 + 14, h / 2, w - 115);
-      map.needsUpdate = true;
-      return;
-    }
-    if (kind === 'event-cue') {
-      context.beginPath();
-      context.moveTo(38, 24);
-      context.lineTo(w - 58, 12);
-      context.lineTo(w - 20, h - 92);
-      context.lineTo(w / 2 + 38, h - 86);
-      context.lineTo(w / 2, h - 24);
-      context.lineTo(w / 2 - 38, h - 86);
-      context.lineTo(18, h - 72);
-      context.closePath();
-      context.fillStyle = '#38162DEB';
-      context.fill();
-      context.lineWidth = 6;
-      context.strokeStyle = '#F9A8D4';
-      context.stroke();
-      context.fillStyle = '#F472B6';
-      context.fillRect(47, 44, 53, 8);
-      context.fillStyle = '#FFF5FA';
-      context.textAlign = 'center';
-      context.font = `700 96px ${font}`;
-      context.fillText(text, w / 2, 122, w - 100);
-      context.font = `550 72px ${font}`;
-      context.fillStyle = '#F9A8D4';
-      context.fillText(Number.isFinite(eyebrow) ? `${eyebrow} s · escolha uma reação` : 'ALGO ACONTECEU',
-        w / 2, 218, w - 110);
       map.needsUpdate = true;
       return;
     }

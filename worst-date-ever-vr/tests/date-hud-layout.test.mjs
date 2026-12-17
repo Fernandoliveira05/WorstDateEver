@@ -145,9 +145,9 @@ test('end-of-date text lines subtend at least 1.2 degrees and the card fits desk
   assert.ok(END_SCREEN.height * END_SCREEN.vrScale / 2 < vrHalfHeight);
 });
 
-test('side helper cards sit below eye level and smaller than the old layout', () => {
+test('action cards use the camera-space menu band and stay smaller than full size', () => {
   assert.ok(SIDE_MENU_STYLE.y < 0, 'below the date face line');
   assert.ok(SIDE_MENU_STYLE.scale < 1);
-  assert.match(venueSource, /SIDE_MENU_STYLE\.y - row \* SIDE_MENU_STYLE\.rowGap/);
+  assert.match(venueSource, /DATE_HUD\.menuRowYFractions/);
   assert.match(venueSource, /SIDE_MENU_STYLE\.scale/);
 });

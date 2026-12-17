@@ -2398,6 +2398,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   function setGamePaused(value) {
     date?.setPaused(value);
+    captions.setHidden(Boolean(value));
     sound.setPaused(value);
     if (!date?.active() && !opening?.capturesInput) {
       const movement = camera.components['wasd-controls'];
@@ -3638,14 +3639,24 @@ function makeCaption(THREE, camera) {
   const caption = new THREE.Mesh(new THREE.PlaneGeometry(1.02, .153), new THREE.MeshBasicMaterial({
     map: texture, transparent: true, depthTest: false, depthWrite: false, fog: false
   }));
-  caption.position.set(0, -.35, -1.25);
+  // VR pause/status hint: top-right slot, clear of the timer (top-left),
+  // relationship bars (below it) and the objectives panel (left column).
+  const hintBounds = hudViewBounds({ isVr: true });
+  const hintPlacement = placeHudCorner(hintBounds, { width: 1.02, height: .153 }, 'top-right');
+  caption.position.set(hintPlacement.x, hintPlacement.y, -DATE_HUD.depth);
   caption.renderOrder = UI_LAYER.hudText;
   caption.visible = false;
   camera.add(caption);
+  let currentVisible = false, hiddenForMenu = false;
   return {
+    setHidden(hidden) {
+      hiddenForMenu = Boolean(hidden);
+      caption.visible = !hiddenForMenu && currentVisible;
+    },
     draw(text, visible) {
-      caption.visible = Boolean(visible && text);
-      if (!caption.visible) return;
+      currentVisible = Boolean(visible && text);
+      caption.visible = !hiddenForMenu && currentVisible;
+      if (!currentVisible) return;
       ctx.clearRect(0, 0, 1200, 180);
       ctx.fillStyle = '#211628df';
       ctx.beginPath();

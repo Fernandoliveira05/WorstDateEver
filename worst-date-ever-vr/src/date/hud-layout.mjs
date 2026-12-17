@@ -10,12 +10,23 @@ export const DATE_HUD = Object.freeze({
   timerCanvasWidth: 440,
   timerCanvasHeight: 152,
   timerPixelRatio: 2,
-  // Conservative comfort window for a 90-100 degree VR headset: the panel
-  // stays well inside the half-FOV on both axes at 1.55 m.
-  vrSafeHalfWidth: .90,
-  vrSafeHalfHeight: .77,
+  // Comfortable HUD window at 1.55 m: ~33 deg azimuth / ~31.5 deg elevation,
+  // well inside the 90-100 degree VR frustum and the 50-degree IWER eye view.
+  vrSafeHalfWidth: 1.0,
+  vrSafeHalfHeight: .95,
   vrVerticalFov: 90,
   vrHorizontalFov: 100,
+  // Caption rig bottom alignment: its worst-case child bottom is -0.504 m.
+  captionLift: .524,
+  hintHeight: .153,
+  hintGap: .045,
+  barsScale: 1.2,
+  barsGap: .035,
+  objectivesScale: 1.3,
+  objectivesDepth: 1.25,
+  toastYFraction: .41 / .95,
+  menuRowYFractions: [.10 / .95, .27 / .95],
+  menuGap: .04,
   // Feeling bars float above the head; their top edge never rises past this
   // elevation from the eye. 22 deg is well inside a 90-degree VR FOV and keeps
   // the bars off the top edge even with the seated desktop camera's ~10 deg
