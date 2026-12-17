@@ -96,7 +96,7 @@ export function createOpeningSequence(o) {
   }
 
   function showXrGatePrompt() {
-    xr?.setPrompt('Aperte o gatilho para começar', 'ou faça a pinça · segure B/Y ou a pinça para pular a abertura');
+    xr?.setPrompt('Aperte o gatilho ou faça a pinça para começar', 'controle: segure B/Y para pular a abertura');
   }
 
   /** XR menu viewpoint: the head ~0.5 m above/out from the real phone. */

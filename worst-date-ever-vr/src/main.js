@@ -51,6 +51,8 @@ import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
 import { palmFacingViewer, palmMenuGesture } from './hand-menu-gesture.mjs';
 import { createPalmMenuAffordance } from './hand-menu-affordance.js';
+import { handPointerPose, pickPointerSource } from './hand-pointer.mjs';
+import { createOpeningSelectEdge, openingSkipHeld, palmGestureAllowed } from './cinematic/opening-hand-input.mjs';
 import { walkBedroom } from './bedroom-locomotion.js';
 import { createTeleportPreview } from './bedroom-teleport.js';
 import { createVenueOcclusion } from './date/venue-occlusion.js';
@@ -2059,10 +2061,12 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const rotation = trackedHandBasis(THREE, hand) ?? new THREE.Quaternion().setFromRotationMatrix(hand.wristWorld);
       control.avatarPose = { position: hand.wristPosition, orientation: rotation, tracked: hand };
       const native = hand.source?.targetRaySpace && sampleSpace(THREE, scene, rig.object3D, hand.source.targetRaySpace);
-      // As in the bedroom, the beam starts at the index fingertip.
-      const aim = native && { position: hand.indexTipWorld.clone(), orientation: native.orientation };
-      if (aim) pointRay(THREE, ray, aim);
-      else ray.set(hand.pinchPosition, new THREE.Vector3(0,0,-1).applyQuaternion(rotation));
+      // As in the bedroom, the beam starts at the index fingertip and follows
+      // the hand (native target ray, or a shoulder-through-palm estimate).
+      const head = viewer();
+      const aim = handPointerPose(hand, native?.orientation, head.getWorldPosition(new THREE.Vector3()),
+        head.getWorldQuaternion(new THREE.Quaternion()), side);
+      pointRay(THREE, ray, aim);
       ray.far = 4.7;
       const menuHit = menu.hit(ray);
       if (!menu.visible) stage.focus(ray);
@@ -2452,6 +2456,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const updateXRWeddingShortcut = createXRWeddingShortcut();
 
   function triggerPalmMenuGesture() {
+    // The palm-up gesture never opens the menu or objectives during the opening.
+    if (!palmGestureAllowed({ openingCapturesInput: Boolean(opening?.capturesInput) })) return;
     const stage = date?.active();
     if (menu.visible) {
       menu.close();
@@ -2488,7 +2494,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (!leftHand.pinched) palmGestureLatch = false;
     const holdingLeft = scenePhysics.hand.has('left') ||
       Boolean(date?.active()?.holding?.('left')) || Boolean(handGrabs.get('left')?.holding);
-    if (!palmGestureLatch && palmMenuGesture(leftHand, 'left',
+    if (!palmGestureLatch && palmGestureAllowed({ openingCapturesInput: Boolean(opening?.capturesInput) }) &&
+        palmMenuGesture(leftHand, 'left',
         viewer().getWorldPosition(new THREE.Vector3()), { holding: holdingLeft })) {
       palmGestureLatch = true;
       triggerPalmMenuGesture();
@@ -2512,21 +2519,25 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (!immersive) return;
     let hovered = null, hasPointer = false;
     for (const side of ['left', 'right']) {
-      const source = sources.find(item => item.handedness === side && item.targetRayMode !== 'gaze');
       const control = controls[side];
       const hand = handPose.getHand(side);
+      // A tracked hand drives the pointer whenever it is tracked.
+      const source = pickPointerSource(sources, side, hand.active);
       const suppressed = side === 'left' && palmGestureLatch;
-      const aim = sampleSpace(THREE, scene, rig.object3D, source?.targetRaySpace);
+      const native = sampleSpace(THREE, scene, rig.object3D, source?.targetRaySpace);
+      const trackedPointer = source?.hand && hand.active;
+      const head = viewer();
+      const aim = trackedPointer
+        ? handPointerPose(hand, native?.orientation, head.getWorldPosition(new THREE.Vector3()),
+          head.getWorldQuaternion(new THREE.Quaternion()), side)
+        : native;
       const nativeSelect = source && controllerButtons?.read(source)[0];
       const held = suppressed ? false : source?.hand ? hand.pinched || nativeSelect : Boolean(source?.gamepad?.buttons[0]?.pressed || nativeSelect);
       const select = suppressed ? false : source?.hand ? hand.justPinched || nativeSelect && !control.handSelect : held && !control.buttons[0];
       control.handSelect = Boolean(held && source?.hand);
       control.buttons[0] = Boolean(held && !source?.hand);
-      if (aim) {
-        if (source.hand && hand.active) aim.position.copy(hand.indexTipWorld);
-        pointRay(THREE, ray, aim);
-      }
-      if (source?.hand && hand.active) {
+      if (aim) pointRay(THREE, ray, aim);
+      if (trackedPointer) {
         const orientation = trackedHandBasis(THREE, hand) ??
           new THREE.Quaternion().setFromRotationMatrix(hand.wristWorld);
         control.avatarPose = { position: hand.wristPosition, orientation, tracked: hand };
@@ -2770,7 +2781,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const poses = {}, rayTargets = {}, showAvatarHands = {};
     for (const side of ['left', 'right']) {
       const current = controls[side].avatarPose;
-      const pose = handVisibility.pose(side, current, elapsed);
+      // Real time: `elapsed` stands still while the pause menu is open, which would
+      // keep a lost hand's last pose on screen for as long as the menu stays up.
+      const pose = handVisibility.pose(side, current, performance.now() / 1000);
       if (!pose) { xrHands.update(side, null); continue; }
       const id = pose.tracked ? side : 'controller-' + side;
       const gesture = side === 'right' && elapsed < middleFingerUntil ? 'middle_finger' : null;
@@ -3212,8 +3225,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const openingXrState = {
     skipHeld: 0,
     handsShown: false,
-    left: { select: false, down: null, poke: null, hoverId: null },
-    right: { select: false, down: null, poke: null, hoverId: null }
+    left: { select: false, down: null, poke: null, hoverId: null, edge: createOpeningSelectEdge() },
+    right: { select: false, down: null, poke: null, hoverId: null, edge: createOpeningSelectEdge() }
   };
   const fingertipMarkers = {};
   for (const side of ['left', 'right']) {
@@ -3235,7 +3248,6 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const state = opening.state;
     const gate = state === OPENING.INITIALIZING;
     const menuOpen = state === OPENING.MAIN_MENU_IDLE;
-    const preMenu = openingIndex(state) > openingIndex(OPENING.INITIALIZING) && openingIndex(state) < openingIndex(OPENING.MAIN_MENU_IDLE);
     const sources = Array.from(xrSources());
     let skipping = false;
     let hover = null, hoverSide = null;
@@ -3250,8 +3262,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         const native = webHand.source?.targetRaySpace ? sampleSpace(THREE, scene, rig.object3D, webHand.source.targetRaySpace) : null;
         select = Boolean(webHand.pinched);
         tip = webHand.indexTipWorld;
-        // The beam starts at the index fingertip, along the native target ray.
-        aim = native && { position: tip.clone(), orientation: native.orientation };
+        // The beam starts at the index fingertip, along the native target ray
+        // (or a shoulder-through-palm estimate): it always follows the hand.
+        const head = viewer();
+        aim = handPointerPose(webHand, native?.orientation, head.getWorldPosition(new THREE.Vector3()),
+          head.getWorldQuaternion(new THREE.Quaternion()), side);
         const basis = trackedHandBasis(THREE, webHand);
         if (basis) handPoses[side] = { position: webHand.wristPosition, orientation: basis, tracked: webHand };
         xrHands.update(side, webHand, menuOpen);
@@ -3269,11 +3284,18 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           aim = fingerLaser(side, handPoses[side]) ?? sampled.aim;
         }
       }
-      const pressed = select && !memory.select;
-      const released = !select && memory.select;
+      let pressed, released;
+      if (webHand.active) ({ pressed, released } = memory.edge.update({ active: true, select }));
+      else {
+        memory.edge.update({ active: false });
+        pressed = select && !memory.select;
+        released = !select && memory.select;
+      }
       memory.select = select;
       if (gate && pressed) { opening.begin(); haptic(side, .35, 50); }
-      if (preMenu && (skipButton || (webHand.active && select))) skipping = true;
+      // Only a controller's skip button counts. A tracked hand never skips the
+      // film, whether it pinches, rests pinched or appears mid-gesture.
+      if (openingSkipHeld({ state, controllerSkipButton: !webHand.active && skipButton })) skipping = true;
       fingertipMarkers[side].visible = Boolean(menuOpen && tip);
       if (tip) fingertipMarkers[side].position.copy(tip);
       if (!menuOpen || !aim) {
@@ -3321,7 +3343,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         memory.hoverId = mine;
       }
     }
-    // Hold B/Y (or keep a pinch) to skip to the phone menu.
+    // Hold B/Y on a controller to skip to the phone menu (hands never skip).
     openingXrState.skipHeld = skipping ? openingXrState.skipHeld + delta : 0;
     const hold = XR_COMFORT.skipHold;
     opening.setSkipProgress(openingXrState.skipHeld > .2 ? (openingXrState.skipHeld - .2) / (hold - .2) : 0);
@@ -3610,7 +3632,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   // dev console. The headless perf benchmark reads `scenePhysics` and the scene
   // renderer through this object on a production build.
   if (import.meta.env.DEV || startupOptions.has('perf') || startupOptions.has('benchmark') || startupOptions.has('openingQA') || startupOptions.has('xremu')) {
-    window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose,
+    window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose, controls,
       get opening() { return opening; },
       get openingShots() { return openingShots; },
       xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS,
