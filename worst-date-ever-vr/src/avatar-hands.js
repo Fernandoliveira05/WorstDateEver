@@ -269,6 +269,12 @@ function poseHand(THREE, meshes, named, side, wrist) {
   const thumbDirection = new THREE.Vector3();
   let solvedGrip, contactLift = 0;
   const adaptiveGrips = new WeakMap();
+  // Re-fit the digits only when the prop visibly settles in the hand. A held
+  // prop is driven by the physics body, so it trails the tracked wrist by
+  // sub-millimetre/degree jitter every frame; re-running the fit solver for
+  // that noise cost more than the whole frame on Quest.
+  const ADAPTIVE_GRIP_POSITION_EPSILON_SQ = .040 ** 2;
+  const ADAPTIVE_GRIP_ROTATION_EPSILON = .35;
   const solvedObstacleRotation = new THREE.Quaternion(), obstacleRotation = new THREE.Quaternion();
 
   function placeContactWrist(pose, lift) {
@@ -706,8 +712,11 @@ function poseHand(THREE, meshes, named, side, wrist) {
       const relativePosition = new THREE.Vector3().copy(proxy.position).sub(pose.position).applyQuaternion(inverse);
       const relativeRotation = inverse.clone().multiply(proxy.quaternion);
       const previous = cached[key];
-      const moved = !previous || previous.relativePosition.distanceToSquared(relativePosition) > 1e-6 ||
-        Math.abs(previous.relativeRotation.dot(relativeRotation)) < 1 - 1e-7;
+      const relativeAngle = previous
+        ? 2 * Math.acos(Math.min(1, Math.abs(previous.relativeRotation.dot(relativeRotation))))
+        : Infinity;
+      const moved = !previous || previous.relativePosition.distanceToSquared(relativePosition) > ADAPTIVE_GRIP_POSITION_EPSILON_SQ ||
+        relativeAngle > ADAPTIVE_GRIP_ROTATION_EPSILON;
       let grip;
       if (moved || !previous) {
         grip = { center: new THREE.Vector3(), axis: new THREE.Vector3(0, 1, 0), thumbSearch: true,
