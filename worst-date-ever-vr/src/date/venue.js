@@ -1171,6 +1171,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     });
     face.set(NEUTRAL_FACE_PARAMS);
     return { actor, mixer, clips, bones, face, isWaiter: index === 5, seatPose: createSeatPose(THREE, actor, bones, seat),
+      characterKey, animations, scene,
       walkSpeed: authoredWalkSpeed(characterKey),
       // Date and waiter every frame; extras at 30 Hz to halve mixer + seat IK.
       animationInterval: index === 0 || index === 5 ? 0 : 1 / 30,
@@ -1400,6 +1401,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // Animated every tick, so they live outside the frozen/batched architecture.
   const dateDrink = cylinder([.035,.072,.035], [0,-4,0], ceramic, tableProps);
   dateDrink.visible = false;
+  // Hand-held phone for the `check_phone` action: the authored clip brings the
+  // hands up to the chest/face, and this small slab gives them something to
+  // look at instead of reading as a face-palm.
+  const datePhone = new THREE.Group();
+  datePhone.name = 'Date phone';
+  datePhone.visible = false;
+  tableProps.add(datePhone);
+  const datePhoneBody = new THREE.Mesh(new THREE.BoxGeometry(.068, .132, .010),
+    new THREE.MeshStandardMaterial({ color: 0x211d2c, roughness: .42 }));
+  datePhoneBody.castShadow = true;
+  const datePhoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(.058, .108),
+    new THREE.MeshBasicMaterial({ color: 0xc5e8ff, toneMapped: false }));
+  datePhoneScreen.position.z = .0056;
+  datePhone.add(datePhoneBody, datePhoneScreen);
+  datePhone.userData.screen = datePhoneScreen;
+  const datePhonePalm = new THREE.Vector3();
+  const datePhoneHead = new THREE.Vector3();
   const glass = new THREE.MeshBasicMaterial({ color: 0x45a8e6, transparent: true, opacity: .9, toneMapped: false });
   const splash = Array.from({ length: 7 }, () => sphere([.03,.009,.021], [0,0,0], glass, tableProps));
   const trayRig = objectGroup(THREE, actors[5].actor, 'Service tray on left hand');
@@ -2046,6 +2064,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         // Short stylised arms: the whole torso bows toward the prop.
         actor.animation.lean((stage.lean ?? (footed ? .35 : .6)) * blend);
         if (!footed) actor.animation.reach(handSide, handTarget, blend);
+        else {
+          // Ground-level props are bumped by the nearer foot: lift and reach
+          // that foot toward the prop so the cause is visible, not a lean over
+          // a planted leg.
+          let footSide = handSide;
+          if (actor.bones.FootL && actor.bones.FootR) {
+            const fl = actor.bones.FootL.getWorldPosition(new THREE.Vector3());
+            const fr = actor.bones.FootR.getWorldPosition(new THREE.Vector3());
+            footSide = fl.distanceToSquared(handTarget) <= fr.distanceToSquared(handTarget) ? 'L' : 'R';
+          }
+          const kickTarget = handTarget.clone();
+          kickTarget.y = THREE.MathUtils.clamp(handTarget.y + .06, .04, .13);
+          actor.animation.kick(footSide, kickTarget, blend);
+        }
       }
     }
     if (!run.contacted && run.clock >= planned) {
@@ -2882,6 +2914,25 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     dateDrink.visible = Boolean(wrist && !flinch && dateAction?.id === 'sip' && dateAction.age > .18 &&
       dateAction.age < 1.28 && date.actor.visible);
     if (dateDrink.visible) wrist.getWorldPosition(dateDrink.position).add(new THREE.Vector3(0,.06,0));
+    const pointingPhone = Boolean(wrist && dateAction?.id === 'check_phone' && dateAction.age > .3 &&
+      dateAction.age < 2.6 && date.actor.visible);
+    datePhone.visible = pointingPhone;
+    if (pointingPhone) {
+      wrist.getWorldPosition(datePhonePalm);
+      const finger = date.bones.Middle2R ?? date.bones.Index2R;
+      if (finger) {
+        finger.getWorldPosition(datePhonePalm);
+        datePhonePalm.lerp(wrist.getWorldPosition(new THREE.Vector3()), .5);
+      }
+      datePhone.position.copy(datePhonePalm);
+      if (head) {
+        head.getWorldPosition(datePhoneHead);
+        datePhone.position.lerp(datePhoneHead, .14);
+        datePhone.lookAt(datePhoneHead);
+      } else datePhone.rotation.set(-.55, date.actor.rotation.y, 0, 'YXZ');
+      // Slight tilt back toward the date's eyes so the lit screen reads from the seat.
+      datePhone.rotateX(-.18);
+    }
 
 
     const bathroomTime = duties[0].active ? duties[0].age : 0;
@@ -4470,6 +4521,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   return { group, tick, press, focus, pauseActions, setPaused, speechSettled, music, events, npcPhysics, candyEffects, trip: pitizinhaTrip, faces,
+    // Animation-audit QA hook (tools/game-qa/fixes/animation-audit.mjs): live
+    // character records with their clip libraries, the seated pose solver and
+    // the dog/bird rigs, so the audit can pose any clip deterministically.
+    animationQA: () => ({ actors: movingActors, date, dog: parkDog, birdActors: birdHeist?.animationActors?.() ?? [],
+      seats, routes, group, people }),
     // Public hook for the later dog-poop event: goTo/play/resume/mode.
     dog: () => parkDog,
     // T14 QA hook (tools/hit-qa/dog-event-live.mjs): force the dog-poop

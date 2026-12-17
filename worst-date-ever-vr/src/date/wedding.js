@@ -242,7 +242,8 @@ export function createWedding(THREE, { camera, environment, matchId, avatarGende
     for (const resource of resources) resource.dispose();
   }
 
-  return { kind: 'wedding', group, player, seatHeight, facing, activate, tick, hold, dispose };
+  return { kind: 'wedding', group, player, seatHeight, facing, activate, tick, hold, dispose,
+    animationQA: () => ({ group, horse: horseEntrance, horseModel: horse, matchId, mounted }) };
 }
 
 function makeGroundShade(THREE) {

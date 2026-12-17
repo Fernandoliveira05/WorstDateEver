@@ -638,8 +638,12 @@ async function runVenue(page, context, mode, venue) {
           for (let i = 0; i < 210; i++) date.tick(${DT});
           date.active().setObjectivesHeld('qa', true);
           if (!date.voice().openBeat('water_spill')) throw new Error('could not open water_spill');
-          for (let i = 0; i < 32; i++) date.tick(${DT});
+          // QTEs now open at cause contact (EVENT_QTE_LEAD_IN = 3.5 s of world
+          // time). Step through the lead-in until the slow window opens, then
+          // advance the QTE itself so its choice cards settle into the periphery.
+          for (let i = 0; i < 120 && !date.getView().qte; i++) date.tick(${DT});
           if (!date.getView().qte) throw new Error('water_spill QTE did not start');
+          for (let i = 0; i < 32; i++) date.tick(${DT});
           return true;
         })()`);
         await runScenario(page, context, mode, venue, 'event-qte');

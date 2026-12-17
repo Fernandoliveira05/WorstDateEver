@@ -79,6 +79,34 @@ export function createNpcAnimation(THREE, actor, bones) {
     aim(elbow, wrist, target.clone().sub(elbow.getWorldPosition(new THREE.Vector3())), blend);
   }
 
+  function poseLeg(side, target, blend) {
+    const hip = bones['UpperLeg' + side], knee = bones['LowerLeg' + side], foot = bones['Foot' + side];
+    if (!hip || !knee || !foot) return;
+    const origin = hip.getWorldPosition(new THREE.Vector3());
+    const joint = knee.getWorldPosition(new THREE.Vector3());
+    const ankle = foot.getWorldPosition(new THREE.Vector3());
+    const upper = origin.distanceTo(joint), lower = joint.distanceTo(ankle);
+    const line = target.clone().sub(origin);
+    if (upper < .04 || lower < .04 || line.lengthSq() < .0001) return;
+    const distance = THREE.MathUtils.clamp(line.length(), Math.abs(upper - lower) + .002, upper + lower - .002);
+    line.normalize();
+    const actorQ = actor.getWorldQuaternion(new THREE.Quaternion());
+    const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(actorQ);
+    const bend = forward.addScaledVector(line, -forward.dot(line));
+    if (bend.lengthSq() < 1e-4) bend.set(0, 1, 0).applyQuaternion(actorQ);
+    bend.addScaledVector(line, -bend.dot(line)).normalize();
+    const along = (upper * upper - lower * lower + distance * distance) / (2 * distance);
+    const kneeTarget = origin.clone().addScaledVector(line, along)
+      .addScaledVector(bend, Math.sqrt(Math.max(0, upper * upper - along * along)));
+    const footRotation = foot.getWorldQuaternion(new THREE.Quaternion());
+    aim(hip, knee, kneeTarget.sub(origin), blend);
+    aim(knee, foot, target.clone().sub(knee.getWorldPosition(new THREE.Vector3())), blend);
+    // Keep the sole facing the same way so the kick reads as a foot bump,
+    // not a toe pointed down into the prop.
+    foot.quaternion.copy(foot.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(footRotation));
+    foot.updateWorldMatrix(false, true);
+  }
+
   function gesture(kind, age, amount = 1, direction = 0) {
     if (age < 0 || age >= 1.5) return;
     const fade = Math.min(1, age * 7, (1.5 - age) * 3) * amount;
@@ -162,6 +190,11 @@ export function createNpcAnimation(THREE, actor, bones) {
     poseArm(side, point, blend);
   }
 
+  function kick(side, point, blend = 1) {
+    capture();
+    poseLeg(side, point, blend);
+  }
+
   function lean(amount) {
     capture();
     if (!amount) return;
@@ -194,5 +227,5 @@ export function createNpcAnimation(THREE, actor, bones) {
     wrist.rotateOnAxis(localAxis, roll * blend);
   }
 
-  return { reset, capture, gesture, dance, mood, reach, lean, alignHand };
+  return { reset, capture, gesture, dance, mood, reach, kick, lean, alignHand };
 }
