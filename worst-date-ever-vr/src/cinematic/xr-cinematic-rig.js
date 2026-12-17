@@ -161,7 +161,10 @@ export function createXrCinematicRig(THREE, { rig, cameraEntity, viewCamera, hea
 
   const overlay = { transparent: true, depthTest: false, depthWrite: false, toneMapped: false };
   const fadeMaterial = new THREE.MeshBasicMaterial({ ...overlay, color: 0x000000, opacity: 0, side: THREE.BackSide, fog: false });
-  const fadeSphere = new THREE.Mesh(new THREE.SphereGeometry(.3, 16, 12), fadeMaterial);
+  // Radius must stay beyond the largest outdoor near plane (OPENING_SHOTS
+  // outdoorNearMax = .6 m), or the near plane clips the black fade sphere and
+  // a cut/dip blink renders as a black polygon patch instead of a full fade.
+  const fadeSphere = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 16), fadeMaterial);
   fadeSphere.name = 'Abertura · XR fade';
   fadeSphere.renderOrder = 9990;
   fadeSphere.frustumCulled = false;

@@ -978,6 +978,8 @@ export function createBirdHeist(THREE, {
       if (!bottleProp?.body) return null;
       return out.set(bottleProp.body.position.x, bottleProp.body.position.y, bottleProp.body.position.z);
     },
-    cancel
+    cancel,
+    /** Animation-audit QA hook: live bird actor records with controllers/clips. */
+    animationActors: () => actors.filter(Boolean)
   };
 }

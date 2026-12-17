@@ -3632,7 +3632,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   // dev console. The headless perf benchmark reads `scenePhysics` and the scene
   // renderer through this object on a production build.
   if (import.meta.env.DEV || startupOptions.has('perf') || startupOptions.has('benchmark') || startupOptions.has('openingQA') || startupOptions.has('xremu')) {
-    window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose, controls,
+    window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose, controls, avatar,
       get opening() { return opening; },
       get openingShots() { return openingShots; },
       xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS,
