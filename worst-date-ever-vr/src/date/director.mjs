@@ -71,7 +71,7 @@ function dateEndingLine(seed, outcome) {
 }
 
 export function createDateDirector(handoff, { sessionId, seed, catalog, persona, dialogue, reactions = [], checkpoint,
-  eventConfig: eventOverrides = {}, qteEnabled = true, floorSeat = false }) {
+  eventConfig: eventOverrides = {}, qteEnabled = true, floorSeat = false, qteLeadIn = {} }) {
   let session = createDateSession(handoff, sessionId, seed);
   const eventRandomSource = seededRandom(seed ^ 0x6d2b79f5);
   let eventRolls = 0;
@@ -288,6 +288,16 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     return true;
   }
 
+  // A quick-time event may carry a world-time lead-in: the cause (a waiter
+  // walking up to the table, a passer-by) plays out at normal speed in the
+  // scene, and the slow-motion reaction window opens when it makes contact.
+  // Nothing about the event is signalled before that moment.
+  function newBeat(definition, presentation, qte) {
+    const lead = qte ? Math.max(0, Number(qteLeadIn[definition.id]) || 0) : 0;
+    return { definition, presentation, phase: qte && !lead ? 'qte' : 'announce', at: time,
+      ...(lead ? { qteAt: time + lead } : {}) };
+  }
+
   function tick(seconds, allowBeat = true, awaitingPlayerReply = false, speechSettled = () => true) {
     if (beat?.phase === 'qte') {
       const activeSeconds = Math.min(seconds, qteRemaining);
@@ -334,7 +344,14 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       return;
     }
 
-    if (beat?.phase === 'announce' && time >= beat.at + 1.2) beat.phase = 'animate';
+    if (beat?.phase === 'announce' && beat.qteAt != null) {
+      if (time >= beat.qteAt) {
+        beat.phase = 'qte';
+        qteRemaining = qteConfig(beat.definition.id)?.duration ?? 0;
+        qteRecovery = 0;
+        delete beat.qteAt;
+      }
+    } else if (beat?.phase === 'announce' && time >= beat.at + 1.2) beat.phase = 'animate';
     if (beat?.phase === 'animate' && beat.definition.passive && time >= beat.at + 3.2) {
       // Passive events (dog poop) offer the player nothing to say: once the
       // event has played the date reacts on their own and it resolves.
@@ -370,7 +387,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     // Quick-time events are off for the park slice: they froze the game in VR
     // and the slice does not want them. The event still announces and resolves.
     const qte = qteEnabled ? qteConfig(definition.id) : null;
-    beat = { definition, presentation, phase: qte ? 'qte' : 'announce', at: time };
+    beat = newBeat(definition, presentation, qte);
     qteRemaining = qte?.duration ?? 0;
     qteRecovery = 0;
     session = { ...session, activeEventId: definition.id };
@@ -393,7 +410,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     if (definition.personaIds?.length && !definition.personaIds.includes(session.matchId)) return false;
     const presentation = presentationFor(definition.id);
     const qte = qteEnabled ? qteConfig(definition.id) : null;
-    beat = { definition, presentation, phase: qte ? 'qte' : 'announce', at: time };
+    beat = newBeat(definition, presentation, qte);
     qteRemaining = qte?.duration ?? 0;
     qteRecovery = 0;
     session = { ...session, activeEventId: definition.id };

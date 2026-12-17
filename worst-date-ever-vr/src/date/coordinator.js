@@ -8,6 +8,7 @@ import { weddingPreviewPhrase } from './wedding-variants.mjs';
 import { createConversationMachine } from './conversation-machine.mjs';
 import { validateSceneHandoff } from './session-core.mjs';
 import { createVenue } from './venue.js';
+import { EVENT_QTE_LEAD_IN } from './event-causes.mjs';
 import { createDateVoice } from './voice.js';
 import { DATE_DRAFT_KEY, isParkDate, loadDraftCheckpoint, openParkDateTicket, parkTicketFailureIsFatal } from './park-entry.mjs';
 import { UI_LAYER } from '../ui-layout.mjs';
@@ -98,6 +99,8 @@ export function createDateCoordinator(THREE, io) {
         catalog: events.events, persona, dialogue, reactions, checkpoint,
         // The park slice has no quick-time events; they also froze VR.
         qteEnabled: !park,
+        // The cause plays in the scene first; the slow-motion window opens on contact.
+        qteLeadIn: EVENT_QTE_LEAD_IN,
         // The picnic date sits on a floor cushion and stands up on authored
         // clips (departure-timeline.mjs): a longer departure before `completed`.
         floorSeat: venue.sceneVariant === 'picnic' });

@@ -1,0 +1,1784 @@
+{
+  "generatedAt": "2026-12-17T06:14:24.515Z",
+  "cone": 50,
+  "seatHead": {
+    "bar": [
+      0,
+      0.3
+    ],
+    "sushi": [
+      0,
+      0.41
+    ],
+    "bistro": [
+      -4.01,
+      2.11
+    ],
+    "picnic": [
+      0,
+      0.75
+    ]
+  },
+  "results": [
+    {
+      "label": "bar/water_spill",
+      "stage": true,
+      "prop": {
+        "id": "water-glass",
+        "peakSpeed": 2.308641170413977,
+        "displacement": 0.5167134086742482,
+        "maxJump": 0.05506442605577993,
+        "preMove": 0,
+        "propAz": -9.248175658947726
+      },
+      "contactClock": 3.7016666666666462,
+      "actorAz": -40.4905397537594
+    },
+    {
+      "label": "bar/loud_guest",
+      "stage": true,
+      "prop": {
+        "spread": 0.09931608141420473
+      },
+      "contactClock": 0.41666666666666663,
+      "actorAz": 16.244383886468004
+    },
+    {
+      "label": "bar/dropped_menu",
+      "stage": true,
+      "prop": {
+        "id": "menu",
+        "peakSpeed": 2.587350909256707,
+        "displacement": 0.8226513722855993,
+        "maxJump": 0.06340147366838025,
+        "preMove": 0,
+        "propAz": -27.32418042324044
+      },
+      "contactClock": 3.7016666666666462,
+      "actorAz": -40.632576705851015
+    },
+    {
+      "label": "bar/awkward_friend",
+      "stage": true,
+      "prop": {
+        "walked": 1.5914751391915833
+      },
+      "contactClock": 2.416666666666663,
+      "actorAz": -35.98275639317353
+    },
+    {
+      "label": "sushi/water_spill",
+      "stage": true,
+      "prop": {
+        "id": "sake-flask",
+        "peakSpeed": 0.8564340675836734,
+        "displacement": 0.19105206267458721,
+        "maxJump": 0.0175729915027843,
+        "preMove": 0,
+        "propAz": 24.474253558190995
+      },
+      "contactClock": 3.7016666666666462,
+      "actorAz": 44.70606960233141
+    },
+    {
+      "label": "sushi/wrong_order",
+      "stage": true,
+      "prop": {
+        "id": "wrong_dish",
+        "maxJump": 0.05457481087885815,
+        "dishAz": 34.84936199684724
+      },
+      "contactClock": 2.416666666666663,
+      "actorAz": 45.77391608521271
+    },
+    {
+      "label": "sushi/loud_guest",
+      "stage": true,
+      "prop": {
+        "spread": 0.09485714936373567
+      },
+      "contactClock": 0.41666666666666663,
+      "actorAz": -38.8786476621829
+    },
+    {
+      "label": "sushi/dropped_menu",
+      "stage": true,
+      "prop": {
+        "id": "menu",
+        "peakSpeed": 2.8325458552988736,
+        "displacement": 1.1000579171273142,
+        "maxJump": 0.07332198688906019,
+        "preMove": 0,
+        "propAz": 1.6150231153233463
+      },
+      "contactClock": 3.7016666666666462,
+      "actorAz": -44.629357853654184
+    },
+    {
+      "label": "sushi/awkward_friend",
+      "stage": true,
+      "prop": {
+        "walked": 2.232242182429795
+      },
+      "contactClock": 2.633333333333329,
+      "actorAz": 36.30647072042851
+    },
+    {
+      "label": "bistro/water_spill",
+      "stage": true,
+      "prop": {
+        "id": "cantina-lemonade-jug",
+        "peakSpeed": 1.0325706034903868,
+        "displacement": 0.19100779515755337,
+        "maxJump": 0.014341258381810995,
+        "preMove": 0,
+        "propAz": 27.96293366932248
+      },
+      "contactClock": 3.7016666666666462,
+      "actorAz": 44.730891810828304
+    },
+    {
+      "label": "bistro/wrong_order",
+      "stage": true,
+      "prop": {
+        "id": "wrong_dish",
+        "maxJump": 0.08061017756592749,
+        "dishAz": 14.29018090105726
+      },
+      "contactClock": 3.016666666666661,
+      "actorAz": 46.07402926840531
+    },
+    {
+      "label": "bistro/bathroom_mishap",
+      "stage": true,
+      "prop": {
+        "id": "cantina-olive-oil",
+        "peakSpeed": 2.631800999398719,
+        "displacement": 0.4752189794114215,
+        "maxJump": 0.03655279165831558,
+        "preMove": 0,
+        "propAz": 12.963016209695917
+      },
+      "contactClock": 3.104166666666659,
+      "actorAz": 45.234283240329155
+    },
+    {
+      "label": "bistro/dropped_menu",
+      "stage": true,
+      "prop": {
+        "id": "menu",
+        "peakSpeed": 3.3945784995578845,
+        "displacement": 0.9577107950374488,
+        "maxJump": 0.08536865424290163,
+        "preMove": 0,
+        "propAz": 41.46418928906428
+      },
+      "contactClock": 3.7016666666666462,
+      "actorAz": 44.63478136255973
+    },
+    {
+      "label": "bistro/awkward_friend",
+      "stage": true,
+      "prop": {
+        "walked": 4.276722567789727
+      },
+      "contactClock": 4.116666666666657,
+      "actorAz": 23.587686315470105
+    },
+    {
+      "label": "picnic/water_spill",
+      "stage": true,
+      "prop": {
+        "id": "park-cup-0",
+        "peakSpeed": 1.0603745412191898,
+        "displacement": 0.20539345758271124,
+        "maxJump": 0.028771379659353162,
+        "preMove": 0,
+        "propAz": -0.6259265721387631
+      },
+      "contactClock": 3.7166666666666583,
+      "actorAz": 36.81393307365801
+    },
+    {
+      "label": "picnic/bathroom_mishap",
+      "stage": true,
+      "prop": {
+        "id": "park-crate",
+        "peakSpeed": 1.1777342053611581,
+        "displacement": 0.1718568421971506,
+        "maxJump": 0.025483566443672327,
+        "preMove": 0,
+        "propAz": 10.024506114032944
+      },
+      "contactClock": 3.7166666666666583,
+      "actorAz": 36.71444474683571
+    },
+    {
+      "label": "picnic/dropped_menu",
+      "stage": true,
+      "prop": {
+        "id": "picnic_sandwich",
+        "peakSpeed": 1.8099332521142164,
+        "displacement": 0.2393441105971904,
+        "maxJump": 0.030730068729565622,
+        "preMove": 0,
+        "propAz": -27.70631239369642
+      },
+      "contactClock": 3.7166666666666583,
+      "actorAz": -36.714444746836065
+    },
+    {
+      "label": "picnic/awkward_friend",
+      "stage": true,
+      "prop": {
+        "walked": 3.679133875020105
+      },
+      "contactClock": 3.1166666666666605,
+      "actorAz": -37.520859237456825
+    }
+  ],
+  "checks": [
+    {
+      "name": "bar/water_spill: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/water_spill: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/water_spill: the waiter walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": -58.84528551755646
+      }
+    },
+    {
+      "name": "bar/water_spill: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 6.53
+      }
+    },
+    {
+      "name": "bar/water_spill: the waiter moves continuously (max step 0.012 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.011709654883262902
+      }
+    },
+    {
+      "name": "bar/water_spill: the waiter is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/water_spill: causing actor inside the forward +-50 deg cone at contact (az -40.5)",
+      "pass": true,
+      "detail": {
+        "actorAz": -40.4905397537594
+      }
+    },
+    {
+      "name": "bar/water_spill: affected prop water-glass inside the cone at contact (az -9.2)",
+      "pass": true,
+      "detail": {
+        "propAz": -9.248175658947726
+      }
+    },
+    {
+      "name": "bar/water_spill: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "bar/water_spill: cannon-es body velocity rises after the knock (peak 2.31 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 2.308641170413977
+      }
+    },
+    {
+      "name": "bar/water_spill: the body moved 52 cm, in continuous steps (max 5.5 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 0.5167134086742482,
+        "maxJump": 0.05506442605577993
+      }
+    },
+    {
+      "name": "bar/water_spill: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.7016666666666462,
+        "applied": 3.7016666666666462
+      }
+    },
+    {
+      "name": "bar/water_spill: the cup tips over (min up-axis -0.08)",
+      "pass": true,
+      "detail": {
+        "minTilt": -0.0848538727202587
+      }
+    },
+    {
+      "name": "bar/water_spill: its water spills (fill 0.213 -> 0.000 L)",
+      "pass": true,
+      "detail": {
+        "fill0": 0.213,
+        "fill1": 0
+      }
+    },
+    {
+      "name": "bar/water_spill: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bar/water_spill: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bar/loud_guest: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/loud_guest: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/loud_guest: the diner is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/loud_guest: causing actor inside the forward +-50 deg cone at contact (az 16.2)",
+      "pass": true,
+      "detail": {
+        "actorAz": 16.244383886468004
+      }
+    },
+    {
+      "name": "bar/loud_guest: the guest is visibly animated (laughing)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/loud_guest: the guest's head moves while laughing (9.9 cm)",
+      "pass": true,
+      "detail": {
+        "spread": 0.09931608141420473
+      }
+    },
+    {
+      "name": "bar/loud_guest: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bar/loud_guest: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bar/dropped_menu: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/dropped_menu: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/dropped_menu: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": -58.84528551755646
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 6.53
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the visitor moves continuously (max step 0.012 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.011709654883262902
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az -40.6)",
+      "pass": true,
+      "detail": {
+        "actorAz": -40.632576705851015
+      }
+    },
+    {
+      "name": "bar/dropped_menu: affected prop menu inside the cone at contact (az -27.3)",
+      "pass": true,
+      "detail": {
+        "propAz": -27.32418042324044
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "bar/dropped_menu: cannon-es body velocity rises after the knock (peak 2.59 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 2.587350909256707
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the body moved 82 cm, in continuous steps (max 6.3 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 0.8226513722855993,
+        "maxJump": 0.06340147366838025
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.7016666666666462,
+        "applied": 3.7016666666666462
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the menu leaves the table (dropped 75 cm)",
+      "pass": true,
+      "detail": {
+        "start": [
+          -0.160000000000249,
+          0.7609870324426607,
+          -0.035000000774460735
+        ],
+        "end": [
+          -0.3442152232135128,
+          0.010980820351175506,
+          0.24839144878612351
+        ]
+      }
+    },
+    {
+      "name": "bar/dropped_menu: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bar/dropped_menu: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bar/awkward_friend: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/awkward_friend: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/awkward_friend: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": -71.0841088722729
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 1.15
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the visitor moves continuously (max step 0.014 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.014229653597868144
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az -36.0)",
+      "pass": true,
+      "detail": {
+        "actorAz": -35.98275639317353
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the friend walked 1.6 m to the date's side",
+      "pass": true,
+      "detail": {
+        "walked": 1.5914751391915833
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the friend ends near the date",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bar/awkward_friend: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bar/awkward_friend: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/water_spill: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/water_spill: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/water_spill: the waiter walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 57.24620928742738
+      }
+    },
+    {
+      "name": "sushi/water_spill: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 6.32
+      }
+    },
+    {
+      "name": "sushi/water_spill: the waiter moves continuously (max step 0.013 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.012994603556292292
+      }
+    },
+    {
+      "name": "sushi/water_spill: the waiter is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/water_spill: causing actor inside the forward +-50 deg cone at contact (az 44.7)",
+      "pass": true,
+      "detail": {
+        "actorAz": 44.70606960233141
+      }
+    },
+    {
+      "name": "sushi/water_spill: affected prop sake-flask inside the cone at contact (az 24.5)",
+      "pass": true,
+      "detail": {
+        "propAz": 24.474253558190995
+      }
+    },
+    {
+      "name": "sushi/water_spill: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "sushi/water_spill: cannon-es body velocity rises after the knock (peak 0.86 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 0.8564340675836734
+      }
+    },
+    {
+      "name": "sushi/water_spill: the body moved 19 cm, in continuous steps (max 1.8 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 0.19105206267458721,
+        "maxJump": 0.0175729915027843
+      }
+    },
+    {
+      "name": "sushi/water_spill: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.7016666666666462,
+        "applied": 3.7016666666666462
+      }
+    },
+    {
+      "name": "sushi/water_spill: the cup tips over (min up-axis 0.17)",
+      "pass": true,
+      "detail": {
+        "minTilt": 0.1721342609827909
+      }
+    },
+    {
+      "name": "sushi/water_spill: its water spills (fill 0.260 -> 0.000 L)",
+      "pass": true,
+      "detail": {
+        "fill0": 0.26,
+        "fill1": 0
+      }
+    },
+    {
+      "name": "sushi/water_spill: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/water_spill: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/wrong_order: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/wrong_order: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/wrong_order: the waiter walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 57.228315061396586
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 1.4
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the waiter moves continuously (max step 0.016 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.016243254445365184
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the waiter is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/wrong_order: causing actor inside the forward +-50 deg cone at contact (az 45.8)",
+      "pass": true,
+      "detail": {
+        "actorAz": 45.77391608521271
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the waiter carries the dish in (visible before contact)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/wrong_order: the dish travels continuously (max 5.5 cm/tick), no teleport",
+      "pass": true,
+      "detail": {
+        "maxJump": 0.05457481087885815
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the dish is set down and rests on the table in view (az 34.8)",
+      "pass": true,
+      "detail": {
+        "end": {
+          "position": [
+            0.39995040825173245,
+            0.7839685125546494,
+            -0.19972305648793295
+          ],
+          "speed": 0,
+          "visible": true
+        },
+        "dishAz": 34.84936199684724
+      }
+    },
+    {
+      "name": "sushi/wrong_order: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/wrong_order: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/loud_guest: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/loud_guest: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/loud_guest: the diner is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/loud_guest: causing actor inside the forward +-50 deg cone at contact (az -38.9)",
+      "pass": true,
+      "detail": {
+        "actorAz": -38.8786476621829
+      }
+    },
+    {
+      "name": "sushi/loud_guest: the guest is visibly animated (laughing)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/loud_guest: the guest's head moves while laughing (9.5 cm)",
+      "pass": true,
+      "detail": {
+        "spread": 0.09485714936373567
+      }
+    },
+    {
+      "name": "sushi/loud_guest: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/loud_guest: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/dropped_menu: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/dropped_menu: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/dropped_menu: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": -57.24620928747694
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 6.32
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the visitor moves continuously (max step 0.013 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.012994603556292292
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az -44.6)",
+      "pass": true,
+      "detail": {
+        "actorAz": -44.629357853654184
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: affected prop menu inside the cone at contact (az 1.6)",
+      "pass": true,
+      "detail": {
+        "propAz": 1.6150231153233463
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: cannon-es body velocity rises after the knock (peak 2.83 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 2.8325458552988736
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the body moved 110 cm, in continuous steps (max 7.3 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 1.1000579171273142,
+        "maxJump": 0.07332198688906019
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.7016666666666462,
+        "applied": 3.7016666666666462
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the menu leaves the table (dropped 77 cm)",
+      "pass": true,
+      "detail": {
+        "start": [
+          0.009999999999750944,
+          0.7809870324426609,
+          0.019999999225539262
+        ],
+        "end": [
+          0.4830044590857213,
+          0.010980724014597714,
+          0.6472834181840352
+        ]
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/dropped_menu: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/awkward_friend: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/awkward_friend: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/awkward_friend: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 75.9987896030184
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 1.22
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the visitor moves continuously (max step 0.018 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.01833333333333384
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az 36.3)",
+      "pass": true,
+      "detail": {
+        "actorAz": 36.30647072042851
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the friend walked 2.2 m to the date's side",
+      "pass": true,
+      "detail": {
+        "walked": 2.232242182429795
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the friend ends near the date",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "sushi/awkward_friend: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "sushi/awkward_friend: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/water_spill: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/water_spill: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/water_spill: the waiter walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 53.19229965518931
+      }
+    },
+    {
+      "name": "bistro/water_spill: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 7.33
+      }
+    },
+    {
+      "name": "bistro/water_spill: the waiter moves continuously (max step 0.032 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.032102467919737004
+      }
+    },
+    {
+      "name": "bistro/water_spill: the waiter is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/water_spill: causing actor inside the forward +-50 deg cone at contact (az 44.7)",
+      "pass": true,
+      "detail": {
+        "actorAz": 44.730891810828304
+      }
+    },
+    {
+      "name": "bistro/water_spill: affected prop cantina-lemonade-jug inside the cone at contact (az 28.0)",
+      "pass": true,
+      "detail": {
+        "propAz": 27.96293366932248
+      }
+    },
+    {
+      "name": "bistro/water_spill: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "bistro/water_spill: cannon-es body velocity rises after the knock (peak 1.03 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 1.0325706034903868
+      }
+    },
+    {
+      "name": "bistro/water_spill: the body moved 19 cm, in continuous steps (max 1.4 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 0.19100779515755337,
+        "maxJump": 0.014341258381810995
+      }
+    },
+    {
+      "name": "bistro/water_spill: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.7016666666666462,
+        "applied": 3.7016666666666462
+      }
+    },
+    {
+      "name": "bistro/water_spill: the cup tips over (min up-axis -0.05)",
+      "pass": true,
+      "detail": {
+        "minTilt": -0.046912675034019635
+      }
+    },
+    {
+      "name": "bistro/water_spill: its water spills (fill 1.884 -> 1.033 L)",
+      "pass": true,
+      "detail": {
+        "fill0": 1.884,
+        "fill1": 1.03281356659154
+      }
+    },
+    {
+      "name": "bistro/water_spill: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/water_spill: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/wrong_order: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/wrong_order: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/wrong_order: the waiter walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 53.19229965518931
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 2.77
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the waiter moves continuously (max step 0.032 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.032102467919737004
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the waiter is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/wrong_order: causing actor inside the forward +-50 deg cone at contact (az 46.1)",
+      "pass": true,
+      "detail": {
+        "actorAz": 46.07402926840531
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the waiter carries the dish in (visible before contact)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/wrong_order: the dish travels continuously (max 8.1 cm/tick), no teleport",
+      "pass": true,
+      "detail": {
+        "maxJump": 0.08061017756592749
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the dish is set down and rests on the table in view (az 14.3)",
+      "pass": true,
+      "detail": {
+        "end": {
+          "position": [
+            -3.800134690283863,
+            0.7809685127427808,
+            1.2507492584308506
+          ],
+          "speed": 0,
+          "visible": true
+        },
+        "dishAz": 14.29018090105726
+      }
+    },
+    {
+      "name": "bistro/wrong_order: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/wrong_order: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/bathroom_mishap: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/bathroom_mishap: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/bathroom_mishap: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 53.19229965518931
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 3.35
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the visitor moves continuously (max step 0.032 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.032102467919737004
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/bathroom_mishap: causing actor inside the forward +-50 deg cone at contact (az 45.2)",
+      "pass": true,
+      "detail": {
+        "actorAz": 45.234283240329155
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: affected prop cantina-olive-oil inside the cone at contact (az 13.0)",
+      "pass": true,
+      "detail": {
+        "propAz": 12.963016209695917
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: cannon-es body velocity rises after the knock (peak 2.63 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 2.631800999398719
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the body moved 48 cm, in continuous steps (max 3.7 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 0.4752189794114215,
+        "maxJump": 0.03655279165831558
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.104166666666659,
+        "applied": 3.104166666666659
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/bathroom_mishap: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/dropped_menu: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/dropped_menu: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/dropped_menu: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 53.19229965518931
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 7.33
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the visitor moves continuously (max step 0.032 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.032102467919737004
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az 44.6)",
+      "pass": true,
+      "detail": {
+        "actorAz": 44.63478136255973
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: affected prop menu inside the cone at contact (az 41.5)",
+      "pass": true,
+      "detail": {
+        "propAz": 41.46418928906428
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: cannon-es body velocity rises after the knock (peak 3.39 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 3.3945784995578845
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the body moved 96 cm, in continuous steps (max 8.5 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 0.9577107950374488,
+        "maxJump": 0.08536865424290163
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.7016666666666462,
+        "applied": 3.7016666666666462
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the menu leaves the table (dropped 77 cm)",
+      "pass": true,
+      "detail": {
+        "start": [
+          -3.549874478394229,
+          0.7779809343856481,
+          1.5539408352359785
+        ],
+        "end": [
+          -3.0203784274143755,
+          0.010980906565770856,
+          1.3335891702721978
+        ]
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/dropped_menu: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/awkward_friend: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/awkward_friend: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/awkward_friend: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 53.26263898782018
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 3.72
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the visitor moves continuously (max step 0.021 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.020833333333334748
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az 23.6)",
+      "pass": true,
+      "detail": {
+        "actorAz": 23.587686315470105
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the friend walked 4.3 m to the date's side",
+      "pass": true,
+      "detail": {
+        "walked": 4.276722567789727
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the friend ends near the date",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "bistro/awkward_friend: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro/awkward_friend: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic/water_spill: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/water_spill: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/water_spill: the waiter walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 56.60694332635986
+      }
+    },
+    {
+      "name": "picnic/water_spill: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 2.8
+      }
+    },
+    {
+      "name": "picnic/water_spill: the waiter moves continuously (max step 0.018 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.018458529950930277
+      }
+    },
+    {
+      "name": "picnic/water_spill: the waiter is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/water_spill: causing actor inside the forward +-50 deg cone at contact (az 36.8)",
+      "pass": true,
+      "detail": {
+        "actorAz": 36.81393307365801
+      }
+    },
+    {
+      "name": "picnic/water_spill: affected prop park-cup-0 inside the cone at contact (az -0.6)",
+      "pass": true,
+      "detail": {
+        "propAz": -0.6259265721387631
+      }
+    },
+    {
+      "name": "picnic/water_spill: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "picnic/water_spill: cannon-es body velocity rises after the knock (peak 1.06 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 1.0603745412191898
+      }
+    },
+    {
+      "name": "picnic/water_spill: the body moved 21 cm, in continuous steps (max 2.9 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 0.20539345758271124,
+        "maxJump": 0.028771379659353162
+      }
+    },
+    {
+      "name": "picnic/water_spill: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.7166666666666583,
+        "applied": 3.7166666666666583
+      }
+    },
+    {
+      "name": "picnic/water_spill: the cup tips over (min up-axis -0.99)",
+      "pass": true,
+      "detail": {
+        "minTilt": -0.98806864015901
+      }
+    },
+    {
+      "name": "picnic/water_spill: its water spills (fill 0.200 -> 0.000 L)",
+      "pass": true,
+      "detail": {
+        "fill0": 0.2,
+        "fill1": 0
+      }
+    },
+    {
+      "name": "picnic/water_spill: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic/water_spill: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic/bathroom_mishap: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/bathroom_mishap: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/bathroom_mishap: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": 56.60694332635986
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 2.8
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the visitor moves continuously (max step 0.018 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.018458529950930277
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/bathroom_mishap: causing actor inside the forward +-50 deg cone at contact (az 36.7)",
+      "pass": true,
+      "detail": {
+        "actorAz": 36.71444474683571
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: affected prop park-crate inside the cone at contact (az 10.0)",
+      "pass": true,
+      "detail": {
+        "propAz": 10.024506114032944
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: cannon-es body velocity rises after the knock (peak 1.18 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 1.1777342053611581
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the body moved 17 cm, in continuous steps (max 2.5 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 0.1718568421971506,
+        "maxJump": 0.025483566443672327
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.7166666666666583,
+        "applied": 3.7166666666666583
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic/bathroom_mishap: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic/dropped_menu: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/dropped_menu: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/dropped_menu: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": -56.60694332635986
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 2.8
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the visitor moves continuously (max step 0.018 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.018458529950930277
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az -36.7)",
+      "pass": true,
+      "detail": {
+        "actorAz": -36.714444746836065
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: affected prop picnic_sandwich inside the cone at contact (az -27.7)",
+      "pass": true,
+      "detail": {
+        "propAz": -27.70631239369642
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the prop does not move before the contact (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "preMove": 0
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: cannon-es body velocity rises after the knock (peak 1.81 m/s)",
+      "pass": true,
+      "detail": {
+        "peakSpeed": 1.8099332521142164
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the body moved 24 cm, in continuous steps (max 3.1 cm/tick)",
+      "pass": true,
+      "detail": {
+        "displacement": 0.2393441105971904,
+        "maxJump": 0.030730068729565622
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the impulse is applied at the contact",
+      "pass": true,
+      "detail": {
+        "impulseAt": 3.7166666666666583,
+        "applied": 3.7166666666666583
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the menu leaves the table (dropped 2 cm)",
+      "pass": true,
+      "detail": {
+        "start": [
+          -0.2923,
+          0.1149,
+          0.07237
+        ],
+        "end": [
+          -0.46200281788929676,
+          0.09607032053809846,
+          -0.09535596712898793
+        ]
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic/dropped_menu: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic/awkward_friend: a cause stage is defined for this venue",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/awkward_friend: the cause makes contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/awkward_friend: the visitor walks in from outside the view cone (no pop-in)",
+      "pass": true,
+      "detail": {
+        "firstAz": -63.2205217025379
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "pass": true,
+      "detail": {
+        "seenSeconds": 1.12
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the visitor moves continuously (max step 0.020 m)",
+      "pass": true,
+      "detail": {
+        "maxStep": 0.020000000000001326
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the visitor is visible at contact",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az -37.5)",
+      "pass": true,
+      "detail": {
+        "actorAz": -37.520859237456825
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the friend walked 3.7 m to the date's side",
+      "pass": true,
+      "detail": {
+        "walked": 3.679133875020105
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the friend ends near the date",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "picnic/awkward_friend: no event title, notice, countdown or flash on screen",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic/awkward_friend: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "sheets": [
+    "/home/archvarius/.t3/worktrees/WorstDateEver/t3-50412bde-5239038fabfd92c0/worst-date-ever-vr/docs/fixes/event-causes/water_spill-vr-sequence.png",
+    "/home/archvarius/.t3/worktrees/WorstDateEver/t3-50412bde-5239038fabfd92c0/worst-date-ever-vr/docs/fixes/event-causes/loud_guest-vr-sequence.png",
+    "/home/archvarius/.t3/worktrees/WorstDateEver/t3-50412bde-5239038fabfd92c0/worst-date-ever-vr/docs/fixes/event-causes/dropped_menu-vr-sequence.png",
+    "/home/archvarius/.t3/worktrees/WorstDateEver/t3-50412bde-5239038fabfd92c0/worst-date-ever-vr/docs/fixes/event-causes/awkward_friend-vr-sequence.png",
+    "/home/archvarius/.t3/worktrees/WorstDateEver/t3-50412bde-5239038fabfd92c0/worst-date-ever-vr/docs/fixes/event-causes/wrong_order-vr-sequence.png",
+    "/home/archvarius/.t3/worktrees/WorstDateEver/t3-50412bde-5239038fabfd92c0/worst-date-ever-vr/docs/fixes/event-causes/bathroom_mishap-vr-sequence.png"
+  ]
+}

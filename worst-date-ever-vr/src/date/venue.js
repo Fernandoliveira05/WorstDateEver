@@ -44,7 +44,8 @@ import { fitSourced, loadSourcedSet } from './sourced.js';
 import { placeRoomModel } from './venue-architecture.js';
 import { EVENT_PRESENTATION } from './event-presentation.mjs';
 import { qteConfig, qteMenuAnchor, qteMenuSlots } from './qte.mjs';
-import { FRIEND_VISIT, friendVisitMotion } from './event-visitor.mjs';
+import { friendVisitMotion } from './event-visitor.mjs';
+import { EVENT_CAUSE_STAGES, eventStage, friendArrivalSeconds, stageTimeline } from './event-causes.mjs';
 import { SKILL_UI, actionCategories, availablePhysicalActions, fixedSkillAnchor } from './physical-interactions.mjs';
 import { createPhysicalScene } from './physical-scene.js';
 import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
@@ -1336,7 +1337,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // Animated every tick, so they live outside the frozen/batched architecture.
   const dateDrink = cylinder([.035,.072,.035], [0,-4,0], ceramic, tableProps);
   dateDrink.visible = false;
-  const glass = new THREE.MeshBasicMaterial({ color: 0x9cc4d0, transparent: true, opacity: .68 });
+  const glass = new THREE.MeshBasicMaterial({ color: 0x45a8e6, transparent: true, opacity: .9, toneMapped: false });
   const splash = Array.from({ length: 7 }, () => sphere([.03,.009,.021], [0,0,0], glass, tableProps));
   const trayRig = objectGroup(THREE, actors[5].actor, 'Service tray on left hand');
   cylinder([.176, .022, .176], [0, 0, 0], brass, trayRig);
@@ -1351,10 +1352,42 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const palmOffset = new THREE.Vector3();
   const handDirection = new THREE.Vector3();
   const menuItems = menuCatalog.venues[venue.id];
-  const wrongDish = g(new THREE.TorusGeometry(.053, .022, 9, 20), [1,1,1],
-    [0,.045,0], mat(0xda6d9b), trayRig);
-  wrongDish.rotation.x = -Math.PI / 2;
+  // Wrong-order dish: a real carried/set-down prop (mesh + cannon-es body).
+  const wrongDish = new THREE.Group();
+  wrongDish.name = 'wrong-order-dish';
   wrongDish.visible = false;
+  tableProps.add(wrongDish);
+  wrongDish.add(new THREE.Mesh(new THREE.CylinderGeometry(.07, .055, .016, 20), ceramic));
+  const wrongDishRim = new THREE.Mesh(new THREE.TorusGeometry(.07, .008, 8, 24), ceramic);
+  wrongDishRim.rotation.x = Math.PI / 2;
+  wrongDishRim.position.y = .009;
+  wrongDish.add(wrongDishRim);
+  const wrongDishFood = new THREE.Mesh(new THREE.SphereGeometry(.047, 14, 10), mat(0xb55239));
+  wrongDishFood.scale.y = .55;
+  wrongDishFood.position.y = .029;
+  wrongDish.add(wrongDishFood);
+  const wrongDishGarnish = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), mat(0x6c8f3d));
+  wrongDishGarnish.scale.y = .5;
+  wrongDishGarnish.position.set(.018, .052, -.012);
+  wrongDish.add(wrongDishGarnish);
+  wrongDish.traverse(node => { if (node.isMesh) node.castShadow = true; });
+  const wrongDishBody = new CANNON.Body({
+    mass: .18, type: CANNON.Body.KINEMATIC, position: new CANNON.Vec3(0, -5, 0),
+    shape: new CANNON.Box(new CANNON.Vec3(.07, .014, .07)),
+    linearDamping: .35, angularDamping: .4
+  });
+  wrongDishBody.userData = { soundMaterial: 'ceramic' };
+  world.addBody(wrongDishBody);
+
+  // Water spill puddle, growing from zero at the spill point (no pop-in).
+  const waterPuddle = new THREE.Mesh(new THREE.CircleGeometry(.16, 24), new THREE.MeshBasicMaterial({
+    color: 0x59b4e8, transparent: true, opacity: .55, depthWrite: false, toneMapped: false
+  }));
+  waterPuddle.name = 'water-spill-puddle';
+  waterPuddle.rotation.x = -Math.PI / 2;
+  waterPuddle.position.y = surfaceHeight + .004;
+  waterPuddle.visible = false;
+  tableProps.add(waterPuddle);
 
   const panel = new THREE.Group();
   panel.name = 'venue-event-choices';
@@ -1600,6 +1633,380 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   qteCup.add(waterLevel);
   for (const child of qteCup.children) applyUiLayer(child, UI_LAYER.worldEffect, { depthTest: true });
   interfaces.add(qteCup);
+
+  // ---------------------------------------------------------------------------
+  // World-event causes (event-causes.mjs): nothing is announced. A waiter or a
+  // passer-by walks into view and physically bumps the table, the diner at the
+  // next table roars, a friend walks up; the consequence is a cannon-es impulse
+  // on a real prop (or a dish set down by the waiter), never a teleport.
+  // ---------------------------------------------------------------------------
+  const venueKey = picnic ? 'picnic' : venue.id;
+  const tableRect = (cx, cz, width, depth, y) => ({
+    minX: cx - width / 2, maxX: cx + width / 2,
+    minZ: cz - depth / 2, maxZ: cz + depth / 2, y
+  });
+  const mainTable = (() => {
+    if (picnic) {
+      const [x, y, z] = PARK_LAYOUT.blanket.position;
+      return tableRect(x, z, PARK_LAYOUT.blanket.size[0], PARK_LAYOUT.blanket.size[2], y + PARK_LAYOUT.blanket.size[1] / 2);
+    }
+    if (bistroScene) {
+      const table = bistroScene.layout.tables.find(item => item.id === 'Mesa_Jogador');
+      return tableRect(table.position[0], table.position[2], table.size[0], table.size[2], table.top ?? surfaceHeight);
+    }
+    const collider = authoredFurnitureScene.layout.colliders.find(item =>
+      item.profile === 'venue-table' && Math.abs(item.position[0]) < .12 &&
+      Math.abs(item.position[2] + .27) < .2);
+    if (collider) return tableRect(collider.position[0], collider.position[2], collider.size[0], collider.size[2],
+      collider.position[1] + collider.size[1] / 2);
+    return tableRect(0, -.27, 1.1, .8, surfaceHeight);
+  })();
+  const stagePropIds = new Set(Object.values(EVENT_CAUSE_STAGES[venueKey] ?? {}).flatMap(stage =>
+    [...(stage.impulses ?? []).map(hit => hit.prop), stage.reach?.prop].filter(Boolean)));
+  let eventRun = null;
+  let lastEventBeatKey = null;
+  const eventVec = new THREE.Vector3();
+  const eventQuat = new THREE.Quaternion();
+  const eventUp = new THREE.Vector3(0, 1, 0);
+  const eventVec2 = new THREE.Vector3();
+  const eventVec3 = new THREE.Vector3();
+
+  function placeOnRouteStart(character, route) {
+    const [x, , z] = route[0];
+    const next = route[1] ?? route[0];
+    character.placed = true;
+    character.referenceX = x;
+    character.referenceZ = z;
+    character.referenceYaw = Math.atan2(next[0] - x, next[2] - z);
+    character.navigation = null;
+    character.actor.position.set(x, 0, z);
+    character.actor.rotation.set(0, character.referenceYaw, 0);
+    character.walking = false;
+  }
+
+  function parkWrongDish() {
+    wrongDish.visible = false;
+    wrongDish.position.set(0, -5, 0);
+    wrongDishBody.type = CANNON.Body.KINEMATIC;
+    wrongDishBody.velocity.setZero();
+    wrongDishBody.angularVelocity.setZero();
+    wrongDishBody.position.set(0, -5, 0);
+    wrongDishBody.previousPosition.copy(wrongDishBody.position);
+    wrongDishBody.aabbNeedsUpdate = true;
+    wrongDishBody.wakeUp();
+  }
+
+  function clearEventRun() {
+    if (!eventRun) return;
+    if (eventRun.id === 'wrong_order') parkWrongDish();
+    if (eventRun.id === 'water_spill') {
+      waterPuddle.visible = false;
+      for (const drop of splash) drop.visible = false;
+    }
+    if (eventRun.stage?.actor === 'waiter') delete actors[5].routeSpeed;
+    if (eventRun.stage?.actor === 'visitor') {
+      eventVisitor.actor.visible = false;
+      eventVisitor.placed = false;
+      eventVisitor.navigation = null;
+      delete eventVisitor.routeSpeed;
+    }
+    eventRun = null;
+  }
+
+  /** A free spot on the player's table for the dish the waiter brings. */
+  function freeTableSpot(prefer, size) {
+    const table = { position: [(mainTable.minX + mainTable.maxX) / 2, mainTable.y - .02,
+      (mainTable.minZ + mainTable.maxZ) / 2],
+      size: [mainTable.maxX - mainTable.minX, .04, mainTable.maxZ - mainTable.minZ] };
+    const spot = tabletopPlacement([prefer[0], 0, prefer[1]], size, table, props);
+    return spot ?? [prefer[0], mainTable.y + size[1] / 2, prefer[1]];
+  }
+
+  function beginEventRun(beat) {
+    clearEventRun();
+    const eventId = beat.definition.id;
+    const stage = eventStage(venueKey, eventId);
+    lastEventBeatKey = `${eventId}:${beat.at}`;
+    if (!stage) return;
+    const propId = stage.impulses?.[0]?.prop ?? stage.reach?.prop ?? null;
+    eventRun = {
+      id: eventId, stage, clock: 0, contacted: false, contactClock: null, impulseAtClock: null,
+      propId, prop: propId ? propsById[propId] ?? null : null,
+      spillClock: null, spillDir: null, puddleCenter: null, animated: false,
+      arrivalSeconds: stage.route && eventId === 'awkward_friend' ? friendArrivalSeconds(stage) : 0,
+      setdown: null, caught: null, completed: false, handDistance: null
+    };
+    if (stage.actor === 'waiter') {
+      actors[5].routeSpeed = 2.8;
+      placeOnRouteStart(actors[5], stage.route);
+    }
+    if (stage.actor === 'visitor') {
+      eventVisitor.routeSpeed = stage.hurry ? 2.8 : 2.4;
+      placeOnRouteStart(eventVisitor, stage.route);
+      visitorDeparting = false;
+    }
+    if (eventId === 'wrong_order') {
+      const size = [.14, .034, .14];
+      const spot = freeTableSpot(stage.setdown.prefer, size);
+      eventRun.setdown = { to: new THREE.Vector3(spot[0], spot[1] + .004, spot[2]), from: null, startedAt: null,
+        released: false };
+      wrongDish.visible = true;
+      wrongDishBody.type = CANNON.Body.KINEMATIC;
+      wrongDishBody.position.set(0, -5, 0);
+      wrongDishBody.velocity.setZero();
+      wrongDishBody.angularVelocity.setZero();
+    }
+    if (eventId === 'water_spill') {
+      waterPuddle.visible = false;
+      waterPuddle.scale.setScalar(.001);
+      for (const drop of splash) drop.visible = false;
+    }
+  }
+
+  function eventActorForStage(stage) {
+    if (!stage) return null;
+    if (stage.actor === 'waiter') return actors[5];
+    if (stage.actor === 'visitor') return eventVisitor;
+    if (stage.actor === 'diner') return actors[2];
+    return null;
+  }
+
+  /** World point the right hand reaches for: the prop, or the table edge. */
+  function reachTarget(run, out) {
+    const reach = run.stage.reach;
+    if (!reach) return null;
+    if (reach.prop) {
+      const prop = propsById[reach.prop];
+      if (!prop?.mesh) return null;
+      return out.copy(prop.mesh.position).addScaledVector(eventUp, (prop.size?.[1] ?? .1) * .2);
+    }
+    return out.set(reach.edge[0], mainTable.y + .03, reach.edge[1]);
+  }
+
+  /** The knock: a cannon-es impulse on each affected prop, off its centre of mass. */
+  function applyEventImpulses(run) {
+    let applied = false;
+    for (const hit of run.stage.impulses ?? []) {
+      const prop = propsById[hit.prop];
+      if (!prop?.body || prop.owner || prop.broken) continue;
+      const body = prop.body;
+      releaseDynamic(body);
+      // cannon-es keeps a friction constraint on every touching pair, even one
+      // that is separating, and it can cancel several m/s of sideways speed in
+      // one step (the cap is an impulse, not a force). A flat prop knocked
+      // hard enough to fly off the table is therefore lifted a few mm clear of
+      // the surface first, as a blow from beneath would, so its flight starts
+      // free of contact. A cup that merely tips keeps its footing.
+      if ((hit.lift ?? 0) >= .5) { body.position.y += .008; body.aabbNeedsUpdate = true; }
+      const length = Math.hypot(hit.dir[0], hit.dir[1]) || 1;
+      const dx = hit.dir[0] / length, dz = hit.dir[1] / length;
+      const mass = Math.max(body.mass, .05);
+      const size = prop.size ?? [.07, .12, .07];
+      const side = .2 * Math.max(size[0], size[2]);
+      body.applyImpulse(new CANNON.Vec3(dx * mass * hit.speed, mass * (hit.lift ?? .08), dz * mass * hit.speed),
+        new CANNON.Vec3(-dz * side, (hit.high ?? .3) * size[1], dx * side));
+      applied = true;
+    }
+    if (applied) run.impulseAtClock = run.clock;
+    return applied;
+  }
+
+  function startWrongDishSetdown(run) {
+    const server = actors[5];
+    run.setdown.startedAt = run.clock;
+    run.setdown.from = wrongDish.position.clone();
+    if (run.setdown.from.y < -.5) run.setdown.from.set(server.actor.position.x, mainTable.y + .2, server.actor.position.z);
+  }
+
+  function triggerContact(run) {
+    const stage = run.stage;
+    const actor = eventActorForStage(stage);
+    run.contacted = true;
+    run.contactClock = run.clock;
+    const head = actor?.bones.Head ?? actor?.actor;
+    if (run.id === 'water_spill') {
+      if (applyEventImpulses(run) && run.prop) {
+        run.spillClock = run.clock;
+        const dir = stage.impulses[0].dir;
+        const length = Math.hypot(dir[0], dir[1]) || 1;
+        run.spillDir = [dir[0] / length, dir[1] / length];
+        audioCue('water_spill', run.prop.mesh.position, { maxVoices: 1 });
+      }
+    } else if (run.id === 'dropped_menu') {
+      applyEventImpulses(run);
+      audioCue('dropped_menu', (run.prop?.mesh ?? head).position ?? head, { maxVoices: 1 });
+    } else if (run.id === 'bathroom_mishap') {
+      applyEventImpulses(run);
+      audioCue('bathroom_mishap', head, { maxVoices: 1 });
+    } else if (run.id === 'wrong_order') {
+      startWrongDishSetdown(run);
+      audioCue('wrong_order', head, { maxVoices: 1 });
+    } else if (run.id === 'loud_guest') {
+      audioCue('guest_laugh', actors[2].bones.Head ?? actors[2].actor,
+        { maxVoices: 1, volume: reducedEffects() ? .6 : 1 });
+    } else if (run.id === 'awkward_friend') {
+      audioCue('friend_arrival', head, { maxVoices: 1 });
+    }
+  }
+
+  function updateWrongDish(run) {
+    const server = actors[5];
+    const setdown = run.setdown;
+    if (!setdown) return;
+    if (setdown.startedAt == null) {
+      // Carried on the waiter's tray; the dish is the tray's load, not a prop yet.
+      if (!server.actor.visible) { wrongDish.visible = false; return; }
+      wrongDish.visible = true;
+      trayMount.getWorldPosition(eventVec);
+      eventVec.y += .02;
+      wrongDish.position.copy(eventVec);
+      wrongDish.quaternion.copy(server.actor.getWorldQuaternion(eventQuat));
+      wrongDishBody.type = CANNON.Body.KINEMATIC;
+      wrongDishBody.position.set(eventVec.x, eventVec.y, eventVec.z);
+      wrongDishBody.quaternion.copy(wrongDish.quaternion);
+      wrongDishBody.velocity.setZero();
+      wrongDishBody.aabbNeedsUpdate = true;
+      return;
+    }
+    const progress = THREE.MathUtils.clamp((run.clock - setdown.startedAt) / .6, 0, 1);
+    if (!setdown.released) {
+      const eased = THREE.MathUtils.smoothstep(progress, 0, 1);
+      eventVec.copy(setdown.from).lerp(setdown.to, eased);
+      eventVec.y += Math.sin(Math.PI * progress) * .06;
+      wrongDish.position.copy(eventVec);
+      wrongDish.quaternion.slerp(eventQuat.identity(), Math.min(1, progress * 1.5));
+      wrongDishBody.position.set(eventVec.x, eventVec.y, eventVec.z);
+      wrongDishBody.quaternion.copy(wrongDish.quaternion);
+      wrongDishBody.aabbNeedsUpdate = true;
+      if (progress >= 1) {
+        setdown.released = true;
+        wrongDishBody.type = CANNON.Body.DYNAMIC;
+        wrongDishBody.mass = .18;
+        wrongDishBody.updateMassProperties();
+        wrongDishBody.position.set(setdown.to.x, setdown.to.y + .012, setdown.to.z);
+        wrongDishBody.previousPosition.copy(wrongDishBody.position);
+        wrongDishBody.quaternion.set(0, 0, 0, 1);
+        wrongDishBody.velocity.set(0, -.05, 0);
+        wrongDishBody.angularVelocity.setZero();
+        wrongDishBody.aabbNeedsUpdate = true;
+        wrongDishBody.wakeUp();
+        run.impulseAtClock = run.clock;
+      }
+    } else {
+      wrongDish.position.copy(wrongDishBody.position);
+      wrongDish.quaternion.copy(wrongDishBody.quaternion);
+    }
+  }
+
+  /** "Segurar o copo": the player's catch rights the prop in its fall. */
+  function updateCatch(run, beat) {
+    if (run.id !== 'water_spill' || beat?.choiceId !== 'help' || !run.prop?.body || run.prop.owner) return;
+    const body = run.prop.body;
+    run.caught ??= { at: run.clock };
+    const age = run.clock - run.caught.at;
+    if (age > .55) return;
+    body.wakeUp();
+    const up = body.quaternion.vmult(new CANNON.Vec3(0, 1, 0));
+    const axis = up.cross(new CANNON.Vec3(0, 1, 0));
+    const angle = Math.asin(Math.min(1, axis.length()));
+    if (angle > .01) {
+      axis.normalize();
+      body.angularVelocity.set(axis.x * angle * 14, axis.y * angle * 14, axis.z * angle * 14);
+    }
+    body.velocity.scale(.88, body.velocity);
+  }
+
+  function updateWaterSpillVisuals() {
+    // The cup's own LiquidContainer pours real water as it tips; the only
+    // extra is a puddle that spreads from the spill point on the table.
+    const run = eventRun;
+    const active = run?.id === 'water_spill' && run.spillClock != null && !run.caught;
+    if (!active) {
+      waterPuddle.visible = false;
+      for (const drop of splash) drop.visible = false;
+      return;
+    }
+    const elapsed = run.clock - run.spillClock;
+    const p = run.prop.mesh.position;
+    const rect = mainTable;
+    const tableY = rect.y + .004;
+    const dir = run.spillDir ?? [-1, 0];
+    run.puddleCenter ??= new THREE.Vector3(
+      THREE.MathUtils.clamp(p.x + dir[0] * .1, rect.minX + .08, rect.maxX - .08), tableY,
+      THREE.MathUtils.clamp(p.z + dir[1] * .1, rect.minZ + .08, rect.maxZ - .08));
+    for (const drop of splash) drop.visible = false;
+    const start = .35;
+    if (elapsed < start || !run.prop.liquid || (run.prop.liquid.fillL ?? 1) > .98 * (run.initialFill ?? Infinity)) {
+      waterPuddle.visible = false;
+      return;
+    }
+    waterPuddle.visible = true;
+    waterPuddle.position.copy(run.puddleCenter);
+    waterPuddle.scale.setScalar(.05 + .95 * THREE.MathUtils.smoothstep(elapsed, start, start + 2.2));
+    waterPuddle.material.opacity = .5 * THREE.MathUtils.smoothstep(elapsed, start, start + .6);
+  }
+
+  function updateEventCauses(beat, worldDt) {
+    const run = eventRun;
+    if (!run || !beat) return;
+    const stage = run.stage;
+    const actor = eventActorForStage(stage);
+    if (run.initialFill == null && run.prop?.liquid) run.initialFill = run.prop.liquid.fillL;
+    const timeline = stageTimeline(stage, run.clock);
+    const planned = run.id === 'awkward_friend' ? run.arrivalSeconds : stage.contactTime;
+    const handTarget = reachTarget(run, eventVec2);
+    if (!run.contacted && run.clock >= planned) {
+      let ready = true;
+      if (stage.route && actor && handTarget && actor.bones.WristR) {
+        actor.bones.WristR.getWorldPosition(eventVec3);
+        run.handDistance = eventVec3.distanceTo(handTarget);
+        ready = run.handDistance < .2 || run.clock >= planned + .7;
+      }
+      if (ready) triggerContact(run);
+    }
+    if (run.id === 'wrong_order') updateWrongDish(run);
+    if (run.id === 'water_spill') updateWaterSpillVisuals();
+    updateCatch(run, beat);
+    // Right arm: reach toward the target, hold through the knock, relax.
+    if (actor?.actor.visible && handTarget && stage.route && stage.reach) {
+      const blend = THREE.MathUtils.smoothstep(run.clock, planned - .55, planned - .05) *
+        (1 - THREE.MathUtils.smoothstep(run.clock, planned + (stage.holdSeconds ?? .9) - .35, planned + (stage.holdSeconds ?? .9)));
+      if (blend > .01) {
+        actor.animation.lean(.22 * blend);
+        actor.animation.reach('R', handTarget, blend);
+      }
+    }
+    if (run.id === 'wrong_order' && actor?.actor.visible && run.setdown) {
+      const setdown = run.setdown;
+      if (setdown.startedAt != null && run.clock - setdown.startedAt < .9) {
+        const progress = Math.min(1, (run.clock - setdown.startedAt) / .6);
+        const bend = Math.sin(Math.PI * Math.min(1, progress));
+        actor.animation.lean(.3 * bend);
+        actor.animation.reach('R', eventVec2.copy(setdown.to).addScaledVector(eventUp, .08), Math.max(0, bend));
+      } else if (setdown.released && run.clock - setdown.startedAt < 1.9) {
+        actor.animation.gesture('shrug', run.clock - setdown.startedAt - .9, 1);
+      }
+    }
+    if (run.id === 'loud_guest' && actor) {
+      const age = run.clock - stage.contactTime;
+      if (age >= -.35 && age <= stage.laughSeconds) {
+        const envelope = Math.sin(Math.PI * THREE.MathUtils.clamp(age / stage.laughSeconds, 0, 1));
+        const pulse = envelope * (.55 + .45 * Math.sin(age * 13));
+        actor.animation.lean(-.16 - .09 * pulse);
+        actor.animation.gesture('laugh', age < 0 ? 0 : age % 1.25, 1.35);
+        actor.animation.gesture('clap', Math.max(0, age + .2) % 1.05, .9);
+        actor.bones.Jaw?.rotateX(.18 * pulse);
+        actor.actor.userData.activity = 'laughing';
+        run.animated = true;
+      }
+    }
+    if (run.id === 'awkward_friend' && actor?.actor.visible && run.contactClock != null) {
+      const cheer = Math.max(0, 1 - Math.abs(run.clock - run.contactClock - .4) / .8);
+      if (cheer > .01) actor.animation.lean(.1 * cheer * Math.sin(run.clock * 6));
+    }
+    run.timeline = timeline;
+  }
+
   const qteHalo = new THREE.Group();
   qteHalo.name = 'qte-event-focus';
   const haloInner = new THREE.Mesh(new THREE.RingGeometry(.145, .166, 48),
@@ -1682,9 +2089,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const mouthTimers = new Map();
   let current;
   let lastView = '';
-  let lastLaughAt;
   let departureCueAt = null;
-  let lastBeat;
   let lastResolvedMenu;
   let visitorDeparting = false;
   // Dog-poop event (T14): a small per-frame driver for the dog squat sequence.
@@ -2132,13 +2537,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const eventVisual = beat?.definition.visual ?? beat?.definition.id;
     const eventGesture = EVENT_PRESENTATION[eventVisual]?.gesture;
     const eventAge = beat ? Math.max(0, t - beat.at) : 0;
+    const eventBeatKey = beat ? `${beat.definition.id}:${beat.at}` : null;
+    if (eventBeatKey !== lastEventBeatKey) {
+      lastEventBeatKey = eventBeatKey;
+      if (beat) beginEventRun(beat);
+      else clearEventRun();
+    }
+    if (!beat && eventRun) clearEventRun();
+    if (eventRun) eventRun.clock += worldDt;
     const qte = view.qte;
     const qteSettings = qteConfig(beat?.definition.id);
     const qteActive = Boolean(qte);
     if (qteActive) {
       qteFocusPoint.fromArray(qteSettings.focus);
-      if (eventVisual === 'bathroom_mishap')
-        qteFocusPoint.set(restroomTarget.x, qteFocusPoint.y, restroomTarget.z);
+      if (eventVisual === 'bathroom_mishap') {
+        const focusProp = eventRun?.prop ?? propsById.plate;
+        if (focusProp) qteFocusPoint.set(focusProp.mesh.position.x, qteFocusPoint.y, focusProp.mesh.position.z);
+      }
     }
     if (qteActive !== lastQteActive) {
       audioCue(qteActive ? 'qte_start' : 'qte_end', qteFocusPoint);
@@ -2152,9 +2567,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     else if (qteMaterials) tintWorld(0);
     if (qteActive) {
       qteSourcePoint.copy(qteFocusPoint);
-      if (beat.definition.id === 'water_spill') qteSourcePoint.copy(qteCup.position).addScaledVector(worldUp, .07);
-      if (beat.definition.id === 'dropped_menu')
-        qteSourcePoint.copy(propsById.menu.mesh.position).addScaledVector(worldUp, .12);
+      if (beat.definition.id === 'water_spill') {
+        const cupProp = eventRun?.prop ?? propsById.cup;
+        if (cupProp) qteSourcePoint.copy(cupProp.mesh.position).addScaledVector(worldUp, .07);
+      }
+      if (beat.definition.id === 'dropped_menu') {
+        const menuProp = eventRun?.prop ?? propsById.menu;
+        if (menuProp) qteSourcePoint.copy(menuProp.mesh.position).addScaledVector(worldUp, .12);
+      }
+      if (beat.definition.id === 'bathroom_mishap' && eventRun?.prop)
+        qteSourcePoint.copy(eventRun.prop.mesh.position).addScaledVector(worldUp, .06);
     }
     qteHalo.visible = qteActive;
     qteFocusLight.intensity = qteShadeAmount * 2.2;
@@ -2169,14 +2591,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       qteFocusLight.color.setHex(qteSettings.color);
       haloInner.material.opacity = .7 + .12 * Math.sin((qte.duration - qte.remaining) * 5);
     }
-    qteCup.visible = beat?.definition.id === 'water_spill' &&
-      (qteActive || beat.phase === 'resolve');
-    if (qteCup.visible) {
-      const progress = qteActive ? 1 - qte.remaining / qte.duration : 1;
-      const targetTip = beat?.choiceId === 'help' ? -.08 : -.7;
-      qteCup.rotation.z = qteActive ? -.58 * THREE.MathUtils.smoothstep(progress, 0, 1) :
-        THREE.MathUtils.lerp(qteCup.rotation.z, targetTip, Math.min(1, dt * 8));
-    }
+    // The old synthetic overlay cup is no longer shown: the event drives the
+    // real cup prop, and the QTE halo/hit target follows that physical prop.
+    qteCup.visible = false;
     if (view.caption !== lastCaption || view.gesture !== lastGesture) {
       lastCaption = view.caption; lastGesture = view.gesture; gestureStart = t;
       dateActions.play(view.gesture, { source: 'llm', at: t });
@@ -2190,9 +2607,26 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     actors[2].actor.userData.activity = duties[1].active ? 'eating' : 'seated';
     actors[3].actor.userData.activity = duties[2].active ? 'talking' : 'seated';
     actors[4].actor.userData.activity = !duties[3].active ? 'away' : duties[3].age < 5 || duties[3].age > 12 ? 'walking' : 'seated';
-    const visit = friendVisitMotion(beat, t);
+    const visitorStage = eventRun?.stage?.actor === 'visitor' ? eventRun.stage : null;
+    const visitorRoute = visitorStage?.route ?? routes.visitor;
+    let visit;
+    if (visitorStage && eventRun.id === 'awkward_friend') {
+      // Arrival is paced by the friend's own route length; leaving keeps the
+      // director's resolve timeline (friendVisitMotion).
+      visit = friendVisitMotion(beat, t);
+      if (visit.visible && !visit.leaving) {
+        const progress = THREE.MathUtils.clamp(eventRun.clock / eventRun.arrivalSeconds, 0, 1);
+        visit = { visible: true, arriving: progress < 1, progress };
+      }
+    } else if (visitorStage) {
+      const timeline = stageTimeline(visitorStage, eventRun.clock);
+      visit = { visible: !timeline.done, arriving: false, walking: timeline.walking,
+        leaving: false, progress: timeline.amount };
+    } else {
+      visit = friendVisitMotion(beat, t);
+    }
     if (visit.visible) visitorDeparting = Boolean(visit.leaving);
-    const visitorExit = routes.visitor[0];
+    const visitorExit = visitorRoute[0];
     const needsToExit = visitorDeparting && Math.hypot(eventVisitor.actor.position.x - visitorExit[0],
       eventVisitor.actor.position.z - visitorExit[2]) > .07;
     const visitorState = !visit.visible && needsToExit ? { visible: true, leaving: true, progress: 1 } : visit;
@@ -2269,10 +2703,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // the director/LLM gesture is a one-shot started when the line changes.
     if (qteActive && qte.duration - qte.remaining > 1.6)
       dateActions.hold('startle', { source: 'qte', age: qte.duration - qte.remaining - 1.6 });
-    if (visitorState.visible && !visitorState.leaving &&
-      eventAge >= FRIEND_VISIT.arrivalSeconds - .25 && eventAge < FRIEND_VISIT.arrivalSeconds + 1.15)
-      dateActions.hold('look_away', { source: 'event', age: eventAge - FRIEND_VISIT.arrivalSeconds + .25 });
-    else if (eventGesture && ['animate', 'choice_window'].includes(beat.phase) && t - beat.at < 2.65)
+    const contactAge = eventRun?.contactClock != null ? eventRun.clock - eventRun.contactClock : null;
+    if (eventRun?.id === 'awkward_friend' && visitorState.visible && !visitorState.leaving &&
+      eventRun.clock >= eventRun.arrivalSeconds - .25 && eventRun.clock < eventRun.arrivalSeconds + 1.15)
+      dateActions.hold('look_away', { source: 'event', age: eventRun.clock - eventRun.arrivalSeconds + .25 });
+    else if (eventRun && eventGesture && eventRun.id !== 'awkward_friend') {
+      // The date reacts to what happened (the cup going over), not to a timer.
+      if (contactAge != null && contactAge > .2 && contactAge < 2.9 && beat.phase !== 'cooldown')
+        dateActions.hold(eventGesture, { source: 'event', age: (contactAge - .2) % 1.7 });
+    } else if (eventGesture && ['animate', 'choice_window'].includes(beat.phase) && t - beat.at < 2.65)
       dateActions.hold(eventGesture, { source: 'event', age: (t - beat.at - 1.1) % 1.7 });
     if (physicalScene.diningState().eating)
       dateActions.hold('eat', { source: 'director', age: physicalScene.diningState().elapsed % 1.5 });
@@ -2425,10 +2864,17 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const returning = bathroomTime >= 14;
       updateActor(actors[1], returning ? [...routes.restroom].reverse() : routes.restroom,
         returning ? 1 - bath : bath, bath > 0 && bath < 1, bathSit, worldDt, seats.restroom_guest.yaw);
+      const loudActive = eventRun?.id === 'loud_guest' && eventRun.stage.actor === 'diner' &&
+        eventRun.clock >= eventRun.stage.contactTime - .35 &&
+        eventRun.clock <= eventRun.stage.contactTime + eventRun.stage.laughSeconds + .5;
+      const loudYaw = Math.atan2(playerPosition.x - actors[2].actor.position.x,
+        playerPosition.z - actors[2].actor.position.z);
       for (const [index, name] of [[2, 'chat_near'], [3, 'chat_far']]) {
         const seat = seats[name];
-        updateActor(actors[index], [seat.position], 0, false, 1, worldDt, seat.yaw);
-        if (duties[index - 1].active && beat?.phase !== 'animate' && beat?.phase !== 'choice_window')
+        const yaw = index === 2 && loudActive ? loudYaw : seat.yaw;
+        updateActor(actors[index], [seat.position], 0, false, 1, worldDt, yaw);
+        if (duties[index - 1].active && beat?.phase !== 'animate' && beat?.phase !== 'choice_window' &&
+          !(index === 2 && loudActive))
           actors[index].animation.gesture(index === 2 ? 'sip' : 'nod', duties[index-1].age);
       }
     }
@@ -2463,17 +2909,22 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     eventVisitor.actor.visible = visitorState.visible;
     if (!visitorState.visible) visitorDeparting = false;
     if (visitorState.visible) {
-      const route = visitorState.leaving ? [...routes.visitor].reverse() : routes.visitor;
+      const route = visitorState.leaving ? [...visitorRoute].reverse() : visitorRoute;
+      const visitorYaw = visitorStage
+        ? Math.atan2((visitorStage.faces === 'date' ? date.actor.position.x : (mainTable.minX + mainTable.maxX) / 2) -
+          eventVisitor.actor.position.x, (visitorStage.faces === 'date' ? date.actor.position.z :
+          (mainTable.minZ + mainTable.maxZ) / 2) - eventVisitor.actor.position.z)
+        : -Math.PI / 2;
       updateActor(eventVisitor, route, visitorState.progress,
-        visitorState.leaving ? visitorState.progress > 0 && visitorState.progress < 1 : visitorState.arriving,
-        0, worldDt, -Math.PI / 2);
-      if (!visitorState.leaving && eventAge >= FRIEND_VISIT.arrivalSeconds - .45)
-        eventVisitor.animation.gesture('wave', eventAge - FRIEND_VISIT.arrivalSeconds + .45);
+        visitorState.leaving ? visitorState.progress > 0 && visitorState.progress < 1 :
+          (visitorState.arriving || visitorState.walking),
+        0, worldDt, visitorYaw);
+      if (eventRun?.id === 'awkward_friend' && !visitorState.leaving) {
+        const wave = eventRun.clock - eventRun.arrivalSeconds + .45;
+        if (wave >= 0 && wave < 1.4) eventVisitor.animation.gesture('wave', wave, 1.4);
+      }
       if (visitorState.leaving && beat?.choiceId === 'introduce')
         eventVisitor.animation.gesture('nod', t - beat.resolvedAt);
-      if (!visitorState.leaving && renderedTime < beat.at + FRIEND_VISIT.arrivalSeconds &&
-        t >= beat.at + FRIEND_VISIT.arrivalSeconds)
-        audioCue('friend_arrival', eventVisitor.actor.position);
     }
     if (!picnic && !boteco) {
       const [entryX, entryZ] = authoredFurnitureScene ? [entrance.position.x + .47, entrance.position.z] :
@@ -2487,80 +2938,35 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         else entranceMechanism.releaseDrive();
       }
     }
-    const waiterAtDate = ['water_spill','wrong_order'].includes(eventVisual) && beat.phase !== 'cooldown';
+    const waiterEvent = eventRun && eventRun.stage?.actor === 'waiter' ? eventRun : null;
+    const waiterTimeline = waiterEvent ? stageTimeline(waiterEvent.stage, waiterEvent.clock) : null;
+    const waiterAtDate = Boolean(waiterTimeline) && !waiterTimeline.done && beat.phase !== 'cooldown';
     const server = actors[5];
-    const serviceProgress = THREE.MathUtils.smoothstep(eventAge, .05, 4.4);
     const tableMotion = updateTableService(t, worldDt, view.orders, view.session.phase === 'dialogue');
     server.actor.visible = Boolean(tableMotion) || waiterAtDate;
     if (!tableMotion && waiterAtDate) {
-      updateActor(server, routes.service, serviceProgress, serviceProgress < 1, 0, worldDt, -Math.PI / 2);
+      if (!server.placed) placeOnRouteStart(server, waiterEvent.stage.route);
+      const tx = (mainTable.minX + mainTable.maxX) / 2;
+      const tz = (mainTable.minZ + mainTable.maxZ) / 2;
+      const stanceYaw = Math.atan2(tx - server.actor.position.x, tz - server.actor.position.z);
+      updateActor(server, waiterEvent.stage.route, waiterTimeline.amount, waiterTimeline.walking, 0, worldDt, stanceYaw);
     }
     const eventTray = !tableMotion && waiterAtDate;
     const orderOnTray = tableMotion?.phase === 'returning' || tableMotion?.phase === 'presenting' && !tableMotion.delivered;
     trayRig.visible = Boolean(eventTray || orderOnTray || ['presenting', 'leaving'].includes(tableMotion?.phase));
     trayMount.visible = Boolean(orderOnTray);
-    wrongDish.visible = eventTray && eventVisual === 'wrong_order';
     server.actor.userData.activity = server.actor.visible ?
       server.walking ? 'walking' : tableMotion?.phase === 'presenting' || waiterAtDate ? 'serving' : 'waiting' : 'away';
-    if (beat && ['qte', 'animate', 'choice_window'].includes(beat.phase)) {
-      if (eventTray && eventVisual === 'water_spill') server.animation.gesture('startle',
-        qteActive ? qte.duration - qte.remaining - 1.4 : eventAge - 2.05);
-      if (eventTray && eventVisual === 'wrong_order') server.animation.gesture('shrug', eventAge - 2.0);
-    }
-    if (eventVisual === 'loud_guest' && eventAge < 2.5) {
-      const guest = actors[2];
-      if (lastLaughAt !== beat.at) {
-        lastLaughAt = beat.at;
-        // The laugh belongs to the guest in the world, so it is a positional
-        // HRTF cue at his head instead of a dry HTMLAudio element.
-        audioCue('guest_laugh', guest.bones.Head ?? guest.actor,
-          { maxVoices: 1, volume: reducedEffects() ? .6 : 1 });
-      }
-      const pulse = Math.sin(Math.PI * eventAge / 2.5) * (.5 + .5 * Math.sin(eventAge * 13));
-      guest.animation.lean(-.12 * pulse);
-      guest.animation.gesture('laugh', eventAge % 1.25);
-      guest.bones.Jaw?.rotateX(.17 * pulse);
-    }
     if (trayRig.visible) {
-      trayRig.rotation.z = eventTray && eventVisual === 'water_spill' ?
-        qteActive ? .44 * THREE.MathUtils.smoothstep(1 - qte.remaining / qte.duration, .1, .92) :
-          .43 * Math.sin(Math.PI * THREE.MathUtils.smoothstep(eventAge, 2.2, 3.5)) : 0;
+      trayRig.rotation.z = 0;
       poseWaiter(server, tableMotion, t);
     }
-    if (beat && (beat.phase === 'animate' || qteActive && eventVisual !== 'water_spill') &&
-      lastBeat !== beat.definition.id) {
-      lastBeat = beat.definition.id;
-      const emitter = picnic && eventVisual === 'water_spill' ? propsById.picnic_kombucha.mesh.position :
-        eventVisual === 'loud_guest' ? (actors[2].bones.Head ?? actors[2].actor) :
-        eventVisual === 'bathroom_mishap' ? (restroom ?? restroomTarget) :
-          eventVisual === 'awkward_friend' ? (eventVisitor.bones.Head ?? eventVisitor.actor) :
-            eventVisual === 'wrong_order' ? (server.bones.Head ?? server.actor) : server.actor;
-      audioCue(eventVisual, emitter, { maxVoices: 1 });
-      if (beat.presentation?.prop) {
-        const prop = propsById[beat.presentation.prop];
-        if (prop) {
-          resetProp(prop);
-          if (!prop.owner && eventVisual === 'dropped_menu') prop.body.velocity.set(0, .17, 1.27);
-          if (picnic && !prop.owner && eventVisual === 'water_spill')
-            prop.body.angularVelocity.set(0, 0, 7);
-        }
-      }
-    }
+    updateEventCauses(beat, worldDt);
     if (eventVisual === 'dropped_menu' && beat.phase === 'resolve' && beat.choiceId === 'grab' &&
       lastResolvedMenu !== beat.resolvedAt) {
       lastResolvedMenu = beat.resolvedAt;
-      resetProp(propsById.menu);
-    }
-    const water = eventVisual === 'water_spill' && beat.choiceId !== 'help' &&
-      ['animate','choice_window','resolve'].includes(beat.phase);
-    for (let i = 0; i < splash.length; i++) {
-      const flying = water && eventAge >= 2 && eventAge < 3.45;
-      splash[i].visible = water && (flying || eventAge >= 3.45);
-      const flight = THREE.MathUtils.clamp((eventAge - 2 - i * .055) / .75, 0, 1);
-      const angle = i * 2.4;
-      splash[i].position.set((picnic ? .25 : -.32) + Math.cos(angle) * (.035 + flight * .14),
-        (picnic ? .031 : .793) + (flying ? .027 + Math.sin(Math.PI * flight) * (.09 + i * .008) : 0),
-        (picnic ? .27 : beat?.choiceId === 'protect' ? .08 : -.25) + Math.sin(angle) * (.035 + flight * .15));
+      const prop = eventRun?.prop ?? propsById.menu;
+      if (prop && !prop.broken) resetProp(prop);
     }
     if (renderedTime < 1 && t >= 1) {
       audioCue('entrance', date.actor.position);
@@ -3474,8 +3880,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
       return true;
     }
-    if (current?.qte && qteCup.visible && (ray.intersectObjects(qteCup.children, true)[0]?.distance < 3.8 ||
-      directPoint?.distanceTo(qteCup.position) < .17)) {
+    const qteCupProp = current?.beat?.definition?.id === 'water_spill' ? (eventRun?.prop ?? propsById.cup) : null;
+    if (current?.qte && qteCupProp && (ray.intersectObjects([qteCupProp.mesh], true)[0]?.distance < 3.8 ||
+      directPoint?.distanceTo(qteCupProp.mesh.position) < .17)) {
       voice.choose('help');
       return true;
     }
@@ -3563,7 +3970,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const intent = birdHeist.pointIntent(point);
       if (intent && birdHeist.hit(intent)) return true;
     }
-    if (current?.qte && qteCup.visible && point.distanceTo(qteCup.position) < .17) {
+    const qteCupProp = current?.beat?.definition?.id === 'water_spill' ? (eventRun?.prop ?? propsById.cup) : null;
+    if (current?.qte && qteCupProp && point.distanceTo(qteCupProp.mesh.position) < .17) {
       if (activate) voice.choose('help');
       return true;
     }
@@ -3966,6 +4374,126 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // hands the sequence back to the beat.
     dogEventQA: () => ({ poop: () => poopProp, dog: () => parkDog,
       force: age => { dogEventForcedAge = age == null ? null : Number(age); } }),
+    // World-event QA hook (tools/game-qa/fixes/event-causes.mjs):
+    // open any authored event beat immediately, inspect the live actors,
+    // table props and event choreography, or reset affected props between
+    // deterministic captures.
+    eventQA: () => ({
+      layout: () => ({ routes, seats: Object.fromEntries(Object.entries(seats).map(([k, v]) =>
+        [k, { position: v.position, yaw: v.yaw }])), mainTable, sideTable, surfaceHeight,
+        solids: npcSolids.map(item => ({ position: item.position, size: item.size })),
+        props: Object.fromEntries(props.filter(item => item.body && item.size).map(item =>
+          [item.id, { position: [item.body.position.x, item.body.position.y, item.body.position.z], size: item.size,
+            fillL: item.liquid?.fillL ?? null, mass: item.body.mass }])) }),
+      inspectProp: id => { const b = propsById[id]?.body; return b && ({ mass: b.mass, invMass: b.invMass, type: b.type,
+        linearDamping: b.linearDamping, angularDamping: b.angularDamping, sleepState: b.sleepState, fixedRotation: b.fixedRotation,
+        shapes: b.shapes.length, group: b.collisionFilterGroup, mask: b.collisionFilterMask, material: b.material?.name,
+        friction: b.material?.friction, linearFactor: b.linearFactor && [b.linearFactor.x, b.linearFactor.y, b.linearFactor.z],
+        velocity: [b.velocity.x, b.velocity.y, b.velocity.z] }); },
+      poke: (id, v, nudge) => { const b = propsById[id].body; releaseDynamic(b); if (nudge) { b.position.y += .008; b.aabbNeedsUpdate = true; } b.velocity.set(v[0], v[1], v[2]); return true; },
+      start(id) {
+        return Boolean(voice?.openBeat?.(id));
+      },
+      choose(id) {
+        return Boolean(voice?.choose?.(id));
+      },
+      reset() {
+        clearEventRun();
+        lastEventBeatKey = null;
+        for (const id of stagePropIds) {
+          const prop = propsById[id];
+          if (!prop) continue;
+          if (prop.owner && holds.has(prop.owner)) release(prop.owner, false);
+          prop.broken = false;
+          prop.eaten = false;
+          if (!world.bodies.includes(prop.body)) world.addBody(prop.body);
+          if (prop.mesh) prop.mesh.visible = true;
+          resetProp(prop);
+          prop.body.sleep();
+        }
+        parkWrongDish();
+        waterPuddle.visible = false;
+        waterPuddle.scale.setScalar(.001);
+        for (const drop of splash) drop.visible = false;
+        actors[5].actor.visible = false;
+        actors[5].placed = false;
+        actors[5].navigation = null;
+        delete actors[5].routeSpeed;
+        eventVisitor.actor.visible = false;
+        eventVisitor.placed = false;
+        eventVisitor.navigation = null;
+        trayRig.visible = false;
+        return true;
+      },
+      state() {
+        const beat = current?.beat;
+        const propState = id => {
+          if (id === 'wrong_dish') {
+            const body = wrongDishBody;
+            return { id, position: [body.position.x, body.position.y, body.position.z],
+              velocity: [body.velocity.x, body.velocity.y, body.velocity.z],
+              angularVelocity: [body.angularVelocity.x, body.angularVelocity.y, body.angularVelocity.z],
+              speed: body.velocity.length(), angularSpeed: body.angularVelocity.length(),
+              visible: wrongDish.visible, owner: null };
+          }
+          const prop = propsById[id];
+          if (!prop) return null;
+          const body = prop.body;
+          return { id, position: [body.position.x, body.position.y, body.position.z],
+            velocity: [body.velocity.x, body.velocity.y, body.velocity.z],
+            angularVelocity: [body.angularVelocity.x, body.angularVelocity.y, body.angularVelocity.z],
+            speed: body.velocity.length(), angularSpeed: body.angularVelocity.length(),
+            visible: Boolean(prop.mesh?.visible), owner: prop.owner ?? null,
+            fillL: prop.liquid?.fillL ?? null, tilt: body.quaternion.vmult(new CANNON.Vec3(0, 1, 0)).y,
+            mass: body.mass, bodyType: body.type, sleepState: body.sleepState };
+        };
+        const propIds = new Set([...stagePropIds, 'wrong_dish']);
+        if (eventRun?.propId) propIds.add(eventRun.propId);
+        const actorNames = ['date', 'bathroom_guest', 'diner', 'table_companion',
+          'arriving_guest', 'waiter'];
+        const head = character => {
+          if (!character.bones?.Head) return null;
+          const point = character.bones.Head.getWorldPosition(new THREE.Vector3());
+          return [point.x, point.y, point.z];
+        };
+        const forward = viewerDirection?.() ?? camera?.getWorldDirection?.(new THREE.Vector3()) ?? new THREE.Vector3(0, 0, -1);
+        return {
+          venueId: venue.id, sceneVariant: venue.sceneVariant ?? venue.id,
+          time: current?.time ?? null,
+          beat: beat ? { id: beat.definition.id, phase: beat.phase,
+            age: current ? current.time - beat.at : 0, choiceId: beat.choiceId ?? null } : null,
+          player: [playerPosition.x, playerPosition.y, playerPosition.z],
+          playerForward: [forward.x, forward.y, forward.z],
+          actors: [...actors.map((character, index) => ({
+            name: actorNames[index] ?? ('actor' + index),
+            position: [character.actor.position.x, character.actor.position.y, character.actor.position.z],
+            head: head(character),
+            yaw: character.actor.rotation.y, visible: character.actor.visible,
+            activity: character.actor.userData.activity ?? null,
+            walking: Boolean(character.walking)
+          })), {
+            name: 'visitor',
+            position: [eventVisitor.actor.position.x, eventVisitor.actor.position.y, eventVisitor.actor.position.z],
+            head: head(eventVisitor),
+            yaw: eventVisitor.actor.rotation.y, visible: eventVisitor.actor.visible,
+            activity: eventVisitor.actor.userData.activity ?? null,
+            walking: Boolean(eventVisitor.walking)
+          }],
+          props: Object.fromEntries([...propIds].map(id => [id, propState(id)])
+            .filter(([, value]) => value)),
+          event: eventRun ? {
+            id: eventRun.id, clock: eventRun.clock, causeActor: eventRun.stage.actor,
+            propId: eventRun.propId, contactClock: eventRun.contactClock,
+            impulseAtClock: eventRun.impulseAtClock, animated: eventRun.animated,
+            handDistance: eventRun.handDistance, caught: Boolean(eventRun.caught),
+            phase: eventRun.timeline?.phase ?? null,
+            setdown: eventRun.setdown ? { released: eventRun.setdown.released,
+              startedAt: eventRun.setdown.startedAt } : null
+          } : null,
+          puddle: { visible: waterPuddle.visible, scale: waterPuddle.scale.x }
+        };
+      }
+    }),
     // Bird-heist QA hook (docs/bird-heist/SPEC.md): deterministic start,
     // state and the same hit path a real hand or thrown prop uses.
     birdHeistQA: () => ({
