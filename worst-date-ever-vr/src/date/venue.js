@@ -5,6 +5,7 @@ import { createVenueMusic } from './venue-music.js';
 import { resolveMusic } from '../audio-design.mjs';
 import { createNpcPhysicalSystem } from './npc-physical.mjs';
 import { createCandyEffects } from './candy-effects.mjs';
+import { TRIP_DRUG, createPitizinhaTrip } from './pitizinha-trip.js';
 import { impactClass } from './impact.js';
 import { createNpcClocks } from './npc-clock.js';
 import { animateNpc } from './npc-cadence.mjs';
@@ -1303,7 +1304,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   dateActions.setHitLayer(ctx => hitReactions.hitLayer(ctx));
   await breathe();
   let candyGlimpseAllowed = true;
-  const candyEffects = createCandyEffects(THREE, { group, camera, actors, date, candy,
+  // Easter egg: the secret Pitizinha replaces the candy effects with the trip
+  // (sober start, then the mushroom mountain). Every other candy is unchanged.
+  const tripDateSeat = new THREE.Vector3(...seats.date_seat.position);
+  const pitizinhaTrip = candy === TRIP_DRUG ? createPitizinhaTrip(THREE, {
+    group, scene: venueRenderScene, camera, perspectiveCamera, date, persona, picnic,
+    tableCenter: playerPoint.clone().add(tripDateSeat).multiplyScalar(.5),
+    playerSeat: playerPoint.clone(), dateSeat: tripDateSeat, surfaceHeight,
+    keep: [interfaces], reduced: reducedEffects, audioContext, music
+  }) : null;
+  // QA: `&trip=SECONDS` jumps the trip clock (e.g. &trip=140 lands on the mountain).
+  const tripSkip = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('trip')) : NaN;
+  if (pitizinhaTrip && Number.isFinite(tripSkip) && tripSkip > 0) pitizinhaTrip.skipTo(tripSkip);
+  const candyEffects = pitizinhaTrip ?? createCandyEffects(THREE, { group, camera, actors, date, candy,
     reduced: reducedEffects(), canGlimpse: () => candyGlimpseAllowed });
   let interactionMenu = 'root';
   let interactionCategory = null;
@@ -2609,7 +2622,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     updateFaces(worldDt);
     candyGlimpseAllowed = !qteActive && !physicalScene.state() &&
       !(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
-    candyEffects.tick(dt);
+    if (pitizinhaTrip) {
+      pitizinhaTrip.tick(dt, { view, talking: Boolean(speech.playing()), caption: view.caption,
+        allowScare: candyGlimpseAllowed });
+      speech.setDistortion?.(pitizinhaTrip.voiceWarp);
+    }
+    else candyEffects.tick(dt);
     animateMenu(dt);
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const voiceSkill = physicalScene.state();
@@ -3406,6 +3424,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       replaySpeech();
       return true;
     }
+    if (pitizinhaTrip?.press(ray, directPoint)) return true;
     const skillState = physicalScene.state();
     if (skillState) {
       if (skillState.action.id === 'toast' && grab) {
@@ -3500,6 +3519,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (activate && failureScreen.ready) restart();
       return true;
     }
+    if (activate && pitizinhaTrip?.touch(point)) return true;
     if (current?.qte && qteCup.visible && point.distanceTo(qteCup.position) < .17) {
       if (activate) voice.choose('help');
       return true;
@@ -3788,6 +3808,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function handContact(id, point) {
+    if (point) pitizinhaTrip?.touch(point);
     const previous = lastHandContacts.get(id);
     if (!point) lastHandContacts.delete(id);
     if (point) {
@@ -3823,7 +3844,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       held: [...new Set(props.filter(prop => prop.owner && VOICE_HELD_IDS.has(prop.id)).map(prop => prop.id))].slice(0, 3),
       impacts: current.impacts ?? [],
       menu: { page: menuState.page, held: menuState.held,
-        waiterNearby: Boolean(tableService && ['approaching', 'ready', 'presenting'].includes(tableService.phase)) }
+        waiterNearby: Boolean(tableService && ['approaching', 'ready', 'presenting'].includes(tableService.phase)) },
+      ...(pitizinhaTrip ? { trip: pitizinhaTrip.observe() } : {})
     };
   }
 
@@ -3875,7 +3897,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
-  return { group, tick, press, focus, pauseActions, setPaused, speechSettled, music, events, npcPhysics, candyEffects, faces,
+  return { group, tick, press, focus, pauseActions, setPaused, speechSettled, music, events, npcPhysics, candyEffects, trip: pitizinhaTrip, faces,
     // Public hook for the later dog-poop event: goTo/play/resume/mode.
     dog: () => parkDog,
     // T14 QA hook (tools/hit-qa/dog-event-live.mjs): force the dog-poop

@@ -1,4 +1,17 @@
 import { candyById, candyChoiceId, candyMoment, candyReply } from '../../src/candies.mjs';
+
+// Pitizinha easter egg: what the date can actually notice at each stage of the
+// player's trip. She never sees the hallucinations, only the player acting strangely.
+const TRIP_HINTS = Object.freeze({
+  sober: 'Ele ainda parece normal. Converse normalmente.',
+  onset: 'A droga começou a bater: ele está com o olhar perdido, encarando a vela e a mesa, rindo do nada. Estranhe na hora e pergunte se ele usou alguma coisa.',
+  table: 'Ele está alisando a toalha como se fosse grama e falando com a comida. Fique assustada, pergunte o que ele tomou e se está passando mal.',
+  melting: 'Ele olha pro teto e pras paredes em pânico, diz que o lugar está derretendo. Fique alarmada: segure a conversa, ofereça água, pense em chamar o garçom.',
+  mountain: 'Ele está completamente fora de si, fala de montanhas, cogumelos e bichos voando. Reaja com humor nervoso, vergonha alheia e preocupação; cobre explicações, ameace ir embora.',
+  scare: 'Ele está te olhando apavorado, como se você fosse um monstro. Fique ofendida e assustada; pergunte por que ele está te olhando assim e diga que isso está te deixando com medo.',
+  returning: 'Ele está bebendo da taça e parece voltar aos poucos. Chame-o de volta, firme: "ei, olha pra mim, você tá aqui".',
+  back: 'Ele voltou ao normal. Cobre explicações sobre o que ele usou e decida se ainda quer continuar o encontro.'
+});
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
@@ -416,7 +429,9 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
       (!item.personaIds?.length || item.personaIds.includes(persona.id))).map(item => item.id);
     const profile = profiles.find(item => item.id === persona.id);
     const candy = candyById(owner.session.candy);
-    const candyContext = candy ? { name: candy.name, direction: candy.direction, rememberedMoment: owner.memory.remembered } : null;
+    const trip = owner.world?.trip ?? null;
+    const candyContext = candy ? { name: candy.name, direction: candy.direction, rememberedMoment: owner.memory.remembered,
+      ...(trip ? { trip, tripHint: TRIP_HINTS[trip.phase] } : {}) } : null;
     const menu = owner.world?.menu;
     const spread = menus.spreads[menu?.page];
     const heldMenu = spread && menu.held && owner.world.held.includes('menu');

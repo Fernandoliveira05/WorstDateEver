@@ -155,6 +155,15 @@
             }
           }
         },
+        "trip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["phase"],
+          "properties": {
+            "phase": { "enum": ["sober", "onset", "table", "melting", "mountain", "scare", "returning", "back"] },
+            "sips": { "type": "integer", "minimum": 0, "maximum": 3 }
+          }
+        },
         "menu": {
           "type": "object",
           "additionalProperties": false,
