@@ -49,6 +49,8 @@ import { advanceSpatialVoices, cameraListenerPose, createAudioDesign, createSpat
 import { CHARACTER_FALL_BANK, CHARACTER_RECOVERY_BANK } from './date/character-hit-audio.mjs';
 import { createDateCoordinator } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
+import { palmFacingViewer, palmMenuGesture } from './hand-menu-gesture.mjs';
+import { createPalmMenuAffordance } from './hand-menu-affordance.js';
 import { walkBedroom } from './bedroom-locomotion.js';
 import { createTeleportPreview } from './bedroom-teleport.js';
 import { createVenueOcclusion } from './date/venue-occlusion.js';
@@ -298,6 +300,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let pauseButtonHeld = false;
   let pausePinchTime = 0;
   let pausePinchHeld = false;
+  let palmGestureLatch = false;
+  let handObjectivesOpen = false;
   let phase;
   let remaining = 0;
   const roomTimer = createDateTimerHud(THREE, EXPLORATION_SECONDS, 'TEMPO ATÉ O DATE');
@@ -648,6 +652,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   // Quest can reuse XRFrame data for bulk fillPoses while getJointPose still
   // advances. Correctness is the default; bulk sampling is an explicit opt-in.
   const handPose = getHandPosePipeline(scene, { individualJoints: startupOptions.get('joints') !== 'bulk' });
+  const palmAffordance = createPalmMenuAffordance(THREE);
+  scene.object3D.add(palmAffordance);
   pickable.push(phone.screen);
   phone.screen.layers.enable(27);
 
@@ -1750,6 +1756,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       trackedHands.set(side, elapsed);
       const { wristWorld, pinchPosition, indexTipWorld, wristPosition } = webHand;
       const actions = webHand.actions ?? {};
+      const palmSuppressed = side === 'left' && palmGestureLatch;
       const basis = trackedHandBasis(THREE, webHand);
       const orientation = basis ?? new THREE.Quaternion().setFromRotationMatrix(wristWorld);
       const physical = scenePhysics.physicalHands.setPose(side, wristPosition, orientation, elapsed,
@@ -1814,13 +1821,14 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const propFree = !handPokes.has(side) && !phoneRays.has(side) && !inputs.has(side) &&
         !scenePhysics.hand.has(side);
       const assist = propFree && !menuHit && !screenHit ? scenePhysics.catchTarget(side, grabPalm) : null;
-      const pinchReady = webHand.justPinched || bufferedGrip(webHand.pinched, elapsed, grabState.pinchedAt);
+      const pinchReady = (webHand.justPinched || bufferedGrip(webHand.pinched, elapsed, grabState.pinchedAt)) &&
+        !palmSuppressed;
       const pinchCandidate = pinchReady && !actions.grab && !grabState.holding && propFree && !menuHit && !screenHit
         ? findAdaptiveGrab(side, webHand, grabPalm, orientation, actions,
           { types: ['pinch', 'tripod', 'lateral'], closing: true })
         : null;
       const grabbing = Boolean(actions.grab) || grabState.holding || Boolean(pinchCandidate);
-      const pinchStart = webHand.justPinched && !grabbing;
+      const pinchStart = webHand.justPinched && !grabbing && !palmSuppressed;
       const menuSelected = (selectEdge || pinchStart) && activateXrMenu(menuHit);
       if (handPokes.has(side) && !canTouchPhone(side)) {
         phone.release(side, at, false);
@@ -1870,8 +1878,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         open: Boolean(actions.open),
         palm: grabPalm,
         now: elapsed,
-        pinched: Boolean(webHand.pinched),
-        pinchHeld: precisionHold ? Boolean(adaptiveHold ? !adaptiveHold.release : webHand.pinched) : null,
+        pinched: Boolean(webHand.pinched && !palmSuppressed),
+        pinchHeld: precisionHold ? Boolean(adaptiveHold ? !adaptiveHold.release : webHand.pinched && !palmSuppressed) : null,
         findPinchTarget: canStartGrab && !screenHit && !menuHit && pinchCandidate ? () => pinchCandidate.prop : null,
         pinchTarget: pinchCandidate?.prop ?? null,
         pinchThickness: pinchCandidate?.thickness ?? 0,
@@ -1919,7 +1927,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           if (!nativeSelect && !webHand.pinched) finish(side, false);
         }
       }
-      if (webHand.pinched) {
+      if (webHand.pinched && !palmSuppressed) {
         if (handPokes.has(side) && at.inside) {
           phone.drag(side, at);
           handPokes.set(side, at);
@@ -2062,6 +2070,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       control.menuPoint = menuHit?.point;
       displayRay(control, aim, menuHit?.distance ?? 1.4);
       const actions = hand.actions ?? {};
+      const palmSuppressed = side === 'left' && palmGestureLatch;
       const palm = palmCenter(hand.wristPosition, new THREE.Vector3().setFromMatrixPosition(hand.worldMatrices[11]));
       // A pinch that actually touches a thin prop is a grab, not a button,
       // menu or teleport press. The contact scorer decides which props fit.
@@ -2069,15 +2078,15 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const pinchSample = fillGraspSample(side, hand, palm, rotation, actions);
       pinchSample.closing = true;
       pinchSample.closed = false;
-      const pinchHit = hand.justPinched && !actions.grab && propFree && !menuHit
+      const pinchHit = hand.justPinched && !actions.grab && propFree && !menuHit && !palmSuppressed
         ? stage.adaptiveTarget?.(pinchSample, ['pinch', 'tripod', 'lateral']) ?? null
         : null;
       // Thumb and index meet inside a closing fist; that is part of the grab,
       // not a pinch.
       const grabbing = Boolean(actions.grab) || grabState.holding || Boolean(pinchHit);
-      const pinchStart = hand.justPinched && !grabbing;
+      const pinchStart = hand.justPinched && !grabbing && !palmSuppressed;
       const nativeSelect = controllerButtons?.read(hand.source)[0] ?? false;
-      const selectHeld = hand.pinched || nativeSelect;
+      const selectHeld = (hand.pinched && !palmSuppressed) || nativeSelect;
       const selectStart = !grabbing && !control.handSelect && (pinchStart || nativeSelect);
       const menuSelected = selectStart && activateXrMenu(menuHit);
       control.handSelect = selectHeld;
@@ -2104,8 +2113,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // precision hold on a thin prop.
       const grabStep = updateHandGrab(grabState, {
         active: true, closed: Boolean(actions.grab), open: Boolean(actions.open), palm, now: elapsed,
-        pinched: Boolean(hand.pinched),
-        pinchHeld: precisionHold ? Boolean(adaptiveHold ? !adaptiveHold.release : hand.pinched) : null,
+        pinched: Boolean(hand.pinched && !palmSuppressed),
+        pinchHeld: precisionHold ? Boolean(adaptiveHold ? !adaptiveHold.release : hand.pinched && !palmSuppressed) : null,
         pinchTarget: pinchHit?.prop ?? null,
         pinchThickness: pinchHit?.thickness ?? 0,
         pinchProfile: pinchHit?.profile ?? null,
@@ -2150,8 +2159,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const heldPrecision = grabState.mode === 'pinch' || grabState.mode === 'tripod';
       if (grabState.holding) stage.move(side, ray, rotation,
         heldPrecision || grabState.adopted ? hand.pinchPosition : palm);
-      else if (hand.pinched) stage.move(side, ray, rotation, hand.pinchPosition);
-      else {
+      else if (hand.pinched && !palmSuppressed) stage.move(side, ray, rotation, hand.pinchPosition);
+      else if (!palmSuppressed) {
         stage.release(side);
         if (!dateKeys.has(side) && stage.poke(hand.indexTipWorld)) dateKeys.add(side);
         else if (dateKeys.has(side) && !stage.pokeNear(hand.indexTipWorld)) dateKeys.delete(side);
@@ -2398,6 +2407,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   function setGamePaused(value) {
     date?.setPaused(value);
+    if (value) {
+      date.active()?.setObjectivesHeld?.('hand', false);
+      handObjectivesOpen = false;
+    }
     sound.setPaused(value);
     if (!date?.active() && !opening?.capturesInput) {
       const movement = camera.components['wasd-controls'];
@@ -2437,6 +2450,33 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   const updateXRWeddingShortcut = createXRWeddingShortcut();
 
+  function triggerPalmMenuGesture() {
+    const stage = date?.active();
+    if (menu.visible) {
+      menu.close();
+      haptic('left', .18);
+      return;
+    }
+    if (stage?.setObjectivesHeld) {
+      handObjectivesOpen = !handObjectivesOpen;
+      stage.setObjectivesHeld('hand', handObjectivesOpen);
+      haptic('left', handObjectivesOpen ? .24 : .14);
+      return;
+    }
+    menu.show();
+    haptic('left', .2);
+  }
+
+  function updatePalmAffordance() {
+    const hand = handPose.getHand('left');
+    const pose = immersive && !opening?.capturesInput && date.active()?.kind !== 'wedding'
+      ? palmFacingViewer(hand, 'left', viewer().getWorldPosition(new THREE.Vector3()))
+      : null;
+    const visible = Boolean(pose?.faces) && avatar.object.visible;
+    palmAffordance.visible = visible;
+    if (visible) palmAffordance.position.copy(pose.wrist).addScaledVector(pose.normal, .018);
+  }
+
   function updatePauseShortcut(delta, sources) {
     const right = sources.find(source => source.handedness === 'right' && !source.hand);
     const pressed = Boolean(right?.gamepad?.buttons[5]?.pressed);
@@ -2444,8 +2484,16 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     pauseButtonHeld = pressed;
     handPose.update();
     const leftHand = handPose.getHand('left'), rightHand = handPose.getHand('right');
+    if (!leftHand.pinched) palmGestureLatch = false;
+    const holdingLeft = scenePhysics.hand.has('left') ||
+      Boolean(date?.active()?.holding?.('left')) || Boolean(handGrabs.get('left')?.holding);
+    if (!palmGestureLatch && palmMenuGesture(leftHand, 'left',
+        viewer().getWorldPosition(new THREE.Vector3()), { holding: holdingLeft })) {
+      palmGestureLatch = true;
+      triggerPalmMenuGesture();
+    }
     const bothPinched = leftHand.active && leftHand.pinched && rightHand.active && rightHand.pinched;
-    if (!bothPinched) {
+    if (!bothPinched || palmGestureLatch) {
       pausePinchTime = 0;
       pausePinchHeld = false;
     } else if (!menu.visible && !pausePinchHeld && !date?.active()?.holding('left') &&
@@ -2466,16 +2514,26 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const source = sources.find(item => item.handedness === side && item.targetRayMode !== 'gaze');
       const control = controls[side];
       const hand = handPose.getHand(side);
+      const suppressed = side === 'left' && palmGestureLatch;
       const aim = sampleSpace(THREE, scene, rig.object3D, source?.targetRaySpace);
       const nativeSelect = source && controllerButtons?.read(source)[0];
-      const held = source?.hand ? hand.pinched || nativeSelect : Boolean(source?.gamepad?.buttons[0]?.pressed || nativeSelect);
-      const select = source?.hand ? hand.justPinched || nativeSelect && !control.handSelect : held && !control.buttons[0];
+      const held = suppressed ? false : source?.hand ? hand.pinched || nativeSelect : Boolean(source?.gamepad?.buttons[0]?.pressed || nativeSelect);
+      const select = suppressed ? false : source?.hand ? hand.justPinched || nativeSelect && !control.handSelect : held && !control.buttons[0];
       control.handSelect = Boolean(held && source?.hand);
       control.buttons[0] = Boolean(held && !source?.hand);
       if (aim) {
         if (source.hand && hand.active) aim.position.copy(hand.indexTipWorld);
         pointRay(THREE, ray, aim);
       }
+      if (source?.hand && hand.active) {
+        const orientation = trackedHandBasis(THREE, hand) ??
+          new THREE.Quaternion().setFromRotationMatrix(hand.wristWorld);
+        control.avatarPose = { position: hand.wristPosition, orientation, tracked: hand };
+      } else if (source && !source.hand) {
+        const grip = controllerSpaces(THREE, scene, rig.object3D, source, side);
+        control.avatarPose = grip ? { position: grip.position, orientation: grip.orientation,
+          anchored: grip.hasGrip } : null;
+      } else control.avatarPose = null;
       const hit = aim ? menu.hit(ray) : null;
       control.menuPoint = hit?.point;
       displayRay(control, aim, hit?.distance ?? 1.4);
@@ -2485,6 +2543,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     }
     const gaze = menu.gaze(viewer(), hasPointer, delta);
     menu.hover(hovered ?? gaze);
+    poseAvatar(delta);
   }
 
   function tick(delta) {
@@ -2494,6 +2553,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const menuSources = immersive && !opening?.capturesInput ? Array.from(xrSources()) : [];
     if (immersive && !opening?.capturesInput && date.active()?.kind !== 'wedding')
       updatePauseShortcut(delta, menuSources);
+    updatePalmAffordance();
     if (VR_WEDDING_SHORTCUT && updateXRWeddingShortcut(menuSources, delta, canPreviewWedding())) {
       menu.show('wedding-characters');
       haptic('left', .28);
@@ -2775,6 +2835,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     lastMenuAction = -Infinity;
     pauseButtonHeld = pausePinchHeld = false;
     pausePinchTime = 0;
+    palmGestureLatch = false;
+    handObjectivesOpen = false;
+    palmAffordance.visible = false;
     updateXRWeddingShortcut([], 0, false);
     snapHeld = false;
     document.body.classList.add('immersive');
@@ -2795,7 +2858,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     else if (date.active()?.kind !== 'wedding') show(
       VR_WEDDING_SHORTCUT && canPreviewWedding() ?
         'Casamento: pressione e segure os dois analógicos.' :
-        'Pausa: pressione B no controle direito ou mantenha uma pinça com as duas mãos.', 9);
+        'Pausa: pressione B no controle direito, mantenha uma pinça com as duas mãos ou faça uma pinça com a palma esquerda para cima.', 9);
     // The room keeps its authored lighting, including the window and lamp.
     // Skip the extra full-scene shadow pass in immersive bedroom frames.
     scene.renderer.shadowMap.enabled = DATE_SHADOWS && Boolean(date.active()) && date.active().kind !== 'wedding';
@@ -2816,6 +2879,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     teleportSide = null;
     for (const side of ['left', 'right']) { controls[side].teleport.cancel(); controls[side].aim.reset(); }
     xrHands.hide();
+    palmAffordance.visible = false;
+    palmGestureLatch = false;
+    date.active()?.setObjectivesHeld?.('hand', false);
+    handObjectivesOpen = false;
     scenery.setImmersive(false);
     avatar.setImmersive(false);
     if (openingXrState.handsShown) {
@@ -3032,6 +3099,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       // Not `previous`: that name is the controller-button Map cleared below.
       const previousController = mountedVenueController;
       mountedVenueController = controller;
+      handObjectivesOpen = false;
       const wedding = controller?.kind === 'wedding';
       if (wedding) {
         visibleBeforeWedding = avatar.object.visible;

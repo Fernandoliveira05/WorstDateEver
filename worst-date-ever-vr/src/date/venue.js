@@ -5005,6 +5005,7 @@ function createObjectiveHud(THREE) {
   const width = DATE_HUD.objectiveCanvasWidth;
   const height = DATE_HUD.objectiveCanvasHeight;
   const mesh = canvasHud(THREE, width, height, [0, 0, 0], DATE_HUD.objectivePixelRatio);
+  mesh.name = 'Objectives HUD';
   let rendered = '';
   mesh.userData.draw = (objectives = [], progress = 0, stage = 'opening') => {
     const key = `${progress}|${stage}|${objectives.map(item => item.id + item.progress).join(',')}`;

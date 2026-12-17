@@ -106,3 +106,21 @@ for (const side of ['right', 'left']) {
     }
   });
 }
+
+
+test('a tracked hand with a live physical proxy reports its frame correction without throwing', () => {
+  // Regression: handOnObject referenced the later `rotation` binding in its
+  // physical-hand branch (temporal dead zone), aborting poseAvatar every frame
+  // for tracked hands before the avatar hand meshes could be drawn.
+  const physics = world();
+  const position = new THREE.Vector3(2, 1.4, 0);
+  const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(.1, .2, .3));
+  assert.ok(physics.physicalHands.setPose('left', position, rotation, 0, position));
+  const pose = physics.handOnObject('left', { position, orientation: rotation, tracked: {} });
+  assert.ok(pose.trackingCorrection, 'physical tracked hand has a tracking correction');
+  assert.equal(pose.trackingCorrection.fromPosition, physics.physicalHands.get('left').position);
+  assert.equal(pose.trackingCorrection.fromRotation, physics.physicalHands.get('left').rotation);
+  assert.ok(pose.trackingCorrection.position instanceof THREE.Vector3);
+  assert.ok(pose.trackingCorrection.rotation instanceof THREE.Quaternion);
+  assert.ok(pose.trackingCorrection.rotation.angleTo(rotation) < 1e-6);
+});

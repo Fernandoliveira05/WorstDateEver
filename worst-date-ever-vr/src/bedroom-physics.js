@@ -1016,7 +1016,7 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
       if (!held || held.remote || phoneAway) {
         if (pose.tracked) moved.trackingCorrection = {
           fromPosition: physical.position, fromRotation: physical.rotation,
-          position, rotation, clipProbes: physical.clipProbes
+          position, rotation: orientation, clipProbes: physical.clipProbes
         };
         return moved;
       }

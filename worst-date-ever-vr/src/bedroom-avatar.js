@@ -128,26 +128,30 @@ export function createAvatar(THREE, root, load, loadHand) {
     if (!initialized) { previous.copy(floor); initialized = true; }
     step.copy(floor).sub(previous);
     previous.copy(floor);
-    if (!current) return;
-    const threshold = step.length() / Math.max(delta, .001);
-    const moving = threshold > .17 && threshold < 5;
-    if (walking !== moving) {
-      (walking ? current.clips.walk : current.clips.idle)?.fadeOut(.12);
-      (moving ? current.clips.walk : current.clips.idle)?.reset().fadeIn(.12).play();
-      walking = moving;
+    if (current) {
+      const threshold = step.length() / Math.max(delta, .001);
+      const moving = threshold > .17 && threshold < 5;
+      if (walking !== moving) {
+        (walking ? current.clips.walk : current.clips.idle)?.fadeOut(.12);
+        (moving ? current.clips.walk : current.clips.idle)?.reset().fadeIn(.12).play();
+        walking = moving;
+      }
+      current.mixer.update(delta * (walking ? THREE.MathUtils.clamp(threshold, .55, 1.65) : 1));
     }
-    current.mixer.update(delta * (walking ? THREE.MathUtils.clamp(threshold, .55, 1.65) : 1));
     avatar.position.copy(floor);
     heading.copy(eyeVector).setY(0).normalize();
     const yaw = Math.atan2(heading.x, heading.z);
     avatar.rotation.y = yaw;
     avatar.scale.setScalar(THREE.MathUtils.clamp(headPosition.y / 1.59, .75, 1.28));
     avatar.updateWorldMatrix(true, true);
-    if (current.skull) current.skull.rotateX(THREE.MathUtils.clamp(eyeVector.y, -.65, .65) * .65);
+    if (current?.skull) current.skull.rotateX(THREE.MathUtils.clamp(eyeVector.y, -.65, .65) * .65);
+    // The first-person hands load separately from the mirror body. Render them
+    // even while the body is still loading (or unavailable), so tracked hands
+    // are never tied to the body asset being ready.
     const fingertips = {};
     for (const [index, side] of ['left','right'].entries()) {
       const pose = grips[side];
-      bendArm(current.arms[index], pose?.position);
+      if (current) bendArm(current.arms[index], pose?.position);
       const visible = showHand(side) && pose && headPosition.distanceToSquared(pose.position) >= .13 ** 2;
       fingertips[side] = hands[index]?.update(pose, visible);
     }
