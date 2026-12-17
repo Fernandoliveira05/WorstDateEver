@@ -1,0 +1,211 @@
+[
+  {
+    "t": 0,
+    "state": "CITY_ESTABLISHING",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 1,
+    "state": "CITY_ESTABLISHING",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 2,
+    "state": "CITY_ESTABLISHING",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 3,
+    "state": "CITY_ESTABLISHING",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 4,
+    "state": "CITY_ESTABLISHING",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 5,
+    "state": "CITY_ESTABLISHING",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 6,
+    "state": "BIRD_FOLLOW",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 7,
+    "state": "BIRD_FOLLOW",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 8,
+    "state": "BIRD_FOLLOW",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 9,
+    "state": "BIRD_FOLLOW",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 10,
+    "state": "BIRD_FOLLOW",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 11,
+    "state": "BIRD_FOLLOW",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 12,
+    "state": "BIRD_POV_TRANSITION",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 13,
+    "state": "BIRD_POV_TRANSITION",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 14,
+    "state": "BIRD_POV_TRANSITION",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 15,
+    "state": "BIRD_POV_TRANSITION",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 16,
+    "state": "BIRD_POV_TRANSITION",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 17,
+    "state": "BIRD_POV_TRANSITION",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 18,
+    "state": "BIRD_POV_TRANSITION",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 19,
+    "state": "BIRD_POV_TRANSITION",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 20,
+    "state": "CITY_DESCENT",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 21,
+    "state": "CITY_DESCENT",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 22,
+    "state": "CITY_DESCENT",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 23,
+    "state": "CITY_DESCENT",
+    "culled": true,
+    "differingPixels": 0
+  },
+  {
+    "t": 24,
+    "state": "CITY_DESCENT",
+    "culled": false
+  },
+  {
+    "t": 25,
+    "state": "CITY_DESCENT",
+    "culled": false
+  },
+  {
+    "t": 26,
+    "state": "CITY_DESCENT",
+    "culled": false
+  },
+  {
+    "t": 27,
+    "state": "CITY_DESCENT",
+    "culled": false
+  },
+  {
+    "t": 28,
+    "state": "CITY_DESCENT",
+    "culled": false
+  },
+  {
+    "t": 29,
+    "state": "CITY_DESCENT",
+    "culled": false
+  },
+  {
+    "t": 30,
+    "state": "CITY_DESCENT",
+    "culled": false
+  },
+  {
+    "t": 31,
+    "state": "HOUSE_APPROACH",
+    "culled": false
+  },
+  {
+    "t": 32,
+    "state": "HOUSE_APPROACH",
+    "culled": false
+  },
+  {
+    "t": 33,
+    "state": "BRAKING",
+    "culled": false
+  },
+  {
+    "t": 34,
+    "state": "WINDOW_LANDING",
+    "culled": false
+  },
+  {
+    "t": 35,
+    "state": "WINDOW_LANDING",
+    "culled": false
+  },
+  {
+    "t": 36,
+    "state": "WINDOW_LANDING",
+    "culled": false
+  }
+]

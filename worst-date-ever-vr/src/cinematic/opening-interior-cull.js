@@ -67,3 +67,29 @@ export function createInteriorCull(THREE, { root, room, exclude = [], margin = .
     }
   };
 }
+
+/**
+ * Angle (degrees) a window `width` metres wide subtends from `distance` metres.
+ */
+export function windowSubtendedDegrees(width, distance) {
+  if (!(distance > 0)) return 180;
+  return 2 * Math.atan(width / 2 / distance) * 180 / Math.PI;
+}
+
+/**
+ * Whether the bedroom interior must be drawn from outside, decided each frame
+ * from the window alone (the room is only ever seen through it):
+ *  - the window must be in the view frustum (the original rule), and
+ *  - it must subtend at least `minDegrees`: from the 100 m of the city
+ *    establishing shot the window is a ~0.9 deg speck (a handful of pixels in
+ *    the headset) and the 300 draw calls / 700 k triangles of furniture behind
+ *    it cannot be resolved. Hysteresis (`release` x `minDegrees`) keeps the
+ *    switch from chattering when the camera hovers at the threshold.
+ * @returns {boolean} true = draw the interior
+ */
+export function shouldDrawInterior({ inFrustum, width, distance, minDegrees = 0, wasShown = true, release = .85 }) {
+  if (!inFrustum) return false;
+  if (!(minDegrees > 0)) return true;
+  const angle = windowSubtendedDegrees(width, distance);
+  return angle >= (wasShown ? minDegrees * release : minDegrees);
+}

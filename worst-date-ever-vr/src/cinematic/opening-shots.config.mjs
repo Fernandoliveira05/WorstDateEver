@@ -18,6 +18,9 @@ export const OPENING_SHOTS = Object.freeze({
   // Outdoor near plane: this fraction of the camera-to-bird distance, capped.
   nearFraction: .3,
   outdoorNearMax: .6,
+  /** The bedroom interior is not drawn from outside while the window spans less
+   *  than this many degrees (see shouldDrawInterior in opening-interior-cull.js). */
+  interiorMinDegrees: 2.5,
 
   route: {
     /** Drop route control points closer than this to the sill: the landing

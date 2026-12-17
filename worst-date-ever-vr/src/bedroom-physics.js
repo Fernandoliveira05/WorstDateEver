@@ -1,5 +1,5 @@
 import * as CANNON from 'cannon-es';
-import { authorBodyMass, createPhysicsWorld, driveHeldBody, makeStatic, releaseDynamic, releaseProp } from './physics-world.mjs';
+import { authorBodyMass, createPhysicsWorld, driveHeldBody, isSleeping, makeStatic, releaseDynamic, releaseProp } from './physics-world.mjs';
 import { softMaterial } from './bedroom-soft-materials.js';
 import { createSolidContact } from './bedroom-solid-contact.js';
 import { authoredGrip, objectGrip, gripSurface, phoneHandPose, twoHandPose } from './grip-pose.mjs';
@@ -2336,5 +2336,10 @@ export function createBedroomPhysics(THREE, worldRoot, data, node, event, viewer
   });
 
   const consumeVisibilityChange = () => { const changed = visibilityChanged; visibilityChanged = false; return changed; };
-  return { consumeVisibilityChange, world, events, physicalHands, catchTarget, props, trays, fragments, hand, movedObjects, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms, garmentBatches };
+  /** True when every dynamic body is asleep: stepping the world would change nothing. */
+  function settled() {
+    for (const body of world.bodies) if (body.type === CANNON.Body.DYNAMIC && !isSleeping(body)) return false;
+    return true;
+  }
+  return { consumeVisibilityChange, settled, world, events, physicalHands, catchTarget, props, trays, fragments, hand, movedObjects, tick, grab, updateGrab, setGripMode, fixGrip, handOnObject, rayTarget, release, click, gripAt, nearest, recover, setPropActive, bumpProp, pushDoor, doorBlocks, setDoorAvailable, doorObject, playerObstacles, canReach, canReachPoint, hitCord, dropFrame, pressKey, tapKeyboard, doorMechanism, doorOpenFraction: () => doorMechanism.open(), wardrobeMechanisms, garmentBatches };
 }

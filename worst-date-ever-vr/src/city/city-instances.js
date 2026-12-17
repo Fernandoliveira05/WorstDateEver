@@ -43,9 +43,9 @@ export function createCityInstances(THREE, { prototypes, data, materials, viewpo
       geometry = geometry.clone();
       geometry.applyMatrix4(source.matrixWorld);
     }
-    const material = materials ? materials.adopt(source.material) : source.material;
     const fullMatrices = buildInstanceMatrices(list);
     const fullColors = buildInstanceColors(list);
+    const material = materials ? materials.adopt(source.material, fullColors ? 'instancedColor' : 'instanced') : source.material;
     const pick = pruneInstances(list, meta.diagonal ?? 1, eye, minimumPieceSize, windowView);
     const ordered = applyInstanceOrder(list, pick.order);
     const winMatrices = buildInstanceMatrices(ordered);

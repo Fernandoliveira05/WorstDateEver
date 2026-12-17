@@ -1,0 +1,72 @@
+[
+  {
+    "t": 1,
+    "state": "CITY_ESTABLISHING",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t01.png"
+  },
+  {
+    "t": 4,
+    "state": "CITY_ESTABLISHING",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t04.png"
+  },
+  {
+    "t": 8,
+    "state": "BIRD_FOLLOW",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t08.png"
+  },
+  {
+    "t": 12,
+    "state": "BIRD_POV_TRANSITION",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t12.png"
+  },
+  {
+    "t": 16,
+    "state": "BIRD_POV_TRANSITION",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t16.png"
+  },
+  {
+    "t": 20,
+    "state": "CITY_DESCENT",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t20.png"
+  },
+  {
+    "t": 24,
+    "state": "CITY_DESCENT",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t24.png"
+  },
+  {
+    "t": 26,
+    "state": "CITY_DESCENT",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t26.png"
+  },
+  {
+    "t": 28,
+    "state": "CITY_DESCENT",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t28.png"
+  },
+  {
+    "t": 30,
+    "state": "CITY_DESCENT",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t30.png"
+  },
+  {
+    "t": 33,
+    "state": "BRAKING",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t33.png"
+  },
+  {
+    "t": 36,
+    "state": "WINDOW_LANDING",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t36.png"
+  },
+  {
+    "t": 40,
+    "state": "LOOKING_INSIDE",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t40.png"
+  },
+  {
+    "t": 44,
+    "state": "WINDOW_ENTRY",
+    "file": "/home/archvarius/.t3/worktrees/WorstDateEver/t3-0417d82b-62aef51e6afad811/worst-date-ever-vr/docs/fixes/perf-opening/after-t44.png"
+  }
+]

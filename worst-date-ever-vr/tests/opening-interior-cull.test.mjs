@@ -73,3 +73,20 @@ test('an eye above the roof counts as outdoors for the exterior gate', () => {
   eye.updateMatrixWorld();
   assert.equal(visible([eye]), false);
 });
+
+test('the interior is drawn from outside only while the window is in view and big enough to resolve', async () => {
+  const { shouldDrawInterior, windowSubtendedDegrees } = await import('../src/cinematic/opening-interior-cull.js');
+  // A 2 m window: ~1.1 deg from 100 m, ~2.9 deg from 40 m, ~11 deg from 10 m.
+  assert.ok(Math.abs(windowSubtendedDegrees(2, 100) - 1.146) < .01);
+  assert.ok(windowSubtendedDegrees(2, 40) > 2.8 && windowSubtendedDegrees(2, 40) < 3);
+  const draw = (distance, extra = {}) => shouldDrawInterior({ inFrustum: true, width: 2, distance, minDegrees: 2.5, ...extra });
+  assert.equal(draw(100), false, 'a speck at 100 m draws no furniture');
+  assert.equal(draw(40), true);
+  assert.equal(draw(10), true);
+  assert.equal(shouldDrawInterior({ inFrustum: false, width: 2, distance: 5, minDegrees: 2.5 }), false, 'out of view: never');
+  assert.equal(shouldDrawInterior({ inFrustum: true, width: 2, distance: 500, minDegrees: 0 }), true, 'threshold off = the old rule');
+  // Hysteresis: just under the threshold keeps a shown interior, but does not turn a hidden one on.
+  const nearEdge = 2 / (2 * Math.tan(2.4 / 2 * Math.PI / 180));
+  assert.equal(draw(nearEdge, { wasShown: true }), true);
+  assert.equal(draw(nearEdge, { wasShown: false }), false);
+});

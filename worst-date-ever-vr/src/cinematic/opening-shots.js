@@ -16,7 +16,7 @@ import { OPENING_STATES, S } from './opening-states.mjs';
 import { scheduleOf, durationOf } from './opening-timeline.mjs';
 import { ease } from './cinematic-camera-rail.js';
 import { checkCameraClearance } from './opening-clearance.mjs';
-import { createInteriorCull } from './opening-interior-cull.js';
+import { createInteriorCull, shouldDrawInterior } from './opening-interior-cull.js';
 import { installOpeningCredits } from './opening-credits.js';
 
 const at = state => OPENING_STATES.indexOf(state);
@@ -84,7 +84,7 @@ export function findInnerPerch(THREE, root, { opening, landing, config, exclude 
  * @param o.config        OPENING_SHOTS
  * @param [o.audio]       createOpeningCityAudio() result
  * @param [o.airflow]     curtain airflow (gust when the bird hops in)
- * @param [o.hooks]       { ambientBirds(visible), interior(visible) }
+ * @param [o.hooks]       { ambientBirds(visible), interior(visible), interiorChanged(shown) }
  * @param [o.clearance]   { cityBounds, colliders, opening } — dev guard (console.error on clipping)
  */
 export function installOpeningShots(o) {
@@ -550,12 +550,23 @@ export function installOpeningShots(o) {
     if (interiorShown === show) return;
     interiorShown = show;
     cull?.set(show);
+    // Prop and garment batches derive their instances' visibility from the
+    // source meshes the cull just toggled: re-sync, or the instances keep the
+    // state of the moment they last synced (props missing after the window).
+    hooks.interiorChanged?.(show);
   }
+  const windowCentre = windowBox.getCenter(new THREE.Vector3());
+  const windowWidth = Math.max(windowBox.max.x - windowBox.min.x, windowBox.max.z - windowBox.min.z);
+  const cameraPosition = new THREE.Vector3();
   function updateInterior(state) {
     if (!outdoorState(state) || at(state) >= at(S.LOOKING_INSIDE)) { setInterior(true); return; }
     threeCamera.updateMatrixWorld();
     clip.multiplyMatrices(threeCamera.projectionMatrix, threeCamera.matrixWorldInverse);
-    setInterior(frustum.setFromProjectionMatrix(clip).intersectsBox(windowBox));
+    setInterior(shouldDrawInterior({
+      inFrustum: frustum.setFromProjectionMatrix(clip).intersectsBox(windowBox),
+      width: windowWidth, distance: threeCamera.getWorldPosition(cameraPosition).distanceTo(windowCentre),
+      minDegrees: config.interiorMinDegrees ?? 0, wasShown: interiorShown
+    }));
   }
 
   // Depth precision outdoors. With the bedroom's 2.5 cm near plane and a
@@ -597,6 +608,8 @@ export function installOpeningShots(o) {
 
   return {
     plan, events, city, interiorCull: cull, credits,
+    /** True while the bedroom furniture is not drawn (the room cannot be seen). */
+    get interiorHidden() { return !interiorShown; },
     get birdTime() { return birdTime; },
     get samples() { return samples; },
     /** Every frame after opening.tick(dt). */

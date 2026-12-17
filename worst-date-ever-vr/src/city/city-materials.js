@@ -127,10 +127,20 @@ export function createCityMaterials(THREE) {
     return material;
   }
 
-  /** Replace a loaded mesh material by the shared city version. */
-  function adopt(source) {
+  /**
+   * Replace a loaded mesh material by the shared city version.
+   *
+   * `kind` ('plain' | 'instanced' | 'instancedColor') names how the mesh is
+   * drawn. three bakes that into the program parameters and re-derives them
+   * (getProgramCacheKey, a few dozen string builds) every time two consecutive
+   * draws disagree, so one material shared by static chunks, instanced props
+   * and coloured instances re-keyed ~35 draws per frame during the flight
+   * (docs/fixes/perf-opening). One material per kind keeps every draw on the
+   * cached program; the programs themselves are identical (same cache key).
+   */
+  function adopt(source, kind = 'plain') {
     const map = source.map ?? null;
-    const key = (map?.uuid ?? 'flat') + (source.transparent ? 't' : 'o');
+    const key = (map?.uuid ?? 'flat') + (source.transparent ? 't' : 'o') + (kind === 'plain' ? '' : ':' + kind);
     if (cache.has(key)) return cache.get(key);
     const material = patch(new THREE.MeshBasicMaterial({
       map, vertexColors: true, transparent: source.transparent, side: THREE.FrontSide

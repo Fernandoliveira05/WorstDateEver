@@ -38,3 +38,32 @@ test('interleaved curtain geometry stays smooth and pinned through repeated cont
   for (let frame = 0; frame < 120; frame++) cloth.tick(1 / 60);
   assert.ok(offsets().every(shift => Math.abs(shift) < .0003));
 });
+
+test('the curtain normals are exactly the ones geometry.computeVertexNormals() gives (plain and interleaved)', () => {
+  for (const interleaved of [false, true]) {
+    const geometry = new THREE.PlaneGeometry(.9, 1.6, 12, 20);
+    if (interleaved) {
+      const original = geometry.getAttribute('position');
+      const values = new Float32Array(original.count * 6);
+      for (let i = 0; i < original.count; i++) values.set([original.getX(i), original.getY(i), Math.sin(original.getX(i) * 30) * .01, 0, 0, 1], i * 6);
+      const buffer = new THREE.InterleavedBuffer(values, 6);
+      geometry.setAttribute('position', new THREE.InterleavedBufferAttribute(buffer, 3, 0));
+      geometry.setAttribute('normal', new THREE.InterleavedBufferAttribute(buffer, 3, 3));
+    }
+    const mesh = new THREE.Mesh(geometry);
+    const cloth = createCurtain(mesh);
+    for (let frame = 0; frame < 40; frame++) {
+      cloth.touch(new THREE.Vector3(.2 * Math.sin(frame / 7), .3 * Math.cos(frame / 5), .01), frame % 3 === 0 ? .4 : 0);
+      cloth.tick(1 / 72);
+    }
+    const reference = mesh.geometry.clone();
+    reference.computeVertexNormals();
+    const got = mesh.geometry.getAttribute('normal');
+    const want = reference.getAttribute('normal');
+    let differing = 0;
+    for (let i = 0; i < got.count; i++) {
+      for (const axis of ['X', 'Y', 'Z']) if (!Object.is(got[`get${axis}`](i), want[`get${axis}`](i))) differing++;
+    }
+    assert.equal(differing, 0, `interleaved=${interleaved}`);
+  }
+});

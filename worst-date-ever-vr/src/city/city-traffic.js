@@ -46,7 +46,7 @@ export function createCityTraffic(THREE, { graph, vehicles, materials, count, se
   const types = Object.fromEntries(Object.entries(VEHICLE_TYPES).filter(([name]) => models.has(name)));
   const sim = createTrafficSim(graph, { count, seed, types, lengths });
 
-  const material = mesh => materials ? materials.adopt(mesh.material) : mesh.material;
+  const material = mesh => materials ? materials.adopt(mesh.material, 'instanced') : mesh.material;
   const batches = new Map();
   const slot = new Int16Array(sim.vehicles.length);
   for (const [i, vehicle] of sim.vehicles.entries()) {

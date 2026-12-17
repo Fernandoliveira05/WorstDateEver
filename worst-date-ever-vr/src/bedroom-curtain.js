@@ -38,6 +38,18 @@ export function createCurtain(mesh) {
     const span = Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1]);
     return [a, b, Math.max(.0015, span * .40)];
   }));
+  // The solver below runs 120 times a second per vertex: flat typed arrays
+  // (same order, same arithmetic) instead of arrays of arrays and destructured
+  // edge tuples, which allocated and chased pointers on every pass.
+  const jointStart = new Uint32Array(source.count + 1);
+  for (let i = 0; i < source.count; i++) jointStart[i + 1] = jointStart[i] + joints[i].length;
+  const jointList = new Uint32Array(jointStart[source.count]);
+  for (let i = 0; i < source.count; i++) jointList.set(joints[i], jointStart[i]);
+  const edgeA = Uint32Array.from(edges, edge => edge[0]);
+  const edgeB = Uint32Array.from(edges, edge => edge[1]);
+  const edgeLimit = Float64Array.from(edges, edge => edge[2]);
+  const edgeCount = edges.length;
+  const pinnedFlags = Uint8Array.from(pinned, flag => (flag ? 1 : 0));
   const bounds = restBox.clone().expandByVector(new Vector3(.035, .035, .065));
   const local = new Vector3();
   const velocity = new Float32Array(source.count);
@@ -45,6 +57,49 @@ export function createCurtain(mesh) {
   let next = new Float32Array(source.count);
   let active = false;
   let time = 0;
+
+  const triangles = index?.array ?? null;
+  // geometry.computeVertexNormals() with the same arithmetic (float32
+  // accumulation, area-weighted face normals, normalize as x * (1 / length))
+  // on bare typed arrays: no Vector3 per corner, no attribute accessors.
+  let normalAttribute = geometry.getAttribute('normal');
+  let normalArray = null, normalStride = 3, normalOffset = 0;
+  function bindNormals() {
+    normalAttribute = geometry.getAttribute('normal');
+    if (!normalAttribute || normalAttribute.itemSize !== 3) { normalArray = null; return; }
+    const interleaved = normalAttribute.isInterleavedBufferAttribute === true;
+    normalArray = interleaved ? normalAttribute.data.array : normalAttribute.array;
+    if (!(normalArray instanceof Float32Array)) { normalArray = null; return; }
+    normalStride = interleaved ? normalAttribute.data.stride : 3;
+    normalOffset = interleaved ? normalAttribute.offset : 0;
+  }
+  bindNormals();
+  function updateNormals() {
+    if (!normalArray || !triangles) {
+      geometry.computeVertexNormals();
+      bindNormals();
+      return;
+    }
+    const p = position.array, n = normalArray, stride = normalStride, base = normalOffset;
+    const count = source.count;
+    for (let v = 0, k = base; v < count; v++, k += stride) { n[k] = 0; n[k + 1] = 0; n[k + 2] = 0; }
+    for (let t = 0; t < triangles.length; t += 3) {
+      const a = triangles[t] * 3, b = triangles[t + 1] * 3, c = triangles[t + 2] * 3;
+      const cbx = p[c] - p[b], cby = p[c + 1] - p[b + 1], cbz = p[c + 2] - p[b + 2];
+      const abx = p[a] - p[b], aby = p[a + 1] - p[b + 1], abz = p[a + 2] - p[b + 2];
+      const x = cby * abz - cbz * aby, y = cbz * abx - cbx * abz, z = cbx * aby - cby * abx;
+      const na = triangles[t] * stride + base, nb = triangles[t + 1] * stride + base, nc = triangles[t + 2] * stride + base;
+      n[na] += x; n[na + 1] += y; n[na + 2] += z;
+      n[nb] += x; n[nb + 1] += y; n[nb + 2] += z;
+      n[nc] += x; n[nc + 1] += y; n[nc + 2] += z;
+    }
+    for (let v = 0, k = base; v < count; v++, k += stride) {
+      const x = n[k], y = n[k + 1], z = n[k + 2];
+      const scale = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+      n[k] = x * scale; n[k + 1] = y * scale; n[k + 2] = z * scale;
+    }
+    normalAttribute.needsUpdate = true;
+  }
 
   function touch(worldPoint, impulse) {
     if (Math.abs(impulse) < .001) return;
@@ -72,10 +127,11 @@ export function createCurtain(mesh) {
       update = true;
       motion = false;
       for (let i = 0; i < source.count; i++) {
-        if (pinned[i]) continue;
+        if (pinnedFlags[i]) continue;
         let mean = 0;
-        for (const joint of joints[i]) mean += offset[joint];
-        const stretch = mean / Math.max(joints[i].length, 1) - offset[i];
+        const from = jointStart[i], to = jointStart[i + 1];
+        for (let j = from; j < to; j++) mean += offset[jointList[j]];
+        const stretch = mean / Math.max(to - from, 1) - offset[i];
         const acceleration = stretch * 380 - offset[i] * 61 - velocity[i] * 7.5;
         velocity[i] = Math.max(-maxSpeed, Math.min(maxSpeed, velocity[i] + acceleration * stepSeconds));
         const raw = offset[i] + velocity[i] * stepSeconds;
@@ -84,12 +140,13 @@ export function createCurtain(mesh) {
         motion ||= Math.abs(next[i]) > .00022 || Math.abs(velocity[i]) > .0014;
       }
       for (let pass = 0; pass < 3; pass++) {
-        for (const [a, b, limit] of edges) {
+        for (let e = 0; e < edgeCount; e++) {
+          const a = edgeA[e], b = edgeB[e], limit = edgeLimit[e];
           const difference = next[a] - next[b];
           const excess = difference - Math.max(-limit, Math.min(limit, difference));
-          if (excess === 0 || (pinned[a] && pinned[b])) continue;
-          if (!pinned[a]) next[a] -= excess * (pinned[b] ? 1 : .5);
-          if (!pinned[b]) next[b] += excess * (pinned[a] ? 1 : .5);
+          if (excess === 0 || (pinnedFlags[a] && pinnedFlags[b])) continue;
+          if (!pinnedFlags[a]) next[a] -= excess * (pinnedFlags[b] ? 1 : .5);
+          if (!pinnedFlags[b]) next[b] += excess * (pinnedFlags[a] ? 1 : .5);
         }
       }
       [offset, next] = [next, offset];
@@ -102,9 +159,9 @@ export function createCurtain(mesh) {
     }
     for (let i = 0; i < source.count; i++) position.setZ(i, rest[i * 3 + 2] + offset[i]);
     position.needsUpdate = true;
-    geometry.computeVertexNormals();
+    updateNormals();
     active = motion;
   }
 
-  return { touch, tick };
+  return { touch, tick, updateNormals };
 }

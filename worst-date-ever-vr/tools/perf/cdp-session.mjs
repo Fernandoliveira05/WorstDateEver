@@ -83,7 +83,7 @@ export async function launchChromium(cdpPort, { width = 1280, height = 720, gpu 
   };
 }
 
-export async function openPage(cdpPort, url, { onLog } = {}) {
+export async function openPage(cdpPort, url, { onLog, preload } = {}) {
   const response = await fetch(`http://127.0.0.1:${cdpPort}/json/new?${encodeURIComponent('about:blank')}`, { method: 'PUT' });
   if (!response.ok) throw new Error(`Could not create CDP target: ${response.status}`);
   const target = await response.json();
@@ -125,6 +125,8 @@ export async function openPage(cdpPort, url, { onLog } = {}) {
   };
   await send('Runtime.enable');
   await send('Page.enable');
+  // Script that must run before any page script (patch WebGL, observers…).
+  if (preload) await send('Page.addScriptToEvaluateOnNewDocument', { source: preload });
   await send('Page.navigate', { url });
   return {
     send, evaluate, logs,

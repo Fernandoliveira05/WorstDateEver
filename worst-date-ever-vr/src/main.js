@@ -2683,7 +2683,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const eye = viewer();
     const mouth = new THREE.Vector3(0, -.094, -.083).applyQuaternion(eye.getWorldQuaternion(new THREE.Quaternion()))
       .add(eye.getWorldPosition(new THREE.Vector3()));
-    scenePhysics.tick(delta, mouth);
+    // While the film flies over the city and the room cannot be seen, a world
+    // whose bodies are all asleep has nothing to simulate: skip the 120 Hz
+    // broadphase/narrowphase (3-6 ms per frame on a Quest-class CPU).
+    if (!(opening?.active && openingShots?.interiorHidden && scenePhysics.settled())) scenePhysics.tick(delta, mouth);
     benchmark?.tick?.(scenePhysics, delta);
     scenery.tick(delta);
     // Street actors (cars, birds, clouds) move every frame outside the physics
@@ -3610,7 +3613,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         config: OPENING_SHOTS, audio: cityAudio, airflow, innerPerch,
         hooks: {
           ambientBirds(visible) { for (const { item, y } of ambientBirds) item.origin.y = visible ? y : y - 400; },
-          interior(visible) { setBedroomInteriorVisible(visible); }
+          interior(visible) { setBedroomInteriorVisible(visible); },
+          interiorChanged() { propBatches?.syncVisibility(); scenePhysics.garmentBatches?.syncVisibility(); }
         },
         clearance: worldBounds ? { cityBounds: worldBounds, colliders: colliderBoxes(data), opening: city.window?.opening } : null
       });
@@ -3635,6 +3639,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     window.__wde = { wardrobe, scenePhysics, date, phone, scene, camera, rig, node, menu, teleport, handPose, controls,
       get opening() { return opening; },
       get openingShots() { return openingShots; },
+      syncBatchVisibility() { propBatches?.syncVisibility(); scenePhysics.garmentBatches?.syncVisibility(); },
       xrHands, handActionThresholds: HAND_ACTION_THRESHOLDS,
       audio: {
         design: () => venueAudio,
