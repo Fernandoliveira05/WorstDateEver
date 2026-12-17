@@ -9,7 +9,7 @@ const TRIP_HINTS = Object.freeze({
   melting: 'Ele olha pro teto e pras paredes em pânico, diz que o lugar está derretendo. Fique alarmada: segure a conversa, ofereça água, pense em chamar o garçom.',
   mountain: 'Ele está completamente fora de si, fala de montanhas, cogumelos e bichos voando. Reaja com humor nervoso, vergonha alheia e preocupação; cobre explicações, ameace ir embora.',
   scare: 'Ele está te olhando apavorado, como se você fosse um monstro. Fique ofendida e assustada; pergunte por que ele está te olhando assim e diga que isso está te deixando com medo.',
-  returning: 'Ele está bebendo da taça e parece voltar aos poucos. Chame-o de volta, firme: "ei, olha pra mim, você tá aqui".',
+  returning: 'Ele parece estar voltando a si aos poucos, piscando e olhando em volta. Chame-o de volta, firme: "ei, olha pra mim, você tá aqui".',
   back: 'Ele voltou ao normal. Cobre explicações sobre o que ele usou e decida se ainda quer continuar o encontro.'
 });
 import { readFileSync } from 'node:fs';

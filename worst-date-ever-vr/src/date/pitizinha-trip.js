@@ -31,19 +31,19 @@ import { layerBus, loadAudioBuffer } from '../audio-design.mjs';
 
 export const TRIP_DRUG = 'pitizinha';
 
-// Seconds of seated conversation before each stage begins. The player always
-// gets a sober first minute; the effect then creeps in.
+// Seconds of seated conversation per stage: 30 s of a normal date, a 10 s
+// intro (onset + table + melt), 30 s in the mushroom world, then a slow return.
 export const TRIP_TIMELINE = Object.freeze({
-  sober: 25,      // a short sober start: the opening lines of the conversation
-  onset: 10,      // venue breathes and drifts in colour, the voice starts to warp
-  table: 10,      // tablecloth turns to grass, mushrooms sprout on the table
-  melt: 10,       // the restaurant burns away, the mountain rises, the date turns
-  scareAfter: 25, // seconds on the mountain before the first nightmare
-  scareLength: 10,
-  secondScareAfter: 60,
-  glassAfter: 45  // seconds on the mountain before the glass starts to glow
+  sober: 30,      // a normal date
+  onset: 3,       // venue breathes and drifts in colour, the voice starts to warp
+  table: 3,       // tablecloth turns to grass, mushrooms sprout on the table
+  melt: 4,        // the restaurant burns away, the mountain rises, the date turns
+  mountain: 30,   // the mushroom world
+  returning: 10,  // the world fades back to the venue, step by step
+  scareAfter: 15, // seconds on the mountain before the nightmare
+  scareLength: 5  // blackout: only the red eyes and mouth, lunging at the player
 });
-export const REDUCED_TIMELINE = Object.freeze({ ...TRIP_TIMELINE, scareLength: 5, secondScareAfter: Infinity });
+export const REDUCED_TIMELINE = TRIP_TIMELINE;
 
 export const TRIP_PHASES = Object.freeze(['sober', 'onset', 'table', 'melting', 'mountain', 'scare', 'returning', 'back']);
 
@@ -85,45 +85,58 @@ export function mentionedObjects(line) {
 
 /**
  * Pure stage evaluation from the trip clock. `clock` counts seated
- * conversation seconds; `sips` is how many times the player drank from the
- * anchor glass; `mountainSince` is the clock value when the mountain finished.
+ * conversation seconds. `returning` goes 0..1 while the world fades back.
  */
-export function tripStage(clock, { sips = 0, reduced = false } = {}) {
+export function tripStage(clock, { reduced = false } = {}) {
   const T = reduced ? REDUCED_TIMELINE : TRIP_TIMELINE;
   const onsetAt = T.sober, tableAt = onsetAt + T.onset, meltAt = tableAt + T.table, mountainAt = meltAt + T.melt;
-  if (sips >= 3) return { phase: 'back', onset: 0, table: 0, melt: 0, mountain: 0 };
-  if (clock < onsetAt) return { phase: 'sober', onset: 0, table: 0, melt: 0, mountain: 0 };
+  const returnAt = mountainAt + T.mountain, backAt = returnAt + T.returning;
+  const none = { onset: 0, table: 0, melt: 0, mountain: 0, returning: 0 };
+  if (clock < onsetAt) return { phase: 'sober', ...none };
+  if (clock >= backAt) return { phase: 'back', ...none, returning: 1 };
   const onset = clamp01((clock - onsetAt) / T.onset);
   const table = clamp01((clock - tableAt) / T.table);
   const melt = clamp01((clock - meltAt) / T.melt);
-  if (sips > 0) return { phase: 'returning', onset, table, melt, mountain: 1 };
-  if (clock < tableAt) return { phase: 'onset', onset, table: 0, melt: 0, mountain: 0 };
-  if (clock < meltAt) return { phase: 'table', onset: 1, table, melt: 0, mountain: 0 };
-  if (clock < mountainAt) return { phase: 'melting', onset: 1, table: 1, melt, mountain: 0 };
-  return { phase: 'mountain', onset: 1, table: 1, melt: 1, mountain: clock - mountainAt };
+  if (clock < tableAt) return { phase: 'onset', ...none, onset };
+  if (clock < meltAt) return { phase: 'table', ...none, onset: 1, table };
+  if (clock < mountainAt) return { phase: 'melting', ...none, onset: 1, table: 1, melt };
+  if (clock < returnAt) return { phase: 'mountain', ...none, onset: 1, table: 1, melt: 1, mountain: clock - mountainAt };
+  return { phase: 'returning', onset: 1, table: 1, melt: 1, mountain: T.mountain, returning: (clock - returnAt) / T.returning };
 }
 
-/** Scare windows on the mountain, in mountain seconds. */
+/** How far each layer has come back (0 tripping .. 1 normal): the date and the
+ * table first, then the floor, then the room around them. */
+export function returnSteps(returning) {
+  return [
+    ease(clamp01(returning / .45)),
+    ease(clamp01((returning - .2) / .5)),
+    ease(clamp01((returning - .4) / .6))
+  ];
+}
+
+/** The nightmare on the mountain: the screen snaps to black in 0.35 s, holds,
+ * then snaps back to normal at the end. */
 export function scareAmount(mountainSeconds, { reduced = false, allowed = true } = {}) {
   if (!allowed || mountainSeconds <= 0) return 0;
   const T = reduced ? REDUCED_TIMELINE : TRIP_TIMELINE;
-  for (const start of [T.scareAfter, T.secondScareAfter]) {
-    if (!Number.isFinite(start)) continue;
-    const t = mountainSeconds - start;
-    if (t < 0 || t > T.scareLength) continue;
-    // Creeps in over 3.5 s, holds, then snaps back in 0.12 s.
-    if (t > T.scareLength - .12) return clamp01((T.scareLength - t) / .12);
-    return ease(clamp01(t / 3.5));
-  }
-  return 0;
+  const t = mountainSeconds - T.scareAfter;
+  if (t < 0 || t > T.scareLength) return 0;
+  if (t > T.scareLength - .15) return clamp01((T.scareLength - t) / .15);
+  return clamp01(t / .35);
 }
 
-/** True once the anchor glass should glow (never during a scare). */
-export function glassReady(mountainSeconds, sips, { reduced = false } = {}) {
+/** How far the face has lunged at the player (0 at the date's seat .. 1 in
+ * the player's face): a slow creep, then a fast lunge in the last second and a half. */
+export function scareLunge(mountainSeconds, { reduced = false } = {}) {
   const T = reduced ? REDUCED_TIMELINE : TRIP_TIMELINE;
-  if (sips >= 3) return false;
-  return mountainSeconds >= T.glassAfter && scareAmount(mountainSeconds, { reduced }) === 0;
+  const t = mountainSeconds - T.scareAfter;
+  if (t < 0 || t > T.scareLength) return 0;
+  const rush = T.scareLength - 1.5;
+  return .35 * ease(clamp01(t / rush)) + .65 * ease(clamp01((t - rush) / 1.3));
 }
+
+/** Kept for the venue hooks: the return is automatic now, there is no glass. */
+export function glassReady() { return false; }
 
 // --- shaders ----------------------------------------------------------------
 
@@ -281,12 +294,14 @@ void main() {
 `;
 
 const VIGNETTE_FRAGMENT = /* glsl */`
-uniform float uOpacity; uniform float uTime; varying vec2 vUv;
+uniform float uOpacity; uniform float uBlack; uniform float uTime; varying vec2 vUv;
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
   float d = length( p * vec2( 1.08, 1.0 ) );
   float v = smoothstep( 0.25, 0.95, d ) * ( 0.85 + 0.15 * sin( uTime * 13.0 ) * sin( uTime * 5.1 ) );
-  gl_FragColor = vec4( 0.28, 0.0, 0.03, v * uOpacity );
+  // The blackout: pitch black everywhere, a red bruise at the rim.
+  vec3 c = mix( vec3( 0.28, 0.0, 0.03 ), vec3( 0.03 * v, 0.0, 0.0 ), uBlack );
+  gl_FragColor = vec4( c, max( v * uOpacity, uBlack ) );
 }`;
 
 // --- the trip ----------------------------------------------------------------
@@ -405,6 +420,7 @@ export function createPitizinhaTrip(THREE, {
   const keepHalf = new THREE.Vector2(tableRadius + .55, seatGap / 2 + .6);
   const keepRadius = Math.max(keepHalf.x, keepHalf.y);
   const tmp = new THREE.Vector3();
+  const faceNow = new THREE.Vector3(), faceGoal = new THREE.Vector3();
   const tmp2 = new THREE.Vector3();
   const centerWorld = new THREE.Vector3();
   const updateCenterWorld = () => {
@@ -549,6 +565,7 @@ export function createPitizinhaTrip(THREE, {
   const standers = [];
   const eyeGlows = [];
   const extraEyes = [];
+  const nightmareFace = [];
   const grassSpots = [];
   let haloTexture = null;
 
@@ -663,15 +680,33 @@ export function createPitizinhaTrip(THREE, {
     }
     for (const pivot of mushroom.userData.parts.eyes) {
       const glow = halo(0xff1a1a, .32);
+      glow.material.depthTest = false;
+      glow.renderOrder = 20003;
       pivot.add(glow);
       eyeGlows.push(glow);
     }
+    // The nightmare face: flat red copies of the eyes and mouth that draw on
+    // top of the blackout (renderOrder above it, no depth test). The blackout
+    // itself draws over the HUD (renderOrder ~10000) while it lasts.
+    const redFace = (object, color, order) => object?.traverse(node => {
+      if (!node.isMesh || node.userData.nightmare) return;
+      const ghost = new THREE.Mesh(node.geometry, track(new THREE.MeshBasicMaterial({ color, transparent: true,
+        depthTest: false, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide })));
+      ghost.userData.nightmare = true;
+      ghost.renderOrder = order; ghost.frustumCulled = false; ghost.visible = false;
+      node.add(ghost);
+      nightmareFace.push(ghost);
+    });
+    for (const pivot of mushroom.userData.parts.eyes) redFace(pivot, 0xff1208, 20002);
+    redFace(mushroom.userData.parts.mouth, 0xc4000c, 20001);
+    redFace(mushroom.userData.parts.teeth, 0x000000, 20002);
     mushroom.userData.parts.teeth.visible = false;
 
     // The anchor glass on the player's side of the table.
     glass = assets.glass;
     glass.position.copy(center).addScaledVector(forward, -tableRadius * .55).addScaledVector(right, .2);
     glass.position.y = surfaceHeight + .002;
+    glass.visible = false; // the way back is automatic now
     root.add(glass);
     glassHalo = halo(0xffe9a0, .34);
     glassHalo.position.set(0, .12, 0);
@@ -731,7 +766,7 @@ export function createPitizinhaTrip(THREE, {
     // Red vignette on the camera for the nightmare.
     if (camera) {
       vignette = new THREE.Mesh(track(new THREE.PlaneGeometry(4, 4)), track(new THREE.ShaderMaterial({
-        uniforms: { uOpacity: { value: 0 }, uTime: dissolve.uTripTime },
+        uniforms: { uOpacity: { value: 0 }, uBlack: { value: 0 }, uTime: dissolve.uTripTime },
         vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader: VIGNETTE_FRAGMENT, transparent: true, depthTest: false, depthWrite: false,
         fog: false, toneMapped: false
@@ -1096,23 +1131,17 @@ export function createPitizinhaTrip(THREE, {
     // Periodically pick up venue meshes created after the first scan (event props, visitors).
     if ((unpatchedScan += dt) > 2 && state.phase !== 'sober' && state.phase !== 'back') { unpatchedScan = 0; scanVenue(); }
 
-    const stage = tripStage(state.clock, { sips: state.sips, reduced: r });
-    // Mountain seconds only count while on the mountain and before the first sip.
+    const stage = tripStage(state.clock, { reduced: r });
     if (stage.phase === 'mountain') state.mountainSeconds = stage.mountain;
     const scare = stage.phase === 'mountain' ? scareAmount(state.mountainSeconds, { reduced: r, allowed: allowScare }) : 0;
     if (scare > 0 && state.creep === 0) { state.debug.scares++; play('sting', r ? .45 : 1); }
     state.creep = scare;
-    state.ready = (stage.phase === 'mountain' && glassReady(state.mountainSeconds, state.sips, { reduced: r })) ||
-      (stage.phase === 'returning' && state.returnT === 0 && state.sips < 3);
+    state.lunge = scare > 0 && !r ? scareLunge(state.mountainSeconds) : 0;
+    state.ready = false;
 
-    // Returning: each sip animates one step back over ~2.6 s.
-    if (state.returnT > 0) {
-      state.returnT += dt;
-      if (state.returnT > 2.6) { state.returnT = 0; state.returnStep = state.sips; }
-    }
-    const step = (n) => n < state.returnStep ? 1 : n === state.sips && state.returnT > 0 ? ease(clamp01(state.returnT / 2.6)) : 0;
-    const back1 = step(1), back2 = step(2), back3 = step(3);
-    const phase = state.sips >= 3 && state.returnT === 0 ? 'back' : scare > 0 ? 'scare' : stage.phase;
+    // Returning: the date and the table first, then the floor, then the room.
+    const [back1, back2, back3] = stage.phase === 'returning' ? returnSteps(stage.returning) : [0, 0, 0];
+    const phase = scare > 0 ? 'scare' : stage.phase;
     state.phase = phase;
     if (phase !== state.lastPhase) { state.lastPhase = phase; onPhase(phase); }
 
@@ -1160,11 +1189,11 @@ export function createPitizinhaTrip(THREE, {
     toon.uSky.value.setHex(0xfff1fb).lerp(new THREE.Color(0xff4040), state.creep * .6);
 
     if (audio.context) {
-      const tripMusic = onset > 0 && phase !== 'back';
+      const tripMusic = onset > .02 && phase !== 'back';
       if (tripMusic && !audio.pad && audio.buffers.pad) audio.pad = loop('pad', audio.padGain);
       if (!audio.drone && audio.buffers.drone && state.creep > 0) audio.drone = loop('drone', audio.droneGain);
       const swell = .45 + .55 * Math.max(table, melt);
-      setLevel(audio.padGain, tripMusic ? (r ? .9 : 1.8) * swell * (1 - .8 * state.creep) : 0, tripMusic ? 1 : .6);
+      setLevel(audio.padGain, tripMusic ? (r ? .9 : 1.8) * swell * (1 - .8 * state.creep) * (1 - back2) : 0, tripMusic ? 1 : .6);
       setLevel(audio.droneGain, state.creep * (r ? .7 : 1.5), state.creep > .9 || state.creep === 0 ? .03 : .4);
       if (tripMusic && table > .2 && !venueMusicStopped) { venueMusicStopped = true; music?.stop?.(); }
       if (!tripMusic && venueMusicStopped && phase === 'back') { venueMusicStopped = false; music?.start?.(); }
@@ -1222,7 +1251,8 @@ export function createPitizinhaTrip(THREE, {
     if (mushroom.visible) {
       const parts = mushroom.userData.parts;
       const pop = dateTurn >= 1 ? 1 : backOut(dateTurn);
-      const scale = (picnic ? .6 : .84) * pop;
+      const lunge = state.lunge;
+      const scale = (picnic ? .6 : .84) * pop * (1 + .35 * lunge);
       const cr = state.creep;
       mushroom.position.copy(dateSeat).setY(0).addScaledVector(forward, .16 - .25 * cr);
       lean.copy(playerSeat).setY(0);
@@ -1231,6 +1261,17 @@ export function createPitizinhaTrip(THREE, {
       mushroom.rotateZ(cr * (.04 * Math.sin(T * 1.7) + (Math.sin(T * 7.3) > .93 ? .05 : 0)));
       mushroom.position.x += cr * .012 * Math.sin(T * 47);
       mushroom.scale.set(scale, Math.max(.001, scale * (1 + .12 * cr) * (1 + .02 * Math.sin(T * 2))), scale);
+      // The nightmare lunges across the table, eyes first, and stops right in the player's face.
+      if (lunge > 0) {
+        mushroom.updateMatrixWorld(true);
+        parts.eyes[0].getWorldPosition(faceNow);
+        faceNow.add(parts.eyes[1].getWorldPosition(faceGoal)).multiplyScalar(.5);
+        faceGoal.copy(faceNow).sub(cameraWorld).setY(0).setLength(.24).add(cameraWorld);
+        faceGoal.y = cameraWorld.y + .03;
+        faceGoal.lerp(faceNow, 1 - lunge);
+        root.worldToLocal(faceGoal); root.worldToLocal(faceNow);
+        mushroom.position.add(faceGoal.sub(faceNow));
+      }
       const blink = cr > .3 ? 1 : (T % 4.3) < .12 ? .15 : 1;
       for (const pivot of parts.eyes) pivot.scale.set(1 + .25 * cr, (1 + .25 * cr) * blink, 1 + .25 * cr);
       for (const cheek of parts.cheeks) cheek.scale.setScalar(Math.max(.001, 1 - cr));
@@ -1251,11 +1292,16 @@ export function createPitizinhaTrip(THREE, {
       }
     }
 
-    // Vignette for the nightmare (and a faint one while melting).
+    // The nightmare blacks the screen out: only the red eyes and mouth remain.
+    // (A faint red vignette while melting.)
+    const black = state.creep * (r ? .85 : 1);
+    for (const ghost of nightmareFace) ghost.visible = black > .02;
     if (vignette) {
       const v = Math.max(state.creep * (r ? .5 : .95), melt > 0 && melt < 1 ? .25 * Math.sin(melt * Math.PI) : 0);
-      vignette.visible = v > .005;
+      vignette.visible = v > .005 || black > .005;
       vignette.material.uniforms.uOpacity.value = v;
+      vignette.material.uniforms.uBlack.value = black;
+      vignette.renderOrder = black > 0 ? 20000 : 1000;
     }
 
     // Mountain-only events.

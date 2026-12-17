@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import {
-  REDUCED_TIMELINE, TRIP_ASSETS, TRIP_PHASES, TRIP_TIMELINE, glassReady, mentionedObjects, scareAmount, tripStage
+  REDUCED_TIMELINE, TRIP_ASSETS, TRIP_PHASES, TRIP_TIMELINE, glassReady, mentionedObjects, returnSteps, scareAmount, scareLunge, tripStage
 } from '../src/date/pitizinha-trip.js';
 import { candies, candyAtmosphere, candyById, secretCandies } from '../src/candies.mjs';
 import { initialState, transition } from '../src/game-machine.mjs';
@@ -21,48 +21,51 @@ test('pitizinha is a hidden easter egg: never sold, eaten from the drawer, date 
   assert.equal(transition(hub, { type: 'EAT_CANDY', value: 'pitizinha' }).candy, 'pitizinha');
   assert.ok(Object.values(candyAtmosphere('pitizinha')).every(value => value === 0));
   for (const t of [0, 10, TRIP_TIMELINE.sober - .01]) assert.equal(tripStage(t).phase, 'sober');
-  assert.ok(TRIP_TIMELINE.sober >= 15 && TRIP_TIMELINE.sober <= 30, 'a short sober start before the trip');
+  assert.ok(TRIP_TIMELINE.sober <= 30, 'a short sober start before the trip');
   const T = TRIP_TIMELINE;
   assert.ok(T.sober + T.onset + T.table <= 50, 'mushrooms on the table within the first minute');
   assert.ok(T.sober + T.onset + T.table + T.melt <= 60, 'on the mountain by one minute');
 });
 
-test('the trip creeps in: onset, table, melting, then the mountain', () => {
+test('30 s of a normal date, a 10 s intro, 30 s of mushrooms, then a slow way back', () => {
+  const T = TRIP_TIMELINE;
+  assert.equal(T.sober, 30);
+  assert.ok(T.onset + T.table + T.melt <= 10, 'the intro lasts at most 10 s');
+  assert.equal(T.mountain, 30);
   const phases = [];
-  for (let t = 0; t < mountainAt + 5; t += .5) {
+  for (let t = 0; t < mountainAt + T.mountain + T.returning + 5; t += .25) {
     const { phase } = tripStage(t);
     if (phases.at(-1) !== phase) phases.push(phase);
   }
-  assert.deepEqual(phases, ['sober', 'onset', 'table', 'melting', 'mountain']);
-  const melt = tripStage(mountainAt - TRIP_TIMELINE.melt / 2);
-  assert.equal(melt.table, 1);
-  assert.ok(melt.melt > .4 && melt.melt < .6);
+  assert.deepEqual(phases, ['sober', 'onset', 'table', 'melting', 'mountain', 'returning', 'back']);
+  assert.equal(tripStage(29.9).phase, 'sober');
+  assert.equal(tripStage(40).phase, 'mountain');
+  assert.equal(tripStage(69.9).phase, 'mountain');
   assert.equal(tripStage(mountainAt + 20).mountain, 20);
-  for (const phase of ['sober', 'onset', 'table', 'melting', 'mountain', 'returning', 'back'])
+  // The way back is gradual: the date first, the room last.
+  const half = tripStage(mountainAt + T.mountain + T.returning / 2);
+  assert.equal(half.phase, 'returning');
+  const [date, floor, room] = returnSteps(half.returning);
+  assert.ok(date > floor && floor > room && room > 0 && date <= 1);
+  assert.deepEqual(returnSteps(1), [1, 1, 1]);
+  for (const phase of ['sober', 'onset', 'table', 'melting', 'mountain', 'scare', 'returning', 'back'])
     assert.ok(TRIP_PHASES.includes(phase));
 });
 
-test('the nightmare creeps in, holds and snaps back in a blink, twice', () => {
-  const { scareAfter, scareLength, secondScareAfter } = TRIP_TIMELINE;
-  assert.equal(scareAmount(scareAfter - 1), 0);
-  assert.ok(scareAmount(scareAfter + 1) > 0 && scareAmount(scareAfter + 1) < 1);
-  assert.equal(scareAmount(scareAfter + 5), 1);
-  assert.ok(scareAmount(scareAfter + scareLength - .06) < 1);
+test('the nightmare blacks out the screen for 5 s while the face lunges, then snaps back', () => {
+  const { scareAfter, scareLength } = TRIP_TIMELINE;
+  assert.equal(scareLength, 5);
+  assert.ok(scareAfter > 0 && scareAfter + scareLength < TRIP_TIMELINE.mountain, 'inside the mushroom world');
+  assert.equal(scareAmount(scareAfter - .1), 0);
+  assert.equal(scareAmount(scareAfter + .5), 1, 'black almost at once');
+  assert.equal(scareAmount(scareAfter + 4), 1);
   assert.equal(scareAmount(scareAfter + scareLength + .01), 0);
-  assert.equal(scareAmount(secondScareAfter + 5), 1);
-  assert.equal(scareAmount(scareAfter + 5, { allowed: false }), 0, 'never during a minigame');
-  // Reduced effects: one short scare only.
-  assert.equal(scareAmount(TRIP_TIMELINE.secondScareAfter + 2, { reduced: true }), 0);
-  assert.ok(REDUCED_TIMELINE.scareLength < TRIP_TIMELINE.scareLength);
-});
-
-test('the glass only glows on the mountain, never mid-scare, and three sips bring the venue back', () => {
-  assert.equal(glassReady(TRIP_TIMELINE.glassAfter - 1, 0), false);
-  assert.equal(glassReady(TRIP_TIMELINE.glassAfter + 1, 0), true);
-  assert.equal(glassReady(TRIP_TIMELINE.secondScareAfter + 5, 0), false);
-  assert.equal(glassReady(TRIP_TIMELINE.glassAfter + 1, 3), false);
-  assert.equal(tripStage(mountainAt + 60, { sips: 1 }).phase, 'returning');
-  assert.equal(tripStage(mountainAt + 60, { sips: 3 }).phase, 'back');
+  assert.equal(scareAmount(scareAfter + 2, { allowed: false }), 0, 'never during a minigame');
+  assert.ok(scareLunge(scareAfter + 1) < scareLunge(scareAfter + 3));
+  assert.ok(scareLunge(scareAfter + 3) < .4, 'a slow creep first');
+  assert.ok(scareLunge(scareAfter + scareLength - .05) > .95, 'then right in the face');
+  assert.equal(glassReady(), false, 'no glass: the return is automatic');
+  assert.equal(REDUCED_TIMELINE.scareLength, 5);
 });
 
 test('what the date mentions pops into the sky', () => {
