@@ -1,12 +1,12 @@
 // Opening music configuration.
 //
 // The replacement song (public/assets/audio/opening/opening-song.mp3, 209.9 s)
-// has its musical drop at 31.0 s. The bird's feet contact with the sill happens
-// at plan.marks().contact ≈ 28.151 s of the opening sequence, so synced
-// playback starts the song 2.849 s into the file at sequence time 0 (short
-// 0.35 s fade-in) and the song's 31.0 s drop lands exactly on the feet-contact
-// frame. The opening clock follows AudioContext time, so the landing cannot
-// drift from the music.
+// has its musical drop at 31.0 s. After the title pre-roll the bird's feet
+// contact with the sill happens at plan.openingMarks().contact ≈ 34.151 s of
+// the opening sequence (6 s pre-roll + 28.151 s route), so synced playback
+// schedules the song to start at 3.151 s (from file time 0, fade-in 4 s) and
+// the 31.0 s drop still lands exactly on the feet-contact frame. The opening
+// clock follows AudioContext time, so the landing cannot drift from the music.
 //
 // With `dropTime: null` the legacy behaviour is kept: the track starts at the
 // beginning of CITY_ESTABLISHING and fades in over `fadeIn` seconds.

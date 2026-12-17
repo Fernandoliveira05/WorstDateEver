@@ -59,7 +59,29 @@ export const OPENING_SHOTS = Object.freeze({
     innerPerch: { clearance: .04 }
   },
 
-  /** Fixed opening states (story timings). */
+  /**
+   * Title pre-roll: hold the world-space "Worst Date Ever" logo dead ahead
+   * from far enough to read (≈30% of frame width), then dolly smoothly past it
+   * and hand off to the bird chase. The bird stays at its route start until
+   * `birdDelay` seconds into the dolly; the rest of the flight keeps its
+   * original bird-route timings, shifted by `birdStart`.
+   */
+  titleIntro: {
+    /** CITY_ESTABLISHING duration: static hold (starts under the 1.8 s fade). */
+    hold: 5.4,
+    /** BIRD_FOLLOW dolly + hand-off to the follow camera (seconds). */
+    dolly: 3.54,
+    /** Bird stays at the route start this long into BIRD_FOLLOW before flying. */
+    birdDelay: .6,
+    /** Hold camera distance from the title along its plane normal (metres). */
+    distance: 8.0,
+    /** Hold/dolly FOV (same as the chase camera). */
+    fov: 58,
+    /** Last part of the dolly over which the look target eases to the route. */
+    targetBlend: .8
+  },
+
+  /** Fixed opening states (story timings, in bird-route seconds after the pre-roll). */
   fixed: { CITY_ESTABLISHING: 2.0, BIRD_FOLLOW: 4.0 },
   /** Minimum duration of each derived flight state. */
   minimum: { BIRD_POV_TRANSITION: 6, CITY_DESCENT: 5, HOUSE_APPROACH: 2.2, BRAKING: .8 },
@@ -125,11 +147,12 @@ export const OPENING_SHOTS = Object.freeze({
       /** Centred on the bird's height so the bird crosses the middle of the logo. */
       lift: 0,
       /**
-       * The near ramp starts only once the bird is almost touching the plane,
-       * so the bird is visibly silhouetted against the logo as it crosses; it
-       * is fully gone ~0.1 s later, before the camera reaches the near plane.
+       * Full opacity before the approach (< 9 m) and through the title hold;
+       * during the dolly it dissolves between 5.2 m and 3.4 m from the plane,
+       * while still fully inside the frame (~78% wide, ~95% tall at the end
+       * of the fade), then stays hidden behind the camera.
        */
-      fade: { inNear: 9, inFar: 22, outNear: .06, outFar: 1.1, behindNear: .2, behindFar: -1.5 }
+      fade: { inNear: 9, inFar: 22, outNear: 3.4, outFar: 5.2, behindNear: .2, behindFar: -1.5 }
     },
 
     /**

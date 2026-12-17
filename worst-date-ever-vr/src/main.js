@@ -3475,8 +3475,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     });
     // Opening music: config-driven (see src/opening-music-config.js). With
     // dropTime null it keeps the legacy element stream; with dropTime set the
-    // drop is scheduled onto plan.marks()[syncMark] (feet contact by default).
-    const planMarks = plan?.marks?.() ?? null;
+    // drop is scheduled onto plan.openingMarks()[syncMark] (feet contact by
+    // default, in absolute opening clock seconds after the title pre-roll).
+    const planMarks = plan?.openingMarks?.() ?? plan?.marks?.() ?? null;
     const landingAt = planMarks && Number.isFinite(planMarks[OPENING_MUSIC.syncMark])
       ? planMarks[OPENING_MUSIC.syncMark] : null;
     const music = createOpeningMusic({

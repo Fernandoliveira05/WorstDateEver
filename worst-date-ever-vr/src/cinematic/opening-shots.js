@@ -116,9 +116,45 @@ export function installOpeningShots(o) {
 
   // --- clocks --------------------------------------------------------------
   let schedule = new Map(scheduleOf(opening.timeline).map(row => [row.state, row.start]));
+  const birdStart = plan.birdStart ?? 0;
+  const titleCfg = config.titleIntro ?? {};
+  const titleFov = titleCfg.fov ?? cam.follow.fov;
+
+  // Title pre-roll: the hold camera sits on the title plane's normal, at the
+  // title's height, so the whole logo is centred both on desktop and in VR
+  // (the XR rig only turns in yaw; matching eye height keeps the level horizon
+  // aimed at the title centre instead of pitching down at the bird route).
+  const titleTarget = v();
+  const titleNormal = v();
+  const titleHoldPos = v();
+  const titleDollyTarget = v();
+  let titleFromCredits = false;
+  function readTitlePlacement() {
+    const placed = credits.placements?.find(item => item.kind === 'title') ?? null;
+    if (placed) {
+      titleTarget.fromArray(placed.position);
+      titleNormal.fromArray(placed.normal).setY(0);
+      titleFromCredits = true;
+    } else {
+      const spec = config.credits?.title;
+      if (!spec || !path) return false;
+      const arc = Math.min(1, Math.max(0, spec.fraction ?? 0)) * path.length;
+      titleTarget.fromArray(path.positionAt(arc));
+      titleTarget.y += spec.lift ?? 0;
+      const tangent = path.tangentAt(arc);
+      const flat = Math.hypot(tangent[0], tangent[2]) || 1;
+      titleNormal.set(-tangent[0] / flat, 0, -tangent[2] / flat);
+    }
+    if (titleNormal.lengthSq() < 1e-6) titleNormal.set(0, 0, 1);
+    titleNormal.normalize();
+    titleHoldPos.copy(titleTarget).addScaledVector(titleNormal, titleCfg.distance ?? 8.0);
+    return true;
+  }
+  readTitlePlacement();
+
   let birdTime = 0, perchClock = 0, lastSynced = null;
-  /** Bird clock for the current opening state (opening clock while timed). */
-  function clockNow() {
+  /** Opening state clock (absolute since CITY_ESTABLISHING). */
+  function openingClockNow() {
     const state = opening.state;
     if (state === S.INITIALIZING) return 0;
     if (schedule.has(state) && Number.isFinite(durationOf(opening.timeline, state))) return schedule.get(state) + opening.clock;
@@ -129,7 +165,10 @@ export function installOpeningShots(o) {
     const stamp = opening.state + ':' + opening.clock + ':' + perchClock;
     if (stamp === lastSynced) return bird.frame;
     lastSynced = stamp;
-    birdTime = clockNow();
+    // The title pre-roll delays the bird route: it waits at the route start
+    // for `birdStart` seconds, then the rest of the flight keeps its original
+    // bird-route clock.
+    birdTime = Math.max(0, openingClockNow() - birdStart);
     bird.seek(birdTime);
     return bird.frame;
   }
@@ -157,6 +196,71 @@ export function installOpeningShots(o) {
     pathPoint(s - back, out.position).addScaledVector(up, uy).addScaledVector(right, rx);
     pathPoint(s + lookAhead, out.target).addScaledVector(up, .1);
     out.fov = fov;
+    return out;
+  }
+
+  // --- title pre-roll --------------------------------------------------------
+  // The hold camera is centered on the title (same height and plane normal),
+  // then a cubic-Hermite dolly (zero start velocity, matching follow-camera end
+  // velocity) moves from the hold point to the follow camera at the end of the
+  // dolly, matching its position AND velocity so the hand-off into
+  // BIRD_POV_TRANSITION has no snap. The look target stays on the title centre
+  // until it has faded out, then eases onto the route target.
+  const titleDollyDuration = titleCfg.dolly ?? 0;
+  const titleBlend = titleCfg.targetBlend ?? .8;
+  const titleBirdDelay = titleCfg.birdDelay ?? 0;
+  let titleDollyPlan = null;
+  function ensureTitlePlacement() {
+    if (!titleFromCredits && credits.ready) readTitlePlacement();
+  }
+  function titleHoldPose(out) {
+    ensureTitlePlacement();
+    out.position.copy(titleHoldPos);
+    out.target.copy(titleTarget);
+    out.fov = titleFov;
+    return out;
+  }
+  function followTargetFor(frame, out) {
+    const s = frame.distance ?? 0;
+    return pathPoint(s + cam.follow.lookAhead, out).addScaledVector(up, .1);
+  }
+  function ensureTitleDollyPlan() {
+    if (titleDollyPlan) return titleDollyPlan;
+    const endBt = Math.max(0, titleDollyDuration - titleBirdDelay);
+    const endPose = { position: v(), target: v(), fov: cam.follow.fov };
+    followPose(seq.evaluate(endBt), endPose);
+    const eps = .01;
+    const next = { position: v(), target: v(), fov: cam.follow.fov };
+    followPose(seq.evaluate(endBt + eps), next);
+    const velocity = next.position.clone().sub(endPose.position).divideScalar(eps);
+    titleDollyPlan = {
+      endPose: { position: endPose.position.clone(), target: endPose.target.clone(), fov: endPose.fov },
+      velocity
+    };
+    return titleDollyPlan;
+  }
+  const easeTitleDolly = u => {
+    const u2 = u * u, u3 = u2 * u;
+    // Cubic Hermite with zero start velocity: smooth acceleration, then
+    // matches the follow camera's velocity at the hand-off.
+    return { h00: 2 * u3 - 3 * u2 + 1, h01: -2 * u3 + 3 * u2, h11: u3 - u2 };
+  };
+  function titleDollyPose(clock, frame, out) {
+    ensureTitlePlacement();
+    const planDolly = ensureTitleDollyPlan();
+    const D = Math.max(1e-6, titleDollyDuration);
+    const u = Math.min(1, Math.max(0, clock / D));
+    const { h00, h01, h11 } = easeTitleDolly(u);
+    out.position.copy(titleHoldPos).multiplyScalar(h00)
+      .addScaledVector(planDolly.endPose.position, h01)
+      .addScaledVector(planDolly.velocity, D * h11);
+    followTargetFor(frame, titleDollyTarget);
+    const w = titleBlend > 0 ? smooth(D - titleBlend, D, clock) : 1;
+    // Gentle look-at bias: the title owns the aim until its fade completes,
+    // then the target eases to the route ahead. In VR the rig reads this
+    // horizontal aim, so the title sits straight ahead of the rig forward.
+    out.target.copy(titleTarget).lerp(titleDollyTarget, w);
+    out.fov = titleFov + (cam.follow.fov - titleFov) * ease('inOutSine', u);
     return out;
   }
 
@@ -244,8 +348,19 @@ export function installOpeningShots(o) {
 
   // --- shots -----------------------------------------------------------------
   const shots = {
-    [S.CITY_ESTABLISHING]: { update() { return followPose(sync(), pose); } },
-    [S.BIRD_FOLLOW]: { update() { return followPose(sync(), pose); } },
+    [S.CITY_ESTABLISHING]: {
+      update() {
+        sync();
+        return titleHoldPose(pose);
+      }
+    },
+    [S.BIRD_FOLLOW]: {
+      update(ctx) {
+        const frame = sync();
+        if (titleDollyDuration > 0 && ctx.clock < titleDollyDuration) return titleDollyPose(ctx.clock, frame, pose);
+        return followPose(frame, pose);
+      }
+    },
     [S.BIRD_POV_TRANSITION]: {
       update(ctx) {
         const frame = sync();
@@ -489,7 +604,10 @@ export function installOpeningShots(o) {
       const state = opening.state;
       const index = at(state);
       const visible = opening.active && index > at(S.INITIALIZING) && index < at(S.WAKE_UP);
-      bird.object3D.visible = visible;
+      // Keep the frozen route-start bird out of the title hold (and the small
+      // pre-launch delay of the dolly); it joins in as the dolly begins.
+      const birdWaiting = state === S.CITY_ESTABLISHING || (state === S.BIRD_FOLLOW && opening.clock < titleBirdDelay);
+      bird.object3D.visible = visible && !birdWaiting;
       if (opening.active && index > at(S.INITIALIZING)) updateInterior(state);
       if (!visible) { credits.hide(); return; }
       const before = birdTime;
