@@ -93,15 +93,27 @@ export function planOpeningFlight({ route, landing, meta, config, sequence }) {
   const tApproach = timeAtPoint(sampleAtArc(route, segment('house-approach').from));
 
   const fixed = config.fixed, min = config.minimum, perch = config.perch;
-  const boundaries = { CITY_ESTABLISHING: 0, BIRD_FOLLOW: fixed.CITY_ESTABLISHING };
-  boundaries.BIRD_POV_TRANSITION = boundaries.BIRD_FOLLOW + fixed.BIRD_FOLLOW;
-  boundaries.CITY_DESCENT = Math.max(boundaries.BIRD_POV_TRANSITION + min.BIRD_POV_TRANSITION, tDescent);
-  boundaries.HOUSE_APPROACH = Math.max(boundaries.CITY_DESCENT + min.CITY_DESCENT, tApproach);
-  boundaries.BRAKING = Math.min(marks0.routeEnd - min.BRAKING, Math.max(boundaries.HOUSE_APPROACH + min.HOUSE_APPROACH, marks0.brakeStart));
-  boundaries.WINDOW_LANDING = marks0.routeEnd;
-  boundaries.LOOKING_INSIDE = marks0.landed + perch.settle;
-  boundaries.WINDOW_ENTRY = boundaries.LOOKING_INSIDE + perch.lookingInside;
-  boundaries.BED_REVEAL = boundaries.WINDOW_ENTRY + perch.windowEntry;
+  const intro = config.titleIntro ?? {};
+  const title = {
+    hold: Math.max(0, intro.hold ?? fixed.CITY_ESTABLISHING),
+    dolly: Math.max(0, intro.dolly ?? fixed.BIRD_FOLLOW),
+    birdDelay: Math.max(0, intro.birdDelay ?? 0)
+  };
+  // Bird-route clock starts `birdStart` seconds into the opening (the title
+  // hold + the small bird delay inside the dolly). Everything the bird plan
+  // measures is in bird-route seconds; opening boundaries add birdStart.
+  const birdStart = title.hold + title.birdDelay;
+  const horizon = {};
+  horizon.BIRD_POV_TRANSITION = fixed.CITY_ESTABLISHING + fixed.BIRD_FOLLOW;
+  horizon.CITY_DESCENT = Math.max(horizon.BIRD_POV_TRANSITION + min.BIRD_POV_TRANSITION, tDescent);
+  horizon.HOUSE_APPROACH = Math.max(horizon.CITY_DESCENT + min.CITY_DESCENT, tApproach);
+  horizon.BRAKING = Math.min(marks0.routeEnd - min.BRAKING, Math.max(horizon.HOUSE_APPROACH + min.HOUSE_APPROACH, marks0.brakeStart));
+  horizon.WINDOW_LANDING = marks0.routeEnd;
+  horizon.LOOKING_INSIDE = marks0.landed + perch.settle;
+  horizon.WINDOW_ENTRY = horizon.LOOKING_INSIDE + perch.lookingInside;
+  horizon.BED_REVEAL = horizon.WINDOW_ENTRY + perch.windowEntry;
+  const boundaries = { CITY_ESTABLISHING: 0, BIRD_FOLLOW: title.hold };
+  for (const [state, time] of Object.entries(horizon)) boundaries[state] = birdStart + time;
   const order = Object.keys(boundaries);
   const durations = {};
   const warnings = [];
@@ -109,16 +121,26 @@ export function planOpeningFlight({ route, landing, meta, config, sequence }) {
     durations[order[i]] = Math.round((boundaries[order[i + 1]] - boundaries[order[i]]) * 1000) / 1000;
     if (durations[order[i]] <= 0) warnings.push(`${order[i]} has no time`);
   }
-  if (boundaries.HOUSE_APPROACH >= marks0.routeEnd) warnings.push('route too short for the approach');
+  if (boundaries.HOUSE_APPROACH >= birdStart + marks0.routeEnd) warnings.push('route too short for the approach');
 
-  const headTurnAt = boundaries.LOOKING_INSIDE + perch.headTurnDelay;
-  const hopAt = boundaries.WINDOW_ENTRY + perch.hopDelay;
+  // Bird-sequence events are in bird-route seconds (the shots seek the bird
+  // with max(0, openingClock - birdStart)).
+  const headTurnAt = horizon.LOOKING_INSIDE + perch.headTurnDelay;
+  const hopAt = horizon.WINDOW_ENTRY + perch.hopDelay;
   seq.headTurn(headTurnAt);
+  const marks = () => ({ ...seq.marks(), tDescent, tApproach });
   return {
     sequence: seq, points, speedKeys: keys, landing: land, durations, boundaries, warnings,
+    title: { ...title, birdStart }, birdStart,
     headTurnAt, hopAt,
     /** Schedule the hop once the live inner perch is known. */
     scheduleHop(target, height = .1) { seq.hopInto(target, hopAt, { height }); return seq.marks(); },
-    marks: () => ({ ...seq.marks(), tDescent, tApproach })
+    marks,
+    /** Absolute opening-clock marks (for music sync / QA). */
+    openingMarks() {
+      const out = {};
+      for (const [key, value] of Object.entries(marks())) if (Number.isFinite(value)) out[key] = birdStart + value;
+      return out;
+    }
   };
 }

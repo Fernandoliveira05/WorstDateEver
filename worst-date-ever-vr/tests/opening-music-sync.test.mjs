@@ -11,14 +11,16 @@ test('opening music config uses the replacement song with its 31 s drop synced t
   assert.equal(OPENING_MUSIC.volume, 0.5);
   assert.equal(OPENING_MUSIC.fadeIn, 4);
   assert.equal(OPENING_MUSIC.fadeOut, 6);
-  // Current Pietra-room bird contact mark (plan.marks().contact): 28.1515 s.
-  const contact = 28.15149150660986;
+  // Current Pietra-room bird contact mark (plan.openingMarks().contact):
+  // 6 s title pre-roll + 28.1515 s bird route = 34.1515 s.
+  const contact = 34.15149150660986;
   const schedule = computeMusicSchedule({
     musicStartAt: 0, landingAt: contact, dropTime: OPENING_MUSIC.dropTime, fadeIn: OPENING_MUSIC.fadeIn
   });
   assert.equal(schedule.mode, 'synced');
-  assert.ok(Math.abs(schedule.fileOffset - (31 - contact)) < 1e-9);
-  assert.ok(Math.abs(schedule.fileOffset - 2.8485) < 1e-4);
+  assert.ok(Math.abs(schedule.startDelay - (contact - 31)) < 1e-9);
+  assert.ok(Math.abs(schedule.startDelay - 3.1515) < 1e-4);
+  assert.equal(schedule.fileOffset, 0);
   assert.ok(Math.abs(schedule.dropAtSequenceTime - contact) < 1e-9);
   assert.equal(schedule.aligned, true);
 });

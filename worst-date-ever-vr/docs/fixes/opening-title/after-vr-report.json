@@ -1,0 +1,652 @@
+{
+  "phase": "vr",
+  "startedAt": "2026-12-17T03:41:46.923Z",
+  "frames": [
+    {
+      "t": 2,
+      "state": "CITY_ESTABLISHING",
+      "clock": 2.017,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.2775,
+        "maxX": 0.2775,
+        "minY": -0.2133,
+        "maxY": 0.2133,
+        "widthFrac": 0.2775,
+        "heightFrac": 0.2133,
+        "cx": 0,
+        "cy": 0,
+        "inFrame": true,
+        "aheadDot": 1,
+        "yawErrorRad": 0,
+        "distance": 8.028,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7886,
+        "eye": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "xrCamPos": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "eyeCamPos": [
+          -63.292,
+          24.763,
+          -110.454
+        ]
+      },
+      "file": "vr-t02.00s.png"
+    },
+    {
+      "t": 2.5,
+      "state": "CITY_ESTABLISHING",
+      "clock": 2.517,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.2775,
+        "maxX": 0.2775,
+        "minY": -0.2133,
+        "maxY": 0.2133,
+        "widthFrac": 0.2775,
+        "heightFrac": 0.2133,
+        "cx": 0,
+        "cy": 0,
+        "inFrame": true,
+        "aheadDot": 1,
+        "yawErrorRad": 0,
+        "distance": 8.028,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7886,
+        "eye": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "xrCamPos": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "eyeCamPos": [
+          -63.292,
+          24.763,
+          -110.454
+        ]
+      },
+      "file": "vr-t02.50s.png"
+    },
+    {
+      "t": 3,
+      "state": "CITY_ESTABLISHING",
+      "clock": 3.017,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.2775,
+        "maxX": 0.2775,
+        "minY": -0.2133,
+        "maxY": 0.2133,
+        "widthFrac": 0.2775,
+        "heightFrac": 0.2133,
+        "cx": 0,
+        "cy": 0,
+        "inFrame": true,
+        "aheadDot": 1,
+        "yawErrorRad": 0,
+        "distance": 8.028,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7886,
+        "eye": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "xrCamPos": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "eyeCamPos": [
+          -63.292,
+          24.763,
+          -110.454
+        ]
+      },
+      "file": "vr-t03.00s.png"
+    },
+    {
+      "t": 3.5,
+      "state": "CITY_ESTABLISHING",
+      "clock": 3.517,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.2775,
+        "maxX": 0.2775,
+        "minY": -0.2133,
+        "maxY": 0.2133,
+        "widthFrac": 0.2775,
+        "heightFrac": 0.2133,
+        "cx": 0,
+        "cy": 0,
+        "inFrame": true,
+        "aheadDot": 1,
+        "yawErrorRad": 0,
+        "distance": 8.028,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7886,
+        "eye": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "xrCamPos": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "eyeCamPos": [
+          -63.292,
+          24.763,
+          -110.454
+        ]
+      },
+      "file": "vr-t03.50s.png"
+    },
+    {
+      "t": 4,
+      "state": "CITY_ESTABLISHING",
+      "clock": 4.017,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.2775,
+        "maxX": 0.2775,
+        "minY": -0.2133,
+        "maxY": 0.2133,
+        "widthFrac": 0.2775,
+        "heightFrac": 0.2133,
+        "cx": 0,
+        "cy": 0,
+        "inFrame": true,
+        "aheadDot": 1,
+        "yawErrorRad": 0,
+        "distance": 8.028,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7886,
+        "eye": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "xrCamPos": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "eyeCamPos": [
+          -63.292,
+          24.763,
+          -110.454
+        ]
+      },
+      "file": "vr-t04.00s.png"
+    },
+    {
+      "t": 4.5,
+      "state": "CITY_ESTABLISHING",
+      "clock": 4.517,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.2775,
+        "maxX": 0.2775,
+        "minY": -0.2133,
+        "maxY": 0.2133,
+        "widthFrac": 0.2775,
+        "heightFrac": 0.2133,
+        "cx": 0,
+        "cy": 0,
+        "inFrame": true,
+        "aheadDot": 1,
+        "yawErrorRad": 0,
+        "distance": 8.028,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7886,
+        "eye": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "xrCamPos": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "eyeCamPos": [
+          -63.292,
+          24.763,
+          -110.454
+        ]
+      },
+      "file": "vr-t04.50s.png"
+    },
+    {
+      "t": 5,
+      "state": "CITY_ESTABLISHING",
+      "clock": 5.017,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.2775,
+        "maxX": 0.2775,
+        "minY": -0.2133,
+        "maxY": 0.2133,
+        "widthFrac": 0.2775,
+        "heightFrac": 0.2133,
+        "cx": 0,
+        "cy": 0,
+        "inFrame": true,
+        "aheadDot": 1,
+        "yawErrorRad": 0,
+        "distance": 8.028,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7886,
+        "eye": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "xrCamPos": [
+          -63.331,
+          24.763,
+          -110.469
+        ],
+        "eyeCamPos": [
+          -63.292,
+          24.763,
+          -110.454
+        ]
+      },
+      "file": "vr-t05.00s.png"
+    },
+    {
+      "t": 5.5,
+      "state": "BIRD_FOLLOW",
+      "clock": 0.117,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.2779,
+        "maxX": 0.2779,
+        "minY": -0.2139,
+        "maxY": 0.2132,
+        "widthFrac": 0.2779,
+        "heightFrac": 0.2135,
+        "cx": 0,
+        "cy": -0.0002,
+        "inFrame": true,
+        "aheadDot": 1,
+        "yawErrorRad": 0,
+        "distance": 8.019,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7886,
+        "eye": [
+          -63.328,
+          24.766,
+          -110.46
+        ],
+        "xrCamPos": [
+          -63.328,
+          24.766,
+          -110.46
+        ],
+        "eyeCamPos": [
+          -63.289,
+          24.766,
+          -110.445
+        ]
+      },
+      "file": "vr-t05.50s.png"
+    },
+    {
+      "t": 6,
+      "state": "BIRD_FOLLOW",
+      "clock": 0.617,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.287,
+        "maxX": 0.2861,
+        "minY": -0.2291,
+        "maxY": 0.2114,
+        "widthFrac": 0.2866,
+        "heightFrac": 0.2203,
+        "cx": -0.0002,
+        "cy": -0.0044,
+        "inFrame": true,
+        "aheadDot": 1,
+        "yawErrorRad": 0.0005,
+        "distance": 7.776,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7882,
+        "eye": [
+          -63.251,
+          24.831,
+          -110.23
+        ],
+        "xrCamPos": [
+          -63.251,
+          24.831,
+          -110.23
+        ],
+        "eyeCamPos": [
+          -63.212,
+          24.831,
+          -110.214
+        ]
+      },
+      "file": "vr-t06.00s.png"
+    },
+    {
+      "t": 6.5,
+      "state": "BIRD_FOLLOW",
+      "clock": 1.117,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.3144,
+        "maxX": 0.3119,
+        "minY": -0.2693,
+        "maxY": 0.2123,
+        "widthFrac": 0.3132,
+        "heightFrac": 0.2408,
+        "cx": -0.0006,
+        "cy": -0.0143,
+        "inFrame": true,
+        "aheadDot": 0.9996,
+        "yawErrorRad": 0.0016,
+        "distance": 7.118,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7869,
+        "eye": [
+          -63.038,
+          24.965,
+          -109.604
+        ],
+        "xrCamPos": [
+          -63.038,
+          24.965,
+          -109.604
+        ],
+        "eyeCamPos": [
+          -62.999,
+          24.965,
+          -109.589
+        ]
+      },
+      "file": "vr-t06.50s.png"
+    },
+    {
+      "t": 7,
+      "state": "BIRD_FOLLOW",
+      "clock": 1.617,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.3794,
+        "maxX": 0.3754,
+        "minY": -0.3515,
+        "maxY": 0.2297,
+        "widthFrac": 0.3774,
+        "heightFrac": 0.2906,
+        "cx": -0.001,
+        "cy": -0.0304,
+        "inFrame": true,
+        "aheadDot": 0.9982,
+        "yawErrorRad": 0.0031,
+        "distance": 5.915,
+        "visible": true,
+        "opacity": 1,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7837,
+        "eye": [
+          -62.642,
+          25.121,
+          -108.46
+        ],
+        "xrCamPos": [
+          -62.642,
+          25.121,
+          -108.46
+        ],
+        "eyeCamPos": [
+          -62.602,
+          25.121,
+          -108.445
+        ]
+      },
+      "file": "vr-t07.00s.png"
+    },
+    {
+      "t": 7.5,
+      "state": "BIRD_FOLLOW",
+      "clock": 2.117,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.4798,
+        "maxX": 0.4872,
+        "minY": -0.4647,
+        "maxY": 0.2843,
+        "widthFrac": 0.4835,
+        "heightFrac": 0.3745,
+        "cx": 0.0018,
+        "cy": -0.0451,
+        "inFrame": true,
+        "aheadDot": 0.996,
+        "yawErrorRad": 0,
+        "distance": 4.626,
+        "visible": true,
+        "opacity": 0.76,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7745,
+        "eye": [
+          -62.21,
+          25.175,
+          -107.237
+        ],
+        "xrCamPos": [
+          -62.21,
+          25.175,
+          -107.237
+        ],
+        "eyeCamPos": [
+          -62.17,
+          25.175,
+          -107.222
+        ]
+      },
+      "file": "vr-t07.50s.png"
+    },
+    {
+      "t": 8,
+      "state": "BIRD_FOLLOW",
+      "clock": 2.617,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.8022,
+        "maxX": 0.8499,
+        "minY": -0.8042,
+        "maxY": 0.5027,
+        "widthFrac": 0.826,
+        "heightFrac": 0.6534,
+        "cx": 0.0119,
+        "cy": -0.0754,
+        "inFrame": true,
+        "aheadDot": 0.9894,
+        "yawErrorRad": 0,
+        "distance": 2.727,
+        "visible": false,
+        "opacity": 0,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7575,
+        "eye": [
+          -61.567,
+          25.158,
+          -105.438
+        ],
+        "xrCamPos": [
+          -61.567,
+          25.158,
+          -105.438
+        ],
+        "eyeCamPos": [
+          -61.527,
+          25.158,
+          -105.424
+        ]
+      },
+      "file": "vr-t08.00s.png"
+    },
+    {
+      "t": 8.5,
+      "state": "BIRD_FOLLOW",
+      "clock": 3.117,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -5.9591,
+        "maxX": 8.4418,
+        "minY": -7.6184,
+        "maxY": 5.8368,
+        "widthFrac": 7.2004,
+        "heightFrac": 6.7276,
+        "cx": 0.6207,
+        "cy": -0.4454,
+        "inFrame": false,
+        "aheadDot": 0.7967,
+        "yawErrorRad": 0.2687,
+        "distance": 0.403,
+        "visible": false,
+        "opacity": 0,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7621,
+        "eye": [
+          -60.757,
+          24.989,
+          -103.201
+        ],
+        "xrCamPos": [
+          -60.757,
+          24.989,
+          -103.201
+        ],
+        "eyeCamPos": [
+          -60.717,
+          24.989,
+          -103.187
+        ]
+      },
+      "file": "vr-t08.50s.png"
+    },
+    {
+      "t": 9,
+      "state": "BIRD_FOLLOW",
+      "clock": 3.617,
+      "immersive": true,
+      "xrFade": 0,
+      "title": {
+        "minX": -0.8205,
+        "maxX": 0.9324,
+        "minY": -0.7372,
+        "maxY": 0.6248,
+        "widthFrac": 0.8764,
+        "heightFrac": 0.681,
+        "cx": 0.028,
+        "cy": -0.0281,
+        "inFrame": true,
+        "aheadDot": -0.9972,
+        "yawErrorRad": 3.0903,
+        "distance": 2.551,
+        "visible": false,
+        "opacity": 0,
+        "rigPitch": 0,
+        "rigRoll": 0,
+        "rigYaw": -2.7767,
+        "eye": [
+          -59.77,
+          24.621,
+          -100.513
+        ],
+        "xrCamPos": [
+          -59.77,
+          24.621,
+          -100.513
+        ],
+        "eyeCamPos": [
+          -59.731,
+          24.621,
+          -100.498
+        ]
+      },
+      "file": "vr-t09.00s.png"
+    }
+  ],
+  "checks": {
+    "holdStart": 5.4,
+    "dollyDuration": 3.54,
+    "holdFrames": 7,
+    "holdReadable": true,
+    "dollyVisibleFrames": 5,
+    "dollyReadable": true,
+    "rigLevel": true,
+    "minHoldWidthFrac": 0.2775,
+    "maxHoldYawErrorRad": 0,
+    "maxHoldCentreError": 0
+  },
+  "errors": [],
+  "warnings": [
+    "[credits] Fernando Oliveira intersected wire \"wires\" and was nudged inward 0.9 m"
+  ]
+}

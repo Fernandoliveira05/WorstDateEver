@@ -66,8 +66,12 @@ immersive VR as well):
 
 - **Title:** the real `src/brand-art.js` logo canvas (the same lockup the game
   menu uses) on a ~5 m plane centred on the bird path at 10 % of the route. The
-  plane faces back along the route; the bird and the camera fly through its
-  centre. It fades in on approach and dissolves as the camera reaches it.
+  plane faces back along the route. The opening first holds a centred, level
+  view of the logo from 8 m (about 28 % of the frame width) for the 5.4 s
+  `CITY_ESTABLISHING` state, then a 3.54 s eased dolly advances and hands off to
+  the bird chase (`BIRD_FOLLOW`), matching the chase camera's position and
+  velocity. The title dissolves between 5.2 m and 3.4 m during the dolly so it
+  never clips out of frame while readable.
 - **Credits:** Isadora Gatto (credited first as the game's creator under
   "Um jogo de"), then Pietra Batista, Leonardo Ogata, Ian Simão and Fernando
   Oliveira, alternating **right → left** of the path (2.5 m lateral, at bird
