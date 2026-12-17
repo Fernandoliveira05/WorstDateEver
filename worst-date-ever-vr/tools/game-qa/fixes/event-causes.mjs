@@ -32,7 +32,7 @@ import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { freePort } from '../lib/harness.mjs';
 import { launchChromium, openPage, serveDist, sleep } from '../../perf/cdp-session.mjs';
-import { EVENT_CAUSE_STAGES, EVENT_VIEW_CONE_DEG, SEAT_HEAD, viewAzimuthDeg } from '../../../src/date/event-causes.mjs';
+import { EVENT_CAUSE_STAGES, EVENT_CLEARANCE, EVENT_VIEW_CONE_DEG, SEAT_HEAD, viewAzimuthDeg } from '../../../src/date/event-causes.mjs';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -64,9 +64,17 @@ const applicable = (venue, id) => {
 };
 
 const DT = 1 / 60;
-const HEAD_PITCH_DEG = 34;
-const SHEET_STEP = 0.75;   // seconds of probe time between contact-sheet frames
-const FRAMES = 13;
+// The evidence head looks down at the table by PITCH_BY_EVENT and glances toward the
+// action by up to MAX_GLANCE_DEG (a seated player turns to a person walking up);
+// the +-50 deg cone assertions are always measured from the straight-ahead seat.
+// NPC heads are at or below the seated eye line, so the evidence head can look
+// well down at the table without cropping a standing actor.
+const PITCH_BY_EVENT = { water_spill: 24, dropped_menu: 26, bathroom_mishap: 26, wrong_order: 24, loud_guest: 12, awkward_friend: 12 };
+const MAX_GLANCE_DEG = 30;
+// Contact-sheet timestamps (probe seconds): sparse in the approach, dense around
+// the contact and the consequence.
+const SHEET_TIMES = [0, 1, 2, 2.8, 3.3, 3.6, 3.9, 4.3, 4.8, 5.5, 6.5, 7.5, 9];
+const FRAMES = SHEET_TIMES.length;
 // Titles/announcements from the old event presentation: none may be visible.
 const FORBIDDEN = /PÁSSARO\s+SAFADO|CACHORRO\s+FEZ|ÁGUA\s+DERRAMADA|PEDIDO\s+ERRADO|GARGALHADA\s+NA\s+MESA|PORTA\s+EMPERRADA|CARDÁPIO\s+CAIU|VISITA\s+INESPERADA|EVENTO\s*·|MOMENTO\s+CRÍTICO|ALGO\s+ACONTECEU/;
 const FORBIDDEN_LOOSE = /Pássaro(?:s)?\s+Safado(?:s)?|escolha uma reação|\b\d+\s*s\s*para decidir/i;
@@ -133,7 +141,8 @@ const TICK_AND_SAMPLE = steps => `(() => {
       time: s.time, beat: s.beat && { id: s.beat.id, phase: s.beat.phase, choiceId: s.beat.choiceId },
       event: s.event, player: s.player,
       actors: s.actors.filter(a => a.visible).map(a => ({ name: a.name, position: a.position, head: a.head,
-        walking: a.walking, activity: a.activity })),
+        walking: a.walking, activity: a.activity,
+        joints: ['date', 'waiter', 'visitor', 'diner'].includes(a.name) ? a.joints : undefined })),
       prop: prop && { id: prop.id, position: prop.position, speed: prop.speed, angularSpeed: prop.angularSpeed,
         tilt: prop.tilt, fillL: prop.fillL, visible: prop.visible, owner: prop.owner,
         mass: prop.mass, bodyType: prop.bodyType },
@@ -145,7 +154,7 @@ const TICK_AND_SAMPLE = steps => `(() => {
   return JSON.stringify(out);
 })()`;
 
-async function openVrDate(page, server, venue) {
+async function openVrDate(page, server, venue, eventId) {
   const gesture = expression => page.send('Runtime.evaluate', {
     expression, userGesture: true, awaitPromise: true, returnByValue: true
   });
@@ -178,12 +187,27 @@ async function openVrDate(page, server, venue) {
   const seated = await page.evaluate(`(() => { const T = AFRAME.THREE;
     const head = __wde.camera.object3D.getWorldPosition(new T.Vector3()); return [head.x, head.y, head.z]; })()`);
   const seat = SEAT_HEAD[venue.key];
+  venue.head = seated;
   if (Math.hypot(seated[0] - seat[0], seated[2] - seat[1]) > .35)
     throw new Error(`VR head ${seated.map(v => v.toFixed(2))} is not at the seat ${seat}`);
   await page.evaluate(HIDE_HUD);
-  const pitch = HEAD_PITCH_DEG * Math.PI / 180;
-  await page.evaluate(`(() => { __xrDevice.quaternion.set(Math.sin(-${pitch / 2}), 0, 0, Math.cos(${pitch / 2})); return true; })()`);
+  venue.layout = await page.evaluate(`(() => { const l = window.__wde.date.active().eventQA().layout();
+    return { mainTable: l.mainTable, solids: l.solids, seats: l.seats }; })()`);
+  // Glance toward the cause (clamped), look down at the table.
+  const stage = EVENT_CAUSE_STAGES[venue.key]?.[eventId];
+  const focus = stage?.route ? stage.route[stage.contactIndex] : stage?.actor === 'diner' ? venue.layout.seats.chat_near.position : null;
+  const glance = focus ? Math.max(-MAX_GLANCE_DEG, Math.min(MAX_GLANCE_DEG, viewAzimuthDeg(venue.key, focus))) : 0;
+  const pitchDeg = PITCH_BY_EVENT[eventId] ?? 15;
+  venue.view = { pitch: pitchDeg, yaw: +glance.toFixed(1) };
+  await page.evaluate(`(() => { const T = AFRAME.THREE;
+    const q = new T.Quaternion().setFromEuler(new T.Euler(-${pitchDeg * Math.PI / 180}, ${-glance * Math.PI / 180}, 0, 'YXZ'));
+    __xrDevice.quaternion.set(q.x, q.y, q.z, q.w); return true; })()`);
   await sleep(400);
+  await settle(page);
+  // The head is fixed from here on: the left-eye camera is captured once for
+  // the framing assertions.
+  venue.eye = await page.evaluate(`(() => { const c = __wde.scene.renderer.xr.getCamera().cameras?.[0];
+    return c && { view: [...c.matrixWorldInverse.elements], projection: [...c.projectionMatrix.elements] }; })()`);
 }
 
 const settle = page => page.evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))');
@@ -194,17 +218,17 @@ async function runEvent(page, venue, eventId) {
   const samples = [];
   const frames = [];
   const textHits = [];
-  const perFrame = Math.round(SHEET_STEP / DT);
   const forbiddenSeen = new Set();
   for (let frame = 0; frame < FRAMES; frame++) {
     // Capture first (frame 0 is the instant the beat opens), then advance.
     await settle(page);
     const eye = await page.screenshot();
-    frames.push({ at: +(frame * SHEET_STEP).toFixed(2), data: eye });
+    frames.push({ at: SHEET_TIMES[frame], data: eye });
     const visible = await page.evaluate(VISIBLE_TEXT);
     for (const text of visible.texts) if (forbiddenText(text)) forbiddenSeen.add(text);
     for (const name of visible.ui) forbiddenSeen.add('ui:' + name);
-    samples.push(...JSON.parse(await page.evaluate(TICK_AND_SAMPLE(perFrame))));
+    const next = SHEET_TIMES[frame + 1] ?? SHEET_TIMES[frame] + 1;
+    samples.push(...JSON.parse(await page.evaluate(TICK_AND_SAMPLE(Math.round((next - SHEET_TIMES[frame]) / DT)))));
   }
   return { samples, frames, forbiddenSeen: [...forbiddenSeen] };
 }
@@ -216,6 +240,128 @@ const azimuth = (head, point) => Math.atan2(point[0] - head[0], head[2] - point[
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 const actorOf = (sample, name) => sample.actors.find(a => a.name === name);
 const CAUSE_ACTOR = { waiter: 'waiter', visitor: 'visitor', diner: 'diner' };
+
+
+// ---------------------------------------------------------------------------
+// Clearance and framing (the cause actor must stay clear of the date, the
+// table and the player's head, and be readable in the player's view)
+// ---------------------------------------------------------------------------
+const { dateBody: MIN_DATE_BODY, dateHand: MIN_DATE_HAND, playerBody: MIN_PLAYER_BODY, playerHand: MIN_PLAYER_HAND,
+  tableEdge: TABLE_MARGIN } = EVENT_CLEARANCE; // body joints stay TABLE_MARGIN outside the tabletop footprint
+const SOLID_MARGIN = .05;
+const TABLE_CLEAR_ABOVE = .12;  // body joints higher than this above the tabletop bow over it
+const BODY_JOINTS = ['Head', 'Neck', 'Chest', 'Torso', 'Abdomen', 'Hips', 'UpperArmL', 'UpperArmR',
+  'UpperLegL', 'UpperLegR', 'LowerLegL', 'LowerLegR'];
+const FEET = ['FootL', 'FootR'];
+const HANDS = ['WristL', 'WristR'];
+const ARM_JOINTS = ['LowerArmL', 'LowerArmR', ...HANDS];
+const DATE_JOINTS = ['Head', 'Neck', 'Chest', 'Torso', 'Abdomen', 'Hips'];
+const FRAME_JOINTS = ['Head', 'Chest', 'Hips', 'UpperArmL', 'UpperArmR'];
+const FRAME_LIMIT = .97;        // NDC: the whole upper body stays inside the frame
+const FRAME_MAX_HEIGHT = 1.7;   // ... and fills at most 85% of its height
+const FRAME_MAX_WIDTH = 1.2;    // ... and 60% of its width
+const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const pick = (joints, names) => names.map(name => joints?.[name]).filter(Boolean);
+
+function project(eye, [x, y, z]) {
+  const v = eye.view, q = eye.projection;
+  const vx = v[0] * x + v[4] * y + v[8] * z + v[12], vy = v[1] * x + v[5] * y + v[9] * z + v[13],
+    vz = v[2] * x + v[6] * y + v[10] * z + v[14];
+  const cx = q[0] * vx + q[4] * vy + q[8] * vz + q[12], cy = q[1] * vx + q[5] * vy + q[9] * vz + q[13],
+    cw = q[3] * vx + q[7] * vy + q[11] * vz + q[15];
+  return cw > 0 ? { x: cx / cw, y: cy / cw, depth: cw } : null;
+}
+
+function clearanceMetrics(venue, samples, actorName, window) {
+  const m = { dateBody: Infinity, dateHand: Infinity, playerBody: Infinity, playerHand: Infinity,
+    tableDepth: -Infinity, solidDepth: -Infinity, samples: 0, worst: {} };
+  const head = venue.head, table = venue.layout?.mainTable, solids = venue.layout?.solids ?? [];
+  const note = (key, value, sample, lower = true) => {
+    if (lower ? value < m[key] : value > m[key]) { m[key] = value; m.worst[key] = +(sample.event?.clock ?? 0).toFixed(2); }
+  };
+  for (const sample of samples) {
+    const actor = actorOf(sample, actorName);
+    if (!actor?.joints) continue;
+    m.samples++;
+    const date = actorOf(sample, 'date')?.joints;
+    const body = [...pick(actor.joints, BODY_JOINTS), ...pick(actor.joints, FEET)];
+    const bodyNoFeet = pick(actor.joints, BODY_JOINTS);
+    const hands = pick(actor.joints, ARM_JOINTS);
+    for (const target of pick(date, DATE_JOINTS)) {
+      for (const point of bodyNoFeet) note('dateBody', dist3(point, target), sample);
+      for (const point of hands) note('dateHand', dist3(point, target), sample);
+    }
+    for (const point of bodyNoFeet) note('playerBody', dist3(point, head), sample);
+    for (const point of pick(actor.joints, HANDS)) note('playerHand', dist3(point, head), sample);
+    if (table && venue.key !== 'picnic') {
+      // Penetration depth into the tabletop footprint grown by the margin
+      // (body joints only: an arm or a hand may cross the edge).
+      // The table volume is the footprint up to the clutter line: a torso
+      // bowing over the tabletop (a joint above that line) is not inside it.
+      for (const point of bodyNoFeet) {
+        if (point[1] > table.y + TABLE_CLEAR_ABOVE) continue;
+        const inside = Math.min(point[0] - (table.minX - TABLE_MARGIN), (table.maxX + TABLE_MARGIN) - point[0],
+          point[2] - (table.minZ - TABLE_MARGIN), (table.maxZ + TABLE_MARGIN) - point[2]);
+        note('tableDepth', inside, sample, false);
+      }
+    }
+    for (const point of bodyNoFeet) {
+      for (const solid of solids) {
+        if (solid.size[1] > 3 || solid.size[0] > 4 || solid.size[2] > 4) continue; // room shell
+        const inside = Math.min(
+          solid.size[0] / 2 + SOLID_MARGIN - Math.abs(point[0] - solid.position[0]),
+          solid.size[1] / 2 + SOLID_MARGIN - Math.abs(point[1] - solid.position[1]),
+          solid.size[2] / 2 + SOLID_MARGIN - Math.abs(point[2] - solid.position[2]));
+        note('solidDepth', inside, sample, false);
+      }
+    }
+  }
+  // Framing, while the cause is in progress.
+  const f = { checked: 0, outside: 0, maxHeight: 0, maxWidth: 0, worstOutside: 0 };
+  if (venue.eye) {
+    for (const sample of samples) {
+      const clock = sample.event?.clock;
+      if (clock == null || clock < window[0] || clock > window[1]) continue;
+      const actor = actorOf(sample, actorName);
+      if (!actor?.joints) continue;
+      const pts = pick(actor.joints, FRAME_JOINTS).map(point => project(venue.eye, point));
+      f.checked++;
+      if (pts.some(point => !point)) { f.outside++; f.worstOutside = Infinity; continue; }
+      const xs = pts.map(point => point.x), ys = pts.map(point => point.y);
+      const over = Math.max(...xs.map(Math.abs), ...ys.map(Math.abs));
+      if (over > FRAME_LIMIT) f.outside++;
+      f.worstOutside = Math.max(f.worstOutside, over);
+      f.maxHeight = Math.max(f.maxHeight, Math.max(...ys) - Math.min(...ys));
+      f.maxWidth = Math.max(f.maxWidth, Math.max(...xs) - Math.min(...xs));
+    }
+  }
+  m.frame = f;
+  return m;
+}
+
+function assertClearance(venue, eventId, label, samples, actorName, stage, contactClock) {
+  const hold = stage.holdSeconds ?? stage.laughSeconds ?? 1;
+  const metrics = clearanceMetrics(venue, samples, actorName, [contactClock - .4, contactClock + hold]);
+  const f = metrics.frame, cm = v => (v * 100).toFixed(0) + ' cm';
+  check(`${label}: clearance sampled through the whole sequence (${metrics.samples} ticks)`, metrics.samples >= 60, { samples: metrics.samples });
+  check(`${label}: the ${actorName}'s body stays >= ${cm(MIN_DATE_BODY)} from the date's head and torso (min ${cm(metrics.dateBody)} at t=${metrics.worst.dateBody}s)`,
+    metrics.dateBody >= MIN_DATE_BODY, { min: metrics.dateBody, at: metrics.worst.dateBody });
+  check(`${label}: the ${actorName}'s arms/hands stay >= ${cm(MIN_DATE_HAND)} from the date's head and torso (min ${cm(metrics.dateHand)})`,
+    metrics.dateHand >= MIN_DATE_HAND, { min: metrics.dateHand, at: metrics.worst.dateHand });
+  check(`${label}: the ${actorName}'s body stays >= ${cm(MIN_PLAYER_BODY)} from the player's head (min ${cm(metrics.playerBody)} at t=${metrics.worst.playerBody}s)`,
+    metrics.playerBody >= MIN_PLAYER_BODY, { min: metrics.playerBody, at: metrics.worst.playerBody });
+  check(`${label}: the ${actorName}'s hands stay >= ${cm(MIN_PLAYER_HAND)} from the player's head (min ${cm(metrics.playerHand)})`,
+    metrics.playerHand >= MIN_PLAYER_HAND, { min: metrics.playerHand, at: metrics.worst.playerHand });
+  if (venue.key !== 'picnic') check(`${label}: no body joint below the clutter line enters the tabletop footprint + ${cm(TABLE_MARGIN)} (depth ${cm(metrics.tableDepth)}, only an arm may cross the edge)`,
+    metrics.tableDepth <= 0, { depth: metrics.tableDepth, at: metrics.worst.tableDepth });
+  check(`${label}: no body joint penetrates furniture (depth ${cm(metrics.solidDepth)})`, metrics.solidDepth <= 0,
+    { depth: metrics.solidDepth, at: metrics.worst.solidDepth });
+  check(`${label}: the whole upper body stays inside the player's frame during the cause (${f.checked} ticks, worst |ndc| ${f.worstOutside.toFixed(2)})`,
+    f.checked > 0 && f.outside === 0, f);
+  check(`${label}: ...and does not fill the view (${(f.maxHeight / 2 * 100).toFixed(0)}% of the height, ${(f.maxWidth / 2 * 100).toFixed(0)}% of the width)`,
+    f.maxHeight <= FRAME_MAX_HEIGHT && f.maxWidth <= FRAME_MAX_WIDTH, f);
+  return metrics;
+}
 
 function assertEvent(venue, eventId, run) {
   const label = `${venue.key}/${eventId}`;
@@ -240,8 +386,10 @@ function assertEvent(venue, eventId, run) {
     const firstAz = first ? azimuth(head, actorOf(first, actorName).position) : null;
     check(`${label}: the ${actorName} walks in from outside the view cone (no pop-in)`,
       first && Math.abs(firstAz) >= cone - 1, { firstAz });
-    const seenSeconds = visiblePre.filter(sample => Math.abs(azimuth(head, actorOf(sample, actorName).position)) <= cone).length * DT;
-    check(`${label}: the ${actorName} is seen inside the cone for >= 1 s before/at contact`,
+    const holdEnd = (contact.event.contactClock ?? 0) + (stage.holdSeconds ?? 1);
+    const seenSeconds = samples.filter(sample => sample.event && sample.event.clock <= holdEnd && actorOf(sample, actorName) &&
+      Math.abs(azimuth(head, actorOf(sample, actorName).position)) <= cone).length * DT;
+    check(`${label}: the ${actorName} is seen inside the cone for >= 1 s while approaching and at the table`,
       seenSeconds >= 1, { seenSeconds: +seenSeconds.toFixed(2) });
     // continuous motion: no teleport of the walking actor
     let maxStep = 0;
@@ -257,6 +405,12 @@ function assertEvent(venue, eventId, run) {
   const actorAz = actorAtContact ? azimuth(head, actorHead) : null;
   check(`${label}: causing actor inside the forward +-${cone} deg cone at contact (az ${actorAz?.toFixed(1)})`,
     actorAtContact && Math.abs(actorAz) <= cone, { actorAz });
+
+  if (stage.route && stage.reach) {
+    const hand = contact.event.handDistance;
+    check(`${label}: the ${actorName}'s hand is on the ${stage.reach.prop ?? 'table edge'} at contact (${hand == null ? 'n/a' : (hand * 100).toFixed(0) + ' cm'})`,
+      hand != null && hand < .2, { hand });
+  }
 
   // -- the affected object --------------------------------------------------
   const prop = contact.prop;
@@ -325,6 +479,14 @@ function assertEvent(venue, eventId, run) {
     info.prop = { walked };
   }
   check(`${label}: no event title, notice, countdown or flash on screen`, run.forbiddenSeen.length === 0, run.forbiddenSeen);
+  info.clearance = assertClearance(venue, eventId, label, samples, actorName, stage, contact.event.contactClock);
+  if (venue.eye) {
+    const q = venue.eye.projection;
+    info.view = { head: venue.head, halfFovDeg: { left: +(Math.atan((1 - q[8]) / q[0]) * 180 / Math.PI).toFixed(1),
+      right: +(Math.atan((1 + q[8]) / q[0]) * 180 / Math.PI).toFixed(1),
+      up: +(Math.atan((1 + q[9]) / q[5]) * 180 / Math.PI).toFixed(1),
+      down: +(Math.atan((1 - q[9]) / q[5]) * 180 / Math.PI).toFixed(1) } };
+  }
   info.contactClock = contact.event.contactClock;
   info.actorAz = actorAz;
   return info;
@@ -345,7 +507,7 @@ async function composeSheet(eventId, rows) {
         .resize(tileW).png().toBuffer();
       tiles.push({ at: frame.at, buffer: eye });
     }
-    decoded.push({ venue: row.venue.key, tiles });
+    decoded.push({ venue: row.venue.key, view: row.view, tiles });
   }
   const tileH = (await sharp(decoded[0].tiles[0].buffer).metadata()).height;
   const per = Math.ceil(FRAMES / cols);
@@ -357,7 +519,7 @@ async function composeSheet(eventId, rows) {
   decoded.forEach((row, rowIndex) => {
     const top = rowIndex * rowH;
     svg += `<text x="6" y="${top + 21}" font-family="sans-serif" font-size="19" font-weight="700" fill="#ffd9ec">` +
-      `${eventId} - ${row.venue} (VR, left eye, ${HEAD_PITCH_DEG}° down)</text>`;
+      `${eventId} - ${row.venue} (VR, left eye, ${row.view.pitch}° down, glance ${row.view.yaw}°)</text>`;
     row.tiles.forEach((tile, index) => {
       const x = (index % cols) * (tileW + gap);
       const y = top + titleH + Math.floor(index / cols) * (tileH + labelH + gap);
@@ -392,12 +554,12 @@ try {
           page = await openPage(browser.cdpPort, 'about:blank', { onLog: text => {
             if (/^EXCEPTION|TypeError|ReferenceError/.test(text)) console.log(`[${venue.key}/${eventId}]`, text.slice(0, 500));
           } });
-          await openVrDate(page, server, venue);
+          await openVrDate(page, server, venue, eventId);
           const run = await runEvent(page, venue, eventId);
           if (dump) await writeFile(join(out, `samples-${venue.key}-${eventId}.json`), JSON.stringify(run.samples));
           results.push(assertEvent(venue, eventId, run));
           if (!sheets.has(eventId)) sheets.set(eventId, []);
-          sheets.get(eventId).push({ venue, run });
+          sheets.get(eventId).push({ venue, run, view: { ...venue.view } });
           const exceptions = page.logs.filter(line => /^EXCEPTION/.test(line));
           check(`${venue.key}/${eventId}: no uncaught page exceptions`, exceptions.length === 0, exceptions.slice(0, 5));
         } catch (error) {

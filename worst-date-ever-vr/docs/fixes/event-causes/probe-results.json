@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-17T06:14:24.515Z",
+  "generatedAt": "2026-12-17T07:08:33.168Z",
   "cone": 50,
   "seatHead": {
     "bar": [
       0,
-      0.3
+      0.31
     ],
     "sushi": [
       0,
-      0.41
+      0.38
     ],
     "bistro": [
       -4.01,
-      2.11
+      2.08
     ],
     "picnic": [
       0,
-      0.75
+      0.72
     ]
   },
   "results": [
@@ -25,37 +25,148 @@
       "stage": true,
       "prop": {
         "id": "water-glass",
-        "peakSpeed": 2.308641170413977,
-        "displacement": 0.5167134086742482,
-        "maxJump": 0.05506442605577993,
+        "peakSpeed": 0.9430473757870419,
+        "displacement": 0.1289550226081541,
+        "maxJump": 0.013097880219264493,
         "preMove": 0,
-        "propAz": -9.248175658947726
+        "propAz": -9.525590717123286
       },
-      "contactClock": 3.7016666666666462,
-      "actorAz": -40.4905397537594
+      "clearance": {
+        "dateBody": 0.5024149736558604,
+        "dateHand": 0.2730400600136174,
+        "playerBody": 0.7993146689069555,
+        "playerHand": 0.7545545671199114,
+        "tableDepth": -0.16014591961698443,
+        "solidDepth": -0.17633998299163162,
+        "samples": 600,
+        "worst": {
+          "dateBody": 3.5,
+          "dateHand": 3.62,
+          "playerBody": 4.05,
+          "playerHand": 3.52,
+          "tableDepth": 3.5,
+          "solidDepth": 3.54
+        },
+        "frame": {
+          "checked": 347,
+          "outside": 0,
+          "maxHeight": 0.4981483715259617,
+          "maxWidth": 0.33547442265099986,
+          "worstOutside": 0.37614773037821597
+        }
+      },
+      "view": {
+        "head": [
+          2.839305179858087e-12,
+          1.24,
+          0.28000000000025205
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.516666666666659,
+      "actorAz": -32.65337670914613
     },
     {
       "label": "bar/loud_guest",
       "stage": true,
       "prop": {
-        "spread": 0.09931608141420473
+        "spread": 0.09933141465299661
+      },
+      "clearance": {
+        "dateBody": 0.9550778163090051,
+        "dateHand": 0.8977012263618211,
+        "playerBody": 2.07451477305393,
+        "playerHand": 1.9829059685390615,
+        "tableDepth": -0.8737361287464545,
+        "solidDepth": -0.09791645889641344,
+        "samples": 600,
+        "worst": {
+          "dateBody": 4.38,
+          "dateHand": 1.22,
+          "playerBody": 6.37,
+          "playerHand": 0.4,
+          "tableDepth": 4.32,
+          "solidDepth": 1.97
+        },
+        "frame": {
+          "checked": 229,
+          "outside": 0,
+          "maxHeight": 0.22546047222431273,
+          "maxWidth": 0.15772589619851732,
+          "worstOutside": 0.12052873045309279
+        }
+      },
+      "view": {
+        "head": [
+          2.839305179858087e-12,
+          1.24,
+          0.28000000000025205
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
       },
       "contactClock": 0.41666666666666663,
-      "actorAz": 16.244383886468004
+      "actorAz": 16.46668034775408
     },
     {
       "label": "bar/dropped_menu",
       "stage": true,
       "prop": {
         "id": "menu",
-        "peakSpeed": 2.587350909256707,
-        "displacement": 0.8226513722855993,
-        "maxJump": 0.06340147366838025,
+        "peakSpeed": 3.9644832166735906,
+        "displacement": 0.9545066426569445,
+        "maxJump": 0.055062266898244325,
         "preMove": 0,
-        "propAz": -27.32418042324044
+        "propAz": -32.457183061587905
       },
-      "contactClock": 3.7016666666666462,
-      "actorAz": -40.632576705851015
+      "clearance": {
+        "dateBody": 0.5564999638609869,
+        "dateHand": 0.460204423582888,
+        "playerBody": 0.7612337030336043,
+        "playerHand": 0.6786215008518571,
+        "tableDepth": -0.12732890159994437,
+        "solidDepth": -0.11124930496247222,
+        "samples": 600,
+        "worst": {
+          "dateBody": 3.5,
+          "dateHand": 3.5,
+          "playerBody": 4.02,
+          "playerHand": 3.5,
+          "tableDepth": 4.41,
+          "solidDepth": 3.45
+        },
+        "frame": {
+          "checked": 347,
+          "outside": 0,
+          "maxHeight": 0.4653349695712824,
+          "maxWidth": 0.39494228353225425,
+          "worstOutside": 0.41787783074288515
+        }
+      },
+      "view": {
+        "head": [
+          2.839305179858087e-12,
+          1.24,
+          0.28000000000025205
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.516666666666659,
+      "actorAz": -41.762156377985804
     },
     {
       "label": "bar/awkward_friend",
@@ -63,8 +174,45 @@
       "prop": {
         "walked": 1.5914751391915833
       },
+      "clearance": {
+        "dateBody": 0.8527791170596869,
+        "dateHand": 0.7633363079983487,
+        "playerBody": 1.4269406498478139,
+        "playerHand": 1.1729969447795996,
+        "tableDepth": -0.3735469002176508,
+        "solidDepth": -0.41979690021765076,
+        "samples": 600,
+        "worst": {
+          "dateBody": 2.4,
+          "dateHand": 3.37,
+          "playerBody": 2.45,
+          "playerHand": 3.25,
+          "tableDepth": 2.4,
+          "solidDepth": 2.4
+        },
+        "frame": {
+          "checked": 85,
+          "outside": 0,
+          "maxHeight": 0.303833348216204,
+          "maxWidth": 0.1945024281907056,
+          "worstOutside": 0.2647017268331811
+        }
+      },
+      "view": {
+        "head": [
+          2.839305179858087e-12,
+          1.24,
+          0.28000000000025205
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
       "contactClock": 2.416666666666663,
-      "actorAz": -35.98275639317353
+      "actorAz": -36.43638438628904
     },
     {
       "label": "sushi/water_spill",
@@ -72,47 +220,195 @@
       "prop": {
         "id": "sake-flask",
         "peakSpeed": 0.8564340675836734,
-        "displacement": 0.19105206267458721,
-        "maxJump": 0.0175729915027843,
+        "displacement": 0.19287870235770346,
+        "maxJump": 0.011894917605328759,
         "preMove": 0,
-        "propAz": 24.474253558190995
+        "propAz": 24.765976763021214
       },
-      "contactClock": 3.7016666666666462,
-      "actorAz": 44.70606960233141
+      "clearance": {
+        "dateBody": 0.6857653183351154,
+        "dateHand": 0.462486340069197,
+        "playerBody": 1.111520261908784,
+        "playerHand": 0.9108262950888721,
+        "tableDepth": -0.08316000014526981,
+        "solidDepth": -0.03848307228912429,
+        "samples": 600,
+        "worst": {
+          "dateBody": 3.5,
+          "dateHand": 4.01,
+          "playerBody": 4.05,
+          "playerHand": 3.54,
+          "tableDepth": 3.54,
+          "solidDepth": 0.02
+        },
+        "frame": {
+          "checked": 347,
+          "outside": 0,
+          "maxHeight": 0.36297228771156775,
+          "maxWidth": 0.1968955628492944,
+          "worstOutside": 0.5335013873807555
+        }
+      },
+      "view": {
+        "head": [
+          2.839305179858087e-12,
+          1.24,
+          0.380000000000252
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.516666666666659,
+      "actorAz": 32.602049109327304
     },
     {
       "label": "sushi/wrong_order",
       "stage": true,
       "prop": {
         "id": "wrong_dish",
-        "maxJump": 0.05457481087885815,
-        "dishAz": 34.84936199684724
+        "maxJump": 0.07775094610902536,
+        "dishAz": 37.120279743925416
       },
-      "contactClock": 2.416666666666663,
-      "actorAz": 45.77391608521271
+      "clearance": {
+        "dateBody": 0.7659883455584668,
+        "dateHand": 0.5155487592259893,
+        "playerBody": 1.1008542206860374,
+        "playerHand": 0.8328175158319416,
+        "tableDepth": -0.06385352622274854,
+        "solidDepth": -0.03983000594696273,
+        "samples": 416,
+        "worst": {
+          "dateBody": 3.32,
+          "dateHand": 4.05,
+          "playerBody": 3.32,
+          "playerHand": 3.32,
+          "tableDepth": 3.03,
+          "solidDepth": 0.02
+        },
+        "frame": {
+          "checked": 97,
+          "outside": 0,
+          "maxHeight": 0.3837930573712586,
+          "maxWidth": 0.2702691982883277,
+          "worstOutside": 0.6427000116591637
+        }
+      },
+      "view": {
+        "head": [
+          2.839305179858087e-12,
+          1.24,
+          0.380000000000252
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.016666666666661,
+      "actorAz": 43.682639742603016
     },
     {
       "label": "sushi/loud_guest",
       "stage": true,
       "prop": {
-        "spread": 0.09485714936373567
+        "spread": 0.0948646646543408
+      },
+      "clearance": {
+        "dateBody": 2.992605582150981,
+        "dateHand": 2.9284411001736057,
+        "playerBody": 3.980681054490236,
+        "playerHand": 3.832113511688306,
+        "tableDepth": -1.8552506184929398,
+        "solidDepth": -0.08791643368293428,
+        "samples": 600,
+        "worst": {
+          "dateBody": 2.28,
+          "dateHand": 0.23,
+          "playerBody": 0.13,
+          "playerHand": 0.28,
+          "tableDepth": 4.32,
+          "solidDepth": 1.97
+        },
+        "frame": {
+          "checked": 229,
+          "outside": 0,
+          "maxHeight": 0.12575555957312726,
+          "maxWidth": 0.08694452010440669,
+          "worstOutside": 0.19619206091824734
+        }
+      },
+      "view": {
+        "head": [
+          2.839305179858087e-12,
+          1.24,
+          0.380000000000252
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
       },
       "contactClock": 0.41666666666666663,
-      "actorAz": -38.8786476621829
+      "actorAz": -39.0374509858948
     },
     {
       "label": "sushi/dropped_menu",
       "stage": true,
       "prop": {
         "id": "menu",
-        "peakSpeed": 2.8325458552988736,
-        "displacement": 1.1000579171273142,
-        "maxJump": 0.07332198688906019,
+        "peakSpeed": 3.729495240951033,
+        "displacement": 1.0583586940291354,
+        "maxJump": 0.05179854501320879,
         "preMove": 0,
-        "propAz": 1.6150231153233463
+        "propAz": 1.4424912438525304
       },
-      "contactClock": 3.7016666666666462,
-      "actorAz": -44.629357853654184
+      "clearance": {
+        "dateBody": 0.7408165880312211,
+        "dateHand": 0.7228035842081307,
+        "playerBody": 0.9746760270548201,
+        "playerHand": 1.0727689239370248,
+        "tableDepth": -0.06201734563104855,
+        "solidDepth": -0.12451734563104858,
+        "samples": 600,
+        "worst": {
+          "dateBody": 3.64,
+          "dateHand": 3.45,
+          "playerBody": 3.57,
+          "playerHand": 3.37,
+          "tableDepth": 3.52,
+          "solidDepth": 3.52
+        },
+        "frame": {
+          "checked": 347,
+          "outside": 0,
+          "maxHeight": 0.44702040249138625,
+          "maxWidth": 0.24840072018100748,
+          "worstOutside": 0.6079754698701546
+        }
+      },
+      "view": {
+        "head": [
+          2.839305179858087e-12,
+          1.24,
+          0.380000000000252
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.516666666666659,
+      "actorAz": -37.11411348964023
     },
     {
       "label": "sushi/awkward_friend",
@@ -120,8 +416,45 @@
       "prop": {
         "walked": 2.232242182429795
       },
+      "clearance": {
+        "dateBody": 0.9778922120133625,
+        "dateHand": 0.9069383095528667,
+        "playerBody": 1.6507609152710514,
+        "playerHand": 1.6580912994866077,
+        "tableDepth": -0.34267711850048355,
+        "solidDepth": -0.3926771185004835,
+        "samples": 600,
+        "worst": {
+          "dateBody": 2.63,
+          "dateHand": 2.63,
+          "playerBody": 3.35,
+          "playerHand": 4.9,
+          "tableDepth": 2.68,
+          "solidDepth": 2.68
+        },
+        "frame": {
+          "checked": 85,
+          "outside": 0,
+          "maxHeight": 0.28616921144638985,
+          "maxWidth": 0.19466021635014738,
+          "worstOutside": 0.28189678122622625
+        }
+      },
+      "view": {
+        "head": [
+          2.839305179858087e-12,
+          1.24,
+          0.380000000000252
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
       "contactClock": 2.633333333333329,
-      "actorAz": 36.30647072042851
+      "actorAz": 36.792257908132044
     },
     {
       "label": "bistro/water_spill",
@@ -129,52 +462,200 @@
       "prop": {
         "id": "cantina-lemonade-jug",
         "peakSpeed": 1.0325706034903868,
-        "displacement": 0.19100779515755337,
+        "displacement": 0.19147094067660544,
         "maxJump": 0.014341258381810995,
         "preMove": 0,
-        "propAz": 27.96293366932248
+        "propAz": 27.172825782253884
       },
-      "contactClock": 3.7016666666666462,
-      "actorAz": 44.730891810828304
+      "clearance": {
+        "dateBody": 0.8929499269078871,
+        "dateHand": 0.6956203088534452,
+        "playerBody": 1.1146462145641285,
+        "playerHand": 0.9228558624537725,
+        "tableDepth": -0.09209083021700826,
+        "solidDepth": -0.09737195604229626,
+        "samples": 600,
+        "worst": {
+          "dateBody": 4,
+          "dateHand": 3.87,
+          "playerBody": 5.31,
+          "playerHand": 3.62,
+          "tableDepth": 3.57,
+          "solidDepth": 3.5
+        },
+        "frame": {
+          "checked": 347,
+          "outside": 0,
+          "maxHeight": 0.3834920593734722,
+          "maxWidth": 0.24349352528082516,
+          "worstOutside": 0.7023359646102743
+        }
+      },
+      "view": {
+        "head": [
+          -4.01,
+          1.24,
+          2.111155468875589
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.516666666666659,
+      "actorAz": 37.918930363204474
     },
     {
       "label": "bistro/wrong_order",
       "stage": true,
       "prop": {
         "id": "wrong_dish",
-        "maxJump": 0.08061017756592749,
-        "dishAz": 14.29018090105726
+        "maxJump": 0.07551591020550963,
+        "dishAz": 27.504586693209543
+      },
+      "clearance": {
+        "dateBody": 0.9367254970556523,
+        "dateHand": 0.6845869845199846,
+        "playerBody": 1.115862398646844,
+        "playerHand": 0.9430182430047483,
+        "tableDepth": -0.11790451182810102,
+        "solidDepth": -0.13265333062400658,
+        "samples": 421,
+        "worst": {
+          "dateBody": 3.32,
+          "dateHand": 4.23,
+          "playerBody": 2.05,
+          "playerHand": 5.1,
+          "tableDepth": 3,
+          "solidDepth": 2.98
+        },
+        "frame": {
+          "checked": 97,
+          "outside": 0,
+          "maxHeight": 0.390821456297038,
+          "maxWidth": 0.23197741644409442,
+          "worstOutside": 0.7993448967288193
+        }
+      },
+      "view": {
+        "head": [
+          -4.01,
+          1.24,
+          2.111155468875589
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
       },
       "contactClock": 3.016666666666661,
-      "actorAz": 46.07402926840531
+      "actorAz": 44.408918975523676
     },
     {
       "label": "bistro/bathroom_mishap",
       "stage": true,
       "prop": {
         "id": "cantina-olive-oil",
-        "peakSpeed": 2.631800999398719,
-        "displacement": 0.4752189794114215,
-        "maxJump": 0.03655279165831558,
+        "peakSpeed": 1.4644290420120563,
+        "displacement": 0.18946500063904664,
+        "maxJump": 0.0203392922501675,
         "preMove": 0,
-        "propAz": 12.963016209695917
+        "propAz": 13.72064678621261
       },
-      "contactClock": 3.104166666666659,
-      "actorAz": 45.234283240329155
+      "clearance": {
+        "dateBody": 0.4012769691442236,
+        "dateHand": 0.23839897361641862,
+        "playerBody": 1.4507223177032786,
+        "playerHand": 1.2467028651366374,
+        "tableDepth": -0.14413626798276802,
+        "solidDepth": -0.16931872484237437,
+        "samples": 600,
+        "worst": {
+          "dateBody": 3.52,
+          "dateHand": 3.68,
+          "playerBody": 3.67,
+          "playerHand": 3.53,
+          "tableDepth": 4.41,
+          "solidDepth": 3.5
+        },
+        "frame": {
+          "checked": 347,
+          "outside": 0,
+          "maxHeight": 0.3264115595692661,
+          "maxWidth": 0.24089635321493505,
+          "worstOutside": 0.449800783170319
+        }
+      },
+      "view": {
+        "head": [
+          -4.01,
+          1.24,
+          2.08
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.516666666666659,
+      "actorAz": 19.456708433386908
     },
     {
       "label": "bistro/dropped_menu",
       "stage": true,
       "prop": {
         "id": "menu",
-        "peakSpeed": 3.3945784995578845,
-        "displacement": 0.9577107950374488,
-        "maxJump": 0.08536865424290163,
+        "peakSpeed": 3.864934646799493,
+        "displacement": 1.383426345724345,
+        "maxJump": 0.05367964787221519,
         "preMove": 0,
-        "propAz": 41.46418928906428
+        "propAz": 43.91129976731013
       },
-      "contactClock": 3.7016666666666462,
-      "actorAz": 44.63478136255973
+      "clearance": {
+        "dateBody": 0.8911197082964858,
+        "dateHand": 0.7211414008564092,
+        "playerBody": 1.0903267781605581,
+        "playerHand": 0.9207963153099727,
+        "tableDepth": -0.07554714102363658,
+        "solidDepth": -0.15764161448028546,
+        "samples": 600,
+        "worst": {
+          "dateBody": 3.63,
+          "dateHand": 3.64,
+          "playerBody": 4.02,
+          "playerHand": 5.31,
+          "tableDepth": 3.5,
+          "solidDepth": 3.58
+        },
+        "frame": {
+          "checked": 347,
+          "outside": 0,
+          "maxHeight": 0.45020575635437327,
+          "maxWidth": 0.3321616666447117,
+          "worstOutside": 0.7785499093783983
+        }
+      },
+      "view": {
+        "head": [
+          -4.01,
+          1.24,
+          2.08
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.516666666666659,
+      "actorAz": 38.65400400444141
     },
     {
       "label": "bistro/awkward_friend",
@@ -182,50 +663,195 @@
       "prop": {
         "walked": 4.276722567789727
       },
+      "clearance": {
+        "dateBody": 0.65013386217792,
+        "dateHand": 0.6430676408424904,
+        "playerBody": 1.6416729811472754,
+        "playerHand": 1.648451192018575,
+        "tableDepth": -0.15683595866093936,
+        "solidDepth": -0.2231005035086625,
+        "samples": 600,
+        "worst": {
+          "dateBody": 4.12,
+          "dateHand": 4.12,
+          "playerBody": 4.48,
+          "playerHand": 4.25,
+          "tableDepth": 4.13,
+          "solidDepth": 4.28
+        },
+        "frame": {
+          "checked": 85,
+          "outside": 0,
+          "maxHeight": 0.28421343613473626,
+          "maxWidth": 0.1983548609977817,
+          "worstOutside": 0.1836905295444467
+        }
+      },
+      "view": {
+        "head": [
+          -4.01,
+          1.24,
+          2.08
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
       "contactClock": 4.116666666666657,
-      "actorAz": 23.587686315470105
+      "actorAz": 23.918094720501337
     },
     {
       "label": "picnic/water_spill",
       "stage": true,
       "prop": {
-        "id": "park-cup-0",
-        "peakSpeed": 1.0603745412191898,
-        "displacement": 0.20539345758271124,
-        "maxJump": 0.028771379659353162,
+        "id": "cup",
+        "peakSpeed": 1.217903973408475,
+        "displacement": 0.1539383635895529,
+        "maxJump": 0.027669409261516748,
         "preMove": 0,
-        "propAz": -0.6259265721387631
+        "propAz": -48.51086378002671
       },
-      "contactClock": 3.7166666666666583,
-      "actorAz": 36.81393307365801
+      "clearance": {
+        "dateBody": 0.7325367302115866,
+        "dateHand": 0.6128137059597942,
+        "playerBody": 1.063524162276956,
+        "playerHand": 0.8131570761939254,
+        "tableDepth": null,
+        "solidDepth": -0.3745384568838152,
+        "samples": 462,
+        "worst": {
+          "dateBody": 3.5,
+          "dateHand": 3.45,
+          "playerBody": 3.65,
+          "playerHand": 3.6,
+          "solidDepth": 5.82
+        },
+        "frame": {
+          "checked": 79,
+          "outside": 0,
+          "maxHeight": 0.44800324055945207,
+          "maxWidth": 0.31831042677563903,
+          "worstOutside": 0.5953871354936471
+        }
+      },
+      "view": {
+        "head": [
+          0,
+          0.96,
+          0.72
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.516666666666659,
+      "actorAz": -39.725325499413955
     },
     {
       "label": "picnic/bathroom_mishap",
       "stage": true,
       "prop": {
         "id": "park-crate",
-        "peakSpeed": 1.1777342053611581,
-        "displacement": 0.1718568421971506,
-        "maxJump": 0.025483566443672327,
+        "peakSpeed": 1.167494141458629,
+        "displacement": 0.12919712614882434,
+        "maxJump": 0.01876492737949136,
         "preMove": 0,
-        "propAz": 10.024506114032944
+        "propAz": 10.575164619265779
       },
-      "contactClock": 3.7166666666666583,
-      "actorAz": 36.71444474683571
+      "clearance": {
+        "dateBody": 0.4015773917444732,
+        "dateHand": 0.31954992971516805,
+        "playerBody": 1.2370843846813757,
+        "playerHand": 1.1690805430897115,
+        "tableDepth": null,
+        "solidDepth": -0.21548930203835148,
+        "samples": 396,
+        "worst": {
+          "dateBody": 3.47,
+          "dateHand": 3.45,
+          "playerBody": 3.52,
+          "playerHand": 3.47,
+          "solidDepth": 5.92
+        },
+        "frame": {
+          "checked": 79,
+          "outside": 0,
+          "maxHeight": 0.44772389603268,
+          "maxWidth": 0.21344873571511302,
+          "worstOutside": 0.6998420104598675
+        }
+      },
+      "view": {
+        "head": [
+          0,
+          0.96,
+          0.72
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 4.216666666666657,
+      "actorAz": 20.539086478268842
     },
     {
       "label": "picnic/dropped_menu",
       "stage": true,
       "prop": {
         "id": "picnic_sandwich",
-        "peakSpeed": 1.8099332521142164,
-        "displacement": 0.2393441105971904,
-        "maxJump": 0.030730068729565622,
+        "peakSpeed": 1.8942704845101939,
+        "displacement": 0.2184353939162899,
+        "maxJump": 0.04714487552412154,
         "preMove": 0,
-        "propAz": -27.70631239369642
+        "propAz": -24.40373505405286
       },
-      "contactClock": 3.7166666666666583,
-      "actorAz": -36.714444746836065
+      "clearance": {
+        "dateBody": 0.6306664308978056,
+        "dateHand": 0.46502735371212145,
+        "playerBody": 0.7269072409013726,
+        "playerHand": 0.5685974274416759,
+        "tableDepth": null,
+        "solidDepth": -0.3777273617867673,
+        "samples": 466,
+        "worst": {
+          "dateBody": 3.48,
+          "dateHand": 3.53,
+          "playerBody": 3.5,
+          "playerHand": 3.58,
+          "solidDepth": 5.88
+        },
+        "frame": {
+          "checked": 79,
+          "outside": 0,
+          "maxHeight": 0.7537117564318068,
+          "maxWidth": 0.4999706160091706,
+          "worstOutside": 0.8778510949572644
+        }
+      },
+      "view": {
+        "head": [
+          0,
+          0.96,
+          0.72
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
+      "contactClock": 3.516666666666659,
+      "actorAz": -26.79831746979003
     },
     {
       "label": "picnic/awkward_friend",
@@ -233,8 +859,44 @@
       "prop": {
         "walked": 3.679133875020105
       },
+      "clearance": {
+        "dateBody": 1.1838495506801279,
+        "dateHand": 1.1020816697390445,
+        "playerBody": 1.8438013445743104,
+        "playerHand": 1.6304261647282337,
+        "tableDepth": null,
+        "solidDepth": -0.5431131323977718,
+        "samples": 600,
+        "worst": {
+          "dateBody": 3.12,
+          "dateHand": 9.68,
+          "playerBody": 3.45,
+          "playerHand": 6.85,
+          "solidDepth": 1.05
+        },
+        "frame": {
+          "checked": 85,
+          "outside": 0,
+          "maxHeight": 0.27570811607931284,
+          "maxWidth": 0.16903330247849785,
+          "worstOutside": 0.3347428364321681
+        }
+      },
+      "view": {
+        "head": [
+          0,
+          0.96,
+          0.72
+        ],
+        "halfFovDeg": {
+          "left": 45.3,
+          "right": 45.3,
+          "up": 45,
+          "down": 45
+        }
+      },
       "contactClock": 3.1166666666666605,
-      "actorAz": -37.520859237456825
+      "actorAz": -37.859953907826586
     }
   ],
   "checks": [
@@ -252,21 +914,21 @@
       "name": "bar/water_spill: the waiter walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": -58.84528551755646
+        "firstAz": -140.75533009923404
       }
     },
     {
-      "name": "bar/water_spill: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "name": "bar/water_spill: the waiter is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 6.53
+        "seenSeconds": 5.72
       }
     },
     {
-      "name": "bar/water_spill: the waiter moves continuously (max step 0.012 m)",
+      "name": "bar/water_spill: the waiter moves continuously (max step 0.020 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.011709654883262902
+        "maxStep": 0.020262274092863786
       }
     },
     {
@@ -275,17 +937,24 @@
       "detail": null
     },
     {
-      "name": "bar/water_spill: causing actor inside the forward +-50 deg cone at contact (az -40.5)",
+      "name": "bar/water_spill: causing actor inside the forward +-50 deg cone at contact (az -32.7)",
       "pass": true,
       "detail": {
-        "actorAz": -40.4905397537594
+        "actorAz": -32.65337670914613
       }
     },
     {
-      "name": "bar/water_spill: affected prop water-glass inside the cone at contact (az -9.2)",
+      "name": "bar/water_spill: the waiter's hand is on the water-glass at contact (10 cm)",
       "pass": true,
       "detail": {
-        "propAz": -9.248175658947726
+        "hand": 0.10259485416139495
+      }
+    },
+    {
+      "name": "bar/water_spill: affected prop water-glass inside the cone at contact (az -9.5)",
+      "pass": true,
+      "detail": {
+        "propAz": -9.525590717123286
       }
     },
     {
@@ -296,33 +965,33 @@
       }
     },
     {
-      "name": "bar/water_spill: cannon-es body velocity rises after the knock (peak 2.31 m/s)",
+      "name": "bar/water_spill: cannon-es body velocity rises after the knock (peak 0.94 m/s)",
       "pass": true,
       "detail": {
-        "peakSpeed": 2.308641170413977
+        "peakSpeed": 0.9430473757870419
       }
     },
     {
-      "name": "bar/water_spill: the body moved 52 cm, in continuous steps (max 5.5 cm/tick)",
+      "name": "bar/water_spill: the body moved 13 cm, in continuous steps (max 1.3 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 0.5167134086742482,
-        "maxJump": 0.05506442605577993
+        "displacement": 0.1289550226081541,
+        "maxJump": 0.013097880219264493
       }
     },
     {
       "name": "bar/water_spill: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.7016666666666462,
-        "applied": 3.7016666666666462
+        "impulseAt": 3.516666666666659,
+        "applied": 3.516666666666659
       }
     },
     {
-      "name": "bar/water_spill: the cup tips over (min up-axis -0.08)",
+      "name": "bar/water_spill: the cup tips over (min up-axis -0.00)",
       "pass": true,
       "detail": {
-        "minTilt": -0.0848538727202587
+        "minTilt": -0.0010617899910688178
       }
     },
     {
@@ -337,6 +1006,83 @@
       "name": "bar/water_spill: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "bar/water_spill: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "bar/water_spill: the waiter's body stays >= 35 cm from the date's head and torso (min 50 cm at t=3.5s)",
+      "pass": true,
+      "detail": {
+        "min": 0.5024149736558604,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "bar/water_spill: the waiter's arms/hands stay >= 15 cm from the date's head and torso (min 27 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.2730400600136174,
+        "at": 3.62
+      }
+    },
+    {
+      "name": "bar/water_spill: the waiter's body stays >= 55 cm from the player's head (min 80 cm at t=4.05s)",
+      "pass": true,
+      "detail": {
+        "min": 0.7993146689069555,
+        "at": 4.05
+      }
+    },
+    {
+      "name": "bar/water_spill: the waiter's hands stay >= 30 cm from the player's head (min 75 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.7545545671199114,
+        "at": 3.52
+      }
+    },
+    {
+      "name": "bar/water_spill: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -16 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.16014591961698443,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "bar/water_spill: no body joint penetrates furniture (depth -18 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.17633998299163162,
+        "at": 3.54
+      }
+    },
+    {
+      "name": "bar/water_spill: the whole upper body stays inside the player's frame during the cause (347 ticks, worst |ndc| 0.38)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.4981483715259617,
+        "maxWidth": 0.33547442265099986,
+        "worstOutside": 0.37614773037821597
+      }
+    },
+    {
+      "name": "bar/water_spill: ...and does not fill the view (25% of the height, 17% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.4981483715259617,
+        "maxWidth": 0.33547442265099986,
+        "worstOutside": 0.37614773037821597
+      }
     },
     {
       "name": "bar/water_spill: no uncaught page exceptions",
@@ -359,10 +1105,10 @@
       "detail": null
     },
     {
-      "name": "bar/loud_guest: causing actor inside the forward +-50 deg cone at contact (az 16.2)",
+      "name": "bar/loud_guest: causing actor inside the forward +-50 deg cone at contact (az 16.5)",
       "pass": true,
       "detail": {
-        "actorAz": 16.244383886468004
+        "actorAz": 16.46668034775408
       }
     },
     {
@@ -374,13 +1120,90 @@
       "name": "bar/loud_guest: the guest's head moves while laughing (9.9 cm)",
       "pass": true,
       "detail": {
-        "spread": 0.09931608141420473
+        "spread": 0.09933141465299661
       }
     },
     {
       "name": "bar/loud_guest: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "bar/loud_guest: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "bar/loud_guest: the diner's body stays >= 35 cm from the date's head and torso (min 96 cm at t=4.38s)",
+      "pass": true,
+      "detail": {
+        "min": 0.9550778163090051,
+        "at": 4.38
+      }
+    },
+    {
+      "name": "bar/loud_guest: the diner's arms/hands stay >= 15 cm from the date's head and torso (min 90 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.8977012263618211,
+        "at": 1.22
+      }
+    },
+    {
+      "name": "bar/loud_guest: the diner's body stays >= 55 cm from the player's head (min 207 cm at t=6.37s)",
+      "pass": true,
+      "detail": {
+        "min": 2.07451477305393,
+        "at": 6.37
+      }
+    },
+    {
+      "name": "bar/loud_guest: the diner's hands stay >= 30 cm from the player's head (min 198 cm)",
+      "pass": true,
+      "detail": {
+        "min": 1.9829059685390615,
+        "at": 0.4
+      }
+    },
+    {
+      "name": "bar/loud_guest: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -87 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.8737361287464545,
+        "at": 4.32
+      }
+    },
+    {
+      "name": "bar/loud_guest: no body joint penetrates furniture (depth -10 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.09791645889641344,
+        "at": 1.97
+      }
+    },
+    {
+      "name": "bar/loud_guest: the whole upper body stays inside the player's frame during the cause (229 ticks, worst |ndc| 0.12)",
+      "pass": true,
+      "detail": {
+        "checked": 229,
+        "outside": 0,
+        "maxHeight": 0.22546047222431273,
+        "maxWidth": 0.15772589619851732,
+        "worstOutside": 0.12052873045309279
+      }
+    },
+    {
+      "name": "bar/loud_guest: ...and does not fill the view (11% of the height, 8% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 229,
+        "outside": 0,
+        "maxHeight": 0.22546047222431273,
+        "maxWidth": 0.15772589619851732,
+        "worstOutside": 0.12052873045309279
+      }
     },
     {
       "name": "bar/loud_guest: no uncaught page exceptions",
@@ -401,21 +1224,21 @@
       "name": "bar/dropped_menu: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": -58.84528551755646
+        "firstAz": -140.7612485059526
       }
     },
     {
-      "name": "bar/dropped_menu: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "bar/dropped_menu: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 6.53
+        "seenSeconds": 5.75
       }
     },
     {
-      "name": "bar/dropped_menu: the visitor moves continuously (max step 0.012 m)",
+      "name": "bar/dropped_menu: the visitor moves continuously (max step 0.020 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.011709654883262902
+        "maxStep": 0.020400712290289464
       }
     },
     {
@@ -424,17 +1247,24 @@
       "detail": null
     },
     {
-      "name": "bar/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az -40.6)",
+      "name": "bar/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az -41.8)",
       "pass": true,
       "detail": {
-        "actorAz": -40.632576705851015
+        "actorAz": -41.762156377985804
       }
     },
     {
-      "name": "bar/dropped_menu: affected prop menu inside the cone at contact (az -27.3)",
+      "name": "bar/dropped_menu: the visitor's hand is on the table edge at contact (7 cm)",
       "pass": true,
       "detail": {
-        "propAz": -27.32418042324044
+        "hand": 0.06667898383796748
+      }
+    },
+    {
+      "name": "bar/dropped_menu: affected prop menu inside the cone at contact (az -32.5)",
+      "pass": true,
+      "detail": {
+        "propAz": -32.457183061587905
       }
     },
     {
@@ -445,26 +1275,26 @@
       }
     },
     {
-      "name": "bar/dropped_menu: cannon-es body velocity rises after the knock (peak 2.59 m/s)",
+      "name": "bar/dropped_menu: cannon-es body velocity rises after the knock (peak 3.96 m/s)",
       "pass": true,
       "detail": {
-        "peakSpeed": 2.587350909256707
+        "peakSpeed": 3.9644832166735906
       }
     },
     {
-      "name": "bar/dropped_menu: the body moved 82 cm, in continuous steps (max 6.3 cm/tick)",
+      "name": "bar/dropped_menu: the body moved 95 cm, in continuous steps (max 5.5 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 0.8226513722855993,
-        "maxJump": 0.06340147366838025
+        "displacement": 0.9545066426569445,
+        "maxJump": 0.055062266898244325
       }
     },
     {
       "name": "bar/dropped_menu: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.7016666666666462,
-        "applied": 3.7016666666666462
+        "impulseAt": 3.516666666666659,
+        "applied": 3.516666666666659
       }
     },
     {
@@ -477,9 +1307,9 @@
           -0.035000000774460735
         ],
         "end": [
-          -0.3442152232135128,
-          0.010980820351175506,
-          0.24839144878612351
+          -0.6599567710835746,
+          0.0109808980704345,
+          0.2790333674019116
         ]
       }
     },
@@ -487,6 +1317,83 @@
       "name": "bar/dropped_menu: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "bar/dropped_menu: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the visitor's body stays >= 35 cm from the date's head and torso (min 56 cm at t=3.5s)",
+      "pass": true,
+      "detail": {
+        "min": 0.5564999638609869,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 46 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.460204423582888,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the visitor's body stays >= 55 cm from the player's head (min 76 cm at t=4.02s)",
+      "pass": true,
+      "detail": {
+        "min": 0.7612337030336043,
+        "at": 4.02
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the visitor's hands stay >= 30 cm from the player's head (min 68 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.6786215008518571,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "bar/dropped_menu: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -13 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.12732890159994437,
+        "at": 4.41
+      }
+    },
+    {
+      "name": "bar/dropped_menu: no body joint penetrates furniture (depth -11 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.11124930496247222,
+        "at": 3.45
+      }
+    },
+    {
+      "name": "bar/dropped_menu: the whole upper body stays inside the player's frame during the cause (347 ticks, worst |ndc| 0.42)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.4653349695712824,
+        "maxWidth": 0.39494228353225425,
+        "worstOutside": 0.41787783074288515
+      }
+    },
+    {
+      "name": "bar/dropped_menu: ...and does not fill the view (23% of the height, 20% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.4653349695712824,
+        "maxWidth": 0.39494228353225425,
+        "worstOutside": 0.41787783074288515
+      }
     },
     {
       "name": "bar/dropped_menu: no uncaught page exceptions",
@@ -507,14 +1414,14 @@
       "name": "bar/awkward_friend: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": -71.0841088722729
+        "firstAz": -71.18131559360059
       }
     },
     {
-      "name": "bar/awkward_friend: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "bar/awkward_friend: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 1.15
+        "seenSeconds": 2.13
       }
     },
     {
@@ -530,10 +1437,10 @@
       "detail": null
     },
     {
-      "name": "bar/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az -36.0)",
+      "name": "bar/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az -36.4)",
       "pass": true,
       "detail": {
-        "actorAz": -35.98275639317353
+        "actorAz": -36.43638438628904
       }
     },
     {
@@ -554,6 +1461,83 @@
       "detail": []
     },
     {
+      "name": "bar/awkward_friend: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the visitor's body stays >= 35 cm from the date's head and torso (min 85 cm at t=2.4s)",
+      "pass": true,
+      "detail": {
+        "min": 0.8527791170596869,
+        "at": 2.4
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 76 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.7633363079983487,
+        "at": 3.37
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the visitor's body stays >= 55 cm from the player's head (min 143 cm at t=2.45s)",
+      "pass": true,
+      "detail": {
+        "min": 1.4269406498478139,
+        "at": 2.45
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the visitor's hands stay >= 30 cm from the player's head (min 117 cm)",
+      "pass": true,
+      "detail": {
+        "min": 1.1729969447795996,
+        "at": 3.25
+      }
+    },
+    {
+      "name": "bar/awkward_friend: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -37 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.3735469002176508,
+        "at": 2.4
+      }
+    },
+    {
+      "name": "bar/awkward_friend: no body joint penetrates furniture (depth -42 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.41979690021765076,
+        "at": 2.4
+      }
+    },
+    {
+      "name": "bar/awkward_friend: the whole upper body stays inside the player's frame during the cause (85 ticks, worst |ndc| 0.26)",
+      "pass": true,
+      "detail": {
+        "checked": 85,
+        "outside": 0,
+        "maxHeight": 0.303833348216204,
+        "maxWidth": 0.1945024281907056,
+        "worstOutside": 0.2647017268331811
+      }
+    },
+    {
+      "name": "bar/awkward_friend: ...and does not fill the view (15% of the height, 10% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 85,
+        "outside": 0,
+        "maxHeight": 0.303833348216204,
+        "maxWidth": 0.1945024281907056,
+        "worstOutside": 0.2647017268331811
+      }
+    },
+    {
       "name": "bar/awkward_friend: no uncaught page exceptions",
       "pass": true,
       "detail": []
@@ -572,21 +1556,21 @@
       "name": "sushi/water_spill: the waiter walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 57.24620928742738
+        "firstAz": 111.28889467954879
       }
     },
     {
-      "name": "sushi/water_spill: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "name": "sushi/water_spill: the waiter is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 6.32
+        "seenSeconds": 5.62
       }
     },
     {
-      "name": "sushi/water_spill: the waiter moves continuously (max step 0.013 m)",
+      "name": "sushi/water_spill: the waiter moves continuously (max step 0.020 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.012994603556292292
+        "maxStep": 0.019701386994141375
       }
     },
     {
@@ -595,17 +1579,24 @@
       "detail": null
     },
     {
-      "name": "sushi/water_spill: causing actor inside the forward +-50 deg cone at contact (az 44.7)",
+      "name": "sushi/water_spill: causing actor inside the forward +-50 deg cone at contact (az 32.6)",
       "pass": true,
       "detail": {
-        "actorAz": 44.70606960233141
+        "actorAz": 32.602049109327304
       }
     },
     {
-      "name": "sushi/water_spill: affected prop sake-flask inside the cone at contact (az 24.5)",
+      "name": "sushi/water_spill: the waiter's hand is on the sake-flask at contact (0 cm)",
       "pass": true,
       "detail": {
-        "propAz": 24.474253558190995
+        "hand": 1.4410054552049533e-9
+      }
+    },
+    {
+      "name": "sushi/water_spill: affected prop sake-flask inside the cone at contact (az 24.8)",
+      "pass": true,
+      "detail": {
+        "propAz": 24.765976763021214
       }
     },
     {
@@ -623,19 +1614,19 @@
       }
     },
     {
-      "name": "sushi/water_spill: the body moved 19 cm, in continuous steps (max 1.8 cm/tick)",
+      "name": "sushi/water_spill: the body moved 19 cm, in continuous steps (max 1.2 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 0.19105206267458721,
-        "maxJump": 0.0175729915027843
+        "displacement": 0.19287870235770346,
+        "maxJump": 0.011894917605328759
       }
     },
     {
       "name": "sushi/water_spill: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.7016666666666462,
-        "applied": 3.7016666666666462
+        "impulseAt": 3.516666666666659,
+        "applied": 3.516666666666659
       }
     },
     {
@@ -659,6 +1650,83 @@
       "detail": []
     },
     {
+      "name": "sushi/water_spill: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "sushi/water_spill: the waiter's body stays >= 35 cm from the date's head and torso (min 69 cm at t=3.5s)",
+      "pass": true,
+      "detail": {
+        "min": 0.6857653183351154,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "sushi/water_spill: the waiter's arms/hands stay >= 15 cm from the date's head and torso (min 46 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.462486340069197,
+        "at": 4.01
+      }
+    },
+    {
+      "name": "sushi/water_spill: the waiter's body stays >= 55 cm from the player's head (min 111 cm at t=4.05s)",
+      "pass": true,
+      "detail": {
+        "min": 1.111520261908784,
+        "at": 4.05
+      }
+    },
+    {
+      "name": "sushi/water_spill: the waiter's hands stay >= 30 cm from the player's head (min 91 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.9108262950888721,
+        "at": 3.54
+      }
+    },
+    {
+      "name": "sushi/water_spill: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -8 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.08316000014526981,
+        "at": 3.54
+      }
+    },
+    {
+      "name": "sushi/water_spill: no body joint penetrates furniture (depth -4 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.03848307228912429,
+        "at": 0.02
+      }
+    },
+    {
+      "name": "sushi/water_spill: the whole upper body stays inside the player's frame during the cause (347 ticks, worst |ndc| 0.53)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.36297228771156775,
+        "maxWidth": 0.1968955628492944,
+        "worstOutside": 0.5335013873807555
+      }
+    },
+    {
+      "name": "sushi/water_spill: ...and does not fill the view (18% of the height, 10% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.36297228771156775,
+        "maxWidth": 0.1968955628492944,
+        "worstOutside": 0.5335013873807555
+      }
+    },
+    {
       "name": "sushi/water_spill: no uncaught page exceptions",
       "pass": true,
       "detail": []
@@ -677,21 +1745,21 @@
       "name": "sushi/wrong_order: the waiter walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 57.228315061396586
+        "firstAz": 111.28621671917908
       }
     },
     {
-      "name": "sushi/wrong_order: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "name": "sushi/wrong_order: the waiter is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 1.4
+        "seenSeconds": 1.38
       }
     },
     {
-      "name": "sushi/wrong_order: the waiter moves continuously (max step 0.016 m)",
+      "name": "sushi/wrong_order: the waiter moves continuously (max step 0.023 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.016243254445365184
+        "maxStep": 0.022913075637121416
       }
     },
     {
@@ -700,10 +1768,10 @@
       "detail": null
     },
     {
-      "name": "sushi/wrong_order: causing actor inside the forward +-50 deg cone at contact (az 45.8)",
+      "name": "sushi/wrong_order: causing actor inside the forward +-50 deg cone at contact (az 43.7)",
       "pass": true,
       "detail": {
-        "actorAz": 45.77391608521271
+        "actorAz": 43.682639742603016
       }
     },
     {
@@ -712,32 +1780,109 @@
       "detail": null
     },
     {
-      "name": "sushi/wrong_order: the dish travels continuously (max 5.5 cm/tick), no teleport",
+      "name": "sushi/wrong_order: the dish travels continuously (max 7.8 cm/tick), no teleport",
       "pass": true,
       "detail": {
-        "maxJump": 0.05457481087885815
+        "maxJump": 0.07775094610902536
       }
     },
     {
-      "name": "sushi/wrong_order: the dish is set down and rests on the table in view (az 34.8)",
+      "name": "sushi/wrong_order: the dish is set down and rests on the table in view (az 37.1)",
       "pass": true,
       "detail": {
         "end": {
           "position": [
-            0.39995040825173245,
-            0.7839685125546494,
-            -0.19972305648793295
+            0.4498653097161358,
+            0.7839685127427807,
+            -0.23970074156914947
           ],
           "speed": 0,
           "visible": true
         },
-        "dishAz": 34.84936199684724
+        "dishAz": 37.120279743925416
       }
     },
     {
       "name": "sushi/wrong_order: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "sushi/wrong_order: clearance sampled through the whole sequence (416 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 416
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the waiter's body stays >= 35 cm from the date's head and torso (min 77 cm at t=3.32s)",
+      "pass": true,
+      "detail": {
+        "min": 0.7659883455584668,
+        "at": 3.32
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the waiter's arms/hands stay >= 15 cm from the date's head and torso (min 52 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.5155487592259893,
+        "at": 4.05
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the waiter's body stays >= 55 cm from the player's head (min 110 cm at t=3.32s)",
+      "pass": true,
+      "detail": {
+        "min": 1.1008542206860374,
+        "at": 3.32
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the waiter's hands stay >= 30 cm from the player's head (min 83 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.8328175158319416,
+        "at": 3.32
+      }
+    },
+    {
+      "name": "sushi/wrong_order: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -6 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.06385352622274854,
+        "at": 3.03
+      }
+    },
+    {
+      "name": "sushi/wrong_order: no body joint penetrates furniture (depth -4 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.03983000594696273,
+        "at": 0.02
+      }
+    },
+    {
+      "name": "sushi/wrong_order: the whole upper body stays inside the player's frame during the cause (97 ticks, worst |ndc| 0.64)",
+      "pass": true,
+      "detail": {
+        "checked": 97,
+        "outside": 0,
+        "maxHeight": 0.3837930573712586,
+        "maxWidth": 0.2702691982883277,
+        "worstOutside": 0.6427000116591637
+      }
+    },
+    {
+      "name": "sushi/wrong_order: ...and does not fill the view (19% of the height, 14% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 97,
+        "outside": 0,
+        "maxHeight": 0.3837930573712586,
+        "maxWidth": 0.2702691982883277,
+        "worstOutside": 0.6427000116591637
+      }
     },
     {
       "name": "sushi/wrong_order: no uncaught page exceptions",
@@ -760,10 +1905,10 @@
       "detail": null
     },
     {
-      "name": "sushi/loud_guest: causing actor inside the forward +-50 deg cone at contact (az -38.9)",
+      "name": "sushi/loud_guest: causing actor inside the forward +-50 deg cone at contact (az -39.0)",
       "pass": true,
       "detail": {
-        "actorAz": -38.8786476621829
+        "actorAz": -39.0374509858948
       }
     },
     {
@@ -775,13 +1920,90 @@
       "name": "sushi/loud_guest: the guest's head moves while laughing (9.5 cm)",
       "pass": true,
       "detail": {
-        "spread": 0.09485714936373567
+        "spread": 0.0948646646543408
       }
     },
     {
       "name": "sushi/loud_guest: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "sushi/loud_guest: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "sushi/loud_guest: the diner's body stays >= 35 cm from the date's head and torso (min 299 cm at t=2.28s)",
+      "pass": true,
+      "detail": {
+        "min": 2.992605582150981,
+        "at": 2.28
+      }
+    },
+    {
+      "name": "sushi/loud_guest: the diner's arms/hands stay >= 15 cm from the date's head and torso (min 293 cm)",
+      "pass": true,
+      "detail": {
+        "min": 2.9284411001736057,
+        "at": 0.23
+      }
+    },
+    {
+      "name": "sushi/loud_guest: the diner's body stays >= 55 cm from the player's head (min 398 cm at t=0.13s)",
+      "pass": true,
+      "detail": {
+        "min": 3.980681054490236,
+        "at": 0.13
+      }
+    },
+    {
+      "name": "sushi/loud_guest: the diner's hands stay >= 30 cm from the player's head (min 383 cm)",
+      "pass": true,
+      "detail": {
+        "min": 3.832113511688306,
+        "at": 0.28
+      }
+    },
+    {
+      "name": "sushi/loud_guest: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -186 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -1.8552506184929398,
+        "at": 4.32
+      }
+    },
+    {
+      "name": "sushi/loud_guest: no body joint penetrates furniture (depth -9 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.08791643368293428,
+        "at": 1.97
+      }
+    },
+    {
+      "name": "sushi/loud_guest: the whole upper body stays inside the player's frame during the cause (229 ticks, worst |ndc| 0.20)",
+      "pass": true,
+      "detail": {
+        "checked": 229,
+        "outside": 0,
+        "maxHeight": 0.12575555957312726,
+        "maxWidth": 0.08694452010440669,
+        "worstOutside": 0.19619206091824734
+      }
+    },
+    {
+      "name": "sushi/loud_guest: ...and does not fill the view (6% of the height, 4% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 229,
+        "outside": 0,
+        "maxHeight": 0.12575555957312726,
+        "maxWidth": 0.08694452010440669,
+        "worstOutside": 0.19619206091824734
+      }
     },
     {
       "name": "sushi/loud_guest: no uncaught page exceptions",
@@ -802,21 +2024,21 @@
       "name": "sushi/dropped_menu: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": -57.24620928747694
+        "firstAz": -111.2954143360984
       }
     },
     {
-      "name": "sushi/dropped_menu: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "sushi/dropped_menu: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 6.32
+        "seenSeconds": 5.5
       }
     },
     {
-      "name": "sushi/dropped_menu: the visitor moves continuously (max step 0.013 m)",
+      "name": "sushi/dropped_menu: the visitor moves continuously (max step 0.019 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.012994603556292292
+        "maxStep": 0.019346526138753255
       }
     },
     {
@@ -825,17 +2047,24 @@
       "detail": null
     },
     {
-      "name": "sushi/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az -44.6)",
+      "name": "sushi/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az -37.1)",
       "pass": true,
       "detail": {
-        "actorAz": -44.629357853654184
+        "actorAz": -37.11411348964023
       }
     },
     {
-      "name": "sushi/dropped_menu: affected prop menu inside the cone at contact (az 1.6)",
+      "name": "sushi/dropped_menu: the visitor's hand is on the table edge at contact (0 cm)",
       "pass": true,
       "detail": {
-        "propAz": 1.6150231153233463
+        "hand": 1.2412670766236366e-16
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: affected prop menu inside the cone at contact (az 1.4)",
+      "pass": true,
+      "detail": {
+        "propAz": 1.4424912438525304
       }
     },
     {
@@ -846,26 +2075,26 @@
       }
     },
     {
-      "name": "sushi/dropped_menu: cannon-es body velocity rises after the knock (peak 2.83 m/s)",
+      "name": "sushi/dropped_menu: cannon-es body velocity rises after the knock (peak 3.73 m/s)",
       "pass": true,
       "detail": {
-        "peakSpeed": 2.8325458552988736
+        "peakSpeed": 3.729495240951033
       }
     },
     {
-      "name": "sushi/dropped_menu: the body moved 110 cm, in continuous steps (max 7.3 cm/tick)",
+      "name": "sushi/dropped_menu: the body moved 106 cm, in continuous steps (max 5.2 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 1.1000579171273142,
-        "maxJump": 0.07332198688906019
+        "displacement": 1.0583586940291354,
+        "maxJump": 0.05179854501320879
       }
     },
     {
       "name": "sushi/dropped_menu: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.7016666666666462,
-        "applied": 3.7016666666666462
+        "impulseAt": 3.516666666666659,
+        "applied": 3.516666666666659
       }
     },
     {
@@ -878,9 +2107,9 @@
           0.019999999225539262
         ],
         "end": [
-          0.4830044590857213,
-          0.010980724014597714,
-          0.6472834181840352
+          0.7359741496653271,
+          0.010980872105559645,
+          0.03323526602734624
         ]
       }
     },
@@ -888,6 +2117,83 @@
       "name": "sushi/dropped_menu: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "sushi/dropped_menu: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the visitor's body stays >= 35 cm from the date's head and torso (min 74 cm at t=3.64s)",
+      "pass": true,
+      "detail": {
+        "min": 0.7408165880312211,
+        "at": 3.64
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 72 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.7228035842081307,
+        "at": 3.45
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the visitor's body stays >= 55 cm from the player's head (min 97 cm at t=3.57s)",
+      "pass": true,
+      "detail": {
+        "min": 0.9746760270548201,
+        "at": 3.57
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the visitor's hands stay >= 30 cm from the player's head (min 107 cm)",
+      "pass": true,
+      "detail": {
+        "min": 1.0727689239370248,
+        "at": 3.37
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -6 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.06201734563104855,
+        "at": 3.52
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: no body joint penetrates furniture (depth -12 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.12451734563104858,
+        "at": 3.52
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: the whole upper body stays inside the player's frame during the cause (347 ticks, worst |ndc| 0.61)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.44702040249138625,
+        "maxWidth": 0.24840072018100748,
+        "worstOutside": 0.6079754698701546
+      }
+    },
+    {
+      "name": "sushi/dropped_menu: ...and does not fill the view (22% of the height, 12% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.44702040249138625,
+        "maxWidth": 0.24840072018100748,
+        "worstOutside": 0.6079754698701546
+      }
     },
     {
       "name": "sushi/dropped_menu: no uncaught page exceptions",
@@ -908,14 +2214,14 @@
       "name": "sushi/awkward_friend: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 75.9987896030184
+        "firstAz": 76.14298339190366
       }
     },
     {
-      "name": "sushi/awkward_friend: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "sushi/awkward_friend: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 1.22
+        "seenSeconds": 2.2
       }
     },
     {
@@ -931,10 +2237,10 @@
       "detail": null
     },
     {
-      "name": "sushi/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az 36.3)",
+      "name": "sushi/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az 36.8)",
       "pass": true,
       "detail": {
-        "actorAz": 36.30647072042851
+        "actorAz": 36.792257908132044
       }
     },
     {
@@ -955,6 +2261,83 @@
       "detail": []
     },
     {
+      "name": "sushi/awkward_friend: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the visitor's body stays >= 35 cm from the date's head and torso (min 98 cm at t=2.63s)",
+      "pass": true,
+      "detail": {
+        "min": 0.9778922120133625,
+        "at": 2.63
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 91 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.9069383095528667,
+        "at": 2.63
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the visitor's body stays >= 55 cm from the player's head (min 165 cm at t=3.35s)",
+      "pass": true,
+      "detail": {
+        "min": 1.6507609152710514,
+        "at": 3.35
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the visitor's hands stay >= 30 cm from the player's head (min 166 cm)",
+      "pass": true,
+      "detail": {
+        "min": 1.6580912994866077,
+        "at": 4.9
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -34 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.34267711850048355,
+        "at": 2.68
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: no body joint penetrates furniture (depth -39 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.3926771185004835,
+        "at": 2.68
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: the whole upper body stays inside the player's frame during the cause (85 ticks, worst |ndc| 0.28)",
+      "pass": true,
+      "detail": {
+        "checked": 85,
+        "outside": 0,
+        "maxHeight": 0.28616921144638985,
+        "maxWidth": 0.19466021635014738,
+        "worstOutside": 0.28189678122622625
+      }
+    },
+    {
+      "name": "sushi/awkward_friend: ...and does not fill the view (14% of the height, 10% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 85,
+        "outside": 0,
+        "maxHeight": 0.28616921144638985,
+        "maxWidth": 0.19466021635014738,
+        "worstOutside": 0.28189678122622625
+      }
+    },
+    {
       "name": "sushi/awkward_friend: no uncaught page exceptions",
       "pass": true,
       "detail": []
@@ -973,21 +2356,21 @@
       "name": "bistro/water_spill: the waiter walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 53.19229965518931
+        "firstAz": 161.92872645249093
       }
     },
     {
-      "name": "bistro/water_spill: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "name": "bistro/water_spill: the waiter is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 7.33
+        "seenSeconds": 5.45
       }
     },
     {
-      "name": "bistro/water_spill: the waiter moves continuously (max step 0.032 m)",
+      "name": "bistro/water_spill: the waiter moves continuously (max step 0.020 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.032102467919737004
+        "maxStep": 0.02000364125624632
       }
     },
     {
@@ -996,17 +2379,24 @@
       "detail": null
     },
     {
-      "name": "bistro/water_spill: causing actor inside the forward +-50 deg cone at contact (az 44.7)",
+      "name": "bistro/water_spill: causing actor inside the forward +-50 deg cone at contact (az 37.9)",
       "pass": true,
       "detail": {
-        "actorAz": 44.730891810828304
+        "actorAz": 37.918930363204474
       }
     },
     {
-      "name": "bistro/water_spill: affected prop cantina-lemonade-jug inside the cone at contact (az 28.0)",
+      "name": "bistro/water_spill: the waiter's hand is on the cantina-lemonade-jug at contact (5 cm)",
       "pass": true,
       "detail": {
-        "propAz": 27.96293366932248
+        "hand": 0.04771331306262352
+      }
+    },
+    {
+      "name": "bistro/water_spill: affected prop cantina-lemonade-jug inside the cone at contact (az 27.2)",
+      "pass": true,
+      "detail": {
+        "propAz": 27.172825782253884
       }
     },
     {
@@ -1027,7 +2417,7 @@
       "name": "bistro/water_spill: the body moved 19 cm, in continuous steps (max 1.4 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 0.19100779515755337,
+        "displacement": 0.19147094067660544,
         "maxJump": 0.014341258381810995
       }
     },
@@ -1035,8 +2425,8 @@
       "name": "bistro/water_spill: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.7016666666666462,
-        "applied": 3.7016666666666462
+        "impulseAt": 3.516666666666659,
+        "applied": 3.516666666666659
       }
     },
     {
@@ -1047,17 +2437,94 @@
       }
     },
     {
-      "name": "bistro/water_spill: its water spills (fill 1.884 -> 1.033 L)",
+      "name": "bistro/water_spill: its water spills (fill 1.884 -> 0.844 L)",
       "pass": true,
       "detail": {
         "fill0": 1.884,
-        "fill1": 1.03281356659154
+        "fill1": 0.8436676483808793
       }
     },
     {
       "name": "bistro/water_spill: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "bistro/water_spill: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "bistro/water_spill: the waiter's body stays >= 35 cm from the date's head and torso (min 89 cm at t=4s)",
+      "pass": true,
+      "detail": {
+        "min": 0.8929499269078871,
+        "at": 4
+      }
+    },
+    {
+      "name": "bistro/water_spill: the waiter's arms/hands stay >= 15 cm from the date's head and torso (min 70 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.6956203088534452,
+        "at": 3.87
+      }
+    },
+    {
+      "name": "bistro/water_spill: the waiter's body stays >= 55 cm from the player's head (min 111 cm at t=5.31s)",
+      "pass": true,
+      "detail": {
+        "min": 1.1146462145641285,
+        "at": 5.31
+      }
+    },
+    {
+      "name": "bistro/water_spill: the waiter's hands stay >= 30 cm from the player's head (min 92 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.9228558624537725,
+        "at": 3.62
+      }
+    },
+    {
+      "name": "bistro/water_spill: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -9 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.09209083021700826,
+        "at": 3.57
+      }
+    },
+    {
+      "name": "bistro/water_spill: no body joint penetrates furniture (depth -10 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.09737195604229626,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "bistro/water_spill: the whole upper body stays inside the player's frame during the cause (347 ticks, worst |ndc| 0.70)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.3834920593734722,
+        "maxWidth": 0.24349352528082516,
+        "worstOutside": 0.7023359646102743
+      }
+    },
+    {
+      "name": "bistro/water_spill: ...and does not fill the view (19% of the height, 12% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.3834920593734722,
+        "maxWidth": 0.24349352528082516,
+        "worstOutside": 0.7023359646102743
+      }
     },
     {
       "name": "bistro/water_spill: no uncaught page exceptions",
@@ -1078,21 +2545,21 @@
       "name": "bistro/wrong_order: the waiter walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 53.19229965518931
+        "firstAz": 161.9046131595378
       }
     },
     {
-      "name": "bistro/wrong_order: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "name": "bistro/wrong_order: the waiter is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 2.77
+        "seenSeconds": 1.32
       }
     },
     {
-      "name": "bistro/wrong_order: the waiter moves continuously (max step 0.032 m)",
+      "name": "bistro/wrong_order: the waiter moves continuously (max step 0.024 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.032102467919737004
+        "maxStep": 0.02359072372960219
       }
     },
     {
@@ -1101,10 +2568,10 @@
       "detail": null
     },
     {
-      "name": "bistro/wrong_order: causing actor inside the forward +-50 deg cone at contact (az 46.1)",
+      "name": "bistro/wrong_order: causing actor inside the forward +-50 deg cone at contact (az 44.4)",
       "pass": true,
       "detail": {
-        "actorAz": 46.07402926840531
+        "actorAz": 44.408918975523676
       }
     },
     {
@@ -1113,32 +2580,109 @@
       "detail": null
     },
     {
-      "name": "bistro/wrong_order: the dish travels continuously (max 8.1 cm/tick), no teleport",
+      "name": "bistro/wrong_order: the dish travels continuously (max 7.6 cm/tick), no teleport",
       "pass": true,
       "detail": {
-        "maxJump": 0.08061017756592749
+        "maxJump": 0.07551591020550963
       }
     },
     {
-      "name": "bistro/wrong_order: the dish is set down and rests on the table in view (az 14.3)",
+      "name": "bistro/wrong_order: the dish is set down and rests on the table in view (az 27.5)",
       "pass": true,
       "detail": {
         "end": {
           "position": [
-            -3.800134690283863,
-            0.7809685127427808,
-            1.2507492584308506
+            -3.500134690283863,
+            0.7809685127427807,
+            1.100749258430851
           ],
           "speed": 0,
           "visible": true
         },
-        "dishAz": 14.29018090105726
+        "dishAz": 27.504586693209543
       }
     },
     {
       "name": "bistro/wrong_order: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "bistro/wrong_order: clearance sampled through the whole sequence (421 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 421
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the waiter's body stays >= 35 cm from the date's head and torso (min 94 cm at t=3.32s)",
+      "pass": true,
+      "detail": {
+        "min": 0.9367254970556523,
+        "at": 3.32
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the waiter's arms/hands stay >= 15 cm from the date's head and torso (min 68 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.6845869845199846,
+        "at": 4.23
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the waiter's body stays >= 55 cm from the player's head (min 112 cm at t=2.05s)",
+      "pass": true,
+      "detail": {
+        "min": 1.115862398646844,
+        "at": 2.05
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the waiter's hands stay >= 30 cm from the player's head (min 94 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.9430182430047483,
+        "at": 5.1
+      }
+    },
+    {
+      "name": "bistro/wrong_order: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -12 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.11790451182810102,
+        "at": 3
+      }
+    },
+    {
+      "name": "bistro/wrong_order: no body joint penetrates furniture (depth -13 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.13265333062400658,
+        "at": 2.98
+      }
+    },
+    {
+      "name": "bistro/wrong_order: the whole upper body stays inside the player's frame during the cause (97 ticks, worst |ndc| 0.80)",
+      "pass": true,
+      "detail": {
+        "checked": 97,
+        "outside": 0,
+        "maxHeight": 0.390821456297038,
+        "maxWidth": 0.23197741644409442,
+        "worstOutside": 0.7993448967288193
+      }
+    },
+    {
+      "name": "bistro/wrong_order: ...and does not fill the view (20% of the height, 12% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 97,
+        "outside": 0,
+        "maxHeight": 0.390821456297038,
+        "maxWidth": 0.23197741644409442,
+        "worstOutside": 0.7993448967288193
+      }
     },
     {
       "name": "bistro/wrong_order: no uncaught page exceptions",
@@ -1159,21 +2703,21 @@
       "name": "bistro/bathroom_mishap: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 53.19229965518931
+        "firstAz": 53.28858476546389
       }
     },
     {
-      "name": "bistro/bathroom_mishap: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "bistro/bathroom_mishap: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 3.35
+        "seenSeconds": 8.55
       }
     },
     {
-      "name": "bistro/bathroom_mishap: the visitor moves continuously (max step 0.032 m)",
+      "name": "bistro/bathroom_mishap: the visitor moves continuously (max step 0.025 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.032102467919737004
+        "maxStep": 0.02507452740605082
       }
     },
     {
@@ -1182,17 +2726,24 @@
       "detail": null
     },
     {
-      "name": "bistro/bathroom_mishap: causing actor inside the forward +-50 deg cone at contact (az 45.2)",
+      "name": "bistro/bathroom_mishap: causing actor inside the forward +-50 deg cone at contact (az 19.5)",
       "pass": true,
       "detail": {
-        "actorAz": 45.234283240329155
+        "actorAz": 19.456708433386908
       }
     },
     {
-      "name": "bistro/bathroom_mishap: affected prop cantina-olive-oil inside the cone at contact (az 13.0)",
+      "name": "bistro/bathroom_mishap: the visitor's hand is on the cantina-olive-oil at contact (0 cm)",
       "pass": true,
       "detail": {
-        "propAz": 12.963016209695917
+        "hand": 5.141154249781376e-9
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: affected prop cantina-olive-oil inside the cone at contact (az 13.7)",
+      "pass": true,
+      "detail": {
+        "propAz": 13.72064678621261
       }
     },
     {
@@ -1203,32 +2754,109 @@
       }
     },
     {
-      "name": "bistro/bathroom_mishap: cannon-es body velocity rises after the knock (peak 2.63 m/s)",
+      "name": "bistro/bathroom_mishap: cannon-es body velocity rises after the knock (peak 1.46 m/s)",
       "pass": true,
       "detail": {
-        "peakSpeed": 2.631800999398719
+        "peakSpeed": 1.4644290420120563
       }
     },
     {
-      "name": "bistro/bathroom_mishap: the body moved 48 cm, in continuous steps (max 3.7 cm/tick)",
+      "name": "bistro/bathroom_mishap: the body moved 19 cm, in continuous steps (max 2.0 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 0.4752189794114215,
-        "maxJump": 0.03655279165831558
+        "displacement": 0.18946500063904664,
+        "maxJump": 0.0203392922501675
       }
     },
     {
       "name": "bistro/bathroom_mishap: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.104166666666659,
-        "applied": 3.104166666666659
+        "impulseAt": 3.516666666666659,
+        "applied": 3.516666666666659
       }
     },
     {
       "name": "bistro/bathroom_mishap: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "bistro/bathroom_mishap: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the visitor's body stays >= 35 cm from the date's head and torso (min 40 cm at t=3.52s)",
+      "pass": true,
+      "detail": {
+        "min": 0.4012769691442236,
+        "at": 3.52
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 24 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.23839897361641862,
+        "at": 3.68
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the visitor's body stays >= 55 cm from the player's head (min 145 cm at t=3.67s)",
+      "pass": true,
+      "detail": {
+        "min": 1.4507223177032786,
+        "at": 3.67
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the visitor's hands stay >= 30 cm from the player's head (min 125 cm)",
+      "pass": true,
+      "detail": {
+        "min": 1.2467028651366374,
+        "at": 3.53
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -14 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.14413626798276802,
+        "at": 4.41
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: no body joint penetrates furniture (depth -17 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.16931872484237437,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: the whole upper body stays inside the player's frame during the cause (347 ticks, worst |ndc| 0.45)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.3264115595692661,
+        "maxWidth": 0.24089635321493505,
+        "worstOutside": 0.449800783170319
+      }
+    },
+    {
+      "name": "bistro/bathroom_mishap: ...and does not fill the view (16% of the height, 12% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.3264115595692661,
+        "maxWidth": 0.24089635321493505,
+        "worstOutside": 0.449800783170319
+      }
     },
     {
       "name": "bistro/bathroom_mishap: no uncaught page exceptions",
@@ -1249,21 +2877,21 @@
       "name": "bistro/dropped_menu: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 53.19229965518931
+        "firstAz": 161.73367337947653
       }
     },
     {
-      "name": "bistro/dropped_menu: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "bistro/dropped_menu: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 7.33
+        "seenSeconds": 5.43
       }
     },
     {
-      "name": "bistro/dropped_menu: the visitor moves continuously (max step 0.032 m)",
+      "name": "bistro/dropped_menu: the visitor moves continuously (max step 0.020 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.032102467919737004
+        "maxStep": 0.019924970559371598
       }
     },
     {
@@ -1272,17 +2900,24 @@
       "detail": null
     },
     {
-      "name": "bistro/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az 44.6)",
+      "name": "bistro/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az 38.7)",
       "pass": true,
       "detail": {
-        "actorAz": 44.63478136255973
+        "actorAz": 38.65400400444141
       }
     },
     {
-      "name": "bistro/dropped_menu: affected prop menu inside the cone at contact (az 41.5)",
+      "name": "bistro/dropped_menu: the visitor's hand is on the table edge at contact (2 cm)",
       "pass": true,
       "detail": {
-        "propAz": 41.46418928906428
+        "hand": 0.023847812204679762
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: affected prop menu inside the cone at contact (az 43.9)",
+      "pass": true,
+      "detail": {
+        "propAz": 43.91129976731013
       }
     },
     {
@@ -1293,26 +2928,26 @@
       }
     },
     {
-      "name": "bistro/dropped_menu: cannon-es body velocity rises after the knock (peak 3.39 m/s)",
+      "name": "bistro/dropped_menu: cannon-es body velocity rises after the knock (peak 3.86 m/s)",
       "pass": true,
       "detail": {
-        "peakSpeed": 3.3945784995578845
+        "peakSpeed": 3.864934646799493
       }
     },
     {
-      "name": "bistro/dropped_menu: the body moved 96 cm, in continuous steps (max 8.5 cm/tick)",
+      "name": "bistro/dropped_menu: the body moved 138 cm, in continuous steps (max 5.4 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 0.9577107950374488,
-        "maxJump": 0.08536865424290163
+        "displacement": 1.383426345724345,
+        "maxJump": 0.05367964787221519
       }
     },
     {
       "name": "bistro/dropped_menu: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.7016666666666462,
-        "applied": 3.7016666666666462
+        "impulseAt": 3.516666666666659,
+        "applied": 3.516666666666659
       }
     },
     {
@@ -1325,9 +2960,9 @@
           1.5539408352359785
         ],
         "end": [
-          -3.0203784274143755,
-          0.010980906565770856,
-          1.3335891702721978
+          -2.4585857954069206,
+          0.01098082220862812,
+          1.186969048379714
         ]
       }
     },
@@ -1335,6 +2970,83 @@
       "name": "bistro/dropped_menu: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "bistro/dropped_menu: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the visitor's body stays >= 35 cm from the date's head and torso (min 89 cm at t=3.63s)",
+      "pass": true,
+      "detail": {
+        "min": 0.8911197082964858,
+        "at": 3.63
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 72 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.7211414008564092,
+        "at": 3.64
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the visitor's body stays >= 55 cm from the player's head (min 109 cm at t=4.02s)",
+      "pass": true,
+      "detail": {
+        "min": 1.0903267781605581,
+        "at": 4.02
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the visitor's hands stay >= 30 cm from the player's head (min 92 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.9207963153099727,
+        "at": 5.31
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -8 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.07554714102363658,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: no body joint penetrates furniture (depth -16 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.15764161448028546,
+        "at": 3.58
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: the whole upper body stays inside the player's frame during the cause (347 ticks, worst |ndc| 0.78)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.45020575635437327,
+        "maxWidth": 0.3321616666447117,
+        "worstOutside": 0.7785499093783983
+      }
+    },
+    {
+      "name": "bistro/dropped_menu: ...and does not fill the view (23% of the height, 17% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 347,
+        "outside": 0,
+        "maxHeight": 0.45020575635437327,
+        "maxWidth": 0.3321616666447117,
+        "worstOutside": 0.7785499093783983
+      }
     },
     {
       "name": "bistro/dropped_menu: no uncaught page exceptions",
@@ -1355,14 +3067,14 @@
       "name": "bistro/awkward_friend: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 53.26263898782018
+        "firstAz": 53.31844435522818
       }
     },
     {
-      "name": "bistro/awkward_friend: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "bistro/awkward_friend: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 3.72
+        "seenSeconds": 4.72
       }
     },
     {
@@ -1378,10 +3090,10 @@
       "detail": null
     },
     {
-      "name": "bistro/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az 23.6)",
+      "name": "bistro/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az 23.9)",
       "pass": true,
       "detail": {
-        "actorAz": 23.587686315470105
+        "actorAz": 23.918094720501337
       }
     },
     {
@@ -1402,6 +3114,83 @@
       "detail": []
     },
     {
+      "name": "bistro/awkward_friend: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the visitor's body stays >= 35 cm from the date's head and torso (min 65 cm at t=4.12s)",
+      "pass": true,
+      "detail": {
+        "min": 0.65013386217792,
+        "at": 4.12
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 64 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.6430676408424904,
+        "at": 4.12
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the visitor's body stays >= 55 cm from the player's head (min 164 cm at t=4.48s)",
+      "pass": true,
+      "detail": {
+        "min": 1.6416729811472754,
+        "at": 4.48
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the visitor's hands stay >= 30 cm from the player's head (min 165 cm)",
+      "pass": true,
+      "detail": {
+        "min": 1.648451192018575,
+        "at": 4.25
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: no body joint below the clutter line enters the tabletop footprint + 10 cm (depth -16 cm, only an arm may cross the edge)",
+      "pass": true,
+      "detail": {
+        "depth": -0.15683595866093936,
+        "at": 4.13
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: no body joint penetrates furniture (depth -22 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.2231005035086625,
+        "at": 4.28
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: the whole upper body stays inside the player's frame during the cause (85 ticks, worst |ndc| 0.18)",
+      "pass": true,
+      "detail": {
+        "checked": 85,
+        "outside": 0,
+        "maxHeight": 0.28421343613473626,
+        "maxWidth": 0.1983548609977817,
+        "worstOutside": 0.1836905295444467
+      }
+    },
+    {
+      "name": "bistro/awkward_friend: ...and does not fill the view (14% of the height, 10% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 85,
+        "outside": 0,
+        "maxHeight": 0.28421343613473626,
+        "maxWidth": 0.1983548609977817,
+        "worstOutside": 0.1836905295444467
+      }
+    },
+    {
       "name": "bistro/awkward_friend: no uncaught page exceptions",
       "pass": true,
       "detail": []
@@ -1420,21 +3209,21 @@
       "name": "picnic/water_spill: the waiter walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 56.60694332635986
+        "firstAz": -122.24910176291378
       }
     },
     {
-      "name": "picnic/water_spill: the waiter is seen inside the cone for >= 1 s before/at contact",
+      "name": "picnic/water_spill: the waiter is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 2.8
+        "seenSeconds": 1.48
       }
     },
     {
-      "name": "picnic/water_spill: the waiter moves continuously (max step 0.018 m)",
+      "name": "picnic/water_spill: the waiter moves continuously (max step 0.024 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.018458529950930277
+        "maxStep": 0.023665508016216537
       }
     },
     {
@@ -1443,17 +3232,24 @@
       "detail": null
     },
     {
-      "name": "picnic/water_spill: causing actor inside the forward +-50 deg cone at contact (az 36.8)",
+      "name": "picnic/water_spill: causing actor inside the forward +-50 deg cone at contact (az -39.7)",
       "pass": true,
       "detail": {
-        "actorAz": 36.81393307365801
+        "actorAz": -39.725325499413955
       }
     },
     {
-      "name": "picnic/water_spill: affected prop park-cup-0 inside the cone at contact (az -0.6)",
+      "name": "picnic/water_spill: the waiter's hand is on the cup at contact (6 cm)",
       "pass": true,
       "detail": {
-        "propAz": -0.6259265721387631
+        "hand": 0.06497133832349919
+      }
+    },
+    {
+      "name": "picnic/water_spill: affected prop cup inside the cone at contact (az -48.5)",
+      "pass": true,
+      "detail": {
+        "propAz": -48.51086378002671
       }
     },
     {
@@ -1464,40 +3260,40 @@
       }
     },
     {
-      "name": "picnic/water_spill: cannon-es body velocity rises after the knock (peak 1.06 m/s)",
+      "name": "picnic/water_spill: cannon-es body velocity rises after the knock (peak 1.22 m/s)",
       "pass": true,
       "detail": {
-        "peakSpeed": 1.0603745412191898
+        "peakSpeed": 1.217903973408475
       }
     },
     {
-      "name": "picnic/water_spill: the body moved 21 cm, in continuous steps (max 2.9 cm/tick)",
+      "name": "picnic/water_spill: the body moved 15 cm, in continuous steps (max 2.8 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 0.20539345758271124,
-        "maxJump": 0.028771379659353162
+        "displacement": 0.1539383635895529,
+        "maxJump": 0.027669409261516748
       }
     },
     {
       "name": "picnic/water_spill: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.7166666666666583,
-        "applied": 3.7166666666666583
+        "impulseAt": 3.516666666666659,
+        "applied": 3.516666666666659
       }
     },
     {
-      "name": "picnic/water_spill: the cup tips over (min up-axis -0.99)",
+      "name": "picnic/water_spill: the cup tips over (min up-axis -0.11)",
       "pass": true,
       "detail": {
-        "minTilt": -0.98806864015901
+        "minTilt": -0.1117288194472108
       }
     },
     {
-      "name": "picnic/water_spill: its water spills (fill 0.200 -> 0.000 L)",
+      "name": "picnic/water_spill: its water spills (fill 0.160 -> 0.000 L)",
       "pass": true,
       "detail": {
-        "fill0": 0.2,
+        "fill0": 0.16,
         "fill1": 0
       }
     },
@@ -1505,6 +3301,75 @@
       "name": "picnic/water_spill: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "picnic/water_spill: clearance sampled through the whole sequence (462 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 462
+      }
+    },
+    {
+      "name": "picnic/water_spill: the waiter's body stays >= 35 cm from the date's head and torso (min 73 cm at t=3.5s)",
+      "pass": true,
+      "detail": {
+        "min": 0.7325367302115866,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "picnic/water_spill: the waiter's arms/hands stay >= 15 cm from the date's head and torso (min 61 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.6128137059597942,
+        "at": 3.45
+      }
+    },
+    {
+      "name": "picnic/water_spill: the waiter's body stays >= 55 cm from the player's head (min 106 cm at t=3.65s)",
+      "pass": true,
+      "detail": {
+        "min": 1.063524162276956,
+        "at": 3.65
+      }
+    },
+    {
+      "name": "picnic/water_spill: the waiter's hands stay >= 30 cm from the player's head (min 81 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.8131570761939254,
+        "at": 3.6
+      }
+    },
+    {
+      "name": "picnic/water_spill: no body joint penetrates furniture (depth -37 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.3745384568838152,
+        "at": 5.82
+      }
+    },
+    {
+      "name": "picnic/water_spill: the whole upper body stays inside the player's frame during the cause (79 ticks, worst |ndc| 0.60)",
+      "pass": true,
+      "detail": {
+        "checked": 79,
+        "outside": 0,
+        "maxHeight": 0.44800324055945207,
+        "maxWidth": 0.31831042677563903,
+        "worstOutside": 0.5953871354936471
+      }
+    },
+    {
+      "name": "picnic/water_spill: ...and does not fill the view (22% of the height, 16% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 79,
+        "outside": 0,
+        "maxHeight": 0.44800324055945207,
+        "maxWidth": 0.31831042677563903,
+        "worstOutside": 0.5953871354936471
+      }
     },
     {
       "name": "picnic/water_spill: no uncaught page exceptions",
@@ -1525,21 +3390,21 @@
       "name": "picnic/bathroom_mishap: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": 56.60694332635986
+        "firstAz": 62.31669215843506
       }
     },
     {
-      "name": "picnic/bathroom_mishap: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "picnic/bathroom_mishap: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 2.8
+        "seenSeconds": 3.52
       }
     },
     {
-      "name": "picnic/bathroom_mishap: the visitor moves continuously (max step 0.018 m)",
+      "name": "picnic/bathroom_mishap: the visitor moves continuously (max step 0.022 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.018458529950930277
+        "maxStep": 0.02207602288573407
       }
     },
     {
@@ -1548,17 +3413,24 @@
       "detail": null
     },
     {
-      "name": "picnic/bathroom_mishap: causing actor inside the forward +-50 deg cone at contact (az 36.7)",
+      "name": "picnic/bathroom_mishap: causing actor inside the forward +-50 deg cone at contact (az 20.5)",
       "pass": true,
       "detail": {
-        "actorAz": 36.71444474683571
+        "actorAz": 20.539086478268842
       }
     },
     {
-      "name": "picnic/bathroom_mishap: affected prop park-crate inside the cone at contact (az 10.0)",
+      "name": "picnic/bathroom_mishap: the visitor's hand is on the park-crate at contact (18 cm)",
       "pass": true,
       "detail": {
-        "propAz": 10.024506114032944
+        "hand": 0.18126019130794951
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: affected prop park-crate inside the cone at contact (az 10.6)",
+      "pass": true,
+      "detail": {
+        "propAz": 10.575164619265779
       }
     },
     {
@@ -1569,32 +3441,101 @@
       }
     },
     {
-      "name": "picnic/bathroom_mishap: cannon-es body velocity rises after the knock (peak 1.18 m/s)",
+      "name": "picnic/bathroom_mishap: cannon-es body velocity rises after the knock (peak 1.17 m/s)",
       "pass": true,
       "detail": {
-        "peakSpeed": 1.1777342053611581
+        "peakSpeed": 1.167494141458629
       }
     },
     {
-      "name": "picnic/bathroom_mishap: the body moved 17 cm, in continuous steps (max 2.5 cm/tick)",
+      "name": "picnic/bathroom_mishap: the body moved 13 cm, in continuous steps (max 1.9 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 0.1718568421971506,
-        "maxJump": 0.025483566443672327
+        "displacement": 0.12919712614882434,
+        "maxJump": 0.01876492737949136
       }
     },
     {
       "name": "picnic/bathroom_mishap: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.7166666666666583,
-        "applied": 3.7166666666666583
+        "impulseAt": 4.216666666666657,
+        "applied": 4.216666666666657
       }
     },
     {
       "name": "picnic/bathroom_mishap: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "picnic/bathroom_mishap: clearance sampled through the whole sequence (396 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 396
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the visitor's body stays >= 35 cm from the date's head and torso (min 40 cm at t=3.47s)",
+      "pass": true,
+      "detail": {
+        "min": 0.4015773917444732,
+        "at": 3.47
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 32 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.31954992971516805,
+        "at": 3.45
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the visitor's body stays >= 55 cm from the player's head (min 124 cm at t=3.52s)",
+      "pass": true,
+      "detail": {
+        "min": 1.2370843846813757,
+        "at": 3.52
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the visitor's hands stay >= 30 cm from the player's head (min 117 cm)",
+      "pass": true,
+      "detail": {
+        "min": 1.1690805430897115,
+        "at": 3.47
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: no body joint penetrates furniture (depth -22 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.21548930203835148,
+        "at": 5.92
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: the whole upper body stays inside the player's frame during the cause (79 ticks, worst |ndc| 0.70)",
+      "pass": true,
+      "detail": {
+        "checked": 79,
+        "outside": 0,
+        "maxHeight": 0.44772389603268,
+        "maxWidth": 0.21344873571511302,
+        "worstOutside": 0.6998420104598675
+      }
+    },
+    {
+      "name": "picnic/bathroom_mishap: ...and does not fill the view (22% of the height, 11% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 79,
+        "outside": 0,
+        "maxHeight": 0.44772389603268,
+        "maxWidth": 0.21344873571511302,
+        "worstOutside": 0.6998420104598675
+      }
     },
     {
       "name": "picnic/bathroom_mishap: no uncaught page exceptions",
@@ -1615,21 +3556,21 @@
       "name": "picnic/dropped_menu: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": -56.60694332635986
+        "firstAz": -122.25438893402284
       }
     },
     {
-      "name": "picnic/dropped_menu: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "picnic/dropped_menu: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 2.8
+        "seenSeconds": 1.53
       }
     },
     {
-      "name": "picnic/dropped_menu: the visitor moves continuously (max step 0.018 m)",
+      "name": "picnic/dropped_menu: the visitor moves continuously (max step 0.024 m)",
       "pass": true,
       "detail": {
-        "maxStep": 0.018458529950930277
+        "maxStep": 0.024052201808448453
       }
     },
     {
@@ -1638,17 +3579,24 @@
       "detail": null
     },
     {
-      "name": "picnic/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az -36.7)",
+      "name": "picnic/dropped_menu: causing actor inside the forward +-50 deg cone at contact (az -26.8)",
       "pass": true,
       "detail": {
-        "actorAz": -36.714444746836065
+        "actorAz": -26.79831746979003
       }
     },
     {
-      "name": "picnic/dropped_menu: affected prop picnic_sandwich inside the cone at contact (az -27.7)",
+      "name": "picnic/dropped_menu: the visitor's hand is on the picnic_sandwich at contact (-0 cm)",
       "pass": true,
       "detail": {
-        "propAz": -27.70631239369642
+        "hand": -0.000232631092037916
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: affected prop picnic_sandwich inside the cone at contact (az -24.4)",
+      "pass": true,
+      "detail": {
+        "propAz": -24.40373505405286
       }
     },
     {
@@ -1659,30 +3607,30 @@
       }
     },
     {
-      "name": "picnic/dropped_menu: cannon-es body velocity rises after the knock (peak 1.81 m/s)",
+      "name": "picnic/dropped_menu: cannon-es body velocity rises after the knock (peak 1.89 m/s)",
       "pass": true,
       "detail": {
-        "peakSpeed": 1.8099332521142164
+        "peakSpeed": 1.8942704845101939
       }
     },
     {
-      "name": "picnic/dropped_menu: the body moved 24 cm, in continuous steps (max 3.1 cm/tick)",
+      "name": "picnic/dropped_menu: the body moved 22 cm, in continuous steps (max 4.7 cm/tick)",
       "pass": true,
       "detail": {
-        "displacement": 0.2393441105971904,
-        "maxJump": 0.030730068729565622
+        "displacement": 0.2184353939162899,
+        "maxJump": 0.04714487552412154
       }
     },
     {
       "name": "picnic/dropped_menu: the impulse is applied at the contact",
       "pass": true,
       "detail": {
-        "impulseAt": 3.7166666666666583,
-        "applied": 3.7166666666666583
+        "impulseAt": 3.516666666666659,
+        "applied": 3.516666666666659
       }
     },
     {
-      "name": "picnic/dropped_menu: the menu leaves the table (dropped 2 cm)",
+      "name": "picnic/dropped_menu: the menu leaves the table (dropped -4 cm)",
       "pass": true,
       "detail": {
         "start": [
@@ -1691,9 +3639,9 @@
           0.07237
         ],
         "end": [
-          -0.46200281788929676,
-          0.09607032053809846,
-          -0.09535596712898793
+          -0.17346205325029673,
+          0.15792617903446918,
+          0.2505281085591482
         ]
       }
     },
@@ -1701,6 +3649,75 @@
       "name": "picnic/dropped_menu: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "picnic/dropped_menu: clearance sampled through the whole sequence (466 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 466
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the visitor's body stays >= 35 cm from the date's head and torso (min 63 cm at t=3.48s)",
+      "pass": true,
+      "detail": {
+        "min": 0.6306664308978056,
+        "at": 3.48
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 47 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.46502735371212145,
+        "at": 3.53
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the visitor's body stays >= 55 cm from the player's head (min 73 cm at t=3.5s)",
+      "pass": true,
+      "detail": {
+        "min": 0.7269072409013726,
+        "at": 3.5
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the visitor's hands stay >= 30 cm from the player's head (min 57 cm)",
+      "pass": true,
+      "detail": {
+        "min": 0.5685974274416759,
+        "at": 3.58
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: no body joint penetrates furniture (depth -38 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.3777273617867673,
+        "at": 5.88
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: the whole upper body stays inside the player's frame during the cause (79 ticks, worst |ndc| 0.88)",
+      "pass": true,
+      "detail": {
+        "checked": 79,
+        "outside": 0,
+        "maxHeight": 0.7537117564318068,
+        "maxWidth": 0.4999706160091706,
+        "worstOutside": 0.8778510949572644
+      }
+    },
+    {
+      "name": "picnic/dropped_menu: ...and does not fill the view (38% of the height, 25% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 79,
+        "outside": 0,
+        "maxHeight": 0.7537117564318068,
+        "maxWidth": 0.4999706160091706,
+        "worstOutside": 0.8778510949572644
+      }
     },
     {
       "name": "picnic/dropped_menu: no uncaught page exceptions",
@@ -1721,14 +3738,14 @@
       "name": "picnic/awkward_friend: the visitor walks in from outside the view cone (no pop-in)",
       "pass": true,
       "detail": {
-        "firstAz": -63.2205217025379
+        "firstAz": -63.28843329273861
       }
     },
     {
-      "name": "picnic/awkward_friend: the visitor is seen inside the cone for >= 1 s before/at contact",
+      "name": "picnic/awkward_friend: the visitor is seen inside the cone for >= 1 s while approaching and at the table",
       "pass": true,
       "detail": {
-        "seenSeconds": 1.12
+        "seenSeconds": 2.1
       }
     },
     {
@@ -1744,10 +3761,10 @@
       "detail": null
     },
     {
-      "name": "picnic/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az -37.5)",
+      "name": "picnic/awkward_friend: causing actor inside the forward +-50 deg cone at contact (az -37.9)",
       "pass": true,
       "detail": {
-        "actorAz": -37.520859237456825
+        "actorAz": -37.859953907826586
       }
     },
     {
@@ -1766,6 +3783,75 @@
       "name": "picnic/awkward_friend: no event title, notice, countdown or flash on screen",
       "pass": true,
       "detail": []
+    },
+    {
+      "name": "picnic/awkward_friend: clearance sampled through the whole sequence (600 ticks)",
+      "pass": true,
+      "detail": {
+        "samples": 600
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the visitor's body stays >= 35 cm from the date's head and torso (min 118 cm at t=3.12s)",
+      "pass": true,
+      "detail": {
+        "min": 1.1838495506801279,
+        "at": 3.12
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the visitor's arms/hands stay >= 15 cm from the date's head and torso (min 110 cm)",
+      "pass": true,
+      "detail": {
+        "min": 1.1020816697390445,
+        "at": 9.68
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the visitor's body stays >= 55 cm from the player's head (min 184 cm at t=3.45s)",
+      "pass": true,
+      "detail": {
+        "min": 1.8438013445743104,
+        "at": 3.45
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the visitor's hands stay >= 30 cm from the player's head (min 163 cm)",
+      "pass": true,
+      "detail": {
+        "min": 1.6304261647282337,
+        "at": 6.85
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: no body joint penetrates furniture (depth -54 cm)",
+      "pass": true,
+      "detail": {
+        "depth": -0.5431131323977718,
+        "at": 1.05
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: the whole upper body stays inside the player's frame during the cause (85 ticks, worst |ndc| 0.33)",
+      "pass": true,
+      "detail": {
+        "checked": 85,
+        "outside": 0,
+        "maxHeight": 0.27570811607931284,
+        "maxWidth": 0.16903330247849785,
+        "worstOutside": 0.3347428364321681
+      }
+    },
+    {
+      "name": "picnic/awkward_friend: ...and does not fill the view (14% of the height, 8% of the width)",
+      "pass": true,
+      "detail": {
+        "checked": 85,
+        "outside": 0,
+        "maxHeight": 0.27570811607931284,
+        "maxWidth": 0.16903330247849785,
+        "worstOutside": 0.3347428364321681
+      }
     },
     {
       "name": "picnic/awkward_friend: no uncaught page exceptions",

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createDateDirector } from '../src/date/director.mjs';
 import {
-  EVENT_CAUSE_STAGES, EVENT_QTE_LEAD_IN, EVENT_VIEW_CONE_DEG, SEAT_HEAD,
+  EVENT_CAUSE_STAGES, EVENT_CLEARANCE, EVENT_QTE_LEAD_IN, EVENT_VIEW_CONE_DEG, SEAT_HEAD, VENUE_GEOMETRY,
+  viewAzimuthDeg,
   eventStage, friendArrivalSeconds, inViewCone, routeLengths, stageTimeline
 } from '../src/date/event-causes.mjs';
 
@@ -61,11 +62,39 @@ test('stage timelines are monotonic and make contact exactly at contactTime', ()
   }
 });
 
+test('stand points are beside the table, clear of the date and the player, inside the cone', () => {
+  for (const [venue, stages] of Object.entries(EVENT_CAUSE_STAGES)) {
+    const { table, date } = VENUE_GEOMETRY[venue];
+    const [hx, hz] = SEAT_HEAD[venue];
+    for (const [id, stage] of Object.entries(stages)) {
+      if (!stage.route || id === 'awkward_friend') continue;
+      const [x, , z] = stage.route[stage.contactIndex];
+      const where = `${venue}/${id} stand (${x}, ${z})`;
+      if (table) {
+        const dx = Math.max(table.minX - x, 0, x - table.maxX), dz = Math.max(table.minZ - z, 0, z - table.maxZ);
+        assert.ok(Math.hypot(dx, dz) >= .235, where + ' keeps an NPC body clear of the table');
+      }
+      assert.ok(Math.hypot(x - date[0], z - date[1]) >= EVENT_CLEARANCE.dateBody + .15, where + ' keeps clear of the date');
+      assert.ok(Math.hypot(x - hx, z - hz) >= .7, where + ' stays an arm\'s length from the player');
+      assert.ok(Math.abs(viewAzimuthDeg(venue, [x, 0, z])) <= EVENT_VIEW_CONE_DEG - 1, where + ' is inside the forward cone');
+      // the walk never passes the player closer than the clearance
+      for (let i = 1; i < stage.route.length; i++) {
+        const [ax, , az] = stage.route[i - 1], [bx, , bz] = stage.route[i];
+        for (let k = 0; k <= 20; k++) {
+          const px = ax + (bx - ax) * k / 20, pz = az + (bz - az) * k / 20;
+          assert.ok(Math.hypot(px - hx, pz - hz) >= EVENT_CLEARANCE.playerBody + .15, `${venue}/${id} passes too near the player`);
+        }
+      }
+    }
+  }
+});
+
 test('walkers keep a human pace', () => {
   for (const [venue, stages] of Object.entries(EVENT_CAUSE_STAGES)) {
     for (const [id, stage] of Object.entries(stages)) {
       if (!stage.route || id === 'awkward_friend') continue;
       const approach = routeLengths(stage.route)[stage.contactIndex];
+      assert.ok(approach / stage.contactTime >= .75, `${venue}/${id} crawls`);
       assert.ok(approach / stage.contactTime <= 2, `${venue}/${id} sprints at ${(approach / stage.contactTime).toFixed(2)} m/s`);
     }
   }

@@ -1783,6 +1783,22 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return out.set(reach.edge[0], mainTable.y + .03, reach.edge[1]);
   }
 
+  /** The arm nearer the target, seen from the actor's own facing. */
+  function reachSide(character, target) {
+    const yaw = character.actor.rotation.y;
+    const side = (target.x - character.actor.position.x) * -Math.cos(yaw) +
+      (target.z - character.actor.position.z) * Math.sin(yaw);
+    return side >= 0 || !character.bones.WristL ? 'R' : 'L';
+  }
+
+  /** Yaw that faces the cause actor toward what it reaches for (else the table). */
+  function stanceYawFor(character, run) {
+    const target = run?.stage.reach ? reachTarget(run, eventVec3) : null;
+    const tx = target ? target.x : (mainTable.minX + mainTable.maxX) / 2;
+    const tz = target ? target.z : (mainTable.minZ + mainTable.maxZ) / 2;
+    return Math.atan2(tx - character.actor.position.x, tz - character.actor.position.z);
+  }
+
   /** The knock: a cannon-es impulse on each affected prop, off its centre of mass. */
   function applyEventImpulses(run) {
     let applied = false;
@@ -1955,10 +1971,36 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const timeline = stageTimeline(stage, run.clock);
     const planned = run.id === 'awkward_friend' ? run.arrivalSeconds : stage.contactTime;
     const handTarget = reachTarget(run, eventVec2);
+    const handSide = stage.reach?.side ?? (actor && handTarget ? reachSide(actor, handTarget) : 'R');
+    const footed = Boolean(stage.reach?.foot);
+    // Reach toward the target, hold through the knock, relax. The pose is
+    // applied first so the contact test below reads the hand where the player
+    // sees it (the clip pose is reset every frame before this runs).
+    if (actor?.actor.visible && handTarget && stage.route && stage.reach) {
+      const blend = THREE.MathUtils.smoothstep(run.clock, planned - .55, planned - .05) *
+        (1 - THREE.MathUtils.smoothstep(run.clock, planned + (stage.holdSeconds ?? .9) - .35, planned + (stage.holdSeconds ?? .9)));
+      if (blend > .01) {
+        // Short stylised arms: the whole torso bows toward the prop.
+        actor.animation.lean((stage.lean ?? (footed ? .35 : .6)) * blend);
+        if (!footed) actor.animation.reach(handSide, handTarget, blend);
+      }
+    }
     if (!run.contacted && run.clock >= planned) {
       let ready = true;
-      if (stage.route && actor && handTarget && actor.bones.WristR) {
-        actor.bones.WristR.getWorldPosition(eventVec3);
+      if (stage.route && actor && handTarget && footed) {
+        // Ground-level props are bumped by a foot: the gap between the nearer
+        // foot and the prop's edge (floor plane).
+        const half = Math.max(run.prop?.size?.[0] ?? .1, run.prop?.size?.[2] ?? .1) / 2;
+        let gap = Infinity;
+        for (const name of ['FootL', 'FootR']) {
+          if (!actor.bones[name]) continue;
+          actor.bones[name].getWorldPosition(eventVec3);
+          gap = Math.min(gap, Math.hypot(eventVec3.x - handTarget.x, eventVec3.z - handTarget.z) - half);
+        }
+        run.handDistance = gap;
+        ready = gap < .08 || run.clock >= planned + .7;
+      } else if (stage.route && actor && handTarget && actor.bones['Wrist' + handSide]) {
+        actor.bones['Wrist' + handSide].getWorldPosition(eventVec3);
         run.handDistance = eventVec3.distanceTo(handTarget);
         ready = run.handDistance < .2 || run.clock >= planned + .7;
       }
@@ -1967,15 +2009,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (run.id === 'wrong_order') updateWrongDish(run);
     if (run.id === 'water_spill') updateWaterSpillVisuals();
     updateCatch(run, beat);
-    // Right arm: reach toward the target, hold through the knock, relax.
-    if (actor?.actor.visible && handTarget && stage.route && stage.reach) {
-      const blend = THREE.MathUtils.smoothstep(run.clock, planned - .55, planned - .05) *
-        (1 - THREE.MathUtils.smoothstep(run.clock, planned + (stage.holdSeconds ?? .9) - .35, planned + (stage.holdSeconds ?? .9)));
-      if (blend > .01) {
-        actor.animation.lean(.22 * blend);
-        actor.animation.reach('R', handTarget, blend);
-      }
-    }
     if (run.id === 'wrong_order' && actor?.actor.visible && run.setdown) {
       const setdown = run.setdown;
       if (setdown.startedAt != null && run.clock - setdown.startedAt < .9) {
@@ -2911,9 +2944,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (visitorState.visible) {
       const route = visitorState.leaving ? [...visitorRoute].reverse() : visitorRoute;
       const visitorYaw = visitorStage
-        ? Math.atan2((visitorStage.faces === 'date' ? date.actor.position.x : (mainTable.minX + mainTable.maxX) / 2) -
-          eventVisitor.actor.position.x, (visitorStage.faces === 'date' ? date.actor.position.z :
-          (mainTable.minZ + mainTable.maxZ) / 2) - eventVisitor.actor.position.z)
+        ? visitorStage.faces === 'date' ? Math.atan2(date.actor.position.x - eventVisitor.actor.position.x,
+          date.actor.position.z - eventVisitor.actor.position.z) : stanceYawFor(eventVisitor, eventRun)
         : -Math.PI / 2;
       updateActor(eventVisitor, route, visitorState.progress,
         visitorState.leaving ? visitorState.progress > 0 && visitorState.progress < 1 :
@@ -2946,9 +2978,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     server.actor.visible = Boolean(tableMotion) || waiterAtDate;
     if (!tableMotion && waiterAtDate) {
       if (!server.placed) placeOnRouteStart(server, waiterEvent.stage.route);
-      const tx = (mainTable.minX + mainTable.maxX) / 2;
-      const tz = (mainTable.minZ + mainTable.maxZ) / 2;
-      const stanceYaw = Math.atan2(tx - server.actor.position.x, tz - server.actor.position.z);
+      const stanceYaw = stanceYawFor(server, waiterEvent);
       updateActor(server, waiterEvent.stage.route, waiterTimeline.amount, waiterTimeline.walking, 0, worldDt, stanceYaw);
     }
     const eventTray = !tableMotion && waiterAtDate;
@@ -4380,7 +4410,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // deterministic captures.
     eventQA: () => ({
       layout: () => ({ routes, seats: Object.fromEntries(Object.entries(seats).map(([k, v]) =>
-        [k, { position: v.position, yaw: v.yaw }])), mainTable, sideTable, surfaceHeight,
+        [k, { position: v.position, yaw: v.yaw }])), mainTable, surfaceHeight,
         solids: npcSolids.map(item => ({ position: item.position, size: item.size })),
         props: Object.fromEntries(props.filter(item => item.body && item.size).map(item =>
           [item.id, { position: [item.body.position.x, item.body.position.y, item.body.position.z], size: item.size,
@@ -4456,6 +4486,22 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           const point = character.bones.Head.getWorldPosition(new THREE.Vector3());
           return [point.x, point.y, point.z];
         };
+        // World positions of the skeleton joints the clearance probe measures
+        // (body, arms and hands kept apart: only an arm may cross a table edge).
+        const BODY_BONES = ['Head', 'Neck', 'Chest', 'Torso', 'Abdomen', 'Hips', 'UpperLegL', 'UpperLegR',
+          'LowerLegL', 'LowerLegR', 'FootL', 'FootR', 'UpperArmL', 'UpperArmR'];
+        const ARM_BONES = ['LowerArmL', 'LowerArmR', 'WristL', 'WristR'];
+        const joints = character => {
+          if (!character.bones) return null;
+          const out = {};
+          for (const name of [...BODY_BONES, ...ARM_BONES]) {
+            const bone = character.bones[name];
+            if (!bone) continue;
+            const point = bone.getWorldPosition(new THREE.Vector3());
+            out[name] = [point.x, point.y, point.z];
+          }
+          return out;
+        };
         const forward = viewerDirection?.() ?? camera?.getWorldDirection?.(new THREE.Vector3()) ?? new THREE.Vector3(0, 0, -1);
         return {
           venueId: venue.id, sceneVariant: venue.sceneVariant ?? venue.id,
@@ -4467,14 +4513,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           actors: [...actors.map((character, index) => ({
             name: actorNames[index] ?? ('actor' + index),
             position: [character.actor.position.x, character.actor.position.y, character.actor.position.z],
-            head: head(character),
+            head: head(character), joints: joints(character),
             yaw: character.actor.rotation.y, visible: character.actor.visible,
             activity: character.actor.userData.activity ?? null,
             walking: Boolean(character.walking)
           })), {
             name: 'visitor',
             position: [eventVisitor.actor.position.x, eventVisitor.actor.position.y, eventVisitor.actor.position.z],
-            head: head(eventVisitor),
+            head: head(eventVisitor), joints: joints(eventVisitor),
             yaw: eventVisitor.actor.rotation.y, visible: eventVisitor.actor.visible,
             activity: eventVisitor.actor.userData.activity ?? null,
             walking: Boolean(eventVisitor.walking)

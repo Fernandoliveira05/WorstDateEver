@@ -22,12 +22,28 @@ export const EVENT_VIEW_CONE_DEG = 50;
  * makes contact, not when the beat is scheduled: seconds of normal-speed
  * lead-in. It equals each stage's `contactTime`.
  */
-export const EVENT_QTE_LEAD_IN = Object.freeze({ water_spill: 3, dropped_menu: 3, bathroom_mishap: 3 });
+export const EVENT_QTE_LEAD_IN = Object.freeze({ water_spill: 3.5, dropped_menu: 3.5, bathroom_mishap: 3.5 });
 
 /** Seated head position (x, z) per venue key, measured in emulated VR. */
 export const SEAT_HEAD = Object.freeze({
-  bar: [0, .30], sushi: [0, .41], bistro: [-4.01, 2.11], picnic: [0, .75]
+  bar: [0, .31], sushi: [0, .38], bistro: [-4.01, 2.08], picnic: [0, .72]
 });
+
+/** Player's table footprint and the date's seat per venue (measured from the live layouts). */
+export const VENUE_GEOMETRY = Object.freeze({
+  bar: { table: { minX: -.345, maxX: .345, minZ: -.62, maxZ: .08 }, date: [0, -.82] },
+  sushi: { table: { minX: -.55, maxX: .55, minZ: -.67, maxZ: .13 }, date: [0, -.92] },
+  bistro: { table: { minX: -4.7033, maxX: -3.3363, minZ: .8217, maxZ: 1.7387 }, date: [-4.04, .66] },
+  picnic: { table: null, date: [0, -.66] } // the blanket is flat: people may stand on it
+});
+
+/**
+ * Clearances every walking cause actor keeps through the whole sequence
+ * (checked live by tools/game-qa/fixes/event-causes.mjs): joints of the body
+ * (arms and hands excepted) from the date's head and torso, from the
+ * player's head, and out of the tabletop footprint.
+ */
+export const EVENT_CLEARANCE = Object.freeze({ dateBody: .35, dateHand: .15, playerBody: .55, playerHand: .30, tableEdge: .10 });
 
 const p = (x, z) => [x, 0, z];
 const reverse = points => [...points].reverse();
@@ -41,44 +57,44 @@ function visit(approach, stand, leave) {
   return { route, contactIndex: approach.length };
 }
 
-// Per-venue approach lanes. Each starts just outside the forward cone (a
-// walker enters from the periphery, nothing pops in), ends at a stand point
-// beside the table that keeps the NPC body clear of furniture (>= .235 m).
+// Approach lanes. Every lane starts outside the forward cone (a walker enters
+// from the periphery, nothing pops in) and ends at a stand point BESIDE the
+// table (never between the player and the date, never through the table), at
+// least .55 m from the player's head and .35 m from the date, and close
+// enough that a short arm swing reaches the prop. Lanes are long enough to
+// walk at a natural pace (~1 m/s) in the 3.5 s before contact.
 const LANES = Object.freeze({
   bar: Object.freeze({
-    R: [[p(2.7, -1.15), p(1.5, -1.1), p(.98, -.72)], p(.62, -.40)],
-    L: [[p(-2.45, -1.2), p(-1.5, -1.15), p(-.98, -.72)], p(-.62, -.40)]
+    L: [p(-2.2, 3.0), p(-2.0, 1.8), p(-1.8, .7), p(-1.35, -.2), p(-1.0, -.6)]
   }),
   sushi: Object.freeze({
-    R: [[p(3.0, -1.55), p(1.9, -1.3), p(1.3, -.85)], p(.95, -.55)],
-    L: [[p(-3.0, -1.55), p(-1.9, -1.3), p(-1.3, -.85)], p(-.95, -.55)]
+    R: [p(3.9, 1.9), p(2.6, 1.3), p(1.9, .6), p(1.55, -.15), p(1.2, -.5)],
+    L: [p(-3.9, 1.9), p(-2.6, 1.3), p(-1.9, .6), p(-1.55, -.15), p(-1.2, -.4)]
   }),
   bistro: Object.freeze({
-    R: [[p(.6, -1.35), p(-1.0, -1.4), p(-2.75, -1.25), p(-2.95, .1), p(-3.0, .9)], p(-3.05, 1.15)]
+    E: [p(-3.0, 5.2), p(-2.9, 3.9), p(-2.8, 2.4), p(-2.65, 1.7), p(-2.85, 1.35)],
+    N: [p(.6, -1.35), p(-1.0, -1.4), p(-2.75, -1.25), p(-3.2, -.3)]
   }),
   picnic: Object.freeze({
-    R: [[p(3.6, -1.65), p(2.3, -1.4), p(1.25, -.75)], p(.72, -.20)],
-    L: [[p(-3.6, -1.65), p(-2.3, -1.4), p(-1.25, -.75)], p(-.72, -.20)]
+    R: [p(3.6, 3.0), p(2.6, 2.0), p(1.9, 1.0), p(1.4, -.1)],
+    L: [p(-3.6, 3.0), p(-2.6, 2.0), p(-1.9, 1.0), p(-1.4, -.2), p(-1.0, -.4)],
+    W: [p(-3.6, 3.0), p(-2.6, 2.0), p(-1.9, 1.0), p(-1.5, -.2), p(-1.15, -.62)],
+    F: [p(4.8, -1.8), p(3.6, -1.65), p(2.3, -1.5), p(1.2, -1.25)]
   })
 });
 
-function lane(venue, side) {
-  const [approach, stand] = LANES[venue][side];
-  return visit(approach, stand);
-}
-
 /** A bump with a prop the hand can reach, or with the table edge. */
-const bump = (venue, side, actor, extra) => Object.freeze({
-  actor, contactTime: 3, holdSeconds: .9, ...lane(venue, side), ...extra
+const bump = (venue, lane, stand, actor, extra) => Object.freeze({
+  actor, contactTime: 3.5, holdSeconds: .9, ...visit(LANES[venue][lane], p(...stand)), ...extra
 });
 
 export const EVENT_CAUSE_STAGES = Object.freeze({
   bar: Object.freeze({
-    water_spill: bump('bar', 'L', 'waiter', {
-      reach: { prop: 'water-glass' }, impulses: [{ prop: 'water-glass', dir: [.8, -.6], speed: .9, lift: .12, high: .4 }]
+    water_spill: bump('bar', 'L', [-.64, -.47], 'waiter', {
+      reach: { prop: 'water-glass' }, impulses: [{ prop: 'water-glass', dir: [1, .15], speed: .9, lift: .12, high: .4 }]
     }),
-    dropped_menu: bump('bar', 'L', 'visitor', {
-      reach: { prop: 'menu' }, impulses: [{ prop: 'menu', dir: [-1, .45], speed: 1.5, lift: 1.4, high: .1 }]
+    dropped_menu: bump('bar', 'L', [-.64, -.40], 'visitor', {
+      reach: { edge: [-.27, -.12] }, impulses: [{ prop: 'menu', dir: [-1, -.1], speed: 1.7, lift: 1.4, high: .1 }]
     }),
     loud_guest: Object.freeze({ actor: 'diner', contactTime: .4, laughSeconds: 3.4 }),
     awkward_friend: Object.freeze({
@@ -87,14 +103,14 @@ export const EVENT_CAUSE_STAGES = Object.freeze({
     })
   }),
   sushi: Object.freeze({
-    water_spill: bump('sushi', 'R', 'waiter', {
+    water_spill: bump('sushi', 'R', [.82, -.6], 'waiter', {
       reach: { prop: 'sake-flask' }, impulses: [{ prop: 'sake-flask', dir: [-1, .1], speed: .85, lift: .1, high: .4 }]
     }),
-    dropped_menu: bump('sushi', 'L', 'visitor', {
-      reach: { edge: [-.55, -.3] }, impulses: [{ prop: 'menu', dir: [.2, 1], speed: 1.5, lift: 1.4, high: .1 }]
+    dropped_menu: bump('sushi', 'L', [-.82, -.45], 'visitor', {
+      reach: { edge: [-.55, -.45] }, impulses: [{ prop: 'menu', dir: [.6, .8], speed: 1.5, lift: 1.4, high: .1 }]
     }),
     wrong_order: Object.freeze({
-      actor: 'waiter', contactTime: 2.4, holdSeconds: 1.2, ...lane('sushi', 'R'), setdown: { prefer: [.4, -.2] }
+      actor: 'waiter', contactTime: 3, holdSeconds: 1.2, ...visit(LANES.sushi.R, p(.82, -.5)), setdown: { prefer: [.45, -.3] }
     }),
     loud_guest: Object.freeze({ actor: 'diner', contactTime: .4, laughSeconds: 3.4 }),
     awkward_friend: Object.freeze({
@@ -103,19 +119,19 @@ export const EVENT_CAUSE_STAGES = Object.freeze({
     })
   }),
   bistro: Object.freeze({
-    water_spill: bump('bistro', 'R', 'waiter', {
+    water_spill: bump('bistro', 'E', [-3.08, 1.2], 'waiter', {
       reach: { prop: 'cantina-lemonade-jug' },
       impulses: [{ prop: 'cantina-lemonade-jug', dir: [-1, -.15], speed: .8, lift: .12, high: .4 }]
     }),
-    dropped_menu: bump('bistro', 'R', 'visitor', {
-      reach: { prop: 'menu' }, impulses: [{ prop: 'menu', dir: [.3, 1], speed: 1.5, lift: 1.4, high: .1 }]
+    dropped_menu: bump('bistro', 'E', [-3.06, 1.2], 'visitor', {
+      reach: { edge: [-3.45, 1.45] }, impulses: [{ prop: 'menu', dir: [1, .3], speed: 1.5, lift: 1.4, high: .1 }]
     }),
-    bathroom_mishap: bump('bistro', 'R', 'visitor', {
-      reach: { edge: [-3.34, 1.0] }, hurry: true,
-      impulses: [{ prop: 'cantina-olive-oil', dir: [-.5, -1], speed: .9, lift: .1, high: .45 }]
+    bathroom_mishap: bump('bistro', 'N', [-3.45, .52], 'visitor', {
+      reach: { prop: 'cantina-olive-oil' }, hurry: true,
+      impulses: [{ prop: 'cantina-olive-oil', dir: [.3, 1], speed: .9, lift: .1, high: .45 }]
     }),
     wrong_order: Object.freeze({
-      actor: 'waiter', contactTime: 3, holdSeconds: 1.2, ...lane('bistro', 'R'), setdown: { prefer: [-3.8, 1.25] }
+      actor: 'waiter', contactTime: 3, holdSeconds: 1.2, ...visit(LANES.bistro.E, p(-3.05, 1.1)), setdown: { prefer: [-3.5, 1.1] }
     }),
     awkward_friend: Object.freeze({
       actor: 'visitor',
@@ -124,17 +140,17 @@ export const EVENT_CAUSE_STAGES = Object.freeze({
     })
   }),
   picnic: Object.freeze({
-    water_spill: bump('picnic', 'R', 'waiter', {
-      reach: { prop: 'park-cup-0' },
-      impulses: [{ prop: 'park-cup-0', dir: [-1, .1], speed: .9, lift: .12, high: .4 }]
+    water_spill: bump('picnic', 'W', [-.78, -.25], 'waiter', {
+      reach: { prop: 'cup', foot: true },
+      impulses: [{ prop: 'cup', dir: [-1, -.2], speed: .9, lift: .12, high: .4 }]
     }),
-    dropped_menu: bump('picnic', 'L', 'visitor', {
-      reach: { prop: 'picnic_sandwich' },
-      impulses: [{ prop: 'picnic_sandwich', dir: [-1, .2], speed: 1.5, lift: 1.3, high: .1 }]
+    dropped_menu: bump('picnic', 'L', [-.43, -.05], 'visitor', {
+      reach: { prop: 'picnic_sandwich', foot: true },
+      impulses: [{ prop: 'picnic_sandwich', dir: [.9, .4], speed: 1.5, lift: 1.3, high: .1 }]
     }),
-    bathroom_mishap: bump('picnic', 'R', 'visitor', {
-      reach: { prop: 'park-crate' }, hurry: true,
-      impulses: [{ prop: 'park-crate', dir: [-1, -.2], speed: 1.4, lift: 1.1, high: .1 }]
+    bathroom_mishap: bump('picnic', 'F', [.5, -.55], 'visitor', {
+      reach: { prop: 'park-crate', foot: true }, hurry: true,
+      impulses: [{ prop: 'park-crate', dir: [-1, .15], speed: 1.4, lift: 1.1, high: .1 }]
     }),
     awkward_friend: Object.freeze({
       actor: 'visitor', ...visit([p(-4.8, -1.7), p(-3.0, -1.5), p(-1.7, -1.1)], p(-1.2, -.85), []),
