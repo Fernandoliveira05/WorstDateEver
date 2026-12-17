@@ -1,4 +1,5 @@
-import { UI_LAYER } from '../ui-layout.mjs';
+import { createEndingOverlay } from './ending-overlay.js';
+export { ENDING_HOLD as WEDDING_HOLD, PHRASE_TIME as WEDDING_PHRASE_TIME } from './ending-overlay.js';
 import { addWeddingCouple } from './wedding-couple.js';
 import { decorateWedding } from './wedding-decor.js';
 import { balloonMaterial, weddingReflections } from './wedding-balloon.mjs';
@@ -6,8 +7,6 @@ import { rearWeddingHorse } from './wedding-horse.mjs';
 import { WEDDING_VARIANTS } from './wedding-variants.mjs';
 
 export const WEDDING_DURATION = 40;
-export const WEDDING_HOLD = 1.4;
-export const WEDDING_PHRASE_TIME = 5;
 
 export const WEDDING_ENVIRONMENT = '../date/wedding/altar.glb?v=2';
 
@@ -128,27 +127,13 @@ export function createWedding(THREE, { camera, environment, matchId, avatarGende
 
   const confetti = makeConfetti(THREE, variant.confetti);
   group.add(confetti.mesh);
-  const veil = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({
-    color: 0xffedea, transparent: true, opacity: .075, depthTest: false,
-    depthWrite: false, toneMapped: false, fog: false
-  }));
-  veil.position.z = -.72;
-  veil.renderOrder = UI_LAYER.screenFlash;
-  veil.frustumCulled = false;
-  const hud = makeWeddingHud(THREE);
-  if (mounted) hud.mesh.position.x = -.36;
+  const overlay = createEndingOverlay(THREE, { camera, duration: WEDDING_DURATION, phrase, isVr,
+    onFinish, offsetX: mounted ? -.36 : 0 });
   const track = new Audio(new URL('assets/audio/music/Bells%20and%20Bling.mp3', document.baseURI).href);
   track.loop = true;
   track.volume = .53;
 
-  let elapsed = 0;
-  let held = 0;
-  let phraseElapsed = 0;
-  let showingPhrase = false;
-  let finished = false;
-  const inputs = new Set();
   let oldAtmosphere;
-  let hudKey = '';
   let audioStarted = false;
 
   function updateHorse(time, reduced) {
@@ -163,42 +148,15 @@ export function createWedding(THREE, { camera, environment, matchId, avatarGende
     oldAtmosphere = { scene, background: scene.background, fog: scene.fog };
     scene.background = atmosphere;
     scene.fog = fog;
-    camera.add(veil, hud.mesh);
-  }
-
-  function hold(source, value) {
-    if (showingPhrase) return;
-    if (value) inputs.add(source);
-    else {
-      inputs.delete(source);
-      if (!inputs.size) held = 0;
-    }
+    overlay.activate();
   }
 
   function tick(dt) {
-    if (finished) return;
+    const elapsed = overlay.tick(dt);
+    if (elapsed == null) return;
     if (!audioStarted) {
       audioStarted = true;
       track.play().catch(() => {});
-    }
-    if (showingPhrase) {
-      phraseElapsed += dt;
-      veil.material.opacity = Math.min(.94, .2 + phraseElapsed * 2.1);
-      hud.mesh.position.set(0, -.015, hud.mesh.position.z);
-      hud.mesh.scale.setScalar(1.5);
-      if (phraseElapsed >= WEDDING_PHRASE_TIME) {
-        finished = true;
-        onFinish();
-      }
-      return;
-    }
-
-    elapsed += dt;
-    held = inputs.size ? held + dt : 0;
-    if (held >= WEDDING_HOLD || elapsed >= WEDDING_DURATION) {
-      showingPhrase = true;
-      hud.drawPhrase(phrase);
-      return;
     }
     const reduced = reducedEffects();
     updateHorse(elapsed, reduced);
@@ -208,15 +166,8 @@ export function createWedding(THREE, { camera, environment, matchId, avatarGende
       flash.material.opacity = Math.max(0, 1 - phase / (reduced ? .26 : .16));
       bright = Math.max(bright, flash.material.opacity);
     }
-    veil.material.opacity = .075 + (reduced ? 0 : bright * .26);
+    overlay.veil.material.opacity = .075 + (reduced ? 0 : bright * .26);
     confetti.update(elapsed * (reduced ? .52 : 1), reduced ? 50 : 118);
-    const progress = Math.round(48 * Math.min(1, held / WEDDING_HOLD));
-    const vr = isVr();
-    const nextKey = progress + '|' + vr;
-    if (nextKey !== hudKey) {
-      hudKey = nextKey;
-      hud.drawHint(vr ? 'Segure o gatilho ou a pinça' : 'Segure Espaço', progress / 48);
-    }
   }
 
   function dispose() {
@@ -228,9 +179,9 @@ export function createWedding(THREE, { camera, environment, matchId, avatarGende
       scene.background = background;
       scene.fog = priorFog;
     }
-    for (const object of [group, hud.mesh, veil]) object.removeFromParent();
-    const resources = new Set([sphere, balloonSphere, box, stars, reflections, hud.texture, hud.mesh.material, hud.mesh.geometry,
-      veil.material, veil.geometry, ...materials.values(), ...balloonMaterials.values()]);
+    overlay.dispose();
+    group.removeFromParent();
+    const resources = new Set([sphere, balloonSphere, box, stars, reflections, ...materials.values(), ...balloonMaterials.values()]);
     group.traverse(item => {
       if (item.geometry) resources.add(item.geometry);
       if (item.material) {
@@ -242,7 +193,7 @@ export function createWedding(THREE, { camera, environment, matchId, avatarGende
     for (const resource of resources) resource.dispose();
   }
 
-  return { kind: 'wedding', group, player, seatHeight, facing, activate, tick, hold, dispose };
+  return { kind: 'wedding', group, player, seatHeight, facing, activate, tick, hold: overlay.hold, dispose };
 }
 
 function makeGroundShade(THREE) {
@@ -310,53 +261,4 @@ function makeConfetti(THREE, colors) {
   }
   update(0, mesh.count);
   return { mesh, update };
-}
-
-function makeWeddingHud(THREE) {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 1080, height: 390 });
-  const paint = canvas.getContext('2d');
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.13, .408), new THREE.MeshBasicMaterial({
-    map: texture, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false
-  }));
-  mesh.position.set(0, -.47, -1.45);
-  mesh.renderOrder = UI_LAYER.modalText;
-  paint.textAlign = 'center';
-  paint.textBaseline = 'middle';
-
-  function drawHint(instruction, progress) {
-    paint.clearRect(0, 0, 1080, 390);
-    paint.fillStyle = '#392034eb';
-    paint.beginPath(); paint.roundRect(218, 249, 644, 105, 39); paint.fill();
-    paint.fillStyle = '#fff5ee';
-    paint.font = '600 33px system-ui';
-    paint.fillText(instruction + ' para sair', 540, 287, 590);
-    paint.fillStyle = '#845571';
-    paint.fillRect(340, 321, 400, 5);
-    paint.fillStyle = '#f6a4c1';
-    paint.fillRect(340, 321, 400 * progress, 5);
-    texture.needsUpdate = true;
-  }
-
-  function drawPhrase(phrase) {
-    paint.clearRect(0, 0, 1080, 390);
-    paint.fillStyle = '#833052';
-    paint.font = 'italic 700 57px Georgia, serif';
-    paint.fillText('Vocês deram certo!', 540, 86);
-    paint.fillStyle = '#bf7c97';
-    paint.fillRect(430, 139, 220, 2);
-    paint.fillStyle = '#452437';
-    paint.font = '600 34px system-ui';
-    const lines = [''];
-    for (const word of phrase.split(/\s+/)) {
-      const candidate = lines.at(-1) ? lines.at(-1) + ' ' + word : word;
-      if (lines.at(-1) && paint.measureText(candidate).width > 840) lines.push(word);
-      else lines[lines.length - 1] = candidate;
-    }
-    lines.forEach((line, index) => paint.fillText(line, 540, 185 + index * 47, 880));
-    texture.needsUpdate = true;
-  }
-
-  return { mesh, texture, drawHint, drawPhrase };
 }

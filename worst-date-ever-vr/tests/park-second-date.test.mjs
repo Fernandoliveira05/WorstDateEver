@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { dressParkScenery } from '../src/date/park-scene.js';
 import { createParkWind } from '../src/date/park-wind.mjs';
 import { createDateDirector } from '../src/date/director.mjs';
+import { loadRejectionAssets } from '../src/date/rejection.js';
 
 // The GLTF `loadParkScenery()` caches for the page: ParkStatic is a mesh,
 // ParkFoliage a group around one merged mesh, under a scaled GLTF root.
@@ -79,7 +80,7 @@ const PARK_HANDOFF = Object.freeze({ schemaVersion: 1, phase: 'exit', avatarGend
   preference: 'all', matchId: 'caio', substance: 'none', profileIndex: 0 });
 
 function harness({ warm = () => Promise.resolve(), liveDirector = false } = {}) {
-  const calls = { tickets: [], venues: [], voices: [], changes: [], resets: 0, shown: [], weddings: [], assets: [] };
+  const calls = { tickets: [], venues: [], voices: [], changes: [], resets: 0, shown: [], weddings: [], rejections: [], assets: [] };
   const control = { warm, venue: null, time: 0, turns: 0, result: undefined };
   globalThis.__coordinatorStubs = {
     isParkDate: () => true,
@@ -104,7 +105,8 @@ function harness({ warm = () => Promise.resolve(), liveDirector = false } = {}) 
       const view = { time: 0, revision: 0, beat: null, wantsInitiative: false,
         session: { phase: 'dialogue', turnSequence: 0, activeEventId: null, completedEventIds: [], venueId: 'cafe', matchId: handoff.matchId } };
       return { view: () => ({ ...view, time: control.time, result: control.result,
-        finalFeedback: 'A frase sorteada', session: { ...view.session, turnSequence: control.turns, phase: control.result ? 'completed' : 'dialogue' } }),
+        finalFeedback: 'A frase sorteada', session: { ...view.session, turnSequence: control.turns,
+          phase: control.phase ?? (control.result ? 'completed' : 'dialogue') } }),
         tick(dt) { control.time += dt; },
         snapshot: () => ({}), react() {}, deferInitiative() {} };
     },
@@ -115,6 +117,13 @@ function harness({ warm = () => Promise.resolve(), liveDirector = false } = {}) 
       return voice;
     },
     loadWeddingHead: async () => new THREE.Group(),
+    loadRejectionAssets,
+    createRejection: (THREE, { environment, matchId, detail, onFinish }) => {
+      const rejection = { kind: 'rejection', group: environment, player: new THREE.Vector3(), seatHeight: 1.23,
+        matchId, detail, onFinish, activate() { this.activated = true; }, tick() {}, dispose() { this.disposed = true; } };
+      calls.rejections.push(rejection);
+      return rejection;
+    },
     createWedding: (THREE, { environment, matchId, avatarGender, phrase, onFinish }) => {
       const wedding = { kind: 'wedding', group: environment, player: new THREE.Vector3(), seatHeight: 1.64,
         matchId, avatarGender, phrase, onFinish,
@@ -125,7 +134,7 @@ function harness({ warm = () => Promise.resolve(), liveDirector = false } = {}) 
     createVenue: async () => {
       const venue = { group: new THREE.Group(), player: new THREE.Vector3(), seatHeight: .96,
         disposed: 0, ticks: 0, dispose() { venue.disposed++; },
-        tick(dt, view) { venue.ticks++; venue.caption = view.caption; },
+        tick(dt, view) { venue.ticks++; venue.caption = view.caption; venue.summary = view.showResultSummary; },
         speechSettled: view => view.caption === venue.caption && control.settledCaption === venue.caption,
         isInteracting: () => false, observe: () => ({}) };
       calls.venues.push(venue);
@@ -136,7 +145,11 @@ function harness({ warm = () => Promise.resolve(), liveDirector = false } = {}) 
   let coordinator;
   coordinator = createDateCoordinator(THREE, {
     camera: new THREE.Object3D(),
-    load: async path => { calls.assets.push(path); return { scene: new THREE.Group() }; },
+    load: async path => {
+      calls.assets.push(path);
+      if (control.failLoad) throw new Error('missing model');
+      return { scene: new THREE.Group() };
+    },
     show: text => calls.shown.push(text),
     change: stage => calls.changes.push(stage),
     seat() {},
@@ -298,12 +311,78 @@ test('only a successful date swaps the venue for a wedding and returns to the be
   assert.equal(wedding.disposed, true);
   assert.equal(coordinator.active(), null);
   assert.equal(calls.resets, 1);
+  assert.equal(calls.rejections.length, 0);
+});
 
-  control.result = 'disaster';
+for (const result of ['awkward', 'disaster']) test(result + ' preloads the rejection during the farewell and plays it once after departure', async () => {
+  const { coordinator, calls, control } = harness();
   await coordinator.start(PARK_HANDOFF);
   await settle(coordinator);
-  assert.equal(coordinator.active(), calls.venues[1]);
-  assert.equal(calls.weddings.length, 1);
+  control.phase = 'ending';
+  control.result = result;
+  await frames(coordinator, .6);
+  assert.deepEqual(calls.assets, ['Characters/Roxo.glb', '../park/park-scenery.glb?v=2']);
+  const [venue] = calls.venues;
+  assert.equal(coordinator.active(), venue);
+  assert.equal(venue.summary, false);
+  assert.equal(calls.rejections.length, 0);
+  control.phase = 'completed';
+  await frames(coordinator, .1);
+  await settle(coordinator);
+  const [ending] = calls.rejections;
+  assert.equal(coordinator.active(), ending);
+  assert.equal(ending.activated, true);
+  assert.equal(ending.matchId, 'caio');
+  assert.equal(ending.detail, result === 'awkward' ? 'A frase sorteada' : undefined);
+  assert.equal(calls.weddings.length, 0);
+  assert.equal(calls.rejections.length, 1);
+  assert.equal(calls.assets.length, 2);
+  assert.equal(venue.disposed, 1);
+  ending.onFinish();
+  await settle(coordinator);
+  assert.equal(ending.disposed, true);
+  assert.equal(coordinator.active(), null);
+  assert.equal(calls.voices[0].released, 1);
+  assert.equal(calls.resets, 1);
+});
+
+test('a rejection preview needs no date and preserves the bedroom state for all four partners', async () => {
+  const { coordinator, calls } = harness();
+  await coordinator.previewRejection('unknown');
+  assert.equal(calls.assets.length, 0);
+  for (const id of ['caio', 'rafa', 'bia', 'luiza']) {
+    await Promise.all([coordinator.previewRejection(id), coordinator.previewWedding('caio')]);
+    await settle(coordinator);
+    const ending = coordinator.active();
+    assert.equal(ending.kind, 'rejection');
+    assert.equal(ending.matchId, id);
+    assert.equal(ending.detail, undefined);
+    ending.onFinish();
+    await settle(coordinator);
+    assert.equal(coordinator.active(), null);
+    assert.equal(ending.disposed, true);
+  }
+  assert.equal(calls.rejections.length, 4);
+  assert.equal(calls.weddings.length, 0);
+  assert.equal(calls.tickets.length, 0);
+  assert.equal(calls.voices.length, 0);
+  assert.equal(calls.resets, 0);
+});
+
+test('a missing rejection asset leaves the regular summary and restart available', async () => {
+  const { coordinator, calls, control } = harness();
+  control.failLoad = true;
+  await coordinator.start(PARK_HANDOFF);
+  await settle(coordinator);
+  control.result = 'disaster';
+  await frames(coordinator, .3);
+  assert.equal(coordinator.active(), calls.venues[0]);
+  assert.equal(calls.venues[0].summary, true);
+  assert.equal(calls.rejections.length, 0);
+  coordinator.restart();
+  await settle(coordinator);
+  assert.equal(calls.voices[0].released, 1);
+  assert.equal(calls.resets, 1);
 });
 
 test('the wedding fade starts only after the venue finishes the reply and farewell', async () => {

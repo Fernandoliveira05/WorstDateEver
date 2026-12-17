@@ -2913,7 +2913,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       }
       feelingBars.translateY(Math.min(lift * feelingBars.scale.y, .10));
     }
-    if (view.result !== 'good' || view.showSuccessSummary) failureScreen.update(view, dt);
+    if (view.showResultSummary) failureScreen.update(view, dt);
   }
 
   // Reused between actors inside a tick: the pedestrian stepper only reads it.

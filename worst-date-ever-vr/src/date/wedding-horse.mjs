@@ -39,10 +39,15 @@ export function rearWeddingHorse(THREE, model) {
     const rear = reduced ? 1 : THREE.MathUtils.smoothstep(time, 3.7, 5.5);
     const strideWeight = reduced ? 0 : Math.min(1, approach * 9, (1 - approach) * 7);
     const step = approach * 29;
-    const bob = strideWeight * .026 * Math.sin(step * 2);
-    const breath = reduced ? 0 : Math.sin(time * 2.1) * .012 * rear;
     model.position.set(-.46 + .24 * approach, .012, 2.95 - 2.93 * approach);
     model.rotation.y = .28 * approach;
+    pose(step, strideWeight, rear, time, reduced);
+  }
+
+  // Both endings use Jorge's articulated legs and the same saddle pivot.
+  function pose(step, strideWeight, rear, time, reduced) {
+    const bob = strideWeight * .026 * Math.sin(step * 2);
+    const breath = reduced ? 0 : Math.sin(time * 2.1) * .012 * rear;
     pivot.rotation.x = .90 * rear + breath;
     body.position.y = bodyHeight + bob;
     saddle.position.y = saddleHeight + bob;
@@ -64,5 +69,5 @@ export function rearWeddingHorse(THREE, model) {
   }
 
   update(0);
-  return { saddle, update };
+  return { saddle, update, pose };
 }

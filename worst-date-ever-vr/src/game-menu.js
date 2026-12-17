@@ -152,6 +152,10 @@ export function createGameMenu(THREE, scene, artwork, options) {
   reticle.visible = false;
   group.add(reticle);
 
+  function isCharacterPicker(name) {
+    return name === 'wedding-characters' || name === 'rejection-characters';
+  }
+
   function draw() {
     let title = '';
     if (view === 'date-actions') {
@@ -160,11 +164,12 @@ export function createGameMenu(THREE, scene, artwork, options) {
         ...options.dateActions().map(({ label, action }) => [label, teal, cream, () => { close(); action(); }]),
         ['Voltar', dark, cream, () => show('main')]
       ];
-    } else if (view === 'wedding-characters') {
-      title = 'Escolha o personagem';
+    } else if (isCharacterPicker(view)) {
+      const rejection = view === 'rejection-characters';
+      title = rejection ? 'Fora de quem?' : 'Escolha o personagem';
       rows = [
-        ...options.weddingCharacters.map(({ id, name }) =>
-          [name, teal, cream, () => { close(); options.previewWedding(id); }]),
+        ...options.endingCharacters.map(({ id, name }) =>
+          [name, teal, cream, () => { close(); options.previewEnding(rejection ? 'rejection' : 'wedding', id); }]),
         ['Voltar', dark, cream, () => show('main')]
       ];
     } else if (view === 'settings') {
@@ -183,12 +188,16 @@ export function createGameMenu(THREE, scene, artwork, options) {
         ['Continuar', cream, dark, close],
         ...(options.dateActions?.().length ? [['Ações do encontro', teal, cream, () => show('date-actions')]] : []),
         ...(options.inDate?.() ? [['Centralizar', teal, cream, () => { close(); options.recenter(); }]] : []),
-        ...(options.canPreviewWedding?.() ? [['Ver casamento', teal, cream, () => show('wedding-characters')]] : []),
+        ...(options.canPreviewEnding?.() ? [
+          ['Ver casamento', teal, cream, () => show('wedding-characters')],
+          ['Levar um fora', teal, cream, () => show('rejection-characters')]
+        ] : []),
         ['Configurações', teal, cream, () => show('settings')],
         ['Reiniciar jogo', rose, dark, () => { close(); options.restart(); }],
         ['Sair', dark, cream, () => { show('exited'); options.quit(); }]
       ];
     }
+    gazeHint.mesh.position.y = rows.length > 4 ? -.55 : -.48;
     heading.mesh.visible = Boolean(title);
     if (title) label(heading, title, dark, cream, false);
     buttons.forEach((button, i) => {
@@ -223,11 +232,10 @@ export function createGameMenu(THREE, scene, artwork, options) {
     const wasVisible = group.visible;
     view = name;
     hovered = -1;
-    keyboard = false;
-    selected = name === 'wedding-characters'
-      ? Math.max(0, options.weddingCharacters.findIndex(character => character.id === options.lastWeddingPartner()))
+    keyboard = isCharacterPicker(name);
+    selected = keyboard
+      ? Math.max(0, options.endingCharacters.findIndex(character => character.id === options.lastPartner()))
       : 0;
-    if (name === 'wedding-characters') keyboard = true;
     dwell = 0;
     gazeIndex = -1;
     group.visible = true;
