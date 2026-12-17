@@ -48,7 +48,11 @@ test('the dog-poop event respects the opportunity chance and the gap cooldown', 
   const base = { catalog: only, venueId: 'cafe', personaId: 'caio', time: 200,
     talkTurns: 4, relationship: {}, lastEventAt: 40, config: fastEvents };
   assert.equal(evaluateEventOpportunity({ ...base, rand: () => 0 }).id, 'dog_poop');
-  // A roll above the 34% opportunity chance is rejected.
+  // The dog raises the odds while it is eligible: a roll the default 34%
+  // would reject still fires, and only a roll above its 85% is rejected.
+  assert.equal(dogPoopEvent().opportunityChance, .85);
+  assert.equal(evaluateEventOpportunity({ ...base, rand: () => .8,
+    config: { ...fastEvents, opportunityChance: .34 } }).id, 'dog_poop');
   assert.equal(evaluateEventOpportunity({ ...base, rand: () => .9,
     config: { ...fastEvents, opportunityChance: .34 } }), null);
   // Too soon after the previous event is rejected.
@@ -127,26 +131,29 @@ test('a carried (held) poop counts too, not only a throw', () => {
   assert.equal(director.view().session.phase, 'ending');
 });
 
-test('ignoring the dog poop resolves quietly and does not end the date', () => {
+test('the dog poop offers no choices: the date reacts with disgust on their own', () => {
   const only = catalog.filter(event => event.id === 'dog_poop');
-  const director = createDateDirector(entry, { sessionId: 'ignore-poop', seed: 5, catalog: only,
+  const director = createDateDirector(entry, { sessionId: 'passive-poop', seed: 5, catalog: only,
     persona: caio(), dialogue, reactions, eventConfig: fastEvents });
   director.tick(7.5);
   for (let i = 0; i < 4; i++) { assert.ok(director.choose('honest')); director.tick(5.6); }
   director.tick(60); // past minElapsedSeconds with 4 turns on the clock
   assert.equal(director.view().beat.definition.id, 'dog_poop');
-  director.tick(3.3);
-  assert.equal(director.view().beat.phase, 'choice_window');
+  assert.equal(dogPoopEvent().passive, true);
+  // Nothing to say about it while it plays, and the player cannot resolve it.
+  assert.deepEqual(director.view().choices, []);
+  assert.equal(director.choose('react'), false);
   const before = { ...director.view().session.relationship };
-  director.tick(20); // the choice window expires into the default "ignore"
-  assert.equal(director.view().beat.choiceId, 'ignore');
+  director.tick(3.3);
+  // It never opens a choice window: the date reacts and it resolves.
+  assert.equal(director.view().beat.phase, 'resolve');
+  assert.equal(director.view().beat.choiceId, 'react');
+  assert.match(director.view().caption, /eca/i);
+  assert.equal(director.view().gesture, 'disgust');
   assert.ok(director.view().session.completedEventIds.includes('dog_poop'));
   assert.equal(director.view().session.phase, 'dialogue');
-  assert.equal(director.view().result, undefined, 'ignoring never ends the date');
-  // The quiet finish only nudges the meters.
-  assert.equal(director.view().session.relationship.interest, before.interest - 2);
-  assert.equal(director.view().session.relationship.awkwardness, before.awkwardness + 3);
-  assert.match(director.view().caption, /cachorro/i);
+  assert.equal(director.view().result, undefined, 'the reaction never ends the date');
+  assert.equal(director.view().session.relationship.awkwardness, before.awkwardness + 2);
 });
 
 test('the poop impact leaves the other impact reactions unchanged', () => {

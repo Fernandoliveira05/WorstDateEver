@@ -324,7 +324,7 @@ export function createNpcSpeech(persona, {
     if (!view?.caption) return;
     const ref = /^\/v1\/date\/speech\/clip\/[a-z0-9-]+$/.test(view.speechRef ?? '') ? view.speechRef : null;
     const file = clips[persona]?.[view.caption];
-    if (!repeat && !ref && (view.gesture === 'none' || view.caption === view.beat?.presentation.line)) return;
+    if (!repeat && !ref && (view.gesture === 'none' || view.caption === view.beat?.presentation?.line)) return;
     if (!ref && !file) {
       const key = 'line:' + persona + ':' + view.caption;
       if (!repeat && source === key) return;

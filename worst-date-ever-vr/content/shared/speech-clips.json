@@ -14,8 +14,6 @@
     "Parece que o chão vai escolher a sobremesa por nós.": "caio/c5b0e6bdd0620b8ede27b086.mp3",
     "Obrigada por me incluir. Assim fica menos esquisito.": "caio/46bace98bd96ea42d51dc4ae.mp3",
     "Mudar de assunto assim ficou um pouco estranho, né?": "caio/07aded87f87977ca9f1ed6ac.mp3",
-    "O cachorro resolveu a vida dele ali, e a gente segue a nossa.": "caio/f003d0178596553a4e50564e.mp3",
-    "Que cachorro sem noção. Pelo menos a gente não pisou.": "caio/3d25ee51aa91501e1c022ed4.mp3",
     "Sério? Eu achei que a gente ainda estava conversando.": "caio/239c7ef9d2131867d3bb8f3e.mp3",
     "Ei. Cuidado aí.": "caio/bd56932f4442ca66bda781a9.mp3",
     "Para. Se continuar assim, eu vou embora.": "caio/181f5c819adae0d6ceb970d9.mp3",
@@ -304,7 +302,8 @@
     "A conversa estava tão boa que até a comida ficou de lado.": "caio/0af3c66957cf3c9caf70df19.mp3",
     "Ai! Que isso?!": "caio/f1ff4917af89a157ad36de8d.mp3",
     "Isso é cocô?! Você jogou cocô de cachorro em mim, seu troglodita?!": "caio/242dc88d57133c4e35fcd69c.mp3",
-    "Que fedor! Tá na minha jaqueta inteira. Que encontro nojento.": "caio/96a240c416eb76939526161b.mp3"
+    "Que fedor! Tá na minha jaqueta inteira. Que encontro nojento.": "caio/96a240c416eb76939526161b.mp3",
+    "Eca! Que nojo... bem do lado da nossa toalha.": "caio/e8e60f6e5ac4fbc97f191df5.mp3"
   },
   "rafa": {
     "Aí, chegou! Eu tava tentando parecer tranquilo escolhendo o que pedir, mas omakase tira essa responsabilidade da minha mão. Você confia no chef ou já quer negociar o cardápio?": "rafa/d7e20e03a373802fa8461d7e.mp3",
@@ -321,8 +320,6 @@
     "Sério que a gente vai deixar o cardápio lá? Tá bom.": "rafa/637808fd28986e61f0e46003.mp3",
     "Obrigada por me incluir. Assim fica menos esquisito.": "rafa/2ca8c87e080da58918aa2f8e.mp3",
     "Mudar de assunto assim ficou um pouco estranho, né?": "rafa/84d33bfaa8f18756a16ae84d.mp3",
-    "O cachorro resolveu a vida dele ali, e a gente segue a nossa.": "rafa/9665466dd04b8658f9d2634f.mp3",
-    "Que cachorro sem noção. Pelo menos a gente não pisou.": "rafa/62802ac0fa231126d1c9f59b.mp3",
     "Sério? Eu achei que a gente ainda estava conversando.": "rafa/59e8d7d33293cb59c0195daa.mp3",
     "Ei. Cuidado aí.": "rafa/7e17b64ba576a7a06410c7de.mp3",
     "Para. Se continuar assim, eu vou embora.": "rafa/7d835cd90ebbecf36ef80c1f.mp3",
@@ -861,8 +858,6 @@
     "Gostei que você escolheu sem fazer uma apresentação do prato.": "bia/f8913dab6ca8d1a5ab662197.mp3",
     "Come primeiro; depois eu quero saber se era bom mesmo.": "bia/3ef46d1845403e2b80494da0.mp3",
     "Vai deixar a comida esfriar? Aí depois não vale reclamar.": "bia/e92a2a6f35611175b99e6591.mp3",
-    "O cachorro resolveu a vida dele ali, e a gente segue a nossa.": "bia/8c8fe61290dbdd684591e01c.mp3",
-    "Que cachorro sem noção. Pelo menos a gente não pisou.": "bia/6ddba1c747e1bab5d0295dd1.mp3",
     "Isso é cocô?! Você jogou cocô em mim? Eu vou embora.": "bia/4efd8d574a1c3ee5ac4064f3.mp3",
     "Vocês deram certo! Ainda vou lembrar um assunto que Bala de hortelã trouxe à mesa.": "bia/cd71a8077f890f4890abe189.mp3",
     "O encontro acabou. Ainda vou lembrar aquele elogio direto.": "bia/8acfa3d7411d17fbbd102b68.mp3",
@@ -1164,8 +1159,6 @@
     "Aí, bom demais quando a comida chega na hora certa.": "luiza/b92fca4b4560c229cd3052c9.mp3",
     "Come tranquilo, que eu vou escolhendo a próxima história.": "luiza/7c0d09a68de7bcdb7626ad87.mp3",
     "Uai, vai deixar esse prato esperando? Daqui a pouco esfria.": "luiza/6c3fc4890e57589a88dc9f5d.mp3",
-    "O cachorro resolveu a vida dele ali, e a gente segue a nossa.": "luiza/f6bbf0af6560b16dd0c57bf3.mp3",
-    "Que cachorro sem noção. Pelo menos a gente não pisou.": "luiza/0f2b45e08e9933f8511a7081.mp3",
     "Isso é cocô?! Você jogou cocô em mim? Eu vou embora.": "luiza/8c85f6c8c7ab8563ba346402.mp3",
     "Vocês deram certo! Ainda vou lembrar um assunto que Pirulito de morango trouxe à mesa.": "luiza/eb35ec36b8b40565b5014e53.mp3",
     "Vocês deram certo! Ainda vou lembrar um assunto que Bala de hortelã trouxe à mesa.": "luiza/50920877b452047310c81ac3.mp3",
@@ -1216,6 +1209,9 @@
     "Valeu por falar. O que você quis dizer?": "luiza/4d93deeecc3ea5a42909816f.mp3",
     "Também estava pensando no cardápio. O que você pediria?": "luiza/3fe2fbbc385188f16e0c7260.mp3",
     "Boa pergunta. Quero saber primeiro o que você acha.": "luiza/8bba330fc1811f0762956079.mp3",
-    "Entendi. Me conta um pouco mais sobre isso?": "luiza/fb9402a16cc5721e5a23eab4.mp3"
+    "Entendi. Me conta um pouco mais sobre isso?": "luiza/fb9402a16cc5721e5a23eab4.mp3",
+    "Uai, você foi atrás da nossa cerveja! Fiquei até comovida.": "luiza/be991bc5a7489a7d21335116.mp3",
+    "Calma, era só uma cerveja! Não precisava ir pra cima do bichinho.": "luiza/33e9ac850bab3440e513af25.mp3",
+    "Uai... adeus, cerveja gelada. Haha, fica pra próxima.": "luiza/dacc3755ae36feccbdb6e83e.mp3"
   }
 }

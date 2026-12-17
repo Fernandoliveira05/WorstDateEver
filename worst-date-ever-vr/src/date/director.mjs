@@ -335,6 +335,11 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     }
 
     if (beat?.phase === 'announce' && time >= beat.at + 1.2) beat.phase = 'animate';
+    if (beat?.phase === 'animate' && beat.definition.passive && time >= beat.at + 3.2) {
+      // Passive events (dog poop) offer the player nothing to say: once the
+      // event has played the date reacts on their own and it resolves.
+      choose(beat.definition.choices[0].id, { passive: true });
+    }
     if (beat?.phase === 'animate' && time >= beat.at +
       (beat.definition.id === 'awkward_friend' ? FRIEND_VISIT.decisionSeconds : 3.2)) {
       beat.phase = 'choice_window';
@@ -345,8 +350,10 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     if (beat?.phase === 'choice_window') {
       if (!allowBeat) beat.closesAt += seconds;
       else if (time >= beat.closesAt) {
-        const noAction = beat.definition.choices.find(choice => choice.id === 'ignore') ??
-          beat.definition.choices.find(choice => choice.id === 'continue') ?? beat.definition.choices.at(-1);
+        const noAction = beat.definition.physicalOnly
+          ? beat.definition.choices.find(choice => choice.id === 'escaped') ?? beat.definition.choices.at(-1)
+          : beat.definition.choices.find(choice => choice.id === 'ignore') ??
+            beat.definition.choices.find(choice => choice.id === 'continue') ?? beat.definition.choices.at(-1);
         choose(noAction.id);
       }
     }
@@ -372,10 +379,36 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     if (definition.id === 'awkward_friend' && presentation?.line) caption = presentation.line;
   }
 
-  function choose(id) {
+  /**
+   * Open one authored event beat immediately, by id, without waiting for the
+   * scheduler. Used by deterministic QA hooks; scheduled events keep their
+   * own gates and cadence.
+   */
+  function openBeat(eventId) {
+    if (session.phase !== 'dialogue' || time >= DATE_DURATION_SECONDS) return false;
+    if (beat && beat.phase !== 'cooldown') return false;
+    const definition = catalog.find(item => item.id === eventId);
+    if (!definition || session.completedEventIds.includes(definition.id)) return false;
+    if (!definition.venueIds.includes(session.venueId)) return false;
+    if (definition.personaIds?.length && !definition.personaIds.includes(session.matchId)) return false;
+    const presentation = presentationFor(definition.id);
+    const qte = qteEnabled ? qteConfig(definition.id) : null;
+    beat = { definition, presentation, phase: qte ? 'qte' : 'announce', at: time };
+    qteRemaining = qte?.duration ?? 0;
+    qteRecovery = 0;
+    session = { ...session, activeEventId: definition.id };
+    speechRef = null;
+    gesture = 'look_away';
+    if (definition.id === 'awkward_friend' && presentation?.line) caption = presentation.line;
+    revision++;
+    return true;
+  }
+
+  function choose(id, { passive = false } = {}) {
     if (session.phase !== 'dialogue' || time >= DATE_DURATION_SECONDS) return false;
     if (id === 'middle_finger') return react(id);
     if (beat && ['qte', 'animate', 'choice_window'].includes(beat.phase) &&
+      (passive || !beat.definition.passive) &&
       (beat.definition.id !== 'awkward_friend' || beat.phase === 'choice_window') &&
       beat.definition.choices.some(choice => choice.id === id)) {
       const resolved = resolveEvent(session, beat.definition, id);
@@ -634,8 +667,9 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       }) : null;
     if (inTime) {
       if (beat && ['qte', 'animate', 'choice_window'].includes(beat.phase) &&
-        (beat.definition.id !== 'awkward_friend' || beat.phase === 'choice_window'))
-        choices = beat.definition.choices;
+        (beat.definition.id !== 'awkward_friend' || beat.phase === 'choice_window')) {
+        if (!beat.definition.passive && !beat.definition.physicalOnly) choices = beat.definition.choices;
+      }
       else if ((!beat || beat.phase === 'cooldown') && time >= conversationReadyAt) {
         const turn = conversation?.turns[Math.min(talkTurns, conversation.turns.length - 1)];
         choices = [{ id: 'finish', label: 'Pedir a conta' }];
@@ -690,5 +724,5 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       closesAt: beat?.closesAt, cooldownUntil: beat?.cooldownUntil };
   }
 
-  return { tick, choose, react, physical, remote, acceptOrder, view, snapshot, deferInitiative, markQteReacted };
+  return { tick, choose, openBeat, react, physical, remote, acceptOrder, view, snapshot, deferInitiative, markQteReacted };
 }

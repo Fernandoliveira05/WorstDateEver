@@ -25,12 +25,20 @@
       ]
     },
     "visual": {
-      "enum": ["water_spill", "wrong_order", "loud_guest", "bathroom_mishap", "dropped_menu", "awkward_friend", "dog_poop"]
+      "enum": ["water_spill", "wrong_order", "loud_guest", "bathroom_mishap", "dropped_menu", "awkward_friend", "dog_poop", "bird_heist"]
     },
     "personaIds": {
       "type": "array",
       "uniqueItems": true,
       "items": { "enum": ["caio", "rafa", "bia", "luiza"] }
+    },
+    "passive": {
+      "type": "boolean",
+      "description": "No choices for the player: the date reacts on their own once the event has played."
+    },
+    "physicalOnly": {
+      "type": "boolean",
+      "description": "The outcome comes only from the player's physical actions; menus hide the event choices."
     },
     "minElapsedSeconds": { "type": "number", "minimum": 0 },
     "minConversationTurns": { "type": "integer", "minimum": 0 },
@@ -49,6 +57,12 @@
         ]
       }
     },
+    "opportunityChance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Raises the chance that an event check fires while this event is eligible."
+    },
     "weight": {
       "type": "number",
       "exclusiveMinimum": 0
@@ -65,7 +79,7 @@
     },
     "choices": {
       "type": "array",
-      "minItems": 2,
+      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -120,5 +134,8 @@
       "type": "string",
       "maxLength": 300
     }
-  }
+  },
+  "if": { "not": { "properties": { "passive": { "const": true } }, "required": ["passive"] } },
+  "then": { "properties": { "choices": { "minItems": 2 } } },
+  "else": { "properties": { "choices": { "maxItems": 1 } } }
 }

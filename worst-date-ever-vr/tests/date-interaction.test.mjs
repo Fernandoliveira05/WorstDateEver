@@ -250,6 +250,7 @@ test('every event choice has an authored reaction instead of silently changing m
   for (const event of content('events').events) {
     for (const choice of event.choices) {
       for (const persona of content('personas').personas) {
+        if (event.personaIds?.length && !event.personaIds.includes(persona.id)) continue;
         const response = eventFeedback(event.id, choice.id, persona.id);
         assert.ok(response?.line && persona.allowedGestures.includes(response.gesture),
           `${event.id}/${choice.id}/${persona.id}`);

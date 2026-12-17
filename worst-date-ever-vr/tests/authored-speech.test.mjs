@@ -34,7 +34,8 @@ test('saved clips match authored text and the scene plays greetings, event and p
     }
     const expected = [
       person.openingLine,
-      ...events.events.flatMap(e => e.choices.map(c => eventFeedback(e.id, c.id, person.id).line)),
+      ...events.events.filter(e => !e.personaIds?.length || e.personaIds.includes(person.id))
+        .flatMap(e => e.choices.map(c => eventFeedback(e.id, c.id, person.id).line)),
       ...reactions.map(r => r.line),
       ...Object.entries(physical).filter(([key]) => key !== 'personaExtras').flatMap(([, group]) => Object.values(group).flat()),
       ...Object.values(physical.personaExtras[person.id]).flatMap(group => Object.values(group).flat()),

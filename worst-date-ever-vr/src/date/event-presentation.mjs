@@ -6,7 +6,8 @@ export const EVENT_PRESENTATION = Object.freeze({
   dropped_menu: { title: 'CARDÁPIO CAIU', anchor: [0, 1.13, .12], gesture: 'startle',
     arcDrop: .98, arcForward: .38 },
   awkward_friend: { title: 'VISITA INESPERADA', anchor: [1.18, 1.83, -2.7], gesture: 'look_away' },
-  dog_poop: { title: 'CACHORRO FEZ COCÔ', anchor: [0, 1.05, -3.35], gesture: 'look_away' }
+  dog_poop: { title: 'CACHORRO FEZ COCÔ', anchor: [0, 1.05, -3.35], gesture: 'look_away' },
+  bird_heist: { title: 'PÁSSARO SAFADO', anchor: [0.12, 0.9, -0.2], gesture: 'look_away' }
 });
 
 export const EVENT_VISUAL_STYLE = Object.freeze({
@@ -17,10 +18,14 @@ export const EVENT_VISUAL_STYLE = Object.freeze({
 });
 
 export function eventCueState(beat, time) {
+  // Physical-only events (the bird heist) happen entirely in the world: no
+  // title cue, notice or countdown is shown for them.
+  if (beat?.definition?.physicalOnly) return null;
   const style = EVENT_PRESENTATION[beat?.definition?.visual ?? beat?.definition?.id];
   if (!style || !['qte', 'announce', 'animate', 'choice_window', 'resolve'].includes(beat.phase)) return null;
   const elapsed = Math.max(0, time - beat.at);
-  const remaining = beat.phase === 'choice_window' ? Math.max(0, Math.ceil(beat.closesAt - time)) : null;
+  const remaining = beat.phase === 'choice_window' ?
+    Math.max(0, Math.ceil(beat.closesAt - time)) : null;
   const exit = beat.phase === 'resolve' ? Math.max(0, 1 - (time - beat.resolvedAt) / EVENT_VISUAL_STYLE.exitSeconds) : 1;
   return { ...style, remaining, opacity: Math.min(1, elapsed / EVENT_VISUAL_STYLE.enterSeconds) * exit,
     lift: EVENT_VISUAL_STYLE.lift * (1 - Math.min(1, elapsed / EVENT_VISUAL_STYLE.enterSeconds)) };
