@@ -190,6 +190,7 @@ export function createOpeningMusic({
     // cutscene instead of joining seconds in. Capped so a slow or failed load
     // cannot stall the opening.
     if (startPending && !started && !buffer && !bufferError && holdFrom != null &&
+        ctx.state === 'running' && ctx.currentTime >= holdFrom &&
         ctx.currentTime - holdFrom < LOAD_HOLD_MAX) {
       anchorCtx = ctx.currentTime - (lastMaster - anchorSequence);
       return 0;

@@ -9,7 +9,7 @@ import { candyAtmosphere, candyById } from './candies.mjs';
 import { currentXrFrame, controllerSpaces, createXRWeddingShortcut, nativeControllerButtons, physicalProbe, pointRay, sampleSpace, sampleViewerPose } from './xr-input.js';
 import { wireVrEntry } from './vr-entry.js';
 import { wireMicPermission } from './mic-permission.js';
-import { createVrLoadingScreen } from './vr-loading.js';
+import { createVrLoadingScreen, prepareVrLoadingScreen } from './vr-loading.js';
 import { UI_LAYER } from './ui-layout.mjs';
 import { createVrCompatibilityMaterials } from './vr-compat.js';
 import { createVrTrace } from './vr-trace.js';
@@ -66,7 +66,7 @@ import { createPropBatches, BATCHED_SOURCE_LAYER } from './bedroom-prop-batching
 import { mergePropMaterials } from './bedroom-material-merge.mjs';
 import { createContainerHiding, containerOpening } from './bedroom-container-hiding.mjs';
 import { runtimeCounts } from './render-budget.mjs';
-import { precompileScene, warmVenue } from './date/venue-warmup.mjs';
+import { HOLD_LAYER, precompileScene, warmVenue } from './date/venue-warmup.mjs';
 import { BEDROOM_LIGHT_CAPS, MIRROR_LAYER, createLightBudget } from './light-budget.mjs';
 import { installVertexLights } from './vertex-lights.mjs';
 import { applyBackfaceCulling } from './backface-culling.mjs';
@@ -230,11 +230,14 @@ AFRAME.registerComponent('wde-bedroom', {
       report('Preparando a imagem…');
       const firstFrame = new Promise(resolve => { this.firstFrame = resolve; });
       await Promise.race([firstFrame, timeout]);
+      // Link the programs of content that is still hidden (night corridor,
+      // shop, fracture pieces, mirror variants) while the loading screen is
+      // still up. Running this in the background after load made its compile
+      // slices hitch the opening, date entries and the bedroom return.
+      report('Aquecendo os shaders…');
+      try { await this.bedroom.precompile(); } catch { /* keep loading */ }
       loading.hidden = true;
       scene.emit('bedroom-ready');
-      // Link the programs of content that is still hidden (night corridor,
-      // shop, fracture pieces) in the background, before it first shows.
-      void this.bedroom.precompile();
     } catch (error) {
       controller.abort();
       console.error('Não foi possível carregar o quarto.', error);
@@ -286,7 +289,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const pickable = [];
   const curtainMeshes = [];
   const narrator = document.getElementById('narrator');
-  const sound = makeBedroomSound({ onStart: () => { if (!mountedVenueController) startBedroomAmbience(); } });
+  const sound = makeBedroomSound({ onStart: () => {
+    // During the opening the film has its own city/music mix; skip building
+    // the bedroom's interaction synths and ambience on the gate click.
+    if (!mountedVenueController && (!opening || openingDone)) startBedroomAmbience();
+  } });
   document.addEventListener('pointerdown', sound.unlock, { once: true, capture: true });
   let lastLampTouch = -Infinity;
   let lastBuzzLevel = -1;
@@ -370,6 +377,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   let openingShots = null;
   let openingMusic = null;
   let openingRoomLevel = 1;
+  let openingDone = !OPENING_MODE.enabled;
+  let bedroomSamplesPreloaded = false;
 
   function viewer() {
     const reference = scene.renderer?.xr.getReferenceSpace();
@@ -2323,7 +2332,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       venueMusic: mountedVenueController?.music,
       doorOpen: () => scenePhysics.doorOpenFraction(),
       bedroomAudio: sound,
-      reduced: requestedReduced
+      reduced: requestedReduced,
+      // During the opening cinematic the bedroom interaction sample bank is
+      // not needed yet; preloading 180 clips on the gate click was a long
+      // task in the first seconds of the film. It loads after the opening.
+      preloadSamples: !OPENING_MODE.enabled
     });
     if (mountedVenueController?.events) horrorAudio.attachBus(mountedVenueController.events);
     // Recent breakage feeds the director's `unrest` term.
@@ -2580,6 +2593,19 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   function tick(delta) {
     const seconds = delta;
     delta = Math.min(delta, .05);
+    // Background precompile yields whenever opening/date content needs frames.
+    const openingState = opening?.state;
+    const openingBusy = Boolean(opening) && openingState !== 'MAIN_MENU_IDLE' && openingState !== 'FIRST_PERSON_GAMEPLAY';
+    const dateBusyNow = Boolean(date?.starting?.() || date?.active?.());
+    if (openingBusy || dateBusyNow) abortPrecompile();
+    else ensurePrecompile();
+    if (openingDone && sound.context && !dateBusyNow) {
+      if (!bedroomAmbience && !mountedVenueController) startBedroomAmbience();
+      if (!bedroomSamplesPreloaded) {
+        bedroomSamplesPreloaded = true;
+        ensureBedroomAudio()?.preloadSamples?.('bedroom');
+      }
+    }
     scene.renderer.info.reset();
     const menuSources = immersive && !opening?.capturesInput ? Array.from(xrSources()) : [];
     if (immersive && !opening?.capturesInput && !isDateEnding(date.active()))
@@ -2755,8 +2781,14 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       bedroomAudio.setRoomGain('bedroom', inCorridor ? 0 : openingRoomLevel);
       bedroomAudio.setRoomGain('corridor', inCorridor ? 1 : 0);
     }
-    ensureHorrorAudio()?.setRoom(inCorridor ? 'corridor' : 'bedroom');
-    updateHorrorAudio(delta, inCorridor, scenePhysics.doorOpenFraction(), false);
+    // The bedroom horror/ambience graph is not used during the opening film:
+    // installing it on the first frame after the gate click built the audio
+    // runtime (noise/impulse buffers) in one ~90 ms long task in the first
+    // seconds of the cutscene. Install it once gameplay starts.
+    if (openingDone) {
+      ensureHorrorAudio()?.setRoom(inCorridor ? 'corridor' : 'bedroom');
+      updateHorrorAudio(delta, inCorridor, scenePhysics.doorOpenFraction(), false);
+    }
     tickCandy(delta, viewer());
     candyCrumbs?.tick(delta);
     for (const prop of scenePhysics.props.values()) {
@@ -3097,6 +3129,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   else scene.addEventListener('render-target-loaded', wireDesktop, { once: true });
   locateDesktop(new THREE.Vector3(...data.start), new THREE.Vector3(...data.forward));
   let lastPlace, mountedVenue, visibleBeforeEnding;
+  let loadingCameraMask = null;
   date = createDateCoordinator(THREE, {
     camera: camera.object3D, load: loaderModels, crockery,
     bedroomMaterial: prefix => [...prepared].find(material => material.name.startsWith(prefix) && material.map), show, announce: venueSound,
@@ -3130,8 +3163,30 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     viewerDirection() { return new THREE.Vector3(0, 0, -1).applyQuaternion(viewer().getWorldQuaternion(new THREE.Quaternion())); },
     warm(options) {
       lightBudget.invalidate();
+      // Returning to the bedroom has no new scene to warm: its programs,
+      // textures and geometry are already uploaded from before the date, and
+      // compiling hidden content here held the fade black for seconds. The
+      // background precompile handles hidden content in small slices once
+      // the bedroom is visible/idle again.
+      if (!options?.stage) return Promise.resolve({ skipped: true });
       return warmVenue({ renderer: scene.renderer, scene: scene.object3D, camera: scene.camera,
         around: fn => lightBudget.around(scene.object3D, scene.camera, fn), ...options });
+    },
+    // While the date loading fade is fully black (before the venue is ready)
+    // the renderer only needs to present the fade layer; this keeps the
+    // bedroom graph out of the loading frames and head tracking cheap.
+    holdLoading(active) {
+      const view = scene.camera;
+      if (!view?.layers) return;
+      if (active) {
+        if (loadingCameraMask == null) {
+          loadingCameraMask = view.layers.mask;
+          view.layers.mask = 1 << HOLD_LAYER;
+        }
+      } else if (loadingCameraMask != null) {
+        view.layers.mask = loadingCameraMask;
+        loadingCameraMask = null;
+      }
     },
     change(controller) {
       const stage = controller?.group;
@@ -3495,7 +3550,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       return found;
     })();
     const relief = createSleepingBedRelief(THREE, {
-      parent: scene.object3D, bed: mattress, headAtMin: roomSide, material: coverMaterial, blanket: sleeperBlanket,
+      parent: scene.object3D, bed: mattress, headAtMin: roomSide, material: coverMaterial, blanket: await sleeperBlanket,
       // The sleeper faces away from the room (the camera side of the bed).
       faceAcross: longZ ? (data.start[0] < (mattress.min[0] + mattress.max[0]) / 2 ? 1 : -1) : 1,
       props: [...scenePhysics.props.values()].filter(prop => prop.def.id !== data.phone.id),
@@ -3610,7 +3665,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       fadeOut: OPENING_MUSIC.fadeOut
     });
     openingMusic = music;
-    controller.on('state', detail => music.onState(detail));
+    controller.on('state', detail => {
+      music.onState(detail);
+      if (detail.state === OPENING.FIRST_PERSON_GAMEPLAY) openingDone = true;
+    });
+    controller.on('done', () => { openingDone = true; });
     if (import.meta.env.DEV || startupOptions.has('openingQA') || startupOptions.has('xremu')) {
       window.__openingMusicDebug = {
         config: OPENING_MUSIC,
@@ -3643,6 +3702,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         clearance: worldBounds ? { cityBounds: worldBounds, colliders: colliderBoxes(data), opening: city.window?.opening } : null
       });
     }
+    // Credits build asynchronously (font + brand canvas); finish them while
+    // the loading screen is still up so their first draw cannot hitch inside
+    // the cinematic (and so the opening warm-up can include them).
+    await openingShots?.credits?.whenReady;
+    await Promise.resolve();
     ui = createOpeningUi(document, { onBegin: () => { warmMicrophonePermission(); controller.begin(); },
       onBeginVr: () => { warmMicrophonePermission(); controller.beginVr(); },
       onSkip: () => controller.skip(), vrSupported: () => vrEntry?.supported?.() ?? Promise.resolve(false) });
@@ -3721,30 +3785,120 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   const mirrorCamera = new THREE.PerspectiveCamera();
   mirrorCamera.layers.set(MIRROR_LAYER);
   const mirrorTarget = new THREE.WebGLRenderTarget(1, 1);
-  const precompile = async () => {
-    const renderer = scene.renderer;
-    const kinds = lightBudget.realtimeVariants(scene.object3D);
-    const variants = kinds.length ? kinds : [null];
-    // Only meshes the mirror camera can see (three's compile ignores layers
-    // for materials, so the chunks are filtered here).
-    const reflected = [];
-    scene.object3D.traverse(object => {
-      if ((object.isMesh || object.isPoints || object.isLine) && !object.isLight && object.layers.test(mirrorCamera.layers)) reflected.push(object);
-    });
-    for (const mirror of [false, true]) {
-      for (const kind of variants) {
-        await precompileScene({ renderer, scene: scene.object3D, camera: mirror ? mirrorCamera : scene.camera,
-          chunks: mirror ? reflected : null,
-          around: fn => {
-            const target = renderer.getRenderTarget();
-            if (mirror) renderer.setRenderTarget(mirrorTarget);
-            try { return lightBudget.around(scene.object3D, scene.camera, fn, kind); }
-            finally { if (mirror) renderer.setRenderTarget(target); }
-          } });
+  // Background precompile runs in tiny slices between frames. Pause it while
+  // the opening cinematic or a date is loading/visible so its compile slices
+  // never share a frame with the content the player is waiting for; resume
+  // when the bedroom is idle again.
+  let precompileState = null;
+  let precompileDone = false;
+  function abortPrecompile() {
+    if (precompileState) precompileState.aborted = true;
+  }
+  function ensurePrecompile() {
+    if (precompileDone || precompileState) return;
+    const state = precompileState = { aborted: false };
+    const shouldStop = () => state.aborted;
+    state.promise = (async () => {
+      const renderer = scene.renderer;
+      const kinds = lightBudget.realtimeVariants(scene.object3D);
+      const variants = kinds.length ? kinds : [null];
+      // Only meshes the mirror camera can see (three's compile ignores layers
+      // for materials, so the chunks are filtered here).
+      const reflected = [];
+      scene.object3D.traverse(object => {
+        if ((object.isMesh || object.isPoints || object.isLine) && !object.isLight && object.layers.test(mirrorCamera.layers)) reflected.push(object);
+      });
+      try {
+        for (const mirror of [false, true]) {
+          for (const kind of variants) {
+            if (shouldStop()) return;
+            const result = await precompileScene({ renderer, scene: scene.object3D, camera: mirror ? mirrorCamera : scene.camera,
+              chunks: mirror ? reflected : null, shouldStop,
+              around: fn => {
+                const target = renderer.getRenderTarget();
+                if (mirror) renderer.setRenderTarget(mirrorTarget);
+                try { return lightBudget.around(scene.object3D, scene.camera, fn, kind); }
+                finally { if (mirror) renderer.setRenderTarget(target); }
+              } });
+            if (result?.aborted) return;
+          }
+        }
+        mirrorTarget.dispose();
+        if (!state.aborted) precompileDone = true;
+      } finally {
+        if (precompileState === state) precompileState = null;
       }
-    }
-    mirrorTarget.dispose();
+    })();
+  }
+  const precompile = () => {
+    if (precompileDone) return Promise.resolve();
+    if (!precompileState) ensurePrecompile();
+    return precompileState?.promise ?? Promise.resolve();
   };
+  // Opening warm-up: while the loading screen still covers the canvas, link,
+  // upload textures and upload geometry for the objects the first shots draw
+  // (interior culled, city/credits/bird/sleeper visible). Nothing compiles or
+  // uploads on the gate click or in the first seconds of the cutscene then.
+  if (OPENING_MODE.enabled && opening) {
+    // Warm every renderable the opening can draw (room, city, credits, bird,
+    // sleeper, camera UI) with the scene's real light counts while the loading
+    // screen still covers the canvas. The opening's interior cull only hides
+    // meshes, never lights, so the normal scene light setup is the one every
+    // opening frame uses; compiling the whole day set covers all shots.
+    const openingObjects = new Set();
+    const isRenderable = object => object.isMesh || object.isPoints || object.isLine || object.isSprite;
+    // The VR startup panel is created when the session starts (after the gate
+    // click); warm its cached meshes/texture here so entering VR compiles
+    // nothing and uploads nothing on the first headset frame.
+    const loadingAssets = prepareVrLoadingScreen(THREE, compatibilityMode);
+    const loadingGroup = new THREE.Group();
+    loadingGroup.name = 'VR loading warm-up';
+    for (const mesh of loadingAssets.loadingMeshes) {
+      mesh.layers.set(0);
+      mesh.visible = true;
+      mesh.frustumCulled = false;
+      loadingGroup.add(mesh);
+    }
+    scene.object3D.add(loadingGroup);
+    // The opening's selective interior cull hides room meshes only (lights and
+    // the outdoor world stay), matching the lights the cutscene renders with.
+    openingShots?.interiorCull?.set(false);
+    // The cull releases later in the flight (window in view): warm the room
+    // meshes it hides too so that reveal does not compile or upload anything.
+    for (const mesh of openingShots?.interiorCull?.objects ?? []) {
+      if (isRenderable(mesh)) openingObjects.add(mesh);
+    }
+    const inTree = object => {
+      for (let node = object; node; node = node.parent) if (node.visible === false) return false;
+      return true;
+    };
+    scene.object3D.traverse(object => { if (isRenderable(object) && inTree(object)) openingObjects.add(object); });
+    for (const mesh of loadingAssets.loadingMeshes) openingObjects.add(mesh);
+    for (const extra of [openingShots?.credits?.group, scene.object3D.getObjectByName('Opening bird'),
+      root.userData.city?.group]) {
+      extra?.traverse?.(object => { if (isRenderable(object)) openingObjects.add(object); });
+    }
+    scene.object3D.traverse(object => {
+      if (isRenderable(object) && /^Abertura ·/.test(object.name || '')) openingObjects.add(object);
+    });
+    scene.camera?.traverse?.(object => { if (isRenderable(object) && inTree(object)) openingObjects.add(object); });
+    const list = [...openingObjects];
+    try {
+      await warmVenue({
+        renderer: scene.renderer, scene: scene.object3D, camera: scene.camera, stage: scene.camera,
+        hold: false, timeoutMs: 30000, chunks: list,
+        uploadGeometry: true, uploadGeometryRoot: scene.object3D,
+        uploadFilter: object => openingObjects.has(object),
+        textureFilter: object => openingObjects.has(object),
+        uploadBudgetBytes: 1024 * 1024, uploadMaxObjects: 16,
+        around: fn => lightBudget.around(scene.object3D, scene.camera, fn)
+      });
+    } finally {
+      openingShots?.interiorCull?.set(true);
+      loadingGroup.removeFromParent();
+      for (const mesh of loadingAssets.loadingMeshes) mesh.removeFromParent();
+    }
+  }
   return { tick, phone, scenery, scenePhysics, root, node, date, avatar, menu, benchmark, wardrobe, lightBudget, precompile,
     propBatches, containerHiding };
 }

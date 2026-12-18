@@ -23,24 +23,182 @@
 export const HOLD_LAYER = 31;
 
 const TEXTURE_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap',
-  'alphaMap', 'bumpMap', 'lightMap', 'displacementMap', 'specularMap', 'envMap', 'matcap',
+  'alphaMap', 'bumpMap', 'lightMap', 'displacementMap', 'specularMap', 'envMap', 'matcap', 'gradientMap',
   'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap', 'sheenColorMap', 'sheenRoughnessMap',
   'transmissionMap', 'thicknessMap', 'iridescenceMap', 'anisotropyMap', 'specularColorMap', 'specularIntensityMap'];
 
-/** Every texture a subtree samples (material slots and shader uniforms). */
-export function collectTextures(root) {
+/** Every texture a subtree samples (material slots, shader uniforms and skeleton bone maps). */
+export function collectTextures(root, filter = null) {
   const textures = new Set();
   const add = value => {
     if (value?.isTexture && !value.isRenderTargetTexture && !value.isVideoTexture) textures.add(value);
   };
   root?.traverse?.(object => {
+    if (filter && !filter(object)) return;
     const materials = Array.isArray(object.material) ? object.material : object.material ? [object.material] : [];
     for (const material of materials) {
       for (const slot of TEXTURE_SLOTS) add(material[slot]);
       for (const uniform of Object.values(material.uniforms ?? {})) add(uniform?.value);
     }
+    if (object.isSkinnedMesh && object.skeleton) {
+      // three allocates and uploads the bone matrix DataTexture on the first
+      // rendered frame of every skinned mesh.
+      try {
+        if (!object.skeleton.boneTexture) object.skeleton.computeBoneTexture?.();
+      } catch { /* computed on the first frame */ }
+      add(object.skeleton.boneTexture);
+    }
   });
   return [...textures];
+}
+
+const renderable = object => Boolean(object && (object.isMesh || object.isPoints || object.isLine || object.isSprite));
+
+function materialSignature(material) {
+  if (!material) return '';
+  // Custom shaders have their own source; keep them distinct by identity.
+  if (material.isShaderMaterial || material.isRawShaderMaterial) return 'shader:' + material.uuid;
+  const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  const custom = hasOwn(material, 'onBeforeCompile') || hasOwn(material, 'customProgramCacheKey')
+    ? String(material.customProgramCacheKey?.() ?? material.onBeforeCompile ?? '') : '';
+  const slots = TEXTURE_SLOTS.map(slot => material[slot] ? String(material[slot].channel ?? 0) : 'x').join('');
+  return [
+    material.type, slots,
+    material.defines ? JSON.stringify(material.defines) : '',
+    material.vertexColors ? 1 : 0, material.flatShading ? 1 : 0, material.side,
+    material.transparent ? 1 : 0, material.forceSinglePass ? 1 : 0,
+    material.alphaTest > 0 ? 1 : 0, material.alphaHash ? 1 : 0, material.alphaToCoverage ? 1 : 0,
+    material.wireframe ? 1 : 0, material.fog !== false ? 1 : 0, material.toneMapped !== false ? 1 : 0,
+    material.depthWrite !== false ? 1 : 0, material.depthTest !== false ? 1 : 0, material.blending,
+    material.premultipliedAlpha ? 1 : 0, material.normalMapType ?? 0,
+    (material.transmission ?? 0) > 0 ? 1 : 0, (material.thickness ?? 0) > 0 ? 1 : 0,
+    (material.attenuationDistance ?? 0) > 0 ? 1 : 0,
+    (material.sheen ?? 0) > 0 ? 1 : 0, (material.clearcoat ?? 0) > 0 ? 1 : 0,
+    (material.iridescence ?? 0) > 0 ? 1 : 0, (material.anisotropy ?? 0) > 0 ? 1 : 0,
+    material.displacementScale ? 1 : 0, material.displacementBias ? 1 : 0,
+    custom
+  ].join('|');
+}
+
+/** Signature that separates three program variants of the same material. */
+export function programSignature(object) {
+  const material = object?.material;
+  const materials = Array.isArray(material) ? material : material ? [material] : [];
+  if (!materials.length) return null;
+  const geometry = object.geometry;
+  const attributes = geometry?.attributes ?? {};
+  const morph = geometry?.morphAttributes ?? {};
+  const kind = object.isSprite ? 'sprite' : object.isPoints ? 'points' : object.isLine ? 'line' : 'mesh';
+  const colorAlpha = materials.some(m => m.vertexColors) && attributes.color?.itemSize === 4 ? 1 : 0;
+  const tangents = attributes.tangent && materials.some(m => m.normalMap || m.anisotropy > 0) ? 1 : 0;
+  return [
+    materials.map(materialSignature).join(','), kind,
+    attributes.uv ? 1 : 0,
+    object.isSkinnedMesh ? 1 : 0, object.isInstancedMesh ? 1 : 0, object.isBatchedMesh ? 1 : 0,
+    object.isInstancedMesh && object.instanceColor ? 1 : 0,
+    morph.position?.length ?? 0, morph.normal?.length ?? 0, morph.color?.length ?? 0,
+    colorAlpha, tangents
+  ].join('|');
+}
+
+/**
+ * Split light-free subtrees into individual renderable objects (one material
+ * variant each). Linking a whole subtree in one renderer.compile() call is a
+ * single unyielding task: a venue subtree holds 10-30 new programs and took
+ * 200-400 ms on the transition frame. One mesh per call lets the warm-up yield
+ * between programs.
+ */
+export function compileUnits(chunks) {
+  const units = [];
+  const seen = new Set();
+  const visit = object => {
+    if (!object || object.isLight) return;
+    if (renderable(object)) {
+      const key = programSignature(object);
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        units.push(object);
+      }
+      // A renderable parent still has traversable children (rare).
+    }
+    for (const child of object.children ?? []) visit(child);
+  };
+  for (const chunk of chunks ?? []) {
+    if (!chunk) continue;
+    if (renderable(chunk)) visit(chunk);
+    else visit(chunk);
+  }
+  return units;
+}
+
+function geometryBytes(geometry) {
+  let bytes = 0;
+  for (const attribute of Object.values(geometry?.attributes ?? {})) {
+    const array = attribute?.data?.array ?? attribute?.array;
+    if (array?.byteLength) bytes += array.byteLength;
+  }
+  const index = geometry?.index?.array;
+  if (index?.byteLength) bytes += index.byteLength;
+  return bytes;
+}
+
+/**
+ * Group one representative mesh per unique geometry into frame-sized upload
+ * batches. Rendering a mesh is what makes three upload its buffers (there is
+ * no public initGeometry); the caller renders one batch per real frame behind
+ * the fade, so geometry never lands on the first visible frame.
+ */
+export function uploadBatches(root, { budgetBytes = 1024 * 1024, maxObjects = 16, exclude = null } = {}) {
+  const seen = new Set();
+  const batches = [];
+  let current = [], bytes = 0;
+  root?.traverse?.(object => {
+    if (!renderable(object) || !object.geometry || exclude?.(object)) return;
+    const geometry = object.geometry;
+    if (seen.has(geometry.uuid)) return;
+    seen.add(geometry.uuid);
+    const size = geometryBytes(geometry);
+    if (current.length && (bytes + size > budgetBytes || current.length >= maxObjects)) {
+      batches.push(current);
+      current = []; bytes = 0;
+    }
+    current.push(object);
+    bytes += size;
+  });
+  if (current.length) batches.push(current);
+  return batches;
+}
+
+function renderOnNextFrame(renderer, before, after) {
+  return new Promise(resolve => {
+    const original = renderer.render;
+    if (typeof original !== 'function') { resolve(false); return; }
+    let settled = false;
+    let timer = null;
+    const wrapped = function (...args) {
+      if (settled) return original.apply(this, args);
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (renderer.render === wrapped) renderer.render = original;
+      let result;
+      try {
+        before?.();
+      } catch { /* keep rendering */ }
+      try { result = original.apply(this, args); }
+      finally {
+        try { after?.(); } catch { /* restore best effort */ }
+        resolve(true);
+      }
+      return result;
+    };
+    renderer.render = wrapped;
+    timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      if (renderer.render === wrapped) renderer.render = original;
+      resolve(false);
+    }, 1500);
+  });
 }
 
 /**
@@ -85,6 +243,9 @@ async function capTexture(texture, max) {
 
 const defaultNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const defaultYield = () => new Promise(resolve => setTimeout(resolve, 0));
+// Programs whose first-use lookups already ran (WeakSet keyed on the program
+// object, so it works for real renderers and test fakes without touching them).
+const preparedPrograms = new WeakSet();
 
 /**
  * Split a graph into subtrees that contain no light. Compiling such a subtree
@@ -118,7 +279,9 @@ export async function warmVenue({
   renderer, scene, camera, fade, stage = scene, timeoutMs = 15000, sliceMs = 4,
   // Textures ship at their authored resolution (lossless asset policy), so
   // the runtime cap is off unless a caller opts in.
-  now = defaultNow, nextSlice = defaultYield, around = fn => fn(), hold = true, maxTextureSize = 0, chunks = null
+  now = defaultNow, nextSlice = defaultYield, around = fn => fn(), hold = true, maxTextureSize = 0, chunks = null,
+  uploadBudgetBytes = 1024 * 1024, uploadMaxObjects = 16, shouldStop = null,
+  uploadGeometry = false, uploadGeometryRoot = null, uploadFilter = null, textureFilter = null
 }) {
   if (!renderer || !scene || !camera) return { compiled: false, textures: 0, programs: 0, ms: 0 };
   const started = now();
@@ -128,7 +291,8 @@ export async function warmVenue({
   // same camera to its own layer meanwhile, and restoring a stale mask hid
   // the loading panel so the immersive start never confirmed.
   const restore = () => { if (hold) camera.layers.mask = savedMask; };
-  const late = () => now() - started > timeoutMs;
+  const stopped = () => Boolean(shouldStop?.());
+  const late = () => now() - started > timeoutMs || stopped();
   let sliceStart = now();
   const pace = async () => {
     if (now() - sliceStart < sliceMs) return;
@@ -141,7 +305,9 @@ export async function warmVenue({
   const hide = () => { if (hold) camera.layers.mask = holdMask; };
   fade?.layers.enable(HOLD_LAYER);
   hide();
-  const result = { compiled: false, timedOut: false, textures: 0, resized: 0, bounds: 0, programs: 0, ms: 0 };
+  const result = { compiled: false, timedOut: false, aborted: false, textures: 0, resized: 0, bounds: 0, programs: 0, uploaded: 0, uploadBatches: 0, ms: 0 };
+  const timing = {}; let lapAt = started;
+  const lap = name => { const t = now(); if (name) timing[name] = Math.round(t - lapAt); lapAt = t; };
   // `getUniforms()` runs three's first-use path. With the default
   // `debug.checkShaderErrors` it asks the driver for the program/shader info
   // logs even when linking succeeded: one synchronous ~70 ms stall per
@@ -155,13 +321,20 @@ export async function warmVenue({
     // Cached by three after the first call; resolve it before the GPU process
     // has compiles queued so it costs one cheap round trip.
     renderer.capabilities?.getMaxAnisotropy?.();
-    for (const texture of collectTextures(stage)) {
+    // The venue group carries the room, but the HUD lives under the camera and
+    // the end screen under the scene: collect textures from both so none of
+    // them uploads on the first visible frame.
+    const textures = new Set();
+    for (const root of [scene, stage]) for (const texture of collectTextures(root, textureFilter)) textures.add(texture);
+    for (const texture of textures) {
+      if (late()) break;
       if (maxTextureSize && await capTexture(texture, maxTextureSize)) result.resized++;
       try { renderer.initTexture?.(texture); } catch { /* the first real frame uploads it */ }
       result.textures++;
       if (late()) break;
       await pace();
     }
+    lap('textures');
     // Frustum culling computes a skinned mesh's bounding sphere on its first
     // visible frame by skinning every vertex on the CPU; do it here instead.
     const skinned = [];
@@ -171,14 +344,22 @@ export async function warmVenue({
       if (late()) break;
       await pace();
     }
+    lap('bounds');
     // Light counts are part of every program's cache key: gather them with the
     // camera's real layers, then go back to the fade-only mask.
     restore();
-    for (const chunk of chunks ?? lightFreeChunks(scene)) {
+    const programs = () => renderer.info?.programs ?? [];
+    const units = compileUnits(chunks ?? lightFreeChunks(scene));
+    for (const unit of units) {
+      if (late()) break;
+      const before = programs().length;
       // `around` applies the same per-frame light selection the real frames
       // use (light-budget.mjs), so the compiled cache keys match them.
-      try { around(() => renderer.compile?.(chunk, camera, scene)); } catch (error) { console.warn('Venue warm-up: compile failed', error); }
-      if (now() - sliceStart >= sliceMs) {
+      try { around(() => renderer.compile?.(unit, camera, scene)); } catch (error) { console.warn('Venue warm-up: compile failed', error); }
+      // Link at most one new program per slice: yield immediately when this
+      // material created a program, otherwise batch cache hits until the budget.
+      const added = programs().length - before;
+      if (added > 0 || now() - sliceStart >= sliceMs) {
         hide();
         await nextSlice();
         sliceStart = now();
@@ -186,20 +367,79 @@ export async function warmVenue({
       }
     }
     hide();
-    const programs = () => renderer.info?.programs ?? [];
+    lap('compile');
     while (!late() && programs().some(program => !program.isReady?.())) {
       await nextSlice();
       sliceStart = now();
     }
     result.compiled = !late();
+    lap('ready');
     for (const program of programs()) {
       if (late()) break;
+      if (preparedPrograms.has(program)) continue;
       try { program.getUniforms?.(); program.getAttributes?.(); } catch { /* reported on the real frame */ }
+      preparedPrograms.add(program);
       result.programs++;
       await pace();
     }
-    result.timedOut = late();
+    lap('firstUse');
+    // Geometry buffers have no public init call: three uploads them from the
+    // first render that draws the mesh. Draw one representative mesh per
+    // unique geometry per real frame behind the still-black fade. The normal
+    // frame loop supplies camera/XR state and head tracking keeps running.
+    if ((uploadGeometry || (hold && stage !== scene)) && renderer.render && typeof renderer.render === 'function') {
+      const uploadRoot = uploadGeometryRoot ?? scene;
+      const fadeObjects = new Set();
+      fade?.traverse?.(object => fadeObjects.add(object));
+      const excluded = object => fadeObjects.has(object) || (uploadFilter && !uploadFilter(object));
+      const batches = uploadBatches(uploadRoot, { budgetBytes: uploadBudgetBytes, maxObjects: uploadMaxObjects,
+        exclude: excluded });
+      if (batches.length) {
+        const renderables = [];
+        uploadRoot.traverse?.(object => { if (renderable(object) && !excluded(object)) renderables.push(object); });
+        for (const batch of batches) {
+          if (late()) break;
+          const savedVisible = new Map();
+          const savedCulled = new Map();
+          const setVisible = (object, value) => {
+            if (!savedVisible.has(object)) savedVisible.set(object, object.visible);
+            object.visible = value;
+          };
+          const ok = await renderOnNextFrame(renderer, () => {
+            camera.layers.mask = hold ? (savedMask | holdMask) : savedMask;
+            for (const object of renderables) setVisible(object, false);
+            for (const object of batch) {
+              for (let node = object; node; node = node.parent) {
+                setVisible(node, true);
+                if (node === uploadRoot) break;
+              }
+              // Off-screen props must still reach the draw call, otherwise
+              // their geometry stays unuploaded until the player turns.
+              if (!savedCulled.has(object)) savedCulled.set(object, object.frustumCulled);
+              object.frustumCulled = false;
+            }
+          }, () => {
+            for (const [object, visible] of savedVisible) object.visible = visible;
+            savedVisible.clear();
+            for (const [object, culled] of savedCulled) object.frustumCulled = culled;
+            savedCulled.clear();
+            camera.layers.mask = hold ? holdMask : savedMask;
+          });
+          if (ok) {
+            result.uploaded += batch.length;
+            result.uploadBatches++;
+          }
+          result.timedOut = late();
+          if (late()) break;
+        }
+      }
+      result.timedOut = late();
+    }
+    lap('upload');
+    result.aborted = stopped();
+    result.timedOut = result.timedOut || late();
     result.ms = Math.round(now() - started);
+    result.timing = timing;
     return result;
   } finally {
     restore();

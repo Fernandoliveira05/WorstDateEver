@@ -57,6 +57,7 @@ export function installInteractionAudio({
   events = null, context = null, design = null, output = null,
   listener = null, catalog = null, room = 'bedroom', doorOpen = null,
   venueMusic = null, bedroomAudio = null, reduced = false, intensity = null,
+  preloadSamples = true,
   onPlan = null, onImpact = null, now = () => context?.currentTime ?? 0
 } = {}) {
   if (design) installAgentCSynths(design);
@@ -65,7 +66,7 @@ export function installInteractionAudio({
   });
   // Generate the first room bed eagerly; later setRoom() calls crossfade.
   if (context && room) runtime.setRoom(room);
-  try { design?.preloadSamples?.('bedroom'); } catch { /* samples are optional */ }
+  if (preloadSamples) try { design?.preloadSamples?.('bedroom'); } catch { /* samples are optional */ }
   const score = createHorrorScore({ context, catalog, listener, reduced, design });
   const director = createHorrorDirector({ catalog: catalog ?? undefined, intensity, reduced });
   let currentRoom = room;

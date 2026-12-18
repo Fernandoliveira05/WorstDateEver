@@ -35,7 +35,7 @@ function ensureFont(family) {
 }
 
 const noop = () => {};
-const stub = () => ({ tick: noop, hide: noop, dispose: noop, ready: false });
+const stub = () => ({ tick: noop, hide: noop, dispose: noop, ready: false, whenReady: Promise.resolve(false) });
 
 /**
  * @param {object} o
@@ -65,6 +65,8 @@ export function installOpeningCredits(o) {
   const geometries = [];
   const materials = [];
   let ready = false, disposed = false;
+  let resolveReady;
+  const whenReady = new Promise(resolve => { resolveReady = resolve; });
 
   // Reused per frame (no allocations in tick).
   const up = new THREE.Vector3(0, 1, 0);
@@ -214,6 +216,7 @@ export function installOpeningCredits(o) {
     });
 
     ready = true;
+    resolveReady?.(true);
   }
 
   // Draw directly into a pre-measured canvas (avoids measuring twice).
@@ -245,7 +248,10 @@ export function installOpeningCredits(o) {
 
   Promise.all([ensureFont(config.fontFamily), loadBrandArt(BRAND_URL)])
     .then(([fontLoaded, artwork]) => build(fontLoaded, artwork))
-    .catch(error => console.warn('[credits] could not build title/credits', error?.message ?? error));
+    .catch(error => {
+      console.warn('[credits] could not build title/credits', error?.message ?? error);
+      resolveReady?.(false);
+    });
 
   // --- per-frame fade --------------------------------------------------------
   function hide() {
@@ -298,7 +304,7 @@ export function installOpeningCredits(o) {
   }
 
   return {
-    tick, hide, dispose, group,
+    tick, hide, dispose, group, whenReady,
     get ready() { return ready; },
     /** QA/inspection helpers (not used by the per-frame path). */
     get placements() { return entries.map(entry => entry.item); },

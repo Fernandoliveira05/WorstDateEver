@@ -10,7 +10,9 @@ export const WEDDING_DURATION = 40;
 
 export const WEDDING_ENVIRONMENT = '../date/wedding/altar.glb?v=2';
 
-export function createWedding(THREE, { camera, environment, matchId, avatarGender, head, horse, phrase,
+const breathe = () => new Promise(resolve => setTimeout(resolve, 0));
+
+export async function createWedding(THREE, { camera, environment, matchId, avatarGender, head, horse, phrase,
   isVr, reducedEffects, onFinish }) {
   const group = new THREE.Group();
   group.name = 'Wedding tableau';
@@ -67,15 +69,18 @@ export function createWedding(THREE, { camera, environment, matchId, avatarGende
   rim.position.set(2, 4, -3.6);
   group.add(sky, key, rim);
 
+  await breathe();
   decorateWedding(THREE, group, matchId, shape, ball, block, limb);
+  await breathe();
   const polished = (geometry, parent, color, x, y, z, w, h, d) =>
     shape(geometry, parent, color, x, y, z, w, h, d, true);
   const horseEntrance = mounted ? rearWeddingHorse(THREE, horse) : null;
-  addWeddingCouple(THREE, mounted ? horseEntrance.saddle : altar, { matchId, avatarGender, head, mounted, shape: polished,
+  await addWeddingCouple(THREE, mounted ? horseEntrance.saddle : altar, { matchId, avatarGender, head, mounted, shape: polished,
     ball: (parent, color, ...dimensions) => polished(balloonSphere, parent, color, ...dimensions),
     block: (parent, color, ...dimensions) => polished(box, parent, color, ...dimensions),
     limb: (parent, color, from, to, width) => limb(parent, color, from, to, width, true)
   });
+  await breathe();
   head.traverse(mesh => {
     if (mesh.isMesh) mesh.material.envMap = reflections;
   });
@@ -92,6 +97,7 @@ export function createWedding(THREE, { camera, environment, matchId, avatarGende
   const ivory = 0xfff4e7;
   const ink = 0x33212a;
 
+  await breathe();
   const stars = makeFlashTexture(THREE);
   const photographers = [
     { x: mounted ? -2.29 : -1.62, z: -1.13, coat: 0x53404f, first: 1.0, cadence: 4.65 },
@@ -125,6 +131,7 @@ export function createWedding(THREE, { camera, environment, matchId, avatarGende
     return { flash, first, cadence };
   });
 
+  await breathe();
   const confetti = makeConfetti(THREE, variant.confetti);
   group.add(confetti.mesh);
   const overlay = createEndingOverlay(THREE, { camera, duration: WEDDING_DURATION, phrase, isVr,
