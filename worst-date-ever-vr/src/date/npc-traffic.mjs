@@ -98,15 +98,14 @@ export function closedRoutePose(route, distance) {
 }
 
 export function venueNpcRoutes(picnic) {
-  const serviceHome = picnic ? point(4.30, -3.10) : point(3.65, -3.30);
-  const serviceEnd = picnic ? point(1.15, -.72) : point(.98, -.44);
-  const service = picnic ?
-    [serviceHome, point(3.20, -2.40), point(1.60, -1.10), serviceEnd] :
-    [serviceHome, point(2.5, -3.16), point(1.10, -2.18), serviceEnd];
+  const serviceHome = point(3.65, -3.30);
+  const serviceEnd = point(.98, -.44);
+  const service = [serviceHome, point(2.5, -3.16), point(1.10, -2.18), serviceEnd];
   const entry = [point(4.19, -8.10), point(4.19, -6.00), point(.64, -5.76), point(.64, -4.04)];
   const dateAisle = [point(1.13, -3.68), point(1.13, -1.27)];
   return {
-    service, serviceHome, serviceEnd,
+    // The picnic has no table server, so it has no service route either.
+    ...(picnic ? {} : { service, serviceHome, serviceEnd }),
     arrival: picnic ?
       [point(5.80, -1.10), point(1.50, -1.10), point(.35, -.90), point(0, -.66)] :
       [...entry, ...dateAisle, point(0, -1.27)],

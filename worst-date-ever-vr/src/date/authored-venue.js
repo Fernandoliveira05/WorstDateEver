@@ -96,7 +96,7 @@ export async function loadAuthoredVenue(THREE, id) {
 export function sushiRoutes(layout, seats) {
   const point = (x, z) => [x, 0, z];
   const serviceHome = point(3.63, -6.6);
-  const serviceEnd = point(1.02, -.44);
+  const serviceEnd = point(.82, -.44);
   const [hingeX, , wallZ] = layout.entrance;
   const entry = [point(hingeX + .47, wallZ + .34), point(hingeX + .47, 1.40), point(1.15, .80)];
   return {
@@ -114,7 +114,7 @@ export function botecoRoutes(layout, seats) {
   const [entryX, , entryZ] = layout.entrance;
   const entry = [point(entryX, entryZ), point(-1.20, .38)];
   const serviceHome = point(-2.2, -7.7);
-  const serviceEnd = point(-.71, -.26);
+  const serviceEnd = point(-.62, -.26);
   return {
     serviceHome, serviceEnd, service: [serviceHome, point(-1.28, -7.15), point(-1.27, -.23), serviceEnd],
     arrival: [...entry, point(-.89, -1.02), seats.date_seat.position],

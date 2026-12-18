@@ -78,14 +78,14 @@ test('the dog is reeled in when the walker jumps past the leash', () => {
 });
 
 test('park cast stays inside the Quest skinned-mesh and draw-call budgets', () => {
-  // Date + five extras in the picnic cast, one hidden event visitor, the
-  // dalmatian and two joggers, each merged to one skinned draw.
-  const dateAndCast = 6;
+  // Date + four picnic actors (no table server), one hidden event visitor,
+  // the dalmatian and two joggers, each merged to one skinned draw.
+  const dateAndCast = 5;
   const visitor = 1;
   const dog = 1;
   const joggers = parkJoggerLanes.length;
   const skinned = dateAndCast + visitor + dog + joggers;
-  assert.equal(skinned, 10);
+  assert.equal(skinned, 9);
   assert.ok(skinned <= BUDGETS['date-running'].skinnedMeshes);
   assert.ok(skinned <= BUDGETS['date-running'].drawCalls);
 });

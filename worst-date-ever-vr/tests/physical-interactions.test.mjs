@@ -191,13 +191,10 @@ test('all six 3D action scenes complete and return their movable table props', (
     canSpeak: true, actions: [], time: 12 };
   const fruit = parent.getObjectByName('juggle-fruit-0');
   assert.equal(fruit.visible, false);
-  const tray = new THREE.Group();
-  parent.add(tray);
   for (const id of PHYSICAL_ACTIONS.map(action => action.id)) {
     if (id === 'offer_food' || id === 'eat') {
       if (id === 'offer_food') assert.equal(scene.begin(id, view), false, 'requires served food');
-      assert.ok(scene.prepareOrder('bistro-bruschetta', tray));
-      assert.ok(scene.serveOrder(1));
+      assert.ok(scene.markServed('plate', false), 'the real served plate enables the food actions');
     }
     assert.ok(scene.begin(id, view), id);
     assert.equal(fruit.visible, id === 'juggle');
@@ -232,16 +229,17 @@ test('all six 3D action scenes complete and return their movable table props', (
   assert.deepEqual(results.map(([id]) => id), PHYSICAL_ACTIONS.map(action => action.id));
   assert.deepEqual(props.cup.mesh.position.toArray(), props.cup.position);
   assert.deepEqual(props.plate.mesh.position.toArray(), props.plate.position);
-  assert.ok(scene.prepareOrder('bistro-bruschetta', tray));
-  const dish = tray.children[0];
-  const halfway = new THREE.Vector3(.58, .95, -.10);
-  assert.equal(scene.serveOrder(.5, halfway), false);
-  assert.equal(tray.children.length, 0);
-  assert.deepEqual(dish.getWorldPosition(new THREE.Vector3()).toArray(), halfway.toArray());
-  assert.equal(scene.serveOrder(.75, halfway.clone().addScalar(.006)), false);
-  assert.equal(scene.serveOrder(1), true);
-  assert.equal(dish.parent, props.plate.mesh);
-  assert.deepEqual(dish.position.toArray(), [0, .026, 0]);
-  assert.equal(scene.serveOrder(1), false);
+  // A served dish is the existing interactable prop itself (no decorative
+  // copy): markServed only flips the food-action availability.
+  assert.ok(scene.markServed('plate', false));
+  assert.ok(scene.objects().includes('food'));
+  scene.removeTableware('plate');
+  assert.ok(!scene.objects().includes('food'));
+  assert.ok(scene.markServed('plate', true));
+  assert.ok(!scene.objects().includes('food'));
+  assert.ok(scene.markServed('plate', false));
+  assert.ok(scene.objects().includes('food'));
+  scene.removeTableware('plate');
+  assert.ok(!scene.objects().includes('food'));
   assert.ok(parent.getObjectByName('Physical interaction props'));
 });
