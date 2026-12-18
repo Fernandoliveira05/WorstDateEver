@@ -1,0 +1,2277 @@
+{
+  "generatedAt": "2026-12-18T11:31:53.846Z",
+  "checks": [
+    {
+      "name": "sushi: counter attendant is kenji",
+      "pass": true,
+      "detail": {
+        "venueKey": "sushi",
+        "server": "yuki",
+        "counter": "kenji",
+        "actorKeys": [
+          "topete",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "kenji",
+          "yuki"
+        ],
+        "visitor": "roxo",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "sushi: table server is yuki",
+      "pass": true,
+      "detail": {
+        "venueKey": "sushi",
+        "server": "yuki",
+        "counter": "kenji",
+        "actorKeys": [
+          "topete",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "kenji",
+          "yuki"
+        ],
+        "visitor": "roxo",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "sushi: server model is on scene actor 5",
+      "pass": true,
+      "detail": [
+        "topete",
+        "parkredhead",
+        "parkcap",
+        "bia",
+        "kenji",
+        "yuki"
+      ]
+    },
+    {
+      "name": "sushi: restaurant has its menu prop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sushi: every main-table prop rests within 5 mm of its support (16 props, max 1.00 mm)",
+      "pass": true,
+      "detail": {
+        "count": 16,
+        "maxError": 0.0010000000000000009,
+        "issues": []
+      }
+    },
+    {
+      "name": "sushi: full table-service cycle started (sushi-edamame)",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "sushi: waiter returns to the table carrying the served prop",
+      "pass": true,
+      "detail": {
+        "phase": "returning",
+        "prop": "shoyu-dish",
+        "waiter": [
+          -0.9017730955406336,
+          0,
+          -0.24570969209626
+        ]
+      }
+    },
+    {
+      "name": "sushi: waiter reaches down to the table with the prop",
+      "pass": true,
+      "detail": {
+        "phase": "presenting",
+        "age": 0.4333333333333087,
+        "prop": [
+          -0.5231846894855018,
+          0.9087557317883932,
+          -0.07035406919811348
+        ]
+      }
+    },
+    {
+      "name": "sushi: prop is released on the table",
+      "pass": true,
+      "detail": "presenting"
+    },
+    {
+      "name": "sushi: waiter turns and leaves after release",
+      "pass": true,
+      "detail": {
+        "phase": "leaving",
+        "waiter": [
+          -1.0687943753128926,
+          0,
+          -0.24405648915736186
+        ]
+      }
+    },
+    {
+      "name": "sushi: served prop is the expected real prop (shoyu-dish)",
+      "pass": true,
+      "detail": {
+        "id": "shoyu-dish",
+        "expected": "shoyu-dish"
+      }
+    },
+    {
+      "name": "sushi: serving hand stays within 4 cm of the object during the whole carry (max wrist 3.0 cm, middle 1.5 cm over 205 frames)",
+      "pass": true,
+      "detail": {
+        "carrySamples": 205,
+        "maxWrist": 0.02992859710099997,
+        "maxMiddle": 0.015116111660064359
+      }
+    },
+    {
+      "name": "sushi: hand-to-object distance at release < 4 cm (wrist 3.0 cm, middle 0.6 cm)",
+      "pass": true,
+      "detail": {
+        "relWrist": 0.029928596969253127,
+        "relMiddle": 0.005999974075868811
+      }
+    },
+    {
+      "name": "sushi: prop height descends monotonically over >=10 frames (28 frames, drop 25.1 cm, max rise 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "frames": 28,
+        "drop": 0.25074345756237426,
+        "maxRise": 0
+      }
+    },
+    {
+      "name": "sushi: reach ends at the tabletop rest height (0.0000 m)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sushi: release pop < 2 cm (0.000 cm)",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "sushi: waiter faces the table while placing and at release (max dot violation 0.000, release dot 1.000)",
+      "pass": true,
+      "detail": {
+        "violation": 0,
+        "releaseDot": 0.9995343527174941
+      }
+    },
+    {
+      "name": "sushi: tray is never raised while empty (863 visible frames, 6 leaving; raised 0)",
+      "pass": true,
+      "detail": {
+        "traySamples": 863,
+        "leavingSamples": 6,
+        "raised": 0
+      }
+    },
+    {
+      "name": "sushi: waiter root is within arm reach of the table edge at release (edge 0.296 m <= reach 0.342 m)",
+      "pass": true,
+      "detail": {
+        "edge": 0.2961277373739891,
+        "armReach": 0.34194211098175864
+      }
+    },
+    {
+      "name": "sushi: spine/chest bend stays <= 25 deg (max 1.4 deg during waiting_food)",
+      "pass": true,
+      "detail": {
+        "samples": 863,
+        "maxBendDeg": 1.3749570836140086
+      }
+    },
+    {
+      "name": "sushi: head and chest bones stay outside the tabletop footprint + 5 cm (min head 29.0 cm, chest 29.6 cm)",
+      "pass": true,
+      "detail": {
+        "headViolations": 0,
+        "chestViolations": 0,
+        "minHead": 0.2904752047273087,
+        "minChest": 0.29612778723791333
+      }
+    },
+    {
+      "name": "sushi: head stays above the tabletop (min 30.1 cm above top, >= 25 cm)",
+      "pass": true,
+      "detail": {
+        "minHeadAboveTable": 0.3012077116130496,
+        "violations": 0
+      }
+    },
+    {
+      "name": "sushi: head bone stays >= 45 cm from the player camera (min 105.6 cm during acknowledging)",
+      "pass": true,
+      "detail": {
+        "minHeadCamera": 1.0558299585772797
+      }
+    },
+    {
+      "name": "sushi: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the table (0 frames, min clearance 7.9 cm)",
+      "pass": true,
+      "detail": {
+        "intersections": 0,
+        "minClearance": 0.07937066823728545
+      }
+    },
+    {
+      "name": "sushi: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the date (0 frames)",
+      "pass": true,
+      "detail": {
+        "intersections": 0
+      }
+    },
+    {
+      "name": "sushi: tray never intersects the table or the date (0/0 frames)",
+      "pass": true,
+      "detail": {
+        "table": 0,
+        "date": 0
+      }
+    },
+    {
+      "name": "sushi: served object is a registered interactable prop (shoyu-dish)",
+      "pass": true,
+      "detail": {
+        "id": "shoyu-dish",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.1,
+          0.0205,
+          0.1
+        ],
+        "position": [
+          -0.494,
+          0.78025,
+          -0.075
+        ],
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "sushi: rests on the tabletop within 5 mm (error 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "error": 0
+      }
+    },
+    {
+      "name": "sushi: object is inside the table bounds",
+      "pass": true,
+      "detail": {
+        "id": "shoyu-dish",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.1,
+          0.0205,
+          0.1
+        ],
+        "position": [
+          -0.494,
+          0.78025,
+          -0.075
+        ],
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "sushi: object obeys prop-calm at rest (speed 0.0000, sleep 2)",
+      "pass": true,
+      "detail": {
+        "id": "shoyu-dish",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.1,
+          0.0205,
+          0.1
+        ],
+        "position": [
+          -0.494,
+          0.78025,
+          -0.075
+        ],
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "sushi: drop point is within 15 cm of the player's place-setting centre (14.4 cm)",
+      "pass": true,
+      "detail": {
+        "anchor": {
+          "x": -0.35,
+          "z": -0.075
+        },
+        "position": [
+          -0.494,
+          0.78025,
+          -0.075
+        ],
+        "distance": 0.14400000000000002
+      }
+    },
+    {
+      "name": "sushi: drop point clears the menu and every other prop by >=2 cm (min 6.75 cm to chopsticks)",
+      "pass": true,
+      "detail": {
+        "minGap": 0.0675275684443028,
+        "nearest": {
+          "id": "chopsticks",
+          "gap": 0.0675275684443028
+        }
+      }
+    },
+    {
+      "name": "sushi: drop point is centred, not at a corner (edge margins x 0.6 cm, z 15.5 cm)",
+      "pass": true,
+      "detail": {
+        "nearX": 0.006000000000000005,
+        "nearZ": 0.155,
+        "corner": false
+      }
+    },
+    {
+      "name": "sushi: controller grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right"
+      }
+    },
+    {
+      "name": "sushi: tracked-hand grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right"
+      }
+    },
+    {
+      "name": "sushi: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bar: counter attendant is barguest",
+      "pass": true,
+      "detail": {
+        "venueKey": "bar",
+        "server": "barblond",
+        "counter": "barguest",
+        "actorKeys": [
+          "cowgirl",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "barguest",
+          "barblond"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "bar: table server is barblond",
+      "pass": true,
+      "detail": {
+        "venueKey": "bar",
+        "server": "barblond",
+        "counter": "barguest",
+        "actorKeys": [
+          "cowgirl",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "barguest",
+          "barblond"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "bar: server model is on scene actor 5",
+      "pass": true,
+      "detail": [
+        "cowgirl",
+        "parkredhead",
+        "parkcap",
+        "bia",
+        "barguest",
+        "barblond"
+      ]
+    },
+    {
+      "name": "bar: restaurant has its menu prop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bar: every main-table prop rests within 5 mm of its support (13 props, max 2.20 mm)",
+      "pass": true,
+      "detail": {
+        "count": 13,
+        "maxError": 0.0021999999999999797,
+        "issues": []
+      }
+    },
+    {
+      "name": "bar: full table-service cycle started (bar-mandioca)",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "bar: waiter returns to the table carrying the served prop",
+      "pass": true,
+      "detail": {
+        "phase": "returning",
+        "prop": "boteco-coxinha-1",
+        "waiter": [
+          0.7277436241098025,
+          0,
+          -0.2515110258899816
+        ]
+      }
+    },
+    {
+      "name": "bar: waiter reaches down to the table with the prop",
+      "pass": true,
+      "detail": {
+        "phase": "presenting",
+        "age": 0.4333333333333087,
+        "prop": [
+          0.31558761199447666,
+          0.9246103961688936,
+          -0.09109876326578387
+        ]
+      }
+    },
+    {
+      "name": "bar: prop is released on the table",
+      "pass": true,
+      "detail": "presenting"
+    },
+    {
+      "name": "bar: waiter turns and leaves after release",
+      "pass": true,
+      "detail": {
+        "phase": "leaving",
+        "waiter": [
+          0.95,
+          0,
+          0.20733333333333334
+        ]
+      }
+    },
+    {
+      "name": "bar: served prop is the expected real prop (boteco-coxinha-1)",
+      "pass": true,
+      "detail": {
+        "id": "boteco-coxinha-1",
+        "expected": "boteco-coxinha-1"
+      }
+    },
+    {
+      "name": "bar: serving hand stays within 4 cm of the object during the whole carry (max wrist 3.1 cm, middle 1.9 cm over 277 frames)",
+      "pass": true,
+      "detail": {
+        "carrySamples": 277,
+        "maxWrist": 0.031219878594755904,
+        "maxMiddle": 0.018794150546380218
+      }
+    },
+    {
+      "name": "bar: hand-to-object distance at release < 4 cm (wrist 3.0 cm, middle 0.6 cm)",
+      "pass": true,
+      "detail": {
+        "relWrist": 0.02963453324618321,
+        "relMiddle": 0.006000017911990375
+      }
+    },
+    {
+      "name": "bar: prop height descends monotonically over >=10 frames (28 frames, drop 26.7 cm, max rise 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "frames": 28,
+        "drop": 0.26655747255507234,
+        "maxRise": 0
+      }
+    },
+    {
+      "name": "bar: reach ends at the tabletop rest height (0.0000 m)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bar: release pop < 2 cm (0.000 cm)",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "bar: waiter faces the table while placing and at release (max dot violation 0.000, release dot 1.000)",
+      "pass": true,
+      "detail": {
+        "violation": 0,
+        "releaseDot": 0.9995294445746981
+      }
+    },
+    {
+      "name": "bar: tray is never raised while empty (1115 visible frames, 16 leaving; raised 0)",
+      "pass": true,
+      "detail": {
+        "traySamples": 1115,
+        "leavingSamples": 16,
+        "raised": 0
+      }
+    },
+    {
+      "name": "bar: waiter root is within arm reach of the table edge at release (edge 0.276 m <= reach 0.287 m)",
+      "pass": true,
+      "detail": {
+        "edge": 0.276,
+        "armReach": 0.2872462469125615
+      }
+    },
+    {
+      "name": "bar: spine/chest bend stays <= 25 deg (max 1.4 deg during waiting_food)",
+      "pass": true,
+      "detail": {
+        "samples": 1115,
+        "maxBendDeg": 1.374867406153849
+      }
+    },
+    {
+      "name": "bar: head and chest bones stay outside the tabletop footprint + 5 cm (min head 27.0 cm, chest 27.6 cm)",
+      "pass": true,
+      "detail": {
+        "headViolations": 0,
+        "chestViolations": 0,
+        "minHead": 0.27034771605892616,
+        "minChest": 0.2760000497911034
+      }
+    },
+    {
+      "name": "bar: head stays above the tabletop (min 32.1 cm above top, >= 25 cm)",
+      "pass": true,
+      "detail": {
+        "minHeadAboveTable": 0.32120319442348366,
+        "violations": 0
+      }
+    },
+    {
+      "name": "bar: head bone stays >= 45 cm from the player camera (min 82.9 cm during acknowledging)",
+      "pass": true,
+      "detail": {
+        "minHeadCamera": 0.8287867371147246
+      }
+    },
+    {
+      "name": "bar: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the table (0 frames, min clearance 5.0 cm)",
+      "pass": true,
+      "detail": {
+        "intersections": 0,
+        "minClearance": 0.050229719837934006
+      }
+    },
+    {
+      "name": "bar: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the date (0 frames)",
+      "pass": true,
+      "detail": {
+        "intersections": 0
+      }
+    },
+    {
+      "name": "bar: tray never intersects the table or the date (0/0 frames)",
+      "pass": true,
+      "detail": {
+        "table": 0,
+        "date": 0
+      }
+    },
+    {
+      "name": "bar: served object is a registered interactable prop (boteco-coxinha-1)",
+      "pass": true,
+      "detail": {
+        "id": "boteco-coxinha-1",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.0526,
+          0.076,
+          0.0651
+        ],
+        "position": [
+          0.3127,
+          0.788,
+          -0.07534375000000004
+        ],
+        "bottom": 0.75,
+        "tableTop": 0.75,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bar: rests on the tabletop within 5 mm (error 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "bottom": 0.75,
+        "tableTop": 0.75,
+        "error": 0
+      }
+    },
+    {
+      "name": "bar: object is inside the table bounds",
+      "pass": true,
+      "detail": {
+        "id": "boteco-coxinha-1",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.0526,
+          0.076,
+          0.0651
+        ],
+        "position": [
+          0.3127,
+          0.788,
+          -0.07534375000000004
+        ],
+        "bottom": 0.75,
+        "tableTop": 0.75,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bar: object obeys prop-calm at rest (speed 0.0000, sleep 2)",
+      "pass": true,
+      "detail": {
+        "id": "boteco-coxinha-1",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.0526,
+          0.076,
+          0.0651
+        ],
+        "position": [
+          0.3127,
+          0.788,
+          -0.07534375000000004
+        ],
+        "bottom": 0.75,
+        "tableTop": 0.75,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bar: drop point is within 15 cm of the player's place-setting centre (10.3 cm)",
+      "pass": true,
+      "detail": {
+        "anchor": {
+          "x": 0.22,
+          "z": -0.03
+        },
+        "position": [
+          0.3127,
+          0.788,
+          -0.07534375000000004
+        ],
+        "distance": 0.1031956668860786
+      }
+    },
+    {
+      "name": "bar: drop point clears the menu and every other prop by >=2 cm (min 3.44 cm to shoyu-dish)",
+      "pass": true,
+      "detail": {
+        "minGap": 0.034433214910352145,
+        "nearest": {
+          "id": "shoyu-dish",
+          "gap": 0.034433214910352145
+        }
+      }
+    },
+    {
+      "name": "bar: drop point is centred, not at a corner (edge margins x 0.6 cm, z 12.3 cm)",
+      "pass": true,
+      "detail": {
+        "nearX": 0.006000000000000005,
+        "nearZ": 0.12279375000000001,
+        "corner": false
+      }
+    },
+    {
+      "name": "bar: controller grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right"
+      }
+    },
+    {
+      "name": "bar: tracked-hand grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right"
+      }
+    },
+    {
+      "name": "bar: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro: counter attendant is tiago",
+      "pass": true,
+      "detail": {
+        "venueKey": "bistro",
+        "server": "biawaitress",
+        "counter": "tiago",
+        "actorKeys": [
+          "bia",
+          "parkredhead",
+          "parkcap",
+          "cowgirl",
+          "tiago",
+          "biawaitress"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "bistro: table server is biawaitress",
+      "pass": true,
+      "detail": {
+        "venueKey": "bistro",
+        "server": "biawaitress",
+        "counter": "tiago",
+        "actorKeys": [
+          "bia",
+          "parkredhead",
+          "parkcap",
+          "cowgirl",
+          "tiago",
+          "biawaitress"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "bistro: server model is on scene actor 5",
+      "pass": true,
+      "detail": [
+        "bia",
+        "parkredhead",
+        "parkcap",
+        "cowgirl",
+        "tiago",
+        "biawaitress"
+      ]
+    },
+    {
+      "name": "bistro: restaurant has its menu prop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bistro: every main-table prop rests within 5 mm of its support (25 props, max 0.52 mm)",
+      "pass": true,
+      "detail": {
+        "count": 25,
+        "maxError": 0.0005190829800463259,
+        "issues": []
+      }
+    },
+    {
+      "name": "bistro: full table-service cycle started (bistro-massa)",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "bistro: waiter returns to the table carrying the served prop",
+      "pass": true,
+      "detail": {
+        "phase": "returning",
+        "prop": "cantina-spaghetti",
+        "waiter": [
+          -2.967996800136368,
+          0,
+          1.6144009424766126
+        ]
+      }
+    },
+    {
+      "name": "bistro: waiter reaches down to the table with the prop",
+      "pass": true,
+      "detail": {
+        "phase": "presenting",
+        "age": 0.4333333333333087,
+        "prop": [
+          -3.4003190503884957,
+          0.9518068895358793,
+          1.4476956310428417
+        ]
+      }
+    },
+    {
+      "name": "bistro: prop is released on the table",
+      "pass": true,
+      "detail": "presenting"
+    },
+    {
+      "name": "bistro: waiter turns and leaves after release",
+      "pass": true,
+      "detail": {
+        "phase": "leaving",
+        "waiter": [
+          -2.9443333333333332,
+          0,
+          1.6145
+        ]
+      }
+    },
+    {
+      "name": "bistro: served prop is the expected real prop (cantina-spaghetti)",
+      "pass": true,
+      "detail": {
+        "id": "cantina-spaghetti",
+        "expected": "cantina-spaghetti"
+      }
+    },
+    {
+      "name": "bistro: serving hand stays within 4 cm of the object during the whole carry (max wrist 3.0 cm, middle 1.5 cm over 272 frames)",
+      "pass": true,
+      "detail": {
+        "carrySamples": 272,
+        "maxWrist": 0.02954189505552947,
+        "maxMiddle": 0.015000024709665383
+      }
+    },
+    {
+      "name": "bistro: hand-to-object distance at release < 4 cm (wrist 3.0 cm, middle 0.6 cm)",
+      "pass": true,
+      "detail": {
+        "relWrist": 0.029541895018096103,
+        "relMiddle": 0.005999969041068531
+      }
+    },
+    {
+      "name": "bistro: prop height descends monotonically over >=10 frames (28 frames, drop 25.3 cm, max rise 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "frames": 28,
+        "drop": 0.2533798688772777,
+        "maxRise": 0
+      }
+    },
+    {
+      "name": "bistro: reach ends at the tabletop rest height (0.0000 m)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bistro: release pop < 2 cm (0.000 cm)",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "bistro: waiter faces the table while placing and at release (max dot violation 0.000, release dot 0.965)",
+      "pass": true,
+      "detail": {
+        "violation": 0,
+        "releaseDot": 0.9646272043232457
+      }
+    },
+    {
+      "name": "bistro: tray is never raised while empty (1048 visible frames, 3 leaving; raised 0)",
+      "pass": true,
+      "detail": {
+        "traySamples": 1048,
+        "leavingSamples": 3,
+        "raised": 0
+      }
+    },
+    {
+      "name": "bistro: waiter root is within arm reach of the table edge at release (edge 0.336 m <= reach 0.351 m)",
+      "pass": true,
+      "detail": {
+        "edge": 0.33630000000000004,
+        "armReach": 0.3510010216446898
+      }
+    },
+    {
+      "name": "bistro: spine/chest bend stays <= 25 deg (max 1.4 deg during waiting_food)",
+      "pass": true,
+      "detail": {
+        "samples": 1048,
+        "maxBendDeg": 1.374690667924602
+      }
+    },
+    {
+      "name": "bistro: head and chest bones stay outside the tabletop footprint + 5 cm (min head 33.1 cm, chest 33.6 cm)",
+      "pass": true,
+      "detail": {
+        "headViolations": 0,
+        "chestViolations": 0,
+        "minHead": 0.33064048130519375,
+        "minChest": 0.3363000498206783
+      }
+    },
+    {
+      "name": "bistro: head stays above the tabletop (min 30.4 cm above top, >= 25 cm)",
+      "pass": true,
+      "detail": {
+        "minHeadAboveTable": 0.3042077116130518,
+        "violations": 0
+      }
+    },
+    {
+      "name": "bistro: head bone stays >= 45 cm from the player camera (min 111.5 cm during acknowledging)",
+      "pass": true,
+      "detail": {
+        "minHeadCamera": 1.1154285023649624
+      }
+    },
+    {
+      "name": "bistro: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the table (0 frames, min clearance 3.1 cm)",
+      "pass": true,
+      "detail": {
+        "intersections": 0,
+        "minClearance": 0.030897276673695906
+      }
+    },
+    {
+      "name": "bistro: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the date (0 frames)",
+      "pass": true,
+      "detail": {
+        "intersections": 0
+      }
+    },
+    {
+      "name": "bistro: tray never intersects the table or the date (0/0 frames)",
+      "pass": true,
+      "detail": {
+        "table": 0,
+        "date": 0
+      }
+    },
+    {
+      "name": "bistro: served object is a registered interactable prop (cantina-spaghetti)",
+      "pass": true,
+      "detail": {
+        "id": "cantina-spaghetti",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.26,
+          0.1099,
+          0.26
+        ],
+        "position": [
+          -3.48,
+          0.82195,
+          1.45
+        ],
+        "bottom": 0.7669999999999999,
+        "tableTop": 0.767,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bistro: rests on the tabletop within 5 mm (error 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "bottom": 0.7669999999999999,
+        "tableTop": 0.767,
+        "error": 1.1102230246251565e-16
+      }
+    },
+    {
+      "name": "bistro: object is inside the table bounds",
+      "pass": true,
+      "detail": {
+        "id": "cantina-spaghetti",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.26,
+          0.1099,
+          0.26
+        ],
+        "position": [
+          -3.48,
+          0.82195,
+          1.45
+        ],
+        "bottom": 0.7669999999999999,
+        "tableTop": 0.767,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bistro: object obeys prop-calm at rest (speed 0.0000, sleep 2)",
+      "pass": true,
+      "detail": {
+        "id": "cantina-spaghetti",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.26,
+          0.1099,
+          0.26
+        ],
+        "position": [
+          -3.48,
+          0.82195,
+          1.45
+        ],
+        "bottom": 0.7669999999999999,
+        "tableTop": 0.767,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bistro: drop point is within 15 cm of the player's place-setting centre (0.0 cm)",
+      "pass": true,
+      "detail": {
+        "anchor": {
+          "x": -3.48,
+          "z": 1.45
+        },
+        "position": [
+          -3.48,
+          0.82195,
+          1.45
+        ],
+        "distance": 0
+      }
+    },
+    {
+      "name": "bistro: drop point clears the menu and every other prop by >=2 cm (min 2.82 cm to cantina-lemonade-jug)",
+      "pass": true,
+      "detail": {
+        "minGap": 0.028200000000000003,
+        "nearest": {
+          "id": "cantina-lemonade-jug",
+          "gap": 0.028200000000000003
+        }
+      }
+    },
+    {
+      "name": "bistro: drop point is centred, not at a corner (edge margins x 1.4 cm, z 15.9 cm)",
+      "pass": true,
+      "detail": {
+        "nearX": 0.013700000000000045,
+        "nearZ": 0.15870000000000006,
+        "corner": false
+      }
+    },
+    {
+      "name": "bistro: controller grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right"
+      }
+    },
+    {
+      "name": "bistro: tracked-hand grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right"
+      }
+    },
+    {
+      "name": "bistro: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic: no table-server actor exists",
+      "pass": true,
+      "detail": {
+        "venueKey": "picnic",
+        "server": null,
+        "counter": "cowgirl",
+        "actorKeys": [
+          "roxo",
+          "parkredhead",
+          "bia",
+          "parkcap",
+          "cowgirl"
+        ],
+        "visitor": "topete",
+        "extras": [
+          "kenji",
+          "yuki"
+        ],
+        "hasServer": false
+      }
+    },
+    {
+      "name": "picnic: no waiter actor is visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "picnic: no restaurant staff model in the cast",
+      "pass": true,
+      "detail": [
+        "roxo",
+        "parkredhead",
+        "bia",
+        "parkcap",
+        "cowgirl"
+      ]
+    },
+    {
+      "name": "picnic: no menu prop",
+      "pass": true,
+      "detail": {
+        "present": false,
+        "id": null
+      }
+    },
+    {
+      "name": "picnic: table-service/order hook refuses to start",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "picnic: all four picnic events run with a non-waiter cause",
+      "pass": true,
+      "detail": [
+        {
+          "id": "water_spill",
+          "started": true,
+          "cause": "visitor",
+          "contact": true,
+          "chosen": true,
+          "ticks": 170
+        },
+        {
+          "id": "dropped_menu",
+          "started": true,
+          "cause": "visitor",
+          "contact": true,
+          "chosen": true,
+          "ticks": 170
+        },
+        {
+          "id": "bathroom_mishap",
+          "started": true,
+          "cause": "visitor",
+          "contact": true,
+          "chosen": true,
+          "ticks": 171
+        },
+        {
+          "id": "awkward_friend",
+          "started": true,
+          "cause": "visitor",
+          "contact": true,
+          "chosen": true,
+          "ticks": 256
+        }
+      ]
+    },
+    {
+      "name": "picnic: 2+ minutes of date ticks ran without errors",
+      "pass": true,
+      "detail": {
+        "seconds": 133.3,
+        "errors": []
+      }
+    },
+    {
+      "name": "picnic: no event is caused by a waiter",
+      "pass": true,
+      "detail": [
+        "visitor"
+      ]
+    },
+    {
+      "name": "picnic: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "wrong-order: sushi wrong_order event opened with the waiter",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "wrong-order: waiter walks in carrying the wrong dish",
+      "pass": true,
+      "detail": {
+        "event": "sushi-nigiri",
+        "waiter": [
+          -1.2137923861466686,
+          0,
+          -0.39014829560952236
+        ]
+      }
+    },
+    {
+      "name": "wrong-order: waiter reaches down to set the wrong dish",
+      "pass": true,
+      "detail": {
+        "startedAt": 3.0666666666666655,
+        "clock": 3.4999999999999973
+      }
+    },
+    {
+      "name": "wrong-order: wrong dish is released on the table",
+      "pass": true,
+      "detail": {
+        "released": true
+      }
+    },
+    {
+      "name": "wrong-order: waiter leaves after the wrong-order set-down",
+      "pass": true,
+      "detail": {
+        "waiter": [
+          -1.0349999999999868,
+          0,
+          -0.4
+        ]
+      }
+    },
+    {
+      "name": "wrong-order: wrong dish is resting on the table",
+      "pass": true,
+      "detail": {
+        "id": "sushi-nigiri",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.085,
+          0.042,
+          0.046
+        ],
+        "position": [
+          -0.4597083333333334,
+          0.791,
+          -0.25
+        ],
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "wrong-order: serving hand stays within 4 cm during carry (max wrist 2.8 cm, middle 3.4 cm)",
+      "pass": true,
+      "detail": {
+        "carrySamples": 118,
+        "maxWrist": 0.028328155490132415,
+        "maxMiddle": 0.033705574147475395
+      }
+    },
+    {
+      "name": "wrong-order: hand-to-object distance at release < 4 cm (wrist 1.5 cm, middle 0.7 cm)",
+      "pass": true,
+      "detail": {
+        "relWrist": 0.014876397930117741,
+        "relMiddle": 0.007360037134055085
+      }
+    },
+    {
+      "name": "wrong-order: prop height descends monotonically over >=10 frames (25 frames, drop 24.5 cm, max rise 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "frames": 25,
+        "drop": 0.24499998905736564,
+        "maxRise": 0
+      }
+    },
+    {
+      "name": "wrong-order: release pop < 2 cm (0.000 cm)",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "wrong-order: waiter faces the table while placing and at release (dot 0.987)",
+      "pass": true,
+      "detail": {
+        "violation": 0,
+        "releaseDot": 0.9873644507943469
+      }
+    },
+    {
+      "name": "wrong-order: tray is never raised while empty (159 frames, raised 0)",
+      "pass": true,
+      "detail": {
+        "traySamples": 159,
+        "raised": 0
+      }
+    },
+    {
+      "name": "wrong-order: spine/chest bend stays <= 25 deg (max 1.4 deg during presenting)",
+      "pass": true,
+      "detail": {
+        "samples": 159,
+        "maxBendDeg": 1.3732752783886333
+      }
+    },
+    {
+      "name": "wrong-order: head and chest bones stay outside the tabletop footprint + 5 cm (min head 25.4 cm, chest 26.0 cm)",
+      "pass": true,
+      "detail": {
+        "headViolations": 0,
+        "chestViolations": 0,
+        "minHead": 0.2543429442817893,
+        "minChest": 0.26000004811988886
+      }
+    },
+    {
+      "name": "wrong-order: head stays above the tabletop (min 30.1 cm above top, >= 25 cm)",
+      "pass": true,
+      "detail": {
+        "minHeadAboveTable": 0.3010400288500785,
+        "violations": 0
+      }
+    },
+    {
+      "name": "wrong-order: head bone stays >= 45 cm from the player camera (min 113.4 cm during presenting)",
+      "pass": true,
+      "detail": {
+        "minHeadCamera": 1.1335370614376552
+      }
+    },
+    {
+      "name": "wrong-order: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the table (0 frames, min clearance 4.3 cm)",
+      "pass": true,
+      "detail": {
+        "intersections": 0,
+        "minClearance": 0.04323629991316702
+      }
+    },
+    {
+      "name": "wrong-order: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the date (0 frames)",
+      "pass": true,
+      "detail": {
+        "intersections": 0
+      }
+    },
+    {
+      "name": "wrong-order: tray never intersects the table or the date (0/0 frames)",
+      "pass": true,
+      "detail": {
+        "table": 0,
+        "date": 0
+      }
+    },
+    {
+      "name": "wrong-order: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "results": {
+    "sushi": {
+      "cast": {
+        "venueKey": "sushi",
+        "server": "yuki",
+        "counter": "kenji",
+        "actorKeys": [
+          "topete",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "kenji",
+          "yuki"
+        ],
+        "visitor": "roxo",
+        "extras": [],
+        "hasServer": true
+      },
+      "started": true,
+      "support": {
+        "count": 16,
+        "maxError": 0.0010000000000000009,
+        "issues": []
+      },
+      "anchor": {
+        "x": -0.35,
+        "z": -0.075
+      },
+      "anchorDistance": 0.14400000000000002,
+      "clearance": {
+        "minGap": 0.0675275684443028,
+        "nearest": {
+          "id": "chopsticks",
+          "gap": 0.0675275684443028
+        }
+      },
+      "corner": {
+        "nearX": 0.006000000000000005,
+        "nearZ": 0.155,
+        "corner": false
+      },
+      "resting": {
+        "id": "shoyu-dish",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.1,
+          0.0205,
+          0.1
+        ],
+        "position": [
+          -0.494,
+          0.78025,
+          -0.075
+        ],
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      },
+      "grabbed": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right"
+      },
+      "trace": {
+        "samples": 864,
+        "carrySamples": 205,
+        "maxWristToObject": 0.02992859710099997,
+        "maxMiddleToObject": 0.015116111660064359,
+        "descentFrames": 28,
+        "descentDrop": 0.25074345756237426,
+        "maxDescentRise": 0,
+        "releasePop": 0,
+        "maxFacingViolation": 0,
+        "traySamples": 863,
+        "trayRaised": 0,
+        "leavingTraySamples": 6,
+        "edge": 0.2961277373739891,
+        "armReach": 0.34194211098175864,
+        "releaseFacingDot": 0.9995343527174941
+      },
+      "geometry": {
+        "samples": 863,
+        "maxBendDeg": 1.3749570836140086,
+        "maxBendAt": "waiting_food",
+        "minHeadCamera": 1.0558299585772797,
+        "minHeadCameraAt": "acknowledging",
+        "minHeadTableClearance": 0.2904752047273087,
+        "minHeadTableAt": "acknowledging",
+        "minChestTableClearance": 0.29612778723791333,
+        "minChestTableAt": "ready",
+        "minHeadAboveTable": 0.3012077116130496,
+        "minChestAboveTable": 0.06515947334315908,
+        "headOutsideViolations": 0,
+        "chestOutsideViolations": 0,
+        "headHeightViolations": 0,
+        "chestHeightViolations": 863,
+        "bodyTableIntersections": 0,
+        "bodyTableWorstClearance": null,
+        "bodyDateIntersections": 0,
+        "bodyPropIntersections": 0,
+        "trayTableIntersections": 0,
+        "trayDateIntersections": 0,
+        "minBodyTableClearance": 0.07937066823728545,
+        "worstBodySample": {
+          "box": {
+            "min": [
+              -1.0791722581746792,
+              2.0241201319215474e-9,
+              -0.489019354464704
+            ],
+            "max": [
+              -0.6293706682372855,
+              1.662681431915548,
+              -0.015585472607841933
+            ],
+            "count": 10208
+          },
+          "dateBox": {
+            "min": [
+              -0.28491777443832506,
+              -0.0003305773401741374,
+              -1.245662509153434
+            ],
+            "max": [
+              0.29477236777995786,
+              1.5985208940514202,
+              -0.46632538563804965
+            ],
+            "count": 10752
+          },
+          "root": [
+            -0.8461277373739892,
+            0,
+            -0.24416959720189796
+          ],
+          "yaw": 1.5707963267948966,
+          "camera": [
+            1.7601753388163388e-12,
+            1.24,
+            0.3800000000001604
+          ],
+          "phase": "acknowledging"
+        },
+        "worstHeadTableSample": {
+          "head": [
+            -0.8404752047273087,
+            1.10292102424677,
+            -0.2441695972018942
+          ],
+          "root": [
+            -0.8461277373739892,
+            0,
+            -0.24416959720189796
+          ],
+          "phase": "acknowledging"
+        },
+        "worstHeadCameraSample": {
+          "head": [
+            -0.8404752047273087,
+            1.10292102424677,
+            -0.2441695972018942
+          ],
+          "camera": [
+            1.7601753388163388e-12,
+            1.24,
+            0.3800000000001604
+          ],
+          "root": [
+            -0.8461277373739892,
+            0,
+            -0.24416959720189796
+          ],
+          "phase": "acknowledging"
+        },
+        "worstTraySample": null
+      }
+    },
+    "bar": {
+      "cast": {
+        "venueKey": "bar",
+        "server": "barblond",
+        "counter": "barguest",
+        "actorKeys": [
+          "cowgirl",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "barguest",
+          "barblond"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      },
+      "started": true,
+      "support": {
+        "count": 13,
+        "maxError": 0.0021999999999999797,
+        "issues": []
+      },
+      "anchor": {
+        "x": 0.22,
+        "z": -0.03
+      },
+      "anchorDistance": 0.1031956668860786,
+      "clearance": {
+        "minGap": 0.034433214910352145,
+        "nearest": {
+          "id": "shoyu-dish",
+          "gap": 0.034433214910352145
+        }
+      },
+      "corner": {
+        "nearX": 0.006000000000000005,
+        "nearZ": 0.12279375000000001,
+        "corner": false
+      },
+      "resting": {
+        "id": "boteco-coxinha-1",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.0526,
+          0.076,
+          0.0651
+        ],
+        "position": [
+          0.3127,
+          0.788,
+          -0.07534375000000004
+        ],
+        "bottom": 0.75,
+        "tableTop": 0.75,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      },
+      "grabbed": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right"
+      },
+      "trace": {
+        "samples": 1116,
+        "carrySamples": 277,
+        "maxWristToObject": 0.031219878594755904,
+        "maxMiddleToObject": 0.018794150546380218,
+        "descentFrames": 28,
+        "descentDrop": 0.26655747255507234,
+        "maxDescentRise": 0,
+        "releasePop": 0,
+        "maxFacingViolation": 0,
+        "traySamples": 1115,
+        "trayRaised": 0,
+        "leavingTraySamples": 16,
+        "edge": 0.276,
+        "armReach": 0.2872462469125615,
+        "releaseFacingDot": 0.9995294445746981
+      },
+      "geometry": {
+        "samples": 1115,
+        "maxBendDeg": 1.374867406153849,
+        "maxBendAt": "waiting_food",
+        "minHeadCamera": 0.8287867371147246,
+        "minHeadCameraAt": "acknowledging",
+        "minHeadTableClearance": 0.27034771605892616,
+        "minHeadTableAt": "acknowledging",
+        "minChestTableClearance": 0.2760000497911034,
+        "minChestTableAt": "ready",
+        "minHeadAboveTable": 0.32120319442348366,
+        "minChestAboveTable": 0.08515495615359314,
+        "headOutsideViolations": 0,
+        "chestOutsideViolations": 0,
+        "headHeightViolations": 0,
+        "chestHeightViolations": 1115,
+        "bodyTableIntersections": 0,
+        "bodyTableWorstClearance": null,
+        "bodyDateIntersections": 0,
+        "bodyPropIntersections": 0,
+        "trayTableIntersections": 0,
+        "trayDateIntersections": 0,
+        "minBodyTableClearance": 0.050229719837934006,
+        "worstBodySample": {
+          "box": {
+            "min": [
+              0.395229719837934,
+              2.0241201319215474e-9,
+              -0.5409804828655883
+            ],
+            "max": [
+              0.8688647875002866,
+              1.6025452506896414,
+              -0.02977261477377402
+            ],
+            "count": 8654
+          },
+          "dateBox": {
+            "min": [
+              -0.3664016937165243,
+              0.0014696324952333528,
+              -1.1419583554694177
+            ],
+            "max": [
+              0.3481215490065431,
+              1.5340981567048384,
+              -0.4471705577192005
+            ],
+            "count": 9308
+          },
+          "root": [
+            0.621,
+            0,
+            -0.258
+          ],
+          "yaw": -1.5707963267948966,
+          "camera": [
+            1.7601753388163388e-12,
+            1.24,
+            0.2800000000001604
+          ],
+          "phase": "acknowledging"
+        },
+        "worstHeadTableSample": {
+          "head": [
+            0.6153477160589261,
+            1.1029210302040307,
+            -0.25800000000000384
+          ],
+          "root": [
+            0.621,
+            0,
+            -0.258
+          ],
+          "phase": "acknowledging"
+        },
+        "worstHeadCameraSample": {
+          "head": [
+            0.6153477160589261,
+            1.1029210302040307,
+            -0.25800000000000384
+          ],
+          "camera": [
+            1.7601753388163388e-12,
+            1.24,
+            0.2800000000001604
+          ],
+          "root": [
+            0.621,
+            0,
+            -0.258
+          ],
+          "phase": "acknowledging"
+        },
+        "worstTraySample": null
+      }
+    },
+    "bistro": {
+      "cast": {
+        "venueKey": "bistro",
+        "server": "biawaitress",
+        "counter": "tiago",
+        "actorKeys": [
+          "bia",
+          "parkredhead",
+          "parkcap",
+          "cowgirl",
+          "tiago",
+          "biawaitress"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      },
+      "started": true,
+      "support": {
+        "count": 25,
+        "maxError": 0.0005190829800463259,
+        "issues": []
+      },
+      "anchor": {
+        "x": -3.48,
+        "z": 1.45
+      },
+      "anchorDistance": 0,
+      "clearance": {
+        "minGap": 0.028200000000000003,
+        "nearest": {
+          "id": "cantina-lemonade-jug",
+          "gap": 0.028200000000000003
+        }
+      },
+      "corner": {
+        "nearX": 0.013700000000000045,
+        "nearZ": 0.15870000000000006,
+        "corner": false
+      },
+      "resting": {
+        "id": "cantina-spaghetti",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.26,
+          0.1099,
+          0.26
+        ],
+        "position": [
+          -3.48,
+          0.82195,
+          1.45
+        ],
+        "bottom": 0.7669999999999999,
+        "tableTop": 0.767,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      },
+      "grabbed": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right"
+      },
+      "trace": {
+        "samples": 1049,
+        "carrySamples": 272,
+        "maxWristToObject": 0.02954189505552947,
+        "maxMiddleToObject": 0.015000024709665383,
+        "descentFrames": 28,
+        "descentDrop": 0.2533798688772777,
+        "maxDescentRise": 0,
+        "releasePop": 0,
+        "maxFacingViolation": 0,
+        "traySamples": 1048,
+        "trayRaised": 0,
+        "leavingTraySamples": 3,
+        "edge": 0.33630000000000004,
+        "armReach": 0.3510010216446898,
+        "releaseFacingDot": 0.9646272043232457
+      },
+      "geometry": {
+        "samples": 1048,
+        "maxBendDeg": 1.374690667924602,
+        "maxBendAt": "waiting_food",
+        "minHeadCamera": 1.1154285023649624,
+        "minHeadCameraAt": "acknowledging",
+        "minHeadTableClearance": 0.33064048130519375,
+        "minHeadTableAt": "acknowledging",
+        "minChestTableClearance": 0.3363000498206783,
+        "minChestTableAt": "presenting",
+        "minHeadAboveTable": 0.3042077116130518,
+        "minChestAboveTable": 0.0681594733431613,
+        "headOutsideViolations": 0,
+        "chestOutsideViolations": 0,
+        "headHeightViolations": 0,
+        "chestHeightViolations": 1048,
+        "bodyTableIntersections": 0,
+        "bodyTableWorstClearance": null,
+        "bodyDateIntersections": 0,
+        "bodyPropIntersections": 0,
+        "trayTableIntersections": 0,
+        "trayDateIntersections": 0,
+        "minBodyTableClearance": 0.030897276673695906,
+        "worstBodySample": {
+          "box": {
+            "min": [
+              -3.305402723326304,
+              2.0241201319215474e-9,
+              1.16529325462671
+            ],
+            "max": [
+              -2.7358300309455355,
+              1.6286434536385246,
+              1.859349874832833
+            ],
+            "count": 13570
+          },
+          "dateBox": {
+            "min": [
+              -4.428021477752321,
+              -0.013107536839812056,
+              0.41436330709097485
+            ],
+            "max": [
+              -3.7250876853934427,
+              1.5360465530149245,
+              0.932941043958072
+            ],
+            "count": 16673
+          },
+          "root": [
+            -3,
+            0,
+            1.6145
+          ],
+          "yaw": -1.5707963267948966,
+          "camera": [
+            -4.01,
+            1.24,
+            2.08
+          ],
+          "phase": "acknowledging"
+        },
+        "worstHeadTableSample": {
+          "head": [
+            -3.0056595186948063,
+            1.1029208568023852,
+            1.6144999999999967
+          ],
+          "root": [
+            -3,
+            0,
+            1.6145
+          ],
+          "phase": "acknowledging"
+        },
+        "worstHeadCameraSample": {
+          "head": [
+            -3.0056595186948063,
+            1.1029208568023852,
+            1.6144999999999967
+          ],
+          "camera": [
+            -4.01,
+            1.24,
+            2.08
+          ],
+          "root": [
+            -3,
+            0,
+            1.6145
+          ],
+          "phase": "acknowledging"
+        },
+        "worstTraySample": null
+      }
+    },
+    "picnic": {
+      "base": {
+        "cast": {
+          "venueKey": "picnic",
+          "server": null,
+          "counter": "cowgirl",
+          "actorKeys": [
+            "roxo",
+            "parkredhead",
+            "bia",
+            "parkcap",
+            "cowgirl"
+          ],
+          "visitor": "topete",
+          "extras": [
+            "kenji",
+            "yuki"
+          ],
+          "hasServer": false
+        },
+        "menu": {
+          "present": false,
+          "id": null
+        },
+        "layoutMenu": false,
+        "actor5InScene": false,
+        "waiterActorVisible": false,
+        "waiterActorPresent": false,
+        "orderStart": false
+      },
+      "run": {
+        "errors": [],
+        "events": [
+          {
+            "id": "water_spill",
+            "started": true,
+            "cause": "visitor",
+            "contact": true,
+            "chosen": true,
+            "ticks": 170
+          },
+          {
+            "id": "dropped_menu",
+            "started": true,
+            "cause": "visitor",
+            "contact": true,
+            "chosen": true,
+            "ticks": 170
+          },
+          {
+            "id": "bathroom_mishap",
+            "started": true,
+            "cause": "visitor",
+            "contact": true,
+            "chosen": true,
+            "ticks": 171
+          },
+          {
+            "id": "awkward_friend",
+            "started": true,
+            "cause": "visitor",
+            "contact": true,
+            "chosen": true,
+            "ticks": 256
+          }
+        ],
+        "idleTicks": 2000,
+        "idleSeconds": 133.3,
+        "idleEvents": [
+          "awkward_friend"
+        ],
+        "idleCauses": [
+          "visitor"
+        ],
+        "completed": [
+          "water_spill",
+          "dropped_menu",
+          "bathroom_mishap",
+          "awkward_friend"
+        ],
+        "phase": "dialogue"
+      }
+    },
+    "wrongOrder": {
+      "venueKey": "sushi",
+      "started": true,
+      "resting": {
+        "id": "sushi-nigiri",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.085,
+          0.042,
+          0.046
+        ],
+        "position": [
+          -0.4597083333333334,
+          0.791,
+          -0.25
+        ],
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      },
+      "trace": {
+        "samples": 160,
+        "carrySamples": 118,
+        "maxWristToObject": 0.028328155490132415,
+        "maxMiddleToObject": 0.033705574147475395,
+        "descentFrames": 25,
+        "descentDrop": 0.24499998905736564,
+        "maxDescentRise": 0,
+        "releasePop": 0,
+        "trayRaised": 0,
+        "releaseFacingDot": 0.9873644507943469
+      },
+      "geometry": {
+        "samples": 159,
+        "maxBendDeg": 1.3732752783886333,
+        "maxBendAt": "presenting",
+        "minHeadCamera": 1.1335370614376552,
+        "minHeadCameraAt": "presenting",
+        "minHeadTableClearance": 0.2543429442817893,
+        "minHeadTableAt": "presenting",
+        "minChestTableClearance": 0.26000004811988886,
+        "minChestTableAt": "returning",
+        "minHeadAboveTable": 0.3010400288500785,
+        "minChestAboveTable": 0.064991790580188,
+        "headOutsideViolations": 0,
+        "chestOutsideViolations": 0,
+        "headHeightViolations": 0,
+        "chestHeightViolations": 159,
+        "bodyTableIntersections": 0,
+        "bodyTableWorstClearance": null,
+        "bodyDateIntersections": 0,
+        "bodyPropIntersections": 0,
+        "trayTableIntersections": 0,
+        "trayDateIntersections": 0,
+        "minBodyTableClearance": 0.04323629991316702,
+        "worstBodySample": {
+          "box": {
+            "min": [
+              -1.0430433601763864,
+              2.0241201319215474e-9,
+              -0.6448498333843922
+            ],
+            "max": [
+              -0.5932362999131671,
+              1.6626833240787964,
+              -0.17141567581775097
+            ],
+            "count": 10208
+          },
+          "dateBox": {
+            "min": [
+              -0.575834695047367,
+              -0.0006464262387346487,
+              -1.2303642394941672
+            ],
+            "max": [
+              0.5748867206990144,
+              1.5890431946126573,
+              -0.4666505835552124
+            ],
+            "count": 10752
+          },
+          "root": [
+            -0.8100000000000023,
+            0,
+            -0.4
+          ],
+          "yaw": 1.5707963267948966,
+          "camera": [
+            0.009847735903764773,
+            1.2584246212348777,
+            0.37318717240152555
+          ],
+          "phase": "presenting"
+        },
+        "worstHeadTableSample": {
+          "head": [
+            -0.8043429442817893,
+            1.1029209158596072,
+            -0.3999999999999962
+          ],
+          "root": [
+            -0.8100000000000023,
+            0,
+            -0.4
+          ],
+          "phase": "presenting"
+        },
+        "worstHeadCameraSample": {
+          "head": [
+            -0.8043429442817893,
+            1.1029209158596072,
+            -0.3999999999999962
+          ],
+          "camera": [
+            0.009847735903764773,
+            1.2584246212348777,
+            0.37318717240152555
+          ],
+          "root": [
+            -0.8100000000000023,
+            0,
+            -0.4
+          ],
+          "phase": "presenting"
+        },
+        "worstTraySample": null
+      }
+    }
+  }
+}
