@@ -1,0 +1,2251 @@
+{
+  "generatedAt": "2026-12-18T02:14:14.106Z",
+  "checks": [
+    {
+      "name": "sushi: counter attendant is kenji",
+      "pass": true,
+      "detail": {
+        "venueKey": "sushi",
+        "server": "yuki",
+        "counter": "kenji",
+        "actorKeys": [
+          "topete",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "kenji",
+          "yuki"
+        ],
+        "visitor": "roxo",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "sushi: table server is yuki",
+      "pass": true,
+      "detail": {
+        "venueKey": "sushi",
+        "server": "yuki",
+        "counter": "kenji",
+        "actorKeys": [
+          "topete",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "kenji",
+          "yuki"
+        ],
+        "visitor": "roxo",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "sushi: server model is on scene actor 5",
+      "pass": true,
+      "detail": [
+        "topete",
+        "parkredhead",
+        "parkcap",
+        "bia",
+        "kenji",
+        "yuki"
+      ]
+    },
+    {
+      "name": "sushi: restaurant has its menu prop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sushi: full table-service cycle started (sushi-edamame)",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "sushi: waiter returns to the table carrying the served prop",
+      "pass": true,
+      "detail": {
+        "venueKey": "sushi",
+        "picnic": false,
+        "phase": "returning",
+        "delivered": false,
+        "orderId": "sushi-edamame",
+        "servedPropId": "sushi-ramen",
+        "served": {
+          "id": "sushi-ramen",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.19,
+            0.12,
+            0.19
+          ],
+          "position": [
+            1.0797800264648916,
+            1.1648392215009198,
+            -0.3909169835881162
+          ],
+          "bottom": 1.1048392215009197,
+          "tableTop": 0.77,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": null,
+        "phaseAge": null,
+        "itemId": "sushi-edamame",
+        "isDrink": false,
+        "time": 39.50000000000022,
+        "surface": {
+          "minX": -0.55,
+          "maxX": 0.55,
+          "minZ": -0.67,
+          "maxZ": 0.13,
+          "y": 0.77,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 1.1,
+          "depth": 0.8
+        },
+        "tableTop": 0.77,
+        "waiter": {
+          "key": "yuki",
+          "visible": true,
+          "position": [
+            0.8442347798151827,
+            0,
+            -0.7706289027879735
+          ],
+          "yaw": -6.356353492206652,
+          "walking": true,
+          "activity": "walking",
+          "forwardDot": 0.5715739116504921
+        }
+      }
+    },
+    {
+      "name": "sushi: waiter performs the place animation on the table side",
+      "pass": true,
+      "detail": {
+        "venueKey": "sushi",
+        "picnic": false,
+        "phase": "presenting",
+        "delivered": false,
+        "orderId": "sushi-edamame",
+        "servedPropId": "sushi-ramen",
+        "served": {
+          "id": "sushi-ramen",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.19,
+            0.12,
+            0.19
+          ],
+          "position": [
+            0.5384699959155936,
+            0.9456556521433604,
+            -0.17164929051526848
+          ],
+          "bottom": 0.8856556521433605,
+          "tableTop": 0.77,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": 39.76666666666687,
+        "phaseAge": 0.5666666666666345,
+        "itemId": "sushi-edamame",
+        "isDrink": false,
+        "time": 40.333333333333506,
+        "surface": {
+          "minX": -0.55,
+          "maxX": 0.55,
+          "minZ": -0.67,
+          "maxZ": 0.13,
+          "y": 0.77,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 1.1,
+          "depth": 0.8
+        },
+        "tableTop": 0.77,
+        "waiter": {
+          "key": "yuki",
+          "visible": true,
+          "position": [
+            0.8238878012024624,
+            0,
+            -0.49304027747026
+          ],
+          "yaw": -7.03962600477066,
+          "walking": false,
+          "activity": "serving",
+          "forwardDot": 0.8525371655859021
+        }
+      }
+    },
+    {
+      "name": "sushi: waiter's right hand reaches the served prop (0.131 m)",
+      "pass": true,
+      "detail": {
+        "wrist": [
+          0.6218047480122324,
+          0.9816556616429802,
+          -0.2654872782493567
+        ],
+        "prop": [
+          0.5384699959155936,
+          0.9456556521433604,
+          -0.17164929051526848
+        ],
+        "distance": 0.130561286501642
+      }
+    },
+    {
+      "name": "sushi: object released and waiter turns to leave",
+      "pass": true,
+      "detail": {
+        "venueKey": "sushi",
+        "picnic": false,
+        "phase": "leaving",
+        "delivered": true,
+        "orderId": "sushi-edamame",
+        "servedPropId": "sushi-ramen",
+        "served": {
+          "id": "sushi-ramen",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.19,
+            0.12,
+            0.19
+          ],
+          "position": [
+            0.44065,
+            0.8300000000000001,
+            -0.21145
+          ],
+          "bottom": 0.77,
+          "tableTop": 0.77,
+          "inside": true,
+          "visible": true,
+          "owner": null,
+          "bodyType": 1,
+          "sleepState": 2,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": [
+          0.44065,
+          0.8300000000000001,
+          -0.21145
+        ],
+        "releaseFacingDot": 0.8525371655859021,
+        "releaseYaw": -7.03962600477066,
+        "releaseTime": 40.70000000000015,
+        "deliveryAt": 39.76666666666687,
+        "phaseAge": null,
+        "itemId": "sushi-edamame",
+        "isDrink": false,
+        "time": 41.433333333333444,
+        "surface": {
+          "minX": -0.55,
+          "maxX": 0.55,
+          "minZ": -0.67,
+          "maxZ": 0.13,
+          "y": 0.77,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 1.1,
+          "depth": 0.8
+        },
+        "tableTop": 0.77,
+        "waiter": {
+          "key": "yuki",
+          "visible": true,
+          "position": [
+            0.8238878012024624,
+            0,
+            -0.49304027747026
+          ],
+          "yaw": -7.03962600477066,
+          "walking": false,
+          "activity": "waiting",
+          "forwardDot": 0.8525371655859021
+        }
+      }
+    },
+    {
+      "name": "sushi: leaving tick ran without error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sushi: served object is a registered interactable prop (sushi-ramen)",
+      "pass": true,
+      "detail": {
+        "id": "sushi-ramen",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.19,
+          0.12,
+          0.19
+        ],
+        "position": [
+          0.44065,
+          0.8300000000000001,
+          -0.21145
+        ],
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "sushi: rests on the tabletop within 5 mm (error 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "error": 0
+      }
+    },
+    {
+      "name": "sushi: object is inside the table bounds",
+      "pass": true,
+      "detail": {
+        "id": "sushi-ramen",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.19,
+          0.12,
+          0.19
+        ],
+        "position": [
+          0.44065,
+          0.8300000000000001,
+          -0.21145
+        ],
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "sushi: object obeys prop-calm at rest (speed 0.0000, sleep 2)",
+      "pass": true,
+      "detail": {
+        "id": "sushi-ramen",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.19,
+          0.12,
+          0.19
+        ],
+        "position": [
+          0.44065,
+          0.8300000000000001,
+          -0.21145
+        ],
+        "bottom": 0.77,
+        "tableTop": 0.77,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "sushi: waiter faces the table at release (dot 0.853)",
+      "pass": true,
+      "detail": {
+        "dot": 0.8525371655859021,
+        "yaw": -7.03962600477066
+      }
+    },
+    {
+      "name": "sushi: controller grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right",
+        "held": [
+          0.43899403947728804,
+          0.9936394511675081,
+          -0.11588547474235728
+        ],
+        "heldOwner": "right"
+      }
+    },
+    {
+      "name": "sushi: tracked-hand grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right",
+        "held": [
+          0.43899403947728804,
+          0.9936394511675081,
+          -0.11588547474235728
+        ],
+        "heldOwner": "right"
+      }
+    },
+    {
+      "name": "sushi: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bar: counter attendant is barguest",
+      "pass": true,
+      "detail": {
+        "venueKey": "bar",
+        "server": "barblond",
+        "counter": "barguest",
+        "actorKeys": [
+          "cowgirl",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "barguest",
+          "barblond"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "bar: table server is barblond",
+      "pass": true,
+      "detail": {
+        "venueKey": "bar",
+        "server": "barblond",
+        "counter": "barguest",
+        "actorKeys": [
+          "cowgirl",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "barguest",
+          "barblond"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "bar: server model is on scene actor 5",
+      "pass": true,
+      "detail": [
+        "cowgirl",
+        "parkredhead",
+        "parkcap",
+        "bia",
+        "barguest",
+        "barblond"
+      ]
+    },
+    {
+      "name": "bar: restaurant has its menu prop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bar: full table-service cycle started (bar-mandioca)",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "bar: waiter returns to the table carrying the served prop",
+      "pass": true,
+      "detail": {
+        "venueKey": "bar",
+        "picnic": false,
+        "phase": "returning",
+        "delivered": false,
+        "orderId": "bar-mandioca",
+        "servedPropId": "boteco-coxinha-1",
+        "served": {
+          "id": "boteco-coxinha-1",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.0526,
+            0.076,
+            0.0651
+          ],
+          "position": [
+            -0.5752712089097618,
+            1.1412023613747908,
+            -0.4380024280467838
+          ],
+          "bottom": 1.1032023613747908,
+          "tableTop": 0.75,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": null,
+        "phaseAge": null,
+        "itemId": "bar-mandioca",
+        "isDrink": false,
+        "time": 48.26666666666639,
+        "surface": {
+          "minX": -0.345,
+          "maxX": 0.345,
+          "minZ": -0.62,
+          "maxZ": 0.07999999999999996,
+          "y": 0.75,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 0.69,
+          "depth": 0.7
+        },
+        "tableTop": 0.75,
+        "waiter": {
+          "key": "barblond",
+          "visible": true,
+          "position": [
+            -0.9918952796261473,
+            0,
+            -0.2655236691311874
+          ],
+          "yaw": 1.3383239902827133,
+          "walking": true,
+          "activity": "walking",
+          "forwardDot": 0.9720501824371901
+        }
+      }
+    },
+    {
+      "name": "bar: waiter performs the place animation on the table side",
+      "pass": true,
+      "detail": {
+        "venueKey": "bar",
+        "picnic": false,
+        "phase": "presenting",
+        "delivered": false,
+        "orderId": "bar-mandioca",
+        "servedPropId": "boteco-coxinha-1",
+        "served": {
+          "id": "boteco-coxinha-1",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.0526,
+            0.076,
+            0.0651
+          ],
+          "position": [
+            -0.23656265344681482,
+            0.9081499769657179,
+            -0.20818995561892933
+          ],
+          "bottom": 0.8701499769657178,
+          "tableTop": 0.75,
+          "inside": true,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": 48.56666666666637,
+        "phaseAge": 0.5666666666666345,
+        "itemId": "bar-mandioca",
+        "isDrink": false,
+        "time": 49.133333333333006,
+        "surface": {
+          "minX": -0.345,
+          "maxX": 0.345,
+          "minZ": -0.62,
+          "maxZ": 0.07999999999999996,
+          "y": 0.75,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 0.69,
+          "depth": 0.7
+        },
+        "tableTop": 0.75,
+        "waiter": {
+          "key": "barblond",
+          "visible": true,
+          "position": [
+            -0.6579321144505388,
+            0,
+            -0.2605633963676058
+          ],
+          "yaw": 0.8830169372386876,
+          "walking": false,
+          "activity": "serving",
+          "forwardDot": 0.763473934447075
+        }
+      }
+    },
+    {
+      "name": "bar: waiter's right hand reaches the served prop (0.175 m)",
+      "pass": true,
+      "detail": {
+        "wrist": [
+          -0.4064355819119127,
+          0.9272445213418736,
+          -0.1716381732288776
+        ],
+        "prop": [
+          -0.23656265344681482,
+          0.9081499769657179,
+          -0.20818995561892933
+        ],
+        "distance": 0.17480688271956268
+      }
+    },
+    {
+      "name": "bar: object released and waiter turns to leave",
+      "pass": true,
+      "detail": {
+        "venueKey": "bar",
+        "picnic": false,
+        "phase": "leaving",
+        "delivered": true,
+        "orderId": "bar-mandioca",
+        "servedPropId": "boteco-coxinha-1",
+        "served": {
+          "id": "boteco-coxinha-1",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.0526,
+            0.076,
+            0.0651
+          ],
+          "position": [
+            -0.2423760341471069,
+            0.788,
+            -0.17855000118572037
+          ],
+          "bottom": 0.75,
+          "tableTop": 0.75,
+          "inside": true,
+          "visible": true,
+          "owner": null,
+          "bodyType": 1,
+          "sleepState": 2,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": [
+          -0.2423760341471069,
+          0.788,
+          -0.17855000118572037
+        ],
+        "releaseFacingDot": 0.763473934447075,
+        "releaseYaw": 0.8830169372386876,
+        "releaseTime": 49.49999999999965,
+        "deliveryAt": 48.56666666666637,
+        "phaseAge": null,
+        "itemId": "bar-mandioca",
+        "isDrink": false,
+        "time": 50.23333333333294,
+        "surface": {
+          "minX": -0.345,
+          "maxX": 0.345,
+          "minZ": -0.62,
+          "maxZ": 0.07999999999999996,
+          "y": 0.75,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 0.69,
+          "depth": 0.7
+        },
+        "tableTop": 0.75,
+        "waiter": {
+          "key": "barblond",
+          "visible": true,
+          "position": [
+            -0.6579321144505388,
+            0,
+            -0.2605633963676058
+          ],
+          "yaw": 0.8830169372386876,
+          "walking": false,
+          "activity": "waiting",
+          "forwardDot": 0.763473934447075
+        }
+      }
+    },
+    {
+      "name": "bar: leaving tick ran without error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bar: served object is a registered interactable prop (boteco-coxinha-1)",
+      "pass": true,
+      "detail": {
+        "id": "boteco-coxinha-1",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.0526,
+          0.076,
+          0.0651
+        ],
+        "position": [
+          -0.2423760341471069,
+          0.788,
+          -0.17855000118572037
+        ],
+        "bottom": 0.75,
+        "tableTop": 0.75,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bar: rests on the tabletop within 5 mm (error 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "bottom": 0.75,
+        "tableTop": 0.75,
+        "error": 0
+      }
+    },
+    {
+      "name": "bar: object is inside the table bounds",
+      "pass": true,
+      "detail": {
+        "id": "boteco-coxinha-1",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.0526,
+          0.076,
+          0.0651
+        ],
+        "position": [
+          -0.2423760341471069,
+          0.788,
+          -0.17855000118572037
+        ],
+        "bottom": 0.75,
+        "tableTop": 0.75,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bar: object obeys prop-calm at rest (speed 0.0000, sleep 2)",
+      "pass": true,
+      "detail": {
+        "id": "boteco-coxinha-1",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.0526,
+          0.076,
+          0.0651
+        ],
+        "position": [
+          -0.2423760341471069,
+          0.788,
+          -0.17855000118572037
+        ],
+        "bottom": 0.75,
+        "tableTop": 0.75,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bar: waiter faces the table at release (dot 0.763)",
+      "pass": true,
+      "detail": {
+        "dot": 0.763473934447075,
+        "yaw": 0.8830169372386876
+      }
+    },
+    {
+      "name": "bar: controller grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right",
+        "held": [
+          -0.23881636591631886,
+          0.9542448285748601,
+          -0.08366040704476091
+        ],
+        "heldOwner": "right"
+      }
+    },
+    {
+      "name": "bar: tracked-hand grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right",
+        "held": [
+          -0.23881636591631886,
+          0.9542448285748601,
+          -0.08366040704476091
+        ],
+        "heldOwner": "right"
+      }
+    },
+    {
+      "name": "bar: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "bistro: counter attendant is tiago",
+      "pass": true,
+      "detail": {
+        "venueKey": "bistro",
+        "server": "biawaitress",
+        "counter": "tiago",
+        "actorKeys": [
+          "bia",
+          "parkredhead",
+          "parkcap",
+          "cowgirl",
+          "tiago",
+          "biawaitress"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "bistro: table server is biawaitress",
+      "pass": true,
+      "detail": {
+        "venueKey": "bistro",
+        "server": "biawaitress",
+        "counter": "tiago",
+        "actorKeys": [
+          "bia",
+          "parkredhead",
+          "parkcap",
+          "cowgirl",
+          "tiago",
+          "biawaitress"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      }
+    },
+    {
+      "name": "bistro: server model is on scene actor 5",
+      "pass": true,
+      "detail": [
+        "bia",
+        "parkredhead",
+        "parkcap",
+        "cowgirl",
+        "tiago",
+        "biawaitress"
+      ]
+    },
+    {
+      "name": "bistro: restaurant has its menu prop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bistro: full table-service cycle started (bistro-massa)",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "bistro: waiter returns to the table carrying the served prop",
+      "pass": true,
+      "detail": {
+        "venueKey": "bistro",
+        "picnic": false,
+        "phase": "returning",
+        "delivered": false,
+        "orderId": "bistro-massa",
+        "servedPropId": "cantina-pizza-slice",
+        "served": {
+          "id": "cantina-pizza-slice",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.1613,
+            0.0236,
+            0.1326
+          ],
+          "position": [
+            -3.080844135043817,
+            1.116210888839453,
+            1.2643416327697494
+          ],
+          "bottom": 1.104410888839453,
+          "tableTop": 0.767,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": null,
+        "phaseAge": null,
+        "itemId": "bistro-massa",
+        "isDrink": false,
+        "time": 50.66666666666625,
+        "surface": {
+          "minX": -4.7033000000000005,
+          "maxX": -3.3363,
+          "minZ": 0.8217,
+          "maxZ": 1.7387000000000001,
+          "y": 0.767,
+          "cx": -4.0198,
+          "cz": 1.2802,
+          "width": 1.3670000000000004,
+          "depth": 0.9170000000000001
+        },
+        "tableTop": 0.767,
+        "waiter": {
+          "key": "biawaitress",
+          "visible": true,
+          "position": [
+            -2.722080155163191,
+            0,
+            0.9983037002014351
+          ],
+          "yaw": -1.5612625482221858,
+          "walking": true,
+          "activity": "walking",
+          "forwardDot": 0.979189556592979
+        }
+      }
+    },
+    {
+      "name": "bistro: waiter performs the place animation on the table side",
+      "pass": true,
+      "detail": {
+        "venueKey": "bistro",
+        "picnic": false,
+        "phase": "presenting",
+        "delivered": false,
+        "orderId": "bistro-massa",
+        "servedPropId": "cantina-pizza-slice",
+        "served": {
+          "id": "cantina-pizza-slice",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.1613,
+            0.0236,
+            0.1326
+          ],
+          "position": [
+            -3.339967897499018,
+            0.8963183872132953,
+            1.4137771969350994
+          ],
+          "bottom": 0.8845183872132952,
+          "tableTop": 0.767,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": 50.966666666666235,
+        "phaseAge": 0.5666666666666345,
+        "itemId": "bistro-massa",
+        "isDrink": false,
+        "time": 51.53333333333287,
+        "surface": {
+          "minX": -4.7033000000000005,
+          "maxX": -3.3363,
+          "minZ": 0.8217,
+          "maxZ": 1.7387000000000001,
+          "y": 0.767,
+          "cx": -4.0198,
+          "cz": 1.2802,
+          "width": 1.3670000000000004,
+          "depth": 0.9170000000000001
+        },
+        "tableTop": 0.767,
+        "waiter": {
+          "key": "biawaitress",
+          "visible": true,
+          "position": [
+            -3.0458384471543383,
+            0,
+            1.2298825620351477
+          ],
+          "yaw": -0.8481747616403545,
+          "walking": false,
+          "activity": "serving",
+          "forwardDot": 0.7831973026448398
+        }
+      }
+    },
+    {
+      "name": "bistro: waiter's right hand reaches the served prop (0.102 m)",
+      "pass": true,
+      "detail": {
+        "wrist": [
+          -3.2554561409609972,
+          0.9183183885208174,
+          1.3609390369938532
+        ],
+        "prop": [
+          -3.339967897499018,
+          0.8963183872132953,
+          1.4137771969350994
+        ],
+        "distance": 0.10206913439747282
+      }
+    },
+    {
+      "name": "bistro: object released and waiter turns to leave",
+      "pass": true,
+      "detail": {
+        "venueKey": "bistro",
+        "picnic": false,
+        "phase": "leaving",
+        "delivered": true,
+        "orderId": "bistro-massa",
+        "servedPropId": "cantina-pizza-slice",
+        "served": {
+          "id": "cantina-pizza-slice",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.1613,
+            0.0236,
+            0.1326
+          ],
+          "position": [
+            -3.4415500000000003,
+            0.7788,
+            1.3277598913462725
+          ],
+          "bottom": 0.767,
+          "tableTop": 0.767,
+          "inside": true,
+          "visible": true,
+          "owner": null,
+          "bodyType": 1,
+          "sleepState": 2,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": [
+          -3.4415500000000003,
+          0.7788,
+          1.3277598913462725
+        ],
+        "releaseFacingDot": 0.7831973026448398,
+        "releaseYaw": -0.8481747616403545,
+        "releaseTime": 51.899999999999515,
+        "deliveryAt": 50.966666666666235,
+        "phaseAge": null,
+        "itemId": "bistro-massa",
+        "isDrink": false,
+        "time": 52.63333333333281,
+        "surface": {
+          "minX": -4.7033000000000005,
+          "maxX": -3.3363,
+          "minZ": 0.8217,
+          "maxZ": 1.7387000000000001,
+          "y": 0.767,
+          "cx": -4.0198,
+          "cz": 1.2802,
+          "width": 1.3670000000000004,
+          "depth": 0.9170000000000001
+        },
+        "tableTop": 0.767,
+        "waiter": {
+          "key": "biawaitress",
+          "visible": true,
+          "position": [
+            -3.0458384471543383,
+            0,
+            1.2298825620351477
+          ],
+          "yaw": -0.8481747616403545,
+          "walking": false,
+          "activity": "waiting",
+          "forwardDot": 0.7831973026448398
+        }
+      }
+    },
+    {
+      "name": "bistro: leaving tick ran without error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bistro: served object is a registered interactable prop (cantina-pizza-slice)",
+      "pass": true,
+      "detail": {
+        "id": "cantina-pizza-slice",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.1613,
+          0.0236,
+          0.1326
+        ],
+        "position": [
+          -3.4415500000000003,
+          0.7788,
+          1.3277598913462725
+        ],
+        "bottom": 0.767,
+        "tableTop": 0.767,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bistro: rests on the tabletop within 5 mm (error 0.00 mm)",
+      "pass": true,
+      "detail": {
+        "bottom": 0.767,
+        "tableTop": 0.767,
+        "error": 0
+      }
+    },
+    {
+      "name": "bistro: object is inside the table bounds",
+      "pass": true,
+      "detail": {
+        "id": "cantina-pizza-slice",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.1613,
+          0.0236,
+          0.1326
+        ],
+        "position": [
+          -3.4415500000000003,
+          0.7788,
+          1.3277598913462725
+        ],
+        "bottom": 0.767,
+        "tableTop": 0.767,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bistro: object obeys prop-calm at rest (speed 0.0000, sleep 2)",
+      "pass": true,
+      "detail": {
+        "id": "cantina-pizza-slice",
+        "registered": true,
+        "hasGripZones": true,
+        "hasBody": true,
+        "size": [
+          0.1613,
+          0.0236,
+          0.1326
+        ],
+        "position": [
+          -3.4415500000000003,
+          0.7788,
+          1.3277598913462725
+        ],
+        "bottom": 0.767,
+        "tableTop": 0.767,
+        "inside": true,
+        "visible": true,
+        "owner": null,
+        "bodyType": 1,
+        "sleepState": 2,
+        "speed": 0,
+        "angularSpeed": 0
+      }
+    },
+    {
+      "name": "bistro: waiter faces the table at release (dot 0.783)",
+      "pass": true,
+      "detail": {
+        "dot": 0.7831973026448398,
+        "yaw": -0.8481747616403545
+      }
+    },
+    {
+      "name": "bistro: controller grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right",
+        "held": [
+          -3.4440763003318406,
+          0.9395118358982831,
+          1.4211534454463697
+        ],
+        "heldOwner": "right"
+      }
+    },
+    {
+      "name": "bistro: tracked-hand grab path takes the served prop",
+      "pass": true,
+      "detail": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right",
+        "held": [
+          -3.4440763003318406,
+          0.9395118358982831,
+          1.4211534454463697
+        ],
+        "heldOwner": "right"
+      }
+    },
+    {
+      "name": "bistro: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "picnic: no table-server actor exists",
+      "pass": true,
+      "detail": {
+        "venueKey": "picnic",
+        "server": null,
+        "counter": "cowgirl",
+        "actorKeys": [
+          "roxo",
+          "parkredhead",
+          "bia",
+          "parkcap",
+          "cowgirl"
+        ],
+        "visitor": "topete",
+        "extras": [
+          "kenji",
+          "yuki"
+        ],
+        "hasServer": false
+      }
+    },
+    {
+      "name": "picnic: no waiter actor is visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "picnic: no restaurant staff model in the cast",
+      "pass": true,
+      "detail": [
+        "roxo",
+        "parkredhead",
+        "bia",
+        "parkcap",
+        "cowgirl"
+      ]
+    },
+    {
+      "name": "picnic: no menu prop",
+      "pass": true,
+      "detail": {
+        "present": false,
+        "id": null
+      }
+    },
+    {
+      "name": "picnic: table-service/order hook refuses to start",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "picnic: all four picnic events run with a non-waiter cause",
+      "pass": true,
+      "detail": [
+        {
+          "id": "water_spill",
+          "started": true,
+          "cause": "visitor",
+          "contact": true,
+          "chosen": true,
+          "ticks": 170
+        },
+        {
+          "id": "dropped_menu",
+          "started": true,
+          "cause": "visitor",
+          "contact": true,
+          "chosen": true,
+          "ticks": 170
+        },
+        {
+          "id": "bathroom_mishap",
+          "started": true,
+          "cause": "visitor",
+          "contact": true,
+          "chosen": true,
+          "ticks": 171
+        },
+        {
+          "id": "awkward_friend",
+          "started": true,
+          "cause": "visitor",
+          "contact": true,
+          "chosen": true,
+          "ticks": 256
+        }
+      ]
+    },
+    {
+      "name": "picnic: 2+ minutes of date ticks ran without errors",
+      "pass": true,
+      "detail": {
+        "seconds": 133.3,
+        "errors": []
+      }
+    },
+    {
+      "name": "picnic: no event is caused by a waiter",
+      "pass": true,
+      "detail": [
+        "visitor"
+      ]
+    },
+    {
+      "name": "picnic: no uncaught page exceptions",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "results": {
+    "sushi": {
+      "cast": {
+        "venueKey": "sushi",
+        "server": "yuki",
+        "counter": "kenji",
+        "actorKeys": [
+          "topete",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "kenji",
+          "yuki"
+        ],
+        "visitor": "roxo",
+        "extras": [],
+        "hasServer": true
+      },
+      "started": true,
+      "approach": {
+        "venueKey": "sushi",
+        "picnic": false,
+        "phase": "returning",
+        "delivered": false,
+        "orderId": "sushi-edamame",
+        "servedPropId": "sushi-ramen",
+        "served": {
+          "id": "sushi-ramen",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.19,
+            0.12,
+            0.19
+          ],
+          "position": [
+            1.0797800264648916,
+            1.1648392215009198,
+            -0.3909169835881162
+          ],
+          "bottom": 1.1048392215009197,
+          "tableTop": 0.77,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": null,
+        "phaseAge": null,
+        "itemId": "sushi-edamame",
+        "isDrink": false,
+        "time": 39.50000000000022,
+        "surface": {
+          "minX": -0.55,
+          "maxX": 0.55,
+          "minZ": -0.67,
+          "maxZ": 0.13,
+          "y": 0.77,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 1.1,
+          "depth": 0.8
+        },
+        "tableTop": 0.77,
+        "waiter": {
+          "key": "yuki",
+          "visible": true,
+          "position": [
+            0.8442347798151827,
+            0,
+            -0.7706289027879735
+          ],
+          "yaw": -6.356353492206652,
+          "walking": true,
+          "activity": "walking",
+          "forwardDot": 0.5715739116504921
+        }
+      },
+      "place": {
+        "venueKey": "sushi",
+        "picnic": false,
+        "phase": "presenting",
+        "delivered": false,
+        "orderId": "sushi-edamame",
+        "servedPropId": "sushi-ramen",
+        "served": {
+          "id": "sushi-ramen",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.19,
+            0.12,
+            0.19
+          ],
+          "position": [
+            0.5384699959155936,
+            0.9456556521433604,
+            -0.17164929051526848
+          ],
+          "bottom": 0.8856556521433605,
+          "tableTop": 0.77,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": 39.76666666666687,
+        "phaseAge": 0.5666666666666345,
+        "itemId": "sushi-edamame",
+        "isDrink": false,
+        "time": 40.333333333333506,
+        "surface": {
+          "minX": -0.55,
+          "maxX": 0.55,
+          "minZ": -0.67,
+          "maxZ": 0.13,
+          "y": 0.77,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 1.1,
+          "depth": 0.8
+        },
+        "tableTop": 0.77,
+        "waiter": {
+          "key": "yuki",
+          "visible": true,
+          "position": [
+            0.8238878012024624,
+            0,
+            -0.49304027747026
+          ],
+          "yaw": -7.03962600477066,
+          "walking": false,
+          "activity": "serving",
+          "forwardDot": 0.8525371655859021
+        }
+      },
+      "resting": {
+        "venueKey": "sushi",
+        "picnic": false,
+        "phase": "leaving",
+        "delivered": true,
+        "orderId": "sushi-edamame",
+        "servedPropId": "sushi-ramen",
+        "served": {
+          "id": "sushi-ramen",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.19,
+            0.12,
+            0.19
+          ],
+          "position": [
+            0.44065,
+            0.8300000000000001,
+            -0.21145
+          ],
+          "bottom": 0.77,
+          "tableTop": 0.77,
+          "inside": true,
+          "visible": true,
+          "owner": null,
+          "bodyType": 1,
+          "sleepState": 2,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": [
+          0.44065,
+          0.8300000000000001,
+          -0.21145
+        ],
+        "releaseFacingDot": 0.8525371655859021,
+        "releaseYaw": -7.03962600477066,
+        "releaseTime": 40.70000000000015,
+        "deliveryAt": 39.76666666666687,
+        "phaseAge": null,
+        "itemId": "sushi-edamame",
+        "isDrink": false,
+        "time": 41.83333333333342,
+        "surface": {
+          "minX": -0.55,
+          "maxX": 0.55,
+          "minZ": -0.67,
+          "maxZ": 0.13,
+          "y": 0.77,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 1.1,
+          "depth": 0.8
+        },
+        "tableTop": 0.77,
+        "waiter": {
+          "key": "yuki",
+          "visible": true,
+          "position": [
+            0.867125042146397,
+            0,
+            -1.1596395131400554
+          ],
+          "yaw": -9.48954965008769,
+          "walking": true,
+          "activity": "walking",
+          "forwardDot": -0.7597867251011335
+        }
+      },
+      "grabbed": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right",
+        "held": [
+          0.43899403947728804,
+          0.9936394511675081,
+          -0.11588547474235728
+        ],
+        "heldOwner": "right"
+      }
+    },
+    "bar": {
+      "cast": {
+        "venueKey": "bar",
+        "server": "barblond",
+        "counter": "barguest",
+        "actorKeys": [
+          "cowgirl",
+          "parkredhead",
+          "parkcap",
+          "bia",
+          "barguest",
+          "barblond"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      },
+      "started": true,
+      "approach": {
+        "venueKey": "bar",
+        "picnic": false,
+        "phase": "returning",
+        "delivered": false,
+        "orderId": "bar-mandioca",
+        "servedPropId": "boteco-coxinha-1",
+        "served": {
+          "id": "boteco-coxinha-1",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.0526,
+            0.076,
+            0.0651
+          ],
+          "position": [
+            -0.5752712089097618,
+            1.1412023613747908,
+            -0.4380024280467838
+          ],
+          "bottom": 1.1032023613747908,
+          "tableTop": 0.75,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": null,
+        "phaseAge": null,
+        "itemId": "bar-mandioca",
+        "isDrink": false,
+        "time": 48.26666666666639,
+        "surface": {
+          "minX": -0.345,
+          "maxX": 0.345,
+          "minZ": -0.62,
+          "maxZ": 0.07999999999999996,
+          "y": 0.75,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 0.69,
+          "depth": 0.7
+        },
+        "tableTop": 0.75,
+        "waiter": {
+          "key": "barblond",
+          "visible": true,
+          "position": [
+            -0.9918952796261473,
+            0,
+            -0.2655236691311874
+          ],
+          "yaw": 1.3383239902827133,
+          "walking": true,
+          "activity": "walking",
+          "forwardDot": 0.9720501824371901
+        }
+      },
+      "place": {
+        "venueKey": "bar",
+        "picnic": false,
+        "phase": "presenting",
+        "delivered": false,
+        "orderId": "bar-mandioca",
+        "servedPropId": "boteco-coxinha-1",
+        "served": {
+          "id": "boteco-coxinha-1",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.0526,
+            0.076,
+            0.0651
+          ],
+          "position": [
+            -0.23656265344681482,
+            0.9081499769657179,
+            -0.20818995561892933
+          ],
+          "bottom": 0.8701499769657178,
+          "tableTop": 0.75,
+          "inside": true,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": 48.56666666666637,
+        "phaseAge": 0.5666666666666345,
+        "itemId": "bar-mandioca",
+        "isDrink": false,
+        "time": 49.133333333333006,
+        "surface": {
+          "minX": -0.345,
+          "maxX": 0.345,
+          "minZ": -0.62,
+          "maxZ": 0.07999999999999996,
+          "y": 0.75,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 0.69,
+          "depth": 0.7
+        },
+        "tableTop": 0.75,
+        "waiter": {
+          "key": "barblond",
+          "visible": true,
+          "position": [
+            -0.6579321144505388,
+            0,
+            -0.2605633963676058
+          ],
+          "yaw": 0.8830169372386876,
+          "walking": false,
+          "activity": "serving",
+          "forwardDot": 0.763473934447075
+        }
+      },
+      "resting": {
+        "venueKey": "bar",
+        "picnic": false,
+        "phase": "leaving",
+        "delivered": true,
+        "orderId": "bar-mandioca",
+        "servedPropId": "boteco-coxinha-1",
+        "served": {
+          "id": "boteco-coxinha-1",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.0526,
+            0.076,
+            0.0651
+          ],
+          "position": [
+            -0.2423760341471069,
+            0.788,
+            -0.17855000118572037
+          ],
+          "bottom": 0.75,
+          "tableTop": 0.75,
+          "inside": true,
+          "visible": true,
+          "owner": null,
+          "bodyType": 1,
+          "sleepState": 2,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": [
+          -0.2423760341471069,
+          0.788,
+          -0.17855000118572037
+        ],
+        "releaseFacingDot": 0.763473934447075,
+        "releaseYaw": 0.8830169372386876,
+        "releaseTime": 49.49999999999965,
+        "deliveryAt": 48.56666666666637,
+        "phaseAge": null,
+        "itemId": "bar-mandioca",
+        "isDrink": false,
+        "time": 50.63333333333292,
+        "surface": {
+          "minX": -0.345,
+          "maxX": 0.345,
+          "minZ": -0.62,
+          "maxZ": 0.07999999999999996,
+          "y": 0.75,
+          "cx": 0,
+          "cz": -0.27,
+          "width": 0.69,
+          "depth": 0.7
+        },
+        "tableTop": 0.75,
+        "waiter": {
+          "key": "barblond",
+          "visible": true,
+          "position": [
+            -1.2149698037627155,
+            0,
+            -0.34412928270337234
+          ],
+          "yaw": -2.0542364504671506,
+          "walking": true,
+          "activity": "walking",
+          "forwardDot": -0.9120657055747663
+        }
+      },
+      "grabbed": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right",
+        "held": [
+          -0.23881636591631886,
+          0.9542448285748601,
+          -0.08366040704476091
+        ],
+        "heldOwner": "right"
+      }
+    },
+    "bistro": {
+      "cast": {
+        "venueKey": "bistro",
+        "server": "biawaitress",
+        "counter": "tiago",
+        "actorKeys": [
+          "bia",
+          "parkredhead",
+          "parkcap",
+          "cowgirl",
+          "tiago",
+          "biawaitress"
+        ],
+        "visitor": "topete",
+        "extras": [],
+        "hasServer": true
+      },
+      "started": true,
+      "approach": {
+        "venueKey": "bistro",
+        "picnic": false,
+        "phase": "returning",
+        "delivered": false,
+        "orderId": "bistro-massa",
+        "servedPropId": "cantina-pizza-slice",
+        "served": {
+          "id": "cantina-pizza-slice",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.1613,
+            0.0236,
+            0.1326
+          ],
+          "position": [
+            -3.080844135043817,
+            1.116210888839453,
+            1.2643416327697494
+          ],
+          "bottom": 1.104410888839453,
+          "tableTop": 0.767,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": null,
+        "phaseAge": null,
+        "itemId": "bistro-massa",
+        "isDrink": false,
+        "time": 50.66666666666625,
+        "surface": {
+          "minX": -4.7033000000000005,
+          "maxX": -3.3363,
+          "minZ": 0.8217,
+          "maxZ": 1.7387000000000001,
+          "y": 0.767,
+          "cx": -4.0198,
+          "cz": 1.2802,
+          "width": 1.3670000000000004,
+          "depth": 0.9170000000000001
+        },
+        "tableTop": 0.767,
+        "waiter": {
+          "key": "biawaitress",
+          "visible": true,
+          "position": [
+            -2.722080155163191,
+            0,
+            0.9983037002014351
+          ],
+          "yaw": -1.5612625482221858,
+          "walking": true,
+          "activity": "walking",
+          "forwardDot": 0.979189556592979
+        }
+      },
+      "place": {
+        "venueKey": "bistro",
+        "picnic": false,
+        "phase": "presenting",
+        "delivered": false,
+        "orderId": "bistro-massa",
+        "servedPropId": "cantina-pizza-slice",
+        "served": {
+          "id": "cantina-pizza-slice",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.1613,
+            0.0236,
+            0.1326
+          ],
+          "position": [
+            -3.339967897499018,
+            0.8963183872132953,
+            1.4137771969350994
+          ],
+          "bottom": 0.8845183872132952,
+          "tableTop": 0.767,
+          "inside": false,
+          "visible": true,
+          "owner": "waiter",
+          "bodyType": 4,
+          "sleepState": 0,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": null,
+        "releaseFacingDot": null,
+        "releaseYaw": null,
+        "releaseTime": null,
+        "deliveryAt": 50.966666666666235,
+        "phaseAge": 0.5666666666666345,
+        "itemId": "bistro-massa",
+        "isDrink": false,
+        "time": 51.53333333333287,
+        "surface": {
+          "minX": -4.7033000000000005,
+          "maxX": -3.3363,
+          "minZ": 0.8217,
+          "maxZ": 1.7387000000000001,
+          "y": 0.767,
+          "cx": -4.0198,
+          "cz": 1.2802,
+          "width": 1.3670000000000004,
+          "depth": 0.9170000000000001
+        },
+        "tableTop": 0.767,
+        "waiter": {
+          "key": "biawaitress",
+          "visible": true,
+          "position": [
+            -3.0458384471543383,
+            0,
+            1.2298825620351477
+          ],
+          "yaw": -0.8481747616403545,
+          "walking": false,
+          "activity": "serving",
+          "forwardDot": 0.7831973026448398
+        }
+      },
+      "resting": {
+        "venueKey": "bistro",
+        "picnic": false,
+        "phase": "leaving",
+        "delivered": true,
+        "orderId": "bistro-massa",
+        "servedPropId": "cantina-pizza-slice",
+        "served": {
+          "id": "cantina-pizza-slice",
+          "registered": true,
+          "hasGripZones": true,
+          "hasBody": true,
+          "size": [
+            0.1613,
+            0.0236,
+            0.1326
+          ],
+          "position": [
+            -3.4415500000000003,
+            0.7788,
+            1.3277598913462725
+          ],
+          "bottom": 0.767,
+          "tableTop": 0.767,
+          "inside": true,
+          "visible": true,
+          "owner": null,
+          "bodyType": 1,
+          "sleepState": 2,
+          "speed": 0,
+          "angularSpeed": 0
+        },
+        "setDown": [
+          -3.4415500000000003,
+          0.7788,
+          1.3277598913462725
+        ],
+        "releaseFacingDot": 0.7831973026448398,
+        "releaseYaw": -0.8481747616403545,
+        "releaseTime": 51.899999999999515,
+        "deliveryAt": 50.966666666666235,
+        "phaseAge": null,
+        "itemId": "bistro-massa",
+        "isDrink": false,
+        "time": 53.033333333332784,
+        "surface": {
+          "minX": -4.7033000000000005,
+          "maxX": -3.3363,
+          "minZ": 0.8217,
+          "maxZ": 1.7387000000000001,
+          "y": 0.767,
+          "cx": -4.0198,
+          "cz": 1.2802,
+          "width": 1.3670000000000004,
+          "depth": 0.9170000000000001
+        },
+        "tableTop": 0.767,
+        "waiter": {
+          "key": "biawaitress",
+          "visible": true,
+          "position": [
+            -2.4812346822532176,
+            0,
+            1.038661186289191
+          ],
+          "yaw": -4.048174761640354,
+          "walking": true,
+          "activity": "walking",
+          "forwardDot": -0.8734779595659055
+        }
+      },
+      "grabbed": {
+        "pressGrabbed": true,
+        "pressHolding": true,
+        "pressOwner": "right",
+        "handGrabbed": true,
+        "handHolding": true,
+        "handOwner": "right",
+        "held": [
+          -3.4440763003318406,
+          0.9395118358982831,
+          1.4211534454463697
+        ],
+        "heldOwner": "right"
+      }
+    },
+    "picnic": {
+      "base": {
+        "cast": {
+          "venueKey": "picnic",
+          "server": null,
+          "counter": "cowgirl",
+          "actorKeys": [
+            "roxo",
+            "parkredhead",
+            "bia",
+            "parkcap",
+            "cowgirl"
+          ],
+          "visitor": "topete",
+          "extras": [
+            "kenji",
+            "yuki"
+          ],
+          "hasServer": false
+        },
+        "menu": {
+          "present": false,
+          "id": null
+        },
+        "layoutMenu": false,
+        "actor5InScene": false,
+        "waiterActorVisible": false,
+        "waiterActorPresent": false,
+        "orderStart": false
+      },
+      "run": {
+        "errors": [],
+        "events": [
+          {
+            "id": "water_spill",
+            "started": true,
+            "cause": "visitor",
+            "contact": true,
+            "chosen": true,
+            "ticks": 170
+          },
+          {
+            "id": "dropped_menu",
+            "started": true,
+            "cause": "visitor",
+            "contact": true,
+            "chosen": true,
+            "ticks": 170
+          },
+          {
+            "id": "bathroom_mishap",
+            "started": true,
+            "cause": "visitor",
+            "contact": true,
+            "chosen": true,
+            "ticks": 171
+          },
+          {
+            "id": "awkward_friend",
+            "started": true,
+            "cause": "visitor",
+            "contact": true,
+            "chosen": true,
+            "ticks": 256
+          }
+        ],
+        "idleTicks": 2000,
+        "idleSeconds": 133.3,
+        "idleEvents": [
+          "awkward_friend"
+        ],
+        "idleCauses": [
+          "visitor"
+        ],
+        "completed": [
+          "water_spill",
+          "dropped_menu",
+          "bathroom_mishap",
+          "awkward_friend"
+        ],
+        "phase": "dialogue"
+      }
+    }
+  }
+}
