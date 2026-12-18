@@ -96,11 +96,14 @@ export async function loadAuthoredVenue(THREE, id) {
 export function sushiRoutes(layout, seats) {
   const point = (x, z) => [x, 0, z];
   const serviceHome = point(3.63, -6.6);
-  const serviceEnd = point(1.02, -.44);
+  // Stop adjacent to the west edge of the player's table, beside the player's
+  // place setting (left of the menu), within arm reach of the drop point.
+  const serviceEnd = point(-.615, -.075);
   const [hingeX, , wallZ] = layout.entrance;
   const entry = [point(hingeX + .47, wallZ + .34), point(hingeX + .47, 1.40), point(1.15, .80)];
   return {
-    serviceHome, serviceEnd, service: [serviceHome, point(1.22, -6.6), serviceEnd],
+    serviceHome, serviceEnd, service: [serviceHome, point(1.22, -6.6), point(-.9, -2.2),
+      point(-.85, -.8), serviceEnd],
     arrival: [...entry, point(1.07, -1.12), seats.date_seat.position],
     guest: [...entry, point(1.35, -2.85), seats.entry_guest.position],
     visitor: [...entry, point(1.05, -.95)],
@@ -114,9 +117,12 @@ export function botecoRoutes(layout, seats) {
   const [entryX, , entryZ] = layout.entrance;
   const entry = [point(entryX, entryZ), point(-1.20, .38)];
   const serviceHome = point(-2.2, -7.7);
-  const serviceEnd = point(-.71, -.26);
+  // Stop adjacent to the east edge near the player's place setting (front of
+  // the table, clear of the player chair), within arm reach of the drop point.
+  const serviceEnd = point(.41, .04);
   return {
-    serviceHome, serviceEnd, service: [serviceHome, point(-1.28, -7.15), point(-1.27, -.23), serviceEnd],
+    serviceHome, serviceEnd, service: [serviceHome, point(-1.28, -7.15), point(-1.2, -1.2),
+      point(.62, -1.2), point(.62, .04), serviceEnd],
     arrival: [...entry, point(-.89, -1.02), seats.date_seat.position],
     guest: [...entry, point(1.03, -2.83), seats.entry_guest.position],
     visitor: [...entry, point(-.88, -.94)],

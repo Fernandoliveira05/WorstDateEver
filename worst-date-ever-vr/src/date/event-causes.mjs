@@ -110,7 +110,7 @@ export const EVENT_CAUSE_STAGES = Object.freeze({
       reach: { edge: [-.55, -.45] }, impulses: [{ prop: 'menu', dir: [.6, .8], speed: 1.5, lift: 1.4, high: .1 }]
     }),
     wrong_order: Object.freeze({
-      actor: 'waiter', contactTime: 3, holdSeconds: 1.2, ...visit(LANES.sushi.R, p(.82, -.5)), setdown: { prefer: [.45, -.3] }
+      actor: 'waiter', contactTime: 3, holdSeconds: 2.05, ...visit(LANES.sushi.R, p(.82, -.5)), setdown: { prefer: [.44, -.25] }
     }),
     loud_guest: Object.freeze({ actor: 'diner', contactTime: .4, laughSeconds: 3.4 }),
     awkward_friend: Object.freeze({
@@ -131,7 +131,7 @@ export const EVENT_CAUSE_STAGES = Object.freeze({
       impulses: [{ prop: 'cantina-olive-oil', dir: [.3, 1], speed: .9, lift: .1, high: .45 }]
     }),
     wrong_order: Object.freeze({
-      actor: 'waiter', contactTime: 3, holdSeconds: 1.2, ...visit(LANES.bistro.E, p(-3.05, 1.1)), setdown: { prefer: [-3.5, 1.1] }
+      actor: 'waiter', contactTime: 3, holdSeconds: 2.05, ...visit(LANES.bistro.E, p(-3.05, 1.1)), setdown: { prefer: [-3.5, 1.45] }
     }),
     awkward_friend: Object.freeze({
       actor: 'visitor',
@@ -140,7 +140,7 @@ export const EVENT_CAUSE_STAGES = Object.freeze({
     })
   }),
   picnic: Object.freeze({
-    water_spill: bump('picnic', 'W', [-.78, -.25], 'waiter', {
+    water_spill: bump('picnic', 'W', [-.78, -.25], 'visitor', {
       reach: { prop: 'cup', foot: true },
       impulses: [{ prop: 'cup', dir: [-1, -.2], speed: .9, lift: .12, high: .4 }]
     }),

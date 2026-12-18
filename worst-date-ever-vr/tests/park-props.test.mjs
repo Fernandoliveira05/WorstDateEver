@@ -221,11 +221,12 @@ test('park props spawn settled, above the blanket and inside the reset bounds', 
 
 test('pedestrian routes stay on the lawn and clear of authored trunks', () => {
   const trunks = PARK_COLLIDER_TABLE.filter(collider => collider.id.startsWith('tree-trunk-'));
+  const picnicRoutes = venueNpcRoutes(true);
+  assert.equal(picnicRoutes.service, undefined, 'the picnic has no table-service route');
   const routes = [
     ...parkWalkerRoutes,
-    venueNpcRoutes(true).arrival,
-    venueNpcRoutes(true).service,
-    venueNpcRoutes(true).visitor
+    picnicRoutes.arrival,
+    picnicRoutes.visitor
   ];
   const segmentDistance = (point, from, to) => {
     const dx = to[0] - from[0], dz = to[2] - from[2];
