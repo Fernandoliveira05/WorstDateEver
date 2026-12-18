@@ -1,6 +1,7 @@
 import { DATE_CHARACTER_MODELS } from './character-models.mjs';
 import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
+import { createSpeechQueue } from './speech-queue.js';
 import { createVenueMusic } from './venue-music.js';
 import { resolveMusic } from '../audio-design.mjs';
 import { createNpcPhysicalSystem } from './npc-physical.mjs';
@@ -193,8 +194,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     image.src = `${import.meta.env?.BASE_URL ?? '/'}assets/cantina/cardapio_capa.png`;
   }) : null;
   const speechHead = new THREE.Vector3();
+  const speechQueue = createSpeechQueue();
   const speech = createNpcSpeech(persona.id, {
-    contextFactory: audioContext, spatial: { position: () => speakerPosition(date, speechHead) }
+    contextFactory: audioContext, spatial: { position: () => speakerPosition(date, speechHead) },
+    queue: speechQueue, role: 'date'
   });
   const musicProfile = resolveMusic(venue.sceneVariant ?? venue.id);
   const music = createVenueMusic(venue.sceneVariant ?? venue.id,
@@ -2582,7 +2585,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function speechKey(view) {
-    return [view.caption, view.speechRef, view.successStep, view.successStep && view.session.turnSequence].join('|');
+    // speechRef is deliberately not part of the key: opening an event clears
+    // the reference while keeping the same caption, and that must not look
+    // like a new line (it used to replay the previous phrase). A new turn
+    // still counts as a new request for the same caption.
+    return [view.caption, view.successStep, view.session.turnSequence].join('|');
   }
 
 
@@ -3363,7 +3370,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (voiceState.busy && !view.successStep) speech.stop();
     else if (spoken !== lastSpoken) {
       lastSpoken = spoken;
-      speech.say(view, view.successStep === 'reply');
+      // World events (beat reactions and authored reaction sequences) are the
+      // date's event lines: they lock the scene to her voice and drop stale
+      // idle chatter instead of queuing behind it.
+      const eventLine = Boolean((view.beat && view.beat.phase !== 'cooldown') || view.reactionSequence);
+      speech.say(view, view.successStep === 'reply', { role: 'date', event: eventLine });
       if (view.successStep === 'reply') speech.prepare(view.farewellCaption, 'warm');
     }
     const duck = voiceState.busy || voiceState.recording || speech.playing();
@@ -3486,11 +3497,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         view.timeRemaining <= 30 ? 'Últimos segundos · faça uma última pergunta ou peça a conta' : '',
       !menuState.held && voiceState.message ? voiceState.message : ''
     ].filter(Boolean).join('  ·  ');
-    const label = [view.caption, view.result, statusLine, ...actions.map(action => action.label),
+    const subtitleText = speech.subtitle?.() ?? view.caption;
+    const label = [subtitleText, view.result, statusLine, ...actions.map(action => action.label),
       ...utilities.map(action => action.label)].join('|');
     if (label !== lastView) {
       lastView = label;
-      heading.userData.draw(view.caption);
+      heading.userData.draw(subtitleText);
       status.visible = Boolean(statusLine);
       if (status.visible) status.userData.draw(statusLine, null, voiceState.error ? 'error' : 'default');
       panelSurface.userData.draw();
@@ -4505,7 +4517,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     panel.visible = false;
     if (speech.playing()) {
       speech.stop();
-      lastSpoken = null;
+      // Keep lastSpoken: resuming the pause menu must not replay the line
+      // that was already spoken (or deliberately stopped) before the pause.
     }
   }
 

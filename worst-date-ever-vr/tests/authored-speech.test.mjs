@@ -54,13 +54,19 @@ test('saved clips match authored text and the scene plays greetings, event and p
       assert.ok(speech.playing(), 'the microphone waits for playback to start');
       audio.onplaying();
       assert.equal(requests.length, 0, 'packaged audio needs no remote alignment');
+      // The speech queue starts the next requested line after this one ends.
+      audio.onended();
     }
+    // Replay the last clip to exercise the error -> synthesized fallback path.
+    speech.say({ caption: eventFeedback('loud_guest', 'joke', person.id).line, gesture: 'nod' }, true);
     audio.onerror();
     assert.equal(new URL(requests[0].url).pathname, '/game/v1/date/speech/say');
     assert.equal(JSON.parse(requests[0].body).persona, person.id);
+    speech.stop();
     speech.say({ caption: 'Uma resposta nova', speechRef: '/v1/date/speech/clip/123' });
     assert.equal(played.at(-1), 'https://example.test/v1/date/speech/clip/123');
-    speech.say({ caption: person.openingLine, gesture: 'none', speechRef: '/v1/date/speech/clip/456' });
+    audio.onended();
+    speech.say({ caption: person.openingLine, gesture: 'none', speechRef: '/v1/date/speech/clip/456' }, true);
     assert.equal(played.at(-1), 'https://example.test/v1/date/speech/clip/456');
     audio.onerror();
     assert.equal(played.at(-1), base + 'assets/date/speech/' + clips[person.id][person.openingLine]);

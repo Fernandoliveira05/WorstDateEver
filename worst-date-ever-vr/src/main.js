@@ -55,6 +55,7 @@ import { createPalmMenuAffordance } from './hand-menu-affordance.js';
 import { handPointerPose, pickPointerSource } from './hand-pointer.mjs';
 import { createOpeningSelectEdge, openingSkipHeld, palmGestureAllowed } from './cinematic/opening-hand-input.mjs';
 import { walkBedroom } from './bedroom-locomotion.js';
+import { resetBedroomOnReturn } from './bedroom-return.mjs';
 import { createTeleportPreview } from './bedroom-teleport.js';
 import { createVenueOcclusion } from './date/venue-occlusion.js';
 import { createHeightCheck } from './vr-height.mjs';
@@ -3100,20 +3101,22 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     onObjectiveComplete: () => sound.play(true, .035),
     duckAudio(level) { if (sound.context) ensureVenueAudio(sound.context).duck(level); },
     reset(newGame) {
-      if (newGame) leavePhone();
-      phone.reset();
-      if (!newGame) return;
-      scenePhysics.recover(scenePhysics.props.get(data.phone.id));
-      const start = new THREE.Vector3(...data.start);
-      if (immersive) {
-        const head = viewer().getWorldPosition(new THREE.Vector3());
-        rig.object3D.position.x += start.x - head.x;
-        rig.object3D.position.z += start.z - head.z;
-        lastHead = null;
-      } else {
-        locateDesktop(start, new THREE.Vector3(...data.forward));
-        desktopLast.copy(start);
-      }
+      resetBedroomOnReturn({
+        newGame, leavePhone, phone,
+        recoverPhone: () => scenePhysics.recover(scenePhysics.props.get(data.phone.id)),
+        reposition: () => {
+          const start = new THREE.Vector3(...data.start);
+          if (immersive) {
+            const head = viewer().getWorldPosition(new THREE.Vector3());
+            rig.object3D.position.x += start.x - head.x;
+            rig.object3D.position.z += start.z - head.z;
+            lastHead = null;
+          } else {
+            locateDesktop(start, new THREE.Vector3(...data.forward));
+            desktopLast.copy(start);
+          }
+        }
+      });
     },
     reducedEffects: () => requestedReduced,
     isVr() { return immersive; },
