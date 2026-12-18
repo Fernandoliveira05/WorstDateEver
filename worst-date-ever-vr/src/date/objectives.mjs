@@ -1,9 +1,10 @@
+import stories from '../../content/shared/date-stories.json' with { type: 'json' };
 import { normalizePlayerSpeech } from './session-core.mjs';
 
 export const DATE_DURATION_SECONDS = 7 * 60;
 export const REQUIRED_OBJECTIVES = 4;
 const personalDiscoveries = ['fear', 'food', 'music', 'family'];
-const bonusObjectives = new Set(['work', 'desire', 'self', 'compliment', 'kindness', 'childhood', 'laugh']);
+const bonusObjectives = new Set(['music', 'family', 'future', 'compliment', 'opinion', 'guiltypleasure']);
 
 export const DATE_STAGES = Object.freeze([
   { id: 'opening', label: 'Começo', until: 90 },
@@ -12,6 +13,7 @@ export const DATE_STAGES = Object.freeze([
 ]);
 
 export const OBJECTIVE_POOL = Object.freeze([
+  ...stories.map(({ id, label, counts }) => ({ id, label, criterion: counts })),
   { id: 'work', label: 'Descobrir com o que trabalha', criterion: 'A pessoa identifica o próprio trabalho ou ocupação, mesmo usando termos diferentes dos da lista.' },
   { id: 'fear', label: 'Descobrir o maior medo', criterion: 'A pessoa diz o que mais teme. Um medo específico em resposta a uma pergunta direta já vale.' },
   { id: 'family', label: 'Descobrir o parente favorito', criterion: 'A pessoa identifica seu parente favorito ou de quem é mais próxima na família. O nome ou parentesco basta.' },
@@ -76,23 +78,26 @@ function seededRandom(seed = 1) {
   };
 }
 
-export function selectObjectives(seed = 1) {
+export function selectObjectives(seed = 1, personaId) {
   const random = seededRandom(seed);
   const bonus = OBJECTIVE_POOL.filter(item => bonusObjectives.has(item.id));
-  const count = 7 - personalDiscoveries.length;
+  const personal = stories.filter(item => item.persona === personaId);
+  const fixed = personal.length ? ['fear', ...personal.map(item => item.id), 'self'] : personalDiscoveries;
+  const count = 7 - fixed.length;
+  const candidates = bonus.filter(item => !fixed.includes(item.id));
   for (let index = 0; index < count; index++) {
-    const selected = index + Math.floor(random() * (bonus.length - index));
-    [bonus[index], bonus[selected]] = [bonus[selected], bonus[index]];
+    const selected = index + Math.floor(random() * (candidates.length - index));
+    [candidates[index], candidates[selected]] = [candidates[selected], candidates[index]];
   }
-  return [...personalDiscoveries.map(objectiveDefinition), ...bonus.slice(0, count)];
+  return [...fixed.map(objectiveDefinition), ...candidates.slice(0, count)];
 }
 
 export function objectiveDefinition(id) {
   return OBJECTIVE_POOL.find(objective => objective.id === id) ?? null;
 }
 
-export function createObjectiveState(seed = 1) {
-  return selectObjectives(seed).map(({ id }) => ({ id, progress: 0, complete: false }));
+export function createObjectiveState(seed = 1, personaId) {
+  return selectObjectives(seed, personaId).map(({ id }) => ({ id, progress: 0, complete: false }));
 }
 
 export function dateStage(seconds = 0) {
@@ -108,8 +113,8 @@ export function objectiveBriefs(objectives = []) {
   return OBJECTIVE_POOL.filter(item => pending.has(item.id));
 }
 
-export function restoreObjectives(seed, saved) {
-  const defaults = createObjectiveState(seed);
+export function restoreObjectives(seed, saved, personaId) {
+  const defaults = createObjectiveState(seed, personaId);
   if (!Array.isArray(saved)) return defaults;
   const unique = new Map();
   for (const item of saved) {
@@ -117,15 +122,8 @@ export function restoreObjectives(seed, saved) {
     const progress = Number.isInteger(item.progress) ? Math.max(0, Math.min(2, item.progress)) : 0;
     unique.set(item.id, { id: item.id, progress, complete: progress === 2 });
   }
-  if (personalDiscoveries.every(id => unique.has(id)))
-    return [...unique.values(), ...defaults.filter(item => !unique.has(item.id))].slice(0, 7);
-  const restored = new Map([...unique].filter(([, item]) => item.complete));
-  for (const item of defaults.slice(0, personalDiscoveries.length)) restored.set(item.id, unique.get(item.id) ?? item);
-  for (const item of [...unique.values(), ...defaults]) {
-    if (restored.size >= 7) break;
-    if (!restored.has(item.id)) restored.set(item.id, item);
-  }
-  return [...restored.values()].slice(0, 7);
+  // Keep earned credit on older saves, then fill empty slots from this date.
+  return [...unique.values(), ...defaults.filter(item => !unique.has(item.id))].slice(0, 7);
 }
 
 const discoveryQuestions = {

@@ -210,7 +210,7 @@ const easeFlee = u => {
  * @param {number} [deps.heistAt]      date-clock second of the heist (default BIRD_HEIST_AT_SECONDS)
  */
 export function createBirdHeist(THREE, {
-  template, parent, world, bottleProp, choose = () => false, openBeat = () => false,
+  template, parent, world, bottleProp, choose, openBeat,
   haptic = () => {}, borrow = () => {}, audioCue = () => {}, heistAt = BIRD_HEIST_AT_SECONDS
 }) {
   const scratchPos = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
@@ -546,7 +546,7 @@ export function createBirdHeist(THREE, {
   function applyOutcome(intent, { resolvedExternally = false, side = null } = {}) {
     if (outcome) return true;
     if (!['recover', 'punish', 'escaped'].includes(intent)) return false;
-    if (!resolvedExternally && choose(intent) === false) return false;
+    if (!resolvedExternally && choose?.(intent) === false) return false;
     outcome = intent;
     windowOpen = false;
     if (intent === 'escaped') {
@@ -833,7 +833,7 @@ export function createBirdHeist(THREE, {
         startDeparture();
       } else if (view) {
         const beat = view.beat;
-        const scheduled = sessionPhase === 'dialogue' && !beat && Number.isFinite(view.time) &&
+        const scheduled = openBeat && sessionPhase === 'dialogue' && !beat && Number.isFinite(view.time) &&
           view.time >= heistAt && bottleReady() && openBeat('bird_heist');
         const external = beat?.definition?.id === 'bird_heist' &&
           ['announce', 'animate', 'choice_window'].includes(beat.phase);
@@ -965,6 +965,15 @@ export function createBirdHeist(THREE, {
     canStart: () => phase === 'ambient' && Boolean(thief) && Boolean(template) && bottleReady(),
     /** The heist is under way (the bottle belongs to the thief until the outcome). */
     active: () => HEIST_PHASES.has(phase),
+    ambientMoment() {
+      if (!HEIST_PHASES.has(phase)) return null;
+      if (outcome === 'recover') return 'bird_dropped_bottle';
+      if (outcome === 'punish') return 'bird_hit';
+      if (outcome === 'escaped') return 'bird_escaped';
+      if (phase === 'flee' && attached) return 'bird_flying_with_bottle';
+      if (phase === 'steal') return 'bird_taking_bottle';
+      return phase === 'arrive' ? 'bird_approaching_bottle' : null;
+    },
     windowOpen: () => Boolean(windowOpen && !outcome),
     rayIntent,
     pointIntent,

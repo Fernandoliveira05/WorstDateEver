@@ -94,6 +94,7 @@
         }
       }
     },
+    "spokenBoundary": { "type": "boolean" },
     "relationshipDelta": {
       "type": "object",
       "additionalProperties": false,

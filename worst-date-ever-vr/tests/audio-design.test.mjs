@@ -560,9 +560,21 @@ test('licensed venue music is wired as spatial file playlists with credits', () 
     const attribution = readFileSync(root + 'public/assets/audio/ATTRIBUTION.md', 'utf8');
     for (const credit of credits) assert.ok(attribution.includes(credit), `${venue} credit: ${credit}`);
   }
-  // No bar or park file music was added.
-  for (const venue of ['bar', 'picnic', 'cafe'])
+  for (const venue of ['picnic', 'cafe'])
     assert.ok(!resolveMusic(venue).files, `${venue} keeps its procedural track`);
+});
+
+test('bar radio loops Noite de Sertão alongside the existing ambience', () => {
+  const radio = resolveMusic('bar');
+  assert.equal(radio.layer, 'diegetic');
+  assert.equal(radio.spatial, 'emitter');
+  assert.equal(radio.anchor, 'boteco-counter');
+  assert.deepEqual(radio.files, ['file:assets/audio/music/bar-noite-de-sertao.mp3']);
+  assert.equal(radio.source, radio.files[0]);
+  assert.ok(existsSync(root + 'public/' + radio.source.slice('file:'.length)));
+  const ambience = resolveAmbience('bar');
+  for (const sound of ['bar-crowd-murmur', 'bar-clinks', 'street-traffic'])
+    assert.ok(ambience.some(cue => cue.source.includes(sound)), sound);
 });
 
 test('park ambience is a crossfaded room bed with its credit', () => {

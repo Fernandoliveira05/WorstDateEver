@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { END_SCREEN, fontDegrees } from '../src/ui-layout.mjs';
 import {
-  DATE_HUD, END_SCREEN_PALETTE, SIDE_MENU_STYLE, clampPanelTopToElevation,
+  DATE_HUD, END_SCREEN_PALETTE, clampPanelTopToElevation,
   contrastRatio, hudAngles, hudViewBounds, objectiveHeaderLayout, peripheralPlacement,
-  placeHudCorner, projectHudRect
+  timerPlacement, projectHudRect
 } from '../src/date/hud-layout.mjs';
 
 const venueSource = readFileSync(new URL('../src/date/venue.js', import.meta.url), 'utf8');
@@ -65,8 +65,7 @@ test('timer sits inside the 16:9 desktop frustum with a 24 px margin on every ed
     height: DATE_HUD.timerCanvasHeight / 1500 * DATE_HUD.timerScale
   };
   for (const fovDeg of [60, 80]) {
-    const bounds = hudViewBounds({ fovDeg, aspect: 16 / 9 });
-    const placement = placeHudCorner(bounds, size, 'top-left');
+    const placement = { ...timerPlacement({ fov: fovDeg }, null, false, size.height), ...size };
     const ndc = projectHudRect(placement, { fovDeg, aspect: 16 / 9 });
     const insetX = DATE_HUD.edgeInsetX * 2;
     const insetY = DATE_HUD.edgeInsetY * 2;
@@ -75,7 +74,7 @@ test('timer sits inside the 16:9 desktop frustum with a 24 px margin on every ed
     assert.ok(ndc.top <= 1 - insetY + 1e-9, `top ${ndc.top}`);
     assert.ok(ndc.bottom >= -1 + insetY - 1e-9, `bottom ${ndc.bottom}`);
     // Fully on screen with room to spare, and away from the centered date face.
-    assert.ok(ndc.left > -1 && ndc.right < 0 && ndc.top < 1 && ndc.bottom > 0);
+    assert.ok(ndc.left > -1 && Math.abs(ndc.left + ndc.right) < 1e-9 && ndc.top < 1 && ndc.bottom > 0);
     assert.ok(DATE_HUD.edgeInsetX * 1280 >= 24 - 1e-6);
     assert.ok(DATE_HUD.edgeInsetY * 720 >= 24 - 1e-6);
   }
@@ -87,7 +86,8 @@ test('timer sits comfortably inside a 90-100 degree VR field of view', () => {
     height: DATE_HUD.timerCanvasHeight / 1500 * DATE_HUD.timerScale
   };
   const bounds = hudViewBounds({ isVr: true });
-  const placement = placeHudCorner(bounds, size, 'top-left');
+  const placement = { ...timerPlacement(null, null, true, size.height), ...size };
+  assert.equal(placement.x, 0);
   const angles = hudAngles(placement);
   assert.ok(angles.topElevationDeg <= DATE_HUD.vrVerticalFov / 2 - 10, `top ${angles.topElevationDeg}`);
   assert.ok(angles.bottomElevationDeg >= -(DATE_HUD.vrVerticalFov / 2 - 10));
@@ -156,6 +156,7 @@ test('peripheral placement keeps exact azimuth/elevation and central cone is dec
   assert.equal(DATE_HUD.centralCone.bottomElevationDeg, -15);
   assert.equal(DATE_HUD.centralCone.topElevationDeg, 18);
   assert.ok(DATE_HUD.peripheral.captionEl <= -20);
+  assert.equal(DATE_HUD.peripheral.timer.az, 0);
   for (const [name, item] of Object.entries({
     timer: DATE_HUD.peripheral.timer,
     bars: DATE_HUD.peripheral.bars,
@@ -170,11 +171,8 @@ test('peripheral placement keeps exact azimuth/elevation and central cone is dec
   }
 });
 
-test('action cards use the peripheral side columns and stay smaller than full size', () => {
-  assert.ok(SIDE_MENU_STYLE.y < 0, 'below the date face line');
-  assert.ok(SIDE_MENU_STYLE.scale < 1);
-  assert.match(venueSource, /DATE_HUD\.peripheral/);
-  assert.match(venueSource, /peripheralPlacement\(\{/);
-  assert.match(venueSource, /periphery\.cards/);
-  assert.match(venueSource, /SIDE_MENU_STYLE\.scale/);
+test('relationship status stays above the head without mounting interaction cards', () => {
+  assert.match(venueSource, /interfaces\.add\(feelingBars\)/);
+  assert.match(venueSource, /head\.getWorldPosition\(feelingBars\.position\);\s*feelingBars\.position\.y \+= \.70 \+ feelingBars\.geometry\.parameters\.height \* DATE_HUD\.barsScale \/ 2;/);
+  assert.doesNotMatch(venueSource, /venue-interaction-|periphery\.cards/);
 });

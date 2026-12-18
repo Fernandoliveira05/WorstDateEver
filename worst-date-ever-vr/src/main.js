@@ -1,5 +1,6 @@
+import { playObjectiveChime } from './date/objective-feedback.mjs';
 import { createDateTimerHud } from './date/venue.js';
-import { DATE_HUD, hudViewBounds, peripheralPlacement, placeHudCorner } from './date/hud-layout.mjs';
+import { DATE_HUD, peripheralPlacement, timerPlacement } from './date/hud-layout.mjs';
 import { profiles } from './profiles.mjs';
 import './xr-emulation.js';
 import { bufferedGrip } from './interaction/grab-motion.mjs';
@@ -332,10 +333,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     remaining = phone.tickExploration(seconds);
     roomTimer.visible = remaining > 0;
     if (!remaining) return;
-    const bounds = hudViewBounds({ fovDeg: scene.camera.fov, aspect: scene.camera.aspect, isVr: immersive });
-    const { width, height } = roomTimer.geometry.parameters;
-    const pos = placeHudCorner(bounds, { width: width * roomTimer.scale.x, height: height * roomTimer.scale.y }, 'top-left');
-    roomTimer.position.set(pos.x, pos.y, -DATE_HUD.depth);
+    const timerAt = timerPlacement(scene.camera, scene.renderer?.xr, immersive,
+      roomTimer.geometry.parameters.height * roomTimer.scale.y);
+    roomTimer.position.copy(timerAt);
     roomTimer.userData.draw(remaining);
   }
   let dispensed;
@@ -3051,10 +3051,6 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       }
       if (['PageUp', 'PageDown'].includes(event.code) &&
           date.active().turnMenuPage(event.code === 'PageDown' ? 1 : -1)) event.preventDefault();
-      if (date.getView()?.qte && ['Digit1','Digit2','Digit3'].includes(event.code)) {
-        const choice = date.getView().choices[Number(event.code.at(-1)) - 1];
-        if (choice) date.voice().choose(choice.id);
-      }
       if (event.code === 'Escape' && date.active().isInteracting()) date.active().cancelInteraction();
       if (event.code === 'Enter') date.active().skillConfirm();
       if (event.code === 'KeyH') date.active().skillHelp();
@@ -3134,7 +3130,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     camera: camera.object3D, load: loaderModels, crockery,
     bedroomMaterial: prefix => [...prepared].find(material => material.name.startsWith(prefix) && material.map), show, announce: venueSound,
     audioContext: venueAudioContext,
-    onObjectiveComplete: () => sound.play(true, .035),
+    onObjectiveComplete: milestone => playObjectiveChime(sound.context, milestone, requestedReduced),
     duckAudio(level) { if (sound.context) ensureVenueAudio(sound.context).duck(level); },
     reset(newGame) {
       freeRoam = resetBedroomOnReturn({

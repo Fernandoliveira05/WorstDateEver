@@ -1,0 +1,86 @@
+[
+  {
+    "persona": "caio", "id": "caio_book",
+    "label": "Descobrir que livro mudou sua visão do amor",
+    "counts": "O date identifica Tudo sobre o amor ou a autora bell hooks e relaciona a leitura ao jeito de pensar o amor.",
+    "partial": "Cita o livro ou a autora sem dizer o que mudou.",
+    "doesNotCount": "Só dizer que gosta de ler."
+  },
+  {
+    "persona": "caio", "id": "caio_past",
+    "label": "Entender o que ficou do último namoro",
+    "counts": "O date conta como a relação longa que terminou influencia seu jeito de se envolver hoje.",
+    "partial": "Menciona que saiu de uma relação longa.",
+    "doesNotCount": "Uma opinião genérica sobre namoro."
+  },
+  {
+    "persona": "caio", "id": "caio_journalism",
+    "label": "Descobrir em que ponto da carreira ele está",
+    "counts": "Ele revela que ainda estuda Jornalismo, mesmo se já se apresentar como jornalista.",
+    "partial": "Diz que é jornalista ou menciona a USP sem explicar a situação.",
+    "doesNotCount": "Falar de notícias ou política."
+  },
+  {
+    "persona": "rafa", "id": "rafa_angra",
+    "label": "Descobrir onde ele sonha em ter uma casa",
+    "counts": "Rafa revela o sonho de ter uma casa em Angra. O lugar basta em resposta direta.",
+    "partial": "Menciona a casa dos sonhos sem situá-la.",
+    "doesNotCount": "Falar de uma viagem ou de uma casa que já tem."
+  },
+  {
+    "persona": "rafa", "id": "rafa_father",
+    "label": "Entender por que ele e o pai discordam",
+    "counts": "Rafa liga a falta de compreensão do pai ao sonho de empreender ou ter uma casa em Angra.",
+    "partial": "Menciona o desacordo sem explicar o assunto.",
+    "doesNotCount": "Falar apenas da mãe ou dos negócios."
+  },
+  {
+    "persona": "rafa", "id": "rafa_ex",
+    "label": "Descobrir como ele se sente em relação à ex",
+    "counts": "Rafa revela um sentimento atual pela ex ou admite que ainda não superou a relação, mesmo indiretamente.",
+    "partial": "Menciona a ex sem se abrir.",
+    "doesNotCount": "Apenas o jogador supõe que ele sente saudade."
+  },
+  {
+    "persona": "bia", "id": "bia_friend",
+    "label": "Entender o que mudou no trio de amigas",
+    "counts": "Amanda revela a briga ou o afastamento recente da melhor amiga. Não exigir a causa.",
+    "partial": "Menciona o trio ou que sente falta de uma amiga.",
+    "doesNotCount": "Fofoca sobre terceiros."
+  },
+  {
+    "persona": "bia", "id": "bia_clinic",
+    "label": "Descobrir quem seria a paciente dos sonhos",
+    "counts": "Amanda indica Kylie Jenner como paciente dos sonhos, inclusive por resposta curta.",
+    "partial": "Fala em colocar lentes numa celebridade sem identificá-la.",
+    "doesNotCount": "Falar de uma celebridade sem contexto de atendimento."
+  },
+  {
+    "persona": "bia", "id": "bia_jealousy",
+    "label": "Descobrir como ela lida com ciúmes",
+    "counts": "Amanda reconhece o próprio ciúme ou descreve como reage quando o sente.",
+    "partial": "Menciona insegurança afetiva sem falar da própria reação.",
+    "doesNotCount": "Perguntar se o jogador é ciumento."
+  },
+  {
+    "persona": "luiza", "id": "luiza_jorge",
+    "label": "Descobrir quem é Jorge na vida dela",
+    "counts": "Ana identifica Jorge como seu cavalo, mesmo em resposta curta.",
+    "partial": "Menciona o carinho por Jorge sem identificá-lo.",
+    "doesNotCount": "Falar apenas da dupla Jorge e Mateus."
+  },
+  {
+    "persona": "luiza", "id": "luiza_home",
+    "label": "Descobrir o que a faz voltar à fazenda",
+    "counts": "Ana relaciona as visitas à fazenda ao vínculo com a família ou os animais.",
+    "partial": "Menciona a fazenda da família ou suas visitas.",
+    "doesNotCount": "Falar de agronomia de forma genérica."
+  },
+  {
+    "persona": "luiza", "id": "luiza_stage",
+    "label": "Descobrir o que ela treina fora do trabalho",
+    "counts": "Ana conta que faz aulas ou pratica canto ou dança.",
+    "partial": "Diz que gosta de cantar ou dançar.",
+    "doesNotCount": "Apenas convidar para dançar ou dizer o nome de uma música."
+  }
+]

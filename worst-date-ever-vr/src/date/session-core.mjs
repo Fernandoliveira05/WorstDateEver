@@ -6,6 +6,9 @@ import { createObjectiveState } from './objectives.mjs';
 
 const VENUES = Object.freeze({caio:'cafe', rafa:'sushi', bia:'bistro', luiza:'bar'});
 const SUPPORTED_SUBSTANCES = new Set(['none', 'weed', 'lsd', 'alcohol']);
+export const REQUIRED_INTEREST = 70;
+export const MIN_PATIENCE = 25;
+export const MIN_COMFORT = 40;
 export const INITIAL_RELATIONSHIP = Object.freeze({ interest: 42, awkwardness: 24, patience: 58, safety: 65 });
 const NO_SPEECH_IMPACT = Object.freeze({ interest: 0, awkwardness: 0, patience: 0, safety: 0 });
 export const PLAYER_ASSESSMENT_MINIMUMS = Object.freeze({
@@ -31,7 +34,7 @@ export function createDateSession(handoff, sessionId, eventSeed = 1) {
     ...(handoff.candy ? { candy: handoff.candy } : {}),
     phase: 'waiting', arrivalState: 'not_started', eventSeed,
     turnSequence: 0, activeEventId: null, completedEventIds: [],
-    relationship: { ...INITIAL_RELATIONSHIP }, objectives: createObjectiveState(eventSeed)
+    relationship: { ...INITIAL_RELATIONSHIP }, objectives: createObjectiveState(eventSeed, handoff.matchId)
   };
 }
 

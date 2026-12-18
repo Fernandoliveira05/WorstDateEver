@@ -1,3 +1,4 @@
+import { createStatusDecisions } from './date-status.mjs';
 import { candyById, candyChoiceId, candyMoment, candyReply } from '../../src/candies.mjs';
 
 // Pitizinha easter egg: what the date can actually notice at each stage of the
@@ -42,6 +43,17 @@ const dialogue = read('dialogue');
 const { choices } = dialogue;
 const physicalActions = read('date-reactions');
 const menus = read('menu-items');
+const ambientObservations = {
+  bird_approaching_bottle: 'Um pássaro está se aproximando da garrafa no boteco.',
+  bird_taking_bottle: 'O pássaro está tentando levar a garrafa.',
+  bird_flying_with_bottle: 'O pássaro está voando com a garrafa.',
+  bird_escaped: 'O pássaro conseguiu fugir com a garrafa.',
+  bird_dropped_bottle: 'O jogador interceptou a garrafa e o pássaro a soltou.',
+  bird_hit: 'O jogador atingiu o pássaro durante o roubo, e ele soltou a garrafa.',
+  dog_approaching_picnic: 'O cachorro está se aproximando do piquenique.',
+  dog_squatting: 'O cachorro se agachou perto do piquenique.',
+  dog_left_poop: 'O cachorro acabou de fazer cocô perto do piquenique.'
+};
 const keys = ['interest','awkwardness','patience','safety'];
 const idle = 20 * 60 * 1000;
 const maxDuration = 16;
@@ -55,7 +67,8 @@ const contextPacket = contract('date-context');
 const replyPacket = contract('npc-reply');
 
 function voiceRecovery(persona, initiative, turnId) {
-  const details = Object.values(persona.personalAnswers ?? {});
+  const { music, family } = persona.personalAnswers ?? {};
+  const details = [music, family].filter(Boolean);
   const opener = details[turnId % details.length] ?? persona.openingLine;
   return { text: initiative ? opener : recoveryLines[persona.id] ?? 'Desculpa, perdi a última parte. Repete pra mim?',
     emotion: 'neutral', gesture: 'shrug', intent: 'smalltalk',
@@ -83,7 +96,7 @@ async function replyWithRetry(providers, input, signal) {
 }
 
 export function createFirstDateServer({ providers = createGeminiProviders() ?? createDeepSeekProviders() ?? createGemmaProviders() ?? createOpenAIProviders(),
-  judge = createObjectiveJudgeProvider(), allowedOrigins = [],
+  judge = createObjectiveJudgeProvider(), decideStatus = createStatusDecisions(), allowedOrigins = [],
   speech = createDateSpeech({ base: process.env.DATE_TTS_URL, personas, dialogue, reactions: physicalActions }) } = {}) {
   const sessions = new Map();
   const rate = new Map();
@@ -245,7 +258,7 @@ export function createFirstDateServer({ providers = createGeminiProviders() ?? c
     ws.handleUpgrade(req, socket, head, client => {
       owner.socket = client;
       client.on('error', () => client.terminate());
-      bindTurn(client, owner, providers, speech, objectiveJudge);
+      bindTurn(client, owner, providers, speech, objectiveJudge, decideStatus);
     });
   });
   server.on('close', () => {
@@ -402,7 +415,7 @@ function recordImpacts(owner, incoming) {
   }
 }
 
-function bindTurn(client, owner, providers, speech, objectiveJudge) {
+function bindTurn(client, owner, providers, speech, objectiveJudge, decideStatus) {
 
   const id = owner.session.sessionId;
   const turnId = owner.next;
@@ -453,12 +466,21 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
       confirmOrder(ordered);
       if (addressedWaiter) { finishWaiterTurn(); return; }
     }
-    const world = { ...owner.world, menu: { ...menu,
+    const world = { ...owner.world, ambientMoment: ambientObservations[owner.world?.ambientMoment] ?? null, menu: initiative ? undefined : { ...menu,
       items: venueItems.map(({ id, name, aliases }) => ({ id, name, aliases })),
       confirmedOrder: ordered?.name ?? null } };
     const objectives = initiative ? [] : objectiveBriefs(owner.world?.objectives);
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
     const promptMemory = owner.memory.render({ turns: 8, events: 5 });
+    const normalizedLine = normalizePlayerSpeech(text);
+    const repeated = repeatsPlayerSpeech(normalizedLine, owner.spokenLines);
+    // Score in parallel. No decision output enters the dialogue prompt.
+    const scoring = !initiative && normalizedLine && !menu?.orderOnly && decideStatus ?
+      decideStatus({ persona, history: promptMemory.history, text, repeated,
+        signal: AbortSignal.any([signal, AbortSignal.timeout(2500)]) }).catch(error => {
+        if (!signal.aborted) console.warn('Status decision failed:', error.message);
+        return null;
+      }) : null;
     const recentEvent = owner.eventDecisions !== previousEventDecisions ? owner.eventDecisions.at(-1) : null;
     const eventDecisions = initiative ? (recentEvent ? [recentEvent] : []) : owner.eventDecisions;
     const eventSummary = initiative && !owner.actions.some(action => action.choiceId === 'impact_poop') ?
@@ -515,14 +537,18 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
       try { resolvedEvent = resolveEvent(owner.session, activeEvent, eventActionId); }
       catch { eventActionId = null; }
     }
-    const normalizedLine = normalizePlayerSpeech(text);
-    const repeated = repeatsPlayerSpeech(normalizedLine, owner.spokenLines);
-    const relationshipDelta = speechRelationshipDelta(fields.playerAssessment, {
+    const fallbackDelta = speechRelationshipDelta(fields.playerAssessment, {
       playerSaid: text, initiative: initiative || recovered,
       repeated, resolvedEvent: Boolean(resolvedEvent)
     });
+    // Preserve authored event scoring and recovery behavior.
+    const decision = recovered || resolvedEvent ? null : await scoring;
+    if (signal.aborted) return;
+    const relationshipDelta = decision ?? fallbackDelta;
+    // Dialogue boundaries remain independent of the Decisions score.
+    const spokenBoundary = isSpokenBoundary(text, fallbackDelta);
     const recentLines = promptMemory.history.map(turn => turn.npc);
-    const replacement = !orderItemId && guardFarewell(fields, { playerSaid: text, delta: relationshipDelta,
+    const replacement = !orderItemId && guardFarewell(fields, { playerSaid: text, delta: fallbackDelta,
       boundaryStreak: owner.boundaryStreak, personaId: persona.id, recentLines });
     if (replacement) fields = { ...fields, ...replacement, objectiveEvidence: [], audioTags: [],
       memory: { facts: [], contradictions: [], topics: [] } };
@@ -546,12 +572,13 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
     const reply = { sessionId: id, turnId, personaId: persona.id,
       text: replyText, emotion: fields.emotion, gesture: fields.gesture, intent,
       relationshipDelta, suggestedEventId, eventActionId, orderItemId, objectiveIds,
+      ...(decision ? { spokenBoundary } : {}),
       ...(objectiveJudge ? { objectiveState: objectiveState.map(item =>
         ({ id: item.id, progress: item.progress, complete: item.complete })) } : {}) };
     if (!replyPacket(reply) || !isPersonaGesture(persona, reply.gesture)) { fail('reply'); return; }
     owner.session = applyApprovedDelta(resolvedEvent?.session ?? owner.session, relationshipDelta);
     owner.objectiveState = objectiveState;
-    if (normalizedLine) owner.boundaryStreak = intent === 'boundary' && isSpokenBoundary(text, relationshipDelta) ?
+    if (normalizedLine) owner.boundaryStreak = intent === 'boundary' && spokenBoundary ?
       owner.boundaryStreak + 1 : 0;
     if (normalizedLine && !initiative && !recovered) owner.spokenLines.add(normalizedLine);
     if (resolvedEvent) {
@@ -647,6 +674,7 @@ function bindTurn(client, owner, providers, speech, objectiveJudge) {
       return;
     }
     if (packet.type !== 'audio.end' || turn.ended) { fail('sequence'); return; }
+    if (owner.world && 'ambientMoment' in packet) owner.world.ambientMoment = packet.ambientMoment;
     turn.ended = true;
     owner.next++;
     owner.session.turnSequence = turnId;

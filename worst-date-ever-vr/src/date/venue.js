@@ -1,3 +1,4 @@
+import { NOTICE_DURATION, noticeFrame, objectiveMilestone } from './objective-feedback.mjs';
 import { DATE_CHARACTER_MODELS } from './character-models.mjs';
 import { candyAtmosphere } from '../candies.mjs';
 import { createNpcSpeech } from './npc-speech.js';
@@ -31,7 +32,7 @@ import { collectRiders, wakeTouching } from '../interaction/containers.mjs';
 import { gripZoneDistance, preferStackIntent, rankGrabCandidates, restsOn } from '../interaction/stack-select.mjs';
 import layout from '../../content/shared/venue-layout.json';
 import { objectGroup } from '../scene-objects.js';
-import { INTERACTION_STYLE, arcSlots, cardWidth, cardCorners, gazeShowsMenu } from './interaction-arc.mjs';
+import { INTERACTION_STYLE } from './interaction-arc.mjs';
 import { authoredGrip, heldGripPose, gripSurface, objectGrip } from '../grip-pose.mjs';
 import { GRASP, GRIP_PROFILE, createGraspHoldState, createGraspProxy, evaluateGrips, updateGraspHold } from '../grasp.mjs';
 import { seatVenueGripZones, tabletopGripZones } from './venue-grips.js';
@@ -50,7 +51,7 @@ import { EVENT_PRESENTATION } from './event-presentation.mjs';
 import { qteConfig, qteMenuAnchor, qteMenuSlots } from './qte.mjs';
 import { friendVisitMotion } from './event-visitor.mjs';
 import { EVENT_CAUSE_STAGES, eventStage, friendArrivalSeconds, stageTimeline } from './event-causes.mjs';
-import { SKILL_UI, actionCategories, availablePhysicalActions, fixedSkillAnchor } from './physical-interactions.mjs';
+import { SKILL_UI, availablePhysicalActions, fixedSkillAnchor } from './physical-interactions.mjs';
 import { createPhysicalScene } from './physical-scene.js';
 import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
@@ -78,14 +79,15 @@ import {
 import { profileIdForSceneObject, sceneProfile } from '../interaction/scene-coverage.mjs';
 import { CAPTION_UI, END_SCREEN, UI_LAYER, UI_VIEW, applyUiLayer, clampViewDistance, createPanelFollow } from '../ui-layout.mjs';
 import {
-  DATE_HUD, END_SCREEN_PALETTE, SIDE_MENU_STYLE, clampPanelTopToElevation,
-  hudViewBounds, objectiveHeaderLayout, peripheralPlacement, placeHudCorner
+  DATE_HUD, END_SCREEN_PALETTE, clampPanelTopToElevation,
+  objectiveHeaderLayout, peripheralPlacement, timerPlacement
 } from './hud-layout.mjs';
 import { createInteractionEvents } from '../interaction/events.mjs';
 import { createSceneMechanismSystem, doorDescriptor } from '../interaction/scene-mechanisms.mjs';
 import { buildChairBody, createChairRig } from '../interaction/chair-runtime.mjs';
 import { advanceGripLoad } from '../interaction/body-drive.mjs';
 import { applyBackfaceCulling } from '../backface-culling.mjs';
+import { MIN_COMFORT, MIN_PATIENCE, REQUIRED_INTEREST } from './session-core.mjs';
 import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, objectiveDefinition } from './objectives.mjs';
 import { createVenueDoorAudioGate } from './venue-door-audio.mjs';
 import { createBirdHeist, loadBirdHeistTemplate } from './bird-heist.mjs';
@@ -940,7 +942,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const heistBottle = propsById['bar-bottle'];
   const birdHeist = boteco && birdTemplate && heistBottle ? createBirdHeist(THREE, {
     template: birdTemplate, parent: people, world, bottleProp: heistBottle, borrow,
-    choose: id => Boolean(voice?.choose?.(id)),
     openBeat: id => Boolean(voice?.openBeat?.(id)),
     haptic: (side, amount) => haptic(side, amount),
     audioCue: (...args) => audioCue(...args)
@@ -1421,8 +1422,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   if (pitizinhaTrip && Number.isFinite(tripSkip) && tripSkip > 0) pitizinhaTrip.skipTo(tripSkip);
   const candyEffects = pitizinhaTrip ?? createCandyEffects(THREE, { group, camera, actors, date, candy,
     reduced: reducedEffects(), canGlimpse: () => candyGlimpseAllowed });
-  let interactionMenu = 'root';
-  let interactionCategory = null;
   // Animated every tick, so they live outside the frozen/batched architecture.
   const dateDrink = cylinder([.035,.072,.035], [0,-4,0], ceramic, tableProps);
   dateDrink.visible = false;
@@ -1495,9 +1494,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   waterPuddle.visible = false;
   tableProps.add(waterPuddle);
 
-  const panel = new THREE.Group();
-  panel.name = 'venue-event-choices';
-  interfaces.add(panel);
   // HUD anchor: children keep the peripheral layout in anchor-local space.
   // In VR the anchor lazily eases after the head (deadzone + damping) instead
   // of rigidly head-locking, so peripheral elements can be glanced at.
@@ -1525,74 +1521,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   speakerTab.position.set(-.43, .20, .025);
   captionRig.add(speakerTab);
   await breathe();
-  const cards = new Map();
-  function makeCard(key) {
-    const card = new THREE.Group();
-    card.name = 'venue-interaction-' + key;
-    const background = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
-      color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, depthTest: false,
-      side: THREE.DoubleSide, toneMapped: false
-    }));
-    applyUiLayer(background, UI_LAYER.worldCard);
-    const label = textPlane(THREE, .82, INTERACTION_STYLE.cardHeight, '', 1000, 260, { kind: 'arc-label' });
-    applyUiLayer(label, UI_LAYER.worldCardText);
-    label.position.z = .002;
-    card.add(background, label);
-    card.userData = { key, background, label, action: null, target: new THREE.Vector3(),
-      opacity: 0, entering: true, width: 0, focused: false, flashUntil: 0 };
-    background.userData.card = card;
-    label.userData.card = card;
-    panel.add(card);
-    cards.set(key, card);
-    return card;
-  }
-  function drawCard(card, width) {
-    const { background, label } = card.userData;
-    const corners = cardCorners(card.userData.key, width);
-    const textureWidth = width + .10;
-    const textureHeight = INTERACTION_STYLE.cardHeight + .08;
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap(([x, y]) => [x, y, 0]), 3));
-    geometry.setIndex([0, 2, 1, 0, 3, 2]);
-    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(corners.flatMap(([x, y]) => [
-      x / textureWidth + .5, y / textureHeight + .5
-    ]), 2));
-    geometry.computeVertexNormals();
-    background.geometry.dispose();
-    background.geometry = geometry;
-    const canvas = document.createElement('canvas');
-    canvas.width = 1024; canvas.height = 320;
-    const ctx = canvas.getContext('2d');
-    const sx = x => (x / textureWidth + .5) * canvas.width;
-    const sy = y => (.5 - y / textureHeight) * canvas.height;
-    ctx.beginPath();
-    corners.forEach(([x, y], i) => i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y)));
-    ctx.closePath();
-    ctx.fillStyle = card.userData.focused || card.userData.selected ? '#51203F' :
-      card.userData.event ? '#5A2146' : INTERACTION_STYLE.fill;
-    ctx.fill();
-    ctx.lineWidth = card.userData.focused || card.userData.selected ? 8 : card.userData.event ? 7 : 5;
-    ctx.strokeStyle = card.userData.focused || card.userData.selected ? INTERACTION_STYLE.text :
-      card.userData.event ? INTERACTION_STYLE.highlight : INTERACTION_STYLE.outline;
-    ctx.stroke();
-    const marker = card.userData.focused || card.userData.selected ? 14 : 11;
-    ctx.fillStyle = card.userData.focused || card.userData.selected ? INTERACTION_STYLE.text : INTERACTION_STYLE.outline;
-    corners.forEach(([x, y]) => ctx.fillRect(sx(x) - marker / 2, sy(y) - marker / 2, marker, marker));
-    if (card.userData.event) {
-      ctx.fillStyle = INTERACTION_STYLE.highlight;
-      ctx.fillRect(sx(corners[0][0]) + 18, sy(corners[0][1]) + 10, 47, 5);
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    background.material.map?.dispose();
-    background.material.map = texture;
-    background.material.needsUpdate = true;
-    label.geometry.dispose();
-    label.geometry = new THREE.PlaneGeometry(width - .04, INTERACTION_STYLE.cardHeight);
-    label.userData.resizeTexture(Math.round((width - .04) / INTERACTION_STYLE.cardHeight * 260), 260);
-    label.userData.draw(card.userData.text ?? '');
-    card.userData.width = width;
-  }
   const playerCaption = textPlane(THREE, 1.18, .155, '', 1400, 184, { kind: 'player-caption', hud: true });
   playerCaption.position.set(0, -.264, .012);
   playerCaption.visible = false;
@@ -1616,7 +1544,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let lastMicKey = '';
   let micClock = 0;
   let lastOrderHint;
-  const optionCenter = new THREE.Vector3();
   const hudAnchorPosition = new THREE.Vector3();
   const hudAnchorQuaternion = new THREE.Quaternion();
   const hudViewerPosition = new THREE.Vector3();
@@ -1627,13 +1554,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const HUD_DEADZONE_DEG = 3;
   const HUD_POSITION_DEADZONE = .035;
   let hudAnchorReady = false;
-  const cameraWorldPosition = new THREE.Vector3();
-  const cameraWorldQuaternion = new THREE.Quaternion();
-  const panelWorldQuaternion = new THREE.Quaternion();
-  const panelInverseQuaternion = new THREE.Quaternion();
-  const cardTiltQuaternion = new THREE.Quaternion();
-  const cardTargetWorld = new THREE.Vector3();
-  const cardZAxis = new THREE.Vector3(0, 0, 1);
   const qteFocusPoint = new THREE.Vector3();
   const qteSourcePoint = new THREE.Vector3();
   const qteMenuCenter = new THREE.Vector3();
@@ -1643,25 +1563,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const skillMenuRight = new THREE.Vector3();
   const skillMenuFacing = new THREE.Vector3();
   const playerPosition = new THREE.Vector3();
-  const cardWorldPosition = new THREE.Vector3();
-  function keepCardClear(card) {
-    const { width } = card.userData;
-    const radius = Math.hypot(width / 2 + .04, INTERACTION_STYLE.cardHeight / 2 + .02) * card.scale.x;
-    panel.localToWorld(cardWorldPosition.copy(card.position));
-    clampViewDistance(cardWorldPosition, playerPosition, UI_VIEW.minDistance + radius);
-    card.position.copy(panel.worldToLocal(cardWorldPosition));
-  }
-  const dateRight = new THREE.Vector3();
-  const dateForward = new THREE.Vector3();
-  const gazeVector = new THREE.Vector3();
   const worldUp = new THREE.Vector3(0, 1, 0);
-  let gazeVisible = true;
-  let gazeAwayFor = 0;
-  let menuPresence = 1;
   const objectiveHolds = new Set();
-  let knownObjectives = null, objectiveNotice = '', objectiveNoticeUntil = 0;
+  let knownObjectives = null, noticeAge = NOTICE_DURATION;
   const feelingBars = createFeelingBars(THREE);
-  hudRoot.add(feelingBars);
+  interfaces.add(feelingBars);
+  const toHead = new THREE.Vector3();
+  const gazeDirection = new THREE.Vector3();
+  let barsFocused = false;
+  feelingBars.material.opacity = 0;
   feelingBars.visible = false;
   const currentHeadBounds = new THREE.Box3();
   const objectiveHud = createObjectiveHud(THREE);
@@ -2247,6 +2157,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const crumbs = createCrumbBurst(THREE, tableProps, { reduced: reducedEffects });
   const mouthTimers = new Map();
   let current;
+  let recentAmbientMoment = null;
+  let lastAmbientTime = -Infinity;
   let lastView = '';
   let departureCueAt = null;
   let lastResolvedMenu;
@@ -2283,11 +2195,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // Squat clip and drop the pre-built poop prop at its tail. When the beat
   // ends (resolved, abandoned on departure, or teardown), resume the dog and
   // the walker and hide the prop again if it was never dropped.
-  function driveDogEvent({ eventVisual, eventAge, beat, walkProgress }) {
+  function driveDogEvent({ ambient, time, walkProgress }) {
     const forced = dogEventForcedAge != null;
-    const active = forced || (eventVisual === 'dog_poop' && beat &&
-      ['announce', 'animate', 'choice_window', 'resolve'].includes(beat.phase));
-    const age = forced ? dogEventForcedAge : eventAge;
+    const active = forced || ambient?.id === 'dog_poop';
+    const age = forced ? dogEventForcedAge : time - (ambient?.at ?? time);
     if (!active) {
       if (dogEvent) {
         dogWalkerFrozen = false;
@@ -2891,8 +2802,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // then read its state. The discrete events (VAD start, turn submit, reply,
     // turn end) arrive from voice.js asynchronously between frames.
     conversation.dialogue(seated && leave < 0 && view.session.phase === 'dialogue');
-    conversation.block(qteActive || menuState.held || Boolean(physicalScene.state()) ||
-      Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase)));
+    conversation.block(menuState.held || Boolean(physicalScene.state()));
     conversation.reflect(view.reflecting);
     const npcSpeakingNow = speech.playing();
     if (npcSpeakingNow !== prevNpcSpeaking) {
@@ -2913,27 +2823,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const barsEligible = Boolean(head && date.actor.visible && seated && leave < 0 &&
       view.session.phase !== 'completed');
     const activeSkill = physicalScene.state();
-    const barsTarget = barsEligible && (!activeSkill || activeSkill.action.type === 'instant') ? 1 : 0;
-    feelingBars.material.opacity = THREE.MathUtils.lerp(feelingBars.material.opacity, barsTarget,
-      Math.min(1, dt * 9));
-    feelingBars.visible = barsEligible && feelingBars.material.opacity > .025;
     if (head && date.actor.visible) {
       head.getWorldPosition(facePoint);
       const forward = new THREE.Vector3(0, -.05, .085).applyQuaternion(date.actor.quaternion);
       facePoint.add(forward);
-      optionCenter.copy(facePoint);
-      dateForward.copy(playerPosition).sub(optionCenter).setY(0).normalize();
-      dateRight.crossVectors(worldUp, dateForward).normalize();
-      if (viewerDirection) {
-        const alignment = gazeVector.copy(optionCenter).sub(playerPosition).normalize().dot(viewerDirection());
-        if (gazeShowsMenu(alignment, gazeVisible)) {
-          gazeVisible = true;
-          gazeAwayFor = 0;
-        } else if (gazeVisible) {
-          gazeAwayFor += dt;
-          if (gazeAwayFor >= INTERACTION_STYLE.gazeAwaySeconds) gazeVisible = false;
-        }
-      }
       face.position.copy(facePoint);
       face.aabbNeedsUpdate = true;
       torso.position.copy(facePoint.clone().add(new THREE.Vector3(0,-.36,-.08)));
@@ -3016,7 +2909,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // freezes the walker in place while the dog squats and the prop is out.
       const walkLength = routeLength(parkDogWalkRoute);
       const rawProgress = (parkDogWalkStart + t * parkDogWalkSpeed / Math.max(.01, walkLength)) % 1;
-      const walkProgress = driveDogEvent({ eventVisual, eventAge, beat, walkProgress: rawProgress });
+      const walkProgress = driveDogEvent({ ambient: view.ambientEvent, walkProgress: rawProgress, time: t });
       actors[3].actor.visible = true;
       updateActor(actors[3], parkDogWalkRoute, walkProgress, true, 0, worldDt, 0);
       actors[3].actor.userData.activity = dogEvent ? 'waiting' : 'walking';
@@ -3204,6 +3097,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     impacts.update(worldDt);
     birdHeist?.tick(worldDt, view);
     iceBed?.update(worldDt);
+    const moment = birdHeist?.ambientMoment() ?? (dogEvent ?
+      (dogEvent.poopShown ? 'dog_left_poop' : dogEvent.squatting ? 'dog_squatting' : 'dog_approaching_picnic') : null);
+    if (moment) {
+      recentAmbientMoment = moment;
+      lastAmbientTime = t;
+    }
     for (const prop of props) {
       if (prop.broken) {
         if (prop === heistBottle) prop.restockAt = undefined;
@@ -3252,7 +3151,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     hitReactions?.update();
     seatedRecovery.apply(worldDt);
     hitVfx?.update(worldDt, camera);
-    if (feelingBars.visible) feelingBars.userData.draw(view.session.relationship, t);
     updateFaces(worldDt);
     candyGlimpseAllowed = !qteActive && !physicalScene.state() &&
       !(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
@@ -3267,8 +3165,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const voiceSkill = physicalScene.state();
     const ordering = menuState.held || ['approaching', 'ready', 'presenting'].includes(tableService?.phase);
     const voiceBlocked = view.timeRemaining === 0 || (!view.canSpeak && !(view.reflecting && ordering)) ||
-      Boolean(speech.playing()) || Boolean(voiceSkill) || qteActive ||
-      Boolean(beat && ['qte', 'animate', 'choice_window'].includes(beat.phase));
+      Boolean(speech.playing()) || Boolean(voiceSkill);
     voice.tick(voiceBlocked);
     const voiceState = voice.state();
     micIcon.userData.update(voiceState, dt);
@@ -3277,12 +3174,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const completedObjectives = (view.objectives ?? []).filter(item => item.complete).map(item => item.id);
     const newlyCompleted = knownObjectives ? completedObjectives.filter(id => !knownObjectives.has(id)) : [];
     if (newlyCompleted.length) {
-      objectiveNotice = newlyCompleted.length === 1 ?
-        'Objetivo cumprido · ' + objectiveDefinition(newlyCompleted[0]).label :
-        newlyCompleted.length + ' objetivos cumpridos';
-      objectiveNoticeUntil = t + 4;
-      objectiveToast.userData.draw(newlyCompleted, view.objectiveProgress);
-      onObjectiveComplete();
+      const milestone = objectiveMilestone(view.objectiveProgress, newlyCompleted.length);
+      noticeAge = 0;
+      objectiveToast.userData.draw(newlyCompleted, view.objectiveProgress, milestone);
+      onObjectiveComplete(milestone);
     }
     knownObjectives = new Set(completedObjectives);
     const vrHud = isVr();
@@ -3291,20 +3186,36 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const atPeriphery = (az, el, depth = hudDepth) =>
       peripheralPlacement({ az, el, depth });
 
-    // Timer: small, upper-left periphery.
-    const timerAt = atPeriphery(periphery.timer.az, periphery.timer.el);
-    timerHud.position.set(timerAt.x, timerAt.y, timerAt.z);
-
+    // Keep the timer at the top center.
+    const timerAt = timerPlacement(perspectiveCamera, camera?.el?.sceneEl?.renderer?.xr, vrHud,
+      timerHud.geometry.parameters.height * timerHud.scale.y);
+    timerHud.position.copy(timerAt);
     // Subtitle/speech block: low, below the date's chin line (~-27 deg), with
     // the speaker/mic header strip still fully below the central cone.
     const captionAt = atPeriphery(0, periphery.captionEl, CAPTION_UI.distance);
     captionRig.position.set(captionAt.x, captionAt.y, captionAt.z);
 
-    // Relationship bars: small upper-right periphery.
-    feelingBars.scale.setScalar(DATE_HUD.barsScale);
-    const barsAt = atPeriphery(periphery.bars.az, periphery.bars.el);
-    feelingBars.position.set(barsAt.x, barsAt.y, barsAt.z);
-    feelingBars.rotation.set(0, 0, 0);
+    if (barsEligible && (!activeSkill || activeSkill.action.type === 'instant')) {
+      toHead.copy(facePoint).sub(playerPosition).normalize();
+      const gaze = viewerDirection?.() ?? getViewer()?.getWorldDirection(gazeDirection);
+      // A wider exit angle keeps small head movements from flickering the bars.
+      barsFocused = Boolean(gaze && toHead.dot(gaze) > Math.cos(
+        THREE.MathUtils.degToRad(barsFocused ? 35 : 25)));
+      const opacity = THREE.MathUtils.damp(feelingBars.material.opacity, barsFocused ? 1 : 0, 12, dt);
+      feelingBars.material.opacity = opacity;
+      feelingBars.visible = opacity > .02;
+      head.getWorldPosition(feelingBars.position);
+      feelingBars.position.y += .70 + feelingBars.geometry.parameters.height * DATE_HUD.barsScale / 2;
+      if (!reducedEffects()) feelingBars.position.y -= .04 * (1 - opacity);
+      interfaces.worldToLocal(feelingBars.position);
+      feelingBars.lookAt(playerPosition);
+      feelingBars.scale.setScalar(DATE_HUD.barsScale);
+    } else {
+      barsFocused = false;
+      feelingBars.material.opacity = 0;
+      feelingBars.visible = false;
+    }
+    if (feelingBars.visible) feelingBars.userData.draw(view.session.relationship, t);
 
     // Objectives: on-demand exception; opens centred in front.
     objectiveHud.position.set(0, 0, -DATE_HUD.objectivesDepth);
@@ -3315,12 +3226,19 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const toastAt = atPeriphery(0, periphery.toastEl);
     const requirementAt = atPeriphery(0, periphery.requirementEl);
     requirementHud.scale.setScalar(1.3);
-    objectiveToast.visible = view.session.phase === 'dialogue' && t < objectiveNoticeUntil &&
-      !objectivesOpen && !orderHud.visible;
-    objectiveToast.scale.setScalar(1.15);
-    objectiveToast.position.set(toastAt.x, toastAt.y, toastAt.z);
+    objectiveToast.visible = (view.session.phase === 'dialogue' || Boolean(view.successStep)) &&
+      noticeAge < NOTICE_DURATION && !objectivesOpen && !orderHud.visible;
+    if (objectiveToast.visible) {
+      const frame = noticeFrame(noticeAge, reducedEffects());
+      objectiveToast.userData.animate(frame);
+      objectiveToast.scale.setScalar(1.1 * frame.scale);
+      // Leave a small gap under the timer even in the narrower eye frustum.
+      const bottom = timerAt.y - timerHud.geometry.parameters.height * timerHud.scale.y / 2;
+      objectiveToast.position.set(toastAt.x, Math.min(toastAt.y, bottom - .078), toastAt.z);
+      noticeAge += dt;
+    }
     requirementHud.position.set(requirementAt.x, requirementAt.y, requirementAt.z);
-    requirementHud.visible = Boolean(view.requirementNotice) && !objectivesOpen && !orderHud.visible;
+    requirementHud.visible = Boolean(view.requirementNotice) && !objectiveToast.visible && !objectivesOpen && !orderHud.visible;
     if (requirementHud.visible) requirementHud.userData.draw(view.requirementNotice);
 
     // Notebook hint: lower-left periphery; hidden while the action menu or
@@ -3328,7 +3246,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     notebookHint.scale.setScalar(1.45);
     const notebookAt = atPeriphery(periphery.notebook.az, periphery.notebook.el);
     notebookHint.position.set(notebookAt.x, notebookAt.y, notebookAt.z);
-    notebookHint.visible = !objectivesOpen && menuPresence <= .04;
+    notebookHint.visible = !objectivesOpen;
     notebookHint.userData.draw(objectivesOpen, vrHud, view.objectiveProgress);
 
     // Relationship delta toast: right periphery below the bars.
@@ -3393,7 +3311,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const dateHudVisible = !['waiting', 'completed'].includes(view.session.phase);
     objectiveHud.visible = dateHudVisible && objectivesOpen;
     timerHud.visible = view.session.phase !== 'completed';
-    notebookHint.visible = dateHudVisible && !objectivesOpen && menuPresence <= .04;
+    notebookHint.visible = dateHudVisible && !objectivesOpen;
     relationshipToast.visible = dateHudVisible && relationshipToast.userData.visible;
     const spoken = speechKey(view);
     if (voiceState.busy && !view.successStep) speech.stop();
@@ -3407,7 +3325,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (view.successStep === 'reply') speech.prepare(view.farewellCaption, 'warm');
     }
     const duck = voiceState.busy || voiceState.recording || speech.playing();
-    music.tick(dt, { duck });
+    // duckAudio already lowers the shared music bus by 12 dB in every venue.
+    music.tick(dt);
     const duckLevel = duck ? 1 : 0;
     if (duckLevel !== lastDuck) { lastDuck = duckLevel; duckAudio(duckLevel); }
     if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
@@ -3466,155 +3385,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         if (skillGuideClock >= .033) { skillGuide.userData.draw(skill); skillGuideClock = 0; }
       }
     }
-    // A passive event (dog poop) or a physical-only event (bird heist) asks
-    // nothing of the player through the menu: the usual menu stays.
-    const eventChoice = beat && !beat.definition.passive && !beat.definition.physicalOnly &&
-      ['qte', 'animate', 'choice_window'].includes(beat.phase);
-    if (eventChoice || view.session.phase !== 'dialogue') interactionMenu = 'root';
-    const contextualChoices = eventChoice ? view.choices : view.choices.filter(choice => choice.id === 'finish');
-    const actions = contextualChoices.map(choice => ({
-      key: 'choice:' + choice.id,
-      label: choice.label,
-      event: beat && ['qte', 'animate', 'choice_window'].includes(beat.phase),
-      tone: choice.id === 'middle_finger' ? 'danger' : 'default',
-      action: () => {
-      if (choice.id === 'middle_finger') onGesture?.();
-      voice.choose(choice.id);
-      }
-    }));
-    // Gaze-triggered interaction controls shown on desktop and in VR:
-    // "Interagir" opens the physical-action categories (pick up/throw/eat),
-    // "Centralizar" re-centres the seated view (same as R / VR recenter).
-    // Their side layout lives below eye level and slightly smaller
-    // (SIDE_MENU_STYLE) so they do not cover background NPCs beside the head.
-    const utilities = [];
-    if (skill) {
-      // Skill scenes use their own spatial controls and tutorial, not the conversation arc.
-    } else if (view.session.phase === 'completed') utilities.push({ key: 'exit', label: 'Sair', action: restart });
-    else if (view.session.phase === 'dialogue' && !eventChoice && (!voiceState.busy || voiceState.recording)) {
-      const availablePhysical = availablePhysicalActions({ phase: view.session.phase, event: beat,
-        busy: voiceState.busy || !view.canSpeak || holds.size > 0, time: t,
-        lastUsed: physicalScene.lastUsed(), objects: physicalScene.objects() });
-      if (interactionMenu === 'root') {
-        if (availablePhysical.length) utilities.push({ key: 'interact', label: 'Interagir',
-          action: () => { interactionMenu = 'categories'; } });
-        if (voiceState.ready && voiceState.manual && !voiceBlocked)
-          utilities.push({ key: 'mute',
-            label: voiceState.recording ? 'Enviar fala' : 'Falar',
-            action: voice.toggle, tone: voiceState.recording ? 'recording' : 'voice' });
-      } else if (interactionMenu === 'categories') {
-        for (const category of actionCategories.filter(item => availablePhysical.some(action => action.category === item)))
-          utilities.push({ key: 'category:' + category, label: category,
-            action: () => { interactionCategory = category; interactionMenu = 'actions'; } });
-        utilities.push({ key: 'back', label: 'Voltar', action: () => { interactionMenu = 'root'; } });
-      } else {
-        for (const action of availablePhysical.filter(item => item.category === interactionCategory))
-          utilities.push({ key: 'physical:' + action.id, label: action.label,
-            action: () => { if (physicalScene.begin(action.id, view)) {
-              speech.stop();
-              interactionMenu = 'root';
-            } } });
-        utilities.push({ key: 'back', label: 'Voltar', action: () => { interactionMenu = 'categories'; } });
-      }
-    }
-    const showRecenter = !skill && !eventChoice && view.session.phase === 'dialogue' && interactionMenu === 'root';
-    if (showRecenter) utilities.push({ key: 'recenter', label: 'Centralizar', action: recenter });
     const statusLine = voiceState.error ? voiceState.message : [view.reflecting ? 'Ouça a resposta antes de continuar' : '',
-      view.session.phase === 'dialogue' && t < objectiveNoticeUntil ? objectiveNotice : '',
       view.round === 'answer' && view.canSpeak ? 'Ela quer ouvir você' : '',
       view.session.phase !== 'dialogue' ? '' : view.timeRemaining === 0 ? 'Avaliando a última resposta…' :
         view.timeRemaining <= 30 ? 'Últimos segundos · faça uma última pergunta ou peça a conta' : '',
       !menuState.held && voiceState.message ? voiceState.message : ''
     ].filter(Boolean).join('  ·  ');
     const subtitleText = speech.subtitle?.() ?? view.caption;
-    const label = [subtitleText, view.result, statusLine, ...actions.map(action => action.label),
-      ...utilities.map(action => action.label)].join('|');
+    const label = [subtitleText, view.result, statusLine].join('|');
     if (label !== lastView) {
       lastView = label;
       heading.userData.draw(subtitleText);
       status.visible = Boolean(statusLine);
       if (status.visible) status.userData.draw(statusLine, null, voiceState.error ? 'error' : 'default');
       panelSurface.userData.draw();
-    }
-    const available = [...actions, ...utilities];
-    const eventNeedsChoice = eventChoice;
-    menuPresence = THREE.MathUtils.clamp(menuPresence + dt /
-      (gazeVisible || eventNeedsChoice ? INTERACTION_STYLE.gazeEnterSeconds : -INTERACTION_STYLE.gazeExitSeconds), 0, 1);
-    // Action cards and event choices sit in left/right peripheral columns
-    // (~34 deg off-centre), low over the table edge, so the centre stays
-    // clear for the date while the cards remain readable and raycastable.
-    panel.visible = true;
-    const menuCount = available.length;
-    const menuCardScale = SIDE_MENU_STYLE.scale;
-    const width = cardWidth(Math.max(1, menuCount));
-    const leftCount = Math.ceil(menuCount / 2);
-    const cardRows = periphery.cards.rowEls;
-    const rowStep = cardRows.length > 1 ? cardRows[1] - cardRows[0] : -11;
-    const slots = new Array(menuCount);
-    for (let i = 0; i < menuCount; i++) {
-      const left = i < leftCount;
-      const row = left ? i : i - leftCount;
-      const el = cardRows[0] + row * rowStep;
-      const pos = peripheralPlacement({
-        az: (left ? -1 : 1) * periphery.cards.az,
-        el,
-        depth: hudDepth
-      });
-      slots[i] = { x: pos.x, y: pos.y, z: pos.z, tilt: 0 };
-    }
-    hudRoot.updateWorldMatrix(true, false);
-    hudRoot.getWorldPosition(cameraWorldPosition);
-    hudRoot.getWorldQuaternion(cameraWorldQuaternion);
-    panel.updateWorldMatrix(true, false);
-    panel.getWorldQuaternion(panelWorldQuaternion);
-    panelInverseQuaternion.copy(panelWorldQuaternion).invert();
-    const activeKeys = new Set();
-    available.forEach((option, index) => {
-      activeKeys.add(option.key);
-      const card = cards.get(option.key) ?? makeCard(option.key);
-      const data = card.userData;
-      data.action = option.action;
-      if (data.event !== Boolean(option.event)) {
-        data.event = Boolean(option.event);
-        data.width = 0;
-      }
-      if (data.text !== option.label || data.width !== width) {
-        data.text = option.label;
-        drawCard(card, width);
-      }
-      const slot = slots[index] ?? { x: 0, y: -hudDepth, z: -hudDepth, tilt: 0 };
-      cardTargetWorld.set(slot.x, slot.y, slot.z)
-        .applyQuaternion(cameraWorldQuaternion).add(cameraWorldPosition);
-      data.target.copy(cardTargetWorld);
-      panel.worldToLocal(data.target);
-      if (data.entering) {
-        card.position.copy(data.target);
-        data.entering = false;
-      }
-      card.visible = menuPresence > .04;
-      card.position.lerp(data.target, Math.min(1, dt * INTERACTION_STYLE.moveSpeed));
-      data.opacity = Math.min(1, data.opacity + dt / INTERACTION_STYLE.enterSeconds);
-      const selected = data.focused || t < data.flashUntil;
-      if (data.selected !== (t < data.flashUntil)) {
-        data.selected = t < data.flashUntil;
-        drawCard(card, width);
-      }
-      data.background.material.opacity = data.opacity * menuPresence * (selected ? 1 : INTERACTION_STYLE.opacity);
-      data.label.material.opacity = data.opacity * menuPresence;
-      const scale = (data.focused ? INTERACTION_STYLE.focusScale : 1) * menuCardScale;
-      card.scale.setScalar(THREE.MathUtils.lerp(card.scale.x, scale, Math.min(1, dt * 14)));
-      cardTiltQuaternion.setFromAxisAngle(cardZAxis, slot.tilt);
-      card.quaternion.copy(panelInverseQuaternion)
-        .multiply(cameraWorldQuaternion).multiply(cardTiltQuaternion);
-    });
-    for (const [key, card] of cards) {
-      if (activeKeys.has(key)) continue;
-      const data = card.userData;
-      data.action = null;
-      data.opacity = Math.max(0, data.opacity - dt / INTERACTION_STYLE.enterSeconds);
-      data.background.material.opacity = data.opacity * menuPresence * INTERACTION_STYLE.opacity;
-      data.label.material.opacity = data.opacity * menuPresence;
-      card.visible = data.opacity > 0 && menuPresence > .04;
     }
     if (view.showResultSummary) failureScreen.update(view, dt);
   }
@@ -4020,7 +3804,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       current.beat.presentation?.prop === prop.id)
       voice.choose(current.beat.presentation.action);
     if (prop.id === 'menu') {
-      interactionMenu = 'root';
       voice.setMenuHeld(true, !speech.playing());
     }
     return true;
@@ -4029,9 +3812,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   function menuButtonHit(ray) {
     if (!ray) return null;
     const targets = [tutorialButton, skillHelp, skillCancel].filter(item => item.visible && item.parent?.visible);
-    for (const card of cards.values()) {
-      if (card.visible && card.userData.action) targets.push(...card.children);
-    }
     for (const target of targets) target.updateWorldMatrix(true, false);
     return ray.intersectObjects(targets, false)[0];
   }
@@ -4043,13 +3823,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     const button = !grab && menuButtonHit(ray);
     if (!grab && button) {
-      const card = button.object.userData.card;
-      if (card) {
-        card.userData.flashUntil = current.time + .18;
-        card.userData.selected = true;
-        drawCard(card, card.userData.width);
-        card.userData.action?.();
-      } else button.object.userData.action?.();
+      button.object.userData.action?.();
       return true;
     }
     if (!grab && micMeter.visible && ray.intersectObject(micMeter).length) {
@@ -4138,19 +3912,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (failureScreen.visible) return;
     const minigameButtons = [tutorialButton, skillHelp, skillCancel].filter(item => item.visible && item.parent?.visible);
     const hit = menuButtonHit(ray);
-    const next = hit?.object.userData.card ?? null;
     for (const item of minigameButtons) {
       const focused = hit?.object === item;
       if (item.userData.focused === focused) continue;
       item.userData.focused = focused;
       item.userData.draw(item === tutorialButton ? 'Vamos lá!' : item === skillHelp ? '?' : '×',
         null, focused ? 'focus' : 'default');
-    }
-    for (const card of cards.values()) {
-      const focused = card === next;
-      if (focused === card.userData.focused) continue;
-      card.userData.focused = focused;
-      drawCard(card, card.userData.width);
     }
   }
 
@@ -4175,20 +3942,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (Math.abs(hitTarget.x) < item.userData.hitHalf[0] &&
         Math.abs(hitTarget.y) < item.userData.hitHalf[1] && Math.abs(hitTarget.z) < .085) {
         if (activate) item.userData.action?.();
-        return true;
-      }
-    }
-    for (const item of cards.values()) {
-      if (!item.visible || !item.userData.action) continue;
-      item.worldToLocal(hitTarget.copy(point));
-      const halfWidth = item.userData.width / 2, halfHeight = INTERACTION_STYLE.cardHeight / 2;
-      if (Math.abs(hitTarget.x) < halfWidth && Math.abs(hitTarget.y) < halfHeight && Math.abs(hitTarget.z) < .023) {
-        if (activate) {
-          item.userData.flashUntil = current.time + .18;
-          item.userData.selected = true;
-          drawCard(item, item.userData.width);
-          item.userData.action();
-        }
         return true;
       }
     }
@@ -4476,6 +4229,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const names = ['date','bathroom_guest','diner','table_companion','arriving_guest','waiter'];
     const beat = current.beat;
     return {
+      ambientMoment: current.time - lastAmbientTime < 12 ? recentAmbientMoment : null,
       dateStage: current.dateStage,
       timeRemaining: current.timeRemaining,
       objectives: current.objectives?.map(({ id, progress, complete }) => ({ id, progress, complete })) ?? [],
@@ -4529,7 +4283,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     paused = value;
     if (!paused) {
       captionRig.visible = true;
-      panel.visible = true;
       return;
     }
     // The pause menu is modal: hide the date HUD and action cards so nothing
@@ -4543,7 +4296,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     notebookHint.visible = false;
     relationshipToast.visible = false;
     feelingBars.visible = false;
-    panel.visible = false;
     if (speech.playing()) {
       speech.stop();
       // Keep lastSpoken: resuming the pause menu must not replay the line
@@ -5515,14 +5267,16 @@ function createFailureScreen(THREE, camera, getViewer, scene, isVr = () => false
 }
 
 function createFeelingBars(THREE) {
-  const mesh = canvasHud(THREE, 840, 240);
+  const mesh = canvasHud(THREE, 840, 240, [0, 0, 0], 2);
   mesh.name = 'Date feelings';
-  // Keep the character from occluding the meters and draw buttons over them.
   applyUiLayer(mesh, UI_LAYER.worldCue);
+  mesh.material.depthTest = true;
   const { paint, texture } = mesh.userData;
   const needs = [
-    ['interest', 'Interesse'], ['awkwardness', 'Tensão'],
-    ['patience', 'Paciência'], ['safety', 'Conforto']
+    ['interest', 'Interesse', `Crie conexão · meta ${REQUIRED_INTEREST}%`],
+    ['awkwardness', 'Tensão', 'Quebre o gelo · menos é melhor'],
+    ['patience', 'Paciência', `Ouça sem insistir · acima de ${MIN_PATIENCE}%`],
+    ['safety', 'Conforto', `Respeite limites · acima de ${MIN_COMFORT}%`]
   ];
   const last = new Map();
   let rendered;
@@ -5533,7 +5287,7 @@ function createFeelingBars(THREE) {
     paint.fill();
   }
   mesh.userData.draw = (values, now = 0) => {
-    const cells = needs.map(([id, label]) => {
+    const cells = needs.map(([id, label, hint]) => {
       const value = values[id];
       const prior = last.get(id);
       if (!prior || prior.value !== value) {
@@ -5541,7 +5295,10 @@ function createFeelingBars(THREE) {
       }
       const { delta, at } = last.get(id);
       const health = id === 'awkwardness' ? 100 - value : value;
-      return { label, value, health, change: now - at < 1.5 ? delta : 0 };
+      const risk = (id === 'safety' && value <= MIN_COMFORT + 10) ||
+        (id === 'patience' && value <= MIN_PATIENCE + 10) || health <= 15;
+      return { label, hint, value, health, risk, improving: id === 'awkwardness' ? delta < 0 : delta > 0,
+        change: now - at < 3 ? delta : 0 };
     });
     const key = cells.map(cell => cell.value + '/' + cell.change).join('|');
     if (rendered === key) return;
@@ -5549,23 +5306,27 @@ function createFeelingBars(THREE) {
     paint.clearRect(0, 0, 840, 240);
     pill(0, 0, 840, 240, 24, '#d383aa');
     pill(4, 4, 832, 232, 20, '#341d30');
-    cells.forEach(({ label, value, health, change }, index) => {
+    cells.forEach(({ label, hint, value, health, risk, improving, change }, index) => {
       const x = 18 + (index % 2) * 405;
       const y = 10 + Math.floor(index / 2) * 110;
       paint.fillStyle = '#fff4f9';
       paint.font = '38px sans-serif';
       paint.fillStyle = '#ffa9d0';
-      paint.fillText(['♥', 'ϟ', '⌛︎', '☕︎'][index], x + 14, y + 48, 40);
+      paint.fillText(['♥', 'ϟ', '⌛︎', '☕︎'][index], x + 14, y + 37, 40);
       paint.fillStyle = '#fff4f9';
-      paint.font = `700 39px ${hudFont}`;
-      paint.fillText(label, x + 63, y + 49, 194);
+      paint.font = `700 35px ${hudFont}`;
+      paint.fillText(label, x + 63, y + 37, 194);
       paint.textAlign = 'right';
-      paint.font = `650 32px ${hudFont}`;
-      paint.fillText(change ? `${value} (${change > 0 ? '+' : ''}${change})` : String(value), x + 376, y + 49);
+      paint.font = `650 30px ${hudFont}`;
+      paint.fillStyle = change ? (improving ? '#89f0cd' : '#ffab95') : '#fff4f9';
+      paint.fillText(change ? `${value} (${change > 0 ? '+' : ''}${change})` : String(value), x + 376, y + 37);
       paint.textAlign = 'left';
-      const color = health < 35 ? '#ff937f' : health < 65 ? '#dfa5c7' : '#ff69b2';
-      pill(x + 18, y + 69, 358, 22, 11, '#704760');
-      if (value > 0) pill(x + 18, y + 69, 358 * value / 100, 22, 11, color);
+      paint.font = `600 23px ${hudFont}`;
+      paint.fillStyle = risk ? '#ffab95' : '#efd6e2';
+      paint.fillText(hint, x + 18, y + 94, 358);
+      const color = risk || health < 35 ? '#ff937f' : health < 65 ? '#dfa5c7' : '#ff69b2';
+      pill(x + 18, y + 49, 358, 16, 8, '#704760');
+      if (value > 0) pill(x + 18, y + 49, 358 * value / 100, 16, 8, color);
     });
     texture.needsUpdate = true;
   };
@@ -5655,38 +5416,88 @@ function canvasHud(THREE, width, height, position = [0, 0, 0], pixelRatio = 1) {
   return mesh;
 }
 
-function createObjectiveToast(THREE) {
-  const mesh = canvasHud(THREE, 940, 160);
+export function createObjectiveToast(THREE) {
+  const mesh = canvasHud(THREE, 1040, 176, [0, 0, 0], 2);
   mesh.name = 'Objective completion HUD';
-  const { paint, texture } = mesh.userData;
-  mesh.userData.draw = (ids, progress) => {
-    paint.clearRect(0, 0, 940, 160);
-    paint.fillStyle = '#112f27';
-    paint.beginPath(); paint.roundRect(4, 4, 932, 152, 28); paint.fill();
-    paint.strokeStyle = '#73f0b2';
-    paint.lineWidth = 6;
+  const { paint, texture, dispose } = mesh.userData;
+  // Only the small seal changes during the animation. The text stays crisp
+  // without uploading a full, high-resolution texture every frame.
+  const badge = canvasHud(THREE, 176, 176, [-432 / 1500, 0, 0], 2);
+  badge.renderOrder = mesh.renderOrder + 1;
+  mesh.add(badge);
+  let accent, lastFrame;
+  mesh.userData.draw = (ids, progress, milestone) => {
+    accent = milestone ? '#ffdc8b' : '#83f1cf';
+    lastFrame = -1;
+    paint.clearRect(0, 0, 1040, 176);
+    const background = paint.createLinearGradient(0, 0, 1040, 176);
+    background.addColorStop(0, milestone ? '#693647' : '#164747');
+    background.addColorStop(.42, '#34223c');
+    background.addColorStop(1, '#25182f');
+    paint.fillStyle = background;
+    paint.beginPath(); paint.roundRect(5, 5, 1030, 166, 36); paint.fill();
+    paint.strokeStyle = accent;
+    paint.lineWidth = 4;
     paint.stroke();
-    paint.fillStyle = '#73f0b2';
-    paint.beginPath(); paint.arc(81, 80, 48, 0, Math.PI * 2); paint.fill();
-    paint.font = `800 61px ${hudFont}`;
-    paint.textAlign = 'center';
-    paint.fillStyle = '#112f27';
-    paint.fillText('✓', 81, 102);
-    paint.textAlign = 'left';
-    paint.fillStyle = '#73f0b2';
-    paint.font = `800 34px ${hudFont}`;
-    paint.fillText(ids.length === 1 ? 'OBJETIVO CUMPRIDO' : `${ids.length} OBJETIVOS CUMPRIDOS`, 151, 61, 590);
-    paint.fillStyle = '#f3fff8';
-    paint.font = `700 41px ${hudFont}`;
+    paint.fillStyle = accent;
+    paint.font = `800 30px ${hudFont}`;
+    const title = ids.length === 1 ? 'OBJETIVO CUMPRIDO' : `${ids.length} OBJETIVOS CUMPRIDOS`;
+    paint.fillText(milestone ? 'META DE OBJETIVOS ATINGIDA' : title, 175, 61, 630);
+    paint.fillStyle = '#fff8f4';
+    paint.font = `700 38px ${hudFont}`;
     const label = objectiveDefinition(ids[0])?.label ?? ids[0];
-    paint.fillText(ids.length === 1 ? label : `${label} + ${ids.length - 1}`, 151, 119, 598);
-    paint.textAlign = 'right';
-    paint.fillStyle = '#73f0b2';
-    paint.fillText(`${progress}/${REQUIRED_OBJECTIVES}`, 899, 84);
-    paint.font = `750 23px ${hudFont}`;
-    paint.fillText('META', 899, 115);
+    paint.fillText(ids.length === 1 ? label : `${label}  +${ids.length - 1}`, 175, 122, 638);
+    paint.fillStyle = '#ffffff38';
+    paint.fillRect(838, 37, 2, 102);
+    paint.textAlign = 'center';
+    paint.fillStyle = accent;
+    paint.font = `800 43px ${hudFont}`;
+    paint.fillText(progress > REQUIRED_OBJECTIVES ? `+${progress - REQUIRED_OBJECTIVES}` :
+      `${progress}/${REQUIRED_OBJECTIVES}`, 931, 87);
+    if (progress > REQUIRED_OBJECTIVES) {
+      paint.font = `750 23px ${hudFont}`;
+      paint.fillText('EXTRA', 931, 125);
+    } else {
+      for (let i = 0; i < REQUIRED_OBJECTIVES; i++) {
+        paint.fillStyle = i < progress ? accent : '#68546d';
+        paint.beginPath(); paint.roundRect(865 + i * 35, 109, 27, 12, 6); paint.fill();
+      }
+    }
+    paint.textAlign = 'left';
     texture.needsUpdate = true;
   };
+  mesh.userData.animate = ({ opacity, badge: frame }) => {
+    mesh.material.opacity = badge.material.opacity = opacity;
+    if (frame === lastFrame) return;
+    lastFrame = frame;
+    const ctx = badge.userData.paint;
+    ctx.clearRect(0, 0, 176, 176);
+    ctx.save();
+    ctx.translate(88, 88);
+    ctx.fillStyle = accent;
+    ctx.beginPath(); ctx.arc(0, 0, 47, 0, Math.PI * 2); ctx.fill();
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#25182f';
+    ctx.lineWidth = 10;
+    const tick = Math.min(1, frame * 2.8);
+    ctx.beginPath(); ctx.moveTo(-22, 0);
+    ctx.lineTo(-22 + 15 * Math.min(1, tick * 3), 15 * Math.min(1, tick * 3));
+    if (tick > 1 / 3) ctx.lineTo(-7 + 30 * (tick * 1.5 - .5), 15 - 32 * (tick * 1.5 - .5));
+    ctx.stroke();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 55, -Math.PI / 2, Math.PI * (2 * Math.min(1, frame * 2) - .5)); ctx.stroke();
+    const sparkle = Math.sin(Math.PI * frame);
+    for (let i = 0; i < 8 && sparkle > .01; i++) {
+      ctx.rotate(Math.PI / 4);
+      const y = 55 + 25 * frame, size = (i % 2 ? 7 : 12) * sparkle;
+      ctx.beginPath(); ctx.moveTo(0, y - size); ctx.lineTo(size * .4, y);
+      ctx.lineTo(0, y + size); ctx.lineTo(-size * .4, y); ctx.fill();
+    }
+    ctx.restore();
+    badge.userData.texture.needsUpdate = true;
+  };
+  mesh.userData.dispose = () => { badge.userData.dispose(); dispose(); };
   return mesh;
 }
 
@@ -5774,7 +5585,7 @@ function createObjectiveHud(THREE) {
       paint.textAlign = 'right';
       paint.fillStyle = complete ? '#c43e7d' : item.progress ? '#a54b77' : '#7b6470';
       paint.font = `700 24px ${hudFont}`;
-      paint.fillText(complete ? 'Cumprido' : 'Pendente', 1004, y);
+      paint.fillText(complete ? 'Cumprido' : item.progress ? 'Em andamento' : 'Pendente', 1004, y, 182);
       paint.textAlign = 'left';
     });
     texture.needsUpdate = true;

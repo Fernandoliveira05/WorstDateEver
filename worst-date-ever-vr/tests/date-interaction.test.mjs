@@ -21,7 +21,7 @@ function setup(checkpoint, catalog = content('events').events, matchId = 'rafa')
   });
 }
 
-test('quick-time events can be turned off for a date (the park slice)', () => {
+test('events run at normal speed, including when resuming a legacy QTE', () => {
   const catalog = content('events').events.filter(event => event.id === 'water_spill');
   const handoff = { schemaVersion: 1, phase: 'exit', avatarGender: 'female', preference: 'all',
     matchId: 'rafa', substance: 'none' };
@@ -46,10 +46,12 @@ test('quick-time events can be turned off for a date (the park slice)', () => {
   // Nothing QTE-shaped survives the resolution either: no slow-motion recovery
   // and no delayed reaction beat.
   assert.equal(offDirector.view().qte, null);
-  assert.equal(offDirector.view().qteReactionPending, false);
-  const on = firstBeat(createDateDirector(handoff, options(true)));
-  assert.equal(on?.definition?.id, 'water_spill');
-  assert.equal(on?.phase, 'qte', 'the same event is a quick-time event by default');
+  const checkpoint = { ...offDirector.snapshot(), beatPhase: 'qte', qteRemaining: 3 };
+  const resumed = createDateDirector(handoff, { ...options(false), checkpoint });
+  assert.equal(resumed.view().beat.phase, 'animate');
+  resumed.tick(.5);
+  assert.equal(resumed.view().worldDelta, .5);
+  assert.equal(resumed.view().qte, null);
 });
 
 test('objective clock starts at scene entry and counts through arrival', () => {
@@ -115,8 +117,11 @@ test('browser speech recognition records a concrete plan without an AI reply', (
   assert.equal(date.view().objectives.find(item => item.id === 'future').complete, true);
 });
 
-test('four discoveries show the interest notice until a reply reaches exactly 70 percent', () => {
-  const date = setup(undefined, []);
+test('four discoveries in a legacy save show the interest notice until a reply reaches exactly 70 percent', () => {
+  const saved = setup(undefined, []).snapshot();
+  saved.session.objectives = ['fear', 'food', 'music', 'family', 'self', 'work', 'future']
+    .map(id => ({ id, progress: 0, complete: false }));
+  const date = setup(saved, []);
   date.tick(7.5);
   const questions = ['Qual seu maior medo?', 'Qual a sua comida favorita?', 'Qual sua música preferida?',
     'Quem é seu parente favorito?'];

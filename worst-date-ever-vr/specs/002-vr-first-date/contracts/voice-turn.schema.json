@@ -78,6 +78,7 @@
         "turnId"
       ],
       "properties": {
+        "ambientMoment": { "enum": ["bird_approaching_bottle", "bird_taking_bottle", "bird_flying_with_bottle", "bird_escaped", "bird_dropped_bottle", "bird_hit", "dog_approaching_picnic", "dog_squatting", "dog_left_poop", null] },
         "type": {
           "enum": [
             "audio.end",

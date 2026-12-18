@@ -114,7 +114,7 @@ export function createDateVoice({ handoff, director, observe, conversation = nul
     turn.frames.length = 0;
     if (turn.ended && !turn.sentEnd) {
       turn.sentEnd = true;
-      packet(turn, 'audio.end');
+      packet(turn, 'audio.end', { ambientMoment: observe?.()?.ambientMoment ?? null });
       turn.replyTimer = setTimeout(() => endTurn(messages.timeout), 70000);
     }
   }

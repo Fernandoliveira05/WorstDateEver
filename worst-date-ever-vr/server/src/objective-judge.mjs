@@ -1,3 +1,4 @@
+import stories from '../../content/shared/date-stories.json' with { type: 'json' };
 // Server-owned semantic objective judge.
 //
 // The speaking LLM (providers.mjs) used to grade its own objectives from the
@@ -15,7 +16,8 @@ import { readFileSync } from 'node:fs';
 const catalog = JSON.parse(readFileSync(
   new URL('../../content/shared/objective-rubrics.json', import.meta.url), 'utf8'));
 
-export const objectiveRubrics = catalog.objectives;
+export const objectiveRubrics = [...catalog.objectives,
+  ...stories.map(story => ({ ...story, playerOnly: false, summary: story.label }))];
 
 // Confidence thresholds: a low-confidence "complete" is demoted to partial,
 // and a low-confidence partial is demoted to no-progress.

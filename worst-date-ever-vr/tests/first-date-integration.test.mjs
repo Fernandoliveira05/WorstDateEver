@@ -7,7 +7,7 @@ import { contract } from '../server/src/contracts.mjs';
 import { createFirstDateServer } from '../server/src/first-date.mjs';
 import { createDateDirector, dateOutcome } from '../src/date/director.mjs';
 import { eligibleEvents } from '../src/date/event-core.mjs';
-import { qteConfig } from '../src/date/qte.mjs';
+
 
 const content = name => JSON.parse(readFileSync(new URL('../content/shared/' + name + '.json', import.meta.url)));
 const { personas } = content('personas');
@@ -32,12 +32,9 @@ function play(persona, seed, choice) {
     director.tick(5.6);
   }
   director.tick(50);
-  if (qteConfig(director.view().beat.definition.id)) assert.equal(director.view().beat.phase, 'qte');
-  else {
-    assert.equal(director.view().beat.phase, 'announce');
-    director.tick(3.3);
-    assert.equal(director.view().beat.phase, 'choice_window');
-  }
+  assert.equal(director.view().beat.phase, 'announce');
+  director.tick(3.3);
+  assert.equal(director.view().beat.phase, 'choice_window');
   const event = director.view().beat;
   assert.equal(director.choose('finish'), false);
   assert.ok(director.choose(event.definition.choices[0].id));
@@ -279,6 +276,7 @@ test('an initiative sees a newly resolved event once and can then move on', asyn
   assert.equal(packets[0].reply.intent, 'smalltalk');
   assert.equal(seen.length, 1);
   assert.equal(seen[0].initiative, true);
+  assert.equal(seen[0].world.menu, undefined);
   assert.match(seen[0].eventSummary, /corrigiu o pedido gentilmente/);
   assert.equal(seen[0].eventDecisions[0].playerChoice, 'Avisar com educação');
   assert.ok(Object.values(packets[0].reply.relationshipDelta).every(value => value === 0));
@@ -379,4 +377,42 @@ test('a waiter-only turn without an order changes no server state the client wou
   assert.deepEqual(calls[1].relationship, calls[0].relationship);
   assert.deepEqual(calls[1].history, calls[0].history);
   assert.ok(!calls[1].history.includes('Só um minuto, seu idiota'));
+});
+
+test('the dialogue provider sees ambient action on initiative and the latest stage after speech', async t => {
+  const seen = [];
+  const server = createFirstDateServer({ providers: {
+    transcribe: async () => 'Você viu isso?',
+    reply: async context => {
+      seen.push(context);
+      return { text: 'Eu vi!', gesture: 'nod', intent: 'smalltalk', emotion: 'warm',
+        memory: { facts: [], contradictions: [], topics: [] } };
+    }
+  } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  for (const [matchId, initial, latest, description] of [
+    ['caio', 'dog_squatting', null, /agachou/],
+    ['luiza', 'bird_approaching_bottle', 'bird_flying_with_bottle', /voando com a garrafa/]
+  ]) {
+    const response = await fetch(base + '/v1/date/session', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...entry, matchId }) });
+    const ticket = await response.json();
+    const ws = new WebSocket(base.replace(/^http/, 'ws') + ticket.socketPath + '?token=' + ticket.token);
+    const closed = once(ws, 'close');
+    await once(ws, 'open');
+    const send = packet => ws.send(JSON.stringify({ sessionId: ticket.sessionId, turnId: 1, ...packet }));
+    send({ type: 'date.context', actions: [], world: { event: null, actors: [], held: [], ambientMoment: initial } });
+    if (latest) {
+      send({ type: 'audio.start', format: { encoding: 'pcm_s16le', sampleRateHz: 16000, channels: 1 } });
+      ws.send(Buffer.alloc(6400, 0x13));
+      send({ type: 'audio.end', ambientMoment: latest });
+    } else send({ type: 'npc.initiate' });
+    await closed;
+    assert.equal(seen.at(-1)?.persona.id, matchId);
+    assert.match(seen.at(-1).world.ambientMoment, description);
+    assert.equal(seen.at(-1).event, null);
+  }
 });

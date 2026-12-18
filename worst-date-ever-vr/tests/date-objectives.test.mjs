@@ -105,3 +105,24 @@ test('different date seeds rotate the seven objectives', () => {
   const second = createObjectiveState(202).map(item => item.id).join(',');
   assert.notEqual(first, second);
 });
+
+test('each date has three exclusive stories and four conversational goals, preserved on reload', () => {
+  const shared = new Set(['fear', 'self', 'future', 'music', 'family', 'opinion', 'compliment', 'guiltypleasure']);
+  const exclusive = new Set();
+  for (const { id } of personas.personas) {
+    for (const seed of [1, 12, 123, 1234]) {
+      const list = createObjectiveState(seed, id);
+      assert.equal(new Set(list.map(item => item.id)).size, 7);
+      const stories = list.filter(item => !shared.has(item.id));
+      assert.equal(stories.length, 3);
+      for (const story of stories) {
+        assert.ok(story.id.startsWith(id + '_'));
+        exclusive.add(story.id);
+      }
+      const saved = completeObjectives(list, [stories[0].id]);
+      saved[2].progress = 1;
+      assert.deepEqual(restoreObjectives(seed, saved, id), saved);
+    }
+  }
+  assert.equal(exclusive.size, 12);
+});

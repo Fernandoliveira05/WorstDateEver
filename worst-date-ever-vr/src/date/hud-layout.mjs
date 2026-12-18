@@ -20,7 +20,7 @@ export const DATE_HUD = Object.freeze({
   captionLift: .524,
   hintHeight: .153,
   hintGap: .045,
-  barsScale: 1.1,
+  barsScale: 1.3,
   barsGap: .035,
   objectivesScale: 1.3,
   objectivesDepth: 1.25,
@@ -36,7 +36,7 @@ export const DATE_HUD = Object.freeze({
     topElevationDeg: 18
   }),
   peripheral: Object.freeze({
-    timer: Object.freeze({ az: -32, el: 24 }),
+    timer: Object.freeze({ az: 0, el: 24 }),
     bars: Object.freeze({ az: 34, el: 24 }),
     hint: Object.freeze({ az: -30, el: 33, scale: .85, opacity: .8 }),
     captionEl: -27,
@@ -89,6 +89,21 @@ export function hudViewBounds({ fovDeg = 80, aspect = 16 / 9, isVr = false } = {
   };
   const halfHeight = depth * Math.tan(fovDeg * DEG / 2);
   return { halfWidth: halfHeight * aspect, halfHeight, depth, isVr: false };
+}
+
+// Use the lower of the two eye ceilings and keep the timer in the VR comfort window.
+export function timerPlacement(camera, xr, isVr, height) {
+  const bounds = hudViewBounds({ fovDeg: camera?.fov, isVr });
+  const eyes = isVr && xr?.getCamera()?.cameras;
+  let top = isVr ? bounds.halfHeight : Infinity;
+  for (const view of eyes?.length ? eyes : [camera]) {
+    const matrix = view?.projectionMatrix?.elements;
+    if (matrix?.[5] > 0)
+      top = Math.min(top, bounds.depth * (1 + matrix[9]) / matrix[5]);
+  }
+  if (!Number.isFinite(top)) top = bounds.halfHeight;
+  const inset = isVr ? .08 : DATE_HUD.edgeInsetY;
+  return { x: 0, y: top * (1 - 2 * inset) - height / 2, z: -bounds.depth };
 }
 
 /**

@@ -14,9 +14,9 @@ const entry = { schemaVersion: 1, phase: 'exit', avatarGender: 'female', prefere
 const fastEvents = { firstEventMinSeconds: 999, firstEventMaxSeconds: 999, checkMinSeconds: 999,
   checkMaxSeconds: 999, opportunityChance: 1, minimumGapSeconds: 0, maximumEvents: 6 };
 
-const makeDirector = (matchId = 'luiza') => {
+const makeDirector = (matchId = 'luiza', ambientOnly = false) => {
   const director = createDateDirector({ ...entry, matchId }, {
-    sessionId: 'bird-heist-test', seed: 7, catalog,
+    sessionId: 'bird-heist-test', seed: 7, catalog, ambientOnly,
     persona: personas.find(person => person.id === matchId),
     dialogue, reactions, eventConfig: fastEvents
   });
@@ -87,4 +87,17 @@ test('openBeat refuses another persona and does not disturb scheduled beats', ()
   const director = makeDirector();
   assert.equal(director.openBeat('missing_event'), false);
   assert.equal(director.view().beat, undefined);
+});
+
+test('the boteco bird can steal once while the conversation continues', () => {
+  const director = makeDirector('luiza', true);
+  const before = director.view();
+  assert.ok(director.openBeat('bird_heist'));
+  const during = director.view();
+  assert.equal(during.ambientEvent.id, 'bird_heist');
+  assert.equal(during.beat, undefined);
+  assert.equal(during.canSpeak, true);
+  assert.deepEqual(during.choices, before.choices);
+  assert.ok(director.choose('honest'));
+  assert.equal(director.openBeat('bird_heist'), false);
 });

@@ -260,3 +260,21 @@ test('the reply that reaches the goal is visible before the ending', () => {
   director.tick(6);
   assert.equal(director.view().result, 'good');
 });
+
+test('status decisions leave the spoken reply and story credit intact', async t => {
+  const delta = { interest: 4, awkwardness: -3, patience: 3, safety: 0 };
+  const line = 'Ainda estudo Jornalismo na USP.';
+  const server = createFirstDateServer({
+    providers: dialogueProvider(['E a faculdade?'], [line]),
+    judge: fixedJudgeProvider([{ id: 'caio_journalism', progress: 2, evidenceTurnIds: [1], confidence: .99 }]).provider,
+    decideStatus: async () => delta
+  });
+  const base = await listen(server, t);
+  const ticket = await openDate(base);
+  const packets = await speak(base, ticket, 1, { objectives: ticket.objectives });
+  const reply = packets.find(packet => packet.type === 'npc.reply').reply;
+  assert.equal(reply.text, line);
+  assert.equal(reply.gesture, 'nod');
+  assert.deepEqual(reply.relationshipDelta, delta);
+  assert.equal(reply.objectiveState.find(item => item.id === 'caio_journalism').complete, true);
+});

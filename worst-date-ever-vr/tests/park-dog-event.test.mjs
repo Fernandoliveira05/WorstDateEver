@@ -170,3 +170,31 @@ test('the poop impact leaves the other impact reactions unchanged', () => {
   assert.equal(director.view().reaction.id, 'impact_light', 'a non-poop impact stays a light impact');
   assert.notEqual(director.view().session.phase, 'ending');
 });
+
+test('background events leave the current conversation and controls available', () => {
+  const options = { sessionId: 'ambient', seed: 5, catalog, persona: caio(),
+    dialogue, reactions, eventConfig: fastEvents, ambientOnly: true };
+  const director = createDateDirector(entry, options);
+  director.tick(7.5);
+  for (const event of catalog.filter(event => event.id !== 'dog_poop'))
+    assert.equal(director.openBeat(event.id), false);
+  const before = director.view();
+  assert.ok(director.openBeat('dog_poop'));
+  const during = director.view();
+  assert.equal(during.ambientEvent.id, 'dog_poop');
+  assert.equal(during.beat, undefined);
+  assert.equal(during.caption, before.caption);
+  assert.deepEqual(during.session.relationship, before.session.relationship);
+  assert.deepEqual(during.choices, before.choices);
+  assert.ok(during.canSpeak && director.choose('honest'));
+  director.tick(9);
+  assert.equal(director.view().ambientEvent, null);
+
+  const checkpoint = director.snapshot();
+  checkpoint.beatId = checkpoint.session.activeEventId = 'awkward_friend';
+  checkpoint.beatPhase = 'choice_window';
+  const resumed = createDateDirector(entry, { ...options, checkpoint }).view();
+  assert.equal(resumed.time, checkpoint.time);
+  assert.equal(resumed.session.activeEventId, null);
+  assert.equal(resumed.beat, undefined);
+});

@@ -122,7 +122,7 @@ test('the seated head is looking along -z at each venue seat', () => {
   for (const venue of Object.keys(SEAT_HEAD)) assert.equal(inViewCone(venue, [SEAT_HEAD[venue][0], 0, SEAT_HEAD[venue][1] - 1]), true);
 });
 
-test('quick-time events open their slow-motion window when the cause makes contact', () => {
+test('authored contact plays without interrupting the date', () => {
   for (const [venue, stages] of Object.entries(EVENT_CAUSE_STAGES)) {
     for (const id of Object.keys(EVENT_QTE_LEAD_IN)) {
       if (stages[id]) assert.equal(stages[id].contactTime, EVENT_QTE_LEAD_IN[id], `${venue}/${id}`);
@@ -144,14 +144,11 @@ test('quick-time events open their slow-motion window when the cause makes conta
     while (!director.view().beat && guard++ < 400) director.tick(.5);
     return director;
   };
-  const direct = advance(make({}));
-  assert.equal(direct.view().beat.phase, 'qte', 'without a lead-in the beat opens straight into slow motion');
-  const led = advance(make({ water_spill: 3 }));
-  assert.equal(led.view().beat.phase, 'announce', 'the visible cause plays at normal speed first');
-  assert.equal(led.view().qte, null);
-  led.tick(2.7);
-  assert.equal(led.view().beat.phase, 'announce');
-  led.tick(.4);
-  assert.equal(led.view().beat.phase, 'qte', 'slow motion starts at contact');
-  assert.ok(led.view().qte.remaining > 0);
+  const date = advance(make({ water_spill: 3 }));
+  for (let i = 0; i < 12; i++) {
+    date.tick(.5);
+    assert.equal(date.view().qte, null);
+    assert.equal(date.view().worldDelta, .5);
+    assert.equal(date.view().canSpeak, true);
+  }
 });

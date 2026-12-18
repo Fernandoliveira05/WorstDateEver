@@ -8,7 +8,7 @@ import { weddingPreviewPhrase } from './wedding-variants.mjs';
 import { createConversationMachine } from './conversation-machine.mjs';
 import { validateSceneHandoff } from './session-core.mjs';
 import { createVenue } from './venue.js';
-import { EVENT_QTE_LEAD_IN } from './event-causes.mjs';
+
 import { createDateVoice } from './voice.js';
 import { DATE_DRAFT_KEY, isParkDate, loadDraftCheckpoint, openParkDateTicket, parkTicketFailureIsFatal } from './park-entry.mjs';
 import { UI_LAYER } from '../ui-layout.mjs';
@@ -111,11 +111,7 @@ export function createDateCoordinator(THREE, io) {
       }
       director = createDateDirector(payload, { sessionId: crypto.randomUUID?.() ?? String(Date.now()),
         seed: checkpoint?.session.eventSeed ?? Math.floor(Math.random() * 0x7fffffff),
-        catalog: events.events, persona, dialogue, reactions, checkpoint,
-        // The park slice has no quick-time events; they also froze VR.
-        qteEnabled: !park,
-        // The cause plays in the scene first; the slow-motion window opens on contact.
-        qteLeadIn: EVENT_QTE_LEAD_IN,
+        catalog: events.events, ambientOnly: true, persona, dialogue, reactions, checkpoint,
         // The picnic date sits on a floor cushion and stands up on authored
         // clips (departure-timeline.mjs): a longer departure before `completed`.
         floorSeat: venue.sceneVariant === 'picnic' });
@@ -394,8 +390,7 @@ export function createDateCoordinator(THREE, io) {
           return null;
         });
       stage.tick(dt, { ...view, showResultSummary: endingUnavailable });
-      if (view.qteReactionPending) director.markQteReacted();
-      else if (view.wantsInitiative && !stage.isInteracting() && voice.initiate()) {
+      if (view.wantsInitiative && !stage.isInteracting() && voice.initiate()) {
         director.deferInitiative(10);
       }
       const updated = director.view();

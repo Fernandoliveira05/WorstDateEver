@@ -10,12 +10,12 @@
       "turns":[
         {"options":[
           {"id":"honest","label":"“Quero conversar. Só estou um pouco nervoso.”","reply":"Ainda bem que você falou. Eu trouxe um livro só pra parecer ocupado. O que você anda lendo?"},
-          {"id":"joke","label":"“Depende. O rótulo da kombucha conta como livro?”","reply":"Conta, mas só se a lista de ingredientes tiver um bom plot twist. O que prende sua atenção ultimamente?"},
+          {"id":"joke","label":"“O rótulo da kombucha conta como leitura?”","reply":"Conta, mas só se a lista de ingredientes tiver um bom plot twist. O que prende sua atenção ultimamente?"},
           {"id":"brag","label":"“Leio muito. Minha estante ocupa uma parede inteira.”","reply":"Uma parede inteira é bastante cenário. Qual desses livros você realmente releria?"}
         ]},
         {"options":[
           {"id":"honest","label":"“Ultimamente, releio mais mensagens antigas.”","reply":"Isso foi específico demais pra ser só uma resposta. Seu fim de semana também costuma ser assim, meio nostálgico?"},
-          {"id":"joke","label":"“Ainda estou preso no capítulo da sobremesa.”","reply":"Persistente. Eu respeito. E fora daqui, o que você faz quando quer desligar a cabeça?"},
+          {"id":"joke","label":"“Ainda tô tentando terminar aquela página.”","reply":"Persistente. Eu respeito. E fora daqui, o que você faz quando quer desligar a cabeça?"},
           {"id":"brag","label":"“Filosofia, política, ficção... leio de tudo.”","reply":"Você acabou de organizar uma livraria inteira em três palavras. Mas o que você faz quando não está tentando produzir?"}
         ]},
         {"options":[
@@ -84,14 +84,14 @@
       "id":"luiza",
       "turns":[
         {"options":[
-          {"id":"honest","label":"“Eu estava nervoso, então nem pensei no pedido.”","reply":"Relaxa. Já quase desisti de entrar em lugar muito mais assustador. O que você pediria sem pensar duas vezes?"},
-          {"id":"joke","label":"“Algo que não exija elegância para comer.”","reply":"Boa regra. Se sujar a roupa, a gente finge que faz parte da experiência. Você cozinha alguma coisa?"},
-          {"id":"brag","label":"“Pode escolher. Eu conheço bastante de comida.”","reply":"Bonito o discurso. Então quero ver você escolher sem transformar o cardápio numa palestra."}
+          {"id":"honest","label":"“Eu também travo quando fico nervoso.”","reply":"Uai, então já somos dois. Na minha primeira aula de dança eu fiquei olhando pro pé até dar torcicolo. Cê dança?"},
+          {"id":"joke","label":"“Faço. Afinar já é outra história.”","reply":"Ótimo, a gente canta alto que disfarça. E pra dançar, cê tem essa coragem toda?"},
+          {"id":"brag","label":"“Eu roubo o show no karaokê.”","reply":"Rapaz, já vi que vou ter que disputar o microfone. Na pista de dança cê também se garante?"}
         ]},
         {"options":[
-          {"id":"honest","label":"“Faço uma receita só, mas faço com carinho.”","reply":"Uma receita boa já resolve muita coisa. Lá em casa todo mundo cozinha junto e ninguém segue a medida certa."},
-          {"id":"joke","label":"“Se esquentar comida conta, sou especialista.”","reply":"Conta sim. Tem gente que consegue errar até nisso. Como é um domingo bom pra você?"},
-          {"id":"brag","label":"“Quando eu cozinho, sempre pedem a receita.”","reply":"Agora eu vou precisar provar antes de acreditar. O que você faz quando não está impressionando convidados?"}
+          {"id":"honest","label":"“Só danço quando tô à vontade.”","reply":"Lá em casa é só afastar o sofá que vira baile. O que cê gosta de fazer num domingo?"},
+          {"id":"joke","label":"“Se pisar no pé contar como passo, sim.”","reply":"Vai de bota que eu também erro! Me conta, como é um domingo bom pra você?"},
+          {"id":"brag","label":"“Eu até te ensino uns passos.”","reply":"Olha a confiança! Quero ver acompanhar minha família num domingo. Como é o seu?"}
         ]},
         {"options":[
           {"id":"honest","label":"“Família, comida demorada e nenhuma pressa.”","reply":"Aí você falou minha língua. Domingo bom termina com todo mundo repetindo a mesma história e rindo igual."},

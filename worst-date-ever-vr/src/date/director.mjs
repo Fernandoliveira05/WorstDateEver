@@ -1,9 +1,9 @@
 import { candyById, candyChoiceId, candyMoment, candyReply } from '../candies.mjs';
 import { advanceDatePhase, applyApprovedDelta, authoredConversationDelta, createDateSession,
-  normalizePlayerSpeech } from './session-core.mjs';
+  MIN_COMFORT, MIN_PATIENCE, REQUIRED_INTEREST, normalizePlayerSpeech } from './session-core.mjs';
 import { DEFAULT_EVENT_CONFIG, evaluateEventOpportunity, nextEventCheck, resolveEvent, seededRandom } from './event-core.mjs';
 import { eventFeedback } from './event-feedback.mjs';
-import { qteConfig, qteWorldDelta, qteWorldSpeed } from './qte.mjs';
+
 import { FRIEND_VISIT } from './event-visitor.mjs';
 import { actionById, amplifyPhysicalDelta, physicalLine, physicalSocialResult, physicalSummary } from './physical-interactions.mjs';
 import { isPersonaGesture } from './date-actions.mjs';
@@ -11,13 +11,12 @@ import { compactImpact, describeImpact } from './impact-event.mjs';
 import { departurePlan } from './departure-timeline.mjs';
 import { guardFarewell, isSpokenBoundary } from './conversation-replies.mjs';
 import menuCatalog from '../../content/shared/menu-items.json' with { type: 'json' };
-import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, applyObjectiveState, completeObjectives, createObjectiveState, dateStage,
+import { DATE_DURATION_SECONDS, REQUIRED_OBJECTIVES, applyObjectiveState, completeObjectives, dateStage,
   objectiveProgress, personalDiscovery, planObjectivesFromSpeech, restoreObjectives } from './objectives.mjs';
 
 const dimensions = ['interest', 'awkwardness', 'patience', 'safety'];
 const RESPONSE_HOLD = 5.5;
 const EVENT_RESOLUTION_HOLD = 2.5;
-const REQUIRED_INTEREST = 70;
 const SUCCESS_FAREWELLS = {
   caio: 'Quer saber? Amei você. Quando eu te vejo de novo?',
   rafa: 'Tá, vou falar logo. Amei você! Bora repetir?',
@@ -71,7 +70,7 @@ function dateEndingLine(seed, outcome) {
 }
 
 export function createDateDirector(handoff, { sessionId, seed, catalog, persona, dialogue, reactions = [], checkpoint,
-  eventConfig: eventOverrides = {}, qteEnabled = true, floorSeat = false, qteLeadIn = {} }) {
+  eventConfig: eventOverrides = {}, floorSeat = false, ambientOnly = false }) {
   let session = createDateSession(handoff, sessionId, seed);
   const eventRandomSource = seededRandom(seed ^ 0x6d2b79f5);
   let eventRolls = 0;
@@ -88,6 +87,8 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   let conversationReadyAt = 0;
   let nextInitiativeAt = 22;
   let arrivalCursor = 0;
+  const playableEvents = ambientOnly ? catalog.filter(event => ['dog_poop', 'bird_heist'].includes(event.id)) : catalog;
+  let ambientEvent;
   let beat;
   let result;
   let caption = 'Seu encontro já vem.';
@@ -114,12 +115,9 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   let sequence = null;
   let speechRef;
   let revision = 0;
-  let qteRemaining = 0;
-  let qteRecovery = 0;
-  let lastQteReacted = null;
   let worldDelta = 0;
   let pendingRelationshipDelta = null;
-  let objectives = createObjectiveState(seed);
+  let objectives = session.objectives;
   const actions = [];
   const orders = [];
   const impacts = [];
@@ -138,8 +136,8 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       dimensions.every(key => Number.isInteger(saved.relationship?.[key]) && saved.relationship[key] >= 0 && saved.relationship[key] <= 100) &&
       Array.isArray(checkpoint.actions) && checkpoint.actions.length <= 64 &&
       Number.isInteger(checkpoint.talkTurns) && checkpoint.talkTurns >= 0) {
-      session = saved;
-      objectives = restoreObjectives(seed, saved.objectives);
+      session = ambientOnly ? { ...saved, activeEventId: null } : saved;
+      objectives = restoreObjectives(seed, saved.objectives, session.matchId);
       time = checkpoint.time;
       arrivalCursor = arrival.filter(([at]) => at <= time).length;
       nextBeat = Number.isFinite(checkpoint.nextBeat) ? checkpoint.nextBeat : time;
@@ -179,16 +177,12 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       candyConversation = Boolean(checkpoint.candyConversation);
       if (Array.isArray(checkpoint.orders)) orders.push(...checkpoint.orders.filter(order =>
         menuCatalog.venues[session.venueId]?.some(item => item.id === order.id)).slice(-8));
-      if (event) beat = { definition: event, presentation: presentationFor(event.id),
-        phase: checkpoint.beatPhase, at: checkpoint.beatAt, resolvedAt: checkpoint.resolvedAt,
+      if (!ambientOnly && event) beat = { definition: event, presentation: presentationFor(event.id),
+        phase: checkpoint.beatPhase === 'qte' ? 'animate' : checkpoint.beatPhase, at: checkpoint.beatAt, resolvedAt: checkpoint.resolvedAt,
         choiceId: checkpoint.beatChoiceId,
         closesAt: checkpoint.closesAt ?? checkpoint.beatAt + 25,
         cooldownUntil: checkpoint.cooldownUntil ?? checkpoint.resolvedAt + EVENT_RESOLUTION_HOLD + 2 };
-      qteRemaining = qteEnabled && beat?.phase === 'qte' ? Math.max(0, Math.min(qteConfig(event?.id)?.duration ?? 0,
-        Number.isFinite(checkpoint.qteRemaining) ? checkpoint.qteRemaining : 0)) : 0;
-      qteRecovery = Number.isFinite(checkpoint.qteRecovery) ?
-        Math.max(0, Math.min(qteConfig(event?.id)?.recovery ?? 0, checkpoint.qteRecovery)) : 0;
-      lastQteReacted = typeof checkpoint.lastQteReacted === 'string' ? checkpoint.lastQteReacted : null;
+
     }
   }
 
@@ -292,31 +286,9 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
   // walking up to the table, a passer-by) plays out at normal speed in the
   // scene, and the slow-motion reaction window opens when it makes contact.
   // Nothing about the event is signalled before that moment.
-  function newBeat(definition, presentation, qte) {
-    const lead = qte ? Math.max(0, Number(qteLeadIn[definition.id]) || 0) : 0;
-    return { definition, presentation, phase: qte && !lead ? 'qte' : 'announce', at: time,
-      ...(lead ? { qteAt: time + lead } : {}) };
-  }
-
   function tick(seconds, allowBeat = true, awaitingPlayerReply = false, speechSettled = () => true) {
-    if (beat?.phase === 'qte') {
-      const activeSeconds = Math.min(seconds, qteRemaining);
-      worldDelta = qteWorldDelta(beat, 0, activeSeconds);
-      time += worldDelta;
-      qteRemaining = Math.max(0, qteRemaining - activeSeconds);
-      if (qteRemaining === 0) choose('ignore');
-      const remainingSeconds = seconds - activeSeconds;
-      if (remainingSeconds > 0) {
-        const recoveryDelta = qteWorldDelta(beat, qteRecovery, remainingSeconds);
-        worldDelta += recoveryDelta;
-        time += recoveryDelta;
-        qteRecovery = Math.max(0, qteRecovery - remainingSeconds);
-      }
-    } else {
-      worldDelta = qteWorldDelta(beat, qteRecovery, seconds);
-      time += worldDelta;
-      qteRecovery = Math.max(0, qteRecovery - seconds);
-    }
+    worldDelta = seconds;
+    time += seconds;
     while (arrivalCursor < arrival.length && time >= arrival[arrivalCursor][0]) {
       session = advanceDatePhase(session, arrival[arrivalCursor++][1]);
       if (session.phase === 'greeting') {
@@ -344,14 +316,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       return;
     }
 
-    if (beat?.phase === 'announce' && beat.qteAt != null) {
-      if (time >= beat.qteAt) {
-        beat.phase = 'qte';
-        qteRemaining = qteConfig(beat.definition.id)?.duration ?? 0;
-        qteRecovery = 0;
-        delete beat.qteAt;
-      }
-    } else if (beat?.phase === 'announce' && time >= beat.at + 1.2) beat.phase = 'animate';
+    if (beat?.phase === 'announce' && time >= beat.at + 1.2) beat.phase = 'animate';
     if (beat?.phase === 'animate' && beat.definition.passive && time >= beat.at + 3.2) {
       // Passive events (dog poop) offer the player nothing to say: once the
       // event has played the date reacts on their own and it resolves.
@@ -378,18 +343,14 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     if (beat?.phase === 'cooldown' && time >= beat.cooldownUntil) beat = undefined;
     if (beat || time < nextBeat || talkTurns < 1 || time < conversationReadyAt || !allowBeat) return;
     nextBeat = time + nextEventCheck(eventRand, eventConfig);
-    const definition = evaluateEventOpportunity({ catalog, venueId: session.venueId, personaId: session.matchId,
+    const definition = evaluateEventOpportunity({ catalog: playableEvents, venueId: session.venueId, personaId: session.matchId,
       completed: session.completedEventIds, phase: session.phase, time, talkTurns,
       relationship: session.relationship, recentActions: actions, lastEventAt, suggestedEventId,
       rand: eventRand, config: eventConfig });
     if (!definition) return;
+    if (ambientOnly) return startAmbientEvent(definition);
     const presentation = presentationFor(definition.id);
-    // Quick-time events are off for the park slice: they froze the game in VR
-    // and the slice does not want them. The event still announces and resolves.
-    const qte = qteEnabled ? qteConfig(definition.id) : null;
-    beat = newBeat(definition, presentation, qte);
-    qteRemaining = qte?.duration ?? 0;
-    qteRecovery = 0;
+    beat = { definition, presentation, phase: 'announce', at: time };
     session = { ...session, activeEventId: definition.id };
     speechRef = null;
     gesture = 'look_away';
@@ -401,18 +362,24 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
    * scheduler. Used by deterministic QA hooks; scheduled events keep their
    * own gates and cadence.
    */
+  function startAmbientEvent(definition) {
+    ambientEvent = { id: definition.id, at: time };
+    session = { ...session, completedEventIds: [...session.completedEventIds, definition.id] };
+    lastEventAt = time;
+    revision++;
+    return true;
+  }
+
   function openBeat(eventId) {
     if (session.phase !== 'dialogue' || time >= DATE_DURATION_SECONDS) return false;
     if (beat && beat.phase !== 'cooldown') return false;
-    const definition = catalog.find(item => item.id === eventId);
+    const definition = playableEvents.find(item => item.id === eventId);
     if (!definition || session.completedEventIds.includes(definition.id)) return false;
     if (!definition.venueIds.includes(session.venueId)) return false;
     if (definition.personaIds?.length && !definition.personaIds.includes(session.matchId)) return false;
+    if (ambientOnly) return startAmbientEvent(definition);
     const presentation = presentationFor(definition.id);
-    const qte = qteEnabled ? qteConfig(definition.id) : null;
-    beat = newBeat(definition, presentation, qte);
-    qteRemaining = qte?.duration ?? 0;
-    qteRecovery = 0;
+    beat = { definition, presentation, phase: 'announce', at: time };
     session = { ...session, activeEventId: definition.id };
     speechRef = null;
     gesture = 'look_away';
@@ -442,10 +409,6 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       beat.choiceId = id;
       beat.resolvedAt = time;
       beat.cooldownUntil = time + EVENT_RESOLUTION_HOLD + 2;
-      if (qteEnabled && qteConfig(beat.definition.id)) {
-        qteRemaining = 0;
-        qteRecovery = qteConfig(beat.definition.id).recovery;
-      }
       lastEventAt = time;
       nextBeat = Math.max(nextBeat, time + beat.definition.cooldownSeconds);
       suggestedEventId = undefined;
@@ -541,7 +504,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       // Disgust: the clip recoil + the face, the line, then the departure.
       leaveDate(item.line, 1.5, false, { disgust: item.gesture === 'disgust' });
       gesture = item.gesture; // leaveDate() set look_away; keep the disgust clip
-    } else if (session.relationship.safety <= 40) {
+    } else if (session.relationship.safety <= MIN_COMFORT) {
       leaveDate('Chega. Eu vou embora.', 1.15);
     }
     return true;
@@ -621,10 +584,6 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       beat.choiceId = reply.eventActionId;
       beat.resolvedAt = time;
       beat.cooldownUntil = time + EVENT_RESOLUTION_HOLD + 2;
-      if (qteEnabled && qteConfig(beat.definition.id)) {
-        qteRemaining = 0;
-        qteRecovery = qteConfig(beat.definition.id).recovery;
-      }
       lastEventAt = time;
       nextBeat = Math.max(nextBeat, time + beat.definition.cooldownSeconds);
     }
@@ -647,9 +606,9 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
     lastIntent = reply.intent ?? 'smalltalk';
     lastEmotion = reply.emotion ?? 'neutral';
     if (spoken || playerSaid === undefined) boundaryStreak = lastIntent === 'boundary' &&
-      (playerSaid === undefined || isSpokenBoundary(playerSaid, reply.relationshipDelta)) ? boundaryStreak + 1 : 0;
+      (playerSaid === undefined || (reply.spokenBoundary ?? isSpokenBoundary(playerSaid, reply.relationshipDelta))) ? boundaryStreak + 1 : 0;
     if (lastIntent === 'end_date' || boundaryStreak >= 3 ||
-      session.relationship.safety <= 40 || session.relationship.patience <= 25) {
+      session.relationship.safety <= MIN_COMFORT || session.relationship.patience <= MIN_PATIENCE) {
       const farewell = lastIntent === 'end_date' ? line : 'Eu já pedi respeito. Vou embora.';
       leaveDate(farewell, Math.min(4.5, Math.max(1.5, farewell.length / 18)),
         lastIntent === 'end_date');
@@ -696,14 +655,12 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
         if (candy && !candyConversation) fallbackChoices = [...fallbackChoices, { id: candyChoiceId, label: candy.choice }];
       }
     }
-    const qteReactionKey = qteEnabled && beat?.phase === 'resolve' && qteConfig(beat.definition.id) ?
-      [beat.definition.id, beat.at, beat.resolvedAt].join(':') : null;
     const relationshipDelta = pendingRelationshipDelta;
     if (consumeRelationshipDelta) pendingRelationshipDelta = null;
     return { session: { ...session, objectives }, time, dateStage: dateStage(time), timeLimit: DATE_DURATION_SECONDS,
       timeRemaining: Math.max(0, Math.ceil(DATE_DURATION_SECONDS - time)),
-      worldDelta, timeScale: qteWorldSpeed(beat, qteRecovery),
-      qte: beat?.phase === 'qte' ? { remaining: qteRemaining, duration: qteConfig(beat.definition.id).duration } : null,
+      worldDelta, timeScale: 1, qte: null,
+      ambientEvent: session.phase === 'dialogue' && ambientEvent && time - ambientEvent.at < 8 ? ambientEvent : null,
       beat, caption, gesture, result, departureAt, finalFeedback,
       departure: departureAt == null ? null : departure,
       orders: orders.slice(),
@@ -719,14 +676,7 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       reflecting: session.phase === 'dialogue' && time < conversationReadyAt,
       wantsInitiative: inTime &&
         !beat && time >= conversationReadyAt && time >= nextInitiativeAt,
-      reaction, reactionSequence: sequenceView(), revision, speechRef, qteReactionPending: Boolean(qteReactionKey && qteReactionKey !== lastQteReacted) };
-  }
-
-  function markQteReacted() {
-    if (beat?.phase !== 'resolve' || !qteConfig(beat.definition.id)) return false;
-    lastQteReacted = [beat.definition.id, beat.at, beat.resolvedAt].join(':');
-    revision++;
-    return true;
+      reaction, reactionSequence: sequenceView(), revision, speechRef };
   }
 
   function deferInitiative(seconds = 8) { nextInitiativeAt = Math.max(nextInitiativeAt, time + seconds); }
@@ -737,9 +687,9 @@ export function createDateDirector(handoff, { sessionId, seed, catalog, persona,
       summary, memorable, candyConversation, actions: actions.slice(), orders: orders.slice(),
       appliedRemoteTurns: [...appliedRemoteTurns],
       beatId: beat?.definition.id, beatPhase: beat?.phase, beatAt: beat?.at, beatChoiceId: beat?.choiceId,
-      qteRemaining, qteRecovery, lastQteReacted, resolvedAt: beat?.resolvedAt,
+      resolvedAt: beat?.resolvedAt,
       closesAt: beat?.closesAt, cooldownUntil: beat?.cooldownUntil };
   }
 
-  return { tick, choose, openBeat, react, physical, remote, acceptOrder, view, snapshot, deferInitiative, markQteReacted };
+  return { tick, choose, openBeat, react, physical, remote, acceptOrder, view, snapshot, deferInitiative };
 }

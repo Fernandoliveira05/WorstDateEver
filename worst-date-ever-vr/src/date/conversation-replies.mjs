@@ -26,12 +26,19 @@ export function followUpQuestion(personaId, recentLines = []) {
   return options.find(question => !recentLines.some(line => line?.includes(question))) ?? options[0];
 }
 
-export function guardFarewell({ intent, text, gesture }, { playerSaid, delta, boundaryStreak, personaId, recentLines }) {
+const objections = {
+  caio: 'Essa aí eu achei bem gratuita.',
+  rafa: 'Pô, aí tu pesou a mão.',
+  bia: 'Nossa. Essa foi bem desnecessária.',
+  luiza: 'Ô, desse jeito eu não curto, não.'
+};
+
+export function guardFarewell({ intent, text, gesture, spokenBoundary }, { playerSaid, delta, boundaryStreak, personaId, recentLines }) {
   const farewell = intent === 'end_date' || /\b(?:vou embora|(?:este |esse |o )encontro (?:acabou|termina aqui))\b/i.test(text);
   if (!farewell) return null;
-  const violation = isSpokenBoundary(playerSaid, delta);
+  const violation = spokenBoundary ?? isSpokenBoundary(playerSaid, delta);
   if (intent === 'end_date' && (wantsToLeave(playerSaid) || (boundaryStreak > 0 && violation))) return null;
-  return violation ? { intent: 'boundary', text: 'Não gostei disso. Vamos conversar com respeito.',
+  return violation ? { intent: 'boundary', text: objections[personaId] ?? 'Aí eu não curti.',
     emotion: 'annoyed', gesture: 'look_away' } : {
     intent: 'ask_question', text: followUpQuestion(personaId, recentLines),
     emotion: 'curious', gesture: gesture === 'look_away' ? 'nod' : gesture
