@@ -96,11 +96,15 @@ export async function loadAuthoredVenue(THREE, id) {
 export function sushiRoutes(layout, seats) {
   const point = (x, z) => [x, 0, z];
   const serviceHome = point(3.63, -6.6);
-  const serviceEnd = point(1.02, -.44);
+  // Stand beside the west edge of the player's table, next to the player's
+  // place setting: upright body 5 cm clear of the tabletop edge, right
+  // shoulder aligned to the player-side setting so the arm alone reaches in.
+  const serviceEnd = point(-.84, -.244);
   const [hingeX, , wallZ] = layout.entrance;
   const entry = [point(hingeX + .47, wallZ + .34), point(hingeX + .47, 1.40), point(1.15, .80)];
   return {
-    serviceHome, serviceEnd, service: [serviceHome, point(1.22, -6.6), serviceEnd],
+    serviceHome, serviceEnd, service: [serviceHome, point(1.22, -6.6), point(-1.18, -2.2),
+      point(-1.18, -.8), point(-1.18, -.244), serviceEnd],
     arrival: [...entry, point(1.07, -1.12), seats.date_seat.position],
     guest: [...entry, point(1.35, -2.85), seats.entry_guest.position],
     visitor: [...entry, point(1.05, -.95)],
@@ -114,9 +118,13 @@ export function botecoRoutes(layout, seats) {
   const [entryX, , entryZ] = layout.entrance;
   const entry = [point(entryX, entryZ), point(-1.20, .38)];
   const serviceHome = point(-2.2, -7.7);
-  const serviceEnd = point(-.71, -.26);
+  // Stand beside the east edge of the table, 5 cm clear of the tabletop
+  // footprint; the left shoulder aligns with the player-side setting so the
+  // serving arm reaches in with no torso bend.
+  const serviceEnd = point(.621, -.258);
   return {
-    serviceHome, serviceEnd, service: [serviceHome, point(-1.28, -7.15), point(-1.27, -.23), serviceEnd],
+    serviceHome, serviceEnd, service: [serviceHome, point(-1.9, -7.7), point(-1.9, 1.2),
+      point(.95, 1.2), point(.95, -.238), serviceEnd],
     arrival: [...entry, point(-.89, -1.02), seats.date_seat.position],
     guest: [...entry, point(1.03, -2.83), seats.entry_guest.position],
     visitor: [...entry, point(-.88, -.94)],

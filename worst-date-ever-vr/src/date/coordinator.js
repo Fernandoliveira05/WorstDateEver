@@ -122,7 +122,8 @@ export function createDateCoordinator(THREE, io) {
         now: () => director.view().time,
         spontaneousGap: () => 7 + Math.random() * 9
       });
-      voice = createDateVoice({ handoff: payload, director, observe: () => stage?.observe(), ticket, conversation });
+      voice = createDateVoice({ handoff: payload, director, observe: () => stage?.observe(), ticket, conversation,
+        ordering: !park });
       released = false;
       const ready = await createVenue(THREE, { ...io, venue, persona, voice, conversation, candy: payload.candy, restart, recenter, react: (...args) => director.react(...args) });
       if (pending !== operation) { ready.dispose(); return; }

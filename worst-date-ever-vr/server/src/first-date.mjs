@@ -446,15 +446,18 @@ function bindTurn(client, owner, providers, speech, objectiveJudge, decideStatus
     const candyContext = candy ? { name: candy.name, direction: candy.direction, rememberedMoment: owner.memory.remembered,
       ...(trip ? { trip, tripHint: TRIP_HINTS[trip.phase] } : {}) } : null;
     const menu = owner.world?.menu;
+    // The park picnic has no table service and no menu: never accept or
+    // confirm an order there.
+    const orderingEnabled = venue.sceneVariant !== 'picnic' && venue.id !== 'cafe';
     const spread = menus.spreads[menu?.page];
-    const heldMenu = spread && menu.held && owner.world.held.includes('menu');
-    const venueItems = menus.venues[venue.id] ?? [];
+    const heldMenu = orderingEnabled && spread && menu?.held && owner.world.held.includes('menu');
+    const venueItems = orderingEnabled ? menus.venues[venue.id] ?? [] : [];
     const discovery = !initiative && !menu?.orderOnly && owner.world?.event?.phase !== 'choice_window' ?
       personalDiscovery(persona, text) : null;
     const hasCorrection = /\b(?:na verdade|quer dizer|mudei de ideia|em vez disso|melhor (?:um|uma|o|a))\b/i.test(text);
-    let ordered = !initiative && !discovery && !hasCorrection ?
+    let ordered = orderingEnabled && !initiative && !discovery && !hasCorrection ?
       orderFromSpeech(text, venueItems, { allowBareName: Boolean(heldMenu || menu?.waiterNearby) }) : null;
-    const addressedWaiter = Boolean(heldMenu || menu?.waiterNearby || menu?.orderOnly);
+    const addressedWaiter = orderingEnabled && Boolean(heldMenu || menu?.waiterNearby || menu?.orderOnly);
     const confirmOrder = item => send('order.accepted', {
       itemId: item.id, name: item.name, complete: addressedWaiter
     });
@@ -466,9 +469,9 @@ function bindTurn(client, owner, providers, speech, objectiveJudge, decideStatus
       confirmOrder(ordered);
       if (addressedWaiter) { finishWaiterTurn(); return; }
     }
-    const world = { ...owner.world, ambientMoment: ambientObservations[owner.world?.ambientMoment] ?? null, menu: initiative ? undefined : { ...menu,
+    const world = { ...owner.world, ambientMoment: ambientObservations[owner.world?.ambientMoment] ?? null, menu: initiative ? undefined : orderingEnabled ? { ...menu,
       items: venueItems.map(({ id, name, aliases }) => ({ id, name, aliases })),
-      confirmedOrder: ordered?.name ?? null } };
+      confirmedOrder: ordered?.name ?? null } : null };
     const objectives = initiative ? [] : objectiveBriefs(owner.world?.objectives);
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
     const promptMemory = owner.memory.render({ turns: 8, events: 5 });
@@ -512,13 +515,15 @@ function bindTurn(client, owner, providers, speech, objectiveJudge, decideStatus
       fields = voiceRecovery(persona, initiative, turnId);
       recovered = true;
     }
-    if (!ordered && !initiative && fields.intent === 'order_food') {
+    if (!ordered && !initiative && fields.intent === 'order_food' && orderingEnabled) {
       ordered = spokenMenuItem(text, venueItems, fields.requestedMenuItemId);
       if (ordered) {
         confirmOrder(ordered);
         if (addressedWaiter) { finishWaiterTurn(); return; }
       }
     }
+    if (!orderingEnabled && fields.intent === 'order_food') fields = { ...fields, intent: 'smalltalk',
+      requestedMenuItemId: null };
     if (!initiative && menu?.orderOnly && !ordered) {
       // The client discards any date reply on a waiter-only turn, so nothing
       // here may touch the relationship, history or repetition memory.

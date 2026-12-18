@@ -35,7 +35,7 @@ const messages = {
  * The same stream feeds menu ordering when the menu is
  * held, and is released when the date ends or VR exits.
  */
-export function createDateVoice({ handoff, director, observe, conversation = null, ticket: issuedTicket }) {
+export function createDateVoice({ handoff, director, observe, conversation = null, ticket: issuedTicket, ordering = true }) {
   // The park entry point issues its ticket with the start request. Reuse it so
   // opening the date never creates a second server session; other dates keep
   // the lazy /v1/date/session path below.
@@ -530,7 +530,7 @@ export function createDateVoice({ handoff, director, observe, conversation = nul
         const said = event.results[0][0].transcript;
         transcript = said;
         const items = menuCatalog.venues[view.session.venueId] ?? [];
-        const order = director.view().session.phase === 'dialogue' &&
+        const order = ordering && director.view().session.phase === 'dialogue' &&
           orderFromSpeech(said, items, { allowBareName: Boolean(turn.menu) });
         if (order && director.acceptOrder(turn.sequence, order.id, 'browser:' + ++browserTurn)) {
           endTurn('Pedido anotado · ' + order.name, true, false);
@@ -562,6 +562,7 @@ export function createDateVoice({ handoff, director, observe, conversation = nul
   }
 
   function setMenuHeld(held, canOpen = true) {
+    if (!ordering) return;
     menuHeld = Boolean(held);
     if (menuHeld) {
       if (active?.mode === 'initiative') endTurn();
@@ -571,7 +572,7 @@ export function createDateVoice({ handoff, director, observe, conversation = nul
   }
 
   function resumeMenu() {
-    if (menuHeld && !active && !muted && ready && !captureFailed)
+    if (ordering && menuHeld && !active && !muted && ready && !captureFailed)
       message = 'Diga o nome do item para pedir.';
   }
 
