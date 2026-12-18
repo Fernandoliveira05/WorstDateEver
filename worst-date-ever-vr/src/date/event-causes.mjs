@@ -110,7 +110,7 @@ export const EVENT_CAUSE_STAGES = Object.freeze({
       reach: { edge: [-.55, -.45] }, impulses: [{ prop: 'menu', dir: [.6, .8], speed: 1.5, lift: 1.4, high: .1 }]
     }),
     wrong_order: Object.freeze({
-      actor: 'waiter', contactTime: 3, holdSeconds: 2.05, ...visit(LANES.sushi.R, p(.82, -.5)), setdown: { prefer: [.44, -.25] }
+      actor: 'waiter', contactTime: 3, holdSeconds: 2.05, ...visit(LANES.sushi.L, p(-.81, -.4)), setdown: { prefer: [.44, -.25] }
     }),
     loud_guest: Object.freeze({ actor: 'diner', contactTime: .4, laughSeconds: 3.4 }),
     awkward_friend: Object.freeze({

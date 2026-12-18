@@ -183,20 +183,20 @@ test('each served probe order lands at the player place setting, >=2 cm clear of
   }
 });
 
-test('placement yaw faces the table while aligning the right shoulder, and lean is bounded', () => {
+test('placement yaw faces the table from beside it and serving is arm-only (no torso lean)', () => {
   const configs = {
-    sushi: { collider: { position: [0, .745, -.27], size: [1.1, .05, .8] }, from: [-.615, 0, -.075], to: [-.3, 0, -.075], arm: .342, out: .075, step: .08, side: 'R' },
-    bistro: { collider: { position: [-4.0198, .742, 1.2802], size: [1.367, .05, .917] }, from: [-3.27, 0, 1.6], to: [-4.01, 0, 1.6], arm: .351, out: .147, step: .08, side: 'L' },
-    bar: { collider: { position: [0, .7225, -.27], size: [.69, .055, .7] }, from: [.41, 0, .04], to: [.17, 0, .04], arm: .287, out: .0537, step: .08, side: 'L' }
+    sushi: { collider: { position: [0, .745, -.27], size: [1.1, .05, .8] }, from: [-.81, 0, -.244], to: [-.3, 0, -.075], arm: .342, out: .086, step: 0, side: 'R' },
+    bistro: { collider: { position: [-4.0198, .742, 1.2802], size: [1.367, .05, .917] }, from: [-3.58, 0, 1.99], to: [-4.01, 0, 1.6], arm: .351, out: .166, step: 0, side: 'L' },
+    bar: { collider: { position: [0, .7225, -.27], size: [.69, .055, .7] }, from: [.604, 0, -.258], to: [.22, 0, -.03], arm: .287, out: .0623, step: 0, side: 'L' }
   };
   for (const [venue, c] of Object.entries(configs)) {
     const surface = tableSurfaceFromCollider(c.collider);
     const from = { x: c.from[0], z: c.from[2] };
-    const yaw = placementYaw(from, { x: c.to[0], z: c.to[2] }, surface, .32, .82, c.side);
-    assert.ok(facingDot(yaw, from, tableFocus(surface)) >= .72 - 1e-9, `${venue}: faces table`);
+    const yaw = placementYaw(from, { x: c.to[0], z: c.to[2] }, surface, .32, .7, c.side);
+    assert.ok(facingDot(yaw, from, tableFocus(surface)) >= .7 - 1e-9, `${venue}: faces table`);
     const distance = Math.max(0, Math.hypot(c.to[0] - c.from[0], c.to[2] - c.from[2]) - c.out - c.step);
     const lean = servingLeanFor(distance, c.arm, .12);
-    assert.ok(lean >= .15 && lean <= 1.25, `${venue}: lean ${lean}`);
+    assert.equal(lean, 0, `${venue}: upright arm-only serving`);
   }
 });
 

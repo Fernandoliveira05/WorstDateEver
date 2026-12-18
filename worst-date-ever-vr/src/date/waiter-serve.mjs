@@ -15,6 +15,21 @@
 export const PLACE_MARGIN = 0.006;
 // At least 2 cm clear of the menu and every other prop (real bounds).
 export const PLACE_CLEARANCE = 0.02;
+// Maximum gap between the serving wrist point and the prop bounds (the probe
+// requires < 4 cm throughout carry/release). The wrist grips the dish at its
+// rim: horizontally just outside the narrowest half-extent, vertically inside
+// the dish's height bounds.
+export const HAND_BOUNDS_GAP = 0.036;
+
+/** Horizontal wrist-to-prop-centre offset for a dish gripped at its rim. */
+export function handOutDistance(size = [.1, .05, .1]) {
+  return Math.min(size[0], size[2]) / 2 + HAND_BOUNDS_GAP;
+}
+
+/** Vertical wrist offset (above the prop centre) for a rim-height grip. */
+export function handHeightOffset(size = [.1, .05, .1]) {
+  return size[1] / 2 - 0.002;
+}
 
 /** Milliseconds-like seconds of the table-service place animation. */
 export const SERVE_TIMING = Object.freeze({
@@ -32,11 +47,10 @@ export const SERVE_TIMING = Object.freeze({
   wrongRetractSeconds: 0.50,
   wrongHoldSeconds: 2.05,
   arcHeight: 0,
-  // Modest forward bend at most: the server leans a little and reaches with
-  // the serving arm (2-bone IK), never folding the torso across the table.
-  // Hard limit below is 25 degrees total spine/chest bend.
-  lean: 0.18,
-  maxLean: 0.34,
+  // The server stays upright and reaches with the serving arm only (2-bone
+  // IK); no torso bend is used for reach. Hard limit below is 25 degrees.
+  lean: 0,
+  maxLean: 0,
   trayLift: 0.012
 });
 
@@ -54,9 +68,9 @@ export const MAX_SERVE_BEND = 25 * Math.PI / 180;
  *    and in front of the player's cup.
  */
 export const PLAYER_PLACE_SETTING = Object.freeze({
-  sushi: Object.freeze([-0.3, -0.075]),
+  sushi: Object.freeze([-0.31, -0.075]),
   bistro: Object.freeze([-4.01, 1.6]),
-  bar: Object.freeze([0.17, 0.04])
+  bar: Object.freeze([0.22, -0.03])
 });
 
 export function playerPlaceSetting(venueKey) {
@@ -176,7 +190,8 @@ export function reachablePreference(wanted, around, maxDistance) {
  * Returns null when the prop cannot fit inside the table edges.
  */
 export function findTableSpot({ wanted, size, surface, blockers = [],
-  margin = PLACE_MARGIN, clearance = PLACE_CLEARANCE, around = null, maxDistance = Infinity }) {
+  margin = PLACE_MARGIN, clearance = PLACE_CLEARANCE, around = null, maxDistance = Infinity,
+  filter = null }) {
   const halfW = size[0] / 2, halfD = size[2] / 2;
   const minX = surface.minX + halfW + margin, maxX = surface.maxX - halfW - margin;
   const minZ = surface.minZ + halfD + margin, maxZ = surface.maxZ - halfD - margin;
@@ -202,7 +217,7 @@ export function findTableSpot({ wanted, size, surface, blockers = [],
     .map(z => clamp(z, minZ, maxZ)));
   // Also sample a regular grid over the table so a free pocket behind a
   // blocker (not aligned with any blocker edge) is still found.
-  const steps = 28;
+  const steps = 48;
   for (let i = 0; i <= steps; i++) {
     xs.add(lerp(minX, maxX, i / steps));
     zs.add(lerp(minZ, maxZ, i / steps));
@@ -271,18 +286,34 @@ export function servingYawForDiners(from, surface, seat, minDot = 0.7) {
 }
 
 /**
- * Facing yaw used while the waiter sets the dish down. It points at the drop
- * point, turned a little so the right shoulder (the carrying arm) is closer
- * to the dish, and is clamped to `minDot` against the table centre so the
- * waiter never turns their back to the table while placing.
+ * Facing yaw for a waiter standing beside a rectangular table: face straight
+ * across the nearest side edge (minimises the body's footprint over the
+ * table) as long as that still faces the table centre (`minDot`). Falls back
+ * to the table-centre yaw when the stance is too far around a corner.
  */
-export function placementYaw(from, target, surface, shoulderTurn = 0.32, minDot = 0.82, side = 'R') {
-  const tableYaw = servingYawAt(from, surface);
-  const toTarget = yawToward(from, target);
-  let delta = yawDelta(tableYaw, toTarget + (side === 'R' ? shoulderTurn : -shoulderTurn));
-  const maxDev = Math.acos(minDot);
-  if (Math.abs(delta) > maxDev) delta = Math.sign(delta || 1) * maxDev;
-  return tableYaw + delta;
+export function besideTableYaw(from, surface, minDot = 0.7) {
+  const fx = xOf(from), fz = zOf(from);
+  const outWest = Math.max(surface.minX - fx, 0);
+  const outEast = Math.max(fx - surface.maxX, 0);
+  const outNorth = Math.max(surface.minZ - fz, 0);
+  const outSouth = Math.max(fz - surface.maxZ, 0);
+  let yaw;
+  if (outWest >= outEast && outWest >= outNorth && outWest >= outSouth) yaw = Math.PI / 2;
+  else if (outEast >= outNorth && outEast >= outSouth) yaw = -Math.PI / 2;
+  else if (outNorth >= outSouth) yaw = 0;
+  else yaw = Math.PI;
+  if (facingDot(yaw, from, tableFocus(surface)) < minDot) return servingYawAt(from, surface);
+  return yaw;
+}
+
+/**
+ * Facing yaw used while the waiter sets the dish down. The waiter faces
+ * straight across the table from beside it (so the body never leans or
+ * projects over the edge) and reaches with the serving arm alone; the target
+ * and shoulder-turn parameters are kept for call-site compatibility.
+ */
+export function placementYaw(from, target, surface, shoulderTurn = 0, minDot = 0.7, side = 'R') {
+  return besideTableYaw(from, surface, minDot);
 }
 
 /**
@@ -304,20 +335,10 @@ export function leanReachGeometry(lean) {
   return { forward, drop };
 }
 
-export function servingLeanFor(distance, armReach, verticalDrop = 0.14) {
-  const vertical = Math.max(0, verticalDrop);
-  const target = Math.max(0, distance) + 0.005;
-  const maxLean = Math.min(SERVE_TIMING.maxLean, MAX_SERVE_BEND);
-  for (let lean = SERVE_TIMING.lean; lean <= maxLean + 1e-9; lean += 0.01) {
-    const { forward, drop } = leanReachGeometry(lean);
-    const dy = Math.max(0, vertical - drop);
-    if (dy >= armReach) continue;
-    const armHorizontal = Math.sqrt(Math.max(0, armReach * armReach - dy * dy));
-    if (forward + armHorizontal >= target) return Math.min(lean, maxLean);
-  }
-  // The arm/lean cap is never exceeded: placement planning keeps the target
-  // within this reach instead of folding the body over the table.
-  return maxLean;
+export function servingLeanFor() {
+  // Serving is arm-only: the planner chooses a spot the arm can reach from an
+  // upright stance, so no torso bend is ever used to extend reach.
+  return 0;
 }
 
 /**
