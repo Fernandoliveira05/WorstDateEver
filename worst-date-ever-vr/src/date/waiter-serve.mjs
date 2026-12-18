@@ -32,9 +32,16 @@ export const SERVE_TIMING = Object.freeze({
   wrongRetractSeconds: 0.50,
   wrongHoldSeconds: 2.05,
   arcHeight: 0,
-  lean: 0.62,
+  // Modest forward bend at most: the server leans a little and reaches with
+  // the serving arm (2-bone IK), never folding the torso across the table.
+  // Hard limit below is 25 degrees total spine/chest bend.
+  lean: 0.18,
+  maxLean: 0.34,
   trayLift: 0.012
 });
+
+/** Maximum allowed total spine/chest bend for the serving waiter (25 deg). */
+export const MAX_SERVE_BEND = 25 * Math.PI / 180;
 
 /**
  * Centre of the player's place-setting area on the main table per venue, in
@@ -299,15 +306,32 @@ export function leanReachGeometry(lean) {
 
 export function servingLeanFor(distance, armReach, verticalDrop = 0.14) {
   const vertical = Math.max(0, verticalDrop);
-  const target = distance + 0.01;
-  for (let lean = 0.15; lean <= 1.25; lean += 0.01) {
+  const target = Math.max(0, distance) + 0.005;
+  const maxLean = Math.min(SERVE_TIMING.maxLean, MAX_SERVE_BEND);
+  for (let lean = SERVE_TIMING.lean; lean <= maxLean + 1e-9; lean += 0.01) {
     const { forward, drop } = leanReachGeometry(lean);
     const dy = Math.max(0, vertical - drop);
     if (dy >= armReach) continue;
     const armHorizontal = Math.sqrt(Math.max(0, armReach * armReach - dy * dy));
-    if (forward + armHorizontal >= target) return lean;
+    if (forward + armHorizontal >= target) return Math.min(lean, maxLean);
   }
-  return 1.25;
+  // The arm/lean cap is never exceeded: placement planning keeps the target
+  // within this reach instead of folding the body over the table.
+  return maxLean;
+}
+
+/**
+ * Horizontal distance from the server root to a dish centre that the serving
+ * arm can actually reach (conservative: includes the palm offset from prop
+ * centre to wrist, the modest lean shoulder travel, and the shoulder turn
+ * toward the serving side). Never relies on torso folding.
+ */
+export function servingReachFor({ armReach, verticalDrop, outDist = 0,
+  lean = SERVE_TIMING.maxLean, shoulderTurn = 0.32, lateral = 0.072 } = {}) {
+  const { forward, drop } = leanReachGeometry(Math.min(lean, MAX_SERVE_BEND));
+  const dy = Math.max(0, verticalDrop - drop);
+  const armHorizontal = dy < armReach ? Math.sqrt(armReach * armReach - dy * dy) : 0;
+  return Math.max(0, forward + armHorizontal + outDist + lateral * Math.sin(shoulderTurn) - .012);
 }
 
 export function isFacingTable(yaw, from, surface, minDot = 0.7) {

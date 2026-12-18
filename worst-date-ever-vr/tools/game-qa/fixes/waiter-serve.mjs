@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Waiter serving probe v2 (emulated Quest 3 via IWER).
+// Waiter serving probe v3 (emulated Quest 3 via IWER).
 //
 //   npm run build
 //   node tools/game-qa/fixes/waiter-serve.mjs --dist dist
-//     [--out docs/fixes/waiter-serve-v2] [--venues sushi,bar,bistro,picnic]
+//     [--out docs/fixes/waiter-serve-v3] [--venues sushi,bar,bistro,picnic]
 //
 // For sushi / bar / bistro:
 //   1. asserts the venue staff cast (slot 4 counter, slot 5 server) and menu;
@@ -52,7 +52,7 @@ const option = (name, fallback) => {
 };
 const root = resolve(new URL('../../../', import.meta.url).pathname);
 const dist = resolve(root, option('dist', 'dist'));
-const out = resolve(root, option('out', 'docs/fixes/waiter-serve-v2'));
+const out = resolve(root, option('out', 'docs/fixes/waiter-serve-v3'));
 const venueFilter = (option('venues', 'sushi,bar,bistro,picnic') || '').split(',').filter(Boolean);
 const DT = 1 / 30;
 
@@ -206,7 +206,7 @@ const traceUntil = async (page, predicate, maxTicks = 1200) => {
       const s = qa.state();
       return { phase: s.phase, delivered: s.delivered, phaseAge: s.phaseAge, age: s.phaseAge, time: s.time,
         itemId: s.itemId, servedPropId: s.servedPropId, served: s.served,
-        surface: s.surface, tableTop: s.tableTop,
+        surface: s.surface, tableTop: s.tableTop, camera: s.camera, plan: s.plan,
         releaseFacingDot: s.releaseFacingDot, releaseYaw: s.releaseYaw,
         setDown: s.setDown, waiter: s.waiter, wrongOrder: s.wrongOrder };
     };
@@ -259,6 +259,40 @@ function tableEdgeDistance(waiter, surface) {
   return Math.hypot(dx, dz);
 }
 
+/** Signed horizontal clearance of a point from the tabletop footprint (positive outside). */
+function footprintClearance(point, surface) {
+  if (!point || !surface) return Infinity;
+  const dx = Math.max(surface.minX - point[0], 0, point[0] - surface.maxX);
+  const dz = Math.max(surface.minZ - point[2], 0, point[2] - surface.maxZ);
+  if (dx > 0 || dz > 0) return Math.hypot(dx, dz);
+  return -Math.min(point[0] - surface.minX, surface.maxX - point[0],
+    point[2] - surface.minZ, surface.maxZ - point[2]);
+}
+
+/** Signed horizontal clearance of an AABB from the tabletop footprint. */
+function boxFootprintClearance(box, surface) {
+  if (!box || !surface) return Infinity;
+  const dx = Math.max(surface.minX - box.max[0], 0, box.min[0] - surface.maxX);
+  const dz = Math.max(surface.minZ - box.max[2], 0, box.min[2] - surface.maxZ);
+  if (dx > 0 || dz > 0) return Math.hypot(dx, dz);
+  return -Math.min(box.max[0] - surface.minX, surface.maxX - box.min[0],
+    box.max[2] - surface.minZ, surface.maxZ - box.min[2]);
+}
+
+function boxesIntersect(a, b, eps = 0) {
+  if (!a || !b) return false;
+  return a.min[0] < b.max[0] - eps && a.max[0] > b.min[0] + eps &&
+    a.min[1] < b.max[1] - eps && a.max[1] > b.min[1] + eps &&
+    a.min[2] < b.max[2] - eps && a.max[2] > b.min[2] + eps;
+}
+
+function trayBoxIntersectsTable(tray, surface, tableTop) {
+  if (!tray || !surface) return false;
+  const overlapX = Math.min(tray.maxX, surface.maxX) - Math.max(tray.minX, surface.minX);
+  const overlapZ = Math.min(tray.maxZ, surface.maxZ) - Math.max(tray.minZ, surface.minZ);
+  return overlapX > 0 && overlapZ > 0 && tray.minY < tableTop + 0.25;
+}
+
 function analyseTrace(samples) {
   const out = {
     samples: samples.length,
@@ -266,12 +300,75 @@ function analyseTrace(samples) {
     descent: [], releasePop: null, release: null,
     maxFacingViolation: 0, traySamples: 0, trayRaised: 0,
     leavingTraySamples: 0, leavingTrayRaised: 0,
-    stanceEdge: null, armReach: null
+    stanceEdge: null, armReach: null,
+    geometry: {
+      samples: 0, maxBendDeg: 0, maxBendAt: null,
+      minHeadCamera: Infinity, minHeadCameraAt: null,
+      minHeadTableClearance: Infinity, minHeadTableAt: null,
+      minChestTableClearance: Infinity, minChestTableAt: null,
+      minHeadAboveTable: Infinity, minChestAboveTable: Infinity,
+      headOutsideViolations: 0, chestOutsideViolations: 0,
+      headHeightViolations: 0, chestHeightViolations: 0,
+      bodyTableIntersections: 0, bodyTableWorstClearance: Infinity,
+      bodyDateIntersections: 0, bodyPropIntersections: 0,
+      trayTableIntersections: 0, trayDateIntersections: 0,
+      minBodyTableClearance: Infinity,
+      worstBodySample: null, worstHeadTableSample: null, worstHeadCameraSample: null,
+      worstTraySample: null
+    }
   };
   let prev = null;
   for (const s of samples) {
     const prop = propOf(s);
     const waiter = s.waiter;
+    if (waiter?.visible && s.surface) {
+      const g = out.geometry;
+      const surface = s.surface, top = s.tableTop;
+      g.samples++;
+      if (waiter.bendDeg != null) {
+        if (waiter.bendDeg > g.maxBendDeg) { g.maxBendDeg = waiter.bendDeg; g.maxBendAt = s.phase ?? null; }
+      }
+      if (waiter.head && s.camera) {
+        const d = Math.hypot(waiter.head[0] - s.camera[0], waiter.head[1] - s.camera[1],
+          waiter.head[2] - s.camera[2]);
+        if (d < g.minHeadCamera) { g.minHeadCamera = d; g.minHeadCameraAt = s.phase ?? null;
+          g.worstHeadCameraSample = { head: waiter.head, camera: s.camera, root: waiter.position, phase: s.phase }; }
+      }
+      if (waiter.head) {
+        const c = footprintClearance(waiter.head, surface);
+        if (c < g.minHeadTableClearance) { g.minHeadTableClearance = c; g.minHeadTableAt = s.phase ?? null;
+          g.worstHeadTableSample = { head: waiter.head, root: waiter.position, phase: s.phase }; }
+        if (c < 0.05) g.headOutsideViolations++;
+        const above = waiter.head[1] - top;
+        if (above < g.minHeadAboveTable) g.minHeadAboveTable = above;
+        if (above < 0.25) g.headHeightViolations++;
+      }
+      if (waiter.chest) {
+        const c = footprintClearance(waiter.chest, surface);
+        if (c < g.minChestTableClearance) { g.minChestTableClearance = c; g.minChestTableAt = s.phase ?? null; }
+        if (c < 0.05) g.chestOutsideViolations++;
+        const above = waiter.chest[1] - top;
+        if (above < g.minChestAboveTable) g.minChestAboveTable = above;
+        if (above < 0.25) g.chestHeightViolations++;
+      }
+      if (waiter.bodyBox) {
+        const b = waiter.bodyBox;
+        const clr = boxFootprintClearance(b, surface);
+        if (clr < g.minBodyTableClearance) { g.minBodyTableClearance = clr;
+          g.worstBodySample = { box: b, root: waiter.position, phase: s.phase }; }
+        if (b.max[1] > 0 && (clr <= 0)) g.bodyTableIntersections++;
+        if (waiter.dateBox && boxesIntersect(b, waiter.dateBox, 0.001)) g.bodyDateIntersections++;
+      }
+      if (waiter.trayVisible && waiter.trayBox) {
+        if (trayBoxIntersectsTable(waiter.trayBox, surface, top)) { g.trayTableIntersections++;
+          g.worstTraySample = { trayBox: waiter.trayBox, root: waiter.position, phase: s.phase }; }
+        if (waiter.dateBox) {
+          const tb = { min: [waiter.trayBox.minX, waiter.trayBox.minY, waiter.trayBox.minZ],
+            max: [waiter.trayBox.maxX, waiter.trayBox.maxY, waiter.trayBox.maxZ] };
+          if (boxesIntersect(tb, waiter.dateBox, 0.001)) g.trayDateIntersections++;
+        }
+      }
+    }
     const carrying = Boolean(prop && waiter?.visible && prop.owner === 'waiter');
     if (carrying && ['returning', 'turning', 'presenting'].includes(s.phase)) {
       out.carrySamples++;
@@ -322,6 +419,30 @@ function analyseTrace(samples) {
   out.maxDescentRise = maxUp;
   out.descentDrop = dedup.length ? dedup[0].y - dedup.at(-1).y : 0;
   return out;
+}
+
+function assertServeGeometry(label, trace) {
+  const g = trace.geometry;
+  const cm = value => (value * 100).toFixed(1) + ' cm';
+  check(`${label}: spine/chest bend stays <= 25 deg (max ${g.maxBendDeg.toFixed(1)} deg during ${g.maxBendAt})`,
+    g.samples > 0 && g.maxBendDeg <= 25 + 1e-6, { samples: g.samples, maxBendDeg: g.maxBendDeg });
+  check(`${label}: head and chest bones stay outside the tabletop footprint + 5 cm (min head ${cm(g.minHeadTableClearance)}, chest ${cm(g.minChestTableClearance)})`,
+    g.headOutsideViolations === 0 && g.chestOutsideViolations === 0,
+    { headViolations: g.headOutsideViolations, chestViolations: g.chestOutsideViolations,
+      minHead: g.minHeadTableClearance, minChest: g.minChestTableClearance });
+  check(`${label}: head stays above the tabletop (min ${cm(g.minHeadAboveTable)} above top, >= 25 cm)`,
+    g.headHeightViolations === 0, { minHeadAboveTable: g.minHeadAboveTable, violations: g.headHeightViolations });
+  check(`${label}: head bone stays >= 45 cm from the player camera (min ${cm(g.minHeadCamera)} during ${g.minHeadCameraAt})`,
+    g.minHeadCamera >= 0.45 - 1e-6, { minHeadCamera: g.minHeadCamera });
+  check(`${label}: waiter body mesh (excluding serving forearm/hand) never intersects the table (${g.bodyTableIntersections} frames, min clearance ${cm(g.minBodyTableClearance)})`,
+    g.bodyTableIntersections === 0 && g.minBodyTableClearance > 0,
+    { intersections: g.bodyTableIntersections, minClearance: g.minBodyTableClearance });
+  check(`${label}: waiter body mesh (excluding serving forearm/hand) never intersects the date (${g.bodyDateIntersections} frames)`,
+    g.bodyDateIntersections === 0, { intersections: g.bodyDateIntersections });
+  check(`${label}: tray never intersects the table or the date (${g.trayTableIntersections}/${g.trayDateIntersections} frames)`,
+    g.trayTableIntersections === 0 && g.trayDateIntersections === 0,
+    { table: g.trayTableIntersections, date: g.trayDateIntersections });
+  return g;
 }
 
 function tablePropSupportIssues(bounds, surface, solids = []) {
@@ -385,6 +506,7 @@ async function runRestaurant(page, server, venueKey, spec) {
   const label = venueKey;
   const anchor = playerPlaceSetting(venueKey);
   await openVrDate(page, server, venueKey);
+  if (process.env.DEBUG_SKIN) console.log('SKINQA', await page.evaluate(`JSON.stringify(__wde.date.active().serveQA().skinQA())`));
   const cast = JSON.parse(await page.evaluate(`JSON.stringify(__wde.date.active().serveQA().cast())`));
   check(`${label}: counter attendant is ${spec.counter}`, cast.counter === spec.counter, cast);
   check(`${label}: table server is ${spec.server}`, cast.server === spec.server, cast);
@@ -430,6 +552,7 @@ async function runRestaurant(page, server, venueKey, spec) {
   check(`${label}: waiter reaches down to the table with the prop`, mid.ok,
     mid.error ?? { phase: mid.last?.phase, age: mid.last?.age, prop: mid.last?.served?.position });
   if (!mid.ok) return;
+  if (process.env.DEBUG_SKIN) console.log('SKINQA_MID', await page.evaluate(`JSON.stringify(__wde.date.active().serveQA().skinQA())`));
   {
     const p = mid.last.served.position;
     await aimAt(page, [p[0], p[1] + 0.02, p[2]]);
@@ -508,6 +631,7 @@ async function runRestaurant(page, server, venueKey, spec) {
   const armReach = relS?.waiter?.armReach;
   check(`${label}: waiter root is within arm reach of the table edge at release (edge ${edge.toFixed(3)} m <= reach ${armReach?.toFixed?.(3)} m)`,
     Number.isFinite(edge) && Number.isFinite(armReach) && edge <= armReach + 1e-6, { edge, armReach });
+  const geometry = assertServeGeometry(label, trace);
 
   // --- resting prop assertions ---------------------------------------------
   const heightError = Math.abs(served.bottom - state.tableTop);
@@ -584,7 +708,8 @@ async function runRestaurant(page, server, venueKey, spec) {
       maxDescentRise: trace.maxDescentRise, releasePop: trace.releasePop,
       maxFacingViolation: trace.maxFacingViolation, traySamples: trace.traySamples,
       trayRaised: trace.trayRaised, leavingTraySamples: trace.leavingTraySamples,
-      edge, armReach, releaseFacingDot: relS?.releaseFacingDot }
+      edge, armReach, releaseFacingDot: relS?.releaseFacingDot },
+    geometry
   };
 }
 
@@ -683,6 +808,7 @@ async function runWrongOrder(page, server, venueKey = 'sushi') {
     trace.maxFacingViolation <= 1e-6 && relS?.releaseFacingDot > .7, { violation: trace.maxFacingViolation, releaseDot: relS?.releaseFacingDot });
   check(`${label}: tray is never raised while empty (${trace.traySamples} frames, raised ${trace.trayRaised})`,
     trace.trayRaised === 0, { traySamples: trace.traySamples, raised: trace.trayRaised });
+  const geometry = assertServeGeometry(label, trace);
   const exceptions = page.logs.filter(line => /^EXCEPTION/.test(line));
   check(`${label}: no uncaught page exceptions`, exceptions.length === 0, exceptions.slice(0, 5));
   results.wrongOrder = {
@@ -691,7 +817,8 @@ async function runWrongOrder(page, server, venueKey = 'sushi') {
       maxWristToObject: trace.maxWristToObject, maxMiddleToObject: trace.maxMiddleToObject,
       descentFrames: trace.descent.length, descentDrop: trace.descentDrop,
       maxDescentRise: trace.maxDescentRise, releasePop: trace.releasePop,
-      trayRaised: trace.trayRaised, releaseFacingDot: relS?.releaseFacingDot }
+      trayRaised: trace.trayRaised, releaseFacingDot: relS?.releaseFacingDot },
+    geometry
   };
 }
 

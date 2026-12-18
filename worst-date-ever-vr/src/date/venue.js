@@ -55,7 +55,8 @@ import {
   SERVING_PROP_MAP, SERVE_TIMING, PLACE_MARGIN, PLACE_CLEARANCE,
   servingCandidates, wrongOrderCandidates, tableSurfaceFromCollider, dinerPreference,
   reachablePreference, findTableSpot, placementInside, yawToward, facingDot,
-  servingYawForDiners, placementYaw, servingLeanFor, playerPlaceSetting, tableFocus, yawDelta
+  servingYawForDiners, placementYaw, servingLeanFor, servingReachFor, MAX_SERVE_BEND,
+  playerPlaceSetting, tableFocus, yawDelta
 } from './waiter-serve.mjs';
 import { SKILL_UI, actionCategories, availablePhysicalActions, fixedSkillAnchor } from './physical-interactions.mjs';
 import { createPhysicalScene } from './physical-scene.js';
@@ -1180,6 +1181,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       const measured = shoulderPoint.distanceTo(elbowPoint) + elbowPoint.distanceTo(wristPoint);
       if (Number.isFinite(measured) && measured > .15 && measured < .6) armReach = measured;
     }
+    // Upright shoulder joint height (actor-local) for the serving reach
+    // planner; measured from the bind pose before any clip/lean is applied.
+    const shoulderLocal = {};
+    for (const side of ['L', 'R']) {
+      const shoulderBone = bones['UpperArm' + side];
+      if (!shoulderBone) continue;
+      actor.updateMatrixWorld(true);
+      const point = shoulderBone.getWorldPosition(new THREE.Vector3());
+      shoulderLocal[side] = [point.x - actor.position.x, point.y - actor.position.y, point.z - actor.position.z];
+    }
     // One Skeleton per bone set instead of one per piece (skeleton-share.mjs),
     // then one skinned draw call per character with the material colours baked
     // into the vertices (character-merge.mjs). The face rig addresses the head
@@ -1193,7 +1204,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       persona: characterKey.toLowerCase()
     });
     face.set(NEUTRAL_FACE_PARAMS);
-    return { actor, mixer, clips, bones, face, isWaiter: index === 5, armReach, bodyRadius: index === 5 ? .06 : undefined, arriveRadius: index === 5 ? .015 : undefined,
+    return { actor, mixer, clips, bones, face, isWaiter: index === 5, armReach, shoulderLocal, bodyRadius: index === 5 ? .06 : undefined, arriveRadius: index === 5 ? .015 : undefined,
       serveSide: index === 5 ? servingSide : undefined,
       seatPose: createSeatPose(THREE, actor, bones, seat),
       characterKey, animations, scene,
@@ -1448,6 +1459,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const trayRig = actors[5] ? objectGroup(THREE, actors[5].actor, 'Service tray on left hand') : new THREE.Group();
   if (actors[5]) cylinder([.176, .022, .176], [0, 0, 0], brass, trayRig);
   const trayMount = actors[5] ? objectGroup(THREE, trayRig, 'Pedido na bandeja') : new THREE.Group();
+  const skinnedVertexCache = new WeakMap();
+  const skinnedQAProbe = new THREE.Vector3();
   trayMount.position.y = .012;
   trayRig.visible = false;
   const carryWrist = new THREE.Vector3();
@@ -1880,8 +1893,32 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return blockers;
   }
 
-  function servingReach(character) {
-    return Math.min(.56, (character?.armReach ?? .34) + .17);
+  /** Horizontal offset from a prop's centre to the palm/wrist carrying it. */
+  function waiterHandOutDistance(prop) {
+    const size = prop.size ?? [.1, .05, .1];
+    return Math.max(.04, Math.min(size[0], size[2]) * .35 + .03);
+  }
+
+  /**
+   * Reach plan for setting `prop` down from the server's current stance.
+   * The waiter stands beside the table and reaches with the serving arm only:
+   * the modest torso lean is capped (SERVE_TIMING.maxLean / MAX_SERVE_BEND) and
+   * the drop spot is chosen within this horizontal reach of the root.
+   */
+  function servingReachPlan(server, prop) {
+    const side = server.serveSide ?? servingSide;
+    const size = prop?.size ?? [.1, .05, .1];
+    const outDist = waiterHandOutDistance(prop);
+    const shoulder = server.shoulderLocal?.[side];
+    const shoulderY = shoulder?.[1] ?? .895;
+    const lateral = Math.abs(shoulder?.[0] ?? .072);
+    const wristY = tableSurface().y + size[1] * .05;
+    const verticalDrop = Math.max(0, shoulderY - wristY);
+    const maxDistance = servingReachFor({
+      armReach: server.armReach ?? .34, verticalDrop, outDist,
+      lean: Math.min(SERVE_TIMING.maxLean, MAX_SERVE_BEND), lateral
+    });
+    return { outDist, verticalDrop, maxDistance, shoulderY, wristY };
   }
 
   function planServingPlacement(prop, { wanted, around = null, maxDistance = Infinity } = {}) {
@@ -1890,6 +1927,21 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       wanted, size: prop.size, surface: tableSurface(), blockers: servingBlockers(prop),
       margin: PLACE_MARGIN, clearance: PLACE_CLEARANCE, around, maxDistance
     });
+  }
+
+  /** Nearest clear spot to `wanted` that the serving arm can reach in place. */
+  function planReachableServingPlacement(prop, server, wanted) {
+    const from = { x: server.actor.position.x, z: server.actor.position.z };
+    const plan = servingReachPlan(server, prop);
+    let spot = planServingPlacement(prop, { wanted, around: from, maxDistance: plan.maxDistance });
+    if (spot && Math.hypot(spot.x - from.x, spot.z - from.z) > plan.maxDistance + 1e-6)
+      spot = null;
+    if (!spot) {
+      const focus = tableFocus(tableSurface());
+      const alt = planServingPlacement(prop, { wanted: [focus.x, focus.z], around: from, maxDistance: plan.maxDistance });
+      if (alt && Math.hypot(alt.x - from.x, alt.z - from.z) <= plan.maxDistance + 1e-6) spot = alt;
+    }
+    return spot ? { spot, plan, from } : null;
   }
 
   function actorFacingDot(actor, target = tableFocusPoint) {
@@ -2122,16 +2174,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // right hand and owns the carry/turn/place animation.
       if (run.contactClock == null) return;
       if (!setdown.to) {
-        const spot = planServingPlacement(prop, { wanted: [setdown.prefer[0], setdown.prefer[1]] });
-        if (!spot) return;
+        const planned = planReachableServingPlacement(prop, server, [setdown.prefer[0], setdown.prefer[1]]);
+        if (!planned) return;
+        const { spot, plan, from } = planned;
         setdown.to = new THREE.Vector3(spot.x, spot.y, spot.z);
-        const from = { x: server.actor.position.x, z: server.actor.position.z };
         setdown.desiredYaw = placementYaw(from, setdown.to, tableSurface(), .32, .82, server.serveSide ?? servingSide);
-        const shoulder = server.bones.UpperArmR?.getWorldPosition(new THREE.Vector3()).y ?? .974;
-        const wristY = setdown.to.y - (prop.size?.[1] ?? .05) * .45;
-        const outDist = waiterHandOffset(server, prop, setdown.to, palmOffset).setY(0).length();
         setdown.lean = servingLeanFor(Math.max(0, Math.hypot(setdown.to.x - from.x,
-          setdown.to.z - from.z) - outDist), server.armReach, Math.max(0, shoulder - wristY));
+          setdown.to.z - from.z) - plan.outDist), server.armReach, plan.verticalDrop);
+        setdown.plan = { reach: plan.maxDistance, from };
       }
       const desiredYaw = setdown.desiredYaw ?? stanceYawFor(server, run);
       const turned = Math.abs(yawDelta(server.actor.rotation.y, desiredYaw)) < .08;
@@ -3921,15 +3971,18 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const lateral = side === 'L' ? .24 : -.24;
     const wrist = bones['Wrist' + side];
     const bob = server.walking ? Math.sin(time * 10) * .005 : 0;
-    animation.reach(side, actor.localToWorld(carryWrist.set(lateral, .70 + bob, .05)), 1);
+    // Tucked at the outer hip, slightly behind the body line so the vertical
+    // tray never pokes over/into the tabletop while the waiter stands beside
+    // the table (its 0.176 m radius would otherwise reach the table edge).
+    animation.reach(side, actor.localToWorld(carryWrist.set(lateral, .70 + bob, -.20)), 1);
     if (wrist) {
       handDirection.set(.02 * (side === 'L' ? 1 : -1), 0, 1).applyQuaternion(actor.quaternion).normalize();
       animation.alignHand(side, handDirection, worldUp, .7);
     }
     actor.updateMatrixWorld(true);
     if (wrist) actor.worldToLocal(wrist.getWorldPosition(carryWrist));
-    else carryWrist.set(lateral, .70 + bob, .05);
-    trayRig.position.set(carryWrist.x + .03 * (side === 'L' ? 1 : -1), carryWrist.y + .02, carryWrist.z + .02);
+    else carryWrist.set(lateral, .70 + bob, -.20);
+    trayRig.position.set(carryWrist.x + .03 * (side === 'L' ? 1 : -1), carryWrist.y + .02, carryWrist.z - .04);
     trayRig.rotation.set(0, 0, Math.PI / 2);
   }
 
@@ -4101,26 +4154,24 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     state.place = null;
     if (!prop) return;
     const anchor = playerPlaceSetting(venueKey) ?? { x: tableFocusPoint.x, z: tableFocusPoint.z };
-    const spot = planServingPlacement(prop, { wanted: [anchor.x, anchor.z] }) ??
-      planServingPlacement(prop, { wanted: [tableFocusPoint.x, tableFocusPoint.z] });
-    if (!spot) return;
+    const planned = planReachableServingPlacement(prop, server, [anchor.x, anchor.z]);
+    if (!planned) return;
+    const { spot, plan, from } = planned;
     state.place = {
       prop, spot,
       rest: new THREE.Vector3(spot.x, spot.y, spot.z),
-      start: new THREE.Vector3()
+      start: new THREE.Vector3(),
+      plan: { reach: plan.maxDistance, from, verticalDrop: plan.verticalDrop, outDist: plan.outDist }
     };
     state.rest = state.place.rest;
-    const from = { x: server.actor.position.x, z: server.actor.position.z };
     state.facingYaw = placementYaw(from, state.place.rest, tableSurface(), .32, .82, server.serveSide ?? servingSide);
-    const shoulder = server.bones.UpperArmR?.getWorldPosition(new THREE.Vector3()).y ?? .974;
-    const wristY = state.place.rest.y - (prop.size?.[1] ?? .05) * .45;
-    const outDist = waiterHandOffset(server, prop, state.place.rest, palmOffset).setY(0).length();
     const horizontalToWrist = Math.max(0, Math.hypot(state.place.rest.x - from.x,
-      state.place.rest.z - from.z) - outDist);
-    const stepIn = Math.min(.08, Math.max(0, horizontalToWrist - server.armReach * .85));
-    state.stepIn = stepIn;
-    state.lean = servingLeanFor(Math.max(0, horizontalToWrist - stepIn),
-      server.armReach, Math.max(0, shoulder - wristY));
+      state.place.rest.z - from.z) - plan.outDist);
+    // No step-in: the waiter stays beside the table and only the serving arm
+    // reaches over the edge. The modest lean is derived (and capped) from the
+    // remaining arm reach, never used to fold the torso across the table.
+    state.stepIn = 0;
+    state.lean = servingLeanFor(horizontalToWrist, server.armReach, plan.verticalDrop);
   }
 
   function startPresenting(state, server, time) {
@@ -4227,17 +4278,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         const anchor = playerPlaceSetting(venueKey) ?? tableFocusPoint;
         state.facingYaw = placementYaw({ x: point[0], z: point[2] }, anchor, tableSurface(), .32, .82, server.serveSide ?? servingSide);
       }
-      let stance = point;
-      if (state.phase === 'presenting' && state.place) {
-        const age = time - state.deliveryAt;
-        const step = THREE.MathUtils.smoothstep(age, 0, .26) *
-          (1 - THREE.MathUtils.smoothstep(age, SERVE_TIMING.retractStart, SERVE_TIMING.retractEnd));
-        const dx = state.place.rest.x - point[0], dz = state.place.rest.z - point[2];
-        const length = Math.hypot(dx, dz) || 1;
-        const travel = (state.stepIn ?? 0) * step;
-        stance = [point[0] + dx / length * travel, 0, point[2] + dz / length * travel];
-      }
-      updateActor(server, [stance], 0, false, 0, worldDt, state.facingYaw);
+      // Stay on the stance beside the table for the whole placement; only the
+      // serving arm crosses the table edge.
+      updateActor(server, [point], 0, false, 0, worldDt, state.facingYaw);
       if (state.phase === 'acknowledging') {
         const elapsed = time - state.startedAt;
         server.animation.gesture('nod', elapsed);
@@ -4897,6 +4940,59 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }));
   }
 
+  // Skinned-mesh bounds for the waiter placement QA probe (cached vertex sets
+  // excluding the serving forearm/hand on the waiter; all vertices for date).
+function computeSkinnedBounds(character, excludedBones = null) {
+      if (!character?.actor) return null;
+      character.actor.updateWorldMatrix(true, true);
+      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+      let count = 0;
+      character.actor.traverse(mesh => {
+        if (!mesh.isSkinnedMesh || !mesh.geometry?.attributes?.position) return;
+        const geometry = mesh.geometry;
+        const positions = geometry.attributes.position;
+        const skinIndex = geometry.attributes.skinIndex;
+        const skinWeight = geometry.attributes.skinWeight;
+        let list;
+        if (!excludedBones?.length || !skinIndex || !skinWeight || !mesh.skeleton) {
+          list = { key: '*', indices: null };
+        } else {
+          const key = excludedBones.slice().sort().join(',');
+          let cache = skinnedVertexCache.get(mesh);
+          if (!cache) { cache = new Map(); skinnedVertexCache.set(mesh, cache); }
+          list = cache.get(key);
+          if (!list) {
+            const names = mesh.skeleton.bones.map(bone =>
+              (bone.name ?? '').replaceAll(/[^a-zA-Z0-9]/g, ''));
+            const excluded = new Set(excludedBones);
+            const kept = [];
+            for (let i = 0; i < positions.count; i++) {
+              let excludedWeight = 0;
+              for (let j = 0; j < 4; j++) {
+                const boneName = names[skinIndex.getComponent(i, j)];
+                if (excluded.has(boneName)) excludedWeight += skinWeight.getComponent(i, j);
+              }
+              if (excludedWeight < .01) kept.push(i);
+            }
+            list = { key, indices: Uint32Array.from(kept) };
+            cache.set(key, list);
+          }
+        }
+        mesh.skeleton?.update?.();
+        const visit = i => {
+          mesh.getVertexPosition(i, skinnedQAProbe).applyMatrix4(mesh.matrixWorld);
+          const p = skinnedQAProbe;
+          if (p.x < min[0]) min[0] = p.x; if (p.x > max[0]) max[0] = p.x;
+          if (p.y < min[1]) min[1] = p.y; if (p.y > max[1]) max[1] = p.y;
+          if (p.z < min[2]) min[2] = p.z; if (p.z > max[2]) max[2] = p.z;
+          count++;
+        };
+        if (list.indices) for (let k = 0; k < list.indices.length; k++) visit(list.indices[k]);
+        else for (let i = 0; i < positions.count; i++) visit(i);
+      });
+      return count ? { min, max, count } : null;
+    }
+
   return { group, tick, press, focus, pauseActions, setPaused, speechSettled, music, events, npcPhysics, candyEffects, trip: pitizinhaTrip, faces,
     // Animation-audit QA hook (tools/game-qa/fixes/animation-audit.mjs): live
     // character records with their clip libraries, the seated pose solver and
@@ -5069,9 +5165,67 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         };
       }
     }),
+    skinnedBoundsForQA: computeSkinnedBounds,
     // Waiter/serve QA hook (tools/game-qa/fixes/waiter-serve.mjs): cast,
     // menu presence and a deterministic full table-service cycle.
     serveQA: () => {
+      const skinQA = () => {
+        const srv = actors[5];
+        if (!srv?.actor) return null;
+        const side = srv.serveSide ?? servingSide;
+        const excluded = new Set(['LowerArm' + side, 'Wrist' + side, 'Middle2' + side,
+          'Index2' + side, 'Pinky2' + side]);
+        const meshes = [];
+        srv.actor.traverse(mesh => {
+          if (!mesh.isSkinnedMesh) return;
+          const g = mesh.geometry.attributes;
+          const names = mesh.skeleton.bones.map(b => (b.name ?? '').replaceAll(/[^a-zA-Z0-9]/g, ''));
+          const si = g.skinIndex, sw = g.skinWeight;
+          let any = 0, dom = 0, maxW = 0;
+          if (si && sw) for (let i = 0; i < g.position.count; i++) {
+            let w = 0;
+            for (let j = 0; j < 4; j++) {
+              if (excluded.has(names[si.getComponent(i, j)])) w += sw.getComponent(i, j);
+            }
+            if (w > 0) { any++; if (w > maxW) maxW = w; if (w > .5) dom++; }
+          }
+          // Debug: dominant-bone vertex counts, and current-pose bounds per
+          // dominant bone (excluding serving forearm/hand).
+          const perBone = {};
+          let lowestZ = null;
+          const farChest = { count: 0, min: [9,9,9], max: [-9,-9,-9], colors: {} };
+          const colorAttr = g.color;
+          srv.actor.updateWorldMatrix(true, true);
+          mesh.skeleton?.update?.();
+          const v = new THREE.Vector3();
+          for (let i = 0; i < g.position.count; i++) {
+            let best = 0, bw = -1, wEx = 0;
+            for (let j = 0; j < 4; j++) {
+              const w = sw.getComponent(i, j);
+              if (w > bw) { bw = w; best = si.getComponent(i, j); }
+              if (excluded.has(names[si.getComponent(i, j)])) wEx += w;
+            }
+            const bn = names[best];
+            perBone[bn] = (perBone[bn] ?? 0) + 1;
+            if (bn === 'Chest') {
+              const rx = g.position.getX(i), ry = g.position.getY(i), rz = g.position.getZ(i);
+              if (Math.hypot(rx, rz) > .25) {
+                farChest.count++;
+                farChest.min = [Math.min(farChest.min[0], rx), Math.min(farChest.min[1], ry), Math.min(farChest.min[2], rz)];
+                farChest.max = [Math.max(farChest.max[0], rx), Math.max(farChest.max[1], ry), Math.max(farChest.max[2], rz)];
+              }
+            }
+            if (wEx > .01) continue;
+            if (wEx > .01) continue;
+            const raw = [g.position.getX(i), g.position.getY(i), g.position.getZ(i)];
+            const wts = [0,1,2,3].map(j => [names[si.getComponent(i, j)], +sw.getComponent(i, j).toFixed(2)]);
+            mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
+            if (!lowestZ || v.z < lowestZ.z) lowestZ = { x: +v.x.toFixed(3), y: +v.y.toFixed(3), z: +v.z.toFixed(3), bone: bn, raw: raw.map(n => +n.toFixed(2)), wts, color: colorAttr ? [colorAttr.getX(i), colorAttr.getY(i), colorAttr.getZ(i)].map(n => +n.toFixed(2)) : null };
+          }
+          meshes.push({ name: mesh.name, count: g.position.count, bones: names, any, dom, maxW, side, perBone, lowestZ, farChest });
+        });
+        return { side, excluded: [...excluded], meshes };
+      };
       const cast = () => ({
         venueKey, server: actors[5]?.characterKey ?? null,
         counter: actors[4]?.characterKey ?? null,
@@ -5108,6 +5262,41 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         };
         const trayY = trayRig.visible ? trayRig.getWorldPosition(new THREE.Vector3()).y : null;
         const wrong = eventRun?.id === 'wrong_order' ? eventRun : null;
+        const side = server?.serveSide ?? servingSide;
+        const waiterVisible = Boolean(server?.actor.visible);
+        const servingExcluded = ['LowerArm' + side, 'Wrist' + side, 'Middle2' + side,
+          'Index2' + side, 'Pinky2' + side];
+        const bodyBox = waiterVisible ? computeSkinnedBounds(server, servingExcluded) : null;
+        const dateBox = waiterVisible ? computeSkinnedBounds(date, null) : null;
+        const bonePos = name => {
+          const item = server?.bones?.[name];
+          if (!item) return null;
+          const p = item.getWorldPosition(new THREE.Vector3());
+          return [p.x, p.y, p.z];
+        };
+        let bendDeg = null, spineBendDeg = null, chestBendDeg = null;
+        if (waiterVisible && server?.bones?.Chest) {
+          const wp = name => server.bones[name]?.getWorldPosition(new THREE.Vector3()) ?? null;
+          const segTilt = (a, b) => {
+            if (!a || !b) return null;
+            const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+            return Math.atan2(Math.hypot(dx, dz), Math.max(1e-6, dy)) * 180 / Math.PI;
+          };
+          const torso = wp('Torso'), chestBone = wp('Chest'), neck = wp('Neck');
+          // Each bone's local +Y runs up the spine; the Chest->Neck segment is
+          // rotated by the accumulated Abdomen+Torso+Chest lean (total bend).
+          spineBendDeg = segTilt(torso, chestBone);
+          chestBendDeg = neck ? segTilt(chestBone, neck) : spineBendDeg;
+          bendDeg = Math.max(spineBendDeg ?? 0, chestBendDeg ?? 0);
+        }
+        let trayBox = null;
+        if (trayRig.visible) {
+          const box = new THREE.Box3().setFromObject(trayRig);
+          trayBox = { minX: box.min.x, maxX: box.max.x, minY: box.min.y, maxY: box.max.y,
+            minZ: box.min.z, maxZ: box.max.z };
+        }
+        const cameraPosition = camera?.getWorldPosition
+          ? camera.getWorldPosition(new THREE.Vector3()) : playerPosition.clone();
         return {
           venueKey, picnic, phase: service?.phase ?? null,
           delivered: Boolean(service?.delivered), orderId: service?.order?.id ?? null,
@@ -5135,6 +5324,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
             desiredYaw: wrong.setdown.desiredYaw ?? null,
             clock: wrong.clock, contactClock: wrong.contactClock ?? null
           } : null,
+          camera: [cameraPosition.x, cameraPosition.y, cameraPosition.z],
+          plan: service?.place?.plan ? {
+            reach: service.place.plan.reach,
+            from: [service.place.plan.from.x, service.place.plan.from.z],
+            verticalDrop: service.place.plan.verticalDrop,
+            outDist: service.place.plan.outDist
+          } : null,
           waiter: server ? {
             key: server.characterKey, visible: server.actor.visible,
             position: [server.actor.position.x, server.actor.position.y, server.actor.position.z],
@@ -5149,7 +5345,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
             servingWrist: bone('Wrist' + (server.serveSide ?? 'R')),
             servingMiddle: bone('Middle2' + (server.serveSide ?? 'R')),
             trayWrist: bone('Wrist' + ((server.serveSide ?? 'R') === 'R' ? 'L' : 'R')),
-            chest: bone('Chest'), head: bone('Head'),
+            chest: bone('Chest'), head: bone('Head'), neck: bone('Neck'), hips: bone('Hips'),
+            torso: bone('Torso'), abdomen: bone('Abdomen'),
+            shoulderR: bone('UpperArmR'), shoulderL: bone('UpperArmL'),
+            elbowR: bone('LowerArmR'), elbowL: bone('LowerArmL'),
+            bendDeg, spineBendDeg, chestBendDeg,
+            bodyBox, dateBox, trayBox,
             trayVisible: Boolean(trayRig.visible), trayY
           } : null
         };
@@ -5163,7 +5364,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           visible: Boolean(item.mesh?.visible), broken: Boolean(item.broken) };
       });
       return {
-        cast, menu, state, bounds,
+        cast, menu, state, bounds, skinQA,
         propsPresent: () => props.filter(item => item.body && item.size).map(item => item.id),
         start(itemId) {
           if (picnic || !actors[5] || !current || current.session.phase !== 'dialogue' || tableService) return false;
