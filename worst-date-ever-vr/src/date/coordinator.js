@@ -13,6 +13,7 @@ import { createDateVoice } from './voice.js';
 import { DATE_DRAFT_KEY, isParkDate, loadDraftCheckpoint, openParkDateTicket, parkTicketFailureIsFatal } from './park-entry.mjs';
 import { UI_LAYER } from '../ui-layout.mjs';
 import { createWedding, WEDDING_ENVIRONMENT } from './wedding.js';
+import { createRejection, loadRejectionAssets } from './rejection.js';
 import { loadWeddingHead } from './wedding-head.mjs';
 import { WEDDING_HORSE } from './wedding-horse.mjs';
 
@@ -20,6 +21,10 @@ const DATE_RESULT_KEY = 'worst-date-ever-first-date-result-v1';
 const LAST_CONVERSATION_KEY = 'worst-date-ever-last-date-conversation-v1';
 const SCENE_FADE_SECONDS = .30;
 const WEDDING_FADE_SECONDS = 1.4;
+
+export function isDateEnding(stage) {
+  return stage?.kind === 'wedding' || stage?.kind === 'rejection';
+}
 
 function loadLastConversation() {
   try {
@@ -53,11 +58,11 @@ export function createDateCoordinator(THREE, io) {
   let released = false;
   let park = false;
   let paused = false;
-  let weddingLoad;
+  let endingLoad;
   let avatarGender;
   let lastConversation = loadLastConversation();
-  let weddingRequested = false;
-  let weddingUnavailable = false;
+  let endingRequested = false;
+  let endingUnavailable = false;
 
   function handoff(state) {
     const { schemaVersion, phase, avatarGender, preference, matchId, substance, profileIndex } = state;
@@ -116,9 +121,9 @@ export function createDateCoordinator(THREE, io) {
       const ready = await createVenue(THREE, { ...io, venue, persona, voice, conversation, candy: payload.candy, restart, recenter, react: (...args) => director.react(...args) });
       if (pending !== operation) { ready.dispose(); return; }
       saved = false;
-      weddingLoad = undefined;
+      endingLoad = undefined;
       avatarGender = payload.avatarGender;
-      weddingRequested = weddingUnavailable = false;
+      endingRequested = endingUnavailable = false;
       previousCheckpoint = null;
       cut = { time: 0, preview: ready, swap: () => {
         stage = ready;
@@ -164,7 +169,8 @@ export function createDateCoordinator(THREE, io) {
       io.reset(newGame);
       return;
     }
-    if (stage.kind !== 'wedding') rememberConversation(director.view().session);
+    endingLoad = undefined;
+    if (!isDateEnding(stage)) rememberConversation(director.view().session);
     if (!released) voice.release();
     released = true;
     clearDraft();
@@ -204,12 +210,12 @@ export function createDateCoordinator(THREE, io) {
     Promise.resolve(warming).catch(() => {}).finally(() => { entry.hold = false; });
   }
 
-  function mountWedding(wedding) {
-    stage = wedding;
-    io.change(wedding);
-    wedding.activate();
+  function mountEnding(ending) {
+    stage = ending;
+    io.change(ending);
+    ending.activate();
     recenter();
-    holdForWarmup(wedding.group);
+    holdForWarmup(ending.group);
   }
 
   function rememberConversation({ matchId, turnSequence }) {
@@ -220,7 +226,8 @@ export function createDateCoordinator(THREE, io) {
     catch { /* The shortcut stays available during this visit. */ }
   }
 
-  async function loadWeddingAssets(matchId) {
+  async function loadEnding(kind, matchId) {
+    if (kind === 'rejection') return loadRejectionAssets(io.load, matchId);
     const [{ scene: environment }, head, horseAsset] = await Promise.all([
       io.load(WEDDING_ENVIRONMENT), loadWeddingHead(THREE, io.load, matchId),
       matchId === 'luiza' ? io.load(WEDDING_HORSE) : undefined
@@ -228,51 +235,60 @@ export function createDateCoordinator(THREE, io) {
     return { environment, head, horse: horseAsset?.scene };
   }
 
-  async function previewWedding(matchId = lastConversation?.matchId, playerGender = lastConversation?.avatarGender) {
+  function buildEnding(kind, assets, matchId, playerGender, view) {
+    const options = { ...io, ...assets, matchId, onFinish: view ? restart : returnToBedroom };
+    if (kind === 'rejection') return createRejection(THREE, {
+      ...options, seed: view?.session.eventSeed,
+      detail: view?.result === 'awkward' ? view.finalFeedback : undefined
+    });
+    return createWedding(THREE, { ...options, avatarGender: playerGender,
+      phrase: view?.finalFeedback ?? weddingPreviewPhrase(matchId) });
+  }
+
+  async function previewEnding(kind, matchId = lastConversation?.matchId, playerGender = lastConversation?.avatarGender) {
     if (stage || cut || pending || !personas.personas.some(persona => persona.id === matchId)) return;
     const operation = Symbol();
     pending = operation;
     try {
-      const assets = await loadWeddingAssets(matchId);
+      const assets = await loadEnding(kind, matchId);
       if (pending !== operation) return;
-      const wedding = createWedding(THREE, {
-        ...io, ...assets, matchId, avatarGender: playerGender,
-        phrase: weddingPreviewPhrase(matchId),
-        onFinish: returnToBedroom
-      });
-      cut = { time: 0, preview: wedding, swap: () => {
+      const ending = buildEnding(kind, assets, matchId, playerGender);
+      cut = { time: 0, preview: ending, swap: () => {
         director = voice = undefined;
         released = true;
-        mountWedding(wedding);
+        mountEnding(ending);
       } };
     } catch (error) {
       if (pending === operation) {
-        console.warn('Wedding preview failed to load:', error.message);
-        io.show('Não foi possível abrir a cena do casamento.');
+        console.warn('Ending preview failed to load:', error.message);
+        io.show(kind === 'wedding' ? 'Não foi possível abrir a cena do casamento.' :
+          'Não foi possível abrir a cena do fora.');
       }
     } finally {
       if (pending === operation) pending = null;
     }
   }
 
-  function startWedding(view) {
+  function startEnding(kind, view) {
     const venue = stage;
-    weddingRequested = true;
-    weddingLoad.then(assets => {
+    endingRequested = true;
+    endingLoad.then(assets => {
       if (stage !== venue || cut) return;
       if (!assets) {
-        weddingUnavailable = true;
+        endingUnavailable = true;
         return;
       }
-      cut = { time: 0, fadeSeconds: WEDDING_FADE_SECONDS, swap: () => {
-        const wedding = createWedding(THREE, {
-          ...io, ...assets, matchId: view.session.matchId, avatarGender,
-          phrase: view.finalFeedback, onFinish: restart
-        });
+      // Build before disposing the venue, so a bad model can still fall
+      // back to its regular result and exit controls.
+      const ending = buildEnding(kind, assets, view.session.matchId, avatarGender, view);
+      cut = { time: 0, fadeSeconds: kind === 'wedding' ? WEDDING_FADE_SECONDS : .46, swap: () => {
         venue.dispose();
-        weddingLoad = undefined;
-        mountWedding(wedding);
+        endingLoad = undefined;
+        mountEnding(ending);
       } };
+    }).catch(error => {
+      console.warn('Date ending unavailable:', error.message);
+      if (stage === venue) endingUnavailable = true;
     });
   }
 
@@ -289,7 +305,7 @@ export function createDateCoordinator(THREE, io) {
       if (cut.fadeSeconds && cut.time < fadeSeconds) stage.tick(dt, director.view());
       if (!fade.visible) cut = null;
     }
-    if (stage?.kind === 'wedding') {
+    if (isDateEnding(stage)) {
       if (!cut) stage.tick(dt);
       return;
     }
@@ -299,12 +315,13 @@ export function createDateCoordinator(THREE, io) {
         stage.speechSettled);
       const view = director.view({ consumeRelationshipDelta: true });
       rememberConversation(view.session);
-      if (view.result === 'good' && !weddingLoad)
-        weddingLoad = loadWeddingAssets(view.session.matchId).catch(error => {
-          console.warn('Wedding pavilion failed to load:', error.message);
+      const kind = view.result === 'good' ? 'wedding' : 'rejection';
+      if (view.result && !endingLoad)
+        endingLoad = loadEnding(kind, view.session.matchId).catch(error => {
+          console.warn('Date ending failed to load:', error.message);
           return null;
         });
-      stage.tick(dt, { ...view, showSuccessSummary: weddingUnavailable });
+      stage.tick(dt, { ...view, showResultSummary: endingUnavailable });
       if (view.qteReactionPending) director.markQteReacted();
       else if (view.wantsInitiative && !stage.isInteracting() && voice.initiate()) {
         director.deferInitiative(10);
@@ -331,8 +348,8 @@ export function createDateCoordinator(THREE, io) {
         released = true;
         voice.release();
       }
-      if (view.session.phase === 'completed' && view.result === 'good' && !weddingRequested)
-        startWedding(view);
+      if (view.session.phase === 'completed' && view.result && !endingRequested)
+        startEnding(kind, view);
     }
   }
 
@@ -343,5 +360,10 @@ export function createDateCoordinator(THREE, io) {
       fade: { visible: fade.visible, opacity: +fade.material.opacity.toFixed(2) } };
   }
 
-  return { start, previewWedding, lastWeddingPartner: () => lastConversation?.matchId, cancelStart, tick, recenter, restart, setPaused, debugState, react: (...args) => director?.react(...args), active: () => stage, starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director?.view() };
+  return { start, cancelStart, tick, recenter, restart, setPaused, debugState,
+    previewWedding: (id, gender) => previewEnding('wedding', id, gender),
+    previewRejection: id => previewEnding('rejection', id),
+    lastWeddingPartner: () => lastConversation?.matchId,
+    react: (...args) => director?.react(...args), active: () => stage,
+    starting: () => Boolean(pending || cut), voice: () => voice, getView: () => stage && director?.view() };
 }

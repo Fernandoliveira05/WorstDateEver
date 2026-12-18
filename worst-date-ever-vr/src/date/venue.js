@@ -3587,7 +3587,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       data.label.material.opacity = data.opacity * menuPresence;
       card.visible = data.opacity > 0 && menuPresence > .04;
     }
-    if (view.result !== 'good' || view.showSuccessSummary) failureScreen.update(view, dt);
+    if (view.showResultSummary) failureScreen.update(view, dt);
   }
 
   // Reused between actors inside a tick: the pedestrian stepper only reads it.

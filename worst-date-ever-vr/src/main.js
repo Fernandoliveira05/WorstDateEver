@@ -48,7 +48,7 @@ import { snapshotCrockery } from './date/crockery.js';
 import { advanceSpatialVoices, cameraListenerPose, createAudioDesign, createSpatialEmitter,
   disposeSpatialContext, layerBus, setListenerPose, VENUE_AUDIO_ROOM, venueAudioRoom } from './audio-design.mjs';
 import { CHARACTER_FALL_BANK, CHARACTER_RECOVERY_BANK } from './date/character-hit-audio.mjs';
-import { createDateCoordinator } from './date/coordinator.js';
+import { createDateCoordinator, isDateEnding } from './date/coordinator.js';
 import { createShhGesture } from './date/mute-gesture.mjs';
 import { palmFacingViewer, palmMenuGesture } from './hand-menu-gesture.mjs';
 import { createPalmMenuAffordance } from './hand-menu-affordance.js';
@@ -649,12 +649,12 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     restart: () => date?.restart({ newGame: true }),
     inDate: () => Boolean(date?.active()),
     recenter: () => date?.recenter(),
-    canPreviewWedding,
-    weddingCharacters: profiles,
-    lastWeddingPartner: () => date?.lastWeddingPartner(),
-    previewWedding,
+    canPreviewEnding,
+    endingCharacters: profiles,
+    lastPartner: () => date?.lastWeddingPartner(),
+    previewEnding,
     dateActions: () => date?.active()?.pauseActions?.() ?? [],
-    blocked: () => Boolean(opening?.capturesInput || date?.active()?.kind === 'wedding')
+    blocked: () => Boolean(opening?.capturesInput || isDateEnding(date?.active()))
   });
   // Quest can reuse XRFrame data for bulk fillPoses while getJointPose still
   // advances. Correctness is the default; bulk sampling is an explicit opt-in.
@@ -1205,7 +1205,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (!immersive && opening?.capturesInput) { if (event.button === 0) openingPointer('down', event); return; }
       if (immersive || event.button === 1) return;
       const stage = date?.active();
-      if (stage?.kind === 'wedding') return;
+      if (isDateEnding(stage)) return;
       if (!menu.visible && event.button === 0 && stage?.exitResult()) return;
       if (event.button === 2 && dispensed?.held === 'mouse') {
         finish('mouse', false);
@@ -1227,7 +1227,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     });
     canvas.addEventListener('pointermove', event => {
       if (!immersive && opening?.capturesInput) { openingPointer('move', event); return; }
-      if (immersive || date?.active()?.kind === 'wedding') return;
+      if (immersive || isDateEnding(date?.active())) return;
       const orientation = setDesktopRay(event);
       if (menu.visible) { menu.hover(menu.hit(ray)); return; }
       date?.active()?.focus(ray);
@@ -2495,7 +2495,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
 
   function updatePalmAffordance() {
     const hand = handPose.getHand('left');
-    const pose = immersive && !opening?.capturesInput && date.active()?.kind !== 'wedding'
+    const pose = immersive && !opening?.capturesInput && !isDateEnding(date.active())
       ? palmFacingViewer(hand, 'left', viewer().getWorldPosition(new THREE.Vector3()))
       : null;
     const visible = Boolean(pose?.faces) && avatar.object.visible;
@@ -2582,10 +2582,10 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     delta = Math.min(delta, .05);
     scene.renderer.info.reset();
     const menuSources = immersive && !opening?.capturesInput ? Array.from(xrSources()) : [];
-    if (immersive && !opening?.capturesInput && date.active()?.kind !== 'wedding')
+    if (immersive && !opening?.capturesInput && !isDateEnding(date.active()))
       updatePauseShortcut(delta, menuSources);
     updatePalmAffordance();
-    if (VR_WEDDING_SHORTCUT && updateXRWeddingShortcut(menuSources, delta, canPreviewWedding())) {
+    if (VR_WEDDING_SHORTCUT && updateXRWeddingShortcut(menuSources, delta, canPreviewEnding())) {
       menu.show('wedding-characters');
       haptic('left', .28);
       haptic('right', .28);
@@ -2621,11 +2621,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       teleportSide = null;
       controls.left.teleport.cancel();
       controls.right.teleport.cancel();
-      if (!immersive) date.active().skillAxis(Number(skillKeys.right) - Number(skillKeys.left),
-        Number(skillKeys.down) - Number(skillKeys.up), delta, false);
       venueMetrics?.collect(performance.now());
       const active = date.active();
-      if (active.kind === 'wedding') {
+      if (isDateEnding(active)) {
         if (immersive) {
           if (pendingSeat && scene.frame) { pendingSeat = false; date.recenter(); }
           handPose.update();
@@ -2639,6 +2637,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         }
         return;
       }
+      if (!immersive) active.skillAxis(Number(skillKeys.right) - Number(skillKeys.left),
+        Number(skillKeys.down) - Number(skillKeys.up), delta, false);
       if (immersive) {
         if (pendingSeat && scene.frame) { pendingSeat = false; date.recenter(); }
         menu.follow(viewer(), true, delta);
@@ -2881,7 +2881,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     // player up beside the phone; the pause menu stays closed.
     const openingWake = Boolean(opening?.capturesInput);
     opening?.setImmersive(true);
-    if (!openingWake && date.active()?.kind !== 'wedding') menu.show();
+    if (!openingWake && !isDateEnding(date.active())) menu.show();
     scenery.setImmersive(true);
     avatar.setImmersive(true);
     controllerButtons = nativeControllerButtons(scene.xrSession ?? scene.renderer.xr.getSession());
@@ -2891,13 +2891,13 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     teleport.hide();
     for (const side of ['left', 'right']) { controls[side].teleport.cancel(); controls[side].aim.reset(); }
     if (openingWake) { /* the opening speaks for itself */ }
-    else if (date.active()?.kind !== 'wedding') show(
-      VR_WEDDING_SHORTCUT && canPreviewWedding() ?
+    else if (!isDateEnding(date.active())) show(
+      VR_WEDDING_SHORTCUT && canPreviewEnding() ?
         'Casamento: pressione e segure os dois analógicos.' :
         'Pausa: pressione B no controle direito, mantenha uma pinça com as duas mãos ou faça uma pinça com a palma esquerda para cima.', 9);
     // The room keeps its authored lighting, including the window and lamp.
     // Skip the extra full-scene shadow pass in immersive bedroom frames.
-    scene.renderer.shadowMap.enabled = DATE_SHADOWS && Boolean(date.active()) && date.active().kind !== 'wedding';
+    scene.renderer.shadowMap.enabled = DATE_SHADOWS && Boolean(date.active()) && !isDateEnding(date.active());
     scene.renderer.shadowMap.autoUpdate = !scene.renderer.shadowMap.enabled;
     scene.renderer.shadowMap.needsUpdate = scene.renderer.shadowMap.enabled;
     rig.object3D.position.set(0, 0, .15);
@@ -2957,21 +2957,22 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     phone.clearGuide();
     for (const id of handPokes.keys()) phone.release(id, { inside: false }, false);
     handPokes.clear();
-    if (!menu.visible && !opening?.capturesInput) camera.setAttribute('look-controls', 'enabled', !readFrom);
+    if (!menu.visible && !opening?.capturesInput) camera.setAttribute('look-controls', 'enabled', !readFrom && date.active()?.kind !== 'rejection');
     if (date.active()) date.recenter();
     else if (desktopPose) {
       locateDesktop(desktopPose.pos, desktopPose.direction);
       desktopLast.copy(desktopPose.pos);
     }
   });
-  function canPreviewWedding() {
+  function canPreviewEnding() {
     return Boolean(date && !date.active() && !date.starting() && !opening?.capturesInput);
   }
 
-  function previewWedding(matchId) {
-    if (!canPreviewWedding()) return;
+  function previewEnding(kind, matchId) {
+    if (!canPreviewEnding()) return;
     sound.unlock();
-    void date.previewWedding(matchId, phone.getState().avatarGender ?? undefined);
+    if (kind === 'rejection') void date.previewRejection(matchId);
+    else void date.previewWedding(matchId, phone.getState().avatarGender ?? undefined);
   }
 
   readButton.addEventListener('click', readPhone);
@@ -2983,7 +2984,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       return;
     }
     const stage = date.active();
-    if (stage?.kind === 'wedding') {
+    if (isDateEnding(stage)) {
       if (['Space', 'Enter', 'NumpadEnter'].includes(event.code)) {
         stage.hold(event.code, true);
         event.preventDefault();
@@ -2993,7 +2994,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     const weddingShortcut = event.code === 'KeyC' && (event.shiftKey || event.ctrlKey) &&
       !event.metaKey && !window.getSelection()?.toString() &&
       !event.target?.closest?.('input, textarea, [contenteditable]');
-    if (!event.repeat && weddingShortcut && canPreviewWedding()) {
+    if (!event.repeat && weddingShortcut && canPreviewEnding()) {
       menu.show('wedding-characters');
       event.preventDefault();
       return;
@@ -3049,13 +3050,13 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
     if (event.code === 'KeyR') scenePhysics.recover(scenePhysics.props.get(data.phone.id));
     if (event.code === 'KeyQ') readPhone();
   });
-  function clearWeddingHolds() {
+  function clearEndingHolds() {
     const stage = date.active();
     for (const source of ['Space', 'Enter', 'NumpadEnter', 'xr']) stage?.hold?.(source, false);
   }
   window.addEventListener('blur', () => {
     date.active()?.setObjectivesHeld?.('keyboard', false);
-    clearWeddingHolds();
+    clearEndingHolds();
   });
   window.addEventListener('keyup', event => {
     date.active()?.hold?.(event.code, false);
@@ -3085,7 +3086,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      clearWeddingHolds();
+      clearEndingHolds();
       date.active()?.cancelInteraction?.();
       date.voice()?.cancel();
       leavePhone();
@@ -3095,7 +3096,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
   if (scene.canvas) wireDesktop();
   else scene.addEventListener('render-target-loaded', wireDesktop, { once: true });
   locateDesktop(new THREE.Vector3(...data.start), new THREE.Vector3(...data.forward));
-  let lastPlace, mountedVenue, visibleBeforeWedding;
+  let lastPlace, mountedVenue, visibleBeforeEnding;
   date = createDateCoordinator(THREE, {
     camera: camera.object3D, load: loaderModels, crockery,
     bedroomMaterial: prefix => [...prepared].find(material => material.name.startsWith(prefix) && material.map), show, announce: venueSound,
@@ -3138,9 +3139,9 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       const previousController = mountedVenueController;
       mountedVenueController = controller;
       handObjectivesOpen = false;
-      const wedding = controller?.kind === 'wedding';
-      if (wedding) {
-        visibleBeforeWedding = avatar.object.visible;
+      const ending = isDateEnding(controller);
+      if (ending) {
+        visibleBeforeEnding = avatar.object.visible;
         avatar.object.visible = false;
         avatar.poseHands({}, false);
         xrHands.hide();
@@ -3149,8 +3150,8 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           displayRay(controls[side], null);
           fingertipMarkers[side].visible = false;
         }
-      } else if (previousController?.kind === 'wedding') {
-        avatar.object.visible = visibleBeforeWedding;
+      } else if (isDateEnding(previousController)) {
+        avatar.object.visible = visibleBeforeEnding;
       }
       venueAmbience?.stop();
       venueAmbience = null;
@@ -3160,7 +3161,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       mountedVenue = stage;
       // Built one task later: its audio graph is ~60 ms that the swap frame
       // (already mounting the venue) does not need to carry.
-      if (stage && !wedding) setTimeout(() => {
+      if (stage && !ending) setTimeout(() => {
         if (mountedVenue === stage && !venueAmbience) {
           venueAmbience = beginVenueAmbience(stage, venueAudioRoom(date?.getView()?.session?.venueId));
           venueOcclusion = venueAmbience ? createVenueOcclusion({
@@ -3168,10 +3169,11 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
           }) : null;
         }
       }, 0);
-      setDefaultFill(Boolean(stage) && !wedding);
-      setDefaultAmbient(!wedding && (Boolean(stage) || scenery.time !== 2));
+      setDefaultFill(Boolean(stage) && !ending);
+      setDefaultAmbient(!ending && (Boolean(stage) || scenery.time !== 2));
       if (stage) {
         leavePhone();
+        if (!immersive && controller.kind === 'rejection') camera.setAttribute('look-controls', 'enabled', false);
         for (const id of [...scenePhysics.hand.keys()]) scenePhysics.release(id, false);
         for (const id of phoneRays.keys()) phone.release(id, { inside: false }, false);
         for (const id of handPokes.keys()) phone.release(id, { inside: false }, false);
@@ -3192,7 +3194,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         // Quest 2 budget: no real-time shadow pass in a date (it re-skinned every
         // character into the map and compiled a depth program per variant).
         // `?dateShadows` brings the 512 px map back for desktop comparisons.
-        scene.renderer.shadowMap.enabled = DATE_SHADOWS && !wedding;
+        scene.renderer.shadowMap.enabled = DATE_SHADOWS && !ending;
         roomControls.hidden = true;
         roomControls.style.display = 'none';
         show('', 0);
@@ -3200,6 +3202,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
         scene.object3D.add(stage);
       } else {
         room.object3D.add(root);
+        if (!immersive && previousController?.kind === 'rejection') camera.setAttribute('look-controls', 'enabled', true);
         venueMetrics = null;
         scene.renderer.shadowMap.enabled = !immersive && lastPlace.shadow;
         roomControls.hidden = false;
@@ -3217,7 +3220,7 @@ async function setup(scene, root, data, benchmark, wardrobeGltf, imported) {
       if (stage) stopBedroomAmbience(); else startBedroomAmbience();
       horrorAudio?.detachBus(previousController?.events);
       const audio = ensureHorrorAudio();
-      audio?.setRoom(stage && !wedding ? activeVenueRoom() : 'bedroom');
+      audio?.setRoom(stage && !ending ? activeVenueRoom() : 'bedroom');
       audio?.setVenueMusic(controller?.music);
       if (controller?.events) audio?.attachBus(controller.events);
       document.body.classList.toggle('first-date', Boolean(stage));

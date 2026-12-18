@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const STUBS = {
   'venue.js': ['createVenue'],
   'wedding.js': ['createWedding'],
+  'rejection.js': ['createRejection', 'loadRejectionAssets'],
   'wedding-head.mjs': ['loadWeddingHead'],
   'voice.js': ['createDateVoice'],
   'director.mjs': ['createDateDirector'],
