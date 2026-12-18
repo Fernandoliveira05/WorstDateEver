@@ -64,7 +64,7 @@ function spawnPreview(port) {
 
 function spawnChromium(port, userDataDir) {
   const child = spawn(PLAYER, [
-    '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
+    '--headless=new', '--password-store=basic', '--no-sandbox', '--disable-dev-shm-usage',
     '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
     '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows',
     '--disable-renderer-backgrounding', '--autoplay-policy=no-user-gesture-required',
