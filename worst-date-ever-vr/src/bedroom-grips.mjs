@@ -471,8 +471,17 @@ const grips = {
       contact_grip: { center_m: [0, .108, 0], axis: [0, 1, 0] } }),
 
   'desk-chair': def => {
-    const back = boxCenter(def, 1);
-    const half = boxHalf(def, 1);
+    // The backrest is the tall, thin panel in the compound box list. Do not
+    // rely on its index: the replacement room reordered the chair colliders
+    // (legs/base, stem, seat, backrest) while the old room had the backrest
+    // at index 1. Picking the panel by shape keeps both layouts' two-hand
+    // backrest zones on the actual backrest instead of collapsing them onto
+    // the stem, which rejected the second hand.
+    const backShape = def.shapes.find(({ size }) =>
+      size[1] >= .25 && size[0] >= .25 && size[2] <= Math.min(size[0], size[1]) * .5) ??
+      def.shapes[3] ?? def.shapes[1];
+    const back = backShape.position;
+    const half = backShape.size.map(value => value / 2);
     return [
       ...[-1, 1].map(sign => acrossEdge(zone(sign < 0 ? 'back-left' : 'back-right',
         [sign * (half[0] - .055), back[1] + half[1], back[2]], [0, 0, 1], [1, 0, 0],
