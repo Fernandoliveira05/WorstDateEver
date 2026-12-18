@@ -1,0 +1,1097 @@
+{
+  "label": "baseline-return",
+  "throttle": 4,
+  "gpu": "gl",
+  "startedAt": "2026-12-18T04:35:15.627Z",
+  "scenarios": {
+    "return": {
+      "startOffset": 0.02,
+      "startSyncMs": 1.1,
+      "totalSeconds": 4.07,
+      "overall": {
+        "frames": 103,
+        "gapMs": {
+          "mean": 39.91,
+          "p50": 36.9,
+          "p95": 96.1,
+          "p99": 101.8,
+          "max": 124
+        },
+        "cpuMs": {
+          "mean": 21.34,
+          "p50": 13.1,
+          "p95": 39.7,
+          "p99": 65.6,
+          "max": 73.1
+        },
+        "renderMs": {
+          "mean": 10.45,
+          "p50": 2.8,
+          "p95": 27.7,
+          "p99": 38.5,
+          "max": 55.6
+        },
+        "gapOver50": 19,
+        "gapOver100": 5,
+        "cpuOver50": 3,
+        "cpuOver100": 0,
+        "newPrograms": 12,
+        "newTextures": 1,
+        "newGeometries": 0,
+        "framesWithNewPrograms": 9,
+        "framesWithNewTextures": 1,
+        "glMs": {
+          "link": 0.2,
+          "status": 0,
+          "tex": 28.1,
+          "buf": 3.4
+        },
+        "programs": 309,
+        "textures": 251,
+        "geometries": 415,
+        "maxDrawCalls": 282
+      },
+      "phases": {
+        "bedroom-visible": {
+          "frames": 31,
+          "gapMs": {
+            "mean": 46.39,
+            "p50": 44.9,
+            "p95": 59,
+            "p99": 63.4,
+            "max": 63.4
+          },
+          "cpuMs": {
+            "mean": 33.19,
+            "p50": 31.9,
+            "p95": 48.5,
+            "p99": 52.1,
+            "max": 52.1
+          },
+          "renderMs": {
+            "mean": 22.47,
+            "p50": 21.1,
+            "p95": 33.6,
+            "p99": 38.5,
+            "max": 38.5
+          },
+          "gapOver50": 5,
+          "gapOver100": 0,
+          "cpuOver50": 1,
+          "cpuOver100": 0,
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "framesWithNewPrograms": 0,
+          "framesWithNewTextures": 0,
+          "glMs": {
+            "link": 0,
+            "status": 0,
+            "tex": 19.8,
+            "buf": 3.1
+          },
+          "programs": 309,
+          "textures": 251,
+          "geometries": 415,
+          "maxDrawCalls": 280,
+          "startOffset": 0.02,
+          "seconds": 4.07,
+          "longTasks": 17,
+          "longTaskMs": 1200,
+          "gcMs": 0,
+          "programsStart": 317,
+          "texturesStart": 279,
+          "programsEnd": 309,
+          "texturesEnd": 251
+        },
+        "return-fadeout": {
+          "frames": 10,
+          "gapMs": {
+            "mean": 31.4,
+            "p50": 31,
+            "p95": 36.9,
+            "p99": 36.9,
+            "max": 36.9
+          },
+          "cpuMs": {
+            "mean": 15.05,
+            "p50": 8.8,
+            "p95": 73.1,
+            "p99": 73.1,
+            "max": 73.1
+          },
+          "renderMs": {
+            "mean": 5.86,
+            "p50": 6.2,
+            "p95": 6.9,
+            "p99": 6.9,
+            "max": 6.9
+          },
+          "gapOver50": 0,
+          "gapOver100": 0,
+          "cpuOver50": 1,
+          "cpuOver100": 0,
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "framesWithNewPrograms": 0,
+          "framesWithNewTextures": 0,
+          "glMs": {
+            "link": 0,
+            "status": 0,
+            "tex": 1.9,
+            "buf": 0
+          },
+          "programs": 297,
+          "textures": 250,
+          "geometries": 415,
+          "maxDrawCalls": 164,
+          "startOffset": 0.06,
+          "seconds": 0.28,
+          "longTasks": 1,
+          "longTaskMs": 96,
+          "gcMs": 0,
+          "programsStart": 317,
+          "texturesStart": 279,
+          "programsEnd": 297,
+          "texturesEnd": 250
+        },
+        "return-hold": {
+          "frames": 55,
+          "gapMs": {
+            "mean": 36.72,
+            "p50": 23.6,
+            "p95": 101.2,
+            "p99": 124,
+            "max": 124
+          },
+          "cpuMs": {
+            "mean": 13.49,
+            "p50": 12,
+            "p95": 26.6,
+            "p99": 39.7,
+            "max": 39.7
+          },
+          "renderMs": {
+            "mean": 2.17,
+            "p50": 2.1,
+            "p95": 3.3,
+            "p99": 3.4,
+            "max": 3.4
+          },
+          "gapOver50": 11,
+          "gapOver100": 5,
+          "cpuOver50": 0,
+          "cpuOver100": 0,
+          "newPrograms": 12,
+          "newTextures": 1,
+          "newGeometries": 0,
+          "framesWithNewPrograms": 9,
+          "framesWithNewTextures": 1,
+          "glMs": {
+            "link": 0.2,
+            "status": 0,
+            "tex": 0.5,
+            "buf": 0
+          },
+          "programs": 309,
+          "textures": 251,
+          "geometries": 415,
+          "maxDrawCalls": 2,
+          "startOffset": 0.43,
+          "seconds": 1.92,
+          "longTasks": 8,
+          "longTaskMs": 641,
+          "gcMs": 0,
+          "programsStart": 297,
+          "texturesStart": 251,
+          "programsEnd": 309,
+          "texturesEnd": 251
+        },
+        "return-fadein": {
+          "frames": 7,
+          "gapMs": {
+            "mean": 49.4,
+            "p50": 47.6,
+            "p95": 78.5,
+            "p99": 78.5,
+            "max": 78.5
+          },
+          "cpuMs": {
+            "mean": 39.54,
+            "p50": 35.2,
+            "p95": 65.6,
+            "p99": 65.6,
+            "max": 65.6
+          },
+          "renderMs": {
+            "mean": 28.77,
+            "p50": 23.9,
+            "p95": 55.6,
+            "p99": 55.6,
+            "max": 55.6
+          },
+          "gapOver50": 3,
+          "gapOver100": 0,
+          "cpuOver50": 1,
+          "cpuOver100": 0,
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "framesWithNewPrograms": 0,
+          "framesWithNewTextures": 0,
+          "glMs": {
+            "link": 0,
+            "status": 0,
+            "tex": 5.9,
+            "buf": 0.3
+          },
+          "programs": 309,
+          "textures": 251,
+          "geometries": 415,
+          "maxDrawCalls": 282,
+          "startOffset": 2.37,
+          "seconds": 0.33,
+          "longTasks": 4,
+          "longTaskMs": 236,
+          "gcMs": 0,
+          "programsStart": 309,
+          "texturesStart": 251,
+          "programsEnd": 309,
+          "texturesEnd": 251
+        }
+      },
+      "timeline": [
+        {
+          "t": 0.02,
+          "phase": "bedroom-visible",
+          "programs": 317,
+          "textures": 279,
+          "geometries": 454
+        },
+        {
+          "t": 0.53,
+          "phase": "return-hold",
+          "programs": 298,
+          "textures": 251,
+          "geometries": 415
+        },
+        {
+          "t": 1.04,
+          "phase": "return-hold",
+          "programs": 300,
+          "textures": 251,
+          "geometries": 415
+        },
+        {
+          "t": 1.53,
+          "phase": "return-hold",
+          "programs": 304,
+          "textures": 251,
+          "geometries": 415
+        },
+        {
+          "t": 2.01,
+          "phase": "return-hold",
+          "programs": 306,
+          "textures": 251,
+          "geometries": 415
+        },
+        {
+          "t": 2.53,
+          "phase": "return-fadein",
+          "programs": 309,
+          "textures": 251,
+          "geometries": 415
+        },
+        {
+          "t": 3.03,
+          "phase": "bedroom-visible",
+          "programs": 309,
+          "textures": 251,
+          "geometries": 415
+        },
+        {
+          "t": 3.52,
+          "phase": "bedroom-visible",
+          "programs": 309,
+          "textures": 251,
+          "geometries": 415
+        },
+        {
+          "t": 4.03,
+          "phase": "bedroom-visible",
+          "programs": 309,
+          "textures": 251,
+          "geometries": 415
+        }
+      ],
+      "programOwners": {
+        "319": {
+          "program": "QT_Abajur_Cupula",
+          "materials": [],
+          "objects": [
+            "Abajur_3 [QT_Abajur_Cupula:MeshPhysicalMaterial]"
+          ]
+        },
+        "324": {
+          "program": "QT_Cortina",
+          "materials": [],
+          "objects": [
+            "Cortina_Dir_up [QT_Cortina:MeshPhysicalMaterial]",
+            "Cortina_Esq_up [QT_Cortina:MeshPhysicalMaterial]"
+          ]
+        },
+        "325": {
+          "program": "Prop palette std|0|0|0.3|0",
+          "materials": [],
+          "objects": [
+            "Cortina_Dir_up_1 [Prop palette std|0|0|0.3|0:MeshStandardMaterial]",
+            "Cortina_Esq_up_1 [Prop palette std|0|0|0.3|0:MeshStandardMaterial]"
+          ]
+        },
+        "327": {
+          "program": "wardrobe-hat_Ribbon",
+          "materials": [],
+          "objects": [
+            "wardrobe-hat_mesh_1 [wardrobe-hat_Ribbon:MeshPhysicalMaterial]",
+            "wardrobe-storage-box-2_mesh_1 [wardrobe-storage-box-2_Strap:MeshPhysicalMaterial]"
+          ]
+        },
+        "328": {
+          "program": "",
+          "materials": [],
+          "objects": [
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Mesh [MeshStandardMaterial]",
+            "Batched props (4) MeshStandardMaterial [MeshStandardMaterial]"
+          ]
+        },
+        "329": {
+          "program": "wardrobe-shirt-3_Cloth",
+          "materials": [],
+          "objects": [
+            "wardrobe-shirt-3_mesh [wardrobe-shirt-3_Cloth:MeshPhysicalMaterial]",
+            "Batched props (2) wardrobe-shirt-3_Cloth [wardrobe-shirt-3_Cloth:MeshPhysicalMaterial]"
+          ]
+        },
+        "330": {
+          "program": "wardrobe-storage-box-1_Strap",
+          "materials": [],
+          "objects": [
+            "wardrobe-storage-box-1_mesh_1 [wardrobe-storage-box-1_Strap:MeshPhysicalMaterial]",
+            "Batched props (2) wardrobe-storage-box-1_Strap [wardrobe-storage-box-1_Strap:MeshPhysicalMaterial]"
+          ]
+        }
+      },
+      "worstFrames": [
+        {
+          "at": 1.53,
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "gap": 124,
+          "cpu": 12.3,
+          "tick": 9.9,
+          "render": 2.3,
+          "newPrograms": 2,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "dc": 2,
+          "tri": 4,
+          "newProgramNames": [
+            "QT_Cortina",
+            "Prop palette std|0|0|0.3|0"
+          ],
+          "newProgramIds": [
+            324,
+            325
+          ]
+        },
+        {
+          "at": 1.04,
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "gap": 101.8,
+          "cpu": 12.2,
+          "tick": 10.3,
+          "render": 1.9,
+          "newPrograms": 2,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "dc": 2,
+          "tri": 4,
+          "newProgramNames": [
+            "Surface-Weave-D1BFA1-5.0-5.0-0.42-0.12-UV",
+            "Surface-Weave-948872-5.0-5.0-0.42-0.12-UV"
+          ],
+          "newProgramIds": [
+            320,
+            321
+          ]
+        },
+        {
+          "at": 0.53,
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "gap": 101.2,
+          "cpu": 19.8,
+          "tick": 17.6,
+          "render": 2.1,
+          "newPrograms": 1,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0.1,
+          "glStatus": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "dc": 2,
+          "tri": 4,
+          "newProgramNames": [
+            "QT_Abajur_Cupula"
+          ],
+          "newProgramIds": [
+            319
+          ]
+        },
+        {
+          "at": 1.38,
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "gap": 100.5,
+          "cpu": 12,
+          "tick": 10.2,
+          "render": 1.8,
+          "newPrograms": 2,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0.1,
+          "glStatus": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "dc": 2,
+          "tri": 4,
+          "newProgramNames": [
+            "QT_Travesseiro_Branco",
+            "Paint-8CA357"
+          ],
+          "newProgramIds": [
+            322,
+            323
+          ]
+        },
+        {
+          "at": 1.71,
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "gap": 100.3,
+          "cpu": 12.7,
+          "tick": 10.5,
+          "render": 2.2,
+          "newPrograms": 1,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "dc": 2,
+          "tri": 4,
+          "newProgramNames": [
+            "326"
+          ],
+          "newProgramIds": [
+            326
+          ]
+        },
+        {
+          "at": 0.43,
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "gap": 96.1,
+          "cpu": 16.4,
+          "tick": 14.3,
+          "render": 2.1,
+          "newPrograms": 0,
+          "newTextures": 1,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 0.5,
+          "glBuf": 0,
+          "dc": 2,
+          "tri": 4,
+          "newProgramNames": [],
+          "newProgramIds": []
+        },
+        {
+          "at": 1.94,
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "gap": 84.1,
+          "cpu": 12.6,
+          "tick": 10.7,
+          "render": 1.9,
+          "newPrograms": 1,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "dc": 2,
+          "tri": 4,
+          "newProgramNames": [
+            "wardrobe-hat_Ribbon"
+          ],
+          "newProgramIds": [
+            327
+          ]
+        },
+        {
+          "at": 2.65,
+          "phase": "return-fadein",
+          "raw": "return-fadein",
+          "gap": 78.5,
+          "cpu": 35.2,
+          "tick": 11.9,
+          "render": 23.2,
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 1.7,
+          "glBuf": 0,
+          "dc": 282,
+          "tri": 710414,
+          "newProgramNames": [],
+          "newProgramIds": []
+        },
+        {
+          "at": 2.21,
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "gap": 68.4,
+          "cpu": 11.5,
+          "tick": 9.6,
+          "render": 1.8,
+          "newPrograms": 1,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "dc": 2,
+          "tri": 4,
+          "newProgramNames": [
+            "wardrobe-shirt-3_Cloth"
+          ],
+          "newProgramIds": [
+            329
+          ]
+        },
+        {
+          "at": 4.09,
+          "phase": "bedroom-visible",
+          "raw": "bedroom-visible",
+          "gap": 63.4,
+          "cpu": 13,
+          "tick": 3.9,
+          "render": 9.1,
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 0.2,
+          "glBuf": 0,
+          "dc": 280,
+          "tri": 710410,
+          "newProgramNames": [],
+          "newProgramIds": []
+        },
+        {
+          "at": 3.83,
+          "phase": "bedroom-visible",
+          "raw": "bedroom-visible",
+          "gap": 59,
+          "cpu": 31.3,
+          "tick": 10.3,
+          "render": 21,
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 0.2,
+          "glBuf": 0.1,
+          "dc": 280,
+          "tri": 710410,
+          "newProgramNames": [],
+          "newProgramIds": []
+        },
+        {
+          "at": 0.67,
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "gap": 58.8,
+          "cpu": 30.1,
+          "tick": 26.8,
+          "render": 3.3,
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glStatus": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "dc": 2,
+          "tri": 4,
+          "newProgramNames": [],
+          "newProgramIds": []
+        }
+      ],
+      "longTasks": [
+        {
+          "startOffset": 1.43,
+          "dur": 112,
+          "phase": "return-hold",
+          "causes": [
+            "shader-link"
+          ],
+          "newPrograms": 2,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "cpu": 12.3,
+          "gap": 124
+        },
+        {
+          "startOffset": 0.31,
+          "dur": 96,
+          "phase": "return-fadeout",
+          "causes": [
+            "script/main-thread"
+          ],
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "cpu": 73.1,
+          "gap": 30.8
+        },
+        {
+          "startOffset": 0.46,
+          "dur": 94,
+          "phase": "return-hold",
+          "causes": [
+            "shader-link"
+          ],
+          "newPrograms": 1,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0.1,
+          "glTex": 0,
+          "glBuf": 0,
+          "cpu": 19.8,
+          "gap": 101.2
+        },
+        {
+          "startOffset": 1.64,
+          "dur": 92,
+          "phase": "return-hold",
+          "causes": [
+            "shader-link"
+          ],
+          "newPrograms": 1,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "cpu": 12.7,
+          "gap": 100.3
+        },
+        {
+          "startOffset": 1.31,
+          "dur": 87,
+          "phase": "return-hold",
+          "causes": [
+            "shader-link"
+          ],
+          "newPrograms": 2,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0.1,
+          "glTex": 0,
+          "glBuf": 0,
+          "cpu": 12,
+          "gap": 100.5
+        },
+        {
+          "startOffset": 0.97,
+          "dur": 79,
+          "phase": "return-hold",
+          "causes": [
+            "shader-link"
+          ],
+          "newPrograms": 2,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "cpu": 12.2,
+          "gap": 101.8
+        },
+        {
+          "startOffset": 2.56,
+          "dur": 77,
+          "phase": "return-fadein",
+          "causes": [],
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 2.1,
+          "glBuf": 0.1,
+          "cpu": 65.6,
+          "gap": 46.4
+        },
+        {
+          "startOffset": 1.89,
+          "dur": 69,
+          "phase": "return-hold",
+          "causes": [
+            "shader-link"
+          ],
+          "newPrograms": 1,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "cpu": 12.6,
+          "gap": 84.1
+        },
+        {
+          "startOffset": 4.02,
+          "dur": 65,
+          "phase": "bedroom-visible",
+          "causes": [],
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 1,
+          "glBuf": 0,
+          "cpu": 52.1,
+          "gap": 56.5
+        },
+        {
+          "startOffset": 3.77,
+          "dur": 59,
+          "phase": "bedroom-visible",
+          "causes": [],
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 2,
+          "glBuf": 0.2,
+          "cpu": 48.5,
+          "gap": 43.2
+        },
+        {
+          "startOffset": 2.17,
+          "dur": 58,
+          "phase": "return-hold",
+          "causes": [
+            "shader-link"
+          ],
+          "newPrograms": 1,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "cpu": 11.5,
+          "gap": 68.4
+        },
+        {
+          "startOffset": 2.41,
+          "dur": 55,
+          "phase": "return-fadein",
+          "causes": [],
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0.4,
+          "glBuf": 0,
+          "cpu": 32.6,
+          "gap": 55.7
+        },
+        {
+          "startOffset": 2.46,
+          "dur": 53,
+          "phase": "return-fadein",
+          "causes": [],
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0.6,
+          "glBuf": 0,
+          "cpu": 34.9,
+          "gap": 51.6
+        },
+        {
+          "startOffset": 3.96,
+          "dur": 53,
+          "phase": "bedroom-visible",
+          "causes": [],
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0.5,
+          "glBuf": 0,
+          "cpu": 42.1,
+          "gap": 49.3
+        },
+        {
+          "startOffset": 2.69,
+          "dur": 51,
+          "phase": "return-fadein",
+          "causes": [],
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0.5,
+          "glBuf": 0.1,
+          "cpu": 39.2,
+          "gap": 47.6
+        },
+        {
+          "startOffset": 2.11,
+          "dur": 50,
+          "phase": "return-hold",
+          "causes": [
+            "shader-link"
+          ],
+          "newPrograms": 1,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0,
+          "glBuf": 0,
+          "cpu": 11.8,
+          "gap": 58.7
+        },
+        {
+          "startOffset": 2.97,
+          "dur": 50,
+          "phase": "bedroom-visible",
+          "causes": [],
+          "newPrograms": 0,
+          "newTextures": 0,
+          "newGeometries": 0,
+          "glLink": 0,
+          "glTex": 0.1,
+          "glBuf": 0,
+          "cpu": 38.3,
+          "gap": 50.2
+        }
+      ],
+      "longTaskCount": 17,
+      "topLoaf": [
+        {
+          "startOffset": 1.42,
+          "dur": 125.2,
+          "blocking": 74.7,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 111.7ms",
+            "(anon) :-1 12.6ms"
+          ]
+        },
+        {
+          "startOffset": 0.45,
+          "dur": 104.1,
+          "blocking": 52.6,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 93.1ms",
+            "(anon) :-1 8.5ms"
+          ]
+        },
+        {
+          "startOffset": 1.63,
+          "dur": 102.3,
+          "blocking": 52.2,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 91.5ms",
+            "(anon) :-1 9.8ms"
+          ]
+        },
+        {
+          "startOffset": 1.29,
+          "dur": 101.7,
+          "blocking": 50.9,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 87.2ms",
+            "(anon) :-1 13.7ms"
+          ]
+        },
+        {
+          "startOffset": 0.95,
+          "dur": 100.5,
+          "blocking": 49.8,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 77.8ms",
+            "(anon) :-1 21.8ms"
+          ]
+        },
+        {
+          "startOffset": 0.31,
+          "dur": 96.9,
+          "blocking": 46.8,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 94.7ms"
+          ]
+        },
+        {
+          "startOffset": 1.87,
+          "dur": 83.6,
+          "blocking": 33.6,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 68ms",
+            "(anon) :-1 14.4ms"
+          ]
+        },
+        {
+          "startOffset": 2.56,
+          "dur": 76.8,
+          "blocking": 25.9,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 75ms"
+          ]
+        },
+        {
+          "startOffset": 2.16,
+          "dur": 67.6,
+          "blocking": 16.6,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 57.3ms",
+            "(anon) :-1 8.4ms"
+          ]
+        },
+        {
+          "startOffset": 3.76,
+          "dur": 59.8,
+          "blocking": 9.1,
+          "scripts": [
+            "onDeviceFrame lib-CUUQveea.js:93357 58.9ms"
+          ]
+        }
+      ],
+      "gc": {
+        "count": 3,
+        "ms": 9.3,
+        "top": [
+          {
+            "ts": 31071695771,
+            "kind": "MinorGC",
+            "ms": 3.79
+          },
+          {
+            "ts": 31070728908,
+            "kind": "MinorGC",
+            "ms": 3.05
+          },
+          {
+            "ts": 31072955150,
+            "kind": "MinorGC",
+            "ms": 2.42
+          }
+        ],
+        "traceAvailable": true
+      },
+      "audioDecode": {
+        "count": 32,
+        "ms": 1591.2
+      },
+      "marks": [
+        {
+          "phase": "bedroom-visible",
+          "raw": "bedroom-visible",
+          "at": 0
+        },
+        {
+          "phase": "return-fadeout",
+          "raw": "return-fadeout",
+          "at": 0.06
+        },
+        {
+          "phase": "return-hold",
+          "raw": "return-hold",
+          "at": 0.43
+        },
+        {
+          "phase": "return-fadein",
+          "raw": "return-fadein",
+          "at": 2.37
+        },
+        {
+          "phase": "bedroom-visible",
+          "raw": "bedroom-visible",
+          "at": 2.75
+        }
+      ],
+      "snapshotAtEnd": {
+        "t": 4104.699999999255,
+        "programs": 309,
+        "textures": 251,
+        "geometries": 415,
+        "render": {
+          "calls": 280,
+          "triangles": 710410
+        }
+      },
+      "profile": null
+    }
+  }
+}
