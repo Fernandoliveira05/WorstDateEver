@@ -49,6 +49,8 @@ export function createInteriorCull(THREE, { root, room, exclude = [], margin = .
 
   return {
     get count() { return members?.length ?? 0; },
+    /** Meshes the cull can hide (for the pre-gate texture/geometry warm-up). */
+    get objects() { if (!members) collect(); return members; },
     get hidden() { return Boolean(hidden); },
     set(show) {
       if (show) {

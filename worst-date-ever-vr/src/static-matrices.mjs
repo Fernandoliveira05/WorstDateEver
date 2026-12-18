@@ -56,10 +56,18 @@ function floatGeometry(THREE, geometry) {
   const copy = new THREE.BufferGeometry();
   for (const [name, attribute] of Object.entries(geometry.attributes)) {
     const size = attribute.itemSize;
-    const array = new Float32Array(attribute.count * size);
-    const read = ['getX', 'getY', 'getZ', 'getW'];
-    for (let i = 0; i < attribute.count; i++) {
-      for (let k = 0; k < size; k++) array[i * size + k] = attribute[read[k]](i);
+    let array;
+    // Plain Float32 attributes (the procedural venue boxes) need no
+    // denormalizing: one bulk copy instead of four getter calls per vertex.
+    if (!attribute.isInterleavedBufferAttribute && !attribute.normalized &&
+        attribute.array instanceof Float32Array) {
+      array = attribute.array.slice(0, attribute.count * size);
+    } else {
+      array = new Float32Array(attribute.count * size);
+      const read = ['getX', 'getY', 'getZ', 'getW'];
+      for (let i = 0; i < attribute.count; i++) {
+        for (let k = 0; k < size; k++) array[i * size + k] = attribute[read[k]](i);
+      }
     }
     copy.setAttribute(name, new THREE.BufferAttribute(array, size));
   }
@@ -112,12 +120,8 @@ function geometrySignature(geometry) {
  *
  * @returns {{ before: number, after: number, merged: number }}
  */
-export function batchStaticMeshes(THREE, root, { min = 4, exclude = null, merge = null } = {}) {
-  if (!root) return { before: 0, after: 0, merged: 0 };
-  const mergeGeometries = merge ?? mergeThreeGeometries;
-  if (typeof mergeGeometries !== 'function') return { before: 0, after: 0, merged: 0 };
+function collectStaticBatches(root, min, exclude) {
   root.updateWorldMatrix(true, true);
-  const inverseRoot = root.matrixWorld.clone().invert();
   const groups = new Map();
   const meshes = [];
   root.traverse(object => {
@@ -135,47 +139,133 @@ export function batchStaticMeshes(THREE, root, { min = 4, exclude = null, merge 
     if (!group) { group = { material, meshes: [] }; groups.set(key, group); }
     group.meshes.push(object);
   });
+  return { meshes, groups: [...groups.values()].filter(group => group.meshes.length >= min) };
+}
+
+function finishBatch(THREE, root, inverseRoot, { material, meshes: list }, mergeGeometries, matrix) {
+  const copies = [];
+  let receiveShadow = false;
+  for (const mesh of list) {
+    // World transform relative to the batching root.
+    matrix.multiplyMatrices(inverseRoot, mesh.matrixWorld);
+    const copy = floatGeometry(THREE, mesh.geometry).applyMatrix4(matrix);
+    if (matrix.determinant() < 0) flipWinding(copy);
+    copies.push(copy);
+    if (mesh.receiveShadow) receiveShadow = true;
+  }
+  let geometry;
+  try {
+    geometry = mergeGeometries(copies, false);
+  } catch {
+    geometry = null;
+  }
+  if (!geometry) {
+    for (const copy of copies) copy.dispose();
+    return 0;
+  }
+  const batched = new THREE.Mesh(geometry, material);
+  batched.name = `Batched ${material.name || 'material'} (${list.length})`;
+  batched.receiveShadow = receiveShadow;
+  batched.castShadow = false;
+  // Preserve render layers of the merged sources (the bedroom mirror and the
+  // stereo cubemap rely on layer 27; losing it leaves reflected walls black).
+  let layerMask = 0;
+  for (const mesh of list) layerMask |= mesh.layers.mask;
+  batched.layers.mask = layerMask;
+  batched.matrixAutoUpdate = false;
+  batched.updateMatrix();
+  root.add(batched);
+  for (const mesh of list) mesh.removeFromParent();
+  for (const copy of copies) copy.dispose();
+  return list.length;
+}
+
+export function batchStaticMeshes(THREE, root, { min = 4, exclude = null, merge = null } = {}) {
+  if (!root) return { before: 0, after: 0, merged: 0 };
+  const mergeGeometries = merge ?? mergeThreeGeometries;
+  if (typeof mergeGeometries !== 'function') return { before: 0, after: 0, merged: 0 };
+  const { meshes, groups } = collectStaticBatches(root, min, exclude);
+  const inverseRoot = root.matrixWorld.clone().invert();
   let merged = 0;
   let batches = 0;
   const matrix = new THREE.Matrix4();
-  for (const { material, meshes: list } of groups.values()) {
-    if (list.length < min) continue;
-    const copies = [];
-    let receiveShadow = false;
-    for (const mesh of list) {
-      // World transform relative to the batching root.
-      matrix.multiplyMatrices(inverseRoot, mesh.matrixWorld);
-      const copy = floatGeometry(THREE, mesh.geometry).applyMatrix4(matrix);
-      if (matrix.determinant() < 0) flipWinding(copy);
-      copies.push(copy);
-      if (mesh.receiveShadow) receiveShadow = true;
-    }
-    let geometry;
-    try {
-      geometry = mergeGeometries(copies, false);
-    } catch {
-      geometry = null;
-    }
-    if (!geometry) {
-      for (const copy of copies) copy.dispose();
-      continue;
-    }
-    const batched = new THREE.Mesh(geometry, material);
-    batched.name = `Batched ${material.name || 'material'} (${list.length})`;
-    batched.receiveShadow = receiveShadow;
-    batched.castShadow = false;
-    // Preserve render layers of the merged sources (the bedroom mirror and the
-    // stereo cubemap rely on layer 27; losing it leaves reflected walls black).
-    let layerMask = 0;
-    for (const mesh of list) layerMask |= mesh.layers.mask;
-    batched.layers.mask = layerMask;
-    batched.matrixAutoUpdate = false;
-    batched.updateMatrix();
-    root.add(batched);
-    for (const mesh of list) mesh.removeFromParent();
-    for (const copy of copies) copy.dispose();
-    merged += list.length;
+  for (const group of groups) {
+    const count = finishBatch(THREE, root, inverseRoot, group, mergeGeometries, matrix);
+    if (!count) continue;
+    merged += count;
     batches++;
+  }
+  root.updateMatrixWorld(true);
+  const before = meshes.length;
+  return { before, after: before - merged + batches, merged, batches };
+}
+
+/**
+ * Same as batchStaticMeshes, but yields to the event loop every few
+ * milliseconds so batching a venue's architecture does not block a frame.
+ */
+export async function batchStaticMeshesAsync(THREE, root, {
+  min = 4, exclude = null, merge = null, nextSlice = () => new Promise(resolve => setTimeout(resolve, 0)),
+  sliceMs = 3, maxGroupMeshes = 40,
+  now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
+} = {}) {
+  if (!root) return { before: 0, after: 0, merged: 0 };
+  const mergeGeometries = merge ?? mergeThreeGeometries;
+  if (typeof mergeGeometries !== 'function') return { before: 0, after: 0, merged: 0 };
+  const { meshes, groups } = collectStaticBatches(root, min, exclude);
+  const inverseRoot = root.matrixWorld.clone().invert();
+  let merged = 0;
+  let batches = 0;
+  const matrix = new THREE.Matrix4();
+  let sliceStart = now();
+  for (const { material, meshes: all } of groups) {
+    // Merge long same-material runs in chunks: one huge merged geometry is a
+    // single un-splittable buffer upload (and one long merge task); a couple
+    // of extra draw calls keep each upload small.
+    for (let start = 0; start < all.length; start += maxGroupMeshes) {
+      const list = all.slice(start, start + maxGroupMeshes);
+      const copies = [];
+      let receiveShadow = false;
+      for (const mesh of list) {
+        if (now() - sliceStart >= sliceMs) {
+          await nextSlice();
+          sliceStart = now();
+        }
+        matrix.multiplyMatrices(inverseRoot, mesh.matrixWorld);
+        const copy = floatGeometry(THREE, mesh.geometry).applyMatrix4(matrix);
+        if (matrix.determinant() < 0) flipWinding(copy);
+        copies.push(copy);
+        if (mesh.receiveShadow) receiveShadow = true;
+      }
+      if (now() - sliceStart >= sliceMs) {
+        await nextSlice();
+        sliceStart = now();
+      }
+      let geometry;
+      try {
+        geometry = mergeGeometries(copies, false);
+      } catch {
+        geometry = null;
+      }
+      if (!geometry) {
+        for (const copy of copies) copy.dispose();
+        continue;
+      }
+      const batched = new THREE.Mesh(geometry, material);
+      batched.name = `Batched ${material.name || 'material'} (${list.length})`;
+      batched.receiveShadow = receiveShadow;
+      batched.castShadow = false;
+      let layerMask = 0;
+      for (const mesh of list) layerMask |= mesh.layers.mask;
+      batched.layers.mask = layerMask;
+      batched.matrixAutoUpdate = false;
+      batched.updateMatrix();
+      root.add(batched);
+      for (const mesh of list) mesh.removeFromParent();
+      for (const copy of copies) copy.dispose();
+      merged += list.length;
+      batches++;
+    }
   }
   root.updateMatrixWorld(true);
   const before = meshes.length;

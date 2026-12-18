@@ -15,6 +15,7 @@ import { UI_LAYER } from '../ui-layout.mjs';
 import { createWedding, WEDDING_ENVIRONMENT } from './wedding.js';
 import { loadWeddingHead } from './wedding-head.mjs';
 import { WEDDING_HORSE } from './wedding-horse.mjs';
+import { HOLD_LAYER } from './venue-warmup.mjs';
 
 const DATE_RESULT_KEY = 'worst-date-ever-first-date-result-v1';
 const LAST_CONVERSATION_KEY = 'worst-date-ever-last-date-conversation-v1';
@@ -40,6 +41,7 @@ export function createDateCoordinator(THREE, io) {
   fade.renderOrder = UI_LAYER.transition;
   fade.visible = false;
   fade.frustumCulled = false;
+  fade.layers.enable(HOLD_LAYER);
   io.camera.add(fade);
   let stage;
   let director;
@@ -74,7 +76,15 @@ export function createDateCoordinator(THREE, io) {
     }
     const operation = Symbol();
     pending = operation;
+    // Fade to black immediately, before the venue assets load: the loading
+    // frames then draw only the fade (cheap, head-tracked) instead of
+    // hitching the bedroom behind a visible scene swap.
+    const loadingCut = { time: 0, loading: true, preview: null, swap: null, fadeSeconds: SCENE_FADE_SECONDS };
+    cut = loadingCut;
     try {
+      // Let the fade-to-black start on the next frame before the synchronous
+      // director/voice/venue setup runs, so the transition begins smoothly.
+      await new Promise(resolve => setTimeout(resolve, 0));
       const persona = personas.personas.find(person => person.id === payload.matchId);
       const venue = venues.venues.find(item => item.matchId === payload.matchId);
       if (!persona || !venue) throw new Error('Não há personagem ou salão cadastrado para ' + payload.matchId + '.');
@@ -120,16 +130,25 @@ export function createDateCoordinator(THREE, io) {
       avatarGender = payload.avatarGender;
       weddingRequested = weddingUnavailable = false;
       previousCheckpoint = null;
-      cut = { time: 0, preview: ready, swap: () => {
+      loadingCut.preview = ready;
+      loadingCut.swap = () => {
+        if (cut !== loadingCut) return;
+        loadingCut.loading = false;
         stage = ready;
         io.change(stage);
         recenter();
         // Place actors and presence-dependent props before the first visible frame.
         stage.tick(0, director.view());
         holdForWarmup(stage.group);
-      } };
+      };
+      // The venue may have finished while the loading fade was already black.
+      if (cut === loadingCut && loadingCut.time >= SCENE_FADE_SECONDS) {
+        io.holdLoading?.(false);
+        loadingCut.swap();
+      }
     } catch (error) {
       if (pending === operation) {
+        if (cut === loadingCut) { cut = null; fade.visible = false; io.holdLoading?.(false); }
         console.error('Primeiro encontro: falha ao preparar o salão.', error);
         const detail = String(error?.message ?? error ?? 'erro desconhecido').slice(0, 140);
         io.show('O salão não abriu (' + detail + '). Confira o console e tente novamente pelo celular.');
@@ -142,10 +161,12 @@ export function createDateCoordinator(THREE, io) {
     if (!stage && !park) {
       try { localStorage.removeItem(DATE_DRAFT_KEY); } catch { /* The offer still works without storage. */ }
     }
-    if (!stage && cut?.preview) {
-      cut.preview.dispose();
+    if (!stage && cut && (cut.loading || cut.preview)) {
+      cut.preview?.dispose?.();
       cut = null;
       fade.visible = false;
+      fade.material.opacity = 0;
+      io.holdLoading?.(false);
     }
   }
 
@@ -232,21 +253,37 @@ export function createDateCoordinator(THREE, io) {
     if (stage || cut || pending || !personas.personas.some(persona => persona.id === matchId)) return;
     const operation = Symbol();
     pending = operation;
+    const loadingCut = { time: 0, loading: true, preview: null, swap: null, fadeSeconds: SCENE_FADE_SECONDS };
+    cut = loadingCut;
     try {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (pending !== operation) return;
       const assets = await loadWeddingAssets(matchId);
       if (pending !== operation) return;
-      const wedding = createWedding(THREE, {
+      // Split the tableau construction across tasks while the fade is black.
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (pending !== operation) return;
+      const wedding = await createWedding(THREE, {
         ...io, ...assets, matchId, avatarGender: playerGender,
         phrase: weddingPreviewPhrase(matchId),
         onFinish: returnToBedroom
       });
-      cut = { time: 0, preview: wedding, swap: () => {
+      if (pending !== operation || cut !== loadingCut) { wedding.dispose?.(); return; }
+      loadingCut.preview = wedding;
+      loadingCut.swap = () => {
+        if (cut !== loadingCut) return;
+        loadingCut.loading = false;
         director = voice = undefined;
         released = true;
         mountWedding(wedding);
-      } };
+      };
+      if (loadingCut.time >= SCENE_FADE_SECONDS) {
+        io.holdLoading?.(false);
+        loadingCut.swap();
+      }
     } catch (error) {
       if (pending === operation) {
+        if (cut === loadingCut) { cut = null; fade.visible = false; fade.material.opacity = 0; io.holdLoading?.(false); }
         console.warn('Wedding preview failed to load:', error.message);
         io.show('Não foi possível abrir a cena do casamento.');
       }
@@ -258,27 +295,60 @@ export function createDateCoordinator(THREE, io) {
   function startWedding(view) {
     const venue = stage;
     weddingRequested = true;
-    weddingLoad.then(assets => {
+    weddingLoad.then(async assets => {
       if (stage !== venue || cut) return;
       if (!assets) {
         weddingUnavailable = true;
         return;
       }
-      cut = { time: 0, fadeSeconds: WEDDING_FADE_SECONDS, swap: () => {
-        const wedding = createWedding(THREE, {
+      const loadingCut = { time: 0, loading: true, preview: null, swap: null, fadeSeconds: WEDDING_FADE_SECONDS };
+      cut = loadingCut;
+      try {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (stage !== venue || cut !== loadingCut) return;
+        const wedding = await createWedding(THREE, {
           ...io, ...assets, matchId: view.session.matchId, avatarGender,
           phrase: view.finalFeedback, onFinish: restart
         });
-        venue.dispose();
-        weddingLoad = undefined;
-        mountWedding(wedding);
-      } };
+        if (stage !== venue || cut !== loadingCut) { wedding.dispose?.(); return; }
+        loadingCut.preview = wedding;
+        loadingCut.swap = () => {
+          if (cut !== loadingCut) return;
+          loadingCut.loading = false;
+          venue.dispose();
+          weddingLoad = undefined;
+          mountWedding(wedding);
+        };
+        if (loadingCut.time >= WEDDING_FADE_SECONDS) {
+          io.holdLoading?.(false);
+          loadingCut.swap();
+        }
+      } catch (error) {
+        if (cut === loadingCut) { cut = null; fade.visible = false; fade.material.opacity = 0; io.holdLoading?.(false); }
+        console.warn('Wedding scene failed to mount:', error?.message ?? error);
+      }
     });
   }
 
   function tick(dt) {
     if (paused) return;
-    if (cut) {
+    if (cut && cut.loading) {
+      const fadeSeconds = cut.fadeSeconds ?? SCENE_FADE_SECONDS;
+      cut.time = Math.min(fadeSeconds, cut.time + dt);
+      fade.visible = true;
+      const opacity = Math.max(0, 1 - Math.abs(cut.time - fadeSeconds) / fadeSeconds);
+      fade.material.opacity = opacity * opacity * (3 - 2 * opacity);
+      if (stage && director && !cut.preview) stage.tick(dt, director.view());
+      if (cut.time >= fadeSeconds) {
+        if (cut.preview) {
+          io.holdLoading?.(false);
+          cut.swap();
+        } else {
+          // Fully black while the venue assets build: render only the fade.
+          io.holdLoading?.(true);
+        }
+      }
+    } else if (cut) {
       const fadeSeconds = cut.fadeSeconds ?? SCENE_FADE_SECONDS;
       const old = cut.time;
       if (!cut.hold) cut.time += dt;
@@ -339,7 +409,8 @@ export function createDateCoordinator(THREE, io) {
   // Read-only snapshot of the start/leave state machine for tests and QA drives.
   function debugState() {
     return { stage: Boolean(stage), wedding: stage?.kind === 'wedding', pending: Boolean(pending), park, released,
-      cut: cut ? { kind: cut.preview ? 'enter' : 'leave', time: +cut.time.toFixed(3), hold: Boolean(cut.hold) } : null,
+      cut: cut ? { kind: cut.preview || cut.loading ? 'enter' : 'leave', time: +cut.time.toFixed(3),
+        hold: Boolean(cut.hold), loading: Boolean(cut.loading) } : null,
       fade: { visible: fade.visible, opacity: +fade.material.opacity.toFixed(2) } };
   }
 

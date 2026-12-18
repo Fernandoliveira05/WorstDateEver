@@ -60,7 +60,8 @@ import { departureCueFor } from './departure-cue.mjs';
 import { departurePlan, departureStage, endFadeProgress, exitProgress as departureExitProgress,
   parkExitRoute } from './departure-timeline.mjs';
 import { createFloorDeparture } from './floor-departure.mjs';
-import { freezeStaticTransforms, batchStaticMeshes } from '../static-matrices.mjs';
+import { freezeStaticTransforms, batchStaticMeshesAsync } from '../static-matrices.mjs';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { shareSkeletons } from './skeleton-share.mjs';
 import { shareIdenticalMaterials } from '../bedroom-batching.mjs';
 import { prewarmAudioContext } from '../audio-warmup.mjs';
@@ -91,6 +92,25 @@ import { createBirdHeist, loadBirdHeistTemplate } from './bird-heist.mjs';
 import { propFromHit } from './prop-from-hit.mjs';
 
 const VOICE_HELD_IDS = new Set(['cup', 'plate', 'menu', 'cantina-lemonade-glass-1', 'cantina-spaghetti']);
+
+// Parsed character GLBs are reused across dates: parsing + meshopt decode was
+// repeated for every actor on every date entry. Each actor still gets its own
+// skeleton-cloned scene so merging, face rigs and animation stay per-date.
+const characterGltfCache = new Map();
+async function loadCharacter(load, path) {
+  let pending = characterGltfCache.get(path);
+  if (!pending) {
+    pending = Promise.resolve().then(() => load(path));
+    characterGltfCache.set(path, pending);
+  }
+  try {
+    const gltf = await pending;
+    return { scene: cloneSkeleton(gltf.scene), animations: gltf.animations };
+  } catch (error) {
+    if (characterGltfCache.get(path) === pending) characterGltfCache.delete(path);
+    throw error;
+  }
+}
 
 // Warm the audio backend during loading. Music, speech and effects share the
 // context unlocked by the game.
@@ -1132,13 +1152,13 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const modelledFaces = new Set(['cowgirl', 'roxo', 'topete']);
   const names = Object.fromEntries(['Bia', 'Cowgirl', 'Roxo', 'Topete', 'Tiago', 'BiaWaitress',
     'Kenji', 'Yuki', 'BarGuest', 'BarBlond', 'ParkRedhead', 'ParkCap'].map(name => [name.toLowerCase(), name]));
-  const loaded = await Promise.all([...characterNames, visitorModel].map(key => load('Characters/' + names[key] + '.glb')));
+  const loaded = await Promise.all([...characterNames, visitorModel].map(key => loadCharacter(load, 'Characters/' + names[key] + '.glb')));
   // The teammate characters have modelled eyes/lips, so they get no overlay:
   // createModelledFaceRig blinks and opens their own sculpted features.
   // Isa's Cantina chairs: the woven pad's top, from its gameplay collider.
   const bistroPad = bistroScene?.layout.colliders.find(collider => collider.type === 'chair-pad');
   const bistroPadTop = bistroPad ? bistroPad.position[1] + bistroPad.size[1] / 2 : null;
-  const makeActor = ({ scene, animations }, index, key = characterNames[index] ?? visitorModel) => {
+  const makeActor = async ({ scene, animations }, index, key = characterNames[index] ?? visitorModel) => {
     const actor = new THREE.Group();
     actor.name = 'Venue actor ' + index;
     placeCharacter(actor, scene);
@@ -1165,7 +1185,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // into the vertices (character-merge.mjs). The face rig addresses the head
     // skin by region instead of by material name.
     shareSkeletons(scene);
+    await breathe();
     mergeCharacterSkins(THREE, scene, { name: `${characterKey} merged` });
+    await breathe();
     // Roxo (caio) is the only date with a disgust action (the park dog event):
     // only his rig turns `sneer` into the moustache/squint/brow sneer.
     const face = modelledFaces.has(characterKey) ? createModelledFaceRig(THREE, scene,
@@ -1188,11 +1210,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const actors = [];
   for (let index = 0; index < characterNames.length; index++) {
     await breathe();
-    actors.push(makeActor(loaded[index], index));
+    actors.push(await makeActor(loaded[index], index));
   }
   actors[5].actor.position.fromArray(routes.serviceHome);
   await breathe();
-  const eventVisitor = makeActor(loaded.at(-1), characterNames.length);
+  const eventVisitor = await makeActor(loaded.at(-1), characterNames.length);
   eventVisitor.actor.name = 'Event visitor for ' + persona.id;
   eventVisitor.actor.visible = false;
   await breathe();
@@ -1212,10 +1234,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       { key: 'tiago', circuit: parkJoggerCircuit, distance: 0 }
     ];
     const loadedExtras = await Promise.all(specs.map(spec =>
-      load('Characters/' + names[spec.key] + '.glb')));
+      loadCharacter(load, 'Characters/' + names[spec.key] + '.glb')));
     for (const [index, spec] of specs.entries()) {
       await breathe();
-      const jogger = makeActor(loadedExtras[index], characterNames.length + 1 + index, spec.key);
+      const jogger = await makeActor(loadedExtras[index], characterNames.length + 1 + index, spec.key);
       jogger.actor.name = 'Park jogger ' + (index + 1);
       jogger.jogger = spec.circuit
         ? { circuit: spec.circuit, distance: spec.distance }
@@ -1481,6 +1503,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // of rigidly head-locking, so peripheral elements can be glanced at.
   const hudRoot = new THREE.Group();
   hudRoot.name = 'Date HUD anchor';
+  hudRoot.visible = false;
   (camera ?? interfaces).add(hudRoot);
   const vrPauseHint = camera?.getObjectByName?.('VR pause hint');
   if (vrPauseHint && vrPauseHint.parent !== hudRoot) hudRoot.add(vrPauseHint);
@@ -1501,6 +1524,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     { kind: 'speaker-tab', hud: true });
   speakerTab.position.set(-.43, .20, .025);
   captionRig.add(speakerTab);
+  await breathe();
   const cards = new Map();
   function makeCard(key) {
     const card = new THREE.Group();
@@ -1665,6 +1689,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     az: DATE_HUD.peripheral.relationshipToast.az, el: DATE_HUD.peripheral.relationshipToast.el
   });
   relationshipToast.position.set(relToastPlacement.x, relToastPlacement.y, relToastPlacement.z);
+  await breathe();
   const qteShade = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.7), new THREE.MeshBasicMaterial({
     color: 0x42404b, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false
   }));
@@ -1717,6 +1742,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   qteCup.add(waterLevel);
   for (const child of qteCup.children) applyUiLayer(child, UI_LAYER.worldEffect, { depthTest: true });
   interfaces.add(qteCup);
+  await breathe();
 
   // ---------------------------------------------------------------------------
   // World-event causes (event-causes.mjs): nothing is announced. A waiter or a
@@ -2156,7 +2182,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // light loop, so the QTE accent is enabled only while the QTE runs.
   qteFocusLight.visible = false;
   interfaces.add(qteFocusLight);
+  await breathe();
   const failureScreen = createFailureScreen(THREE, camera, getViewer, venueRenderScene, isVr);
+  await breathe();
   const facePoint = new THREE.Vector3(0,-2,0);
   const face = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC,
     shape: new CANNON.Sphere(.125), position: new CANNON.Vec3(0,-4,0) });
@@ -2408,8 +2436,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // pivots and the repeated tableware collapse into one draw per material.
     shareIdenticalMaterials(architecture);
     shareIdenticalMaterials(furnishings);
-    batchStaticMeshes(THREE, architecture, { min: 4 });
-    batchStaticMeshes(THREE, furnishings, { min: 4 });
+    await batchStaticMeshesAsync(THREE, architecture, { min: 4, nextSlice: breathe });
+    await batchStaticMeshesAsync(THREE, furnishings, { min: 4, nextSlice: breathe });
   }
   freezeStaticTransforms(architecture);
   freezeStaticTransforms(furnishings);
@@ -2644,6 +2672,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
 
   function tick(dt, view) {
+    if (!hudRoot.visible) hudRoot.visible = true;
     if (!musicStarted) {
       musicStarted = true;
       music.start();

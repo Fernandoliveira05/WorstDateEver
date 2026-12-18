@@ -7,8 +7,11 @@ const meshesPerFrame = 12;
 // warm up in bigger batches there so QA does not wait minutes for the room.
 const emulatedBatch = typeof location !== 'undefined' && new URLSearchParams(location.search).has('xremu') ? 400 : 0;
 
-export function createVrLoadingScreen(THREE, scene, compatibilityMode, trace) {
-  const { camera, renderer, object3D } = scene;
+const assetCache = new Map();
+
+function buildVrLoadingAssets(THREE, compatibilityMode) {
+  const key = compatibilityMode ? 'compat' : 'normal';
+  if (assetCache.has(key)) return assetCache.get(key);
   const canvas = document.createElement('canvas');
   canvas.width = 768;
   canvas.height = 280;
@@ -42,11 +45,28 @@ export function createVrLoadingScreen(THREE, scene, compatibilityMode, trace) {
   backdrop.renderOrder = UI_LAYER.transition;
   panel.renderOrder = UI_LAYER.transition + 1;
   spinner.renderOrder = UI_LAYER.transition + 2;
-  const loadingMeshes = [backdrop, panel, spinner];
+  const assets = { texture, loadingMeshes: [backdrop, panel, spinner], panel, spinner };
+  assetCache.set(key, assets);
+  return assets;
+}
+
+/**
+ * Build (once) the VR startup panel's meshes/texture so a loading-screen
+ * warm-up can upload them before the headset presents. `createVrLoadingScreen`
+ * reuses the same objects when the session starts.
+ */
+export function prepareVrLoadingScreen(THREE, compatibilityMode = false) {
+  return buildVrLoadingAssets(THREE, compatibilityMode);
+}
+
+export function createVrLoadingScreen(THREE, scene, compatibilityMode, trace) {
+  const { camera, renderer, object3D } = scene;
+  const { texture, loadingMeshes, panel, spinner } = buildVrLoadingAssets(THREE, compatibilityMode);
   for (const mesh of loadingMeshes) {
+    mesh.visible = true;
     mesh.layers.set(loadingLayer);
     mesh.frustumCulled = false;
-    camera.add(mesh);
+    if (mesh.parent !== camera) camera.add(mesh);
   }
 
   const originalLayers = camera.layers.mask;
@@ -111,12 +131,9 @@ export function createVrLoadingScreen(THREE, scene, compatibilityMode, trace) {
     dispose() {
       clearBatch();
       revealRoom();
-      for (const mesh of loadingMeshes) {
-        mesh.removeFromParent();
-        mesh.geometry.dispose();
-        mesh.material.dispose();
-      }
-      texture.dispose();
+      for (const mesh of loadingMeshes) mesh.removeFromParent();
+      // Assets are cached and reused on the next VR entry; the panel's
+      // texture/programs/geometry are already warm and must stay valid.
     }
   };
 }

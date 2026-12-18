@@ -16,7 +16,9 @@ const poses = {
   luiza: { tilt: [.02, .67, -.16] }
 };
 
-export function addWeddingCouple(THREE, group, { matchId, avatarGender, head, ball, block, shape, limb, mounted = false }) {
+const breathe = () => new Promise(resolve => setTimeout(resolve, 0));
+
+export async function addWeddingCouple(THREE, group, { matchId, avatarGender, head, ball, block, shape, limb, mounted = false }) {
   const look = outfits[matchId];
   const pose = poses[matchId];
   if (!look || !head) throw new Error('Wedding requires the original date partner');
@@ -138,6 +140,7 @@ export function addWeddingCouple(THREE, group, { matchId, avatarGender, head, ba
 
   if (look.dress) dress();
   else tuxedo();
+  await breathe();
   ball(match, look.skin, 0, 1.361, .024, .094, .136, .102);
   head.position.set(0, look.headHeight, .025);
   head.scale.set(1.032, 1.008, 1.055).multiplyScalar(look.headScale);
@@ -185,6 +188,7 @@ export function addWeddingCouple(THREE, group, { matchId, avatarGender, head, ba
     return;
   }
 
+  await breathe();
   const arms = new THREE.Group();
   arms.name = 'Joined hands and wedding rings';
   group.add(arms);
