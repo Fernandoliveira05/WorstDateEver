@@ -355,7 +355,7 @@ function analyseTrace(samples) {
         const b = waiter.bodyBox;
         const clr = boxFootprintClearance(b, surface);
         if (clr < g.minBodyTableClearance) { g.minBodyTableClearance = clr;
-          g.worstBodySample = { box: b, root: waiter.position, phase: s.phase }; }
+          g.worstBodySample = { box: b, dateBox: waiter.dateBox, root: waiter.position, camera: s.camera, phase: s.phase }; }
         if (b.max[1] > 0 && (clr <= 0)) g.bodyTableIntersections++;
         if (waiter.dateBox && boxesIntersect(b, waiter.dateBox, 0.001)) g.bodyDateIntersections++;
       }

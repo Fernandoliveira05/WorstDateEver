@@ -5221,6 +5221,7 @@ function computeSkinnedBounds(character, excludedBones = null) {
           // Debug: dominant-bone vertex counts, and current-pose bounds per
           // dominant bone (excluding serving forearm/hand).
           const perBone = {};
+          const worldPerBone = {};
           let lowestZ = null;
           const farChest = { count: 0, min: [9,9,9], max: [-9,-9,-9], colors: {} };
           const colorAttr = g.color;
@@ -5236,6 +5237,14 @@ function computeSkinnedBounds(character, excludedBones = null) {
             }
             const bn = names[best];
             perBone[bn] = (perBone[bn] ?? 0) + 1;
+            {
+              const wp = mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
+              const wb = worldPerBone[bn] ??= { min: [9,9,9], max: [-9,-9,-9], count: 0 };
+              wb.count++;
+              if (wp.x < wb.min[0]) wb.min[0] = wp.x; if (wp.x > wb.max[0]) wb.max[0] = wp.x;
+              if (wp.y < wb.min[1]) wb.min[1] = wp.y; if (wp.y > wb.max[1]) wb.max[1] = wp.y;
+              if (wp.z < wb.min[2]) wb.min[2] = wp.z; if (wp.z > wb.max[2]) wb.max[2] = wp.z;
+            }
             if (bn === 'Chest') {
               const rx = g.position.getX(i), ry = g.position.getY(i), rz = g.position.getZ(i);
               if (Math.hypot(rx, rz) > .25) {
@@ -5251,7 +5260,7 @@ function computeSkinnedBounds(character, excludedBones = null) {
             mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
             if (!lowestZ || v.z < lowestZ.z) lowestZ = { x: +v.x.toFixed(3), y: +v.y.toFixed(3), z: +v.z.toFixed(3), bone: bn, raw: raw.map(n => +n.toFixed(2)), wts, color: colorAttr ? [colorAttr.getX(i), colorAttr.getY(i), colorAttr.getZ(i)].map(n => +n.toFixed(2)) : null };
           }
-          meshes.push({ name: mesh.name, count: g.position.count, bones: names, any, dom, maxW, side, perBone, lowestZ, farChest });
+          meshes.push({ name: mesh.name, count: g.position.count, bones: names, any, dom, maxW, side, perBone, worldPerBone, lowestZ, farChest });
         });
         return { side, excluded: [...excluded], meshes };
       };
