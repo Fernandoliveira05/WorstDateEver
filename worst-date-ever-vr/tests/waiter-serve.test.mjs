@@ -102,7 +102,7 @@ test('every mapped menu item exists on its venue, is a real interactable prop, a
       props.push({ id: 'sushi-ramen', position: [-.34, .826, -.49], size: [.19, .12, .19] });
       props.push({ id: 'sushi-onigiri', position: [-.32, .8145, -.30], size: [.08, .069, .038] });
     }
-    props.push({ id: 'menu', position: venueKey === 'bistro' ? [-3.55, .782, 1.55] : layout.menu,
+    props.push({ id: 'menu', position: venueKey === 'bistro' ? [-4.01, .782, 1.54] : layout.menu,
       size: [.21, .022, .3] });
     const ids = new Set(props.map(prop => prop.id));
     for (const [itemId, candidates] of Object.entries(SERVING_PROP_MAP[venueKey])) {
@@ -158,7 +158,7 @@ test('each served probe order lands at the player place setting, >=2 cm clear of
       props.push({ id: 'sushi-ramen', x: -.34, z: -.49, w: .19, d: .19 });
       props.push({ id: 'sushi-onigiri', x: -.32, z: -.30, w: .08, d: .038 });
     }
-    if (venue === 'bistro') props.push({ id: 'menu', x: -3.55, z: 1.55, w: .21, d: .3 });
+    if (venue === 'bistro') props.push({ id: 'menu', x: -4.01, z: 1.54, w: .21, d: .3 });
     else props.push({ id: 'menu', x: venue === 'sushi' ? .01 : -.16, z: venue === 'sushi' ? .02 : -.035,
       w: .3, d: .21 });
     const prop = props.find(p => p.id === served);

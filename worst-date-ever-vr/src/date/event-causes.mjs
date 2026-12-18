@@ -131,7 +131,7 @@ export const EVENT_CAUSE_STAGES = Object.freeze({
       impulses: [{ prop: 'cantina-olive-oil', dir: [.3, 1], speed: .9, lift: .1, high: .45 }]
     }),
     wrong_order: Object.freeze({
-      actor: 'waiter', contactTime: 3, holdSeconds: 2.05, ...visit(LANES.bistro.E, p(-3.05, 1.1)), setdown: { prefer: [-3.5, 1.45] }
+      actor: 'waiter', contactTime: 3, holdSeconds: 2.05, ...visit(LANES.bistro.E, p(-3.05, 1.1)), setdown: { prefer: [-3.44, 1.25] }
     }),
     awkward_friend: Object.freeze({
       actor: 'visitor',

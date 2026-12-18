@@ -155,8 +155,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const breathe = () => new Promise(resolve => setTimeout(resolve, 0));
   const picnic = venue.sceneVariant === 'picnic';
   // The serving hand is the one on the diner/table-front side of the stance:
-  // right for the west-side sushi server, left for the east-side bistro/bar servers.
-  const servingSide = venue.id === 'sushi' ? 'R' : 'L';
+  // right for the west-side sushi server and for BiaWaitress (her right arm is
+  // the longer one, 35 cm vs 28 cm), left for the bar server.
+  const servingSide = venue.id === 'bar' ? 'L' : 'R';
   // `camera` is the A-Frame camera entity's Object3D; the real PerspectiveCamera
   // is its child. Keep its far plane so the authored city (z ~ -250 m) is not
   // clipped by the bedroom's 170 m far plane.
@@ -1192,16 +1193,20 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // modelled features of the teammate characters. Each idles/blinks locally
     // until the lip-sync engine writes params.
     const characterKey = key;
-    // Rest arm length for the reach planner (shoulder -> elbow -> wrist).
-    let armReach = .34;
-    if (bones.UpperArmR && bones.LowerArmR && bones.WristR) {
-      actor.updateMatrixWorld(true);
-      const shoulderPoint = bones.UpperArmR.getWorldPosition(new THREE.Vector3());
-      const elbowPoint = bones.LowerArmR.getWorldPosition(new THREE.Vector3());
-      const wristPoint = bones.WristR.getWorldPosition(new THREE.Vector3());
+    // Rest arm length for the reach planner (shoulder -> elbow -> wrist),
+    // measured per side because some casts have asymmetric rig arms.
+    const armReachBySide = {};
+    actor.updateMatrixWorld(true);
+    for (const side of ['L', 'R']) {
+      const upper = bones['UpperArm' + side], lower = bones['LowerArm' + side], wrist = bones['Wrist' + side];
+      if (!upper || !lower || !wrist) continue;
+      const shoulderPoint = upper.getWorldPosition(new THREE.Vector3());
+      const elbowPoint = lower.getWorldPosition(new THREE.Vector3());
+      const wristPoint = wrist.getWorldPosition(new THREE.Vector3());
       const measured = shoulderPoint.distanceTo(elbowPoint) + elbowPoint.distanceTo(wristPoint);
-      if (Number.isFinite(measured) && measured > .15 && measured < .6) armReach = measured;
+      if (Number.isFinite(measured) && measured > .15 && measured < .6) armReachBySide[side] = measured;
     }
+    const armReach = armReachBySide[servingSide] ?? armReachBySide.R ?? armReachBySide.L ?? .34;
     // Upright shoulder joint height (actor-local) for the serving reach
     // planner; measured from the bind pose before any clip/lean is applied.
     const shoulderLocal = {};
@@ -1227,7 +1232,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       persona: characterKey.toLowerCase()
     });
     face.set(NEUTRAL_FACE_PARAMS);
-    return { actor, mixer, clips, bones, face, isWaiter: index === 5, armReach, shoulderLocal, bodyRadius: index === 5 ? .06 : undefined, arriveRadius: index === 5 ? .015 : undefined,
+    return { actor, mixer, clips, bones, face, isWaiter: index === 5, armReach, armReachBySide, shoulderLocal, bodyRadius: index === 5 ? .06 : undefined, arriveRadius: index === 5 ? .015 : undefined,
       serveSide: index === 5 ? servingSide : undefined,
       seatPose: createSeatPose(THREE, actor, bones, seat),
       characterKey, animations, scene,
@@ -1501,6 +1506,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const serveScratchV2 = new THREE.Vector2();
   const trayWorldScratch = new THREE.Vector3();
   const trayLocalScratch = new THREE.Vector3();
+  const trayHandScratch = new THREE.Vector3();
   const menuItems = menuCatalog.venues[venue.id];
   // Wrong-order event: the waiter carries and sets down a real existing
   // interactable prop (see updateWrongDish / waiter-serve.mjs), never a
@@ -2028,7 +2034,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     add(servingYawAt(from, surface));
     for (let step = 1; step <= 14; step++)
       for (const sign of [-1, 1]) add(baseYaw + sign * step * .05);
-    yaws.sort((a, b) => facingDot(b, from, focus) - facingDot(a, from, focus));
+    // Keep baseYaw first: the perpendicular side stance minimises the body
+    // footprint over the table; angled yaws are fallbacks only if needed.
     return yaws;
   }
 
@@ -2068,6 +2075,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const player = seats.player_seat?.position;
     const date = seats.date_seat?.position;
     const playerSouth = !player || !date || player[2] >= date[2];
+    const requirePlayerSide = options.playerSide !== false;
     const notCorner = (x, z) => {
       const nearX = Math.min(x - size[0] / 2 - surface.minX, surface.maxX - (x + size[0] / 2));
       const nearZ = Math.min(z - size[2] / 2 - surface.minZ, surface.maxZ - (z + size[2] / 2));
@@ -2082,7 +2090,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (bodyTableClearanceForYaw(bodyPoints, from, yaw, surface) <= 0.002) continue;
       const plan = servingReachPlan(server, prop);
       const filter = (x, z) => {
-        if (playerSouth ? z < surface.cz : z > surface.cz) return false;
+        if (requirePlayerSide && (playerSouth ? z < surface.cz : z > surface.cz)) return false;
         if (!notCorner(x, z)) return false;
         return servingSpotReachable({ x, y: surface.y + size[1] / 2, z }, server, prop, from, yaw, plan);
       };
@@ -2159,7 +2167,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       waterPuddle.visible = false;
       for (const drop of splash) drop.visible = false;
     }
-    if (eventRun.stage?.actor === 'waiter' && actors[5]) delete actors[5].routeSpeed;
+    if (eventRun.stage?.actor === 'waiter' && actors[5]) {
+      delete actors[5].routeSpeed;
+      actors[5].serveSide = servingSide;
+      actors[5].armReach = actors[5].armReachBySide?.[servingSide] ?? actors[5].armReach;
+    }
     if (eventRun.stage?.actor === 'visitor') {
       eventVisitor.actor.visible = false;
       eventVisitor.placed = false;
@@ -2194,6 +2206,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     };
     if (stage.actor === 'waiter' && actors[5]) {
       actors[5].routeSpeed = 2.8;
+      // Bistro's wrong-order waiter serves with her left arm so the shorter
+      // arm reaches the table from the event lane's forward-cone stance.
+      if (eventId === 'wrong_order' && venue.id === 'bistro' && actors[5].armReachBySide?.L) {
+        actors[5].serveSide = 'L';
+        actors[5].armReach = actors[5].armReachBySide.L;
+      } else {
+        actors[5].serveSide = servingSide;
+        actors[5].armReach = actors[5].armReachBySide?.[servingSide] ?? actors[5].armReach;
+      }
       placeOnRouteStart(actors[5], stage.route);
     }
     if (stage.actor === 'visitor') {
@@ -2332,7 +2353,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // right hand and owns the carry/turn/place animation.
       if (run.contactClock == null) return;
       if (!setdown.to) {
-        const planned = planReachableServingPlacement(prop, server, [setdown.prefer[0], setdown.prefer[1]]);
+        const planned = planReachableServingPlacement(prop, server, [setdown.prefer[0], setdown.prefer[1]],
+          { playerSide: false });
         if (!planned) return;
         const { spot, plan, from, facingYaw } = planned;
         setdown.to = new THREE.Vector3(spot.x, spot.y, spot.z);
@@ -4035,6 +4057,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     const displacement = path?.snapped ? 0 : Math.hypot(nextX - x, nextZ - z);
     const moving = frozen || seating ? false : character.placed ? route.length > 1 && displacement > .001 : walk;
+    character.moveDistance = moving ? (character.moveDistance ?? 0) + displacement : 0;
     const targetYaw = frozen ? (character.referenceYaw ?? yaw) :
       moving && character.placed ? Math.atan2(nextX - x, nextZ - z) :
         moving ? Math.atan2(to[0] - from[0], to[2] - from[2]) : yaw;
@@ -4046,7 +4069,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     else {
       const currentYaw = character.referenceYaw ?? actor.rotation.y;
       const difference = Math.atan2(Math.sin(targetYaw - currentYaw), Math.cos(targetYaw - currentYaw));
-      character.referenceYaw = currentYaw + THREE.MathUtils.clamp(difference, -dt * 8, dt * 8);
+      // While walking, the server faces the path direction immediately instead
+      // of sweeping the wide body through the table edge or the date on the
+      // first departing frame. Stationary turns still ease at 8 rad/s.
+      character.referenceYaw = character.isWaiter && moving
+        ? targetYaw
+        : currentYaw + THREE.MathUtils.clamp(difference, -dt * 8, dt * 8);
     }
     // The physics rig owns the full pose. Reset any previous roll/pitch before
     // the animation reference is sampled so the reference frame cannot drift
@@ -4057,11 +4085,23 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     character.walking = moving;
     // A stationary role can hold an authored clip (the chatting pair's Talk
     // loop); `poseClip` is cleared for locomotion again by the caller.
-    const clip = moving ? clips.walk : character.poseClip ?? clips.idle;
+    // The waiter takes her first ~14 cm away from the table in the compact
+    // idle pose before the walk stride starts, so the first stride cannot
+    // reach back over the tabletop edge.
+    const nearTable = Math.hypot(nextX - tableFocusPoint.x, nextZ - tableFocusPoint.z) < 2.1;
+    const remaining = Math.hypot(goalX - nextX, goalZ - nextZ);
+    const startGlide = character.isWaiter && moving && nearTable && (character.moveDistance ?? 0) < .14;
+    const stopGlide = character.isWaiter && moving && nearTable && remaining < .18;
+    const clip = moving && !startGlide && !stopGlide ? clips.walk : character.poseClip ?? clips.idle;
     if (clip && clip !== character.active) {
       const previous = character.active;
       clip.reset();
-      if (previous && previous.isRunning()) {
+      if (character.isWaiter) {
+        // Hard cut for the server: a fading walk stride would leave feet/arms
+        // sticking over the tabletop for a few frames beside the table.
+        previous?.stop();
+        clip.setEffectiveWeight(1).play();
+      } else if (previous && previous.isRunning()) {
         previous.fadeOut(.16);
         clip.fadeIn(.16).play();
       } else {
@@ -4149,26 +4189,26 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const yaw = actor.rotation.y;
     const sideSign = side === 'L' ? 1 : -1;
     const vx = sideSign * Math.cos(yaw), vz = -sideSign * Math.sin(yaw);
-    const outDistance = .19, sideDistance = .09;
-    const wristY = .70 + bob;
+    const outDistance = .20, sideDistance = .16;
+    const trayY = .72 + bob;
     trayWorldScratch.set(
       px + ux * outDistance + vx * sideDistance,
-      wristY,
+      trayY,
       pz + uz * outDistance + vz * sideDistance
     );
-    // The free wrist sits just inside the tray rim; convert the world hand
-    // target to the actor's local space for the 2-bone IK.
+    // The free wrist sits at the tray rim; the 2-bone IK takes a world-space
+    // hand target.
     actor.updateMatrixWorld(true);
-    trayLocalScratch.copy(trayWorldScratch).addScaledVector(worldUp, .03);
-    actor.worldToLocal(trayLocalScratch);
-    animation.reach(side, actor.localToWorld(trayLocalScratch.clone()), 1);
+    trayHandScratch.copy(trayWorldScratch).addScaledVector(worldUp, .05);
+    animation.reach(side, trayHandScratch, 1);
     if (wrist) {
       handDirection.set(.02 * (side === 'L' ? 1 : -1), 0, 1).applyQuaternion(actor.quaternion).normalize();
       animation.alignHand(side, handDirection, worldUp, .7);
     }
     actor.updateMatrixWorld(true);
-    actor.worldToLocal(trayWorldScratch);
-    trayRig.position.copy(trayWorldScratch);
+    trayLocalScratch.copy(trayWorldScratch);
+    actor.worldToLocal(trayLocalScratch);
+    trayRig.position.copy(trayLocalScratch);
     trayRig.rotation.set(0, 0, Math.PI / 2);
   }
 
@@ -4468,7 +4508,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       updateActor(server, [point], 0, false, 0, worldDt, state.facingYaw);
       if (state.phase === 'acknowledging') {
         const elapsed = time - state.startedAt;
-        server.animation.gesture('nod', elapsed);
+        // No forward head nod here: the big stylised head would swing out over
+        // the tabletop while she stands upright beside the edge.
         if (elapsed >= .7) travelForService(state, 'departing', [...routes.service].reverse(), time);
       } else if (state.phase === 'turning') {
         const elapsed = time - state.turnStartedAt;

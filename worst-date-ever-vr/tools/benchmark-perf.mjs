@@ -81,7 +81,7 @@ await new Promise(resolve => server.listen(port, '127.0.0.1', resolve));
 // --- Headless Chromium -------------------------------------------------------
 const userData = mkdtempSync(join(tmpdir(), 'wde-bench-'));
 const chromium = spawn('chromium', [
-  '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
+  '--headless=new', '--password-store=basic', '--no-sandbox', '--disable-dev-shm-usage',
   '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
   '--hide-scrollbars', '--mute-audio',
   `--window-size=1280,720`,

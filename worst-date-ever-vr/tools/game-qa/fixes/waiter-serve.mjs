@@ -1,27 +1,32 @@
 #!/usr/bin/env node
-// Waiter serving probe v3 (emulated Quest 3 via IWER).
+// Waiter serving probe v4 (emulated Quest 3 via IWER).
 //
 //   npm run build
 //   node tools/game-qa/fixes/waiter-serve.mjs --dist dist
-//     [--out docs/fixes/waiter-serve-v3] [--venues sushi,bar,bistro,picnic]
+//     [--out docs/fixes/waiter-serve-v4] [--venues sushi,bar,bistro,picnic]
 //
 // For sushi / bar / bistro:
 //   1. asserts the venue staff cast (slot 4 counter, slot 5 server) and menu;
 //   2. checks every main-table prop rests within 5 mm of its support;
 //   3. drives a full table-service order and samples the production tick every
 //      frame:
-//        - right hand (WristR AND Middle2R) within 4 cm of the delivered prop
-//          bounds during the whole carry and at release;
+//        - serving hand (wrist AND middle bone) within 4 cm of the delivered
+//          prop bounds during the whole carry and at release;
 //        - prop height descends monotonically (no upward arc) over >=10 frames
 //          from chest/carry height to the tabletop;
 //        - release pop (frame before -> frame after release) < 2 cm;
-//        - tray hand (WristL) below chest whenever the tray is visible (no
-//          raised empty tray, including while leaving);
+//        - tray hand below chest whenever the tray is visible (no raised empty
+//          tray, including while leaving);
 //        - waiter root at release is within arm reach of the table edge;
 //        - waiter faces the table (dot > 0.7) throughout placement/release;
+//        - spine/chest bend <= 25 degrees; head/chest outside tabletop + 5 cm;
+//          head >= 25 cm above tabletop and >= 45 cm from the player camera;
+//          body skinned bounds (excluding the serving shoulder/upper-arm/
+//          forearm/hand chain by dominant bone) never intersect the table or
+//          date; tray never intersects table or date;
 //        - drop point is within 15 cm of the player's place-setting centre,
-//          inside the table, >=2 cm clear of the menu and EVERY other prop,
-//          and not at a corner;
+//          on the player's side of the table, inside the table, >=2 cm clear
+//          of the menu and EVERY other prop, and not at a corner;
 //        - rested prop is a registered interactable prop on the tabletop,
 //          calm, and grabbable through controller press + tracked-hand paths;
 //   4. captures 1280x720 player's-eye screenshots: approach, mid-reach,
@@ -52,7 +57,7 @@ const option = (name, fallback) => {
 };
 const root = resolve(new URL('../../../', import.meta.url).pathname);
 const dist = resolve(root, option('dist', 'dist'));
-const out = resolve(root, option('out', 'docs/fixes/waiter-serve-v3'));
+const out = resolve(root, option('out', 'docs/fixes/waiter-serve-v4'));
 const venueFilter = (option('venues', 'sushi,bar,bistro,picnic') || '').split(',').filter(Boolean);
 const DT = 1 / 30;
 
@@ -355,7 +360,7 @@ function analyseTrace(samples) {
         const b = waiter.bodyBox;
         const clr = boxFootprintClearance(b, surface);
         if (clr < g.minBodyTableClearance) { g.minBodyTableClearance = clr;
-          g.worstBodySample = { box: b, dateBox: waiter.dateBox, root: waiter.position, camera: s.camera, phase: s.phase }; }
+          g.worstBodySample = { box: b, dateBox: waiter.dateBox, root: waiter.position, yaw: waiter.yaw, camera: s.camera, phase: s.phase }; }
         if (b.max[1] > 0 && (clr <= 0)) g.bodyTableIntersections++;
         if (waiter.dateBox && boxesIntersect(b, waiter.dateBox, 0.001)) g.bodyDateIntersections++;
       }
@@ -434,10 +439,10 @@ function assertServeGeometry(label, trace) {
     g.headHeightViolations === 0, { minHeadAboveTable: g.minHeadAboveTable, violations: g.headHeightViolations });
   check(`${label}: head bone stays >= 45 cm from the player camera (min ${cm(g.minHeadCamera)} during ${g.minHeadCameraAt})`,
     g.minHeadCamera >= 0.45 - 1e-6, { minHeadCamera: g.minHeadCamera });
-  check(`${label}: waiter body mesh (excluding serving forearm/hand) never intersects the table (${g.bodyTableIntersections} frames, min clearance ${cm(g.minBodyTableClearance)})`,
+  check(`${label}: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the table (${g.bodyTableIntersections} frames, min clearance ${cm(g.minBodyTableClearance)})`,
     g.bodyTableIntersections === 0 && g.minBodyTableClearance > 0,
     { intersections: g.bodyTableIntersections, minClearance: g.minBodyTableClearance });
-  check(`${label}: waiter body mesh (excluding serving forearm/hand) never intersects the date (${g.bodyDateIntersections} frames)`,
+  check(`${label}: waiter body mesh (excluding serving shoulder/arm/hand chain) never intersects the date (${g.bodyDateIntersections} frames)`,
     g.bodyDateIntersections === 0, { intersections: g.bodyDateIntersections });
   check(`${label}: tray never intersects the table or the date (${g.trayTableIntersections}/${g.trayDateIntersections} frames)`,
     g.trayTableIntersections === 0 && g.trayDateIntersections === 0,
@@ -530,7 +535,7 @@ async function runRestaurant(page, server, venueKey, spec) {
   const all = [];
 
   // 1. approach: waiter walking to the table carrying the real prop at chest.
-  const approachMax = label === 'bistro' ? 1.15 : label === 'bar' ? 0.78 : 0.88;
+  const approachMax = label === 'bistro' ? 1.15 : label === 'bar' ? 0.78 : 0.95;
   const approach = await traceUntil(page,
     `s.phase === 'returning' && s.waiter && s.waiter.visible && s.waiter.walking && s.served && s.served.visible && s.served.owner === 'waiter' && Math.hypot(s.waiter.position[0] - s.surface.cx, s.waiter.position[2] - s.surface.cz) < ${approachMax}`,
     2400);

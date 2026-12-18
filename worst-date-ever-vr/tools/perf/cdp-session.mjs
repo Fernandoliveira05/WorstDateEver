@@ -63,7 +63,7 @@ export async function launchChromium(cdpPort, { width = 1280, height = 720, gpu 
   if (!GPU_FLAGS[gpu]) throw new Error(`Unknown --gpu ${gpu} (use ${Object.keys(GPU_FLAGS).join(', ')})`);
   const userData = mkdtempSync(join(tmpdir(), 'wde-perf-'));
   const browser = spawn(process.env.CHROMIUM ?? 'chromium', [
-    '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
+    '--headless=new', '--password-store=basic', '--no-sandbox', '--disable-dev-shm-usage',
     ...GPU_FLAGS[gpu],
     '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding',

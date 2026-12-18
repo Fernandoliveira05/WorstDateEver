@@ -99,12 +99,12 @@ export function sushiRoutes(layout, seats) {
   // Stand beside the west edge of the player's table, next to the player's
   // place setting: upright body 5 cm clear of the tabletop edge, right
   // shoulder aligned to the player-side setting so the arm alone reaches in.
-  const serviceEnd = point(-.81, -.244);
+  const serviceEnd = point(-.84, -.244);
   const [hingeX, , wallZ] = layout.entrance;
   const entry = [point(hingeX + .47, wallZ + .34), point(hingeX + .47, 1.40), point(1.15, .80)];
   return {
-    serviceHome, serviceEnd, service: [serviceHome, point(1.22, -6.6), point(-.95, -2.2),
-      point(-.92, -.8), point(-.92, -.28), serviceEnd],
+    serviceHome, serviceEnd, service: [serviceHome, point(1.22, -6.6), point(-1.18, -2.2),
+      point(-1.18, -.8), point(-1.18, -.244), serviceEnd],
     arrival: [...entry, point(1.07, -1.12), seats.date_seat.position],
     guest: [...entry, point(1.35, -2.85), seats.entry_guest.position],
     visitor: [...entry, point(1.05, -.95)],
@@ -121,10 +121,10 @@ export function botecoRoutes(layout, seats) {
   // Stand beside the east edge of the table, 5 cm clear of the tabletop
   // footprint; the left shoulder aligns with the player-side setting so the
   // serving arm reaches in with no torso bend.
-  const serviceEnd = point(.604, -.258);
+  const serviceEnd = point(.621, -.258);
   return {
-    serviceHome, serviceEnd, service: [serviceHome, point(-1.28, -7.15), point(-1.2, -1.2),
-      point(.76, -1.2), point(.76, -.258), serviceEnd],
+    serviceHome, serviceEnd, service: [serviceHome, point(-1.9, -7.7), point(-1.9, 1.2),
+      point(.95, 1.2), point(.95, -.238), serviceEnd],
     arrival: [...entry, point(-.89, -1.02), seats.date_seat.position],
     guest: [...entry, point(1.03, -2.83), seats.entry_guest.position],
     visitor: [...entry, point(-.88, -.94)],

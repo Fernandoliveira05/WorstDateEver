@@ -19,16 +19,16 @@ export const PLACE_CLEARANCE = 0.02;
 // requires < 4 cm throughout carry/release). The wrist grips the dish at its
 // rim: horizontally just outside the narrowest half-extent, vertically inside
 // the dish's height bounds.
-export const HAND_BOUNDS_GAP = 0.036;
+export const HAND_BOUNDS_GAP = 0.038;
 
 /** Horizontal wrist-to-prop-centre offset for a dish gripped at its rim. */
 export function handOutDistance(size = [.1, .05, .1]) {
   return Math.min(size[0], size[2]) / 2 + HAND_BOUNDS_GAP;
 }
 
-/** Vertical wrist offset (above the prop centre) for a rim-height grip. */
+/** Vertical wrist offset above the prop centre for a rim-height grip. */
 export function handHeightOffset(size = [.1, .05, .1]) {
-  return size[1] / 2 - 0.002;
+  return size[1] / 2 + 0.006;
 }
 
 /** Milliseconds-like seconds of the table-service place animation. */
@@ -68,8 +68,8 @@ export const MAX_SERVE_BEND = 25 * Math.PI / 180;
  *    and in front of the player's cup.
  */
 export const PLAYER_PLACE_SETTING = Object.freeze({
-  sushi: Object.freeze([-0.31, -0.075]),
-  bistro: Object.freeze([-4.01, 1.6]),
+  sushi: Object.freeze([-0.35, -0.075]),
+  bistro: Object.freeze([-3.48, 1.45]),
   bar: Object.freeze([0.22, -0.03])
 });
 
@@ -228,6 +228,7 @@ export function findTableSpot({ wanted, size, surface, blockers = [],
     let best = null, bestScore = Infinity;
     for (const x of xs) for (const z of zs) {
       if (!free(x, z)) continue;
+      if (filter && !filter(x, z)) continue;
       if (restrictReach && around && Math.hypot(x - xOf(around), z - zOf(around)) > maxDistance + 1e-9) continue;
       const score = (x - wanted[0]) ** 2 + (z - wanted[1]) ** 2;
       if (score < bestScore - 1e-12) { best = { x, z }; bestScore = score; }
