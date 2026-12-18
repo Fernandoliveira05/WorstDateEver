@@ -1,0 +1,274 @@
+PASS controller: phone flow reaches the hub before the date — {"phase":"prep","active":false}
+PASS controller: the date is running before we leave it — {"active":true,"starting":false,"phase":"exit"}
+PASS controller: the date has left the scene — {"active":false,"starting":false,"debug":{"stage":false,"wedding":false,"pending":false,"park":true,"released":true,"cut":null,"fade":{"visible":false,"opacity":0}}}
+PASS controller: returning from the date does not reset the story to intro — {"before":"prep","during":"exit","after":"exit"}
+PASS controller: left thumbstick moves the rig after the date — rig 0.833 m, head 0.833 m
+PASS controller: right thumbstick turns the rig after the date — Δyaw 0.524 rad
+PASS hand: phone flow reaches the hub before the date — {"phase":"prep","active":false}
+PASS hand: the date is running before we leave it — {"active":true,"starting":false,"phase":"exit"}
+PASS hand: the date has left the scene — {"active":false,"starting":false,"debug":{"stage":false,"wedding":false,"pending":false,"park":true,"released":true,"cut":null,"fade":{"visible":false,"opacity":0}}}
+PASS hand: returning from the date does not reset the story to intro — {"before":"prep","during":"exit","after":"exit"}
+PASS hand: the right-hand ray finds a valid floor target — {"marker":false,"line":true,"aiming":false}
+PASS hand: tracked-hand pinch teleport moves the rig after the date — rig moved 0.579 m (0.014 m from target)
+{
+  "probe": "bedroom-after-date",
+  "modes": {
+    "controller": {
+      "prep": {
+        "phase": "prep",
+        "active": false,
+        "starting": false,
+        "rig": [
+          0,
+          0,
+          0.15
+        ],
+        "rotY": 0,
+        "head": [
+          0,
+          1.600000023841858,
+          0.18115546887558884
+        ],
+        "menu": false,
+        "debug": {
+          "stage": false,
+          "wedding": false,
+          "pending": false,
+          "park": false,
+          "released": false,
+          "cut": null,
+          "fade": {
+            "visible": false,
+            "opacity": 0
+          }
+        }
+      },
+      "during": {
+        "phase": "exit",
+        "active": true,
+        "starting": false,
+        "rig": [
+          0,
+          -0.640000023841858,
+          0.72
+        ],
+        "rotY": 0,
+        "head": [
+          0,
+          0.96,
+          0.7511554688755888
+        ],
+        "menu": false,
+        "debug": {
+          "stage": true,
+          "wedding": false,
+          "pending": false,
+          "park": true,
+          "released": false,
+          "cut": null,
+          "fade": {
+            "visible": false,
+            "opacity": 0
+          }
+        }
+      },
+      "after": {
+        "phase": "exit",
+        "active": false,
+        "starting": false,
+        "rig": [
+          0,
+          0,
+          0.15
+        ],
+        "rotY": 0,
+        "head": [
+          0,
+          1.600000023841858,
+          0.18115546887558884
+        ],
+        "menu": false,
+        "debug": {
+          "stage": false,
+          "wedding": false,
+          "pending": false,
+          "park": true,
+          "released": true,
+          "cut": null,
+          "fade": {
+            "visible": false,
+            "opacity": 0
+          }
+        }
+      },
+      "move": {
+        "delta": 0.8333600000016392,
+        "headDelta": 0.8333600000016392
+      },
+      "turn": {
+        "dTurn": 0.5235987755982988
+      }
+    },
+    "hand": {
+      "prep": {
+        "phase": "prep",
+        "active": false,
+        "starting": false,
+        "rig": [
+          0,
+          0,
+          0.15
+        ],
+        "rotY": 0,
+        "head": [
+          0,
+          1.600000023841858,
+          0.18115546887558884
+        ],
+        "menu": false,
+        "debug": {
+          "stage": false,
+          "wedding": false,
+          "pending": false,
+          "park": false,
+          "released": false,
+          "cut": null,
+          "fade": {
+            "visible": false,
+            "opacity": 0
+          }
+        }
+      },
+      "during": {
+        "phase": "exit",
+        "active": true,
+        "starting": false,
+        "rig": [
+          0,
+          -0.640000023841858,
+          0.72
+        ],
+        "rotY": 0,
+        "head": [
+          0,
+          0.96,
+          0.7511554688755888
+        ],
+        "menu": false,
+        "debug": {
+          "stage": true,
+          "wedding": false,
+          "pending": false,
+          "park": true,
+          "released": false,
+          "cut": null,
+          "fade": {
+            "visible": false,
+            "opacity": 0
+          }
+        }
+      },
+      "after": {
+        "phase": "exit",
+        "active": false,
+        "starting": false,
+        "rig": [
+          0,
+          0,
+          0.15
+        ],
+        "rotY": 0,
+        "head": [
+          0,
+          1.600000023841858,
+          0.18115546887558884
+        ],
+        "menu": false,
+        "debug": {
+          "stage": false,
+          "wedding": false,
+          "pending": false,
+          "park": true,
+          "released": true,
+          "cut": null,
+          "fade": {
+            "visible": false,
+            "opacity": 0
+          }
+        }
+      },
+      "teleport": {
+        "moved": 0.5786011340446191,
+        "toTarget": 0.013710847169527281,
+        "aimState": {
+          "marker": false,
+          "line": true,
+          "aiming": false
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "controller: phone flow reaches the hub before the date",
+      "pass": true,
+      "detail": "{\"phase\":\"prep\",\"active\":false}"
+    },
+    {
+      "name": "controller: the date is running before we leave it",
+      "pass": true,
+      "detail": "{\"active\":true,\"starting\":false,\"phase\":\"exit\"}"
+    },
+    {
+      "name": "controller: the date has left the scene",
+      "pass": true,
+      "detail": "{\"active\":false,\"starting\":false,\"debug\":{\"stage\":false,\"wedding\":false,\"pending\":false,\"park\":true,\"released\":true,\"cut\":null,\"fade\":{\"visible\":false,\"opacity\":0}}}"
+    },
+    {
+      "name": "controller: returning from the date does not reset the story to intro",
+      "pass": true,
+      "detail": "{\"before\":\"prep\",\"during\":\"exit\",\"after\":\"exit\"}"
+    },
+    {
+      "name": "controller: left thumbstick moves the rig after the date",
+      "pass": true,
+      "detail": "rig 0.833 m, head 0.833 m"
+    },
+    {
+      "name": "controller: right thumbstick turns the rig after the date",
+      "pass": true,
+      "detail": "Δyaw 0.524 rad"
+    },
+    {
+      "name": "hand: phone flow reaches the hub before the date",
+      "pass": true,
+      "detail": "{\"phase\":\"prep\",\"active\":false}"
+    },
+    {
+      "name": "hand: the date is running before we leave it",
+      "pass": true,
+      "detail": "{\"active\":true,\"starting\":false,\"phase\":\"exit\"}"
+    },
+    {
+      "name": "hand: the date has left the scene",
+      "pass": true,
+      "detail": "{\"active\":false,\"starting\":false,\"debug\":{\"stage\":false,\"wedding\":false,\"pending\":false,\"park\":true,\"released\":true,\"cut\":null,\"fade\":{\"visible\":false,\"opacity\":0}}}"
+    },
+    {
+      "name": "hand: returning from the date does not reset the story to intro",
+      "pass": true,
+      "detail": "{\"before\":\"prep\",\"during\":\"exit\",\"after\":\"exit\"}"
+    },
+    {
+      "name": "hand: the right-hand ray finds a valid floor target",
+      "pass": true,
+      "detail": "{\"marker\":false,\"line\":true,\"aiming\":false}"
+    },
+    {
+      "name": "hand: tracked-hand pinch teleport moves the rig after the date",
+      "pass": true,
+      "detail": "rig moved 0.579 m (0.014 m from target)"
+    }
+  ],
+  "pass": true
+}

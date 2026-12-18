@@ -1,0 +1,67 @@
+PASS bar date reaches dialogue — dialogue
+PASS two events were opened and answered in a row — {"first":"Tá, essa piada ganhou da gargalhada dele.","second":"Boa mão! Salvou a mesa inteira sem fazer cena."}
+PASS both event lines played (2+ clips) — 6f1a8b74ee6b844bc7e34c48.mp3 -> 6dff9bb0db116b7df29ea35d.mp3
+PASS no clip played twice (no replayed previous line) — 6f1a8b74ee6b844bc7e34c48.mp3, 6dff9bb0db116b7df29ea35d.mp3
+PASS no two clips overlapped — []
+PASS playback order matches event request order — {"expected":["6f1a8b74ee6b844bc7e34c48.mp3","6dff9bb0db116b7df29ea35d.mp3"],"played":["6f1a8b74ee6b844bc7e34c48.mp3","6dff9bb0db116b7df29ea35d.mp3"]}
+PASS every played clip was a requested event line (no extra replay) — ["6f1a8b74ee6b844bc7e34c48.mp3","6dff9bb0db116b7df29ea35d.mp3"]
+{
+  "probe": "speech-fifo",
+  "events": [
+    "Tá, essa piada ganhou da gargalhada dele.",
+    "Boa mão! Salvou a mesa inteira sem fazer cena."
+  ],
+  "plays": [
+    {
+      "src": "http://127.0.0.1:45015/assets/date/speech/luiza/6f1a8b74ee6b844bc7e34c48.mp3",
+      "clip": "6f1a8b74ee6b844bc7e34c48.mp3",
+      "at": 24141,
+      "endedAt": 27704.39999999851
+    },
+    {
+      "src": "http://127.0.0.1:45015/assets/date/speech/luiza/6dff9bb0db116b7df29ea35d.mp3",
+      "clip": "6dff9bb0db116b7df29ea35d.mp3",
+      "at": 27704.79999999702,
+      "endedAt": 31602.5
+    }
+  ],
+  "overlaps": [],
+  "checks": [
+    {
+      "name": "bar date reaches dialogue",
+      "pass": true,
+      "detail": "dialogue"
+    },
+    {
+      "name": "two events were opened and answered in a row",
+      "pass": true,
+      "detail": "{\"first\":\"Tá, essa piada ganhou da gargalhada dele.\",\"second\":\"Boa mão! Salvou a mesa inteira sem fazer cena.\"}"
+    },
+    {
+      "name": "both event lines played (2+ clips)",
+      "pass": true,
+      "detail": "6f1a8b74ee6b844bc7e34c48.mp3 -> 6dff9bb0db116b7df29ea35d.mp3"
+    },
+    {
+      "name": "no clip played twice (no replayed previous line)",
+      "pass": true,
+      "detail": "6f1a8b74ee6b844bc7e34c48.mp3, 6dff9bb0db116b7df29ea35d.mp3"
+    },
+    {
+      "name": "no two clips overlapped",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "playback order matches event request order",
+      "pass": true,
+      "detail": "{\"expected\":[\"6f1a8b74ee6b844bc7e34c48.mp3\",\"6dff9bb0db116b7df29ea35d.mp3\"],\"played\":[\"6f1a8b74ee6b844bc7e34c48.mp3\",\"6dff9bb0db116b7df29ea35d.mp3\"]}"
+    },
+    {
+      "name": "every played clip was a requested event line (no extra replay)",
+      "pass": true,
+      "detail": "[\"6f1a8b74ee6b844bc7e34c48.mp3\",\"6dff9bb0db116b7df29ea35d.mp3\"]"
+    }
+  ],
+  "pass": true
+}
