@@ -1069,8 +1069,8 @@ def main():
 
     routes = {
         "serviceHome": [2.9, 0, -5.9],
-        "serviceEnd": [-3.05, 0, 1.28],
-        "service": [[2.9, 0, -5.9], [2.9, 0, 1.0], [-2.9, 0, 1.0], [-3.05, 0, 1.28]],
+        "serviceEnd": [-3.57, 0, 1.89],
+        "service": [[2.9, 0, -5.9], [2.9, 0, 1.0], [-2.6, 0, 1.0], [-2.6, 0, 1.6], [-3.05, 0, 2.0], [-3.57, 0, 1.89]],
         "arrival": [[2.6, 0, 7.45], [2.6, 0, 6.1], [2.6, 0, 4.8], [-3.0, 0, 4.8],
                     [-3.0, 0, 0.2], [-4.04, 0, 0.2], [-4.04, 0, 0.66]],
         "guest": [[2.6, 0, 7.45], [2.6, 0, 6.1], [2.6, 0, 4.8], [-3.0, 0, 4.8],
@@ -1086,16 +1086,28 @@ def main():
     player_seat = next(s for s in seats if s["id"] == "player_seat")
     date_seat = next(s for s in seats if s["id"] == "date_seat")
 
+    # Place-setting tweaks: give the player's dinner plate a real >=2 cm gap
+    # from the napkin/cutlery on both sides (and keep fork on napkin, knife
+    # clear of spoon) so the served plate can rest centred without overlap.
+    prop_offsets = {
+        "cantina-napkin-1": (-.03, 0),
+        "cantina-fork-1": (-.03, 0),
+    }
     prop_records = []
     for record in live:
         obj = record["obj"]
         mn, mx = record["min"], record["max"]
         size = [round(mx[0] - mn[0], 4), round(mx[2] - mn[2], 4), round(mx[1] - mn[1], 4)]
+        prop_position = game_pos(record["base_blender"][0], record["base_blender"][1],
+                                 record["base_blender"][2])
+        offset = prop_offsets.get(record["id"])
+        if offset:
+            prop_position = [round(prop_position[0] + offset[0], 4), prop_position[1],
+                             round(prop_position[2] + offset[1], 4)]
         prop_records.append({
             "id": record["id"],
             "node": record["id"],
-            "position": game_pos(record["base_blender"][0], record["base_blender"][1],
-                                 record["base_blender"][2]),
+            "position": prop_position,
             "size": size,
             "grip": record["grip"],
             "kind": record["kind"],

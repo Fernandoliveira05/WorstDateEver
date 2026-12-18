@@ -18,14 +18,20 @@ test('actor steps stop at furniture and yield to nearby actors', () => {
   assert.deepEqual(npcStep(.85, -.27, 1.5, -.27, .05, table, []), [.9, -.27]);
 });
 
-test('service routes start at their counters and stop beside the date table', () => {
-  for (const picnic of [true, false]) {
-    const routes = venueNpcRoutes(picnic);
-    assert.equal(routes.service[0], routes.serviceHome);
-    assert.equal(routes.service.at(-1), routes.serviceEnd);
-    assert.ok(routes.serviceEnd[0] >= .64 + .235);
-    assert.notDeepEqual(routes.arrival.at(-1), routes.serviceEnd);
-  }
+test('restaurant service routes start at their counters and stop beside the date table', () => {
+  const routes = venueNpcRoutes(false);
+  assert.equal(routes.service[0], routes.serviceHome);
+  assert.equal(routes.service.at(-1), routes.serviceEnd);
+  assert.ok(routes.serviceEnd[0] >= .64 + .235);
+  assert.notDeepEqual(routes.arrival.at(-1), routes.serviceEnd);
+});
+
+test('the picnic has no table-server route at all', () => {
+  const routes = venueNpcRoutes(true);
+  assert.equal(routes.service, undefined);
+  assert.equal(routes.serviceHome, undefined);
+  assert.equal(routes.serviceEnd, undefined);
+  assert.ok(routes.arrival && routes.guest && routes.visitor && routes.restroom);
 });
 
 test('a stalled walker detours around a table without crossing it', () => {

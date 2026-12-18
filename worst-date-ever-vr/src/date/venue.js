@@ -50,6 +50,14 @@ import { EVENT_PRESENTATION } from './event-presentation.mjs';
 import { qteConfig, qteMenuAnchor, qteMenuSlots } from './qte.mjs';
 import { friendVisitMotion } from './event-visitor.mjs';
 import { EVENT_CAUSE_STAGES, eventStage, friendArrivalSeconds, stageTimeline } from './event-causes.mjs';
+import { actorKeysForVenue, venueCastFor, VENUE_JOGGERS } from './venue-cast.mjs';
+import {
+  SERVING_PROP_MAP, SERVE_TIMING, PLACE_MARGIN, PLACE_CLEARANCE,
+  servingCandidates, wrongOrderCandidates, tableSurfaceFromCollider, dinerPreference,
+  reachablePreference, findTableSpot, placementInside, yawToward, facingDot,
+  servingYawForDiners, placementYaw, servingLeanFor, servingReachFor, MAX_SERVE_BEND,
+  playerPlaceSetting, tableFocus, yawDelta
+} from './waiter-serve.mjs';
 import { SKILL_UI, actionCategories, availablePhysicalActions, fixedSkillAnchor } from './physical-interactions.mjs';
 import { createPhysicalScene } from './physical-scene.js';
 import { SKILL_TUTORIALS } from './skill-tutorial.mjs';
@@ -145,6 +153,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   // while an XR session presents.
   const breathe = () => new Promise(resolve => setTimeout(resolve, 0));
   const picnic = venue.sceneVariant === 'picnic';
+  // The serving hand is the one on the diner/table-front side of the stance:
+  // right for the west-side sushi server, left for the east-side bistro/bar servers.
+  const servingSide = venue.id === 'sushi' ? 'R' : 'L';
   // `camera` is the A-Frame camera entity's Object3D; the real PerspectiveCamera
   // is its child. Keep its far plane so the authored city (z ~ -250 m) is not
   // clipped by the bedroom's 170 m far plane.
@@ -622,7 +633,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   // The toast cup and serving plate use the blanket's clear corners; the
   // cardápio sits beside the player's cushion, out of the fruit bowl's footprint.
-  const picnicStations = { cup: [-.95,-.15], plate: [.50,.87], menu: [-.50,.75] };
+  const picnicStations = { cup: [-.95,-.15], plate: [.50,.87] };
   const onSurface = (position, size, top = surfaceHeight) => [
     position[0], top + size[1] / 2, position[2]
   ];
@@ -710,7 +721,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         edible: def.edible });
     }
   } else {
-    props.push(...layout.props.map(({ id, position: tablePosition, size }) => {
+    // The picnic (the only venue using the generic layout) has no menu prop.
+    props.push(...layout.props.filter(({ id }) => !(picnic && id === 'menu')).map(({ id, position: tablePosition, size }) => {
       const station = picnic && picnicStations[id];
       const position = onSurface(station ? [station[0], 0, station[1]] : tablePosition, size);
       if (id !== 'menu') return ceramicProp(id, id, position, size, true);
@@ -953,9 +965,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     propsById.plate = propsById['cantina-spaghetti'] ?? propsById.plate;
   }
   const menuState = { page: 0, held: false };
-  const menuProp = propsById.menu;
-  const menuBook = menuProp.mesh;
-  const menuHome = new THREE.Vector3(...menuProp.position);
+  const menuProp = propsById.menu ?? null;
+  const menuBook = menuProp?.mesh ?? null;
+  const menuHome = menuProp ? new THREE.Vector3(...menuProp.position) : new THREE.Vector3();
   const menuReadPosition = new THREE.Vector3();
   const menuReadRotation = new THREE.Quaternion();
   const menuFlat = new THREE.Quaternion();
@@ -969,62 +981,68 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   let menuReading = false;
   let menuOpening = 0;
   let menuPickupHeight = 0;
-  const menuHinge = new THREE.Group();
-  menuBook.add(menuHinge);
-  const [menuWidth, menuThickness, menuHeight] = menuProp.size;
-  const halfMenuWidth = menuWidth / 2;
-  const halfMenuThickness = menuThickness / 2;
-  const coverThickness = menuThickness / 4;
-  menuHinge.name = 'Menu cover hinge';
-  menuHinge.position.set(-halfMenuWidth, halfMenuThickness - coverThickness, 0);
-  const binding = mat(brand ? new THREE.Color(brand.base) : 0x582840);
-  const paper = mat(0xe2cdbb);
-  box([.008, menuThickness, menuHeight], [-halfMenuWidth + .004, 0, 0], binding, menuBook);
-  box([menuWidth, coverThickness, menuHeight], [0, -halfMenuThickness + coverThickness / 2, 0], binding, menuBook);
-  box([menuWidth - .012, menuThickness / 2, menuHeight - .018], [0, 0, 0], paper, menuBook);
-  box([menuWidth, coverThickness, menuHeight], [-halfMenuWidth, -coverThickness / 2, 0], binding, menuHinge);
-  await breathe();
-  const cover = textPlane(THREE, menuWidth, menuHeight, 'Cardápio', 432, 620);
-  cover.rotation.x = Math.PI / 2;
-  cover.rotateZ(Math.PI);
-  cover.position.set(-halfMenuWidth, -coverThickness - .0005, 0);
-  const coverCanvas = cover.material.map.image;
-  const coverInk = coverCanvas.getContext('2d');
-  const { width: coverWidth, height: coverHeight } = coverCanvas;
-  if (cardapioCover) {
-    coverInk.drawImage(cardapioCover, 0, 0, coverWidth, coverHeight);
-    coverInk.fillStyle = 'rgba(56, 24, 20, .72)'; coverInk.fillRect(0, 554, coverWidth, 66);
-  } else {
-    coverInk.fillStyle = brand?.base ?? '#582840'; coverInk.fillRect(0, 0, coverWidth, coverHeight);
-    coverInk.strokeStyle = brand?.accent ?? '#c994a7';
-    coverInk.lineWidth = 4; coverInk.strokeRect(16, 16, coverWidth - 32, coverHeight - 32);
-    coverInk.textAlign = 'center';
-    coverInk.fillStyle = '#fff1dc'; coverInk.font = '48px Georgia';
-    coverInk.fillText('Cardápio', coverWidth / 2, 390);
-    if (brand) drawVenueMark(coverInk, venue.id, coverWidth / 2, 230, 243);
-  }
-  coverInk.textAlign = 'center';
-  coverInk.fillStyle = '#fff1dc'; coverInk.font = '28px Georgia';
-  coverInk.fillText('Pegue para abrir', coverWidth / 2, 581);
-  cover.material.map.needsUpdate = true;
-  menuHinge.add(cover);
+  let menuHinge = null;
+  let menuWidth = 0, menuThickness = 0, menuHeight = 0;
+  let halfMenuWidth = 0, halfMenuThickness = 0, coverThickness = 0;
   const menuPages = [];
-  for (const side of [-1, 1]) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512; canvas.height = 1024;
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    const page = new THREE.Mesh(new THREE.PlaneGeometry(menuWidth - .02, menuHeight - .024), new THREE.MeshBasicMaterial({
-      map: texture, toneMapped: false
-    }));
-    page.name = side < 0 ? 'Menu left page' : 'Menu right page';
-    page.rotation.x = -Math.PI / 2;
-    page.position.set(side < 0 ? -halfMenuWidth : 0, side < 0 ? .0005 : halfMenuThickness - coverThickness + .0005, 0);
-    (side < 0 ? menuHinge : menuBook).add(page);
-    menuPages.push({ canvas, texture, page, side });
+  if (menuProp) {
+    menuHinge = new THREE.Group();
+    menuBook.add(menuHinge);
+    [menuWidth, menuThickness, menuHeight] = menuProp.size;
+    halfMenuWidth = menuWidth / 2;
+    halfMenuThickness = menuThickness / 2;
+    coverThickness = menuThickness / 4;
+    menuHinge.name = 'Menu cover hinge';
+    menuHinge.position.set(-halfMenuWidth, halfMenuThickness - coverThickness, 0);
+    const binding = mat(brand ? new THREE.Color(brand.base) : 0x582840);
+    const paper = mat(0xe2cdbb);
+    box([.008, menuThickness, menuHeight], [-halfMenuWidth + .004, 0, 0], binding, menuBook);
+    box([menuWidth, coverThickness, menuHeight], [0, -halfMenuThickness + coverThickness / 2, 0], binding, menuBook);
+    box([menuWidth - .012, menuThickness / 2, menuHeight - .018], [0, 0, 0], paper, menuBook);
+    box([menuWidth, coverThickness, menuHeight], [-halfMenuWidth, -coverThickness / 2, 0], binding, menuHinge);
+    await breathe();
+    const cover = textPlane(THREE, menuWidth, menuHeight, 'Cardápio', 432, 620);
+    cover.rotation.x = Math.PI / 2;
+    cover.rotateZ(Math.PI);
+    cover.position.set(-halfMenuWidth, -coverThickness - .0005, 0);
+    const coverCanvas = cover.material.map.image;
+    const coverInk = coverCanvas.getContext('2d');
+    const { width: coverWidth, height: coverHeight } = coverCanvas;
+    if (cardapioCover) {
+      coverInk.drawImage(cardapioCover, 0, 0, coverWidth, coverHeight);
+      coverInk.fillStyle = 'rgba(56, 24, 20, .72)'; coverInk.fillRect(0, 554, coverWidth, 66);
+    } else {
+      coverInk.fillStyle = brand?.base ?? '#582840'; coverInk.fillRect(0, 0, coverWidth, coverHeight);
+      coverInk.strokeStyle = brand?.accent ?? '#c994a7';
+      coverInk.lineWidth = 4; coverInk.strokeRect(16, 16, coverWidth - 32, coverHeight - 32);
+      coverInk.textAlign = 'center';
+      coverInk.fillStyle = '#fff1dc'; coverInk.font = '48px Georgia';
+      coverInk.fillText('Cardápio', coverWidth / 2, 390);
+      if (brand) drawVenueMark(coverInk, venue.id, coverWidth / 2, 230, 243);
+    }
+    coverInk.textAlign = 'center';
+    coverInk.fillStyle = '#fff1dc'; coverInk.font = '28px Georgia';
+    coverInk.fillText('Pegue para abrir', coverWidth / 2, 581);
+    cover.material.map.needsUpdate = true;
+    menuHinge.add(cover);
+    for (const side of [-1, 1]) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 1024;
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      const page = new THREE.Mesh(new THREE.PlaneGeometry(menuWidth - .02, menuHeight - .024), new THREE.MeshBasicMaterial({
+        map: texture, toneMapped: false
+      }));
+      page.name = side < 0 ? 'Menu left page' : 'Menu right page';
+      page.rotation.x = -Math.PI / 2;
+      page.position.set(side < 0 ? -halfMenuWidth : 0, side < 0 ? .0005 : halfMenuThickness - coverThickness + .0005, 0);
+      (side < 0 ? menuHinge : menuBook).add(page);
+      menuPages.push({ canvas, texture, page, side });
+    }
   }
   function renderMenuPages() {
+    if (!menuProp) return;
     const spread = menuCatalog.spreads[menuState.page];
     menuPages.forEach(({ canvas, texture, side }) => {
       const category = spread.categories[side < 0 ? 0 : 1];
@@ -1070,6 +1088,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
   function setMenuOpening(opening) {
     menuOpening = opening;
+    if (!menuHinge) return;
     menuHinge.rotation.z = -Math.PI * (1 - opening);
     // Keep the inner pages out of the closed stack, where the cover and page
     // planes are separated by less than the depth buffer can reliably show.
@@ -1078,7 +1097,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   setMenuOpening(0);
   renderMenuPages();
   function turnMenuPage(direction) {
-    if (!menuState.held || menuOpening < .80) return false;
+    if (!menuProp || !menuState.held || menuOpening < .80) return false;
     menuState.page = (menuState.page + direction + menuCatalog.spreads.length) % menuCatalog.spreads.length;
     renderMenuPages();
     audioCue('menu_page', menuBook.position, { objectId: 'menu' });
@@ -1086,6 +1105,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function presentMenu() {
+    if (!menuProp) return;
     const eye = viewerPosition?.() ?? camera.getWorldPosition(new THREE.Vector3());
     const forward = viewerDirection?.() ?? camera.getWorldDirection(new THREE.Vector3());
     forward.y = THREE.MathUtils.clamp(forward.y, -.28, .18);
@@ -1102,6 +1122,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function animateMenu(dt) {
+    if (!menuProp) return;
     if (menuPhysical || (!menuState.held && !menuReturning && menuOpening > 0)) {
       const eye = viewerPosition?.() ?? camera.getWorldPosition(menuReadPosition);
       const forward = viewerDirection?.() ?? camera.getWorldDirection(menuOrigin);
@@ -1130,24 +1151,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       resetProp(menuProp);
     }
   }
-  // Slots 4 and 5 are the counter attendant and the table server.
-  // Every character in a date is now a teammate-authored model. The date
-  // (index 0) is the best-quality team model for the persona; the extras and
-  // the event visitor are re-cast from the remaining team models, never
-  // showing the same model twice in one scene.
-  const cast = {
-    sushi:  { 1: 'parkredhead', 2: 'barguest', 3: 'barblond', 4: 'kenji', 5: 'yuki', visitor: 'parkcap' },
-    bistro: { 1: 'roxo', 2: 'topete', 3: 'cowgirl', 4: 'tiago', 5: 'biawaitress', visitor: 'kenji' },
-    bar:    { 1: 'parkredhead', 2: 'barguest', 3: 'barblond', 4: 'kenji', 5: 'tiago', visitor: 'yuki' },
-    picnic: { 1: 'parkredhead', 2: 'barguest', 3: 'parkcap', 4: 'biawaitress', 5: 'yuki', visitor: 'kenji' }
-  };
-  const venueCast = cast[venue.sceneVariant ?? venue.id] ?? {};
-  const characterNames = [DATE_CHARACTER_MODELS[persona.id]?.toLowerCase() ?? persona.id,
-    'parkredhead', 'barguest', 'barblond', 'kenji', 'yuki'];
-  for (const [index, key] of Object.entries(venueCast)) {
-    if (index === 'visitor') continue;
-    characterNames[index] = key;
-  }
+  // Slots 4 and 5 are the counter attendant and the table server (venue-cast.mjs).
+  // Every character in a date is a teammate-authored model. The date (index 0)
+  // is the persona's model; extras, staff and the event visitor come from the
+  // venue's own cast, never reusing a staff model in another venue or a model
+  // twice in one scene. The picnic has no server actor (no slot 5).
+  const castKey = venue.sceneVariant ?? venue.id;
+  const venueCast = venueCastFor(castKey);
+  const characterNames = actorKeysForVenue(castKey);
+  characterNames[0] = DATE_CHARACTER_MODELS[persona.id]?.toLowerCase() ?? persona.id;
   const visitorModel = venueCast.visitor ?? 'kenji';
   const modelledFaces = new Set(['cowgirl', 'roxo', 'topete']);
   const names = Object.fromEntries(['Bia', 'Cowgirl', 'Roxo', 'Topete', 'Tiago', 'BiaWaitress',
@@ -1173,13 +1185,32 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     const bones = Object.fromEntries(collectBones(scene).map(bone => [bone.name.replaceAll(/[^a-zA-Z0-9]/g, ''), bone]));
     const seat = authoredFurnitureScene ? { seatTop: seats.date_seat.padTop } : bistroPadTop ? { seatTop: bistroPadTop } :
-      picnic && index === 0 ? { seatTop: .16, floorSeat: true } :
-      picnic && index === 5 ? { seatTop: .04 } : undefined;
+      picnic && index === 0 ? { seatTop: .16, floorSeat: true } : undefined;
     // Animatable face, driven by the shared 18-parameter contract: an overlay
     // on the Head bone, the authored Face* bones of Isa's sculpts, or the
     // modelled features of the teammate characters. Each idles/blinks locally
     // until the lip-sync engine writes params.
     const characterKey = key;
+    // Rest arm length for the reach planner (shoulder -> elbow -> wrist).
+    let armReach = .34;
+    if (bones.UpperArmR && bones.LowerArmR && bones.WristR) {
+      actor.updateMatrixWorld(true);
+      const shoulderPoint = bones.UpperArmR.getWorldPosition(new THREE.Vector3());
+      const elbowPoint = bones.LowerArmR.getWorldPosition(new THREE.Vector3());
+      const wristPoint = bones.WristR.getWorldPosition(new THREE.Vector3());
+      const measured = shoulderPoint.distanceTo(elbowPoint) + elbowPoint.distanceTo(wristPoint);
+      if (Number.isFinite(measured) && measured > .15 && measured < .6) armReach = measured;
+    }
+    // Upright shoulder joint height (actor-local) for the serving reach
+    // planner; measured from the bind pose before any clip/lean is applied.
+    const shoulderLocal = {};
+    for (const side of ['L', 'R']) {
+      const shoulderBone = bones['UpperArm' + side];
+      if (!shoulderBone) continue;
+      actor.updateMatrixWorld(true);
+      const point = shoulderBone.getWorldPosition(new THREE.Vector3());
+      shoulderLocal[side] = [point.x - actor.position.x, point.y - actor.position.y, point.z - actor.position.z];
+    }
     // One Skeleton per bone set instead of one per piece (skeleton-share.mjs),
     // then one skinned draw call per character with the material colours baked
     // into the vertices (character-merge.mjs). The face rig addresses the head
@@ -1195,7 +1226,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       persona: characterKey.toLowerCase()
     });
     face.set(NEUTRAL_FACE_PARAMS);
-    return { actor, mixer, clips, bones, face, isWaiter: index === 5, seatPose: createSeatPose(THREE, actor, bones, seat),
+    return { actor, mixer, clips, bones, face, isWaiter: index === 5, armReach, shoulderLocal, bodyRadius: index === 5 ? .06 : undefined, arriveRadius: index === 5 ? .015 : undefined,
+      serveSide: index === 5 ? servingSide : undefined,
+      seatPose: createSeatPose(THREE, actor, bones, seat),
       characterKey, animations, scene,
       walkSpeed: authoredWalkSpeed(characterKey),
       // Date and waiter every frame; extras at 30 Hz to halve mixer + seat IK.
@@ -1212,26 +1245,26 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     await breathe();
     actors.push(await makeActor(loaded[index], index));
   }
-  actors[5].actor.position.fromArray(routes.serviceHome);
+  if (actors[5]) actors[5].actor.position.fromArray(routes.serviceHome);
   await breathe();
   const eventVisitor = await makeActor(loaded.at(-1), characterNames.length);
   eventVisitor.actor.name = 'Event visitor for ' + persona.id;
   eventVisitor.actor.visible = false;
   await breathe();
   // Park joggers: two distant extras built from models the picnic cast does
-  // not otherwise show (Topete/Tiago). Unique models keep the cast rule
-  // intact, so no recoloured duplicate or billboard is needed.
+  // not otherwise show (venue-cast.mjs), never duplicating a cast member.
   // The cyclist is intentionally omitted: the repo ships only bike-rack.glb,
   // no license-safe bicycle model, and a primitive bike plus a seated pedal
   // rig is out of scope for this pass (see the T13 report).
   const extras = [];
   if (picnic) {
+    const joggerKeys = VENUE_JOGGERS.picnic ?? ['kenji', 'yuki'];
     const specs = [
-      { key: 'topete', lane: parkJoggerLanes[0], angle: 0 },
+      { key: joggerKeys[0], lane: parkJoggerLanes[0], angle: 0 },
       // Second jogger uses the foreground lawn circuit so the seated player
       // actually sees a runner (VISUAL-QA §7); the track lane stays authored
       // for the first jogger.
-      { key: 'tiago', circuit: parkJoggerCircuit, distance: 0 }
+      { key: joggerKeys[1], circuit: parkJoggerCircuit, distance: 0 }
     ];
     const loadedExtras = await Promise.all(specs.map(spec =>
       loadCharacter(load, 'Characters/' + names[spec.key] + '.glb')));
@@ -1445,9 +1478,11 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const datePhoneHead = new THREE.Vector3();
   const glass = new THREE.MeshBasicMaterial({ color: 0x45a8e6, transparent: true, opacity: .9, toneMapped: false });
   const splash = Array.from({ length: 7 }, () => sphere([.03,.009,.021], [0,0,0], glass, tableProps));
-  const trayRig = objectGroup(THREE, actors[5].actor, 'Service tray on left hand');
-  cylinder([.176, .022, .176], [0, 0, 0], brass, trayRig);
-  const trayMount = objectGroup(THREE, trayRig, 'Pedido na bandeja');
+  const trayRig = actors[5] ? objectGroup(THREE, actors[5].actor, 'Service tray on left hand') : new THREE.Group();
+  if (actors[5]) cylinder([.176, .022, .176], [0, 0, 0], brass, trayRig);
+  const trayMount = actors[5] ? objectGroup(THREE, trayRig, 'Pedido na bandeja') : new THREE.Group();
+  const skinnedVertexCache = new WeakMap();
+  const skinnedQAProbe = new THREE.Vector3();
   trayMount.position.y = .012;
   trayRig.visible = false;
   const carryWrist = new THREE.Vector3();
@@ -1457,34 +1492,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const deliveryHand = new THREE.Vector3();
   const palmOffset = new THREE.Vector3();
   const handDirection = new THREE.Vector3();
+  const waiterPropPos = new THREE.Vector3();
+  const waiterWristOffset = new THREE.Vector3();
+  const waiterCarryOffset = new THREE.Vector3();
+  const waiterHandDir = new THREE.Vector3();
+  const waiterIdentity = new THREE.Quaternion();
   const menuItems = menuCatalog.venues[venue.id];
-  // Wrong-order dish: a real carried/set-down prop (mesh + cannon-es body).
-  const wrongDish = new THREE.Group();
-  wrongDish.name = 'wrong-order-dish';
-  wrongDish.visible = false;
-  tableProps.add(wrongDish);
-  wrongDish.add(new THREE.Mesh(new THREE.CylinderGeometry(.07, .055, .016, 20), ceramic));
-  const wrongDishRim = new THREE.Mesh(new THREE.TorusGeometry(.07, .008, 8, 24), ceramic);
-  wrongDishRim.rotation.x = Math.PI / 2;
-  wrongDishRim.position.y = .009;
-  wrongDish.add(wrongDishRim);
-  const wrongDishFood = new THREE.Mesh(new THREE.SphereGeometry(.047, 14, 10), mat(0xb55239));
-  wrongDishFood.scale.y = .55;
-  wrongDishFood.position.y = .029;
-  wrongDish.add(wrongDishFood);
-  const wrongDishGarnish = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), mat(0x6c8f3d));
-  wrongDishGarnish.scale.y = .5;
-  wrongDishGarnish.position.set(.018, .052, -.012);
-  wrongDish.add(wrongDishGarnish);
-  wrongDish.traverse(node => { if (node.isMesh) node.castShadow = true; });
-  const wrongDishBody = new CANNON.Body({
-    mass: .18, type: CANNON.Body.KINEMATIC, position: new CANNON.Vec3(0, -5, 0),
-    shape: new CANNON.Box(new CANNON.Vec3(.07, .014, .07)),
-    linearDamping: .35, angularDamping: .4
-  });
-  wrongDishBody.userData = { soundMaterial: 'ceramic' };
-  world.addBody(wrongDishBody);
-
+  // Wrong-order event: the waiter carries and sets down a real existing
+  // interactable prop (see updateWrongDish / waiter-serve.mjs), never a
+  // decorative dish copy.
   // Water spill puddle, growing from zero at the spill point (no pop-in).
   const waterPuddle = new THREE.Mesh(new THREE.CircleGeometry(.16, 24), new THREE.MeshBasicMaterial({
     color: 0x59b4e8, transparent: true, opacity: .55, depthWrite: false, toneMapped: false
@@ -1753,24 +1769,219 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   const venueKey = picnic ? 'picnic' : venue.id;
   const tableRect = (cx, cz, width, depth, y) => ({
     minX: cx - width / 2, maxX: cx + width / 2,
-    minZ: cz - depth / 2, maxZ: cz + depth / 2, y
+    minZ: cz - depth / 2, maxZ: cz + depth / 2, y, cx, cz, width, depth
   });
+  // The tabletop surface is measured from the real gameplay collider, not a
+  // hard-coded height.
   const mainTable = (() => {
     if (picnic) {
       const [x, y, z] = PARK_LAYOUT.blanket.position;
       return tableRect(x, z, PARK_LAYOUT.blanket.size[0], PARK_LAYOUT.blanket.size[2], y + PARK_LAYOUT.blanket.size[1] / 2);
     }
     if (bistroScene) {
+      const collider = cantinaColliders.find(item => item.type === 'table-top' && item.id === 'Mesa_Jogador');
+      if (collider) return tableSurfaceFromCollider(collider);
       const table = bistroScene.layout.tables.find(item => item.id === 'Mesa_Jogador');
       return tableRect(table.position[0], table.position[2], table.size[0], table.size[2], table.top ?? surfaceHeight);
     }
-    const collider = authoredFurnitureScene.layout.colliders.find(item =>
-      item.profile === 'venue-table' && Math.abs(item.position[0]) < .12 &&
-      Math.abs(item.position[2] + .27) < .2);
-    if (collider) return tableRect(collider.position[0], collider.position[2], collider.size[0], collider.size[2],
-      collider.position[1] + collider.size[1] / 2);
+    if (authoredFurnitureScene) {
+      const collider = authoredFurnitureScene.layout.colliders.find(item =>
+        item.profile === 'venue-table' && Math.abs(item.position[0]) < .12 &&
+        Math.abs(item.position[2] + .27) < .2);
+      if (collider) return tableSurfaceFromCollider(collider);
+    }
     return tableRect(0, -.27, 1.1, .8, surfaceHeight);
   })();
+  const tableSurface = () => ({
+    minX: mainTable.minX, maxX: mainTable.maxX,
+    minZ: mainTable.minZ, maxZ: mainTable.maxZ, y: mainTable.y,
+    cx: (mainTable.minX + mainTable.maxX) / 2,
+    cz: (mainTable.minZ + mainTable.maxZ) / 2,
+    width: mainTable.maxX - mainTable.minX,
+    depth: mainTable.maxZ - mainTable.minZ
+  });
+  const tableFocusPoint = tableFocus(tableSurface());
+
+  function propHorizontalBounds(prop) {
+    const pos = prop.body.position;
+    const q = prop.body.quaternion;
+    const yaw = 2 * Math.atan2(q.y, q.w || 1e-9);
+    const c = Math.abs(Math.cos(yaw)), s = Math.abs(Math.sin(yaw));
+    const hx = (prop.size[0] * c + prop.size[2] * s) / 2;
+    const hz = (prop.size[0] * s + prop.size[2] * c) / 2;
+    return { minX: pos.x - hx, maxX: pos.x + hx, minZ: pos.z - hz, maxZ: pos.z + hz };
+  }
+
+  function propHasRiders(prop) {
+    const pos = prop.body.position;
+    const top = pos.y + prop.size[1] / 2;
+    for (const other of props) {
+      if (!other || other === prop || other.broken || other.cloth || other.seatId ||
+          !other.body || !other.size || !other.mesh || other.mesh.visible === false) continue;
+      const op = other.body.position;
+      if (op.y < top - .08 || op.y > top + .15) continue;
+      const bottom = op.y - other.size[1] / 2;
+      // A rider rests on top of this prop (bottom at its top), not merely a
+      // tall tablemate whose footprint clips the prop's corner.
+      if (bottom < top - .012 || bottom > top + .03) continue;
+      if (Math.abs(op.x - pos.x) > (prop.size[0] + other.size[0]) / 2 * .95) continue;
+      if (Math.abs(op.z - pos.z) > (prop.size[2] + other.size[2]) / 2 * .95) continue;
+      return true;
+    }
+    return false;
+  }
+
+  /** Pick the first available real prop from the waiter-serve candidates. */
+  function claimServingProp(candidates) {
+    for (const id of candidates ?? []) {
+      const prop = propsById[id];
+      if (!prop?.body || !prop.mesh || prop.broken || prop.owner || prop === menuProp ||
+          prop.cloth || prop.seatId || prop === heistBottle) continue;
+      if (propHasRiders(prop)) continue;
+      if (prop.serving) continue;
+      return prop;
+    }
+    return null;
+  }
+
+  function takeServingProp(prop) {
+    if (!prop) return null;
+    prop.owner = 'waiter';
+    prop.serving = true;
+    prop.broken = false;
+    prop.releasedAt = null;
+    prop.restockAt = undefined;
+    prop.mesh.visible = true;
+    if (!world.bodies.includes(prop.body)) world.addBody(prop.body);
+    makeKinematic(prop.body);
+    prop.body.velocity.setZero();
+    prop.body.angularVelocity.setZero();
+    prop.body.aabbNeedsUpdate = true;
+    return prop;
+  }
+
+  function syncServingPose(prop, position, quaternion = null) {
+    if (!prop?.body) return;
+    prop.body.position.set(position.x, position.y, position.z);
+    prop.body.previousPosition.copy(prop.body.position);
+    if (quaternion) {
+      prop.body.quaternion.set(quaternion.x, quaternion.y, quaternion.z, quaternion.w);
+    }
+    prop.body.velocity.setZero();
+    prop.body.angularVelocity.setZero();
+    prop.body.aabbNeedsUpdate = true;
+    if (prop.mesh) {
+      prop.mesh.position.copy(prop.body.position);
+      prop.mesh.quaternion.copy(prop.body.quaternion);
+    }
+  }
+
+  /** Hand a served prop back to physics resting exactly on the tabletop. */
+  function releaseServingProp(prop, rest, quaternion = null) {
+    if (!prop?.body) return;
+    const q = quaternion ?? prop.homeQuaternion ?? null;
+    syncServingPose(prop, rest, q);
+    prop.owner = null;
+    prop.serving = false;
+    prop.releasedAt = null;
+    prop.npcImpactUntil = 0;
+    releaseDynamic(prop.body);
+    prop.body.position.set(rest.x, rest.y, rest.z);
+    prop.body.previousPosition.copy(prop.body.position);
+    if (q) prop.body.quaternion.set(q.x, q.y, q.z, q.w);
+    else prop.body.quaternion.set(0, 0, 0, 1);
+    prop.body.velocity.setZero();
+    prop.body.angularVelocity.setZero();
+    prop.body.aabbNeedsUpdate = true;
+    prop.body.sleep();
+    if (prop.mesh) {
+      prop.mesh.visible = true;
+      prop.mesh.position.copy(prop.body.position);
+      prop.mesh.quaternion.copy(prop.body.quaternion);
+    }
+  }
+
+  function servingBlockers(exclude) {
+    const blockers = [];
+    const surface = tableSurface();
+    for (const prop of props) {
+      if (!prop || prop === exclude || prop.broken || prop.cloth || prop.seatId ||
+          !prop.body || !prop.size) continue;
+      if (prop.mesh && prop.mesh.visible === false) continue;
+      if (prop === menuProp && menuReturning) continue;
+      const pos = prop.body.position;
+      if (pos.y < surface.y - .25 || pos.y > surface.y + .9) continue;
+      const bounds = propHorizontalBounds(prop);
+      if (bounds.maxX < surface.minX - .25 || bounds.minX > surface.maxX + .25 ||
+          bounds.maxZ < surface.minZ - .25 || bounds.minZ > surface.maxZ + .25) continue;
+      blockers.push(bounds);
+    }
+    return blockers;
+  }
+
+  /** Horizontal offset from a prop's centre to the palm/wrist carrying it. */
+  function waiterHandOutDistance(prop) {
+    const size = prop.size ?? [.1, .05, .1];
+    return Math.max(.04, Math.min(size[0], size[2]) * .35 + .03);
+  }
+
+  /**
+   * Reach plan for setting `prop` down from the server's current stance.
+   * The waiter stands beside the table and reaches with the serving arm only:
+   * the modest torso lean is capped (SERVE_TIMING.maxLean / MAX_SERVE_BEND) and
+   * the drop spot is chosen within this horizontal reach of the root.
+   */
+  function servingReachPlan(server, prop) {
+    const side = server.serveSide ?? servingSide;
+    const size = prop?.size ?? [.1, .05, .1];
+    const outDist = waiterHandOutDistance(prop);
+    const shoulder = server.shoulderLocal?.[side];
+    const shoulderY = shoulder?.[1] ?? .895;
+    const lateral = Math.abs(shoulder?.[0] ?? .072);
+    const wristY = tableSurface().y + size[1] * .05;
+    const verticalDrop = Math.max(0, shoulderY - wristY);
+    const maxDistance = servingReachFor({
+      armReach: server.armReach ?? .34, verticalDrop, outDist,
+      lean: Math.min(SERVE_TIMING.maxLean, MAX_SERVE_BEND), lateral
+    });
+    return { outDist, verticalDrop, maxDistance, shoulderY, wristY };
+  }
+
+  function planServingPlacement(prop, { wanted, around = null, maxDistance = Infinity } = {}) {
+    if (!prop?.size) return null;
+    return findTableSpot({
+      wanted, size: prop.size, surface: tableSurface(), blockers: servingBlockers(prop),
+      margin: PLACE_MARGIN, clearance: PLACE_CLEARANCE, around, maxDistance
+    });
+  }
+
+  /** Nearest clear spot to `wanted` that the serving arm can reach in place. */
+  function planReachableServingPlacement(prop, server, wanted) {
+    const from = { x: server.actor.position.x, z: server.actor.position.z };
+    const plan = servingReachPlan(server, prop);
+    let spot = planServingPlacement(prop, { wanted, around: from, maxDistance: plan.maxDistance });
+    if (spot && Math.hypot(spot.x - from.x, spot.z - from.z) > plan.maxDistance + 1e-6)
+      spot = null;
+    if (!spot) {
+      const focus = tableFocus(tableSurface());
+      const alt = planServingPlacement(prop, { wanted: [focus.x, focus.z], around: from, maxDistance: plan.maxDistance });
+      if (alt && Math.hypot(alt.x - from.x, alt.z - from.z) <= plan.maxDistance + 1e-6) spot = alt;
+    }
+    return spot ? { spot, plan, from } : null;
+  }
+
+  function actorFacingDot(actor, target = tableFocusPoint) {
+    return facingDot(actor.rotation.y, { x: actor.position.x, z: actor.position.z }, target);
+  }
+
+  /** Preferred spot in front of the diner, pulled within the waiter's reach. */
+  function dinerServingPreference(prop, seat, waiter, reach) {
+    const surface = tableSurface();
+    const base = dinerPreference(surface, seat.position, prop.size);
+    if (!base) return null;
+    return reachablePreference(base, { x: waiter.position.x, z: waiter.position.z }, reach);
+  }
+
   const stagePropIds = new Set(Object.values(EVENT_CAUSE_STAGES[venueKey] ?? {}).flatMap(stage =>
     [...(stage.impulses ?? []).map(hit => hit.prop), stage.reach?.prop].filter(Boolean)));
   let eventRun = null;
@@ -1794,26 +2005,29 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     character.walking = false;
   }
 
-  function parkWrongDish() {
-    wrongDish.visible = false;
-    wrongDish.position.set(0, -5, 0);
-    wrongDishBody.type = CANNON.Body.KINEMATIC;
-    wrongDishBody.velocity.setZero();
-    wrongDishBody.angularVelocity.setZero();
-    wrongDishBody.position.set(0, -5, 0);
-    wrongDishBody.previousPosition.copy(wrongDishBody.position);
-    wrongDishBody.aabbNeedsUpdate = true;
-    wrongDishBody.wakeUp();
+  let lastWrongOrderProp = null;
+  function restoreEventServedProp(run) {
+    const prop = run?.servedProp;
+    if (!prop) return;
+    if (prop.owner === 'waiter' || prop.serving) {
+      prop.owner = null;
+      prop.serving = false;
+      if (!world.bodies.includes(prop.body)) world.addBody(prop.body);
+      releaseDynamic(prop.body);
+      resetProp(prop);
+      prop.body.sleep();
+    }
   }
 
   function clearEventRun() {
     if (!eventRun) return;
-    if (eventRun.id === 'wrong_order') parkWrongDish();
+    if (eventRun.id === 'wrong_order' && eventRun.setdown && !eventRun.setdown.released)
+      restoreEventServedProp(eventRun);
     if (eventRun.id === 'water_spill') {
       waterPuddle.visible = false;
       for (const drop of splash) drop.visible = false;
     }
-    if (eventRun.stage?.actor === 'waiter') delete actors[5].routeSpeed;
+    if (eventRun.stage?.actor === 'waiter' && actors[5]) delete actors[5].routeSpeed;
     if (eventRun.stage?.actor === 'visitor') {
       eventVisitor.actor.visible = false;
       eventVisitor.placed = false;
@@ -1824,12 +2038,12 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   /** A free spot on the player's table for the dish the waiter brings. */
-  function freeTableSpot(prefer, size) {
-    const table = { position: [(mainTable.minX + mainTable.maxX) / 2, mainTable.y - .02,
-      (mainTable.minZ + mainTable.maxZ) / 2],
-      size: [mainTable.maxX - mainTable.minX, .04, mainTable.maxZ - mainTable.minZ] };
-    const spot = tabletopPlacement([prefer[0], 0, prefer[1]], size, table, props);
-    return spot ?? [prefer[0], mainTable.y + size[1] / 2, prefer[1]];
+  function freeTableSpot(prefer, size, exclude = null, around = null, maxDistance = Infinity) {
+    const spot = findTableSpot({
+      wanted: [prefer[0], prefer[1]], size, surface: tableSurface(),
+      blockers: servingBlockers(exclude), margin: PLACE_MARGIN, clearance: PLACE_CLEARANCE, around, maxDistance
+    });
+    return spot ? [spot.x, spot.y, spot.z] : null;
   }
 
   function beginEventRun(beat) {
@@ -1846,7 +2060,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       arrivalSeconds: stage.route && eventId === 'awkward_friend' ? friendArrivalSeconds(stage) : 0,
       setdown: null, caught: null, completed: false, handDistance: null
     };
-    if (stage.actor === 'waiter') {
+    if (stage.actor === 'waiter' && actors[5]) {
       actors[5].routeSpeed = 2.8;
       placeOnRouteStart(actors[5], stage.route);
     }
@@ -1856,15 +2070,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       visitorDeparting = false;
     }
     if (eventId === 'wrong_order') {
-      const size = [.14, .034, .14];
-      const spot = freeTableSpot(stage.setdown.prefer, size);
-      eventRun.setdown = { to: new THREE.Vector3(spot[0], spot[1] + .004, spot[2]), from: null, startedAt: null,
-        released: false };
-      wrongDish.visible = true;
-      wrongDishBody.type = CANNON.Body.KINEMATIC;
-      wrongDishBody.position.set(0, -5, 0);
-      wrongDishBody.velocity.setZero();
-      wrongDishBody.angularVelocity.setZero();
+      const prop = takeServingProp(claimServingProp(wrongOrderCandidates(venueKey)));
+      if (prop) {
+        lastWrongOrderProp = prop;
+        eventRun.servedProp = prop;
+        eventRun.servedPropId = prop.id;
+        eventRun.setdown = { prefer: [...stage.setdown.prefer], startedAt: null, released: false,
+          releasedAt: null, to: null, from: null, prop, releasedFacingDot: null, releasedYaw: null,
+          desiredYaw: null, lean: SERVE_TIMING.lean };
+      }
     }
     if (eventId === 'water_spill') {
       waterPuddle.visible = false;
@@ -1875,7 +2089,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
 
   function eventActorForStage(stage) {
     if (!stage) return null;
-    if (stage.actor === 'waiter') return actors[5];
+    if (stage.actor === 'waiter') return actors[5] ?? null;
     if (stage.actor === 'visitor') return eventVisitor;
     if (stage.actor === 'diner') return actors[2];
     return null;
@@ -1901,12 +2115,15 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return side >= 0 || !character.bones.WristL ? 'R' : 'L';
   }
 
-  /** Yaw that faces the cause actor toward what it reaches for (else the table). */
+  /** Yaw that faces the cause actor toward what it reaches for (else the diners/table). */
   function stanceYawFor(character, run) {
     const target = run?.stage.reach ? reachTarget(run, eventVec3) : null;
-    const tx = target ? target.x : (mainTable.minX + mainTable.maxX) / 2;
-    const tz = target ? target.z : (mainTable.minZ + mainTable.maxZ) / 2;
-    return Math.atan2(tx - character.actor.position.x, tz - character.actor.position.z);
+    const from = { x: character.actor.position.x, z: character.actor.position.z };
+    if (target) return yawToward(from, { x: target.x, z: target.z });
+    if (run?.setdown?.desiredYaw != null) return run.setdown.desiredYaw;
+    if (run?.id === 'wrong_order' && run.setdown?.to)
+      return placementYaw(from, run.setdown.to, tableSurface(), .32, .82, character.serveSide ?? servingSide);
+    return servingYawForDiners(from, tableSurface(), seats.player_seat?.position ?? null);
   }
 
   /** The knock: a cannon-es impulse on each affected prop, off its centre of mass. */
@@ -1937,13 +2154,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     return applied;
   }
 
-  function startWrongDishSetdown(run) {
-    const server = actors[5];
-    run.setdown.startedAt = run.clock;
-    run.setdown.from = wrongDish.position.clone();
-    if (run.setdown.from.y < -.5) run.setdown.from.set(server.actor.position.x, mainTable.y + .2, server.actor.position.z);
-  }
-
   function triggerContact(run) {
     const stage = run.stage;
     const actor = eventActorForStage(stage);
@@ -1965,7 +2175,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       applyEventImpulses(run);
       audioCue('bathroom_mishap', head, { maxVoices: 1 });
     } else if (run.id === 'wrong_order') {
-      startWrongDishSetdown(run);
       audioCue('wrong_order', head, { maxVoices: 1 });
     } else if (run.id === 'loud_guest') {
       audioCue('guest_laugh', actors[2].bones.Head ?? actors[2].actor,
@@ -1978,49 +2187,47 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   function updateWrongDish(run) {
     const server = actors[5];
     const setdown = run.setdown;
-    if (!setdown) return;
-    if (setdown.startedAt == null) {
-      // Carried on the waiter's tray; the dish is the tray's load, not a prop yet.
-      if (!server.actor.visible) { wrongDish.visible = false; return; }
-      wrongDish.visible = true;
-      trayMount.getWorldPosition(eventVec);
-      eventVec.y += .02;
-      wrongDish.position.copy(eventVec);
-      wrongDish.quaternion.copy(server.actor.getWorldQuaternion(eventQuat));
-      wrongDishBody.type = CANNON.Body.KINEMATIC;
-      wrongDishBody.position.set(eventVec.x, eventVec.y, eventVec.z);
-      wrongDishBody.quaternion.copy(wrongDish.quaternion);
-      wrongDishBody.velocity.setZero();
-      wrongDishBody.aabbNeedsUpdate = true;
+    const prop = setdown?.prop;
+    if (!server || !setdown || !prop) return;
+    if (!server.actor.visible) {
+      if (prop.owner === 'waiter') prop.mesh.visible = false;
       return;
     }
-    const progress = THREE.MathUtils.clamp((run.clock - setdown.startedAt) / .6, 0, 1);
+    prop.mesh.visible = true;
+    if (setdown.startedAt == null) {
+      // Plan the destination once the waiter has reached the table (contact),
+      // carrying the dish at chest height; poseWaiter keeps the prop in the
+      // right hand and owns the carry/turn/place animation.
+      if (run.contactClock == null) return;
+      if (!setdown.to) {
+        const planned = planReachableServingPlacement(prop, server, [setdown.prefer[0], setdown.prefer[1]]);
+        if (!planned) return;
+        const { spot, plan, from } = planned;
+        setdown.to = new THREE.Vector3(spot.x, spot.y, spot.z);
+        setdown.desiredYaw = placementYaw(from, setdown.to, tableSurface(), .32, .82, server.serveSide ?? servingSide);
+        setdown.lean = servingLeanFor(Math.max(0, Math.hypot(setdown.to.x - from.x,
+          setdown.to.z - from.z) - plan.outDist), server.armReach, plan.verticalDrop);
+        setdown.plan = { reach: plan.maxDistance, from };
+      }
+      const desiredYaw = setdown.desiredYaw ?? stanceYawFor(server, run);
+      const turned = Math.abs(yawDelta(server.actor.rotation.y, desiredYaw)) < .08;
+      const elapsedSinceContact = run.clock - run.contactClock;
+      if (!turned && elapsedSinceContact < SERVE_TIMING.wrongTurnSeconds) return;
+      setdown.from = new THREE.Vector3().copy(prop.body.position);
+      setdown.startedAt = run.clock;
+      return;
+    }
     if (!setdown.released) {
-      const eased = THREE.MathUtils.smoothstep(progress, 0, 1);
-      eventVec.copy(setdown.from).lerp(setdown.to, eased);
-      eventVec.y += Math.sin(Math.PI * progress) * .06;
-      wrongDish.position.copy(eventVec);
-      wrongDish.quaternion.slerp(eventQuat.identity(), Math.min(1, progress * 1.5));
-      wrongDishBody.position.set(eventVec.x, eventVec.y, eventVec.z);
-      wrongDishBody.quaternion.copy(wrongDish.quaternion);
-      wrongDishBody.aabbNeedsUpdate = true;
+      const progress = THREE.MathUtils.clamp((run.clock - setdown.startedAt) / SERVE_TIMING.wrongPlaceSeconds, 0, 1);
       if (progress >= 1) {
         setdown.released = true;
-        wrongDishBody.type = CANNON.Body.DYNAMIC;
-        wrongDishBody.mass = .18;
-        wrongDishBody.updateMassProperties();
-        wrongDishBody.position.set(setdown.to.x, setdown.to.y + .012, setdown.to.z);
-        wrongDishBody.previousPosition.copy(wrongDishBody.position);
-        wrongDishBody.quaternion.set(0, 0, 0, 1);
-        wrongDishBody.velocity.set(0, -.05, 0);
-        wrongDishBody.angularVelocity.setZero();
-        wrongDishBody.aabbNeedsUpdate = true;
-        wrongDishBody.wakeUp();
+        setdown.releasedAt = run.clock;
+        setdown.releasedFacingDot = actorFacingDot(server.actor);
+        setdown.releasedYaw = server.actor.rotation.y;
+        releaseServingProp(prop, setdown.to);
         run.impulseAtClock = run.clock;
+        audioCue('interaction_clink', setdown.to);
       }
-    } else {
-      wrongDish.position.copy(wrongDishBody.position);
-      wrongDish.quaternion.copy(wrongDishBody.quaternion);
     }
   }
 
@@ -2133,17 +2340,6 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     if (run.id === 'wrong_order') updateWrongDish(run);
     if (run.id === 'water_spill') updateWaterSpillVisuals();
     updateCatch(run, beat);
-    if (run.id === 'wrong_order' && actor?.actor.visible && run.setdown) {
-      const setdown = run.setdown;
-      if (setdown.startedAt != null && run.clock - setdown.startedAt < .9) {
-        const progress = Math.min(1, (run.clock - setdown.startedAt) / .6);
-        const bend = Math.sin(Math.PI * Math.min(1, progress));
-        actor.animation.lean(.3 * bend);
-        actor.animation.reach('R', eventVec2.copy(setdown.to).addScaledVector(eventUp, .08), Math.max(0, bend));
-      } else if (setdown.released && run.clock - setdown.startedAt < 1.9) {
-        actor.animation.gesture('shrug', run.clock - setdown.startedAt - .9, 1);
-      }
-    }
     if (run.id === 'loud_guest' && actor) {
       const age = run.clock - stage.contactTime;
       if (age >= -.35 && age <= stage.laughSeconds) {
@@ -2761,7 +2957,9 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       dateActions.play(view.gesture, { source: 'llm', at: t });
     }
     const duties = npcClock(t);
-    for (let i = 0; i < duties.length; i++) actors[i+1].actor.userData.need = duties[i];
+    for (let i = 0; i < duties.length; i++) {
+      if (actors[i + 1]) actors[i + 1].actor.userData.need = duties[i];
+    }
     actors[0].actor.userData.activity = view.departureAt != null ? 'leaving' :
       view.session.phase === 'dialogue' ? 'seated' : 'walking';
     // The park guest stands beside the blanket (see the picnic branch below).
@@ -3121,23 +3319,27 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const waiterEvent = eventRun && eventRun.stage?.actor === 'waiter' ? eventRun : null;
     const waiterTimeline = waiterEvent ? stageTimeline(waiterEvent.stage, waiterEvent.clock) : null;
     const waiterAtDate = Boolean(waiterTimeline) && !waiterTimeline.done && beat.phase !== 'cooldown';
-    const server = actors[5];
+    const server = actors[5] ?? null;
     const tableMotion = updateTableService(t, worldDt, view.orders, view.session.phase === 'dialogue');
-    server.actor.visible = Boolean(tableMotion) || waiterAtDate;
-    if (!tableMotion && waiterAtDate) {
-      if (!server.placed) placeOnRouteStart(server, waiterEvent.stage.route);
-      const stanceYaw = stanceYawFor(server, waiterEvent);
-      updateActor(server, waiterEvent.stage.route, waiterTimeline.amount, waiterTimeline.walking, 0, worldDt, stanceYaw);
+    if (server) {
+      server.actor.visible = Boolean(tableMotion) || waiterAtDate;
+      if (!tableMotion && waiterAtDate) {
+        if (!server.placed) placeOnRouteStart(server, waiterEvent.stage.route);
+        const stanceYaw = stanceYawFor(server, waiterEvent);
+        updateActor(server, waiterEvent.stage.route, waiterTimeline.amount, waiterTimeline.walking, 0, worldDt, stanceYaw);
+      }
     }
-    const eventTray = !tableMotion && waiterAtDate;
-    const orderOnTray = tableMotion?.phase === 'returning' || tableMotion?.phase === 'presenting' && !tableMotion.delivered;
-    trayRig.visible = Boolean(eventTray || orderOnTray || ['presenting', 'leaving'].includes(tableMotion?.phase));
-    trayMount.visible = Boolean(orderOnTray);
-    server.actor.userData.activity = server.actor.visible ?
-      server.walking ? 'walking' : tableMotion?.phase === 'presenting' || waiterAtDate ? 'serving' : 'waiting' : 'away';
-    if (trayRig.visible) {
-      trayRig.rotation.z = 0;
-      poseWaiter(server, tableMotion, t);
+    const wrongOrderActive = eventRun?.id === 'wrong_order' && Boolean(eventRun.setdown?.prop);
+    // The tray stays lowered at the waiter's side whenever it is carried; it
+    // is never raised empty. During table service and the wrong-order event
+    // it is visible at hip height; other waiter event choreography hides it.
+    trayRig.visible = Boolean(server && server.actor.visible && (tableMotion || wrongOrderActive));
+    // The served object is the real prop itself; there is no synthetic mount.
+    trayMount.visible = false;
+    if (server) {
+      server.actor.userData.activity = server.actor.visible ?
+        server.walking ? 'walking' : ['turning', 'presenting'].includes(tableMotion?.phase) || waiterAtDate ? 'serving' : 'waiting' : 'away';
+      if (trayRig.visible) poseWaiter(server, tableMotion, t);
     }
     updateEventCauses(beat, worldDt);
     if (eventVisual === 'dropped_menu' && beat.phase === 'resolve' && beat.choiceId === 'grab' &&
@@ -3263,7 +3465,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     else candyEffects.tick(dt);
     animateMenu(dt);
-    if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
+    if (!picnic && menuProp && menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const voiceSkill = physicalScene.state();
     const ordering = menuState.held || ['approaching', 'ready', 'presenting'].includes(tableService?.phase);
     const voiceBlocked = view.timeRemaining === 0 || (!view.canSpeak && !(view.reflecting && ordering)) ||
@@ -3358,14 +3560,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     }
     status.scale.y = voiceState.error ? 1.9 : 1;
     status.position.y = playerCaption.visible ? -.414 : -.245;
-    const waiterReady = tableService?.phase === 'ready';
-    const orderHint = activeServiceNotice(t) || ((menuState.held || waiterReady) && !qteActive ? (
+    const waiterReady = !picnic && tableService?.phase === 'ready';
+    const orderHint = !picnic && menuProp ? activeServiceNotice(t) || ((menuState.held || waiterReady) && !qteActive ? (
       voiceState.muted ? 'Microfone mudo · ative para ditar o pedido' :
         voiceState.unavailable ? 'Microfone indisponível neste navegador' :
           voiceState.menuRecording ? '● Microfone aberto · diga o nome do item' :
             speech.playing() ? 'O microfone abre quando a personagem terminar de falar' :
               voiceState.manual ? 'Aperte Falar e diga o nome do item' :
-                'Diga o nome do item para pedir') : '');
+                'Diga o nome do item para pedir') : '') : '';
     if (orderHint !== lastOrderHint) {
       lastOrderHint = orderHint;
       orderHud.visible = Boolean(orderHint);
@@ -3410,7 +3612,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     music.tick(dt, { duck });
     const duckLevel = duck ? 1 : 0;
     if (duckLevel !== lastDuck) { lastDuck = duckLevel; duckAudio(duckLevel); }
-    if (menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
+    if (!picnic && menuProp && menuState.held && view.canSpeak && !physicalScene.state() && !speech.playing()) voice.resumeMenu();
     const skill = physicalScene.state();
     if (!skill) {
       skillMenuLocked = false;
@@ -3689,7 +3891,8 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     const seating = dynamic && !frozen && sitting > 0;
     if (!dynamic || frozen || seating) navigation.recovery = {};
     const path = !frozen && dynamic && !seating ?
-      navigateNpc(navigation.recovery ??= {}, x, z, goalX, goalZ, dt, speed, npcSolids, occupiedScratch, route) : null;
+      navigateNpc(navigation.recovery ??= {}, x, z, goalX, goalZ, dt, speed, npcSolids, occupiedScratch, route,
+        character.bodyRadius, character.arriveRadius) : null;
     const [nextX, nextZ] = frozen ? [x, z] :
       seating ? approachPoint(x, z, goalX, goalZ, seatGlideSpeed * dt) : path?.next ?? [goalX, goalZ];
     Object.assign(navigation, { x, z, goalX, goalZ, nextX, nextZ, dt, maxStep: speed * dt, frozen, seating,
@@ -3725,8 +3928,14 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     // loop); `poseClip` is cleared for locomotion again by the caller.
     const clip = moving ? clips.walk : character.poseClip ?? clips.idle;
     if (clip && clip !== character.active) {
-      character.active?.fadeOut(.16);
-      clip.reset().fadeIn(.16).play();
+      const previous = character.active;
+      clip.reset();
+      if (previous && previous.isRunning()) {
+        previous.fadeOut(.16);
+        clip.fadeIn(.16).play();
+      } else {
+        clip.setEffectiveWeight(1).play();
+      }
       character.active = clip;
     }
     if (moving && clip) clip.setEffectiveTimeScale(character.clipTimeScale ??
@@ -3751,76 +3960,206 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     character.walking = true;
     const clip = clips.walk;
     if (clip && clip !== character.active) {
-      character.active?.fadeOut(.16);
-      clip.reset().fadeIn(.16).play();
+      const previous = character.active;
+      clip.reset();
+      if (previous && previous.isRunning()) {
+        previous.fadeOut(.16);
+        clip.fadeIn(.16).play();
+      } else {
+        clip.setEffectiveWeight(1).play();
+      }
       character.active = clip;
     }
     if (clip) clip.setEffectiveTimeScale(character.clipTimeScale ?? 1.8);
     animateNpc(character, dt, { moving: true });
   }
 
-  function poseWaiter(server, state, time) {
-    const { actor, animation, bones } = server;
-    const age = state?.phase === 'presenting' ? time - state.deliveryAt : 0;
-    const bend = THREE.MathUtils.smoothstep(age, .12, .94) *
-      (1 - THREE.MathUtils.smoothstep(age, 1.52, 2.26));
-    animation.lean(bend * (picnic ? 1.02 : .52));
-    const carryHeight = 1.06 - bend * .045 + (server.walking ? Math.sin(time * 10) * .009 : 0);
-    animation.reach('L', actor.localToWorld(carryWrist.set(.27 + .08 * bend, carryHeight, .28 - .07 * bend)));
-    animation.alignHand('L', handDirection.set(.02, 0, 1).applyQuaternion(actor.quaternion), worldUp);
-    if (bones.WristL) actor.worldToLocal(bones.WristL.getWorldPosition(carryWrist));
-    else carryWrist.set(.27, carryHeight, .28);
-    trayRig.position.copy(carryWrist);
-    trayRig.position.y += .036;
-    trayRig.position.z += .105;
-    if (!age) return;
-    if (!bones.WristR) {
-      if (!state.delivered && age >= 1.52) state.delivered = physicalScene.serveOrder(1);
-      return;
-    }
+  function waiterHandOffset(server, prop, target, out) {
+    const dx = server.actor.position.x - target.x;
+    const dz = server.actor.position.z - target.z;
+    const length = Math.hypot(dx, dz) || 1;
+    const size = prop.size ?? [.1, .05, .1];
+    const outDist = Math.max(.04, Math.min(size[0], size[2]) * .35 + .03);
+    // Keep the wrist at/below the dish's centre so the prop sits on top of the
+    // palm and is visible from the player's eye instead of hidden under the fist.
+    return out.set(dx / length * outDist, -size[1] * .45, dz / length * outDist);
+  }
 
-    palmOffset.set(.035, state.isDrink ? .061 : .019, state.isDrink ? -.054 : -.133).applyQuaternion(actor.quaternion);
-    if (state.setDown) {
-      const release = 1 - THREE.MathUtils.smoothstep(age, 1.53, 2.14);
-      handTarget.copy(state.setDown).add(palmOffset);
-      handTarget.y += (1 - release) * .14;
-      animation.reach('R', handTarget, release);
+  /** Wrist -> prop-centre offset while the dish is held on the open palm. */
+  function propHoldOffset(prop, out) {
+    const size = prop.size ?? [.1, .05, .1];
+    // Seat the prop on top of the palm/back of the hand so it is visible from
+    // above (not swallowed by the fist) while keeping the wrist <4 cm away.
+    return out.set(0, Math.max(.02, size[1] * .5 + .015),
+      .045 + Math.min(size[0], size[2]) * .15);
+  }
+
+  function poseTrayDown(server, time) {
+    const { actor, animation, bones } = server;
+    const side = server.serveSide === 'L' ? 'R' : 'L';
+    const lateral = side === 'L' ? .24 : -.24;
+    const wrist = bones['Wrist' + side];
+    const bob = server.walking ? Math.sin(time * 10) * .005 : 0;
+    // Tucked at the outer hip, slightly behind the body line so the vertical
+    // tray never pokes over/into the tabletop while the waiter stands beside
+    // the table (its 0.176 m radius would otherwise reach the table edge).
+    animation.reach(side, actor.localToWorld(carryWrist.set(lateral, .70 + bob, -.20)), 1);
+    if (wrist) {
+      handDirection.set(.02 * (side === 'L' ? 1 : -1), 0, 1).applyQuaternion(actor.quaternion).normalize();
+      animation.alignHand(side, handDirection, worldUp, .7);
+    }
+    actor.updateMatrixWorld(true);
+    if (wrist) actor.worldToLocal(wrist.getWorldPosition(carryWrist));
+    else carryWrist.set(lateral, .70 + bob, -.20);
+    trayRig.position.set(carryWrist.x + .03 * (side === 'L' ? 1 : -1), carryWrist.y + .02, carryWrist.z - .04);
+    trayRig.rotation.set(0, 0, Math.PI / 2);
+  }
+
+  /** Carry the real prop in the serving hand, bone-attached at chest height. */
+  function poseCarryProp(server, prop, time) {
+    if (!prop?.body) return;
+    const { actor, animation, bones } = server;
+    const side = server.serveSide ?? 'R';
+    const lateral = side === 'R' ? -.17 : .17;
+    const wrist = bones['Wrist' + side];
+    prop.mesh.visible = true;
+    const bob = server.walking ? Math.sin(time * 10) * .006 : 0;
+    animation.reach(side, actor.localToWorld(carryWrist.set(lateral, 1.00 + bob, .24)), 1);
+    if (wrist) {
+      handDirection.set(side === 'R' ? .06 : -.06, .10, 1).applyQuaternion(actor.quaternion).normalize();
+      animation.alignHand(side, handDirection, worldUp, 1);
+    }
+    actor.updateMatrixWorld(true);
+    if (wrist) wrist.getWorldPosition(waiterPropPos);
+    else waiterPropPos.copy(actor.localToWorld(carryWrist.set(lateral, 1.00 + bob, .24)));
+    propHoldOffset(prop, palmOffset).applyQuaternion(actor.quaternion);
+    waiterPropPos.add(palmOffset);
+    syncServingPose(prop, waiterPropPos, waiterIdentity);
+  }
+
+  /**
+   * Move the prop and the right hand down together along one monotonic path
+   * from the carry position to `rest` (no upward arc, no pop), then retract.
+   * `start` is fixed world geometry; 0 <= progress <= 1 is the reach fraction.
+   */
+  function posePlacement(server, prop, start, rest, progress, age, retract, delivered) {
+    const { actor, animation, bones } = server;
+    const side = server.serveSide ?? 'R';
+    const wrist = bones['Wrist' + side];
+    if (!delivered) {
+      const eased = THREE.MathUtils.smoothstep(progress, 0, 1);
+      waiterPropPos.copy(start).lerp(rest, eased);
+      syncServingPose(prop, waiterPropPos, waiterIdentity);
+      propHoldOffset(prop, waiterCarryOffset);
+      waiterCarryOffset.applyQuaternion(actor.quaternion).negate();
+      waiterHandOffset(server, prop, waiterPropPos, waiterWristOffset);
+      const blend = THREE.MathUtils.smoothstep(age, 0, .30);
+      waiterWristOffset.multiplyScalar(blend).addScaledVector(waiterCarryOffset, 1 - blend);
+      handTarget.copy(waiterPropPos).add(waiterWristOffset);
+      animation.reach(side, handTarget, 1);
+      if (wrist) {
+        // Keep the palm flat under the dish (horizontal fingers) so the hand
+        // does not curl up over and hide a small prop from the player's eye.
+        waiterHandDir.copy(waiterPropPos).sub(handTarget);
+        waiterHandDir.y = 0;
+        if (waiterHandDir.lengthSq() < 1e-5)
+          waiterHandDir.set(0, 0, 1).applyQuaternion(actor.quaternion);
+        waiterHandDir.normalize();
+        animation.alignHand(side, waiterHandDir, worldUp, 1);
+      }
       return;
     }
-    if (!physicalScene.orderTarget(surfaceTarget)) return;
-    const travel = THREE.MathUtils.smoothstep(age, .48, 1.52);
-    trayMount.getWorldPosition(itemStart);
-    if (age >= .48) {
-      state.liftFrom ??= itemStart.clone();
-      itemStart.copy(state.liftFrom);
-    }
-    handTarget.copy(itemStart).lerp(surfaceTarget, travel).add(palmOffset);
-    handTarget.y += .108 * Math.sin(Math.PI * travel);
-    const reach = THREE.MathUtils.smoothstep(age, .05, .48);
-    animation.reach('R', handTarget, reach);
-    handDirection.copy(palmOffset).negate();
-    animation.alignHand('R', handDirection, worldUp, reach);
-    if (age < .48) return;
-    bones.WristR.getWorldPosition(deliveryHand).sub(palmOffset);
-    state.delivered = physicalScene.serveOrder(travel, deliveryHand);
-    if (state.delivered) {
-      state.setDown = surfaceTarget.clone();
-      trayMount.visible = false;
-      audioCue('interaction_clink', surfaceTarget);
+    const weight = 1 - THREE.MathUtils.smoothstep(retract, 0, 1);
+    if (weight <= .01) return;
+    waiterHandOffset(server, prop, rest, waiterWristOffset);
+    handTarget.copy(rest).add(waiterWristOffset);
+    handTarget.x += (actor.position.x - rest.x) * .22 * retract;
+    handTarget.z += (actor.position.z - rest.z) * .22 * retract;
+    handTarget.y += .10 * retract;
+    animation.reach(side, handTarget, weight);
+    if (wrist) {
+      waiterHandDir.copy(rest).sub(handTarget);
+      waiterHandDir.y = 0;
+      if (waiterHandDir.lengthSq() < 1e-5)
+        waiterHandDir.set(0, 0, 1).applyQuaternion(actor.quaternion);
+      waiterHandDir.normalize();
+      animation.alignHand(side, waiterHandDir, worldUp, weight);
     }
   }
 
-  const serviceWalkSpeed = 1.67;
+  function poseWaiter(server, state, time) {
+    const { actor, animation } = server;
+    const wrong = !state && eventRun?.id === 'wrong_order' ? eventRun : null;
+    let lean = 0;
+    if (state?.phase === 'presenting' && state.place) {
+      const age = time - state.deliveryAt;
+      const bendIn = THREE.MathUtils.smoothstep(age, 0, .26);
+      const bendOut = 1 - THREE.MathUtils.smoothstep(age, SERVE_TIMING.retractStart, SERVE_TIMING.retractEnd);
+      lean = bendIn * bendOut * (state.lean ?? SERVE_TIMING.lean);
+    } else if (wrong?.setdown?.startedAt != null) {
+      const setdown = wrong.setdown;
+      const elapsed = wrong.clock - setdown.startedAt;
+      if (!setdown.released) {
+        lean = THREE.MathUtils.smoothstep(elapsed, 0, .26) * (setdown.lean ?? SERVE_TIMING.lean);
+      } else {
+        const straighten = THREE.MathUtils.smoothstep(elapsed,
+          SERVE_TIMING.wrongPlaceSeconds + .02,
+          SERVE_TIMING.wrongPlaceSeconds + SERVE_TIMING.wrongRetractSeconds);
+        lean = (1 - straighten) * (setdown.lean ?? SERVE_TIMING.lean);
+      }
+    }
+    if (lean > .001) animation.lean(lean);
+    poseTrayDown(server, time);
+    if (state) {
+      if (state.place && state.delivered) {
+        const age = time - state.deliveryAt;
+        const retract = THREE.MathUtils.clamp(
+          (age - SERVE_TIMING.retractStart) / Math.max(.01, SERVE_TIMING.retractEnd - SERVE_TIMING.retractStart), 0, 1);
+        posePlacement(server, state.place.prop, state.place.start, state.place.rest,
+          1, age, retract, true);
+      } else if (state.phase === 'presenting' && state.place) {
+        const age = time - state.deliveryAt;
+        const progress = THREE.MathUtils.clamp(
+          (age - SERVE_TIMING.reachStart) / Math.max(.01, SERVE_TIMING.placeEnd - SERVE_TIMING.reachStart), 0, 1);
+        posePlacement(server, state.place.prop, state.place.start, state.place.rest,
+          progress, age, 0, false);
+      } else if (['returning', 'turning'].includes(state.phase) && state.servedProp?.owner === 'waiter') {
+        poseCarryProp(server, state.servedProp, time);
+      }
+      return;
+    }
+    if (wrong?.setdown?.prop) {
+      const setdown = wrong.setdown;
+      const prop = setdown.prop;
+      if (!setdown.startedAt || !setdown.to || !setdown.from) {
+        if (prop.owner === 'waiter') poseCarryProp(server, prop, time);
+        return;
+      }
+      const elapsed = wrong.clock - setdown.startedAt;
+      if (!setdown.released) {
+        const progress = THREE.MathUtils.clamp(elapsed / Math.max(.01, SERVE_TIMING.wrongPlaceSeconds), 0, 1);
+        posePlacement(server, prop, setdown.from, setdown.to, progress, elapsed, 0, false);
+      } else {
+        const retract = THREE.MathUtils.clamp(
+          (elapsed - SERVE_TIMING.wrongPlaceSeconds) / Math.max(.01, SERVE_TIMING.wrongRetractSeconds), 0, 1);
+        posePlacement(server, prop, setdown.from, setdown.to, 1, elapsed, retract, true);
+      }
+    }
+  }
+
+  const serviceWalkSpeed = SERVE_TIMING.walkSpeed;
   let serviceNotice = null;
   function announceService(text, time) {
+    if (picnic) return;
     serviceNotice = { text, until: time + 4 };
   }
   function activeServiceNotice(time) {
+    if (picnic) return '';
     return serviceNotice && time < serviceNotice.until ? serviceNotice.text : '';
   }
 
   function beginTableService() {
-    if (tableService || current?.session.phase !== 'dialogue') return;
+    if (picnic || !actors[5] || tableService || current?.session.phase !== 'dialogue') return;
     const server = actors[5];
     server.placed = false;
     tableService = { order: null };
@@ -3835,12 +4174,45 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
     state.route = route;
     state.startedAt = time;
     state.leg = 0;
-    state.travelLimit = 6 + 2 * pathLength(route) / serviceWalkSpeed;
-    actors[5].navigation = null;
+    state.travelLimit = 7 + 2 * pathLength(route) / serviceWalkSpeed;
+    if (actors[5]) actors[5].navigation = null;
+  }
+
+  function preparePlacement(state, server) {
+    const prop = state.servedProp;
+    state.place = null;
+    if (!prop) return;
+    const anchor = playerPlaceSetting(venueKey) ?? { x: tableFocusPoint.x, z: tableFocusPoint.z };
+    const planned = planReachableServingPlacement(prop, server, [anchor.x, anchor.z]);
+    if (!planned) return;
+    const { spot, plan, from } = planned;
+    state.place = {
+      prop, spot,
+      rest: new THREE.Vector3(spot.x, spot.y, spot.z),
+      start: new THREE.Vector3(),
+      plan: { reach: plan.maxDistance, from, verticalDrop: plan.verticalDrop, outDist: plan.outDist }
+    };
+    state.rest = state.place.rest;
+    state.facingYaw = placementYaw(from, state.place.rest, tableSurface(), .32, .82, server.serveSide ?? servingSide);
+    const horizontalToWrist = Math.max(0, Math.hypot(state.place.rest.x - from.x,
+      state.place.rest.z - from.z) - plan.outDist);
+    // No step-in: the waiter stays beside the table and only the serving arm
+    // reaches over the edge. The modest lean is derived (and capped) from the
+    // remaining arm reach, never used to fold the torso across the table.
+    state.stepIn = 0;
+    state.lean = servingLeanFor(horizontalToWrist, server.armReach, plan.verticalDrop);
+  }
+
+  function startPresenting(state, server, time) {
+    state.phase = 'presenting';
+    state.deliveryAt = time;
+    if (!state.place) preparePlacement(state, server);
+    if (!state.place) return;
+    state.place.start.copy(state.servedProp.body.position);
   }
 
   function updateTableService(time, worldDt, orders, dialogue) {
-    if (!dialogue) {
+    if (picnic || !actors[5] || !dialogue) {
       tableService = null;
       return null;
     }
@@ -3866,32 +4238,41 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       if (item) announceService('Pedido anotado · ' + item.name, time);
     } else if (state.phase === 'ready' && !menuState.held && time >= state.readyAt) {
       travelForService(state, 'leaving', [...routes.service].reverse(), time);
-    } else if (state.phase === 'waiting_food' && time >= state.readyAt &&
-      !(!state.isDrink && propsById.plate.broken && propsById.plate.restockAt !== undefined)) {
-      // A smashed plate that is being restocked only delays the dish; give up
-      // only when no plate will return or the kitchen cannot plate the order.
-      if ((!state.isDrink && propsById.plate.broken) || !physicalScene.prepareOrder(state.order.id, trayMount)) {
+    } else if (state.phase === 'waiting_food' && time >= state.readyAt) {
+      const item = menuItems.find(entry => entry.id === state.order?.id);
+      const prop = takeServingProp(claimServingProp(
+        servingCandidates(venue.id, state.order?.id) ?? SERVING_PROP_MAP[venue.id]?.[state.order?.id]));
+      if (!item || !prop) {
         announceService('Não foi possível servir o pedido.', time);
         tableService = null;
         return null;
       }
-      const route = [...routes.service];
-      if (state.isDrink) {
-        const [x, y, z] = route.at(-1);
-        route[route.length - 1] = [x, y, z + .34];
-      }
-      travelForService(state, 'returning', route, time);
+      state.isDrink = item.category === 'drinks';
+      state.servedProp = prop;
+      state.servedPropId = prop.id;
+      state.place = null;
+      state.delivered = false;
+      state.setDown = null;
+      state.releaseFacingDot = null;
+      state.releaseYaw = null;
+      state.releaseTime = null;
+      travelForService(state, 'returning', [...routes.service], time);
     }
     if (['approaching', 'departing', 'returning', 'leaving'].includes(state.phase)) {
       state.leg ??= 0;
       const from = state.route[state.leg];
-      const to = state.route[state.leg + 1];
+      const to = state.route[state.leg + 1] ?? from;
       const placed = server.placed;
       updateActor(server, [from, to], placed ? 1 : 0, true, 0, worldDt, -Math.PI / 2);
       if (time - state.startedAt > state.travelLimit) {
         if (state.order || queuedOrders.length) {
           if (state.phase === 'approaching') queuedOrders.shift();
           announceService('Não foi possível servir o pedido.', time);
+        }
+        if (state.servedProp && state.servedProp.owner === 'waiter') {
+          state.servedProp.owner = null;
+          state.servedProp.serving = false;
+          releaseDynamic(state.servedProp.body);
         }
         tableService = null;
         return null;
@@ -3909,29 +4290,55 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           serviceRandom ??= seededRandom((current?.session.eventSeed ?? 1) ^ 0x2f59a15d);
           state.readyAt = time + 4.5 + serviceRandom() * 5.5;
         } else if (state.phase === 'returning') {
-          state.phase = 'presenting';
-          state.deliveryAt = time;
+          state.phase = 'turning';
+          state.turnStartedAt = time;
         } else {
           tableService = null;
           return null;
         }
-        if (end) state.stance = [server.referenceX, 0, server.referenceZ];
+        if (end) {
+          state.stance = [server.referenceX, 0, server.referenceZ];
+          if (state.phase === 'turning') preparePlacement(state, server);
+        }
       }
     } else {
       const point = state.stance;
-      const age = time - state.deliveryAt;
-      const bend = state.phase === 'presenting' ?
-        THREE.MathUtils.smoothstep(age, .10, .95) * (1 - THREE.MathUtils.smoothstep(age, 1.55, 2.30)) : 0;
-      const stance = bend ? [point[0] - .096 * bend, 0, point[2] + (state.isDrink ? .30 : .27) * bend] : point;
-      const crouch = picnic ? 1 : state.isDrink ? .58 : .53;
-      updateActor(server, [stance], 0, false, bend * crouch, worldDt, -Math.PI / 2);
+      if (!state.facingYaw) {
+        const anchor = playerPlaceSetting(venueKey) ?? tableFocusPoint;
+        state.facingYaw = placementYaw({ x: point[0], z: point[2] }, anchor, tableSurface(), .32, .82, server.serveSide ?? servingSide);
+      }
+      // Stay on the stance beside the table for the whole placement; only the
+      // serving arm crosses the table edge.
+      updateActor(server, [point], 0, false, 0, worldDt, state.facingYaw);
       if (state.phase === 'acknowledging') {
         const elapsed = time - state.startedAt;
         server.animation.gesture('nod', elapsed);
         if (elapsed >= .7) travelForService(state, 'departing', [...routes.service].reverse(), time);
-      } else if (state.phase === 'presenting' && age > 2.35) {
-        if (!state.delivered) announceService('Não foi possível servir o pedido.', time);
-        travelForService(state, 'leaving', [...state.route].reverse(), time);
+      } else if (state.phase === 'turning') {
+        const elapsed = time - state.turnStartedAt;
+        const turned = Math.abs(yawDelta(server.actor.rotation.y, state.facingYaw)) < .08;
+        if (turned || elapsed >= SERVE_TIMING.turnMaxSeconds) {
+          startPresenting(state, server, time);
+        }
+      } else if (state.phase === 'presenting') {
+        const age = time - state.deliveryAt;
+        if (state.place && !state.delivered && age >= SERVE_TIMING.releaseAt) {
+          state.delivered = true;
+          state.releaseTime = time;
+          state.releaseFacingDot = actorFacingDot(server.actor);
+          state.releaseYaw = server.actor.rotation.y;
+          state.setDown = state.place.rest.clone();
+          if (state.servedProp) {
+            releaseServingProp(state.servedProp, state.place.rest);
+            physicalScene.markServed(state.servedProp.id, state.isDrink);
+          }
+          audioCue('interaction_clink', state.place.rest);
+        }
+        if (age >= SERVE_TIMING.leaveAt) {
+          if (!state.delivered) announceService('Não foi possível servir o pedido.', time);
+          const route = [...(state.route ?? routes.service)].reverse();
+          travelForService(state, 'leaving', route, time);
+        }
       }
     }
     return state;
@@ -4490,10 +4897,10 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       // The voice contract only knows these ids; any other held prop (food,
       // picnic items) made the server reject the whole turn, so the date
       // simply never answered.
-      held: [...new Set(props.filter(prop => prop.owner && VOICE_HELD_IDS.has(prop.id)).map(prop => prop.id))].slice(0, 3),
+      held: [...new Set(props.filter(prop => prop.owner && prop.owner !== 'waiter' && VOICE_HELD_IDS.has(prop.id)).map(prop => prop.id))].slice(0, 3),
       impacts: current.impacts ?? [],
-      menu: { page: menuState.page, held: menuState.held,
-        waiterNearby: Boolean(tableService && ['approaching', 'ready', 'presenting'].includes(tableService.phase)) },
+      menu: picnic || !menuProp ? null : { page: menuState.page, held: menuState.held,
+        waiterNearby: Boolean(tableService && ['approaching', 'ready', 'turning', 'presenting'].includes(tableService.phase)) },
       ...(pitizinhaTrip ? { trip: pitizinhaTrip.observe() } : {})
     };
   }
@@ -4552,7 +4959,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
   }
 
   function menuHands() {
-    if (isVr() || (!menuState.held && !menuReturning)) return null;
+    if (!menuBook || isVr() || (!menuState.held && !menuReturning)) return null;
     return Object.fromEntries(['left', 'right'].map(side => {
       const x = side === 'left' ? -halfMenuWidth * (1 + 1.8 * menuOpening) : .92 * halfMenuWidth;
       const position = menuBook.localToWorld(new THREE.Vector3(x, -.030, .113));
@@ -4561,6 +4968,59 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       return [side, { position, orientation, squeeze: .74, trigger: .30 }];
     }));
   }
+
+  // Skinned-mesh bounds for the waiter placement QA probe (cached vertex sets
+  // excluding the serving forearm/hand on the waiter; all vertices for date).
+function computeSkinnedBounds(character, excludedBones = null) {
+      if (!character?.actor) return null;
+      character.actor.updateWorldMatrix(true, true);
+      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+      let count = 0;
+      character.actor.traverse(mesh => {
+        if (!mesh.isSkinnedMesh || !mesh.geometry?.attributes?.position) return;
+        const geometry = mesh.geometry;
+        const positions = geometry.attributes.position;
+        const skinIndex = geometry.attributes.skinIndex;
+        const skinWeight = geometry.attributes.skinWeight;
+        let list;
+        if (!excludedBones?.length || !skinIndex || !skinWeight || !mesh.skeleton) {
+          list = { key: '*', indices: null };
+        } else {
+          const key = excludedBones.slice().sort().join(',');
+          let cache = skinnedVertexCache.get(mesh);
+          if (!cache) { cache = new Map(); skinnedVertexCache.set(mesh, cache); }
+          list = cache.get(key);
+          if (!list) {
+            const names = mesh.skeleton.bones.map(bone =>
+              (bone.name ?? '').replaceAll(/[^a-zA-Z0-9]/g, ''));
+            const excluded = new Set(excludedBones);
+            const kept = [];
+            for (let i = 0; i < positions.count; i++) {
+              let excludedWeight = 0;
+              for (let j = 0; j < 4; j++) {
+                const boneName = names[skinIndex.getComponent(i, j)];
+                if (excluded.has(boneName)) excludedWeight += skinWeight.getComponent(i, j);
+              }
+              if (excludedWeight < .01) kept.push(i);
+            }
+            list = { key, indices: Uint32Array.from(kept) };
+            cache.set(key, list);
+          }
+        }
+        mesh.skeleton?.update?.();
+        const visit = i => {
+          mesh.getVertexPosition(i, skinnedQAProbe).applyMatrix4(mesh.matrixWorld);
+          const p = skinnedQAProbe;
+          if (p.x < min[0]) min[0] = p.x; if (p.x > max[0]) max[0] = p.x;
+          if (p.y < min[1]) min[1] = p.y; if (p.y > max[1]) max[1] = p.y;
+          if (p.z < min[2]) min[2] = p.z; if (p.z > max[2]) max[2] = p.z;
+          count++;
+        };
+        if (list.indices) for (let k = 0; k < list.indices.length; k++) visit(list.indices[k]);
+        else for (let i = 0; i < positions.count; i++) visit(i);
+      });
+      return count ? { min, max, count } : null;
+    }
 
   return { group, tick, press, focus, pauseActions, setPaused, speechSettled, music, events, npcPhysics, candyEffects, trip: pitizinhaTrip, faces,
     // Animation-audit QA hook (tools/game-qa/fixes/animation-audit.mjs): live
@@ -4584,6 +5044,7 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
       layout: () => ({ routes, seats: Object.fromEntries(Object.entries(seats).map(([k, v]) =>
         [k, { position: v.position, yaw: v.yaw }])), mainTable, surfaceHeight,
         solids: npcSolids.map(item => ({ position: item.position, size: item.size })),
+        menu: Boolean(propsById.menu),
         props: Object.fromEntries(props.filter(item => item.body && item.size).map(item =>
           [item.id, { position: [item.body.position.x, item.body.position.y, item.body.position.z], size: item.size,
             fillL: item.liquid?.fillL ?? null, mass: item.body.mass }])) }),
@@ -4613,14 +5074,29 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
           resetProp(prop);
           prop.body.sleep();
         }
-        parkWrongDish();
+        const prop = lastWrongOrderProp;
+        if (prop) {
+          if (prop.owner && holds.has(prop.owner)) release(prop.owner, false);
+          prop.owner = null;
+          prop.serving = false;
+          prop.broken = false;
+          prop.eaten = false;
+          if (!world.bodies.includes(prop.body)) world.addBody(prop.body);
+          if (prop.mesh) prop.mesh.visible = true;
+          if (prop.body.type === CANNON.Body.KINEMATIC) releaseDynamic(prop.body);
+          resetProp(prop);
+          prop.body.sleep();
+          lastWrongOrderProp = null;
+        }
         waterPuddle.visible = false;
         waterPuddle.scale.setScalar(.001);
         for (const drop of splash) drop.visible = false;
-        actors[5].actor.visible = false;
-        actors[5].placed = false;
-        actors[5].navigation = null;
-        delete actors[5].routeSpeed;
+        if (actors[5]) {
+          actors[5].actor.visible = false;
+          actors[5].placed = false;
+          actors[5].navigation = null;
+          delete actors[5].routeSpeed;
+        }
         eventVisitor.actor.visible = false;
         eventVisitor.placed = false;
         eventVisitor.navigation = null;
@@ -4631,12 +5107,16 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
         const beat = current?.beat;
         const propState = id => {
           if (id === 'wrong_dish') {
-            const body = wrongDishBody;
-            return { id, position: [body.position.x, body.position.y, body.position.z],
+            const prop = eventRun?.setdown?.prop ?? lastWrongOrderProp;
+            if (!prop) return null;
+            const body = prop.body;
+            return { id, sourceId: prop.id, position: [body.position.x, body.position.y, body.position.z],
               velocity: [body.velocity.x, body.velocity.y, body.velocity.z],
               angularVelocity: [body.angularVelocity.x, body.angularVelocity.y, body.angularVelocity.z],
               speed: body.velocity.length(), angularSpeed: body.angularVelocity.length(),
-              visible: wrongDish.visible, owner: null };
+              visible: Boolean(prop.mesh?.visible), owner: prop.owner ?? null,
+              tilt: body.quaternion.vmult(new CANNON.Vec3(0, 1, 0)).y,
+              mass: body.mass, bodyType: body.type, sleepState: body.sleepState };
           }
           const prop = propsById[id];
           if (!prop) return null;
@@ -4704,14 +5184,228 @@ export async function createVenue(THREE, { venue, persona, candy, reducedEffects
             propId: eventRun.propId, contactClock: eventRun.contactClock,
             impulseAtClock: eventRun.impulseAtClock, animated: eventRun.animated,
             handDistance: eventRun.handDistance, caught: Boolean(eventRun.caught),
-            phase: eventRun.timeline?.phase ?? null,
+            phase: eventRun.timeline?.phase ?? null, servedPropId: eventRun.servedPropId ?? null,
             setdown: eventRun.setdown ? { released: eventRun.setdown.released,
-              startedAt: eventRun.setdown.startedAt } : null
+              startedAt: eventRun.setdown.startedAt, releasedAt: eventRun.setdown.releasedAt ?? null,
+              releasedFacingDot: eventRun.setdown.releasedFacingDot ?? null,
+              releasedYaw: eventRun.setdown.releasedYaw ?? null } : null
           } : null,
           puddle: { visible: waterPuddle.visible, scale: waterPuddle.scale.x }
         };
       }
     }),
+    skinnedBoundsForQA: computeSkinnedBounds,
+    // Waiter/serve QA hook (tools/game-qa/fixes/waiter-serve.mjs): cast,
+    // menu presence and a deterministic full table-service cycle.
+    serveQA: () => {
+      const skinQA = () => {
+        const srv = actors[5];
+        if (!srv?.actor) return null;
+        const side = srv.serveSide ?? servingSide;
+        const excluded = new Set(['LowerArm' + side, 'Wrist' + side, 'Middle2' + side,
+          'Index2' + side, 'Pinky2' + side]);
+        const meshes = [];
+        srv.actor.traverse(mesh => {
+          if (!mesh.isSkinnedMesh) return;
+          const g = mesh.geometry.attributes;
+          const names = mesh.skeleton.bones.map(b => (b.name ?? '').replaceAll(/[^a-zA-Z0-9]/g, ''));
+          const si = g.skinIndex, sw = g.skinWeight;
+          let any = 0, dom = 0, maxW = 0;
+          if (si && sw) for (let i = 0; i < g.position.count; i++) {
+            let w = 0;
+            for (let j = 0; j < 4; j++) {
+              if (excluded.has(names[si.getComponent(i, j)])) w += sw.getComponent(i, j);
+            }
+            if (w > 0) { any++; if (w > maxW) maxW = w; if (w > .5) dom++; }
+          }
+          // Debug: dominant-bone vertex counts, and current-pose bounds per
+          // dominant bone (excluding serving forearm/hand).
+          const perBone = {};
+          let lowestZ = null;
+          const farChest = { count: 0, min: [9,9,9], max: [-9,-9,-9], colors: {} };
+          const colorAttr = g.color;
+          srv.actor.updateWorldMatrix(true, true);
+          mesh.skeleton?.update?.();
+          const v = new THREE.Vector3();
+          for (let i = 0; i < g.position.count; i++) {
+            let best = 0, bw = -1, wEx = 0;
+            for (let j = 0; j < 4; j++) {
+              const w = sw.getComponent(i, j);
+              if (w > bw) { bw = w; best = si.getComponent(i, j); }
+              if (excluded.has(names[si.getComponent(i, j)])) wEx += w;
+            }
+            const bn = names[best];
+            perBone[bn] = (perBone[bn] ?? 0) + 1;
+            if (bn === 'Chest') {
+              const rx = g.position.getX(i), ry = g.position.getY(i), rz = g.position.getZ(i);
+              if (Math.hypot(rx, rz) > .25) {
+                farChest.count++;
+                farChest.min = [Math.min(farChest.min[0], rx), Math.min(farChest.min[1], ry), Math.min(farChest.min[2], rz)];
+                farChest.max = [Math.max(farChest.max[0], rx), Math.max(farChest.max[1], ry), Math.max(farChest.max[2], rz)];
+              }
+            }
+            if (wEx > .01) continue;
+            if (wEx > .01) continue;
+            const raw = [g.position.getX(i), g.position.getY(i), g.position.getZ(i)];
+            const wts = [0,1,2,3].map(j => [names[si.getComponent(i, j)], +sw.getComponent(i, j).toFixed(2)]);
+            mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
+            if (!lowestZ || v.z < lowestZ.z) lowestZ = { x: +v.x.toFixed(3), y: +v.y.toFixed(3), z: +v.z.toFixed(3), bone: bn, raw: raw.map(n => +n.toFixed(2)), wts, color: colorAttr ? [colorAttr.getX(i), colorAttr.getY(i), colorAttr.getZ(i)].map(n => +n.toFixed(2)) : null };
+          }
+          meshes.push({ name: mesh.name, count: g.position.count, bones: names, any, dom, maxW, side, perBone, lowestZ, farChest });
+        });
+        return { side, excluded: [...excluded], meshes };
+      };
+      const cast = () => ({
+        venueKey, server: actors[5]?.characterKey ?? null,
+        counter: actors[4]?.characterKey ?? null,
+        actorKeys: actors.map(character => character.characterKey),
+        visitor: eventVisitor.characterKey,
+        extras: extras.map(character => character.characterKey),
+        hasServer: Boolean(actors[5])
+      });
+      const menu = () => ({ present: Boolean(propsById.menu), id: propsById.menu ? 'menu' : null });
+      const propInfo = prop => prop ? {
+        id: prop.id,
+        registered: props.includes(prop) && propsById[prop.id] === prop,
+        hasGripZones: Boolean(prop.grip_zones?.length),
+        hasBody: Boolean(prop.body),
+        size: prop.size ? [...prop.size] : null,
+        position: [prop.body.position.x, prop.body.position.y, prop.body.position.z],
+        bottom: prop.body.position.y - (prop.size?.[1] ?? 0) / 2,
+        tableTop: mainTable.y,
+        inside: Boolean(prop.size) && placementInside(tableSurface(), prop.body.position.x,
+          prop.body.position.z, prop.size),
+        visible: Boolean(prop.mesh?.visible), owner: prop.owner ?? null,
+        bodyType: prop.body.type, sleepState: prop.body.sleepState,
+        speed: prop.body.velocity.length(), angularSpeed: prop.body.angularVelocity.length()
+      } : null;
+      const state = () => {
+        const service = tableService;
+        const server = actors[5] ?? null;
+        const prop = service?.servedProp ?? null;
+        const bone = name => {
+          const item = server?.bones?.[name];
+          if (!item) return null;
+          const p = item.getWorldPosition(new THREE.Vector3());
+          return [p.x, p.y, p.z];
+        };
+        const trayY = trayRig.visible ? trayRig.getWorldPosition(new THREE.Vector3()).y : null;
+        const wrong = eventRun?.id === 'wrong_order' ? eventRun : null;
+        const side = server?.serveSide ?? servingSide;
+        const waiterVisible = Boolean(server?.actor.visible);
+        const servingExcluded = ['LowerArm' + side, 'Wrist' + side, 'Middle2' + side,
+          'Index2' + side, 'Pinky2' + side];
+        const bodyBox = waiterVisible ? computeSkinnedBounds(server, servingExcluded) : null;
+        const dateBox = waiterVisible ? computeSkinnedBounds(date, null) : null;
+        const bonePos = name => {
+          const item = server?.bones?.[name];
+          if (!item) return null;
+          const p = item.getWorldPosition(new THREE.Vector3());
+          return [p.x, p.y, p.z];
+        };
+        let bendDeg = null, spineBendDeg = null, chestBendDeg = null;
+        if (waiterVisible && server?.bones?.Chest) {
+          const wp = name => server.bones[name]?.getWorldPosition(new THREE.Vector3()) ?? null;
+          const segTilt = (a, b) => {
+            if (!a || !b) return null;
+            const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+            return Math.atan2(Math.hypot(dx, dz), Math.max(1e-6, dy)) * 180 / Math.PI;
+          };
+          const torso = wp('Torso'), chestBone = wp('Chest'), neck = wp('Neck');
+          // Each bone's local +Y runs up the spine; the Chest->Neck segment is
+          // rotated by the accumulated Abdomen+Torso+Chest lean (total bend).
+          spineBendDeg = segTilt(torso, chestBone);
+          chestBendDeg = neck ? segTilt(chestBone, neck) : spineBendDeg;
+          bendDeg = Math.max(spineBendDeg ?? 0, chestBendDeg ?? 0);
+        }
+        let trayBox = null;
+        if (trayRig.visible) {
+          const box = new THREE.Box3().setFromObject(trayRig);
+          trayBox = { minX: box.min.x, maxX: box.max.x, minY: box.min.y, maxY: box.max.y,
+            minZ: box.min.z, maxZ: box.max.z };
+        }
+        const cameraPosition = camera?.getWorldPosition
+          ? camera.getWorldPosition(new THREE.Vector3()) : playerPosition.clone();
+        return {
+          venueKey, picnic, phase: service?.phase ?? null,
+          delivered: Boolean(service?.delivered), orderId: service?.order?.id ?? null,
+          servedPropId: service?.servedPropId ?? prop?.id ?? null,
+          served: propInfo(prop),
+          setDown: service?.setDown ? service.setDown.toArray() : null,
+          releaseFacingDot: service?.releaseFacingDot ?? null,
+          releaseYaw: service?.releaseYaw ?? null,
+          releaseTime: service?.releaseTime ?? null,
+          deliveryAt: service?.deliveryAt ?? null,
+          phaseAge: service?.phase === 'presenting' && current ? current.time - service.deliveryAt : null,
+          itemId: service?.order?.id ?? null,
+          isDrink: Boolean(service?.isDrink),
+          time: current?.time ?? null,
+          surface: tableSurface(), tableTop: mainTable.y, surfaceHeight,
+          wrongOrder: wrong?.setdown ? {
+            prop: propInfo(wrong.setdown.prop),
+            startedAt: wrong.setdown.startedAt ?? null,
+            released: Boolean(wrong.setdown.released),
+            releasedAt: wrong.setdown.releasedAt ?? null,
+            releasedFacingDot: wrong.setdown.releasedFacingDot ?? null,
+            releasedYaw: wrong.setdown.releasedYaw ?? null,
+            to: wrong.setdown.to ? wrong.setdown.to.toArray() : null,
+            from: wrong.setdown.from ? wrong.setdown.from.toArray() : null,
+            desiredYaw: wrong.setdown.desiredYaw ?? null,
+            clock: wrong.clock, contactClock: wrong.contactClock ?? null
+          } : null,
+          camera: [cameraPosition.x, cameraPosition.y, cameraPosition.z],
+          plan: service?.place?.plan ? {
+            reach: service.place.plan.reach,
+            from: [service.place.plan.from.x, service.place.plan.from.z],
+            verticalDrop: service.place.plan.verticalDrop,
+            outDist: service.place.plan.outDist
+          } : null,
+          waiter: server ? {
+            key: server.characterKey, visible: server.actor.visible,
+            position: [server.actor.position.x, server.actor.position.y, server.actor.position.z],
+            yaw: server.actor.rotation.y, walking: Boolean(server.walking),
+            activity: server.actor.userData.activity ?? null,
+            armReach: server.armReach,
+            servingSide: server.serveSide ?? 'R',
+            forwardDot: facingDot(server.actor.rotation.y,
+              { x: server.actor.position.x, z: server.actor.position.z }, tableFocusPoint),
+            wristR: bone('WristR'), middleR: bone('Middle2R'),
+            wristL: bone('WristL'), middleL: bone('Middle2L'),
+            servingWrist: bone('Wrist' + (server.serveSide ?? 'R')),
+            servingMiddle: bone('Middle2' + (server.serveSide ?? 'R')),
+            trayWrist: bone('Wrist' + ((server.serveSide ?? 'R') === 'R' ? 'L' : 'R')),
+            chest: bone('Chest'), head: bone('Head'), neck: bone('Neck'), hips: bone('Hips'),
+            torso: bone('Torso'), abdomen: bone('Abdomen'),
+            shoulderR: bone('UpperArmR'), shoulderL: bone('UpperArmL'),
+            elbowR: bone('LowerArmR'), elbowL: bone('LowerArmL'),
+            bendDeg, spineBendDeg, chestBendDeg,
+            bodyBox, dateBox, trayBox,
+            trayVisible: Boolean(trayRig.visible), trayY
+          } : null
+        };
+      };
+      const bounds = () => props.filter(item => item.body && item.size).map(item => {
+        const box = propHorizontalBounds(item);
+        const p = item.body.position;
+        return { id: item.id, position: [p.x, p.y, p.z], size: [...item.size],
+          minX: box.minX, maxX: box.maxX, minZ: box.minZ, maxZ: box.maxZ,
+          bottom: p.y - item.size[1] / 2, top: p.y + item.size[1] / 2,
+          visible: Boolean(item.mesh?.visible), broken: Boolean(item.broken) };
+      });
+      return {
+        cast, menu, state, bounds, skinQA,
+        propsPresent: () => props.filter(item => item.body && item.size).map(item => item.id),
+        start(itemId) {
+          if (picnic || !actors[5] || !current || current.session.phase !== 'dialogue' || tableService) return false;
+          if (!servingCandidates(venue.id, itemId)) return false;
+          queuedOrders.push({ id: itemId, turn: current.session.turnSequence ?? 0,
+            reference: 'qa:' + itemId + ':' + (current.time ?? 0) });
+          beginTableService();
+          return Boolean(tableService);
+        },
+        current: () => tableService
+      };
+    },
     // Prop-calm QA hook (tools/game-qa/fixes/prop-calm.mjs): the table props'
     // sleep state / speed and a body -> prop id label for impact events.
     propQA: () => ({
