@@ -5,23 +5,39 @@
  * response carries the audio (base64) and the character alignment used by
  * lip sync. The browser's own speechSynthesis is only a last resort: the
  * Quest browser has no voices, so relying on it left the characters silent.
+ *
+ * Lines go through a scene-wide FIFO queue (speech-queue.js): only one clip
+ * plays at a time, requests keep their order, a duplicate request is ignored
+ * unless `say(view, true)` asks for a deliberate replay, and the date's event
+ * reactions take priority over idle chatter and other speakers. The public API
+ * stays the same (say, canSay, prepare, stop, dispose, playing, current, level,
+ * setDistortion); `subtitle()` exposes the line actually playing for the HUD.
  */
 import { alignmentDuration, decodeBase64, envelopeLevel, estimateSpeechDuration,
   normalizeAlignment, smoothLevel } from './speech-timeline.js';
 import { categoryBus, clearDuckSource, createFollowingEmitter, layerBus, setDuckSource }
   from '../audio-design.mjs';
+import { createSpeechQueue } from './speech-queue.js';
 import clips from '../../content/shared/speech-clips.json' with { type: 'json' };
 
 // One AudioContext for every NPC player. A MediaElementAudioSourceNode can
 // only exist once per Audio element, so the analyser graph is built lazily and
 // kept for the lifetime of this player.
 let sharedContext = null;
+const sceneQueues = new Map();
 
 function audioContext() {
   const Ctor = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!Ctor) return null;
   if (!sharedContext || sharedContext.state === 'closed') sharedContext = new Ctor();
   return sharedContext;
+}
+
+function sharedQueue(scene) {
+  const key = String(scene);
+  let queue = sceneQueues.get(key);
+  if (!queue) sceneQueues.set(key, queue = createSpeechQueue());
+  return queue;
 }
 
 /**
@@ -66,14 +82,23 @@ export function createNpcSpeech(persona, {
   fetchImpl = globalThis.fetch?.bind(globalThis),
   spatial = null,
   audio: audioElement = null,
-  contextFactory = null
+  contextFactory = null,
+  queue = null,
+  scene = null,
+  role = 'date',
+  speaker = null
 } = {}) {
   persona = typeof persona === 'string' ? persona : persona?.id;
+  const playerId = Symbol(persona);
+  const speechQueue = queue ?? (scene ? sharedQueue(scene) : createSpeechQueue());
+  const defaultRole = role;
+  const defaultSpeaker = speaker ?? persona;
+  const spokenKeys = new Set();
   const audio = audioElement ?? new Audio();
   audio.volume = .84;
   const base = new URL(import.meta.env?.VITE_DATE_VOICE_URL || globalThis.document?.baseURI || '/', location.href);
   if (base.origin !== location.origin) audio.crossOrigin = 'anonymous';
-  let source;
+  let source = null;
   let generation = 0;
   let startupTimer;
   let awaitingPlayback = false;
@@ -90,6 +115,9 @@ export function createNpcSpeech(persona, {
   let speechVoice = null;
   let warp = null;
   let warpAmount = 0;
+  let activeEntry = null;
+  let disposed = false;
+  let lastRequestKey = null;
   const duckToken = Symbol(persona);
 
   function buildWarp(ctx) {
@@ -161,6 +189,15 @@ export function createNpcSpeech(persona, {
     objectUrl = null;
   }
 
+  function detachAudio() {
+    audio.onplaying = null;
+    audio.onended = null;
+    audio.onpause = null;
+    audio.onerror = null;
+    clearTimeout(startupTimer);
+    startupTimer = null;
+  }
+
   /**
    * Builds (once) the MediaElement -> Analyser -> destination graph. The node
    * reroutes all element audio through the context, so it is only created
@@ -214,25 +251,27 @@ export function createNpcSpeech(persona, {
     }
   }
 
-  function stop() {
+  function cancelActive(reason = 'stop') {
     generation++;
+    activeEntry = null;
     awaitingPlayback = false;
-    clearTimeout(startupTimer);
+    detachAudio();
     request?.abort();
     request = null;
     source = null;
     line = null;
     level = 0;
-    audio.onplaying = null;
-    audio.onended = null;
-    audio.onpause = null;
-    audio.onerror = null;
     endDucking();
-    if (!audio.paused) audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
+    try { if (!audio.paused) audio.pause(); } catch { /* mock element */ }
+    try { audio.removeAttribute('src'); audio.load(); } catch { /* mock element */ }
     clearObjectUrl();
-    globalThis.speechSynthesis?.cancel();
+    try { globalThis.speechSynthesis?.cancel(); } catch { /* no browser voice */ }
+  }
+
+  function stop() {
+    speechQueue.clearPlayer(playerId, 'stop');
+    // A player that already detached from the queue (safety net) stays silent.
+    if (activeEntry) cancelActive('stop');
   }
 
   /**
@@ -241,6 +280,7 @@ export function createNpcSpeech(persona, {
    * only disposal tears the panner out of the spatial runtime.
    */
   function dispose() {
+    disposed = true;
     stop();
     prepared?.controller.abort();
     prepared = null;
@@ -252,37 +292,6 @@ export function createNpcSpeech(persona, {
     analyser = null;
     context = null;
     samples = null;
-  }
-
-  function browserSpeech(text, rate) {
-    if (!globalThis.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'pt-BR';
-    const portuguese = globalThis.speechSynthesis.getVoices().find(voice =>
-      voice.lang?.toLowerCase() === 'pt-br');
-    if (portuguese) utterance.voice = portuguese;
-    utterance.rate = rate;
-    utterance.pitch = { caio: .94, rafa: .96, bia: 1.07, luiza: 1.02 }[persona] ?? 1;
-    line = { text, persona, alignment: null, source: 'browser', startedAt: now(),
-      duration: estimateSpeechDuration(text, rate) };
-    utterance.onboundary = event => {
-      // Boundary events refine the clock when the browser reports words.
-      if (line?.source === 'browser' && Number.isFinite(event?.charIndex)) {
-        line.boundaryChar = event.charIndex;
-        line.boundaryAt = now();
-      }
-    };
-    const speakingLine = line;
-    context ??= contextFactory?.() ?? null;
-    utterance.onstart = () => { if (line === speakingLine) beginDucking(); };
-    const finishSpeech = () => {
-      if (line !== speakingLine) return;
-      endDucking();
-      level = 0;
-    };
-    utterance.onend = finishSpeech;
-    utterance.onerror = finishSpeech;
-    globalThis.speechSynthesis.speak(utterance);
   }
 
   function now() {
@@ -346,96 +355,229 @@ export function createNpcSpeech(persona, {
     prepared = { text, emotion, controller, audio: fetchSpeech(text, emotion, controller).catch(() => null) };
   }
 
-  async function synthesize(token, text, emotion) {
-    const ready = prepared?.text === text && prepared.emotion === emotion ? prepared : null;
-    if (ready) prepared = null;
-    if (!ready && (!serverVoice || !fetchImpl)) { browserSpeech(text, rateFor()); return; }
-    const controller = ready?.controller ?? new AbortController();
-    request = controller;
-    try {
-      const speech = await (ready?.audio ?? fetchSpeech(text, emotion, controller));
-      if (generation !== token) return;
-      if (!speech) { browserSpeech(text, rateFor()); return; }
-      const { blob, alignment, provider } = speech;
-      clearObjectUrl();
-      objectUrl = URL.createObjectURL(blob);
-      audio.src = objectUrl;
-      line = { text, persona, alignment, source: provider, startedAt: now(), duration: null };
-      level = 0;
-      ensureAnalyser();
-      if (generation !== token) return;
-      audio.onplaying = () => { if (generation === token) { ensureAnalyser(); beginDucking(); } };
-      audio.onended = () => endDucking();
-      audio.onpause = audio.onerror = () => endDucking();
-      await audio.play();
-    } catch (error) {
-      if (error?.name === 'AbortError' || generation !== token) return;
-      browserSpeech(text, rateFor());
-    } finally {
-      if (request === controller) request = null;
+  function browserSpeech(text, rate, token, stillCurrent, onDone) {
+    if (!globalThis.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+      if (stillCurrent()) onDone();
+      return;
     }
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'pt-BR';
+    const portuguese = globalThis.speechSynthesis.getVoices?.().find(voice =>
+      voice.lang?.toLowerCase() === 'pt-br');
+    if (portuguese) utterance.voice = portuguese;
+    utterance.rate = rate;
+    utterance.pitch = { caio: .94, rafa: .96, bia: 1.07, luiza: 1.02 }[persona] ?? 1;
+    line = { text, persona, alignment: null, source: 'browser', startedAt: now(),
+      duration: estimateSpeechDuration(text, rate) };
+    const speakingLine = line;
+    utterance.onboundary = event => {
+      // Boundary events refine the clock when the browser reports words.
+      if (line === speakingLine && Number.isFinite(event?.charIndex)) {
+        line.boundaryChar = event.charIndex;
+        line.boundaryAt = now();
+      }
+    };
+    context ??= contextFactory?.() ?? null;
+    utterance.onstart = () => {
+      if (line === speakingLine && stillCurrent()) beginDucking();
+    };
+    let done = false;
+    const finishSpeech = () => {
+      if (done) return;
+      done = true;
+      if (line === speakingLine) endDucking();
+      if (!stillCurrent()) return;
+      level = 0;
+      onDone();
+    };
+    utterance.onend = finishSpeech;
+    utterance.onerror = finishSpeech;
+    try { globalThis.speechSynthesis.speak(utterance); }
+    catch { finishSpeech(); }
+  }
+
+  function startItem(entry, done) {
+    if (disposed) { done(); return; }
+    const token = ++generation;
+    activeEntry = entry;
+    const view = entry.view;
+    const ref = /^\/v1\/date\/speech\/clip\/[a-z0-9-]+$/.test(view.speechRef ?? '') ? view.speechRef : null;
+    const file = clips[persona]?.[view.caption];
+    source = entry.key;
+    let completed = false;
+    let stage = 0;
+
+    const complete = () => {
+      if (completed || generation !== token) return;
+      completed = true;
+      generation++;
+      if (activeEntry === entry) activeEntry = null;
+      awaitingPlayback = false;
+      detachAudio();
+      request?.abort();
+      request = null;
+      source = null;
+      line = null;
+      level = 0;
+      endDucking();
+      try { if (!audio.paused) audio.pause(); } catch { /* mock element */ }
+      try { audio.removeAttribute('src'); audio.load(); } catch { /* mock element */ }
+      clearObjectUrl();
+      done();
+    };
+
+    const isCurrent = myStage => !completed && generation === token && myStage === stage;
+
+    function startBrowser(text, rate) {
+      const myStage = ++stage;
+      browserSpeech(text, rate, token, () => isCurrent(myStage), complete);
+    }
+
+    async function startSynth() {
+      const myStage = ++stage;
+      const ready = prepared?.text === view.caption && prepared.emotion === view.emotion ? prepared : null;
+      if (ready) prepared = null;
+      if (!ready && (!serverVoice || !fetchImpl)) { startBrowser(view.caption, rateFor()); return; }
+      const controller = ready?.controller ?? new AbortController();
+      request = controller;
+      try {
+        const speech = await (ready?.audio ?? fetchSpeech(view.caption, view.emotion, controller));
+        if (request === controller) request = null;
+        if (!isCurrent(myStage)) return;
+        if (!speech) { startBrowser(view.caption, rateFor()); return; }
+        const { blob, alignment, provider } = speech;
+        clearObjectUrl();
+        objectUrl = URL.createObjectURL(blob);
+        audio.src = objectUrl;
+        line = { text: view.caption, persona, alignment, source: provider, startedAt: now(), duration: null };
+        level = 0;
+        ensureAnalyser();
+        if (!isCurrent(myStage)) return;
+        const fallback = () => {
+          if (!isCurrent(myStage)) return;
+          detachAudio();
+          endDucking();
+          try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch { /* mock */ }
+          startBrowser(view.caption, rateFor());
+        };
+        audio.onplaying = () => { if (isCurrent(myStage)) { ensureAnalyser(); beginDucking(); } };
+        audio.onended = () => { if (isCurrent(myStage)) complete(); };
+        audio.onpause = () => { if (isCurrent(myStage)) endDucking(); };
+        audio.onerror = fallback;
+        await audio.play();
+      } catch (error) {
+        if (request === controller) request = null;
+        if (error?.name === 'AbortError' || !isCurrent(myStage)) return;
+        detachAudio();
+        startBrowser(view.caption, rateFor());
+      }
+    }
+
+    function startUrl(url, { fromRef }) {
+      const myStage = ++stage;
+      detachAudio();
+      awaitingPlayback = true;
+      request = null;
+      line = { text: view.caption, persona, alignment: null, source: 'elevenlabs', startedAt: now(), duration: null };
+      level = 0;
+      audio.src = url;
+      let failed = false;
+      const fallback = () => {
+        if (failed || !isCurrent(myStage)) return;
+        failed = true;
+        awaitingPlayback = false;
+        detachAudio();
+        try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch { /* mock */ }
+        endDucking();
+        if (fromRef && file) startUrl(new URL(file, assetBase).href, { fromRef: false });
+        else if (file) void startSynth();
+        else startBrowser(view.caption, rateFor());
+      };
+      startupTimer = setTimeout(fallback, 18000);
+      audio.onplaying = () => {
+        if (!isCurrent(myStage) || failed) return;
+        awaitingPlayback = false;
+        clearTimeout(startupTimer);
+        startupTimer = null;
+        // The clip request populated the cache, so alignment never synthesizes twice.
+        if (fromRef && line && !line.alignment) void loadClipAlignment(url, token);
+        if (isCurrent(myStage)) { ensureAnalyser(); beginDucking(); }
+      };
+      audio.onended = () => { if (isCurrent(myStage) && !failed) { endDucking(); complete(); } };
+      audio.onpause = () => { if (isCurrent(myStage)) endDucking(); };
+      audio.onerror = fallback;
+      void Promise.resolve(audio.play()).then(() => {
+        if (!isCurrent(myStage) || failed) return;
+        awaitingPlayback = false;
+        clearTimeout(startupTimer);
+        startupTimer = null;
+        ensureAnalyser();
+      }).catch(fallback);
+    }
+
+    if (!ref && !file) {
+      void startSynth();
+      return;
+    }
+    const assetBase = new URL('assets/date/speech/', globalThis.document?.baseURI || location.href);
+    const url = ref ? new URL(ref, base).href : new URL(file, assetBase).href;
+    startUrl(url, { fromRef: Boolean(ref) });
   }
 
   function canSay(view) {
     return typeof view?.caption === 'string' && view.caption.trim().length > 0;
   }
 
-  function say(view, repeat = false) {
-    if (!view?.caption) return;
+  function resolveRole(view, options) {
+    if (options.role) return options.role;
+    if (view.role) return view.role;
+    if (options.isDate === false || options.date === false) return 'other';
+    const named = options.speaker ?? view.speaker;
+    if (named && named !== persona) return 'other';
+    return defaultRole;
+  }
+
+  function resolveKind(view, options) {
+    const kind = options.kind ?? view.kind;
+    if (kind) return kind;
+    const priority = options.priority ?? view.priority;
+    if (priority === 'event' || options.event === true || view.event === true ||
+      options.speechEvent === true || view.speechEvent === true ||
+      Boolean(view.beat) || Boolean(view.reactionSequence)) return 'event';
+    if (priority === 'idle' || options.idle === true || view.idle === true) return 'idle';
+    if (priority === 'ambient' || options.ambient === true || view.ambient === true) return 'ambient';
+    return 'normal';
+  }
+
+  function requestKey(view, options, resolvedRole, resolvedSpeaker) {
+    if (options.key || view.key) return options.key ?? view.key;
+    const turn = view.session?.turnSequence ?? view.turnSequence ?? '';
+    return [resolvedRole, resolvedSpeaker, view.caption, view.successStep ?? '', turn].join('|');
+  }
+
+  function say(view, repeat = false, options = {}) {
+    if (!view?.caption || disposed) return;
     const ref = /^\/v1\/date\/speech\/clip\/[a-z0-9-]+$/.test(view.speechRef ?? '') ? view.speechRef : null;
     const file = clips[persona]?.[view.caption];
     if (!repeat && !ref && (view.gesture === 'none' || view.caption === view.beat?.presentation?.line)) return;
-    if (!ref && !file) {
-      const key = 'line:' + persona + ':' + view.caption;
-      if (!repeat && source === key) return;
-      stop();
-      source = key;
-      void synthesize(generation, view.caption, view.emotion);
-      return;
-    }
-    const assetBase = new URL('assets/date/speech/', globalThis.document?.baseURI || location.href);
-    const url = ref ? new URL(ref, base).href : new URL(file, assetBase).href;
-    if (!repeat && source === url) return;
-    stop();
-    source = url;
-    line = { text: view.caption, persona, alignment: null, source: 'elevenlabs', startedAt: now(), duration: null };
-    audio.src = url;
-    const token = generation;
-    awaitingPlayback = true;
-    let failed = false;
-    const fallback = () => {
-      if (generation !== token || failed) return;
-      failed = true;
-      awaitingPlayback = false;
-      clearTimeout(startupTimer);
-      audio.onplaying = null;
-      audio.onerror = null;
-      endDucking();
-      audio.pause();
-      audio.removeAttribute('src');
-      audio.load();
-      if (ref && file) say({ ...view, speechRef: null }, true);
-      else if (file) void synthesize(token, view.caption, view.emotion);
-      else browserSpeech(view.caption, rateFor());
+    const resolvedRole = resolveRole(view, options);
+    const resolvedSpeaker = options.speaker ?? view.speaker ?? defaultSpeaker;
+    const kind = resolveKind(view, options);
+    const key = requestKey(view, options, resolvedRole, resolvedSpeaker);
+    // A line never replays unless the caller deliberately asks for it again.
+    // The key ignores speechRef so clearing/refreshing a TTS clip for the same
+    // caption does not look like a new line, while a new turn still counts.
+    if (!repeat && (spokenKeys.has(key) || lastRequestKey === key || speechQueue.has(key))) return;
+    if (!repeat) spokenKeys.add(key);
+    lastRequestKey = key;
+    const entry = {
+      playerId, speaker: resolvedSpeaker, role: resolvedRole, kind, key, caption: view.caption,
+      view, repeat,
+      onStart: done => startItem(entry, done),
+      onCancel: () => { if (activeEntry === entry) cancelActive('cancelled'); },
+      onDrop: () => {}
     };
-    startupTimer = setTimeout(fallback, 18000);
-    audio.onplaying = () => {
-      if (generation !== token || failed) return;
-      awaitingPlayback = false;
-      clearTimeout(startupTimer);
-      // The clip request populated the cache, so alignment never synthesizes twice.
-      if (ref && line && !line.alignment) void loadClipAlignment(url, token);
-      if (generation === token) { ensureAnalyser(); beginDucking(); }
-    };
-    audio.onended = () => endDucking();
-    audio.onpause = () => endDucking();
-    audio.onerror = fallback;
-    void audio.play().then(() => {
-      if (generation !== token || failed) return;
-      awaitingPlayback = false;
-      clearTimeout(startupTimer);
-      ensureAnalyser();
-    }).catch(fallback);
+    speechQueue.enqueue(entry);
   }
 
   /**
@@ -444,14 +586,20 @@ export function createNpcSpeech(persona, {
    * sync with what the speaker hears.
    */
   function current() {
-    if (!line || !playing()) return null;
+    if (!line || !activeEntry || !playing()) return null;
     return { text: line.text, persona, alignment: line.alignment ?? null,
       duration: total(), time: elapsed(), source: line.source };
   }
 
+  /** Caption for the HUD: the line currently sounding (or about to sound). */
+  function subtitle() {
+    if (!activeEntry) return null;
+    return line?.text ?? activeEntry.caption ?? null;
+  }
+
   /** Smoothed 0..1 loudness of the playing line; 0 when silent. */
   function levelOf() {
-    if (!line || !playing()) { level = 0; return 0; }
+    if (!line || !activeEntry || !playing()) { level = 0; return 0; }
     const time = elapsed();
     let raw = null;
     if (line.source !== 'browser' && analyser && isAudioPlaying() && context?.state === 'running') {
@@ -468,11 +616,16 @@ export function createNpcSpeech(persona, {
   }
 
   function playing() {
+    if (disposed) return false;
+    const pending = speechQueue.hasPendingFor(playerId);
+    if (!activeEntry && !pending) return false;
+    if (!activeEntry) return true;
     const browserVoice = globalThis.speechSynthesis;
-    return Boolean(source && (awaitingPlayback || request ||
+    return Boolean(source || awaitingPlayback || request ||
       (line?.source === 'browser' && (browserVoice?.pending || browserVoice?.speaking)) ||
-      isAudioPlaying()));
+      isAudioPlaying());
   }
 
-  return { say, canSay, prepare, stop, dispose, playing, current, level: levelOf, setDistortion };
+  return { say, canSay, prepare, stop, dispose, playing, current, level: levelOf,
+    setDistortion, subtitle, queue: () => speechQueue };
 }
